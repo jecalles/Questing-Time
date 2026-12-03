@@ -53,8 +53,8 @@ All sources of magic have a place in all Schools, but there are natural affiniti
 | School        | Description                                                   | Aligned | Neutral | Misaligned |
 | ------------- | ------------------------------------------------------------- | ------- | ------- | ---------- |
 | Abjuration    | Protection. Barriers, banishments, wards, removal of affects. | Derived | Gifted  | Innate     |
-| Conjuration   | Teleportation and summoning.                                  | Innate  | Derived | Gifted     |
-| Divination    | Information gathering. Scrying, augury, detection.            | Gifted  | Derived | Innate     |
+| Conjuration   | Teleportation and summoning.                                  | Gifted  | Derived | Innate     |
+| Divination    | Information gathering. Scrying, augury, detection.            | Innate  | Derived | Gifted     |
 | Restoration   | Healing, resurrection, mechanical mending                     | Gifted  | Innate  | Derived    |
 | Evocation     | Generating elemental or arcane energy                         | Innate  | Gifted  | Derived    |
 | Transmutation | Alchemy and transformation. Illusion.                         | Derived | Innate  | Gifted     |

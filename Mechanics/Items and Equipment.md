@@ -43,6 +43,18 @@ Long, black, and always looks like it is dripping. Held over her shoulder agains
 
 Holder: [Iter Bravus](../Player%20Sheets/Iter%20Bravus.md).
 
+## Cloak of Shadows
+
+Black, light-eating cloth, taken from the tusked figure in the library at Session Eight. It casts a Common invisibility spell. The wearer adds a **d10** to any sneak roll.
+
+Holder: [Iter Bravus](../Player%20Sheets/Iter%20Bravus.md).
+
+## Enchanted Daggers
+
+A matched pair, taken from the tusked figure in the library at Session Eight. Each adds **1d4** to its attack. A wielder holding both attacks twice per turn. Whether that is two attacks or two actions is not ruled.
+
+Holder: the party's pack, unassigned.
+
 ## Lark's Gas Rig
 
 A modular rucksack built around Lark's gas-based alchemy. A thin backplate on the outside holds her active canister — ornate glass vacuum-tube vials with valve tops, roughly half a liter to a liter, swapped in and out like a magazine. Spare canisters ride inside the pack. Two hoses run off it with switchable nozzles: one setting to spray a crowd, one to inhale personally. Can be pre-loaded with multiple charges ahead of a fight.
@@ -132,7 +144,7 @@ The Reconfigurable Optical Drive: a brass staff that casts by light, built round
 
 Behind it, the projector notes: [Penny](../NPC%20Sheets/Penny.md)'s primitives, [Muriel](../NPC%20Sheets/Muriel.md)'s ink, the pipe stage, the folio slate.
 
-**Rule.** Two sums, both on Intelligence, [rolled till they are reached](../Mechanics/Questing%20Time!%20Mechanics.md#roll-till-you-sum): **30 for a steady light source**, and **30 for the rest of the ROD**. One free roll at the start of each session, on either; one more for a session in which she works on one at the table. The ROD can be broken into smaller parts, each with its own sum. What the light turns out to be is played at the table.
+**Rule.** Two sums, both on Intelligence, [rolled till they are reached](../Mechanics/Questing%20Time!%20Mechanics.md#roll-till-you-sum): **30 for the design** and **30 for the build**. One free roll at the start of each session, on either; one more for a session in which she works on one at the table. The ROD can be broken into smaller parts, each with its own sum. The light has no sum of its own: what it turns out to be is played at the table.
 
 # Substances
 

@@ -20,6 +20,9 @@ Six schools, a spire each, small rooms off every spire, one shared quad in the m
 | **Divination** | The College's archaeology: the obsidian, the digs. Not yet walked. | — |
 | **Conjuration** | Not yet walked. Dungeons underneath: trapped creatures, demons. When something gets out, Conjuration feeds the deep — a Kraken comes down through a portal, upside down, and takes it. | — |
 
+**The ring.** Six vertices round the quad, a spire at each. Picture the clock: [Evocation](../Lore/Places/Evocation.md) at nine, [Abjuration](../Lore/Places/Abjuration.md) at three, straight across the quad from it. Nine is the Castle side. Opposite schools face each other, so Conjuration and Divination share a diagonal, and [Restoration](../Lore/Places/Restoration.md) and [Transmutation](../Lore/Places/Transmutation.md) the other. Which vertex each takes is not set.
+At nine, Evocation's hallway runs on past the vertex and splits three ways: out to the City, so the fire wizards have their amphitheatre and the open air; on to the reading room and the bureaucratic offices; and down, by a stairwell, to the dungeons. Each school has stairs to its own dungeons, a second hexagon under the first.
+
 **The offices** are not schools. They sit on the Bureaucratic Council, below, and the day-to-day runs through them.
 
 - **[Procurement](../Lore/Places/Procurement.md).** [Martha](../NPC%20Sheets/Martha%20Woolsworth.md)'s. Every school's errand for paper, ink, folio or glass goes through her.

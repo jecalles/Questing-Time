@@ -42,8 +42,9 @@ A six-foot high elf in robes who walked into the College on her first day and we
 - **Cutting:** with a light, they also cut new lenses.
 
 **[Alistrassa's ROD](../Mechanics/Items%20and%20Equipment.md#alistrassas-rod)** (formerly the projector) — **In design.** The Reconfigurable Optical Drive: a brass staff that casts by light. Segments of lenses and mirrors turn and lock to choose the runes. A lantern cap at the top casts round her, the shield; a spiked cap at the bottom focuses far off, the gun. Behind it, the notes she made with [Penny](../NPC%20Sheets/Penny.md): a stage of heat-resistant pipe, [Muriel](../NPC%20Sheets/Muriel.md)'s transmittative ink, a folio slate, and the theory of a reprogrammable rune projector built from stacked primitives.
-- **Light:** 0 of 30. A steady source of her own, not found yet, and the hard part. What it turns out to be is played at the table.
-- **Build:** 0 of 30, for the rest of the ROD.
+- **Design:** 18 of 30 (rolled 15, then 3). The plan for the ROD: segments, runes, the geometry.
+- **Build:** 0 of 30, for the ROD itself.
+- **Light:** no sum. A steady source of her own, not found yet, and the hard part. What it turns out to be is played at the table.
 - **Rolls:** Intelligence, rolled till the sum. One free roll at the start of each session, on either; one more for a session she works on one at the table.
 - **The light shell:** its first spell, 23 runes to repel, attract, defuse, infuse and enlarge. Eleven cut in [Ra](../NPC%20Sheets/Ra.md)'s beam at Session Five; twelve need a divine beam.
 

@@ -34,7 +34,7 @@ Casting: Gifted — roll Charisma; targets resist with Instinct.
 
 See [Abilities](../Mechanics/Abilities.md) for full entries.
 
-**[Gifted Channel](../Mechanics/Abilities.md#gifted-channel)** — her casting access. Rolls Charisma to cast; targets resist with Instinct. Her whole gas-and-powder kit runs off this.
+**[Gifted Channel](../Mechanics/Abilities.md#gifted-channel)** — her casting access. Rolls Charisma to cast; targets resist with Instinct. Her whole gas-and-powder kit runs off this. 
 
 **[Fairy Wings](../Mechanics/Abilities.md#fairy-wings)** — flight, or hovering in place of walking. A family trait.
 
@@ -46,7 +46,7 @@ See [Abilities](../Mechanics/Abilities.md) for full entries.
 
 **[Commune with Ancestors](../Mechanics/Abilities.md#commune-with-ancestors)** — a ritual, Gifted Divination, that sends her into the ancestral realm.
 
-**[Fairy Evasiveness](../Mechanics/Abilities.md#fairy-evasiveness)** — rolls Instinct instead of Constitution on reactive physical-defence checks. Sourced from her tattoos.
+**[Fairy Evasiveness](../Mechanics/Abilities.md#fairy-evasiveness)** — pools Instinct and Prowess against an enemy attack roll to avoid it. On failure she rolls Constitution against the original attack roll as usual. A Fae racial ability, sourced in her case from her tattoos.
 
 **[Fairy Prestidigitation](../Mechanics/Abilities.md#fairy-prestidigitation)** — a minor sparkle-and-chime flourish. Cosmetic.
 

@@ -21,6 +21,18 @@ Roll all deception rolls as Planned Actions and with advantage.
 
 Holder: [Fey (Seelie)](../Mechanics/Stat%20Blocks.md#fey-seelie).
 
+## Agile
+
+Add a d10 to checks to evade. Always on.
+
+Holder: Patsy.
+
+## Hide
+
+Add a d10 to a check to hide. Hiding takes a full action, and the holder cannot move until their next turn.
+
+Holder: Patsy. The [Cloak of Shadows](../Mechanics/Items%20and%20Equipment.md#cloak-of-shadows) gives a slightly stronger version, a d10 on sneak rolls with no full action.
+
 ## Night Vision
 
 The holder sees perfectly in the dark. No light source, and no roll.
@@ -83,7 +95,7 @@ Holders: [Bob (name TBD)](../NPC%20Sheets/Robert.md).
 
 ## Reckless
 
-Roll **proactive checks with advantage** — and every proactive check made **against** this character is rolled with advantage too. Always on; not a choice. The character does not know how to do it any other way.
+The holder chooses to go Reckless for one turn. For that turn they roll **proactive checks with advantage**, and every proactive check made **against** them is rolled with advantage too. Each use spends a charge. A holder has one charge, which comes back on a short rest. Levelling up can raise the number of charges.
 
 ## Rooted
 
@@ -113,15 +125,19 @@ Holders: [Giants](../Mechanics/Stat%20Blocks.md#giants), [Half-Giants](../Mechan
 
 Flight. The holder can fly, or simply hover a few feet off the ground instead of walking. No roll required under normal circumstances.
 
-Holder: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
+**Racial:** Fairy Wings is a Fae racial ability, not just Lark's own.
+
+Holders: the Fae; [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
 
 ## Fairy Evasiveness
 
 Granted as a drawback offset for a low Constitution die paired with carrying no weapon. Sourced from the holder's tattoos.
 
-**Mechanics.** Roll Instinct or Prowess, holder's choice, instead of Constitution on reactive physical-defense checks. Lark's own build uses Instinct.
+**Mechanics.** Pool Instinct and Prowess against an enemy attack roll in an attempt to avoid it. Upon failure, roll Constitution against their original attack roll as usual.
 
-Holder: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
+**Racial:** Fairy Evasiveness is a Fae racial ability, not just Lark's own.
+
+Holders: the Fae; [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
 
 ## Fairy Prestidigitation
 
@@ -129,7 +145,9 @@ A minor, optional flourish — a small shower of sparkle, a faint chime, or both
 
 "Sometimes you're not in the mood to ding, and you don't ding."
 
-Holder: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
+**Racial:** Fairy Prestidigitation is a Fae racial ability, not just Lark's own.
+
+Holders: the Fae; [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
 
 ## Friend of the Forest
 
@@ -362,7 +380,7 @@ Holder: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
 ### Commune with Ancestors
 
 - **Source**: Gifted.
-- **School**: Divination. Aligned for Gifted — the center-cut case for this source, same as [Healing Spore Cloud](#healing-spore-cloud). See [Schools of Magic](../Lore/Magic%20System.md#schools-of-magic).
+- **School**: Divination. Misaligned for Gifted: a real contested roll, not an easy win, same as [Hallucination Gas](#hallucination-gas). See [Schools of Magic](../Lore/Magic%20System.md#schools-of-magic).
 - **Components**: Material and Somatic — a mushroom-trip ritual that carries the caster into the [Feywild](../Lore/Magic%20System.md#the-feywild), where Fae dead go. Forces a Planned Action; this is not something cast mid-fight.
 - **Action**: Ritual (Planned Action).
 - **Range**: Self.
