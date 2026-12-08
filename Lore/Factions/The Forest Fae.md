@@ -13,7 +13,7 @@ They take the name from **the Razor's Edge itself** — a large cliff face at th
 
 Explicitly unaligned with either the Seelie Court or the Unseelie Court — membership runs by people and region, not by court politics — and holds its own internal politics and infighting, unspecified. They are not a splinter of either, and no kin of [the Unseelie](../../Lore/Factions.md#the-unseelie-fey), who are Dark Fae from another domain. Lark's parents work as traveling ambassador-diplomats between the two Courts and the region's cities, and her own nomadic, knowledge-sharing streak comes straight from them. The people are also known for a "smart material" — silica and rare metals worked with space-bending transmutation magic into a fabric that is very strong, very thin, very warm, and velvet-soft — made through a craft tradition split area by area across the bands.
 
-**A Razor's Edge Fae can be patroned by the [Sharp Forest](../../Lore/Sharp%20Forest.md) without being a Druid of the Forest.** [Lark](../../Player%20Sheets/Lark%20Myca%20Roux.md) is: the Forest chooses her tattoos and delegates her gas-and-powder magic, the same channel it uses for [the Druids](#the-druids-of-the-forest). See [Aspects and the Non-Illuminated](../../Lore/Magic%20System.md#aspects-and-the-non-illuminated).
+**A Razor's Edge Fae can be patroned by the [Sharp Forest](../../Lore/Sharp%20Forest.md) without being a Druid of the Forest.** [Lark](../../Player%20Sheets/Lark%20Myca%20Roux.md) is: the Forest chooses her tattoos and delegates her gas-and-powder magic, the same channel it uses for [the Druids](#the-druids-of-the-forest). See [Magic System > Aspects and the Non-Illuminated](../../Lore/Magic%20System.md#aspects-and-the-non-illuminated).
 
 - **Wants**: TBD.
 - **Fronts**: the nomadic bands moving through the Forest's middle ring; the Razor's Edge cliff itself, now rarely visited.
@@ -27,6 +27,6 @@ Keepers of the [Sharp Forest](../../Lore/Sharp%20Forest.md) and its natural deni
 
 - **Wants**: keep the Forest whole.
 - **Fronts**: the Forest interior.
-- **Assets**: Gifted magic ([Gifted Channel](../../Mechanics/Abilities.md#gifted-channel)). Stat blocks TBD.
+- **Assets**: Gifted magic ([Abilities > Gifted Channel](../../Mechanics/Abilities.md#gifted-channel)). Stat blocks TBD.
 - **Clues**: TBD.
 - **Current Move**: TBD.

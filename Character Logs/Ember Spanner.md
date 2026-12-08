@@ -3,7 +3,7 @@ description: Story log for Ember Spanner — what happened to her at the table, 
 tags: [player-reference, session-log]
 ---
 
-Sheet: [Ember Spanner](../Player%20Sheets/Ember%20Spanner.md).
+Sheet: [Player Sheets/Ember Spanner](../Player%20Sheets/Ember%20Spanner.md).
 
 ## Session Six (2026-10-07)
 

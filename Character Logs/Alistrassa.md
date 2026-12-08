@@ -3,13 +3,13 @@ description: Story log for Alistrassa — what happened to her at the table, one
 tags: [player-reference, session-log]
 ---
 
-Sheet: [Alistrassa](../Player%20Sheets/Alistrassa.md).
+Sheet: [Player Sheets/Alistrassa](../Player%20Sheets/Alistrassa.md).
 
 ## The side session (2026-09-06) — four months at the College
 
 - **Built in conversation with the GM** as a high elf wizard with a karmic wasting disease: five years, no Celestial at the end, and innate casting that hurries it. Dice: Int D20, Wis D12, Ins D10, Cha D8, Pro D6, Con D4.
 - **Day one.** [Tim Aboul](../NPC%20Sheets/Tim%20Aboul.md) at the [Restoration](../Lore/Places/Restoration.md) clinic ("it is not good"); [Martha](../NPC%20Sheets/Martha%20Woolsworth.md) in procurement; the fairy at the dean's door; **[Dean Alistair](../NPC%20Sheets/Dean%20Alistair.md)**, who told her plainly she would probably die and hired her to the karmic-restoration desk whose last holder had just died at it. Two cantrips granted on the spot: Identify, and comprehension.
-- **The dead wizard's ledger:** twenty-three cases, all deceased, most high elves of her own chain, one "Bob."
+- **The dead wizard's ledger:** eighteen cases, all deceased, all elven women but the one "Bob."
 - **[Abjuration](../Lore/Places/Abjuration.md).** [Snarfa](../NPC%20Sheets/Snarfa.md) at the desk; [Penny](../NPC%20Sheets/Penny.md) in the writing room, stuck on the flick. Intro texts by chit. A two-week research project: turn her cantrips into runes so she stops paying for them. Took the two weeks rather than the karmic damage.
 - **The project grew.** Glass, from [Ellis](../NPC%20Sheets/Ellis.md) by [the Red Line](../Lore/Places/The%20Red%20Line.md); a light, from [Jeff](../NPC%20Sheets/Jeff.md)'s tip and Snarfa's phone — [the sun god](../NPC%20Sheets/Ra.md) Ra; ink that lets light through paper, from [Eustace](../NPC%20Sheets/Eustace.md) and [Muriel](../NPC%20Sheets/Muriel.md); the dean's folio, used up on the way; a stage of heat-resistant pipe; Snarfa's spray-can wards. Two months became four.
 - **The party.** Penny slid the inked folio into the slate; Ra shone in time with his own heartbeat; fifty-one lenses in a row, none wasted: one took the identify rune, fifty took their basis patterns, and the light burnt through fifty feet of floor on the way. She put it in her glasses and looked.
@@ -71,3 +71,40 @@ Sheet: [Alistrassa](../Player%20Sheets/Alistrassa.md).
 
 **State at close:** Health Normal · Karma Normal · Tokens 4 (as at Session Five; not given at Session Six) · Gold 0.
 
+## Session Seven (2026-10-15)
+
+- Spent the night on the ROD: a segmented mirror-and-lens device that bends a column of light. Sent chits to [Transmutation](../Lore/Places/Transmutation.md) for a heat-proof capsule [Ra](../NPC%20Sheets/Ra.md) can be fired into, and to [Abjuration](../Lore/Places/Abjuration.md) and [Snarfa](../NPC%20Sheets/Snarfa.md) for wards, a light source and, if he knows one, a minor celestial. Asked [Penny](../NPC%20Sheets/Penny.md) to be her research associate. Three new books on the way. Snarfa answered in one line in the middle of half a folio.
+- Had not tranced in days. Rolled a 1 on Constitution, spent a token, and took the Exhausted condition: disadvantage on proactive checks until she tranced.
+- Put the lens to [Ada](../NPC%20Sheets/Ada%20Crane.md)'s ledgers. The numbers and words were changed, mostly by transmutation, some by conjuration. A mirror showed the same lie.
+- Poured her sand on a page. It pulled the ink back through grades of sand until the page was blank, and the true entries showed, pressed into the paper: "Bardo material, one crate, two gold bars", down the whole ledger. Keeps the one Haldane sheet.
+- [Martha](../NPC%20Sheets/Martha%20Woolsworth.md) at [Procurement](../Lore/Places/Procurement.md) sent back an org chart and a transfer form, with a warning. Her chit to [the College](../Lore/The%20College%20of%20Mages.md) library came back rude, signed [Jeremy](../NPC%20Sheets/Jeremy.md). A second, to the general index, brought *Aspectual Harmonics*.
+- Scratched a ward in the dirt on the way back with Bob, trained her runecraft, and carried about two gold bars' worth of sand, hot but quiet.
+
+**State at close:** Health Normal · Karma Normal · Tokens 5 · Exhausted · Gold 0.
+
+## Session Eight (2026-11-25)
+
+- Read *Aspectual Harmonics*, a theory text by an elf with no Aspect. The math says one illuminated being's magic is nearly cancelled by another's over long enough. It never uses the word karma, and something is missing. Under her lens the grains of Bardo material are tetrahedra.
+- [Iter](../Player%20Sheets/Iter%20Bravus.md) and [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) came to ask her to rest. She said she was awake because there was hope. The lights went out.
+- Hit the tusked figure with a book and threw salt. He cut her twice. Laid a salt line across the doorway; he broke past it in a flash of smoke.
+- After the break, fed the figure about a tenth of Lark's sleeping potion, chalked restraint runes round him (a lesser hold, at best disadvantage to break out), and learned he was one day old.
+- Took [Munge](../NPC%20Sheets/Munge.md)'s half-giant armor from the third cubby, though it did not fit. Noticed the signs get newer as the numbers fall, and that [Pudge](../Player%20Sheets/Pudge.md)'s is the oldest.
+- Searched [Thornbush](../NPC%20Sheets/Mark%20Thornbush.md)'s desk: no traps, no code, a suspiciously clean surface. Took ink, quills, a quarter folio and a bag of fermented beans. Sent a chit to [Snarfa](../NPC%20Sheets/Snarfa.md), who came on his skateboard with a sweating [Ra](../NPC%20Sheets/Ra.md). The plan: she plays a captured prisoner and trances, with the others hidden behind her.
+- Took the stair that takes hours, nose bleeding all the way, into a hall made for things much larger than anything she had seen. In her lens, for an instant, a shimmer of a form too large to fit the room.
+- Sat across from a bald human in half-rimmed multifocals and long black robes. He said she had found something of his, that there was no cure for her disease, and that there was a way to stave it off. "We chafe at the restrictions of the natural order of things." She looked at the sand through her glasses: it was waiting for a prompt. She said, "I want to live longer. Help me live longer." The sand hit her chest, filled her with a moment of energy, and knocked her out.
+
+**State at close:** Health not given (unconscious in the hall) · Karma Normal · Tokens not given at Session Eight · Gold 0.
+
+## Session Nine (2026-12-02)
+
+- Lay crumpled before an empty chair. Her lenses, turned on her by [Iter](../Player%20Sheets/Iter%20Bravus.md), showed her covered in shimmering sand, the bag lit through, and a faint wisp behind the chair as if someone had just left. [Ra](../NPC%20Sheets/Ra.md) carried her out, and the party stepped onto the stair-head at once. It was morning.
+- Woke from a vision of her own death, with an hourglass that slowed and ran backwards. Spirits guided her, with a folk dance round a big fire her soul was to go into, and her own funeral. There was no rebirth. Says the sand takes commands, and "may send you somewhere else, full of untrue visions". Refilled part of the bag. Will not use it again yet, because it knocks her out.
+- Finished the ROD's design: a telescopic stand, an illumination box and lenses. The switch is either mechanical (somatic, reliable) or a lunar stationary orbit (finickier, hands-free). Still to do: cut the lenses, shape the rod, find a light source.
+- Asked Ra to be her light (Charisma 1, four tokens burned to 5). He was touched and said he cannot be her light source. He pointed her at the elementals among his aspects, and at the Conjuration wizards.
+- Gave in to Iter and tranced on mushrooms. They cost her a second level of exhaustion: disadvantage on all checks. A true eight hours the next day cleared both.
+- Read the metamagic textbook in a day, rolled 18 on Runecraft, and wrote an elaboration on [Pudge](../Player%20Sheets/Pudge.md)'s armor runes: they extend to a body he touches and wills the effect onto.
+- Talked meta-runes with [Penny](../NPC%20Sheets/Penny.md). Looking for funding.
+- In a side scene with Penny and the Dean's office she learned she is now an underdean, saddled with building a department in six weeks. Approval to hire normally goes through five people, her advisor and dean among them. She asked the Dean for a seal to hire.
+- Wants a quick way back if she leaves town. The Dean's office suggested [the College](../Lore/The%20College%20of%20Mages.md)'s mirrors; a rune of seeing written to each place would also work.
+
+**State at close:** Health Normal · Karma Normal · Tokens 0 · Gold 0.

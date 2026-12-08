@@ -5,14 +5,14 @@ tags: [mechanics, meta]
 
 # Dice Probability Reference
 
-This note gives the roll-outcome math behind [Dice and Rolls](../Mechanics/Questing%20Time!%20Mechanics.md#dice-and-rolls). It uses this vault's actual house rules, not generic dice math:
+This note gives the roll-outcome math behind [Questing Time! Mechanics > Dice and Rolls](../Mechanics/Questing%20Time!%20Mechanics.md#dice-and-rolls). It uses this vault's actual house rules, not generic dice math:
 
 - **Exploding**: on the vault's rule, rolling the max value adds it and rolls again, repeating until a non-max value stops the chain.
-- **Advantage / Disadvantage**: per [Dice and Rolls](../Mechanics/Questing%20Time!%20Mechanics.md#dice-and-rolls), you roll twice, "resolving each pool's explosions fully," then take the higher (advantage) or lower (disadvantage) total. So advantage and disadvantage here are two full exploding rolls, not a single flat roll.
+- **Advantage / Disadvantage**: per [Questing Time! Mechanics > Dice and Rolls](../Mechanics/Questing%20Time!%20Mechanics.md#dice-and-rolls), you roll twice, "resolving each pool's explosions fully," then take the higher (advantage) or lower (disadvantage) total. So advantage and disadvantage here are two full exploding rolls, not a single flat roll.
 
 All numbers below are exact analytic values (closed-form recursion over the exploding-die distribution), not simulated. See Methodology near the bottom.
 
-Every table reads success chance as **P(total ≥ DC)**, matching the DC scale in [Challenge Rating](../Mechanics/Questing%20Time!%20Mechanics.md#challenge-rating).
+Every table reads success chance as **P(total ≥ DC)**, matching the DC scale in [Questing Time! Mechanics > Challenge Rating](../Mechanics/Questing%20Time!%20Mechanics.md#challenge-rating).
 
 ---
 
@@ -204,7 +204,7 @@ Three tables — one per roll type — so you can compare across dice at a glanc
 
 ## Degrees of Success
 
-[Degrees of Success](../Mechanics/Questing%20Time!%20Mechanics.md#degrees-of-success) sets these thresholds:
+[Questing Time! Mechanics > Degrees of Success](../Mechanics/Questing%20Time!%20Mechanics.md#degrees-of-success) sets these thresholds:
 
 - Beat the DC by **10 or more**: an unbelievable success. Treat it as a critical.
 - Beat the DC by **5 or more**: play it as effortless for the character.
@@ -367,12 +367,12 @@ The tables below give the chance of each, per die, across the same DC range as D
 
 ## Opposed Rolls
 
-This covers opposed rolls — one exploding die directly against another, the resolution system for combat and most contests per [Dice and Rolls](../Mechanics/Questing%20Time!%20Mechanics.md#dice-and-rolls). Unlike a DC-based check, there's no fixed target: two dice compete directly. This covers two things:
+This covers opposed rolls — one exploding die directly against another, the resolution system for combat and most contests per [Questing Time! Mechanics > Dice and Rolls](../Mechanics/Questing%20Time!%20Mechanics.md#dice-and-rolls). Unlike a DC-based check, there's no fixed target: two dice compete directly. This covers two things:
 
 1. **Win probability** — for every pair of die sizes, the chance the attacker's total beats the defender's, and the chance of a tie.
-2. **Margin bands** — the chance the attack lands in each click band from [Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat)'s margin table, plus the mean number of clicks, for a same-size fight and several mismatched ones.
+2. **Margin bands** — the chance the attack lands in each click band from [Questing Time! Mechanics > Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat)'s margin table, plus the mean number of clicks, for a same-size fight and several mismatched ones.
 
-The margin-band section exists mainly to give real numbers for the question of how the combat margin table reconciles with the Health track, since settled in [Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat). This note only supplies data; it does not propose a resolution.
+The margin-band section exists mainly to give real numbers for the question of how the combat margin table reconciles with the Health track, since settled in [Questing Time! Mechanics > Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat). This note only supplies data; it does not propose a resolution.
 
 ### Win / Tie Matrix
 
@@ -395,7 +395,7 @@ The matrix is not symmetric cell-for-cell (a d4 row against a d20 column is a di
 
 ### Margin Bands (Combat Outcome Table)
 
-[Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat) resolves a hit by margin = attacker's total − defender's total, sorted into click bands:
+[Questing Time! Mechanics > Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat) resolves a hit by margin = attacker's total − defender's total, sorted into click bands:
 
 | Margin | Clicks |
 | --- | --- |
@@ -700,7 +700,7 @@ This falls out of the rule directly: a non-max roll stops the chain, and a max r
 - P(tie) = Σₜ pA(t) · pD(t)
 - P(loss) = 1 − P(win) − P(tie)
 
-**Margin bands.** For the same pair, the margin m = (attacker total) − (defender total) has probability P(m) = Σₜ pA(t) · pD(t − m), computed directly as a joint sum over both dice's pmfs (equivalent to convolving pA with the reflection of pD) rather than by simulation. Each margin value is then sorted into its click band per [Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat)'s table (uninjured at +0 or lower; 1 click at +1 to +4; 2 at +5 to +9; 3 at +10 to +14; 4 or more at +15 or higher) and the band masses summed. Mean clicks is Σ P(m) · (1 + ⌊m/5⌋) over m ≥ 1.
+**Margin bands.** For the same pair, the margin m = (attacker total) − (defender total) has probability P(m) = Σₜ pA(t) · pD(t − m), computed directly as a joint sum over both dice's pmfs (equivalent to convolving pA with the reflection of pD) rather than by simulation. Each margin value is then sorted into its click band per [Questing Time! Mechanics > Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat)'s table (uninjured at +0 or lower; 1 click at +1 to +4; 2 at +5 to +9; 3 at +10 to +14; 4 or more at +15 or higher) and the band masses summed. Mean clicks is Σ P(m) · (1 + ⌊m/5⌋) over m ≥ 1.
 
 **Verification.**
 
@@ -714,9 +714,9 @@ This falls out of the rule directly: a non-max roll stops the chain, and a max r
 
 ## See also
 
-- [Dice and Rolls](../Mechanics/Questing%20Time!%20Mechanics.md#dice-and-rolls) — the house rules this note is built from.
-- [Challenge Rating](../Mechanics/Questing%20Time!%20Mechanics.md#challenge-rating) — the DC scale these success percentages line up with.
-- [Degrees of Success](../Mechanics/Questing%20Time!%20Mechanics.md#degrees-of-success) — the source rule for the Degrees of Success thresholds.
-- [Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat) — the margin table the Opposed Rolls section resolves against.
-- [Alignment](../Mechanics/Questing%20Time!%20Mechanics.md#alignment) — the alignment rules. The precomputed alignment-adjusted DC table (no die involved) is not here — it lives on [the Play Card](../Mechanics/Play%20Card.md#alignment--dc--tier-lookup).
-- [Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat) — the margin table the Opposed Rolls margin-band data speaks to.
+- [Questing Time! Mechanics > Dice and Rolls](../Mechanics/Questing%20Time!%20Mechanics.md#dice-and-rolls) — the house rules this note is built from.
+- [Questing Time! Mechanics > Challenge Rating](../Mechanics/Questing%20Time!%20Mechanics.md#challenge-rating) — the DC scale these success percentages line up with.
+- [Questing Time! Mechanics > Degrees of Success](../Mechanics/Questing%20Time!%20Mechanics.md#degrees-of-success) — the source rule for the Degrees of Success thresholds.
+- [Questing Time! Mechanics > Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat) — the margin table the Opposed Rolls section resolves against.
+- [Questing Time! Mechanics > Alignment](../Mechanics/Questing%20Time!%20Mechanics.md#alignment) — the alignment rules. The precomputed alignment-adjusted DC table (no die involved) is not here — it lives on [the Play Card](../Mechanics/Play%20Card.md#alignment--dc--tier-lookup).
+- [Questing Time! Mechanics > Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat) — the margin table the Opposed Rolls margin-band data speaks to.

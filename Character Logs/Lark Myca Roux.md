@@ -3,7 +3,7 @@ description: Story log for Lark Myca Roux — what happened to her at the table,
 tags: [player-reference, session-log]
 ---
 
-Sheet: [Lark Myca Roux](../Player%20Sheets/Lark%20Myca%20Roux.md).
+Sheet: [Player Sheets/Lark Myca Roux](../Player%20Sheets/Lark%20Myca%20Roux.md).
 
 ## Session Zero (2026-08-29)
 
@@ -31,9 +31,39 @@ Talked the party out of a firefight and into a deal with [the Don](../NPC%20Shee
 ## Session Six (2026-10-07)
 
 - Came back to [the College](../Lore/The%20College%20of%20Mages.md) in a long black cloak, squirrels round her neck. The squirrel left with the party fell drunk out of [Snarfa](../NPC%20Sheets/Snarfa.md)'s goblet and joined the chain.
-- Named the squirrels: Larry, Curly, The Bald One I Think, Yes and No.
+- Named the squirrels: [Larry](../NPC%20Sheets/Lark's%20Squirrels.md), Curly, The Bald One I Think, Yes and No.
 - Talked to the thief from the back of the chase. Catapulted a squirrel at her off a gas tank, and missed; the bald one took the worst of it.
 - In the library, read the history and the genealogies of [the Sharp Forest](../Lore/Sharp%20Forest.md)'s peoples, and worked out that "karma's bent because karma's mushrooms". She reads karma by Instinct now, at advantage.
 - [Ember](../Player%20Sheets/Ember%20Spanner.md) gave her a written account of her mother's time in the Sharp Forest, twenty years ago. [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) was honoured. They are Aligned.
 
 **State at close:** Health Normal · Tokens 2 (on her return; not given at Session Six) · Gold 2 (+20 in the group fund).
+
+## Session Seven (2026-10-15)
+
+- Spoke to Bob's moth (DC 5 to speak at all, then tokens and dice pooled from the others for more). It gave signs: wind to the northeast, toward the moon; a hot day in cold rain at [Seamus](../NPC%20Sheets/Seamus.md)'s name; violence, then flight; "enormous munchkins" took him; two directions, one toward [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md), one toward [the Red Line](../Lore/Places/The%20Red%20Line.md). Not a clean answer, and she said so.
+- Gave [The Bald One I Think](../NPC%20Sheets/Lark's%20Squirrels.md) to [Pudge](../Player%20Sheets/Pudge.md).
+- Spotted [Iter](../Player%20Sheets/Iter%20Bravus.md)'s two sleeping potions meant for [Alistrassa](../Player%20Sheets/Alistrassa.md). In the standoff over who stood where, her read beat Iter's bluff. She believed to the end that it was tea.
+
+**State at close:** Health Normal · Tokens 3 · Gold 2 (+20 in the group fund).
+
+## Session Eight (2026-11-25)
+
+Not at the table (missed her train); the GM played her.
+
+- Nearly came to blows with [Iter](../Player%20Sheets/Iter%20Bravus.md) over the sleeping potion, and went with her to ask [Alistrassa](../Player%20Sheets/Alistrassa.md) to rest. The lights went out.
+- Lit the tusked figure up and drew his attention. Her gas set him hallucinating.
+- Stabilised Iter when he pierced her and dropped her bleeding out. Sent five squirrels to attack him, and finally brought him down.
+- Her sleeping potion kept him under: Alistrassa fed him about a tenth of it.
+
+**State at close:** Health Normal · Tokens not given at Session Eight · Gold 2 (+20 in the group fund).
+
+## Session Nine (2026-12-02)
+
+- Rolled Charisma 19 when [Ra](../NPC%20Sheets/Ra.md) got defensive about what he was. Fed her squirrels at the end of the day.
+- Took a vial of [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md)'s blood for blood alchemy.
+- Sat judging Bob, then
+- Charisma with disadvantage 14: the ancestor now rides on her forearm.
+- The ancestor does not know this mushroom. Adulterated forms turn up at [the Red Line](../Lore/Places/The%20Red%20Line.md); the true one is local to [Squishnestashire](../Lore/Places/Squishnestashire.md)'s munchkin candy forests. Mushrooms are creatures of death, and "we do know mushrooms". Pooled with the ancestor, Wisdom 8 plus 13 made 21.
+- Four times she has been alive, and each time it was a good idea to go home. Says the party should go home to the forest: [the Sharp Forest](../Lore/Sharp%20Forest.md).
+
+**State at close:** Health Normal · Tokens 2 · Gold 2 (+20 in the group fund).

@@ -3,7 +3,7 @@ description: "Lark's five squirrels: Larry, Curly, The Bald One I Think, Yes and
 tags: [npc]
 ---
 
-Lark's squirrels: Larry, Curly, The Bald One I Think, Yes and No. They ride around [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md)'s neck, a chain of them under her cloak. See [Friend of the Forest](../Mechanics/Abilities.md#friend-of-the-forest).
+Lark's squirrels: Larry, Curly, The Bald One I Think, Yes and No. They ride around [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md)'s neck, a chain of them under her cloak. See [Abilities > Friend of the Forest](../Mechanics/Abilities.md#friend-of-the-forest).
 
 ## WHAT THE PARTY KNOWS
 

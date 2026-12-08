@@ -24,7 +24,7 @@ economy of chits to get at them. She met [Tim](../NPC%20Sheets/Tim%20Aboul.md)
 at the [Restoration](../Lore/Places/Restoration.md) clinic, who explained that humans practise none of
 it. She met [Martha](../NPC%20Sheets/Martha%20Woolsworth.md) in procurement. She
 got past a blunt fairy receptionist to [Dean
-[[NPC Sheets/Dean Alistair|Alistair](../Player%20Materials/People%20You've%20Met.md#dean-alistair)]] of Restoration, an old elf in white, who had a funded post
+Alistair](../NPC%20Sheets/Dean%20Alistair.md) of Restoration, an old elf in white, who had a funded post
 that nobody wanted: karmic restoration. As he put it, the only people
 who care are the people who are currently dying. The last holder of the
 post had died at his desk of the same disease Alistrassa has. She took
@@ -59,7 +59,7 @@ She walks into Session Two wearing it: glasses with slide-in lenses, a
 blueprint for a reprogrammable rune projector, a notebook of people who
 owe her a favour, a post in Restoration, and a folio. She is also losing
 track of time, and the disease is why. See
-[Alistrassa's Lenses](../Mechanics/Items%20and%20Equipment.md#alistrassas-lenses).
+[Items and Equipment > Alistrassa's Lenses](../Mechanics/Items%20and%20Equipment.md#alistrassas-lenses).
 
 ## What your characters know
 

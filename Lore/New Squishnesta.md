@@ -14,7 +14,7 @@ The City is young — maybe four generations old. It has no walls: it just fades
 
 The traincars don't actually abnegate gravity — that's a common in-world misunderstanding. Abjurative runes on the underside of the cars and on the tracks repel each other, like positive and negative charges; a gentle push of evocation magic moves the cars along.
 
-**A cargo car is an open stone basin** — curved walls, no roof, and **no doors**. Freight goes in over the side and comes out the same way. So a car is a pit rather than a room: something inside it has total cover from anything shooting past, and no quick way out. Climbing in or out costs a move and an action both. The runes are easy to maintain in place, but sending a field technician out to fix or lay new ones is expensive — rune maintenance is presumed to be a large portion of the economy. The trains are set up for agriculture and goods, not people: [the College of Mages](../Lore/The%20College%20of%20Mages.md) benefits most from them politically, and mages can simply teleport via Derived conjuration. Fixed portal sites likely exist, controlled and rent-extracted. Line layout and its politics: [Trains](../Lore/Questing%20Time!%20Geography.md#trains).
+**A cargo car is an open stone basin** — curved walls, no roof, and **no doors**. Freight goes in over the side and comes out the same way. So a car is a pit rather than a room: something inside it has total cover from anything shooting past, and no quick way out. Climbing in or out costs a move and an action both. The runes are easy to maintain in place, but sending a field technician out to fix or lay new ones is expensive — rune maintenance is presumed to be a large portion of the economy. The trains are set up for agriculture and goods, not people: [the College of Mages](../Lore/The%20College%20of%20Mages.md) benefits most from them politically, and mages can simply teleport via Derived conjuration. Fixed portal sites likely exist, controlled and rent-extracted. Line layout and its politics: [Questing Time! Geography > Trains](../Lore/Questing%20Time!%20Geography.md#trains).
 
 [The Shire](../Lore/Places/Squishnestashire.md)'s agricultural output is mostly monocropping under somewhat austere practices — the surrounding environment pushed hard to subsist — plus a small seafaring trade of minor fishing and whaling off the northern coast.
 
@@ -42,13 +42,13 @@ The traincars don't actually abnegate gravity — that's a common in-world misun
 
 Stat blocks: [Stat Blocks](../Mechanics/Stat%20Blocks.md). Abilities: [Abilities](../Mechanics/Abilities.md).
 
-**The Munchkin** - humanoid small people, and a human subspecies carrying a trace of Elf blood too thin to illuminate them. See [Aspects and the Non-Illuminated](../Lore/Magic%20System.md#aspects-and-the-non-illuminated). Indigenous to the agricultural lands around the City, same as [Squishnestashire](../Lore/Places/Squishnestashire.md). Many are drawn in by economic opportunity; not everyone who comes escapes poverty. See [The Red Line](#key-locations). [Stats](../Mechanics/Stat%20Blocks.md#the-munchkin)
+**The Munchkin** - humanoid small people, and a human subspecies carrying a trace of Elf blood too thin to illuminate them. See [Magic System > Aspects and the Non-Illuminated](../Lore/Magic%20System.md#aspects-and-the-non-illuminated). Indigenous to the agricultural lands around the City, same as [Squishnestashire](../Lore/Places/Squishnestashire.md). Many are drawn in by economic opportunity; not everyone who comes escapes poverty. See [The Red Line](#key-locations). [Stats](../Mechanics/Stat%20Blocks.md#the-munchkin)
 
 **High Elves** - comical parodies of themselves. Long life spans, grace and airs, and a stagnant and decadent culture. [Stats](../Mechanics/Stat%20Blocks.md#high-elves)
 
 **Humans** - typically farmers and countryfolk. Salt of the earth. Hearty and no nonesense. [Stats](../Mechanics/Stat%20Blocks.md#humans)
 
-**Fey (Seelie)** - trickster spirits and faeries. [Stats](../Mechanics/Stat%20Blocks.md#fey-seelie); [Faerie's Grace](../Mechanics/Abilities.md#faeries-grace); [Trickster](../Mechanics/Abilities.md#trickster)
+**Fey (Seelie)** - trickster spirits and faeries. [Stats](../Mechanics/Stat%20Blocks.md#fey-seelie); [Abilities > Faerie's Grace](../Mechanics/Abilities.md#faeries-grace); [Abilities > Trickster](../Mechanics/Abilities.md#trickster)
 
 **Dwarves** - the City's industrial folk: train-depot logistics, and what fine industry happens locally — jewelry, weapons, armor, useful artifice. Hold [the Mechanics Guild](../Lore/Factions.md#the-mechanics-guild). [Stats](../Mechanics/Stat%20Blocks.md#dwarves)
 
@@ -72,7 +72,7 @@ The story the humans tell is harmonious: they came upon Munchkins who were gener
 
 # Important Characters
 
-**Bob (name TBD)** - Not to be confused with the party's Bob, a different Bob entirely. Publicly owns and runs [the Tavern](#key-locations), going by "Robert." [Stats](../NPC%20Sheets/Robert.md); [Well Connected](../Mechanics/Abilities.md#well-connected)
+**Bob (name TBD)** - Not to be confused with the party's Bob, a different Bob entirely. Publicly owns and runs [the Tavern](#key-locations), going by "Robert." [Stats](../NPC%20Sheets/Robert.md); [Abilities > Well Connected](../Mechanics/Abilities.md#well-connected)
 
 **Finnegan Bramblebush** - half Munchkin, half human, works out of [the Tavern](#key-locations). Hands out the Session Zero fetch-quest contract. [Stats](../NPC%20Sheets/Seamus.md)
 

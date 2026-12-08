@@ -13,13 +13,13 @@ Abilities modify a stat block. They may be permanent (true growth) or temporary 
 
 Roll Prowess or Instinct for all reactive rolls. This covers every reactive roll, not just Constitution.
 
-Holder: [Fey (Seelie)](../Mechanics/Stat%20Blocks.md#fey-seelie).
+Holder: [Stat Blocks > Fey (Seelie)](../Mechanics/Stat%20Blocks.md#fey-seelie).
 
 ## Trickster
 
 Roll all deception rolls as Planned Actions and with advantage.
 
-Holder: [Fey (Seelie)](../Mechanics/Stat%20Blocks.md#fey-seelie).
+Holder: [Stat Blocks > Fey (Seelie)](../Mechanics/Stat%20Blocks.md#fey-seelie).
 
 ## Agile
 
@@ -37,25 +37,25 @@ Holder: Patsy. The [Cloak of Shadows](../Mechanics/Items%20and%20Equipment.md#cl
 
 The holder sees perfectly in the dark. No light source, and no roll.
 
-Bright light costs the holder their perception. Before any check or reaction that depends on seeing or perceiving the environment, the holder first rolls Constitution. On a failure, they make that check at disadvantage. See [Dice and Rolls](../Mechanics/Questing%20Time!%20Mechanics.md#dice-and-rolls).
+Bright light costs the holder their perception. Before any check or reaction that depends on seeing or perceiving the environment, the holder first rolls Constitution. On a failure, they make that check at disadvantage. See [Questing Time! Mechanics > Dice and Rolls](../Mechanics/Questing%20Time!%20Mechanics.md#dice-and-rolls).
 
 The Constitution roll is not a check in its own right, and it carries no penalty of its own. It only decides whether the check that follows is rolled at disadvantage.
 
-[Sunglasses](../Mechanics/Items%20and%20Equipment.md#sunglasses) cancel the bright-light penalty outright.
+[Items and Equipment > Sunglasses](../Mechanics/Items%20and%20Equipment.md#sunglasses) cancel the bright-light penalty outright.
 
 This holds for every Drau, with no exception. Cave-dwelling and city-dwelling alike.
 
-Holder: [Drau](../Mechanics/Stat%20Blocks.md#drau).
+Holder: [Stat Blocks > Drau](../Mechanics/Stat%20Blocks.md#drau).
 
 ## Sweet Blood
 
-Sugar, nutmeg, and mad honey hit a Munchkin's body far harder than they hit anyone else's. A dose that barely registers on a human — a dessert, a sweetened drink — is enough to sedate, stimulate, or intoxicate a Munchkin outright. See [Substances](../Mechanics/Items%20and%20Equipment.md#substances).
+Sugar, nutmeg, and mad honey hit a Munchkin's body far harder than they hit anyone else's. A dose that barely registers on a human — a dessert, a sweetened drink — is enough to sedate, stimulate, or intoxicate a Munchkin outright. See [Items and Equipment > Substances](../Mechanics/Items%20and%20Equipment.md#substances).
 
 This only triggers for a character carrying Munchkin blood: one or more parents or grandparents Munchkin. A Fey character may perceive these substances differently, but takes no mechanical effect from them.
 
 The same blood runs the other way against most psychedelic compounds — Munchkins resist them, for reasons nobody has traced yet. This half of the ability stays undefined until a story goes looking for why.
 
-Holder: [The Munchkin](../Mechanics/Stat%20Blocks.md#the-munchkin).
+Holder: [Stat Blocks > The Munchkin](../Mechanics/Stat%20Blocks.md#the-munchkin).
 
 ## Ancient Instinct
 
@@ -65,7 +65,7 @@ When alignment matters for a check against an Illuminated creature, and the targ
 
 Non-Illuminated creatures can fake their alignment through deception or subterfuge, and fool an ordinary alignment-based check. Illuminated creatures cannot be fooled this way.
 
-Holders: [High Elves](../Mechanics/Stat%20Blocks.md#high-elves); [Fey (Seelie)](../Mechanics/Stat%20Blocks.md#fey-seelie); Devils; Demons. It will hold for Celestials too, once a Celestial block is written.
+Holders: [Stat Blocks > High Elves](../Mechanics/Stat%20Blocks.md#high-elves); [Stat Blocks > Fey (Seelie)](../Mechanics/Stat%20Blocks.md#fey-seelie); Stat Blocks > Devils; Stat Blocks > Demons. It will hold for Celestials too, once a Celestial block is written.
 
 # City Dweller Abilities
 
@@ -75,7 +75,7 @@ Traits that key to where a character was raised, not to their race. Any race may
 
 Strangers are not a problem for a city dweller.
 
-The holder ignores the default Misaligned tier. They start at **Neutral** with any faction they have no history with. See [Alignment](../Mechanics/Questing%20Time!%20Mechanics.md#alignment).
+The holder ignores the default Misaligned tier. They start at **Neutral** with any faction they have no history with. See [Questing Time! Mechanics > Alignment](../Mechanics/Questing%20Time!%20Mechanics.md#alignment).
 
 This does not apply to Enemy or Ally standing. Those tiers are earned, and the holder earns them like anyone else.
 
@@ -83,7 +83,7 @@ Optional second clause, if you want the ability to do more: the holder may ask t
 
 This is not a racial ability, and it is not tied to the Drau.
 
-Holders: [City Dwellers](../Mechanics/Stat%20Blocks.md#city-dwellers).
+Holders: [Stat Blocks > City Dwellers](../Mechanics/Stat%20Blocks.md#city-dwellers).
 
 # Character Abilities
 
@@ -117,9 +117,9 @@ Holder: [Pudge](../Player%20Sheets/Pudge.md).
 
 Major damage is treated as Minor damage on the holder's Health track — this delays them reaching Critical. May require a Prowess check to fit through small spaces. Advantage on Intimidation checks.
 
-**Racial:** Beefy is a **Giant and Half-Giant** racial ability — see [Giants](../Mechanics/Stat%20Blocks.md#giants) — not just Pudge's personal one.
+**Racial:** Beefy is a **Giant and Half-Giant** racial ability — see [Stat Blocks > Giants](../Mechanics/Stat%20Blocks.md#giants) — not just Pudge's personal one.
 
-Holders: [Giants](../Mechanics/Stat%20Blocks.md#giants), [Half-Giants](../Mechanics/Stat%20Blocks.md#half-giants); [Pudge](../Player%20Sheets/Pudge.md).
+Holders: [Stat Blocks > Giants](../Mechanics/Stat%20Blocks.md#giants), [Stat Blocks > Half-Giants](../Mechanics/Stat%20Blocks.md#half-giants); [Pudge](../Player%20Sheets/Pudge.md).
 
 ## Fairy Wings
 
@@ -189,6 +189,8 @@ For all checks, roll 2x dice pools. The GM secretly rolls a **d4** to set the lu
 
 **Crit-scale rolls.** For a rare high-stakes check rolled on a die larger than a d4 (e.g. a d100 to commune with a higher power), the GM may swap the d4 for wild results on the extremes of that die instead — a natural max or min triggering an outsized narrative outcome. GM's discretion; not a standing rule.
 
+**The deity die.** When Bob invokes the Moon or Yuhai, the d4 becomes a d100: even is advantage, odd is disadvantage, and the size picks the side. See [Questing Time! Mechanics > Bob's Moon casting](../Mechanics/Questing%20Time!%20Mechanics.md#bobs-moon-casting).
+
 Spelled **"Hubrisy"**, not "Hubris."
 
 ## Fungible
@@ -202,7 +204,7 @@ Your character has Disadvantage on rolls of a particular stat or pertaining to a
 
 ## Karmic Wasting
 
-A condition, not a gift. The character's karma is rotting: innate casting hurries it (roll Constitution or take physical damage), hurrying a task by casting costs a point of karmic damage per action, and at the end of the track there is no return. See [Karmic Damage](../Mechanics/Questing%20Time!%20Mechanics.md#karmic-damage). Only [Alistrassa](../Player%20Sheets/Alistrassa.md) carries it.
+A condition, not a gift. The character's karma is rotting: each innate cast she rolls Constitution, and a failure costs karmic damage, more for a bigger spell; once her karmic damage stands at Major or worse, a failed roll also costs physical damage. Her karma save keys off Constitution too; that is hers, not a universal rule. Hurrying a task by casting costs a point of karmic damage per action. At the end of the track there is no return. See [Questing Time! Mechanics > Karmic Damage](../Mechanics/Questing%20Time!%20Mechanics.md#karmic-damage). Only [Alistrassa](../Player%20Sheets/Alistrassa.md) carries it.
 
 ## Intimidating 
 Advantage on Intimidation checks.
@@ -212,7 +214,7 @@ Narratively your character finds money in unexpected places. After finding money
 
 ## Unarmed Strikes
 
-Removes the disadvantage an unarmed attack otherwise rolls with (see [Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat)) — the holder rolls Prowess normally when fighting bare-handed. Granted only where the character is narratively expected to fight well unarmed: a trained brawler, a martial artist, someone raised to it. Not a default; most characters stay at disadvantage unarmed.
+Removes the disadvantage an unarmed attack otherwise rolls with (see [Questing Time! Mechanics > Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat)) — the holder rolls Prowess normally when fighting bare-handed. Granted only where the character is narratively expected to fight well unarmed: a trained brawler, a martial artist, someone raised to it. Not a default; most characters stay at disadvantage unarmed.
 
 ## Beginner's Luck
 
@@ -244,7 +246,7 @@ Your attack may target one member of a unit. That member defends alone, with its
 
 Once per encounter, declare the outcome of any roll.
 
-See [Pantheon](../Lore/Magic%20System.md#pantheon).
+See [Magic System > Pantheon](../Lore/Magic%20System.md#pantheon).
 
 # Generic Abilities
 
@@ -264,17 +266,17 @@ Roll Instinct instead of Prowess for initiative.
 
 # Spells
 
-Spells for [Questing Time!](../Lore/Questing%20Time!%20A%20Primer.md). Casting rules: [Casting](../Mechanics/Questing%20Time!%20Mechanics.md#casting).
+Spells for [Questing Time!](../Lore/Questing%20Time!%20A%20Primer.md). Casting rules: [Questing Time! Mechanics > Casting](../Mechanics/Questing%20Time!%20Mechanics.md#casting).
 
 Spells are a subset of Abilities. A character can cast only if they hold the matching casting ability below. Spell slots are themselves treated as abilities and are granted the same way — through story beats, at the GM's discretion.
 
 Each spell entry should state:
 
 - **Source**: Innate, Derived, or Gifted.
-- **School**: per the affinity table in [Schools of Magic](../Lore/Magic%20System.md#schools-of-magic).
+- **School**: per the affinity table in [Magic System > Schools of Magic](../Lore/Magic%20System.md#schools-of-magic).
 - **Components**: Material, Somatic, Verbal (any combination).
 - **Action**: standard action, Ritual (Planned Action), or Planned Action for material components.
-- **Range**: the reach in zones, per [Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat). Omit it for a spell that only ever touches the caster or an adjacent ally.
+- **Range**: the reach in zones, per [Questing Time! Mechanics > Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat). Omit it for a spell that only ever touches the caster or an adjacent ally.
 - **Effect**: what the spell does at cantrip level.
 - **Upcast**: whether spending a higher slot adds dice to the casting check pool, or advances the stated effect. State which.
 
@@ -298,7 +300,7 @@ The difference is where the access comes from. A Sorcerer casts innately because
 
 A character may hold this alongside a learned channel, and one is not a cover for the other.
 
-**Every Celestial has two faces** — a person's shape in the Celestial Sphere, a heavenly body in the material world (see [The Immaterial Planes](../Lore/Magic%20System.md#the-immaterial-planes)). This block describes the manifested, material-world body, and that body can be killed.
+**Every Celestial has two faces** — a person's shape in the Celestial Sphere, a heavenly body in the material world (see [Magic System > The Immaterial Planes](../Lore/Magic%20System.md#the-immaterial-planes)). This block describes the manifested, material-world body, and that body can be killed.
 
 **Manifestation clause.** Killing a Celestial's manifestation actually harms the Celestial, scaled to its Order. Harm runs one level up, scaled to the piece. A being of small Order dies when its manifestation is killed. A larger piece, killed, **diminishes** the Celestial's Order by a karmic amount. Killing a Greater aspect of Ra may diminish Ra. Killing Ra, a Major aspect, may put the Sun in peril.
 
@@ -325,10 +327,10 @@ General to every Gifted caster, not Iter-specific — [Lark](../Player%20Sheets/
 ### Healing Spore Cloud
 
 - **Source**: Gifted.
-- **School**: Restoration. Aligned for Gifted — the center-cut case for this source. See [Schools of Magic](../Lore/Magic%20System.md#schools-of-magic).
+- **School**: Restoration. Aligned for Gifted — the center-cut case for this source. See [Magic System > Schools of Magic](../Lore/Magic%20System.md#schools-of-magic).
 - **Components**: Verbal or Somatic — either alone is enough. No material component, so the spell does not force a Planned Action. A bound caster (arms restrained, mouth free) casts through Verbal; a gagged caster (mouth restrained, arms free) casts through Somatic. Bound and gagged together, they cannot cast it.
 - **Action**: Action only, once per turn. It **cannot** be cast as a reaction.
-- **Range**: Two zones. See [Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat).
+- **Range**: Two zones. See [Questing Time! Mechanics > Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat).
 - **Effect**: A cloud of spores bursts from the caster in a **cone**. Every friendly target in the cone heals one step on the Health track. Duration is one turn of combat at entry level.
 - **Upcast**: Advances the effect, not the dice pool. Duration grows first — more turns of combat, and eventually permanent. A later add-on deals 1 damage per step to enemies in the cone, which makes the spell AoE damage as well as healing.
 - **Dual option**: The cloud now heals friends and hurts enemies in the cone. To do both at once the caster rolls Charisma against DC 10. On a failure the GM rolls and both sides are healed or both are hurt. Later upgrades make the split automatic. The same cantrip, not a second spell. The caster's head can also glow, on command, as a lesser light.
@@ -339,19 +341,19 @@ Growth runs on two tracks at once: stronger versions of the cantrip that still b
 
 The spell is ranged, not touch. That was a deliberate trade. A touch version would heal harder and clear status effects, but it would put the caster in melee — see the D4 Constitution on [Iter Bravus](../Player%20Sheets/Iter%20Bravus.md).
 
-**Healing scales with the party's attunement.** The spell heals harder as the party grows closer to the caster. This is a growth axis of its own, separate from the duration upcast above, and it is earned in play rather than bought. It suits the source: Gifted magic is relationship maintenance. See [Pantheon](../Lore/Magic%20System.md#pantheon).
+**Healing scales with the party's attunement.** The spell heals harder as the party grows closer to the caster. This is a growth axis of its own, separate from the duration upcast above, and it is earned in play rather than bought. It suits the source: Gifted magic is relationship maintenance. See [Magic System > Pantheon](../Lore/Magic%20System.md#pantheon).
 
-**Enemy alignment does not matter here.** The spell targets friends, so where the enemies stand is simply not a consideration for the healing. This closes what was an open question. Once the damage add-on is taken, alignment does apply — at that point the spell targets enemies too. For the general rule on alignment and Gifted magic, see [Alignment](../Mechanics/Questing%20Time!%20Mechanics.md#alignment).
+**Enemy alignment does not matter here.** The spell targets friends, so where the enemies stand is simply not a consideration for the healing. This closes what was an open question. Once the damage add-on is taken, alignment does apply — at that point the spell targets enemies too. For the general rule on alignment and Gifted magic, see [Questing Time! Mechanics > Alignment](../Mechanics/Questing%20Time!%20Mechanics.md#alignment).
 
 Holder: [Iter Bravus](../Player%20Sheets/Iter%20Bravus.md).
 
 ### Hallucination Gas
 
 - **Source**: Gifted.
-- **School**: Transmutation (Illusion). Misaligned for Gifted — this is a real contested roll, not an easy win, which matches the affinity table. See [Schools of Magic](../Lore/Magic%20System.md#schools-of-magic).
+- **School**: Transmutation (Illusion). Misaligned for Gifted — this is a real contested roll, not an easy win, which matches the affinity table. See [Magic System > Schools of Magic](../Lore/Magic%20System.md#schools-of-magic).
 - **Components**: Material — gas charges, three to start. Charges are consumed on use; refilled through foraging (a Charisma check, trivial for common reagents within the forest domain — see [Lark's](../Player%20Sheets/Lark%20Myca%20Roux.md) attunement notes).
 - **Action**: Not yet pinned down — treat as Action only until a session forces the reaction question, matching [Healing Spore Cloud](#healing-spore-cloud).
-- **Range**: Cone, two zones. See [Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat).
+- **Range**: Cone, two zones. See [Questing Time! Mechanics > Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat).
 - **Effect**: A gas cone bursts out from the caster. Each target rolls Constitution against the caster's Charisma. On a loss, the target is [Tripping](../Mechanics/Questing%20Time!%20Mechanics.md#conditions).
 - **Upcast**: Not yet decided — likely advances the effect (duration of Tripping, or a wider cone) rather than the dice pool, matching the pattern of the other Gifted cantrips here.
 
@@ -380,7 +382,7 @@ Holder: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
 ### Commune with Ancestors
 
 - **Source**: Gifted.
-- **School**: Divination. Misaligned for Gifted: a real contested roll, not an easy win, same as [Hallucination Gas](#hallucination-gas). See [Schools of Magic](../Lore/Magic%20System.md#schools-of-magic).
+- **School**: Divination. Misaligned for Gifted: a real contested roll, not an easy win, same as [Hallucination Gas](#hallucination-gas). See [Magic System > Schools of Magic](../Lore/Magic%20System.md#schools-of-magic).
 - **Components**: Material and Somatic — a mushroom-trip ritual that carries the caster into the [Feywild](../Lore/Magic%20System.md#the-feywild), where Fae dead go. Forces a Planned Action; this is not something cast mid-fight.
 - **Action**: Ritual (Planned Action).
 - **Range**: Self.
@@ -388,6 +390,17 @@ Holder: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
 - **Upcast**: Not yet decided.
 
 Holder: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
+
+### Electric Bolt
+
+- **Source**: Derived. **School**: Evocation. See [Magic System > Schools of Magic](../Lore/Magic%20System.md#schools-of-magic).
+- **Components**: Not set.
+- **Action**: Standard action.
+- **Range**: Two zones. A third zone imposes disadvantage ([Questing Time! Mechanics > Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat)).
+- **Effect**: A homing bolt of electricity, the Magic Missile slot. The caster rolls Intelligence against the target's Wisdom. The bolt cannot be dodged. Electric damage.
+- **Upcast**: Not set.
+
+Holder: the gnome tinkerer who joins at Session Ten (not yet named).
 
 ### Alistrassa's cantrips
 
@@ -402,7 +415,7 @@ Holder: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
 - **School**: Abjuration and Evocation. Both are Neutral for Gifted, so nothing mechanical rides on the call. Not a new "hybrid" category — the ruling is just to list both schools a spell touches rather than invent one.
 - **Components**: Verbal or Somatic — either alone is enough. No material component, so the spell does not force a Planned Action. A bound caster (arms restrained, mouth free) casts through Verbal; a gagged caster (mouth restrained, arms free) casts through Somatic. Bound and gagged together, they cannot cast it.
 - **Action**: Castable as an action **or** as a reaction. Cast as an action, it cannot also be cast as a reaction that turn; other reactions the caster has are unaffected.
-- **Range**: Two zones. See [Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat).
+- **Range**: Two zones. See [Questing Time! Mechanics > Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat).
 - **Effect**: A large mushroom springs into existence and takes the blow. Incoming damage is reduced by one step on the Health track. Cast it on the caster or on one ally.
 - **Upcast**: Advances the effect, not the dice pool. Either more reactions per round, or stronger protection.
 
@@ -413,6 +426,16 @@ The shield blocks physical attacks and Evocation only. It does nothing against t
 The spell is modeled on *Shield* from Dungeons & Dragons. That was a spec reference, not a name.
 
 Holder: [Iter Bravus](../Player%20Sheets/Iter%20Bravus.md).
+
+### Bark Skin
+
+**Not yet hers.** Offered by [the Red Lady](../NPC%20Sheets/Red%20Lady.md): the holder's skin turns hard like the bark of a tree. Iter asked for it to make her less squishy. Mechanics are not set.
+
+**Her colour.** The Red Lady first saw her in gray and black and wanted more colour. Iter chose dark green and purple, green for her own spores, and said she is not an extension of the Red Lady. Red was her first thought.
+
+**To earn it,** she first befriends a tree and a purple mushroom.
+
+Holder (working toward): [Iter Bravus](../Player%20Sheets/Iter%20Bravus.md).
 
 ### Greater Invisibility
 

@@ -7,7 +7,7 @@ Default stat blocks for [Questing Time!](../Lore/Questing%20Time!%20A%20Primer.m
 
 Each character holds one D20, one D12, one D10, one D8, one D6, and one D4. Assign one die to each stat. Every block below is a permutation of that set.
 
-These are the default blocks for **any** character of a given race — player character or NPC alike. There is no separate "playable race" restriction. Adjust individual NPCs from their racial default as the story calls for it, the same way a player would advance their own character (see [Advancement](../Mechanics/Questing%20Time!%20Mechanics.md#advancement)).
+These are the default blocks for **any** character of a given race — player character or NPC alike. There is no separate "playable race" restriction. Adjust individual NPCs from their racial default as the story calls for it, the same way a player would advance their own character (see [Questing Time! Mechanics > Advancement](../Mechanics/Questing%20Time!%20Mechanics.md#advancement)).
 
 # Quick Reference
 
@@ -47,11 +47,11 @@ Racial abilities are unchanged by the skew. Each race below lists its three skew
 
 ## The Munchkin
 
-Humanoid small people — and a human subspecies, carrying a trace of Elf blood too thin to illuminate them. Non-Illuminated; an aspect of Gaia, the same as any human. See [Aspects and the Non-Illuminated](../Lore/Magic%20System.md#aspects-and-the-non-illuminated). Resides in: [New Squishnesta](../Lore/New%20Squishnesta.md).
+Humanoid small people — and a human subspecies, carrying a trace of Elf blood too thin to illuminate them. Non-Illuminated; an aspect of [Gaia](../NPC%20Sheets/Gaia.md), the same as any human. See [Magic System > Aspects and the Non-Illuminated](../Lore/Magic%20System.md#aspects-and-the-non-illuminated). Resides in: [New Squishnesta](../Lore/New%20Squishnesta.md).
 
 D20 Charisma; D12 Instinct; D10 Constitution; D8 Wisdom; D6 Intelligence; D4 Prowess.
 
-Abilities: [Sweet Blood](../Mechanics/Abilities.md#sweet-blood).
+Abilities: [Abilities > Sweet Blood](../Mechanics/Abilities.md#sweet-blood).
 
 Caster skews — Derived: Wis D20 · Int D12 · Con D10 · Pro D8 · Cha D6 · Ins D4 · Innate: Con D20 · Pro D12 · Wis D10 · Int D8 · Cha D6 · Ins D4 · Gifted: Cha D20 · Ins D12 · Con D10 · Pro D8 · Wis D6 · Int D4. See [Skews](#skews).
 
@@ -59,9 +59,25 @@ Caster skews — Derived: Wis D20 · Int D12 · Con D10 · Pro D8 · Cha D6 · I
 
 Comical parodies of themselves. Long life spans, grace and airs, and a stagnant and decadent culture. Illuminated. Resides in: [New Squishnesta](../Lore/New%20Squishnesta.md).
 
+**Homeland.** Elves have a homeland they migrate to, away from the other peoples. Open: where the homeland lies,
+
+**Ages.** Elves do not die of old age. They mature slowly: fifty or sixty is an early teenager. They bear few children, so lineages run long and stay easy to trace, son of son of son down the line, and parents matter. Ages mix: a death at two hundred is a tragedy, and someone is still kicking after a thousand years.
+
+**Rumspringa.** Young elves go out among the other peoples on the continent, to see cultures. The holiday can last centuries. Most come home.
+
+**Standing.** Status tracks access to the motions of magic. Elves move magic that is already moving, and they read society as the order of people who can do it. "What's a non-mage?" A wizard is a nerd; the elven answer is just do it, loser.
+
+**Our own.** Not supremacist in so many words. Nothing wrong with the mortal peoples, they say, and they help where they can, but they are not elves, and we take care of our own. It shows as charity. [The College of Mages](../Lore/The%20College%20of%20Mages.md) began as that: a mission to educate the poor humans.
+
+**Clinics.** Elven healing is sitting the patient down and humming until they align with the universe. A restoration clinic is an array of pillows, chill music, and trance until the patient is aligned.
+
+**Arts.** Magic does the chores, so elves are gracefully incompetent. They tell good stories, and the elven bard is great. Elves who paint are rare, and most live on the continent, where they chose to join the rest of society.
+
+Branches and neighbours: [Magic System > The Karmic Order](../Lore/Magic%20System.md#the-karmic-order).
+
 D20 Wisdom; D12 Prowess; D10 Instinct; D8 Intelligence; D6 Constitution; D4 Charisma.
 
-Abilities: [Ancient Instinct](../Mechanics/Abilities.md#ancient-instinct).
+Abilities: [Abilities > Ancient Instinct](../Mechanics/Abilities.md#ancient-instinct).
 
 Caster skews — Derived: Wis D20 · Int D12 · Pro D10 · Con D8 · Ins D6 · Cha D4 · Innate: Pro D20 · Con D12 · Wis D10 · Int D8 · Ins D6 · Cha D4 · Gifted: Ins D20 · Cha D12 · Wis D10 · Int D8 · Pro D6 · Con D4. See [Skews](#skews).
 
@@ -79,7 +95,7 @@ Trickster spirits and faeries. Illuminated. Resides in: [New Squishnesta](../Lor
 
 D20 Prowess; D12 Charisma; D10 Instinct; D8 Wisdom; D6 Intelligence; D4 Constitution.
 
-Abilities: [Faerie's Grace](../Mechanics/Abilities.md#faeries-grace); [Trickster](../Mechanics/Abilities.md#trickster); [Ancient Instinct](../Mechanics/Abilities.md#ancient-instinct).
+Abilities: [Abilities > Faerie's Grace](../Mechanics/Abilities.md#faeries-grace); [Abilities > Trickster](../Mechanics/Abilities.md#trickster); [Abilities > Ancient Instinct](../Mechanics/Abilities.md#ancient-instinct).
 
 Caster skews — Derived: Wis D20 · Int D12 · Pro D10 · Con D8 · Cha D6 · Ins D4 · Innate: Pro D20 · Con D12 · Cha D10 · Ins D8 · Wis D6 · Int D4 · Gifted: Cha D20 · Ins D12 · Pro D10 · Con D8 · Wis D6 · Int D4. See [Skews](#skews).
 
@@ -89,9 +105,9 @@ Caster skews — Derived: Wis D20 · Int D12 · Pro D10 · Con D8 · Cha D6 · I
 
 D20 Instinct; D12 Wisdom; D10 Intelligence; D8 Charisma; D6 Constitution; D4 Prowess.
 
-Abilities: [Night Vision](../Mechanics/Abilities.md#night-vision).
+Abilities: [Abilities > Night Vision](../Mechanics/Abilities.md#night-vision).
 
-Night vision holds for every Drau, with no exception — cave-dwelling and city-dwelling alike. A Drau sees perfectly in the dark. In bright light, a Drau rolls Constitution before any check that depends on perceiving the environment, and fails that roll into disadvantage on the check. [Sunglasses](../Mechanics/Items%20and%20Equipment.md#sunglasses) cancel the penalty. [Night Vision](../Mechanics/Abilities.md#night-vision) holds the full mechanic.
+Night vision holds for every Drau, with no exception — cave-dwelling and city-dwelling alike. A Drau sees perfectly in the dark. In bright light, a Drau rolls Constitution before any check that depends on perceiving the environment, and fails that roll into disadvantage on the check. [Items and Equipment > Sunglasses](../Mechanics/Items%20and%20Equipment.md#sunglasses) cancel the penalty. [Abilities > Night Vision](../Mechanics/Abilities.md#night-vision) holds the full mechanic.
 
 City Drau also hold [Smoothtalker](#smoothtalker). That is a city-dweller trait, not a racial one — see [City Dwellers](#city-dwellers).
 
@@ -119,9 +135,9 @@ Caster skews — Derived: Wis D20 · Int D12 · Con D10 · Pro D8 · Cha D6 · I
 
 D20 Constitution; D12 Prowess; D10 Instinct; D8 Wisdom; D6 Charisma; D4 Intelligence.
 
-Abilities: [Beefy](../Mechanics/Abilities.md#beefy) — racial, holds for Giants and Half-Giants both.
+Abilities: [Abilities > Beefy](../Mechanics/Abilities.md#beefy) — racial, holds for Giants and Half-Giants both.
 
-**Non-Illuminated** — an aspect of Gaia. See [Aspects and the Non-Illuminated](../Lore/Magic%20System.md#aspects-and-the-non-illuminated).
+**Non-Illuminated** — an aspect of [Gaia](../NPC%20Sheets/Gaia.md). See [Magic System > Aspects and the Non-Illuminated](../Lore/Magic%20System.md#aspects-and-the-non-illuminated).
 
 ## Half-Giants
 
@@ -159,7 +175,7 @@ A swarm is one block in one zone. It acts once per round; on that turn it rolls 
 
 Already built: race block, a Derived caster skew and Wizardry (see [Skews](#skews)). Humans: Int D20 · Wis D12 · Con D10 · Pro D8 · Cha D6 · Ins D4. The levers:
 
-- **School.** A label, `Wizardry (Transmutation)` as on `@EUSTACE`. It sets the default spell, cast at Common reach (three zones, or one Health step to one target; see [Reach by level](../Lore/Magic%20System.md#reach-by-level)), and the skew below. The race's six dice stay. Only their order moves.
+- **School.** A label, `Wizardry (Transmutation)` as on `@EUSTACE`. It sets the default spell, cast at Common reach (three zones, or one Health step to one target; see [Magic System > Reach by level](../Lore/Magic%20System.md#reach-by-level)), and the skew below. The race's six dice stay. Only their order moves.
 
   | School | Default spell |
   | --- | --- |
@@ -181,7 +197,7 @@ Already built: race block, a Derived caster skew and Wizardry (see [Skews](#skew
   | Divination | reactive | Emotional, Mental, Physical |
   | Restoration | reactive | Emotional, Physical, Mental |
 
-- **Skill, by reach.** Student is Lesser. Wizard is Common. Master is Greater reach and a Greater tier (see Creature Tiers).
+- **Skill, by reach.** Student is Lesser. Wizard is Common. Master is Greater reach and a Greater tier (see Questing Time! Mechanics > Creature Tiers).
 - **Practice.** **Inscriber** ([Prepared](../Mechanics/Abilities.md#prepared); slow, needs ink; smudge the line). **Incanter** ([Quick](../Mechanics/Abilities.md#quick); loud; silence it). **Psionic** (no voice tell; a break in concentration).
 
 Existing school wizards, such as `@EUSTACE`, keep their dice. The skew applies to new ones.
@@ -206,7 +222,7 @@ Weakness: Int D4. A lure, trap or false trail works. Add a Tier die for a bigger
 
 `@LT` — the team's race block and skew, **Greater tier**, its own initiative, and one grab-bag ability. **Rally:** it spends its action and each unit gets advantage on its next roll, which auto-succeeds. When it falls, each unit rolls at disadvantage for one round. Example, pirate lieutenant: `Pro D12 · Con D10 · Int D6 · Wis D8 · Cha D20 ×2 · Ins D4`, [Reckless](../Mechanics/Abilities.md#reckless).
 
-A lieutenant is a named block beside its units (see [Units](../Mechanics/Questing%20Time!%20Mechanics.md#units)).
+A lieutenant is a named block beside its units (see [Questing Time! Mechanics > Units](../Mechanics/Questing%20Time!%20Mechanics.md#units)).
 
 # City Dwellers
 
@@ -214,7 +230,7 @@ Some traits key to where a character was raised, not to their race. Any race can
 
 ## Smoothtalker
 
-[Smoothtalker](../Mechanics/Abilities.md#smoothtalker) is a city-dweller trait. It is not a racial ability, and it is not tied to the Drau.
+[Abilities > Smoothtalker](../Mechanics/Abilities.md#smoothtalker) is a city-dweller trait. It is not a racial ability, and it is not tied to the Drau.
 
 Holders:
 - Some characters of [New Squishnesta](../Lore/New%20Squishnesta.md), case by case.

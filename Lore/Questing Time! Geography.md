@@ -20,7 +20,7 @@ Squish Nesta is the world. Nobody knows what happened to Old Squishnesta. Some s
 
 Colloquially "the City." A techno-magical metropolis of fifty to a hundred thousand people, maybe four generations old, with no walls: it fades outward, less and less dense, until it is all pastoral. It sits inland, on a river with a waterfall, with [the Castle](../Lore/Places/The%20Castle.md) on a cliff at its heart and [the College of Mages](../Lore/The%20College%20of%20Mages.md) abutting it. Freight trains float in on abjurative runes with [the Shire](../Lore/Places/Squishnestashire.md)'s produce. It smells faintly of bubblegum.
 
-Its districts: the Castle and the College; the General Market, the Commons and [the Tavern](../Lore/Places/The%20Tavern.md) in a cluster near the centre; the Whitecourse, where the aristocracy lives; a light industrial quarter; the Train Station where the lines converge; and **[the Red Line](../Lore/Places/The%20Red%20Line.md)**, the Munchkin district, ringed by a band of red brick eight or ten bricks deep, where the candy is a drug and five families run the trade. The Red Line has its own tavern, a well, an anarchist's library, and, at its edge opposite the Castle, a rusted and half-disused **train depot**. The sewers run into the caves below. Full entries: [Key Locations](../Lore/New%20Squishnesta.md#key-locations).
+Its districts: the Castle and the College; the General Market, the Commons and [the Tavern](../Lore/Places/The%20Tavern.md) in a cluster near the centre; the Whitecourse, where the aristocracy lives; a light industrial quarter; the Train Station where the lines converge; and **[the Red Line](../Lore/Places/The%20Red%20Line.md)**, the Munchkin district, ringed by a band of red brick eight or ten bricks deep, where the candy is a drug and five families run the trade. The Red Line has its own tavern, a well, an anarchist's library, and, at its edge opposite the Castle, a rusted and half-disused **train depot**. The sewers run into the caves below. Full entries: [New Squishnesta > Key Locations](../Lore/New%20Squishnesta.md#key-locations).
 
 # Squishnestashire
 
@@ -36,7 +36,7 @@ The only named village in [the Shire](../Lore/Places/Squishnestashire.md), where
 
 ## Trains
 
-The abjurative lines run radially out from the City, with little or no connection between villages. That is a design, not an accident: it keeps [the Shire](../Lore/Places/Squishnestashire.md)'s villages from organising against the City, and it makes the region's politics extractive. Mechanism and economics: [The Trains](../Lore/New%20Squishnesta.md#the-trains).
+The abjurative lines run radially out from the City, with little or no connection between villages. That is a design, not an accident: it keeps [the Shire](../Lore/Places/Squishnestashire.md)'s villages from organising against the City, and it makes the region's politics extractive. Mechanism and economics: [New Squishnesta > The Trains](../Lore/New%20Squishnesta.md#the-trains).
 
 ## Questing Boards
 

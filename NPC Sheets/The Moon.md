@@ -3,7 +3,7 @@ description: The Moon, a Majestic Celestial; Bob's magic runs through her, and t
 tags: [npc]
 ---
 
-The Moon: a Majestic Celestial, "her". Since Session Five [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md) casts through her: he asks, nicely, and she answers. See [Pantheon](../Lore/Magic%20System.md#pantheon).
+The Moon: a Majestic Celestial, "her". Since Session Five [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md) casts through her: he asks, nicely, and she answers. See [Magic System > Pantheon](../Lore/Magic%20System.md#pantheon).
 
 ## WHAT THE PARTY KNOWS
 

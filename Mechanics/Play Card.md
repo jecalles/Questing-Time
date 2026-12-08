@@ -55,9 +55,9 @@ The resolution system for combat and most contests. Each cell is **attacker win%
 | **d12** | 73 / 8 | 66 / 8 | 60 / 8 | 53 / 8 | 46 / 8 | 30 / 5 |
 | **d20** | 83 / 5 | 79 / 5 | 74 / 5 | 70 / 5 | 65 / 5 | 48 / 5 |
 
-Ties are common on small dice, rare on big ones; a same-size fight is close to even but never exact; the bigger die never dominates as hard as its face count suggests. Full explanation: [Win / Tie Matrix](../Mechanics/Dice%20Probability%20Reference.md#win--tie-matrix).
+Ties are common on small dice, rare on big ones; a same-size fight is close to even but never exact; the bigger die never dominates as hard as its face count suggests. Full explanation: [Dice Probability Reference > Win / Tie Matrix](../Mechanics/Dice%20Probability%20Reference.md#win--tie-matrix).
 
-Margin-band odds per matchup — how often a given fight lands in each damage band above — are in [Margin Bands (Combat Outcome Table)](../Mechanics/Dice%20Probability%20Reference.md#margin-bands-combat-outcome-table).
+Margin-band odds per matchup — how often a given fight lands in each damage band above — are in [Dice Probability Reference > Margin Bands (Combat Outcome Table)](../Mechanics/Dice%20Probability%20Reference.md#margin-bands-combat-outcome-table).
 
 ---
 
@@ -116,7 +116,7 @@ Advantage pushes the whole curve up; disadvantage pulls it down — bigger dice 
 ## Initiative
 
 - Roll Prowess (exploding) once per combat — holds for the whole fight, all rounds.
-- Some abilities allow rolling Instinct instead ([Quick](../Mechanics/Abilities.md#quick)).
+- Some abilities allow rolling Instinct instead ([Abilities > Quick](../Mechanics/Abilities.md#quick)).
 - **Ties**: bigger Prowess die wins (d12 beats d8) regardless of roll. Same die size → GM decides.
 - All combat actions are Snap Decisions by default (no Determination Token assist) unless an ability says otherwise.
 

@@ -3,7 +3,7 @@ description: Story log for Pudge — what happened to him at the table, one sect
 tags: [player-reference, session-log]
 ---
 
-Sheet: [Pudge](../Player%20Sheets/Pudge.md).
+Sheet: [Player Sheets/Pudge](../Player%20Sheets/Pudge.md).
 
 ## Session Zero (2026-08-29)
 
@@ -67,3 +67,33 @@ Asked [Finnegan](../NPC%20Sheets/Seamus.md) the practical questions (which way i
 - Curled up to sleep in the library the way he always does: three circles, then the floor.
 
 **State at close:** Health Normal · Tokens 4 · Gold 20 (+20 in the group fund).
+
+## Session Seven (2026-10-15)
+
+- Up before the others, trimming his nails. Had put [Seamus](../NPC%20Sheets/Seamus.md) to bed in a cage with the moth. The cage was gone, and so was Seamus.
+- Found [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md)'s large bare footprints out of the door (Intelligence 7). Took [The Bald One I Think](../NPC%20Sheets/Lark's%20Squirrels.md) from [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md), and carried Bob back to [the College](../Lore/The%20College%20of%20Mages.md) from under [the squirrel tree](../Lore/Places/The%20Squirrel%20Tree.md) rather than leave him there.
+- Recalled the death rune on a high roll: a professional's rushed job on a quarter folio, not in the draftsman's own ink, perhaps with no countersign and no report back to the caster. The underdean's chewing-out was about the man and the place, not the rune.
+- Of the sand and where it came from: "Bob is a strategic resource."
+- Put Bob on a sofa in a College reception and found himself looking at a wizard at a ledger, and an inkwell with black ink in it, not blue. Skittish, being back; wants a full belly and for the responsibility to be somebody else's.
+
+**State at close:** Health Normal · Tokens 3 · Gold 20 (+20 in the group fund).
+
+## Session Eight (2026-11-25)
+
+- Back at the reception, saw the black inkwell and a shy faun beside it. Reached for him; the faun blinded him with a flash and went invisible down a hallway. Followed. Set his weapon, a big mastodon finger, on the floor to show he meant no harm.
+- Told him he does not fully work for [the College](../Lore/The%20College%20of%20Mages.md), an Igor of sorts, and asked his name: Patsy Scapegoat. Patsy flinched at the College's name, said they had made him do things, that no one could know, and that nobody had asked what he wanted in a long time. [Pudge](../Player%20Sheets/Pudge.md) hugged him. Patsy rides on his shoulder and smells of evergreen and pine.
+- Arrived with Patsy at the figure, and caught him in a chokehold when he woke. He broke it.
+- Walked the stair past the reception desk and the black ink to the room where he had sat many times across from [Thornbush](../NPC%20Sheets/Mark%20Thornbush.md). Thornbush was not there. Found his own cubby, N0288/A, with notebooks of College notes, a dried flower and colored rocks. The oldest sign. [Munge](../NPC%20Sheets/Munge.md)'s armor was in N0241, struck through with a red X.
+- Explained the concept of "brothers" to the one-day-old N0008, who took Pudge as an older brother. Patsy shuddered in the numbered halls.
+
+**State at close:** Health Normal · Tokens not given at Session Eight · Gold 20 (+20 in the group fund).
+
+## Session Nine (2026-12-02)
+
+- Crossed the stretched hall with the party and touched the empty chair: oddly cool for a seat someone had just sat in. Leaving, the space put them at the stair-head at once.
+- Asked [Alistrassa](../Player%20Sheets/Alistrassa.md) for stronger anti-magic runes. She wrote an elaboration on his armor so the dampening extends to a body he touches and wills it onto. The armor work runs over the days before the road.
+- Declared a pull toward [the Sharp Forest](../Lore/Sharp%20Forest.md) from the books he read there as a boy.
+- Picked up a magical daisy where he stepped.
+- In the doorway of Alistrassa's office he talked to Patsy. Charisma 4 pooled with Patsy's Insight 3 made 7: Patsy shivered about something big and scary in the hall. Insight 12: Patsy has not been able to trust any people, but trusts [Pudge](../Player%20Sheets/Pudge.md), and cannot say more here.
+
+**State at close:** Health Normal · Tokens 3 · Gold 20 (+20 in the group fund).

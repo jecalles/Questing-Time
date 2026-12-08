@@ -3,7 +3,7 @@ description: Sharp Forest overview and the factions in it — the Forest Fae, wi
 tags: [geography, faction, world-lore]
 ---
 
-Dense forest and bogs only sparsely populated at its perimeter. The name comes from the density and bite of the vegetation, not from the silicon inside. Deep inside, where no one but the Wild ones live, are weird artifacts from a bygone era. Huge silicon monoliths innervated by trees and mycelia hum and glow with pulsating bioenergetic resonance.
+Dense forest and bogs only sparsely populated at its perimeter. The name comes from the density and bite of the vegetation, not from the silicon inside. The silicon is sand, the same Bardo material Alistrassa carries. Deep inside, where no one but the Wild ones live, are weird artifacts from a bygone era. Huge silicon monoliths innervated by trees and mycelia hum and glow with pulsating bioenergetic resonance.
 
 # Factions
 

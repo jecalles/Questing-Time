@@ -5,7 +5,7 @@ tags: [geography, faction, npc, world-lore]
 
 # The College of Mages
 
-The seat of Derived magic in [New Squishnesta](../Lore/New%20Squishnesta.md), abutting [the Castle](../Lore/Places/The%20Castle.md). "The Harvard of the wizarding world." On the inside, a party school that runs on who you know. The faction is [The College of Mages](../Lore/Factions.md#the-college-of-mages); this note is the building and the people in it.
+The seat of Derived magic in [New Squishnesta](../Lore/New%20Squishnesta.md), abutting [the Castle](../Lore/Places/The%20Castle.md). "The Harvard of the wizarding world." On the inside, a party school that runs on who you know. The faction is [Factions > The College of Mages](../Lore/Factions.md#the-college-of-mages); this note is the building and the people in it.
 
 # The Hexagon
 
@@ -20,13 +20,13 @@ Six schools, a spire each, small rooms off every spire, one shared quad in the m
 | **Divination** | The College's archaeology: the obsidian, the digs. Not yet walked. | — |
 | **Conjuration** | Not yet walked. Dungeons underneath: trapped creatures, demons. When something gets out, Conjuration feeds the deep — a Kraken comes down through a portal, upside down, and takes it. | — |
 
-**The ring.** Six vertices round the quad, a spire at each. Picture the clock: [Evocation](../Lore/Places/Evocation.md) at nine, [Abjuration](../Lore/Places/Abjuration.md) at three, straight across the quad from it. Nine is the Castle side. Opposite schools face each other, so Conjuration and Divination share a diagonal, and [Restoration](../Lore/Places/Restoration.md) and [Transmutation](../Lore/Places/Transmutation.md) the other. Which vertex each takes is not set.
+**The ring.** Six vertices round [the quad](../Lore/Places/The%20Quad.md), a spire at each. Picture the clock: [Evocation](../Lore/Places/Evocation.md) at nine, [Abjuration](../Lore/Places/Abjuration.md) at three, straight across the quad from it. Nine is the Castle side. Opposite schools face each other, so Conjuration and Divination share a diagonal, and [Restoration](../Lore/Places/Restoration.md) and [Transmutation](../Lore/Places/Transmutation.md) the other. Which vertex each takes is not set.
 At nine, Evocation's hallway runs on past the vertex and splits three ways: out to the City, so the fire wizards have their amphitheatre and the open air; on to the reading room and the bureaucratic offices; and down, by a stairwell, to the dungeons. Each school has stairs to its own dungeons, a second hexagon under the first.
 
 **The offices** are not schools. They sit on the Bureaucratic Council, below, and the day-to-day runs through them.
 
 - **[Procurement](../Lore/Places/Procurement.md).** [Martha](../NPC%20Sheets/Martha%20Woolsworth.md)'s. Every school's errand for paper, ink, folio or glass goes through her.
-- **Ways and Means.** Where the money is. On [the Castle](../Lore/Places/The%20Castle.md) side of the hexagon, where the College meets [the City](../Lore/New%20Squishnesta.md). See [The College of Mages](../Lore/Factions.md#the-college-of-mages).
+- **Ways and Means.** Where the money is. On [the Castle](../Lore/Places/The%20Castle.md) side of the hexagon, where the College meets [the City](../Lore/New%20Squishnesta.md). See [Factions > The College of Mages](../Lore/Factions.md#the-college-of-mages).
 - **Accounting.** The books.
 - **[Groundskeeping](../Lore/Places/Groundskeeping.md).** Porters and the grounds.
 
@@ -40,13 +40,13 @@ At nine, Evocation's hallway runs on past the vertex and splits three ways: out 
 
 # How the College Works
 
-**Chits.** Nobody browses. You write a small chit — one inkpot, one book, a number — and the book comes to you. The chit is an IOU of magical expression: every wizard pays into a pot of books-coming-to-you and books-going-away, and the same paper, scaled up, runs the College's real business. A quarto carries a serious working. A full folio, countersigned by wizards, has ceded countries. You get a chit back for what you borrow, and nobody enforces the return so much as remembers it. See [Ways-and-Means chits](../Mechanics/Items%20and%20Equipment.md#ways-and-means-chits).
+**Chits.** Nobody browses. You write a small chit — one inkpot, one book, a number — and the book comes to you. The chit is an IOU of magical expression: every wizard pays into a pot of books-coming-to-you and books-going-away, and the same paper, scaled up, runs the College's real business. A quarto carries a serious working. A full folio, countersigned by wizards, has ceded countries. You get a chit back for what you borrow, and nobody enforces the return so much as remembers it. See [Items and Equipment > Ways-and-Means chits](../Mechanics/Items%20and%20Equipment.md#ways-and-means-chits).
 
 **Indexing is social.** No catalogue a stranger can read. Clerks know where things are. The only index you own is the one you write yourself, as an inscription of your own. Ask the clerk of the school whose subject you want.
 
-**Who studies here.** Mostly elves, with a number of humans: the upper ranks elven, the scholarship largely human (see [The College of Mages](../Lore/Factions.md#the-college-of-mages)). For an elf, magical study is writing a history of having been magical. For a human, it is discovery, and the human scholars fill the shelves.
+**Who studies here.** The place began as a mission: elves, casting by innate magic, set out to educate the poor humans. Charity, the elven kind. Mostly elves now, with a number of humans: the upper ranks elven, the scholarship largely human (see [Factions > The College of Mages](../Lore/Factions.md#the-college-of-mages)). For an elf, magical study is writing a history of having been magical. For a human, it is discovery, and the human scholars fill the shelves.
 
-**The magic is in the ink.** Runes go down in an ink that shimmers as it dries; the caster spends nothing. What the student learns is the calligraphy — "the flick" — because the shape and the motion are the spell. See [Runes](../Lore/Magic%20System.md#runes).
+**The magic is in the ink.** Runes go down in an ink that shimmers as it dries; the caster spends nothing. What the student learns is the calligraphy — "the flick" — because the shape and the motion are the spell. See [Magic System > Runes](../Lore/Magic%20System.md#runes).
 
 **Karmic medicine.** The [Restoration](../Lore/Places/Restoration.md) clinic sees bodies. It does not treat karma. "We practise none of it. We're humans, you see." The karmic-restoration desk is funded because the only people who care about karmic disease are the people dying of it, and the last holder died at the desk. It is [Alistrassa](../Player%20Sheets/Alistrassa.md)'s now.
 
@@ -55,7 +55,7 @@ At nine, Evocation's hallway runs on past the vertex and splits three ways: out 
 - **[The archway](../Lore/Places/The%20Archway.md).** The College's seal over it, the same seal as on the envelope. Freshly re-carved.
 - **The [Restoration](../Lore/Places/Restoration.md) clinic.** Ground floor of the Restoration spire. [Tim Aboul](../NPC%20Sheets/Tim%20Aboul.md), and a hand-wave for bruises.
 - **The dean's study, Restoration.** Up the spire. A small vestibule, a fairy at a desk. The dean reads.
-- **The dead wizard's library.** Off the dean's study. A messy room; a ledger in blue ink with a splatter where the pen stopped; twenty-three case files, all deceased.
+- **The dead wizard's library.** Off the dean's study. A messy room; a ledger in blue ink with a splatter where the pen stopped; eighteen case files, all deceased.
 - **The [Abjuration](../Lore/Places/Abjuration.md) writing room.** Ink, quills, crumpled paper, the intro shelf, and whoever is stuck on their homework.
 - **The Abjuration floor.** A thirty-foot cone melted into it. [Snarfa](../NPC%20Sheets/Snarfa.md)'s friend [Ra](../NPC%20Sheets/Ra.md), once.
 - **The amphitheatre.** Charred stone, fire wizards letting off steam, one of them in a bucket.
@@ -67,7 +67,7 @@ At nine, Evocation's hallway runs on past the vertex and splits three ways: out 
 
 # People
 
-Who you meet, and where they are. Blocks in Named Characters.
+Who you meet, and where they are. Blocks in Stat Blocks > Named Characters.
 
 | Who | Where |
 | --- | --- |

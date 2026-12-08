@@ -11,7 +11,7 @@ Items and equipment for [Questing Time!](../Lore/Questing%20Time!%20A%20Primer.m
 
 **Armor** - reduces the damage taken from a landed hit:
 
-- **Base effect, all armor.** Reduces the Health-track clicks from a landed hit by one step (see [Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat)) — the same reduction [Fungal Shield](../Mechanics/Abilities.md#fungal-shield) already grants magically, applied here as a physical, always-on effect rather than a cast spell.
+- **Base effect, all armor.** Reduces the Health-track clicks from a landed hit by one step (see [Questing Time! Mechanics > Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat)) — the same reduction [Fungal Shield](../Mechanics/Abilities.md#fungal-shield) already grants magically, applied here as a physical, always-on effect rather than a cast spell.
 - **Progression.** Better armor additionally inserts extra **Minor** buffer clicks into the wearer's Health track, ahead of Major — a second, third, or further Minor step to absorb before real injury starts. Count of extra buffer clicks scales with armor quality; a basic set (leather, e.g.) grants none, just the flat one-step reduction.
 - Armor with its own named ability (runes, enchantments) is written up as a Key Item on top of its armor entry, the way [Pudge's Leather Armor](#pudges-leather-armor) carries [Magical Dampening](../Mechanics/Abilities.md#magical-dampening) alongside its reduction.
 
@@ -31,7 +31,7 @@ Named pieces of equipment, written up as they come into play.
 
 Tinted lenses. Common enough in any settlement that sees the sun, and unremarkable to anyone who is not a cave dweller.
 
-A wearer with [Night Vision](../Mechanics/Abilities.md#night-vision) takes no bright-light penalty. The Constitution roll before perception checks does not happen at all while the glasses are on. Losing them, or being made to take them off, brings the penalty straight back.
+A wearer with [Abilities > Night Vision](../Mechanics/Abilities.md#night-vision) takes no bright-light penalty. The Constitution roll before perception checks does not happen at all while the glasses are on. Losing them, or being made to take them off, brings the penalty straight back.
 
 Sunglasses do nothing for a character who does not hold Night Vision.
 
@@ -59,17 +59,17 @@ Holder: the party's pack, unassigned.
 
 A modular rucksack built around Lark's gas-based alchemy. A thin backplate on the outside holds her active canister — ornate glass vacuum-tube vials with valve tops, roughly half a liter to a liter, swapped in and out like a magazine. Spare canisters ride inside the pack. Two hoses run off it with switchable nozzles: one setting to spray a crowd, one to inhale personally. Can be pre-loaded with multiple charges ahead of a fight.
 
-**Form.** Built like a photographer's bag — many compartments, attachments added and removed as needed. The gas tank mounts on the front or in its own compartment; her tent (below) rolls into the bottom. The material is a mushroom/mycelial leather, possibly living. It may be expandable on the inside through her people's smart-material transmutation (see [Razor's Edge](../Lore/Factions/The%20Forest%20Fae.md#razors-edge)) if her inventory outgrows it — the same principle as the tent.
+**Form.** Built like a photographer's bag — many compartments, attachments added and removed as needed. The gas tank mounts on the front or in its own compartment; her tent (below) rolls into the bottom. The material is a mushroom/mycelial leather, possibly living. It may be expandable on the inside through her people's smart-material transmutation (see [The Forest Fae > Razor's Edge](../Lore/Factions/The%20Forest%20Fae.md#razors-edge)) if her inventory outgrows it — the same principle as the tent.
 
 **Delivery beyond the rig.** Lark can also throw or place her mixes without it: Molotov-style glass bottles with a rag wick (powder worked into a liquid), leaf packets tied with grass and a tree-sap wick, small satchels, or bone vials. Improvised per fight, not fixed gear.
 
-Delivers [Hallucination Gas](../Mechanics/Abilities.md#hallucination-gas). **Confirmed covered** — the rig's own ability entry already carries its resolution mechanic, so no separate weapon math is needed here. The rig is explicitly extensible — new attachments click on as Lark acquires them. A physical module grants its ability cleanly; doing the same without one costs narrative beats and a developed skill. Treat this entry as a baseline, not a final loadout.
+Delivers [Abilities > Hallucination Gas](../Mechanics/Abilities.md#hallucination-gas). **Confirmed covered** — the rig's own ability entry already carries its resolution mechanic, so no separate weapon math is needed here. The rig is explicitly extensible — new attachments click on as Lark acquires them. A physical module grants its ability cleanly; doing the same without one costs narrative beats and a developed skill. Treat this entry as a baseline, not a final loadout.
 
 Holder: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
 
 ## Lark's Tent
 
-A shelter that is magically larger on the inside — currently one small room, empty, upgradable. From outside it looks and packs like an ordinary tent, and it rolls into the bottom of her gas rig. The larger-inside space comes from her people's smart-material transmutation (see [Razor's Edge](../Lore/Factions/The%20Forest%20Fae.md#razors-edge)).
+A shelter that is magically larger on the inside — currently one small room, empty, upgradable. From outside it looks and packs like an ordinary tent, and it rolls into the bottom of her gas rig. The larger-inside space comes from her people's smart-material transmutation (see [The Forest Fae > Razor's Edge](../Lore/Factions/The%20Forest%20Fae.md#razors-edge)).
 
 **Safe-room use.** It counts as a safe rest space only where pitching a tent is actually reasonable. In combat an enemy can climb in or attack it like any tent — it grants no hiding exploit. Upgrades are open; a localised alchemy station inside was floated as one path.
 
@@ -79,7 +79,7 @@ Holder: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
 
 A two-handed weapon, plain and mechanical: a standard Prowess attack, no roll modifier. Made from the tusk — possibly a femur — of a large magical creature.
 
-**Dormant magic, not yet mechanical.** The hammer holds an unknown magical ability, currently suppressed by Pudge's own [Magical Dampening](../Mechanics/Abilities.md#magical-dampening) — he doesn't know it's magical. Not built out — a seed for later, not a current effect.
+**Dormant magic, not yet mechanical.** The hammer holds an unknown magical ability, currently suppressed by Pudge's own [Abilities > Magical Dampening](../Mechanics/Abilities.md#magical-dampening) — he doesn't know it's magical. Not built out — a seed for later, not a current effect.
 
 Holder: [Pudge](../Player%20Sheets/Pudge.md).
 
@@ -131,6 +131,8 @@ Spectacles with slide-in lenses, cut by [Ellis](../NPC%20Sheets/Ellis.md) and et
 
 **Rule.** Her work now is discovery: the inscription of a rune, and the geometry of basis lenses that projects it. That is played, not bought. Anything at a common casting level is within the set she carries. Burning a worked-out rune into a single lens, so it runs by itself the way identify does, still needs a light and a stage that wants more work; the rest of the chain, glass, ink, paper and hands, is already hers. Greater runic spells may need new basis lenses cut, and that is Ellis, the furnace and the sun again. Both chains are hooks into [the College](../Lore/The%20College%20of%20Mages.md)'s paper economy.
 
+**Inspect.** Her identify rune highlights what interests her, because of how the lens was cut. Through it, another viewer sees what interests [Alistrassa](../Player%20Sheets/Alistrassa.md). A lens cut for the current viewer shows what interests that viewer. At Session Nine, [Iter](../Player%20Sheets/Iter%20Bravus.md) looked through it at the empty chair and saw Alistrassa covered in shimmering sand, the pouch partly filled with light shining through it, and a faint wisp behind the chair as if someone had just left. See [Casting](../Mechanics/Questing%20Time!%20Mechanics.md#casting).
+
 **With a steady light** she casts through the set: Intelligence, the target resisting with Wisdom, at no karmic cost unless the light is her own casting. A composition she has not yet worked out is worked out first. The set can also cut new lenses.
 
 ## Alistrassa's ROD
@@ -139,6 +141,7 @@ The Reconfigurable Optical Drive: a brass staff that casts by light, built round
 
 - **Shaft.** Removable segments of lens arrays and mirrors. Each turns and locks with a simple control, choosing which runes the beam passes. Segments in or out change the primitives inside, and with them the spell, its metamagic and its delivery. Four layers: housings for the glass; a shaft grooved in runes; a second alloy laid in the grooves, warding the staff against damage and impact, and adding power if a rune for it exists; a sleeve hard against force and good in the hand. Built right, it carries spells both ways along the shaft, side by side.
 - **Top cap: the shield.** A shaded lantern of mirrors turns the beam down in a ring round the staff. Planted, it casts round her. First spell: the light shell, 23 runes to repel, attract, defuse, infuse and enlarge. Eleven cut in [Ra](../NPC%20Sheets/Ra.md)'s beam; twelve need a divine beam.
+- **Turning the segments.** Two ways, drawn at Session Nine. Mechanical switchers are somatic and reliable. A lunar stationary orbit is finickier and works hands-free. Still to do: cut the lenses, shape the rod, find the light.
 - **Bottom cap: the gun.** A spike to plant, walk on or hit with. In the last segment, a focusing lens set for distance, so a rune resolves on a surface far off.
 - **Light.** A housing for a source she does not have: a small celestial, a gem runed to hold light and let it go, or a way in for her own casting. The source is a search of its own, and the hard part. Any steady light works her lenses before the ROD exists.
 
@@ -146,11 +149,17 @@ Behind it, the projector notes: [Penny](../NPC%20Sheets/Penny.md)'s primitives, 
 
 **Rule.** Two sums, both on Intelligence, [rolled till they are reached](../Mechanics/Questing%20Time!%20Mechanics.md#roll-till-you-sum): **30 for the design** and **30 for the build**. One free roll at the start of each session, on either; one more for a session in which she works on one at the table. The ROD can be broken into smaller parts, each with its own sum. The light has no sum of its own: what it turns out to be is played at the table.
 
+## Crafting nucleus
+
+A swarm of small self-replicating helpers, out of [Transmutation](../Lore/Places/Transmutation.md)'s stores. They craft, or help a crafter. They take orders badly: coordinating them is a Charisma check, and a poor roll means a comic misreading. They can replicate, within limits the GM sets.
+
+- **Holder.** None yet. [Alistrassa](../Player%20Sheets/Alistrassa.md) means to borrow one.
+
 # Substances
 
 Three substances circulate through [The Red Line](../Lore/Places/The%20Red%20Line.md). street names vary by dealer and family, invented at the table as needed.
 
-**Who these affect.** All three substances only have an effect on a character carrying Munchkin blood — one or more parents or grandparents Munchkin. See [Sweet Blood](../Mechanics/Abilities.md#sweet-blood). A Fey character may perceive these substances differently, but takes no mechanical effect. No current playable character carries Munchkin blood, which makes all three NPC-facing content for now.
+**Who these affect.** All three substances only have an effect on a character carrying Munchkin blood — one or more parents or grandparents Munchkin. See [Abilities > Sweet Blood](../Mechanics/Abilities.md#sweet-blood). A Fey character may perceive these substances differently, but takes no mechanical effect. No current playable character carries Munchkin blood, which makes all three NPC-facing content for now.
 
 **Addiction.** No mechanical form exists, and none is needed until a playable character can actually become addicted. Treat it as narrative weight only — the sting belongs in the story, not on a sheet.
 
@@ -158,7 +167,7 @@ Three substances circulate through [The Red Line](../Lore/Places/The%20Red%20Lin
 
 ## Guns
 
-Common, unremarkable, and not magical. A gun is a weapon with reach: **two zones**, three at disadvantage, an automatic miss beyond that, per [Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat). Damage is the ordinary margin table — a gun does not add a click.
+Common, unremarkable, and not magical. A gun is a weapon with reach: **two zones**, three at disadvantage, an automatic miss beyond that, per [Questing Time! Mechanics > Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat). Damage is the ordinary margin table — a gun does not add a click.
 
 **Reloading costs the object interaction.** Since a turn carries one move, one action and one object interaction, a shooter can fire every turn and spend nothing else doing it.
 
@@ -181,6 +190,8 @@ Doing this at speed is a daring feat. Doing it in a depot is routine.
 ## The depot sand — recovered Session Two
 
 A thin layer of glittering **sand** lined the bottom of a buried Bootlegger crate, under a load of contraband confections. The party bagged it and kept a small separate sample. Blinding to look at; almost none of it spilled. **[Alistrassa](../Player%20Sheets/Alistrassa.md)'s lens burns brighter at it than at anything else** — brighter than at Bramblebeard, brighter than at [Finnegan](../NPC%20Sheets/Seamus.md).
+
+At Session Nine the sand struck [Alistrassa](../Player%20Sheets/Alistrassa.md) and most of it spilled across the hall. The party scooped what it could, and the pouch is partly refilled. When she opened it afterward a wisp swirled out and went back in at her word. It can be given commands, she says, and "may send you somewhere else, full of untrue visions".
 
 The party knows only its ledger name, Bardo material (Session Seven). Casting a plain Identify would tell her, and **speed her wasting disease**; she is holding out for a safe version built at [the College](../Lore/The%20College%20of%20Mages.md).
 
@@ -233,7 +244,7 @@ Truthful is not helpful: a disciplined target chooses every word.
 
 ## Sour Patch Mushroom
 
-A candied psychedelic mushroom, sour first and then sweet, native to somewhere in [Squishnestashire](../Lore/Places/Squishnestashire.md) and nowhere near [the Sharp Forest](../Lore/Sharp%20Forest.md)'s Razor's Edge — [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) knew it only as a story until she reached [the Red Line](../Lore/Places/The%20Red%20Line.md). The corner kids do not sell it; what reaches the street with it in it is a pressed pill, the mushroom melted into candy with other things. Who supplies the pill is open.
+A candied psychedelic mushroom, sour first and then sweet, native to the munchkin candy forests of [Squishnestashire](../Lore/Places/Squishnestashire.md) and nowhere near [the Sharp Forest](../Lore/Sharp%20Forest.md)'s Razor's Edge — [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) knew it only as a story until she reached [the Red Line](../Lore/Places/The%20Red%20Line.md). The corner kids do not sell it; what reaches the street with it in it is a pressed pill, the mushroom melted into candy with other things. Who supplies the pill is open.
 
 **A greater agent**. Common foraged reagents give advantage or an extra die; this is the next tier up. Spend one whole mushroom to make **about three charges of a Lark consumable at greater level**, or **one cast at greater level** in a single go. The exact potency of each product is set when it is brewed, the way the greater truth serum was.
 

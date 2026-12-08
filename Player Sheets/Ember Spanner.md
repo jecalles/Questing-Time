@@ -11,7 +11,7 @@ tags: [player-reference, magic-system, ability]
 
 A fifteen-year-old human, underfed and pale from seven years asleep, in a one-piece worker's coverall, the trousers baggy and cinched at the ankle over boots, a white tee under it, and a thigh holster for her weapon, tools and reagents, everything oversized, workwear cut the Japanese way; her hair grown to her ankles and worn in one long braid. Undercover, she wears whatever uniform the job needs. A work hammer too big for her, a multi-tool on her belt, a bag of tools with a manifesto in it. She slips out of rooms as a first instinct and camouflages into any company as a second. Something follows her that is most visible in shadow. The night she ran with [Ada](../NPC%20Sheets/Ada%20Crane.md)'s books, forest-green fatigues.
 
-**Now:** Health **Normal** · Tokens not given at Session Six · with the party in [the schoolhouse library](../Lore/Places/The%20Schoolhouse%20Library.md), before dawn · as of Session Six (2026-10-07). Log: [Ember Spanner](../Character%20Logs/Ember%20Spanner.md).
+**Now:** Health **Normal** · Tokens not given at Session Six · with the party in [the schoolhouse library](../Lore/Places/The%20Schoolhouse%20Library.md), before dawn · as of Session Six (2026-10-07). Log: [Character Logs/Ember Spanner](../Character%20Logs/Ember%20Spanner.md).
 
 ---
 
@@ -43,7 +43,7 @@ A fifteen-year-old human, underfed and pale from seven years asleep, in a one-pi
 **Tinkering** — traps only, for now. Given sufficient material components, she can build common items: simple traps, simple weapons, and comparable workshop goods. Planned Actions only; this needs hands, tools and time. Traps may be built to type — smoke, explosive, frost, poison — where she has the components for it. Magical traps carry a higher DC than mundane ones, and those DCs ease as her tinkering improves. Acquired, not innate: the GM grants it after a short narrative beat of her remembering the workshop she grew up in, roughly five minutes at the table, and eligible to happen during Session Zero. It supersedes the narrower Skilled at Mending it grew out of.
 
 **Spark** — Minor, Gifted, Evocation. A spark at her fingers: no roll to light a fuse, a lamp, kindling or a charge she set. Against a person, Charisma against their Instinct.
-- **Upgrades.** Lesser reaches a point she can see within one zone: it lights a set charge, or flashes in a face (disadvantage on that target's next roll). Common reaches about 120 ft, or throws a short cone of fire for one Health step. Making fire that is already there go off bigger is Greater, and comes only through her patron. See [Reach by level](../Lore/Magic%20System.md#reach-by-level).
+- **Upgrades.** Lesser reaches a point she can see within one zone: it lights a set charge, or flashes in a face (disadvantage on that target's next roll). Common reaches about 120 ft, or throws a short cone of fire for one Health step. Making fire that is already there go off bigger is Greater, and comes only through her patron. See [Magic System > Reach by level](../Lore/Magic%20System.md#reach-by-level).
 
 **Peripheral Sight** — she perceives what is watching — presence, intent, things past the party's vision — and must describe it **while looking somewhere else.** If she turns to look directly, it's gone. For reactive perception she rolls **Charisma in place of Instinct**, but only while looking away. _Lost entirely while Drowsy._
 
@@ -86,9 +86,9 @@ _All Shade powers are Gifted magic: Charisma against the target's Instinct._
 
 ## ITEMS AND EQUIPMENT
 
-**Mother's Favorite** — a work hammer from her mother's shop. Adds her Charisma die to the attack pool alongside Prowess: she cannot throw a punch, she swings with everything she feels. Blunt. See Mother's Favorite.
+**Mother's Favorite** — a work hammer from her mother's shop. Adds her Charisma die to the attack pool alongside Prowess: she cannot throw a punch, she swings with everything she feels. Blunt. See Items and Equipment > Mother's Favorite.
 
-**Second Hand** (formerly Jack) — a multi-tool, a gift from her mother on her tenth birthday: blade, picks, prybar, driver, cutter, and a fold-out lamp that does not work. A dagger rolled as a plain Prowess attack; artificer's tools that pick locks. A Key Item: older than it should be, with implements she hasn't identified; new functions unlock on story beats. She could fix the lamp. She hasn't. **First tier:** flint and steel, a fuse crimp and copper wire, enough to set and light a charge. See Second Hand.
+**Second Hand** (formerly Jack) — a multi-tool, a gift from her mother on her tenth birthday: blade, picks, prybar, driver, cutter, and a fold-out lamp that does not work. A dagger rolled as a plain Prowess attack; artificer's tools that pick locks. A Key Item: older than it should be, with implements she hasn't identified; new functions unlock on story beats. She could fix the lamp. She hasn't. **First tier:** flint and steel, a fuse crimp and copper wire, enough to set and light a charge. See Items and Equipment > Second Hand.
 
 **Her mother's book** — weathered, red letters on the cover, her mother's notes in the margins. Taken, not stolen. Bookmarked with a photograph of her mother and her younger self. A Key Item: she took it looking for clues to where her mother went, and she still reads it that way.
 
@@ -113,7 +113,7 @@ _All Shade powers are Gifted magic: Charisma against the target's Instinct._
 
 ## LAST BEAT
 
-Session Six: blew the road outside [the College](../Lore/The%20College%20of%20Mages.md) and took [Ada Crane](../NPC%20Sheets/Ada%20Crane.md)'s ledgers. Led six of them on a chase over the river, dropped a bridge and a lintel, and lost, up a tree that [Pudge](../Player%20Sheets/Pudge.md) and Bob pulled out of the ground. Bob held her; [Iter](../Player%20Sheets/Iter%20Bravus.md) asked if she was hurt, and she cried. Took them to [the schoolhouse library](../Lore/Places/The%20Schoolhouse%20Library.md). Log: [Ember Spanner](../Character%20Logs/Ember%20Spanner.md).
+Session Six: blew the road outside [the College](../Lore/The%20College%20of%20Mages.md) and took [Ada Crane](../NPC%20Sheets/Ada%20Crane.md)'s ledgers. Led six of them on a chase over the river, dropped a bridge and a lintel, and lost, up a tree that [Pudge](../Player%20Sheets/Pudge.md) and Bob pulled out of the ground. Bob held her; [Iter](../Player%20Sheets/Iter%20Bravus.md) asked if she was hurt, and she cried. Took them to [the schoolhouse library](../Lore/Places/The%20Schoolhouse%20Library.md). Log: [Character Logs/Ember Spanner](../Character%20Logs/Ember%20Spanner.md).
 
 ---
 

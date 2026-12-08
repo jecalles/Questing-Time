@@ -19,6 +19,8 @@ Each player starts the game with six (6) unique dice to assign to different stat
 
 **Planned Actions vs Snap Decisions**: Planned Actions are checks that occur without time pressure and under ideal circumstances. You can automatically succeed a Planned Action whose difficulty is half your die size or smaller in that skill (e.g., DC 10 on a Brains check with a D20 in Brains) without rolling. Snap decisions are the opposite: time pressure and nonideal circumstances. You roll straight, and your party cannot spend Determination Tokens to help your roll.
 
+**Take half.** In downtime, a character on a Planned Action may skip the roll and take half the die's top value as the result: a d20 gives 10. The GM allowed it for a day's reading, Intelligence 20 taken as 10. It is the Planned Action auto-success above turned into a number, so the result can be compared with a DC or added toward a [sum](#roll-till-you-sum). The GM names the time the action takes, a day for a textbook.
+
 **Group checks.** When the whole group makes one check, everyone rolls and the group takes the middle roll. With an even number of rolls, the GM rolls a d4 to pick between the two middle rolls: even, the higher; odd, the lower. With group advantage take the higher; with group disadvantage, the lower.
 
 # Determination Tokens
@@ -52,6 +54,7 @@ Failure by 10 or more should have serious short term side effects, and potential
 For a job too big for one roll. The GM names a target number. Each roll adds to a running total, and the job is done when the total reaches the target. Dice explode as usual, and every explosion counts toward the total.
 
 - **Long projects.** One free roll at the start of each session, for the time between sessions. One more for a session in which the character works on it at the table. [Alistrassa](../Player%20Sheets/Alistrassa.md)'s light source and ROD are the first.
+- **Learning runes.** Each new rune costs 5 on a running Intelligence total. The learner unlocks runes of her choice, in her own order. [Alistrassa](../Player%20Sheets/Alistrassa.md) starts from her existing 22 and gets one roll toward it in the downtime before the road.
 - **Wearing something down.** The count can also run off a total. Talking [Ra](../NPC%20Sheets/Ra.md) out of his beam at Session Five worked this way, round by round, until the beam was gone.
 
 # Stats
@@ -94,11 +97,11 @@ The percentage scales with the task. At DC 20 the shift is 4. At DC 5 it is 1. H
 Alignment applies to:
 
 - Social checks with members of that faction.
-- Gifted magic, in both casting and resistance. [Gifted Magic](../Lore/Magic%20System.md#gifted-magic) states that Gifted magic is the source most strongly affected by alignment.
+- Gifted magic, in both casting and resistance. [Magic System > Gifted Magic](../Lore/Magic%20System.md#gifted-magic) states that Gifted magic is the source most strongly affected by alignment.
 
 **Alignment does not apply to combat.**
 
-Gifted magic is the single exception. It applies in combat as it does everywhere else. Each Gifted spell states this in its own body. See [Spells](../Mechanics/Abilities.md#spells).
+Gifted magic is the single exception. It applies in combat as it does everywhere else. Each Gifted spell states this in its own body. See [Abilities > Spells](../Mechanics/Abilities.md#spells).
 
 **The exception keys on the target.** Alignment enters only for the characters a spell targets. A Gifted spell cast on allies is unaffected by the alignment of enemies in the scene — they are not the target, so their standing is irrelevant to it. A Gifted spell that targets enemies brings alignment into play in full, for casting and for resistance. A spell that does both does each on its own targets.
 
@@ -138,7 +141,7 @@ Moved to its own file: [Items and Equipment](../Mechanics/Items%20and%20Equipmen
 
 # Initiative
 
-At the start of a combat or conflict, every character rolls Prowess (exploding) to determine turn order. Highest total acts first. Some abilities — see [Quick](../Mechanics/Abilities.md#quick) — allow a character to roll Instinct instead.
+At the start of a combat or conflict, every character rolls Prowess (exploding) to determine turn order. Highest total acts first. Some abilities — see [Abilities > Quick](../Mechanics/Abilities.md#quick) — allow a character to roll Instinct instead.
 
 You only roll initiative once per combat. That order holds for the entire fight, even across multiple rounds.
 
@@ -150,7 +153,7 @@ All actions taken during a combat are Snap Decisions by default. An ability may 
 
 A **unit** is characters or creatures that move on one initiative. A character with [Team Tactics](../Mechanics/Abilities.md#team-tactics) may move on another's initiative. It dissolves its own turn, and the unit has one.
 
-The unit makes one attack, its members' attack dice summed, and one defence roll, its members' defence dice summed. The unit's step is figured from its summed dice. A swarm is one creature, not a unit; see [Swarm](../Mechanics/Stat%20Blocks.md#swarm). A hit's clicks are split among the members, at the unit's choice, unless the attacker has [Targeted Attack](../Mechanics/Abilities.md#targeted-attack).
+The unit makes one attack, its members' attack dice summed, and one defence roll, its members' defence dice summed. The unit's step is figured from its summed dice. A swarm is one creature, not a unit; see [Stat Blocks > Swarm](../Mechanics/Stat%20Blocks.md#swarm). A hit's clicks are split among the members, at the unit's choice, unless the attacker has [Targeted Attack](../Mechanics/Abilities.md#targeted-attack).
 
 At the end of the unit's turn a member may reroll initiative to go solo. It stays in the unit until the new initiative comes up. This is the one exception to rolling initiative once per combat.
 
@@ -248,15 +251,15 @@ You can shoot into a zone where an ally is fighting in melee, but you must make 
 
 A condition is a named state a character can be in, apart from the Health track. Each entry says what it does and what ends it. Abilities, spells and items that cause one link here and do not restate it.
 
-**Exhausted.** Disadvantage on proactive checks until the character rests. Coffee or tea relieves it for a while; when it wears off, the condition returns.
+**Exhausted.** Comes in levels, and the levels stack. One level: disadvantage on proactive checks until the character rests. Two levels: disadvantage on all checks. Coffee or tea relieves it for a while; when it wears off, the condition returns. Offering a tired character a stimulant can cost a level: at Session Nine mushrooms took [Alistrassa](../Player%20Sheets/Alistrassa.md) from one level to two, and one true eight-hour trance cleared both.
 
-**Tripping.** Hallucinating badly. Before any action that depends on perceiving the world correctly, the target rolls a Wisdom or Constitution check, their choice. Disadvantage on Persuasion and Deception checks. Causes: [Hallucination Gas](../Mechanics/Abilities.md#hallucination-gas), [Endless Threat of Distraction](../Mechanics/Abilities.md#endless-threat-of-distraction).
+**Tripping.** Hallucinating badly. Before any action that depends on perceiving the world correctly, the target rolls a Wisdom or Constitution check, their choice. Disadvantage on Persuasion and Deception checks. Causes: [Abilities > Hallucination Gas](../Mechanics/Abilities.md#hallucination-gas), [Abilities > Endless Threat of Distraction](../Mechanics/Abilities.md#endless-threat-of-distraction).
 
-**Distracted.** The target loses its current objective. Its thoughts cascade into unrelated things and it cannot hold a purpose. Duration comes from the cause. Cause: [Endless Threat of Distraction](../Mechanics/Abilities.md#endless-threat-of-distraction) (one turn at entry level; it lingers if nobody snaps the target out of it).
+**Distracted.** The target loses its current objective. Its thoughts cascade into unrelated things and it cannot hold a purpose. Duration comes from the cause. Cause: [Abilities > Endless Threat of Distraction](../Mechanics/Abilities.md#endless-threat-of-distraction) (one turn at entry level; it lingers if nobody snaps the target out of it).
 
-**Drunk.** Intoxicated. All social checks roll with Hubrisy. Lasts until a long rest. Causes include [The Bee's Needs](../Mechanics/Items%20and%20Equipment.md#the-bees-needs).
+**Drunk.** Intoxicated. All social checks roll with Hubrisy. Lasts until a long rest. Causes include [Items and Equipment > The Bee's Needs](../Mechanics/Items%20and%20Equipment.md#the-bees-needs).
 
-**Sedated.** Dulled and slow to respond: heavy-lidded, glassy-eyed. Disadvantage on all proactive checks: Prowess, Intelligence, Charisma. Lasts until a short rest. Causes include [Nappy Taffy](../Mechanics/Items%20and%20Equipment.md#nappy-taffy).
+**Sedated.** Dulled and slow to respond: heavy-lidded, glassy-eyed. Disadvantage on all proactive checks: Prowess, Intelligence, Charisma. Lasts until a short rest. Causes include [Items and Equipment > Nappy Taffy](../Mechanics/Items%20and%20Equipment.md#nappy-taffy).
 
 **Frightened.** Disadvantage on proactive checks while the source of the fear is in view, and the character cannot willingly move toward it. Ends when the source is out of sight, or at the end of the scene. The cause names the resisting roll: Wisdom against a spell, Instinct against a threat.
 
@@ -272,7 +275,7 @@ A second track, beside Health, for a character whose karma is being spent or eat
 
 **Normal → Minor karmic damage → Major karmic damage → Critical karmic damage → Incorporeal → Extinct.**
 
-- **Taking it.** When a karmic-wasting caster casts innately, she rolls **Constitution against DC 4** or takes physical damage on the Health track: **one point for a cantrip, two if a spell slot is spent, three for two slots.** When she casts to hurry a task she could have done slowly — reading a library in a night instead of two weeks — she takes **one point of karmic damage per action** instead of the time.
+- **Taking it.** When a karmic-wasting caster casts innately, she rolls **Constitution against DC 4**. A failure costs karmic damage: **one point for a cantrip, two if a spell slot is spent, three for two slots.** Once her karmic damage stands at Major or worse, a failed roll also costs physical damage on the Health track. Her karma save keys off Constitution; that is hers, not a universal rule. When she casts to hurry a task she could have done slowly — reading a library in a night instead of two weeks — she takes **one point of karmic damage per action** instead of the time.
 - **Extinct** is the end: no Celestial, no return.
 - **Incorporeal** is the step before it. The body fades into an immaterial ether that **can be collected and held**. With karmic healing the person can be made corporeal again; without it they go on dissipating.
 - **Healing it** has no method yet. Karmic restoration is the practice that would, and nobody alive has it — that is [Alistrassa's](../Player%20Sheets/Alistrassa.md) quest. Short of it only a divine act would serve: communing with something that outranks the Order. No mechanism exists.
@@ -296,13 +299,17 @@ Any source can attempt any school of magic — a Sorcerer can try their hand at 
 
 **Components.** Every spell's template includes a Components field: Material, Somatic, Verbal, or some combination. Material components generally belong to Derived magic, though some Gifted spells call for them too, and they force a Planned Action.
 
-**Who can cast.** Casting is gated by ability, not by race. A character can cast if and only if they hold the relevant casting ability (see [Spells](../Mechanics/Abilities.md#spells)).
+**Who can cast.** Casting is gated by ability, not by race. A character can cast if and only if they hold the relevant casting ability (see [Abilities > Spells](../Mechanics/Abilities.md#spells)).
+
+**Elaboration and metamagic.** An elaboration is a rune written on top of a rune that extends its semantic meaning: it narrows a target, sets a condition, or changes the noun the rune names. A rune with no elaboration is the bare minimum. [Pudge](../Player%20Sheets/Pudge.md)'s armor runes bend magic round his body, and for want of an elaboration they also turn off healing and friendly buffs. Writing elaborations is **metamagic**, semantics about semantics, and it is common metamagic on common runes. A character learns it from a textbook, which a day of reading and a Planned Action ([take half](#dice-and-rolls)) covers. After that she rolls a plain Intelligence check, because Runecraft is still developing. On a good roll the GM lets her choose the clause. The noun can be made dynamic if the clause still holds its null case: "may Pudge, and another body he is touching and wills it to reach."
+
+**Lens Inspect.** The Inspect rune in a lens highlights what interests the person the lens was cut for, because of how it was cut. Another viewer who looks through [Alistrassa's lenses](../Mechanics/Items%20and%20Equipment.md#alistrassas-lenses) sees what interests [Alistrassa](../Player%20Sheets/Alistrassa.md). A lens cut with the current viewer in mind would show what interests that viewer.
 
 **Divination is played as a conversation with the GM.** A divination cast — an Identify that points you to the knowledge you need, a comprehension of a text — is an in-universe roll, not a meta roll, but it resolves as the player interrogating the GM about what the character could learn, within reason and paying the narrative cost. "It's funny because you were just saying you'd prefer people to interrogate you."
 
 # The Moon Dice
 
-The Moon is a Majestic Celestial and her attention has a shape — see [The Moon and the Zodiac](../Lore/Magic%20System.md#the-moon-and-the-zodiac). In play, two dice describe her.
+[The Moon](../NPC%20Sheets/The%20Moon.md) is a Majestic Celestial and her attention has a shape — see [Magic System > The Moon and the Zodiac](../Lore/Magic%20System.md#the-moon-and-the-zodiac). In play, two dice describe her.
 
 **Once per night**, at the first moment the moon matters, roll both and keep the results until the next in-world night:
 
@@ -344,11 +351,38 @@ Each sign belongs to one element and, in this world, to one school of magic — 
 
 A reach aimed at a patron *through* the moon rolls the sign, and the patron's discernment is absent — what Bob found at Session One.
 
+## Bob's Moon casting
+
+Two rolls, two jobs.
+
+**Bob's roll: does he reach her?** Charisma, against a DC that falls as his bond with [the Moon](../NPC%20Sheets/The%20Moon.md) grows. He is Moon-aligned, so it runs at the Aligned rate on the [Play Card](../Mechanics/Play%20Card.md), 20% under the base DC.
+
+**The GM's d100: who answers, and how hard.** 50 and up, the Moon; 49 and down, [Yuhai](../NPC%20Sheets/Yuhai.md). The further from 50, the stronger.
+
+| d100 | Who answers | Level |
+| --- | --- | --- |
+| 90–100 | the Moon | Major |
+| 80–89 | the Moon | Greater |
+| 70–79 | the Moon | Common |
+| 60–69 | the Moon | Lesser |
+| 50–59 | the Moon | Minor |
+| 40–49 | Yuhai | Minor |
+| 30–39 | Yuhai | Lesser |
+| 20–29 | Yuhai | Common |
+| 10–19 | Yuhai | Greater |
+| 0–9 | Yuhai | Major |
+
+Otherwise the spell works as Gifted magic: Charisma against the target's Instinct. What a Yuhai-side cast does is not yet written.
+
+**The deity die is Hubrisy's die.** Whenever Bob invokes the Moon or Yuhai, the d4 that sets [Hubrisy](../Mechanics/Abilities.md#hubrisy)'s luck becomes this d100, rolled for him in front of the table. Its parity sets the luck as before: **even, advantage; odd, disadvantage.** Its size picks the side, 50 and up the Moon, below 50 Yuhai, and the distance from 50 sets the strength. At Session Nine the GM rolled 35 for him: odd, so disadvantage, and Yuhai's. Yuhai knows Bob's alignment toward him and can use it to keep manipulating him.
+
 # Playtest rulings
 
 Provisional. Tried at the table; any of it may change.
 
-**Free runes.** A rune costs no roll if the character knows how to draw it and can reasonably inscribe it in that medium. Alistrassa draws runes up to Lesser with no roll, and Common runes if she takes her time.
+**Free runes.** A rune costs no roll if the character knows how to draw it and can reasonably inscribe it in that medium. [Alistrassa](../Player%20Sheets/Alistrassa.md) draws runes up to Lesser with no roll, and Common runes if she takes her time.
+
+**Information tiers.** For a search or perception task, the GM can set tiers in place of one DC: a 5 gives some information, a 10 more, a 15 more again. Below 5 is a failure, and the roller takes a token. Perception rolls on Instinct or Intelligence, the player's choice.
 
 **Dice pools.** A player may add a die from a second skill to a pool if they can justify it, and the opponent may roll a pool back.
 

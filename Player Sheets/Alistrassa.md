@@ -9,7 +9,7 @@ tags: [player-reference, magic-system]
 
 A six-foot high elf in robes who walked into the College on her first day and went straight for a dean. She is dying of a karmic wasting disease — her soul is rotting, and when she dies there is no Celestial waiting — and every innate cast she makes brings it closer, so she has taken up the human way: books, ink, runes, and the calligraphy of them. Sharp, frantic, polite to a fault, envious of anyone relaxed. Wears glasses with slide-in lenses, one of which is a spell. Winded halfway down a flight of stairs.
 
-**Now:** Health **Normal** · Karma **Normal** · Tokens **5** · **Exhausted** · Gold **0** (flat broke; the College account covers materials) · as of Session Seven (2026-10-15). Log: [Alistrassa](../Character%20Logs/Alistrassa.md).
+**Now:** Health **Normal** · Karma **Normal** · Tokens **0** · Gold **0** (flat broke; the College account covers materials) · as of Session Nine (2026-12-02). Log: [Character Logs/Alistrassa](../Character%20Logs/Alistrassa.md).
 
 ## STATS
 
@@ -23,36 +23,41 @@ A six-foot high elf in robes who walked into the College on her first day and we
 | **Constitution** | **D4** |
 
 **Health:** Normal → Minor → Major → Critical → Incapacitated → Dead.
-**Karma:** Normal → Minor karmic damage → Major karmic damage → Critical karmic damage → Incorporeal → Extinct. See [Karmic Damage](../Mechanics/Questing%20Time!%20Mechanics.md#karmic-damage). She is the only character who tracks this.
+**Karma:** Normal → Minor karmic damage → Major karmic damage → Critical karmic damage → Incorporeal → Extinct. See [Questing Time! Mechanics > Karmic Damage](../Mechanics/Questing%20Time!%20Mechanics.md#karmic-damage). She is the only character who tracks this.
 
 ## ABILITIES
 
-**[Wizardry](../Mechanics/Abilities.md#wizardry)** — Derived caster, unrestricted by school. Her academic appointment is [Restoration](../Lore/Places/Restoration.md)'s karmic-restoration desk — an employment fact, not a casting lean. Her two practiced spells are both divination (below). Everything starts at cantrips.
-**[Karmic Wasting](../Mechanics/Abilities.md#karmic-wasting)** — innate casting costs her: roll Constitution or take physical damage, and casting to hurry a task takes a point of karmic damage per action.
+**[Abilities > Wizardry](../Mechanics/Abilities.md#wizardry)** — Derived caster, unrestricted by school. Her academic appointment is [Restoration](../Lore/Places/Restoration.md)'s karmic-restoration desk — an employment fact, not a casting lean. Her two practiced spells are both divination (below). Everything starts at cantrips.
+**[Abilities > Karmic Wasting](../Mechanics/Abilities.md#karmic-wasting)** — each innate cast she rolls Constitution, and a failure costs karmic damage, more for a bigger spell; at Major karmic damage or worse, a failed roll also costs physical damage. Her karma save keys off Constitution. Casting to hurry a task takes a point of karmic damage per action.
 **Cantrip, divination — Identify** — points her at the knowledge she needs; the first thing that lit up was the dead wizard's ledger.
 **Cantrip, divination — Comprehend** — parses the actual information a source is giving, once Identify has found it. Consumes knowledge fast; played as interrogating the GM, in-universe, within reason. Costs her the same as any cast.
-**Rune lenses** — she can inscribe a lens with a rune she knows, narratively, in minor beats. See [Alistrassa's Lenses](../Mechanics/Items%20and%20Equipment.md#alistrassas-lenses).
-**Free runes** — she draws runes up to Lesser with no roll, and Common runes if she takes her time, in any medium she can reasonably inscribe. See [Playtest rulings](../Mechanics/Questing%20Time!%20Mechanics.md#playtest-rulings).
+**Shield, innate** — she may cast *Shield* from innate magic. Once she is skilled with karmic magic and standing in Bardo sand, it costs no karmic magic.
+**Rune lenses** — she can inscribe a lens with a rune she knows, narratively, in minor beats. See [Items and Equipment > Alistrassa's Lenses](../Mechanics/Items%20and%20Equipment.md#alistrassas-lenses).
+**Free runes** — she draws runes up to Lesser with no roll, and Common runes if she takes her time, in any medium she can reasonably inscribe. See [Questing Time! Mechanics > Playtest rulings](../Mechanics/Questing%20Time!%20Mechanics.md#playtest-rulings). A new rune costs 5 on a running Intelligence total, from her existing 22; see [Questing Time! Mechanics > Roll Till You Sum](../Mechanics/Questing%20Time!%20Mechanics.md#roll-till-you-sum).
 
 ## ITEMS AND EQUIPMENT
 
-**Glasses with slide-in lenses.** One lens hard-encodes her identify: looking through it filters what is relevant to her and makes it legible. Passive; no karmic cost. See [Alistrassa's Lenses](../Mechanics/Items%20and%20Equipment.md#alistrassas-lenses).
-**Fifty etched lenses** — not failures: an assembly line, fifty-one in a row without a miss. Geometric basis functions that between them span the common runes; greater runic spells may need new ones cut. No single lens encodes a spell; set two or more at angles to each other in the light path and the geometry of the illumination inscribes a pattern. The experiment worked. Her work now is discovering inscriptions and geometries. See [Alistrassa's Lenses](../Mechanics/Items%20and%20Equipment.md#alistrassas-lenses).
+**Glasses with slide-in lenses.** One lens hard-encodes her identify: looking through it filters what is relevant to her and makes it legible. Passive; no karmic cost. See [Items and Equipment > Alistrassa's Lenses](../Mechanics/Items%20and%20Equipment.md#alistrassas-lenses).
+**Fifty etched lenses** — not failures: an assembly line, fifty-one in a row without a miss. Geometric basis functions that between them span the common runes; greater runic spells may need new ones cut. No single lens encodes a spell; set two or more at angles to each other in the light path and the geometry of the illumination inscribes a pattern. The experiment worked. Her work now is discovering inscriptions and geometries. See [Items and Equipment > Alistrassa's Lenses](../Mechanics/Items%20and%20Equipment.md#alistrassas-lenses).
 - **With a steady light:** she casts through them, anything at a common casting level. Intelligence; the target resists with Wisdom. No karmic cost unless the light is her own casting.
 - **Cutting:** with a light, they also cut new lenses.
 
 **[Alistrassa's ROD](../Mechanics/Items%20and%20Equipment.md#alistrassas-rod)** (formerly the projector) — **In design.** The Reconfigurable Optical Drive: a brass staff that casts by light. Segments of lenses and mirrors turn and lock to choose the runes. A lantern cap at the top casts round her, the shield; a spiked cap at the bottom focuses far off, the gun. Behind it, the notes she made with [Penny](../NPC%20Sheets/Penny.md): a stage of heat-resistant pipe, [Muriel](../NPC%20Sheets/Muriel.md)'s transmittative ink, a folio slate, and the theory of a reprogrammable rune projector built from stacked primitives.
-- **Design:** 18 of 30 (rolled 15, then 3). The plan for the ROD: segments, runes, the geometry.
+- **Design:** done at Session Nine: a telescopic stand, an illumination box, lenses. Two ways to turn the segments. Mechanical switchers are somatic and reliable. A lunar stationary orbit is finickier and hands-free. Still to do: cut the lenses, shape the rod, find the light.
 - **Build:** 0 of 30, for the ROD itself.
 - **Light:** no sum. A steady source of her own, not found yet, and the hard part. What it turns out to be is played at the table.
 - **Rolls:** Intelligence, rolled till the sum. One free roll at the start of each session, on either; one more for a session she works on one at the table.
 - **The light shell:** its first spell, 23 runes to repel, attract, defuse, infuse and enlarge. Eleven cut in [Ra](../NPC%20Sheets/Ra.md)'s beam at Session Five; twelve need a divine beam.
 
+**Pouch of glowing sand** — partly refilled. After the sand struck her most of it spilled in the hall; the party scooped what it could, and a wisp went back in when she opened the pouch. She will not use it again yet: it knocks her out.
+
+**Metamagic textbook** — owned and unread until Session Nine. She read it through in a day, on a plan action.
+
 **A notebook** of collaborators and the outline of a paper. **Robes.** (The dean's folio went into the lenses.)
 **Intro texts, borrowed by chit:** Basic Runes, a reference of basic geometries and their effects, from minor and lesser runes up to common; Inscription: a Primer, on inscription against incantation, a companion to Basic Runes; Incantation; Metamath Magics; Transform Theory; a town-library book on glasswork.
 
 **Three books, by chit** — **On the way.** They come with the book on the sand, next session. Read with rolls at the table.
-- ***Wilfram's Bestiary of Aspectual Beings*:** non-Illuminated beings, the aspects of Gaia.
+- ***Wilfram's Bestiary of Aspectual Beings*:** non-Illuminated beings, the aspects of [Gaia](../NPC%20Sheets/Gaia.md).
 - ***Children of Iluvatar*:** elves and their spiritual lives. Karma comes into it, but not as a study of karma.
 - ***Order from Chaos*:** a popular account of the Order of Beings and how karma moves, from the Silvan Romantic Period. It reads like early natural philosophy, and it is still the standard introduction.
 
@@ -71,9 +76,13 @@ A six-foot high elf in robes who walked into the College on her first day and we
 
 ## FACTION
 
-[The College of Mages](../Lore/Factions.md#the-college-of-mages), [Restoration](../Lore/Places/Restoration.md); the karmic-restoration desk. Two months' standing, a professorship in the gossip, no pay mentioned.
+[The College of Mages](../Lore/Factions.md#the-college-of-mages), [Restoration](../Lore/Places/Restoration.md); the karmic-restoration desk. An underdean, saddled with building a department and given six weeks to do it. She has asked the Dean for a seal or proxy to hire for six weeks, and wants [Penny](../NPC%20Sheets/Penny.md) as her assistant. Such approvals normally pass about five people, her dean or advisor among them. She has an office and rooms in [Abjuration](../Lore/Places/Abjuration.md).
 
 ## LAST BEAT
 
-Session Seven: spent her night on the ROD (sum to 30 for a light source, 30 for the rest) and chits to [Transmutation](../Lore/Places/Transmutation.md), Abjuration and [Snarfa](../NPC%20Sheets/Snarfa.md). Has not tranced in days: Constitution 1, a token, and Exhausted. Poured the glowing sand on [Ada](../NPC%20Sheets/Ada%20Crane.md)'s ledgers and watched the true entries show. Keeps the one Haldane sheet. Chit to [the College](../Lore/The%20College%20of%20Mages.md) library came back rude.
+Session Nine: struck down by the sand in the hall, carried out by [Ra](../NPC%20Sheets/Ra.md), and woke in the morning from a vision of her own death with no rebirth in it, an hourglass that slowed and ran backwards. Finished the ROD's design. Asked Ra to be her light and he cannot (Charisma 1, four tokens burned to 5): he pointed her at the elementals among his aspects and at the Conjuration wizards. Tranced under [Iter](../Player%20Sheets/Iter%20Bravus.md)'s mushrooms and took a second level of exhaustion; cleared both after a true eight hours. Read the metamagic textbook, rolled 18 on Runecraft, and wrote an elaboration on [Pudge](../Player%20Sheets/Pudge.md)'s armor runes (see his sheet). Is now an underdean with six weeks to build a department. Ends at 0 tokens, full health and karma.
+
+**A reason to go.** The sand knocks her out, so she holds off. [The Sharp Forest](../Lore/Sharp%20Forest.md) has silicon, and the silicon is sand, which she needs. She was unconscious both times the table heard it, so she does not know. She has a reason to go that she cannot name.
+
+Session Seven: spent her night on the ROD and chits to [Transmutation](../Lore/Places/Transmutation.md), Abjuration and [Snarfa](../NPC%20Sheets/Snarfa.md). Poured the glowing sand on [Ada](../NPC%20Sheets/Ada%20Crane.md)'s ledgers and watched the true entries show. Keeps the one Haldane sheet. Chit to [the College](../Lore/The%20College%20of%20Mages.md) library came back rude.
 
