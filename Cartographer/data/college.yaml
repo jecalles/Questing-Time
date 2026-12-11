@@ -1,0 +1,81 @@
+# The College of Mages, the Castle, and the hill they stand on — what the detail
+# sheet (`atlas/college.py`) letters and keys.
+#
+# SOURCE
+#   The campaign vault, https://github.com/jecalles/Questing-Time, as built on
+#   2026-12-07 (Session Nine, commit a41a236). The shapes come from
+#   `data/city.yaml` (the College's ring, wing and amphitheatre; the Castle) and
+#   the generated town around them, so this sheet and the City sheet agree.
+#
+# CANON vs GUESS
+#   `guess: true` marks a thing the vault names but does not place, or a thing
+#   the vault implies, placed where it seemed likeliest. The key sets those in
+#   italic. Everything without it is placed where the vault says it is — though
+#   every coordinate is still ours.
+#
+# WHERE
+#   `uv` is in the College's own frame, in metres: u from the hexagon's centre
+#   toward the Evocation corner (and the Castle), v a right angle clockwise of
+#   that on the map. The hexagon's corners are at radius 136; Evocation's
+#   hallway ends at u = 198. `polar` is the same frame as [radius, degrees
+#   clockwise from Evocation]: the spires stand at 0, 60, 120 ... at radius 127,
+#   and the ranges run between radius 81 and 118. `at` is a plain map
+#   coordinate, as in city.yaml.
+
+title: College of Mages
+subtitle: and the Castle on the hill, as the party knows them after Session Nine
+
+# The six schools, corner by corner as city.yaml lists them. Colours are the
+# wing's on this sheet; `note` is what the vault says is there.
+schools:
+  Evocation:     { colour: "#e2562b", note: "fire; Dean Victoria Ashburne" }
+  Restoration:   { colour: "#4fa96a", note: "the clinic, and the Chair's study" }
+  Conjuration:   { colour: "#8a4fc4", note: "dungeons underneath" }
+  Abjuration:    { colour: "#2f86c8", note: "the calmest room in the College" }
+  Transmutation: { colour: "#d39a1c", note: "laboratories and furnaces" }
+  Divination:    { colour: "#33478f", note: "not yet walked" }
+
+key:
+  - section: The College
+    mark: circle        # coloured by the school whose wing it is in
+  - { name: Archway, note: "the seal, freshly re-carved", uv: [205, 0], guess: true }
+  - { name: Reception, note: "the black inkwell; stairs down", uv: [190, 0], guess: true }
+  - { name: Reading room, note: "a visitor desk inside the door", uv: [190, -24] }
+  - { name: Ways and Means, note: "where the money is", uv: [190, -49] }
+  - { name: Accounting, uv: [190, -66], guess: true }
+  - { name: Procurement, note: "Martha Woolsworth", uv: [190, -82], guess: true }
+  - { name: Cold plunge, note: "for after the amphitheatre", uv: [146, 64], guess: true }
+  - { name: Clinic, note: "Tim Aboul; surgery above", polar: [102, 42] }
+  - { name: Dean's study, note: "up the spire; the dead wizard's library", polar: [138, 60] }
+  - { name: Fey wellspring, note: "under the spire", polar: [116, 60] }
+  - { name: Writing room, note: "couches, tea, Snarfa's desk", polar: [102, 164] }
+  - { name: Library, note: "where the lights went out", polar: [102, 196] }
+  - { name: Alistrassa's rooms, note: "her office, upstairs", polar: [127, 180] }
+  - { name: Laboratories, note: "glass furnaces, a tool shop", polar: [103, 256] }
+  - { name: Stone plug, note: "Ra's beam; what is left of Bob", polar: [52, 90] }
+  - section: The Castle
+    mark: shield
+    colour: "#6a2d93"
+  - { name: Castle Gate, at: [8, -356], guess: true }
+  - { name: Guardhouse, at: [40, -372], guess: true }
+  - { name: Deeds Office, note: "deeds notarised", at: [85, -309], guess: true }
+  - { name: City Hall, note: "the City Council sits", at: [149, -304], guess: true }
+  - { name: Treasury and Mint, note: "gold cast in bars", at: [207, -341], guess: true }
+  - { name: Finance Department, note: "Ada Crane's office", at: [221, -411], guess: true }
+  - { name: Gallery, note: "the seat of culture", at: [33, -415], guess: true }
+  - { name: Gardens, note: "on the cliff, over the Falls", at: [150, -470], guess: true }
+  - section: Around them
+    mark: square
+    colour: "#a5321f"
+  - { name: Narrow alley, note: "townhouses; mined at the choke point", at: [-4, -334] }
+
+# Lettered on the map itself rather than keyed. `on: true` sets the name on
+# the thing itself; otherwise it goes beside it, wherever there is room. The
+# College's name, the Quad and the six schools are lettered by the painter.
+names:
+  - { name: Amphitheatre, uv: [168, 39], size: 40, on: true }
+  - { name: Keep, at: [120, -415], size: 50, on: true }
+  - { name: Crater, at: [-16, -311], size: 40 }
+  - { name: Falls, at: [335, -480], size: 50, colour: "#0c3a66" }
+  - { name: The UKaves, at: [242, -508], size: 48 }   # the mouth, in the scarp face
+  - { name: Broken Bridge, at: [345, 30], size: 44 }

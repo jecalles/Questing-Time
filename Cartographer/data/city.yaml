@@ -1,0 +1,418 @@
+# New Squishnesta — authored canon.
+#
+# SOURCE
+#   The campaign vault, https://github.com/jecalles/Questing-Time, as built on
+#   2026-12-07 (Session Nine, commit a41a236). "Canon" below means "stated in
+#   that vault".
+#
+# CANON vs INVENTED
+#   The vault names places and says how they sit relative to one another. It
+#   gives no coordinates. The spatial facts it does state:
+#     - no walls: the City fades outward until it is all pastoral
+#     - inland, on a river WITH A WATERFALL
+#     - the Castle stands ON A CLIFF AT THE CITY'S HEART, the College abutting
+#       it; a cave mouth (the UKaves) sits near the Castle's cliff
+#     - the College is a hexagon: six spires round one quad, an archway in,
+#       Ways and Means on the Castle side where the College meets the City
+#     - the ring is a clock: Evocation at NINE, which is the Castle side, and
+#       Abjuration at three, straight across the quad. Opposite schools face
+#       each other, so Conjuration and Divination share a diagonal, and
+#       Restoration and Transmutation the other. Which corner each of those four
+#       takes is not set
+#     - at nine, Evocation's hallway runs on past the corner and splits three
+#       ways: out to the City (the amphitheatre, in the open air); on to the
+#       reading room and the bureaucratic offices; down by a stairwell to the
+#       dungeons. Each school has stairs to its own dungeons, a second hexagon
+#       under the first
+#     - the road from the College to the Castle is short and direct, through a
+#       narrow alley of townhouses (blown up in Session Six)
+#     - a small bridge over the Brightwater lies between the College and the
+#       Red Line (dropped the same night)
+#     - the General Market, the Commons and the Tavern cluster near the centre;
+#       the Tavern is not far from the Red Line; the Questing Board is in the
+#       town square
+#     - the Whitecourse is where the aristocracy lives; the Tanners and the
+#       financial district are "on the hill, near the aristocracy", and the
+#       Tanners is in the centre of town
+#     - the Western Garrison is in the west
+#     - a light industrial quarter; glassworkers there, a local library beside
+#     - the Train Station, where the lines converge
+#     - the Red Line is ringed by a road of red brick; it has a well, a tavern
+#       of its own and an anarchist's library; Bill's block is in its EAST;
+#       Millbank Manor is at its inner edge; a rusted depot, inside the
+#       district's one fence, is at the edge OPPOSITE THE CASTLE; a third of
+#       the old district was ceded and now lies outside the line
+#     - Ellis's shop is at the south end of town, by the Red Line
+#     - the schoolhouse library is across the river, past the inn, in a quieter
+#       part of town; the Squirrel Tree is north-east of it
+#     - the College is a walk "across the city" from the Don's house
+#   Everything else below — every coordinate, the compass orientation, the
+#   river's exact course — is INVENTED to make a map.
+#
+#   Names marked `invented: true` are not in the vault. They give unnamed parts
+#   of the city something to be, and a "canon labels only" map leaves them off.
+#
+# Units are metres. +x is east, +y is south. Origin is the city centre.
+
+name: New Squishnesta
+seed: 20250817
+population: 50000
+center: [0, 0]
+radius: 1500
+densityFalloff: 1.5   # higher = thins out faster toward the farmland
+edgeNoise: 0.08       # raggedness of the edge; there are no walls to be neat about
+
+districts:
+  # The ground a district covers is whatever the nuclei beneath it add up to.
+  - id: the-hill
+    name: The Hill
+    invented: true          # the vault says "on the hill"; it never names it
+
+  - id: whitecourse
+    name: The Whitecourse   # where the aristocracy lives
+
+  - id: tanners
+    name: The Tanners       # the centre of town, on the hill
+
+  - id: financial
+    name: Financial District
+
+  - id: market
+    name: The Market Quarter
+    invented: true          # the Market, the Commons and the Tavern are canon;
+                            # a name for the ground they share is not
+
+  - id: millbank
+    name: Millbank
+    invented: true          # the third of the old district that was ceded.
+                            # Millbank is canon as a *street* in it
+
+  - id: red-line
+    name: The Red Line
+    ringRoad:
+      name: The Red Line
+      style: ring           # "the red brick is a road, not a barrier"
+
+  - id: light-industrial
+    name: Light Industrial Quarter
+
+  - id: station
+    name: The Station Yards
+    invented: true
+
+  - id: lower-town
+    name: Underfalls
+    invented: true          # the low ground beneath the scarp
+
+  - id: southbank
+    name: Overwater
+    invented: true          # "across the river ... a quieter part of town"
+
+  - id: south-end
+    name: The South End
+    invented: true          # "the south end of town, by the Red Line"
+
+  - id: outskirts
+    name: The Outskirts
+    invented: true
+
+# The old centres. The City is about four generations old and was built over
+# Munchkinland; these are the villages and yards it grew out of. Their names are
+# never drawn — they exist so each can carry its own street character.
+nuclei:
+  - id: castle-hill
+    name: Castle Hill
+    district: the-hill
+    at: [-80, -260]         # under the Evocation hallway: the arterials all
+                            # make for the College's front
+    radius: 430
+    character: radial       # everything up here defers to the Castle
+    density: 1.05
+    roughness: 0.12
+
+  - id: tanners-yard
+    name: The Tanners
+    district: tanners
+    at: [-630, -400]
+    radius: 330
+    character: tangled
+    density: 1.4
+
+  - id: counting-houses
+    name: Financial District
+    district: financial
+    at: [-600, 90]
+    radius: 320
+    character: grid         # laid out at once, by people who own rulers
+    density: 1.15
+    roughness: 0.1
+
+  - id: market-ground
+    name: The Market
+    district: market
+    at: [780, 80]
+    radius: 430
+    character: tangled      # the oldest trading ground, and it shows
+    density: 1.5
+
+  - id: millbank-streets
+    name: Millbank
+    district: millbank
+    at: [640, 700]
+    radius: 320
+    character: tangled      # Red Line streets, on the wrong side of the line
+    density: 1.6
+
+  - id: old-munchkinland
+    name: Old Munchkinland
+    district: red-line
+    at: [1080, 1040]
+    radius: 460
+    character: tangled      # "densely populated and rough"
+    density: 3.3
+
+  - id: butchers-end
+    name: Butcher's End
+    district: red-line
+    at: [1470, 1290]
+    radius: 330
+    character: tangled      # the eastern Red Line: Bill's block, and the depot
+    density: 1.7
+
+  - id: station-yards
+    name: The Station Yards
+    district: station
+    at: [900, -1270]
+    radius: 480
+    character: grid
+    density: 0.75
+
+  - id: works
+    name: The Works
+    district: light-industrial
+    at: [1560, -470]
+    radius: 520
+    character: grid         # built wide, to move freight
+    density: 0.85
+
+  - id: underfalls
+    name: Underfalls
+    district: lower-town
+    at: [-260, -1080]
+    radius: 480
+    character: tangled
+    density: 1.1
+
+  - id: overwater
+    name: Overwater
+    district: southbank
+    at: [-420, 1080]
+    radius: 520
+    character: garden       # quiet. An inn, a schoolhouse, not much else
+    density: 0.6
+
+  - id: south-end-streets
+    name: The South End
+    district: south-end
+    at: [470, 1560]
+    radius: 400
+    character: tangled
+    density: 0.9
+
+  - id: whitecourse-lawns
+    name: The Whitecourse
+    district: whitecourse
+    at: [-1350, -200]
+    radius: 650
+    character: garden       # high ground, dry cellars, and a view of everyone
+    density: 0.5            # else's chimneys
+
+  - id: nether-green
+    name: Nether Green
+    district: outskirts
+    at: [-1180, -1280]
+    radius: 430
+    character: garden
+    density: 0.34           # argues that it is not part of the city
+
+  - id: east-fields
+    name: East Fields
+    district: outskirts
+    at: [1820, 520]
+    radius: 380
+    character: garden
+    density: 0.4
+
+# Planned precincts. Laid out rather than grown, so ordinary street fabric is
+# kept out of them entirely.
+compounds:
+  - id: castle-precinct
+    name: The Castle
+    kind: keep
+    district: the-hill
+    # Hard against the lip of the scarp, beside the Falls.
+    at: [120, -395]
+    radius: 122
+    keep: castle
+    angle: 12
+    quadSize: 92
+    keepSize: 84
+    wallWidth: 9
+
+  - id: college-precinct
+    name: The College of Mages
+    kind: hexagon           # six schools, a spire each, one shared quad
+    district: the-hill
+    at: [-200, -190]
+    radius: 136
+    # A corner, not a side, faces the Castle: Evocation's spire, at nine.
+    angle: -34
+    gate: archway
+    wallWidth: 6
+    # Corner by corner, from the Castle corner clockwise on the map — which on
+    # the vault's clock is nine, eleven, one, three, five, seven. Evocation and
+    # Abjuration are canon. The other four are our guess, inside the pairs the
+    # vault fixes: Session Five's beam went in "between the Restoration spire
+    # ... and the Conjuration spire", so they are put side by side; Restoration
+    # takes the corner toward the town, where its clinic's patients come from;
+    # Divination takes the corner over the scarp, the cave mouth and the sea it
+    # digs and looks toward; Transmutation the one toward the Tanners.
+    spires: [Evocation, Restoration, Conjuration, Abjuration, Transmutation, Divination]
+    # Evocation's hallway, on past its spire toward the Castle. Its end meets
+    # the front range (reading room, offices; invented: its shape) on the scarp
+    # side, and the archway goes out through it to the City. The amphitheatre
+    # takes the town side, in the open air. Lengths invented.
+    wing:
+      length: 62
+      width: 16
+      front: 88
+      frontSide: -1
+      amphitheatre: 24
+
+  - id: garrison
+    name: The Western Garrison
+    kind: quads
+    district: whitecourse
+    at: [-2180, -250]
+    radius: 105
+    angle: 6
+    quadSize: 96
+    wallWidth: 8
+
+# Ground that is not built on.
+voids:
+  # "A large public space." It is the green the Market and the Tavern face.
+  - id: commons
+    name: The Commons
+    at: [640, 350]
+    radius: 118
+    kind: green
+  # The town square: the General Market sets up in it and the Questing Board
+  # stands in it.
+  - id: town-square
+    at: [765, 45]
+    radius: 58
+    kind: square
+  # Below the Falls. Spray, wet rock, and the mouth of the UKaves.
+  - id: plunge-pool
+    at: [300, -590]
+    radius: 70
+    kind: marsh
+
+# The scarp the Castle stands on. Points run along the lip; `drop` says which
+# side the ground falls away on. The river goes over it at the Falls.
+cliffs:
+  - id: the-scarp
+    drop: north
+    points:
+      - [-1320, -690]
+      - [-960, -735]
+      - [-640, -700]
+      - [-320, -590]
+      - [-60, -545]
+      - [150, -528]
+      - [335, -480]
+      - [560, -455]
+      - [800, -400]
+      - [960, -330]
+
+# "The road from the College to the Castle": short, direct, and through a narrow
+# alley of townhouses — a choke point, which is why it was mined there. Every
+# road crossing this circle is pinched to an alley's width inside it.
+narrows:
+  - id: castle-alley
+    at: [-8, -322]
+    radius: 58
+    width: 8
+
+# Names are lettered as they would be on a map: without the article, unless the
+# article is part of the name. So "Castle" and "Train Station", but "The Red
+# Line", "The Battered Drum", "The Well", "The UKaves", "The Commons".
+landmarks:
+  # --- the hill
+  - { id: castle,            name: Castle,            kind: castle,   at: [120, -415] }
+  - { id: college-of-mages,  name: College of Mages,  kind: college,  at: [-200, -190] }
+  # Where Evocation's hallway goes out to the City. Our guess: the vault has
+  # one archway in, the College steps and a "front gate", and the hallway's
+  # way out to the City; they are taken to be one door.
+  - { id: archway,           name: Archway,           kind: gate,     at: [-34, -302], minZoom: 2.4 }
+  - { id: amphitheatre,      name: Amphitheatre,      kind: civic,    at: [-39, -252], minZoom: 2.4 }
+  - { id: the-falls,         name: Falls,             kind: falls,    at: [335, -480] }
+  - { id: cave-mouth,        name: The UKaves,            kind: cave,     at: [262, -572], minZoom: 1.2 }
+  - { id: western-garrison,  name: Western Garrison,  kind: fort,     at: [-2180, -250] }
+
+  # --- the centre
+  - { id: general-market,    name: General Market,    kind: market,   at: [765, 45] }
+  - { id: commons,           name: The Commons,           kind: civic,    at: [640, 350] }
+  - { id: tavern,            name: The Battered Drum,     kind: tavern,   at: [905, 255] }
+  - { id: questing-board,    name: Questing Board,    kind: board,    at: [722, 92], minZoom: 1.6 }
+  - { id: general-store,     name: General Store,     kind: shop,     at: [900, -70], minZoom: 1.6 }
+
+  # --- rail and industry
+  - { id: train-station,     name: Train Station,     kind: station,  at: [930, -1300] }
+  - { id: town-library,      name: Town Library,      kind: library,  at: [1190, -250], minZoom: 1.2 }
+
+  # --- the Red Line
+  - { id: well,              name: The Well,              kind: well,     at: [1010, 985], minZoom: 1.2 }
+  - { id: dons-house,        name: The Don's House,       kind: house,    at: [1185, 1125], minZoom: 1.2 }
+  - { id: bills-block,       name: Bill the Butcher's,    kind: shop,     at: [1570, 1185], minZoom: 1.2 }
+  - { id: millbank-manor,    name: Millbank Manor,        kind: manor,    at: [852, 708], minZoom: 1.2 }
+  - { id: red-line-depot,    name: Red Line Depot,    kind: depot,    at: [1500, 1545] }
+  - { id: ellis-shop,        name: Ellis's Shop,          kind: shop,     at: [850, 1640], minZoom: 1.2 }
+
+  # --- across the river
+  - { id: the-inn,           name: Inn,               kind: inn,      at: [-205, 615], minZoom: 1.2 }
+  - { id: schoolhouse,       name: Schoolhouse Library, kind: school, at: [-880, 1260] }
+
+  # --- things that happened (Session Six)
+  - { id: broken-bridge,     name: Broken Bridge,     kind: ruin,     at: [345, 30], minZoom: 1.2 }
+  # "Just past the gate", in the narrow alley.
+  - { id: crater,            name: Crater,            kind: ruin,     at: [-16, -311], minZoom: 2.4 }
+
+  # --- from the original handout; not yet in the vault. Kept because nothing
+  #     contradicts them, flagged so a canon-only map leaves them off.
+  - { id: monument,          name: Monument,          kind: monument, at: [140, -660], minZoom: 1.6, invented: true }
+  - { id: merchants-guild,   name: Merchants' Guild,  kind: guild,    at: [600, -95], minZoom: 1.6, invented: true }
+
+  # Secret. Generated so the geometry stays consistent, but never drawn on a
+  # public map. "Official cartographers don't map it in any detail."
+  - { id: anarchists-library, name: The Anarchist's Library, kind: library, at: [1300, 1010], secret: true }
+
+roads:
+  # "The most direct line between the College and the Castle", through "a
+  # narrow alley" of townhouses. Narrow, then.
+  - name: Castle Road
+    via: [archway, castle]
+    width: 9
+  # Off the hill, over the bridge that is no longer there, to the Market.
+  - name: Bridge Street
+    via: [archway, [14, -259], [70, -150], broken-bridge, general-market]
+  # The way to the schoolhouse: over the river, past the inn.
+  - name: Inn Road
+    via: [archway, [14, -259], [10, -120], [-50, 160], [-150, 405], the-inn, [-520, 930], schoolhouse]
+  # Market to the Station, and so to the north road.
+  - name: Station Road
+    via: [general-market, general-store, train-station]
+  # Through the Red Line: Millbank Manor to the Don's to the depot.
+  - name: The Oldest Street
+    via: [tavern, millbank-manor, well, dons-house, red-line-depot]
