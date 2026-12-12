@@ -1,0 +1,291 @@
+# Squishnestashire — authored canon for the region around the City.
+#
+# SOURCE
+#   The campaign vault this folder sits in (the parent folder), as built on
+#   2026-12-07 (Session Nine, commit a41a236). "Canon" below means "stated in
+#   that vault".
+#
+# CANON vs INVENTED
+#   What the vault states about the Shire:
+#     - farm country round the City, out to ONE NORTHERN COAST
+#     - a small seafaring trade off that coast: minor fishing and whaling
+#     - SEASIDE is on it. Bramblebeard runs trains between Seaside and the City,
+#       there is a beach, and the sea can be seen from the College
+#     - HAMLET is the only named village: fewer than a hundred people, a long
+#       day's walk NORTH-WEST, roughly halfway in, on the corner of a brook with
+#       a stone bridge into town
+#     - THE SQUIRREL TREE is a landmark on the walk to Hamlet, north-east of the
+#       schoolhouse library and near enough the City to carry a man back from
+#     - the River Squish (older name: Brightwater) runs through the region and
+#       the City, with a waterfall
+#     - the rail lines run RADIALLY out of the City, with little or no
+#       connection between villages. That is a design, not an accident
+#     - the Sharp Forest is at the Shire's edge, "deeper in" the continent:
+#       sunken, green, boggy. It begins where the farms give out. The Razor's
+#       Edge is a cliff at the far inner edge of the Forest Fae's old range
+#     - population about 300,000, sparse, monocropped
+#     - the MUNCHKIN CANDY FORESTS grow in the Shire; the Sour Patch mushroom
+#       is native to them and "nowhere near the Sharp Forest's Razor's Edge"
+#
+#   Derived rather than invented: the coast is north, so "deeper in" is south,
+#   so the Forest lies south; rivers run to the sea, so the Squish rises on the
+#   Forest's boggy margin and runs north through the City to the coast.
+#
+#   Invented: every coordinate, the coastline's shape, every settlement but
+#   Hamlet and Seaside (and those two only have a bearing and a rough distance),
+#   and where each rail line ends.
+#
+#   Deliberately omitted: Old Squishnesta. Nobody knows what happened to it and
+#   some say it never existed. Placing ruins would invent a fact.
+#
+# Units are metres, sharing the City's origin. +x east, +y south.
+
+name: Squishnestashire
+seed: 6402
+population: 300000
+
+# Farm country fades out around here; past it is unclaimed country.
+settledRadius: 30000
+extent: 49000
+
+coast:
+  # One northern coast, 34 km from the City. Hamlet at half that distance is the
+  # anchor: the vault puts it "roughly halfway in" and "a long day's walk".
+  at: [0, -34000]
+  # The coastline runs east-west.
+  bearing: 0
+  roughness: 0.3
+  shallows: 2600
+
+forest:
+  name: Sharp Forest
+  # A wall of forest across the south, not an island of it. The blob is centred
+  # far off the map so only its northern margin is on the page — the interior is
+  # rumour, and stays unmapped.
+  at: [3000, 70000]
+  radius: 46500
+  roughness: 0.055
+
+river:
+  name: River Squish
+  # Old maps and old people still say Brightwater.
+  formerName: Brightwater
+  widthAtSource: 12
+  # "A small bridge over the Brightwater": it is not a wide river in town.
+  widthAtCity: 34
+  widthAtMouth: 460
+  # Down off the Forest's boggy margin, round the foot of the hill the Castle
+  # stands on, over the Falls, and north to the sea.
+  approach:
+    - [4200, 27500]
+    - [2600, 23500]
+    - [-600, 19500]
+    - [-3600, 15500]
+    - [-5600, 11500]
+    - [-6100, 8000]
+    - [-5200, 5000]
+    - [-3900, 3100]
+    - [-2700, 1950]
+    - [-1900, 1380]
+    - [-1200, 930]
+    - [-560, 540]
+    - [40, 340]
+    - [340, 40]
+    - [385, -280]
+    # The Falls. See `cliffs` in city.yaml — the river crosses the scarp here.
+    - [335, -480]
+  exit:
+    - [420, -820]
+    - [690, -1320]
+    - [800, -2100]
+    - [640, -3250]
+    - [900, -5000]
+    - [1700, -8200]
+    - [1250, -12200]
+    - [2200, -16200]
+    - [1500, -21000]
+    - [2600, -26000]
+    - [2200, -30200]
+    - [3000, -33200]
+    - [3200, -38500]
+
+# Authored waters. Only the ones the story has stood beside; the rest of the
+# catchment is generated.
+streams:
+  # Hamlet sits "on the corner of a brook", with a stone bridge into town. The
+  # brook is unnamed in the vault and stays unnamed here. The corner is the
+  # sharp turn at the village.
+  - id: hamlet-brook
+    width: 16
+    points:
+      - [-26500, -9800]
+      - [-23200, -12300]
+      - [-20300, -15000]
+      - [-18000, -16700]
+      - [-17150, -17350]
+      - [-16700, -18300]
+      - [-17300, -20600]
+      - [-16300, -24000]
+      - [-17200, -28500]
+      - [-16500, -38000]
+
+# The rail lines.
+#
+# Abjurative runes on the cars and on the rails push each other apart; a gentle
+# push of evocation moves the cars along. The lines run radially out from the
+# Train Station and do not join up in the country — which keeps the villages
+# from organising against the City.
+#
+# Canon: the Seaside line, and the half-disused depot on the Red Line's far
+# edge where the Bootleggers cut cars off the College's trains. Every other
+# terminus is invented.
+#
+# Note what is NOT here: a line to Hamlet. The party walked. Hamlet sits in the
+# gap between the Seaside line and the western line, which is as good a reason
+# as any for a township to have been dissolved.
+rail:
+  name: The Rail Lines
+  hub: train-station
+  haltRadius: 1500
+  lines:
+    - name: Seaside Line
+      to: seaside
+    - to: [20500, -19500]
+    - to: [28000, 1500]
+    # Round the east side of town and out past the Red Line Depot.
+    - via: [[1560, -420], [1840, 640], red-line-depot, [1500, 3300]]
+      to: [5500, 17500]
+    # The same way out, then south-west. Nothing runs over Castle hill.
+    - via: [[1560, -420], [1840, 640], red-line-depot, [900, 3500], [-3000, 6800]]
+      to: [-13500, 16000]
+    # West and north-west leave along the low ground beneath the scarp.
+    - via: [[-700, -1620], [-2700, -1300]]
+      to: [-25500, 3500]
+    - via: [[-700, -1620]]
+      to: [-23500, -7500]
+
+settlements:
+  # Canon. The only named village in the Shire.
+  - id: hamlet
+    name: Hamlet
+    at: [-17000, -17000]
+    size: 0.5
+    canon: true
+
+  # Canon. Named in Sessions Four and Five; a beach, a harbour, and the end of
+  # the line. Snapped to wherever the generated coastline actually runs.
+  - id: seaside
+    name: Seaside
+    at: [1900, -33500]
+    size: 1.9
+    kind: town
+    snap: coast
+    canon: true
+
+  # Everything below is invented — generic farm country, unnamed in the vault.
+  # The vault does say the Shire has "other regional towns" that some of it
+  # feels more allegiance to than to the City, so there are towns; it does not
+  # name any, so neither does this.
+  - id: fordwick
+    name: ~
+    at: [-9500, 9200]
+    size: 0.7
+  - id: brakemoor
+    name: ~
+    at: [15200, 3500]
+    size: 0.8
+
+# Places in the country that are not settlements.
+landmarks:
+  - id: squirrel-tree
+    name: Squirrel Tree
+    kind: tree
+    at: [1250, -3150]
+  # The cliff the Forest Fae are named for: a thousand feet down in thin
+  # waterfalls. It is at the far inner edge of their old range, toward the
+  # silicon interior, so it goes as deep as the page allows.
+  - id: razors-edge
+    name: Razor's Edge
+    kind: cliff
+    at: [11500, 31000]
+
+# Authored roads. `city` means "leave town by whichever arterial points the
+# right way"; everything else is a settlement id, a landmark id or a coordinate.
+roads:
+  # The north road, as far as the tree.
+  - via: [city, squirrel-tree]
+    width: 34
+  # The long walk. It leaves the north road at the Squirrel Tree, fords the
+  # Squish and strikes north-west.
+  - name: Hamlet Road
+    via: [squirrel-tree, [520, -4050], [-5200, -8300], [-11500, -12900], hamlet]
+    width: 30
+  - name: Coast Road
+    via: [squirrel-tree, [3100, -9500], [3900, -18500], [4200, -27000], seaside]
+    width: 34
+
+# Settlement by rank. Market towns anchor the region; parishes gather round
+# them and round water; farmsteads fill in what is worth working.
+villages:
+  towns: 6
+  villages: 66
+  farmsteads: 96
+
+# Coarse elevation, in metres. The relief shading interpolates between these
+# and lights the result from the north-west. Heights are constrained by the
+# water: the Squish rises on the Forest's margin in the south and reaches the
+# sea in the north, so the land has to fall that way or the river runs uphill.
+relief:
+  # The high boggy margin of the Forest, where the Squish rises.
+  - { at: [4000, 27000],    height: 310 }
+  - { at: [-14000, 26000],  height: 285 }
+  - { at: [20000, 25000],   height: 295 }
+  - { at: [-28000, 20000],  height: 270 }
+  - { at: [30000, 16000],   height: 250 }
+  # The Forest itself is sunken: it falls away south, toward the Razor's Edge.
+  - { at: [4000, 37000],    height: 215 }
+  # The middle Shire.
+  - { at: [0, 16000],       height: 215 }
+  - { at: [-9000, 10000],   height: 175 }
+  - { at: [10000, 9000],    height: 185 }
+  # Western and eastern uplands.
+  - { at: [-27000, 0],      height: 215 }
+  - { at: [-23000, -13000], height: 165 }
+  - { at: [25000, -2000],   height: 160 }
+  - { at: [21000, -17000],  height: 95 }
+  # The City: the hill above the scarp, and the low ground below the Falls.
+  - { at: [-700, 100],      height: 112 }
+  - { at: [700, 1300],      height: 96 }
+  - { at: [300, -1300],     height: 52 }
+  # The lower valley, down to the estuary.
+  - { at: [1600, -9000],    height: 36 }
+  - { at: [1800, -19000],   height: 20 }
+  - { at: [2600, -28000],   height: 8 }
+  # Hamlet's brook country.
+  - { at: [-17000, -17000], height: 88 }
+  # The coast.
+  - { at: [-15000, -31500], height: 24 }
+  - { at: [15000, -31500],  height: 18 }
+  - { at: [3000, -34500],   height: 0 }
+
+# Branches off the Squish. Settlements cluster where waters meet.
+tributaries: 6
+
+# Woods, coppice and waste beyond Sharp Forest. Unnamed — the vault describes
+# only the one forest, so these are implied landscape, not places.
+woods: 30
+
+# The munchkin candy forests. Canon that they grow in the Shire, that the Sour
+# Patch mushroom is native to them and to nowhere near the Sharp Forest, and
+# that Lark knew it only as a story until she reached the Red Line. Where they
+# are is not said, so these places are our guess: north and east, well away
+# from the Forest, and off the Hamlet road the party walked without meeting
+# one. Each grove draws from its own random stream.
+groves:
+  - { id: candy-north,     style: candy, at: [8800, -20500], radius: 2600 }
+  - { id: candy-east,      style: candy, at: [17500, -9500], radius: 2300 }
+  - { id: candy-southeast, style: candy, at: [20500, 4500],  radius: 2100 }
+
+fields:
+  perSettlement: [7, 18]
+  strip: [260, 900]

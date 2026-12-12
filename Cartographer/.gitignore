@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+.env
+.env.*
+.claude/
+out/
+atlas/.venv/
+atlas/.models/
+__pycache__/
+
+# Painted and plain sheets are ~150 MB of PNG and PDF: build them with `npm run atlas`.
+maps/
