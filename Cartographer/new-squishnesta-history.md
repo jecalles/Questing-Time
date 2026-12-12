@@ -5,8 +5,8 @@ tags: [world-lore, gm-reference, extrapolation]
 
 # How the City Got Its Shape
 
-*The source is the campaign vault,
-[jecalles/Questing-Time](https://github.com/jecalles/Questing-Time), as built on
+*The source is the campaign vault that this folder sits in,
+[Questing Time!](../README.md), as built on
 2026-11-25 and brought up to Session Nine (2026-12-07, commit `a41a236`) on
 2026-12-09. This note separates what the vault **states** from what the map
 **infers**. Nothing here is new lore; where the map had to choose, the choice

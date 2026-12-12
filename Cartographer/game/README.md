@@ -20,7 +20,7 @@ There is no build step and nothing to install. Four files make the page:
 
 ## Canon and what is made up
 
-Canon is the campaign vault, [jecalles/Questing-Time](https://github.com/jecalles/Questing-Time).
+Canon is the campaign vault that this folder sits in, [Questing Time!](../../README.md).
 Every entry in `world.js` carries either `src:` (a vault path: the fact is the
 table's) or `made: true` (it was invented for the game, and is the GM's to
 keep, rewrite or strike). NPC wording is always a draft; the facts under it
@@ -32,8 +32,8 @@ left behind and what other people saw, taken from the session logs.
 ## After each session
 
 ```bash
-git -C /path/to/Questing-Time pull
-node game/tools/build-codex.mjs /path/to/Questing-Time
+git pull                          # the vault and Cartographer come down together
+node game/tools/build-codex.mjs   # from Cartographer/; reads the vault above it
 ```
 
 That brings the Codex up to the new session with no writing. Anything more is

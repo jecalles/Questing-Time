@@ -1,10 +1,8 @@
 # Map Reference Notes
 
-These notes used to be a digest of the original player handout
-([Squishnesta.md](Squishnesta.md)). The campaign has moved on, and the map now
-follows the campaign vault instead:
-**[jecalles/Questing-Time](https://github.com/jecalles/Questing-Time)**, as
-built on 2026-11-25 (Session Seven) and updated on 2026-12-09 to Session Nine
+These notes used to be a digest of the original player handout, which the
+vault has since replaced. The map now follows the campaign vault that this
+folder sits in, **[Questing Time!](../README.md)**, as built on 2026-11-25 (Session Seven) and updated on 2026-12-09 to Session Nine
 (commit `a41a236`).
 
 The spatial facts the vault states are listed where they are used:

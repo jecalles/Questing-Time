@@ -1,7 +1,9 @@
 /**
  * Build codex.js from a checkout of the campaign vault.
  *
- *   node tools/build-codex.mjs /path/to/Questing-Time
+ *   node tools/build-codex.mjs [/path/to/Questing-Time]
+ *
+ * With no path it reads the vault that Cartographer/ sits in.
  *
  * The vault is the GM's public notes: every page opens with a one-line
  * `description:` in its front matter. This script lifts those lines as they
@@ -13,13 +15,14 @@
  */
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const vault = resolve(process.argv[2] || process.env.QT_VAULT || '');
-if (!process.argv[2] && !process.env.QT_VAULT || !existsSync(join(vault, 'Sessions'))) {
-  console.error('Usage: node tools/build-codex.mjs /path/to/Questing-Time');
+const project = resolve(here, '..', '..');
+const vault = resolve(process.argv[2] || process.env.QT_VAULT || join(project, '..'));
+if (!existsSync(join(vault, 'Sessions'))) {
+  console.error('Usage: node tools/build-codex.mjs [/path/to/Questing-Time]');
   process.exit(1);
 }
 
@@ -48,7 +51,10 @@ const partyPara = primer.split(/\n\s*\n/).find((p) => p.trim().startsWith('**The
 
 let build = '';
 try {
-  build = execFileSync('git', ['-C', vault, 'log', '-1', '--format=%h %s'], { encoding: 'utf8' }).trim();
+  // The newest vault build, not the newest Cartographer commit, when we live inside the vault.
+  const inside = relative(vault, project);
+  const notOurs = inside && !inside.startsWith('..') && !isAbsolute(inside) ? ['--', '.', `:(exclude)${inside}`] : [];
+  build = execFileSync('git', ['-C', vault, 'log', '-1', '--format=%h %s', ...notOurs], { encoding: 'utf8' }).trim();
 } catch { /* not a git checkout */ }
 
 const codex = {

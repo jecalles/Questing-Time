@@ -2,7 +2,7 @@
 # sheet (`atlas/college.py`) letters and keys.
 #
 # SOURCE
-#   The campaign vault, https://github.com/jecalles/Questing-Time, as built on
+#   The campaign vault this folder sits in (the parent folder), as built on
 #   2026-12-07 (Session Nine, commit a41a236). The shapes come from
 #   `data/city.yaml` (the College's ring, wing and amphitheatre; the Castle) and
 #   the generated town around them, so this sheet and the City sheet agree.

@@ -20,8 +20,8 @@ npm run dev
 
 ## Where the canon comes from
 
-The map follows the campaign vault,
-[jecalles/Questing-Time](https://github.com/jecalles/Questing-Time), as built on
+The map follows the campaign vault that this folder sits in,
+[Questing Time!](../README.md), as built on
 2026-11-25 (Session Seven). `data/city.yaml` and `data/region.yaml` each open
 with the spatial facts the vault actually states and mark everything else as
 invented. [new-squishnesta-history.md](new-squishnesta-history.md) says how
