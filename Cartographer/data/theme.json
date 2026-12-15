@@ -1,0 +1,333 @@
+{
+  "name": "Hand-drawn",
+  "background": "#7d9a58",
+  "grain": true,
+  "labels": {
+    "colour": "#2f2717",
+    "halo": "#f7f0dd",
+    "family": "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif",
+    "districtColour": "#33291a",
+    "waterColour": "#28566e",
+    "areaColour": "#24401f"
+  },
+  "styles": {
+    "boundary": {
+      "fill": "#a3ba75",
+      "stroke": "#7d9455",
+      "width": 0.6
+    },
+    "district": {
+      "fill": "#f7f1de",
+      "stroke": "none"
+    },
+    "water": {
+      "fill": "#6fa3ba",
+      "stroke": "#5188a3",
+      "width": 0.6
+    },
+    "block": {
+      "fill": "#e4d5b0",
+      "stroke": "#bda978",
+      "width": 0.3
+    },
+    "roadway": {
+      "fill": "#faf5e6",
+      "stroke": "#9d8a5c",
+      "width": 0.6
+    },
+    "ringway": {
+      "fill": "#eec9b0",
+      "stroke": "#a8503a",
+      "width": 0.8
+    },
+    "building": {
+      "fill": "#c0a97f",
+      "stroke": "#4a3b29",
+      "width": 0.4
+    },
+    "roof:red-line": {
+      "fill": "#b4553c"
+    },
+    "roof:light-industrial": {
+      "fill": "#7f8489"
+    },
+    "landmark": {
+      "fill": "#2f2717",
+      "stroke": "#f4ecd6",
+      "width": 1.2
+    },
+    "farmland": {
+      "fill": "#9db268",
+      "stroke": "none"
+    },
+    "field": {
+      "fill": "#c9c07a",
+      "stroke": "#96905c",
+      "width": 0.3
+    },
+    "forest": {
+      "fill": "#3f6b3c",
+      "stroke": "#2f5430",
+      "width": 0.5
+    },
+    "canopy": {
+      "fill": "#4a7a44",
+      "stroke": "#2f5430",
+      "width": 0.3
+    },
+    "candy": {
+      "fill": "#c77aa8",
+      "stroke": "#8a3f6e",
+      "width": 0.5
+    },
+    "candy-canopy": {
+      "fill": "#e59ac4",
+      "stroke": "#8a3f6e",
+      "width": 0.3
+    },
+    "amphitheatre": {
+      "fill": "#8a8178",
+      "stroke": "#3f3a35",
+      "width": 0.5
+    },
+    "sea": {
+      "fill": "#3f7f9e",
+      "stroke": "#2c6280",
+      "width": 0.6
+    },
+    "shallows": {
+      "fill": "#5f9db6"
+    },
+    "lane": {
+      "fill": "#f3ecd8",
+      "stroke": "#7a6640",
+      "width": 0.6
+    },
+    "rail": {
+      "fill": "none",
+      "stroke": "#5a4c34",
+      "width": 2.8,
+      "dash": "1.5 6.5"
+    },
+    "settlement": {
+      "fill": "#b4553c",
+      "stroke": "#4a3b29",
+      "width": 0.4
+    },
+    "builtup": {
+      "fill": "#c8b591",
+      "stroke": "#8d7a55",
+      "width": 0.7
+    },
+    "crop:pasture": {
+      "fill": "#7fa04e"
+    },
+    "crop:young": {
+      "fill": "#a8bf63"
+    },
+    "crop:cereal": {
+      "fill": "#c8bd6a",
+      "stripe": {
+        "colour": "#bcb063",
+        "spacing": 22,
+        "angle": 66,
+        "width": 5
+      }
+    },
+    "crop:stubble": {
+      "fill": "#d8c98c"
+    },
+    "crop:fallow": {
+      "fill": "#b8a878"
+    },
+    "crop:ploughed": {
+      "fill": "#9d8259",
+      "stripe": {
+        "colour": "#8a7049",
+        "spacing": 26,
+        "angle": 24,
+        "width": 5
+      }
+    },
+    "crop:roots": {
+      "fill": "#5f8442",
+      "stripe": {
+        "colour": "#527238",
+        "spacing": 30,
+        "angle": 108,
+        "width": 6
+      }
+    },
+    "crop:hay": {
+      "fill": "#dcd5a0"
+    },
+    "hollow": {
+      "fill": "#9fae74",
+      "stroke": "#7d8b57",
+      "width": 0.5
+    },
+    "marsh": {
+      "fill": "#8fa384",
+      "stroke": "#6f8468",
+      "width": 0.5
+    },
+    "highroad": {
+      "fill": "none",
+      "stroke": "#5f4e2f",
+      "width": 1.8
+    },
+    "laneline": {
+      "fill": "none",
+      "stroke": "#7a6742",
+      "width": 1.0
+    },
+    "riverline": {
+      "fill": "none",
+      "stroke": "#5f9dba",
+      "width": 2.2
+    },
+    "waterline": {
+      "fill": "none",
+      "stroke": "#6fa6c0",
+      "width": 1.5
+    },
+    "railspur": {
+      "fill": "none",
+      "stroke": "#6b5c40",
+      "width": 2.4,
+      "dash": "1.4 6"
+    },
+    "depot": {
+      "fill": "#3a3226",
+      "stroke": "#f2ead2",
+      "width": 1.4
+    },
+    "halt": {
+      "fill": "#6b5c40",
+      "stroke": "#f2ead2",
+      "width": 1.0
+    },
+    "railstop": {
+      "fill": "#3a3226",
+      "stroke": "#f2ead2",
+      "width": 1.2
+    },
+    "railbed": {
+      "fill": "none",
+      "stroke": "#fbf7ea",
+      "width": 2.8
+    },
+    "railbedspur": {
+      "fill": "none",
+      "stroke": "#fbf7ea",
+      "width": 2.4
+    },
+    "shelf": {
+      "fill": "#4d8aa6"
+    },
+    "shore": {
+      "fill": "#79b3c6"
+    },
+    "farmland-outer": {
+      "fill": "#87a15c"
+    },
+    "farmland-mid": {
+      "fill": "#91a861"
+    },
+    "farmland-inner": {
+      "fill": "#97ad65"
+    },
+    "precinct": {
+      "fill": "#e8e0c6",
+      "stroke": "none"
+    },
+    "court": {
+      "fill": "#a7bd7e",
+      "stroke": "#8ca066",
+      "width": 0.3
+    },
+    "range": {
+      "fill": "#b9b4c6",
+      "stroke": "#4a4459",
+      "width": 0.5
+    },
+    "keep": {
+      "fill": "#8d86a3",
+      "stroke": "#332e42",
+      "width": 0.9
+    },
+    "wall": {
+      "fill": "#6f6880",
+      "stroke": "#3d3750",
+      "width": 0.6
+    },
+    "roof:the-hill": {
+      "fill": "#7d879b"
+    },
+    "roof:whitecourse": {
+      "fill": "#6d9384"
+    },
+    "roof:tanners": {
+      "fill": "#a8794f"
+    },
+    "roof:financial": {
+      "fill": "#8c8f9e"
+    },
+    "roof:market": {
+      "fill": "#cfa244"
+    },
+    "roof:millbank": {
+      "fill": "#c08552"
+    },
+    "roof:station": {
+      "fill": "#6d7278"
+    },
+    "roof:lower-town": {
+      "fill": "#a09585"
+    },
+    "roof:southbank": {
+      "fill": "#93a468"
+    },
+    "roof:south-end": {
+      "fill": "#b89a6a"
+    },
+    "roof:outskirts": {
+      "fill": "#a3a878"
+    },
+    "cliff": {
+      "fill": "none",
+      "stroke": "#3d3022",
+      "width": 1.7
+    },
+    "clifftick": {
+      "fill": "none",
+      "stroke": "#4d3e2b",
+      "width": 0.9
+    },
+    "falls": {
+      "fill": "#fdfdf8",
+      "stroke": "#8fb9cb",
+      "width": 0.4
+    },
+    "green": {
+      "fill": "#a9c07a",
+      "stroke": "#7d9455",
+      "width": 0.5
+    },
+    "square": {
+      "fill": "#efe6cb",
+      "stroke": "#bda978",
+      "width": 0.5
+    },
+    "town": {
+      "fill": "#2f2717",
+      "stroke": "#f4ecd6",
+      "width": 1.2
+    },
+    "village": {
+      "fill": "#5a4c34",
+      "stroke": "#f4ecd6",
+      "width": 0.9
+    }
+  }
+}

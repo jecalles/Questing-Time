@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Squishnesta Cartographer</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="map"></div>
+    <div id="hud">
+      <div id="hud-title">New Squishnesta</div>
+      <div id="hud-scale"></div>
+      <div id="hud-hover"></div>
+      <label id="canon-toggle" title="Show only names that appear in the original source documents">
+        <input type="checkbox" id="canon-only" /> Canon labels only
+      </label>
+      <label id="relief-toggle" title="Pseudo-relief: ground fills tinted by coarse elevation, lit from the north-west">
+        <input type="checkbox" id="relief-on" checked /> Relief shading
+      </label>
+      <label id="generalise-toggle" title="Dissolve field colours into one wash as you zoom out, the way a small-scale map shows land cover rather than parcels">
+        <input type="checkbox" id="generalise-on" checked /> Generalise fields
+      </label>
+      <div id="hud-actions">
+        <button id="reset-view">Fit</button>
+        <button id="export-svg">Export SVG</button>
+        <button id="export-png">Export PNG</button>
+      </div>
+      <div id="hud-stats"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
