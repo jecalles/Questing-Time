@@ -24,7 +24,7 @@ economy of chits to get at them. She met [Tim](../NPC%20Sheets/Tim%20Aboul.md)
 at the [Restoration](../Lore/Places/Restoration.md) clinic, who explained that humans practise none of
 it. She met [Martha](../NPC%20Sheets/Martha%20Woolsworth.md) in procurement. She
 got past a blunt fairy receptionist to [Dean
-Alistair](../NPC%20Sheets/Dean%20Alistair.md) of Restoration, an old elf in white, who had a funded post
+[Alistair](../NPC%20Sheets/Dean%20Alistair.md)](../NPC%20Sheets/Dean%20Alistair.md) of Restoration, an old elf in white, who had a funded post
 that nobody wanted: karmic restoration. As he put it, the only people
 who care are the people who are currently dying. The last holder of the
 post had died at his desk of the same disease Alistrassa has. She took

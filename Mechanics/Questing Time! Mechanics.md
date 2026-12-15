@@ -388,6 +388,10 @@ Provisional. Tried at the table; any of it may change.
 
 **Close of session.** Health and tokens are spoken aloud at the end and written to the sheets.
 
+**Quality of made things.** When a character makes something, the GM can read the roll against a scale. 5 is competent but shoddy. 10 is a competent, professional job. 15 is superlative. 20 or more is intricate, and hundreds is worldly.
+
+**Saying the token aloud.** When a failure is unclear, the GM says "take a token" out loud.
+
 # Advancement
 
 This is a milestone-driven game — characters accumulate abilities and equipment far more than they change their base dice. Every character gets story beats at roughly the same rate; whether a beat actually moves the needle depends on whether the character leans into it, and whether they succeed.

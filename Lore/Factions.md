@@ -203,7 +203,7 @@ Silicon automata imbued with the vibrance of the Forest, but with no connection 
 
 ## The Unseelie Fey
 
-They are Dark Fae of the Unseelie Court, whose seat is **Pandemonium** in the [Feywild](../Lore/Magic%20System.md#the-feywild) — and, like every Fae but one, they live half there and half here. The Forest's own Fae are [The Forest Fae > Razor's Edge](../Lore/Factions/The%20Forest%20Fae.md#razors-edge), who keep no court, are no kin of theirs, and are the only Fae people who live wholly on Gaia.
+They are Dark Fae of the Unseelie Court, whose seat is **Pandemonium** in the [Feywild](../Lore/Magic%20System.md#the-feywild) — and, like every Fae but one, they live half there and half here. The Forest's own Fae are [The Forest Fae > Razor's Edge](../Lore/Factions/The%20Forest%20Fae.md#razors-edge), who keep no court, are no kin of theirs, and are the only Fae people who live wholly on [Gaia](../NPC%20Sheets/Gaia.md).
 
 - **Wants**: TBD.
 - **Fronts**: Pandemonium, their seat in the [Feywild](../Lore/Magic%20System.md#the-feywild). The Well ([New Squishnesta](../Lore/New%20Squishnesta.md)) is confirmed as a contact point — but for **all** Fae, Seelie included, not an Unseelie-only channel. It leads toward both the Seelie Court and the Unseelie Court, and more broadly into the Feywild.

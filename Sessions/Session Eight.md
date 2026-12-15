@@ -38,7 +38,7 @@ She sat. He said she had found something of his. She said the sand might be the 
 - [Thornbush](../NPC%20Sheets/Mark%20Thornbush.md)'s desk is suspiciously clean, with no code and no trace of how people are made. Other rooms lie further down. A metal-framed door off his room leads to a stair that takes hours.
 - The hall at the bottom is meant to hold things much larger than you have seen, and something that large was there for an instant in Alistrassa's lens.
 - The man in the hall is bald, human, in half-rimmed multifocals and long black robes. You do not know his name. He says there is no cure for Alistrassa's disease and a way to stave it off, that he is like-minded, and that it is never just opening the bag.
-- Bob dreamed [the Red Lady](../NPC%20Sheets/Red%20Lady.md) and Luna bickering over [Yuhai](../NPC%20Sheets/Yuhai.md), then Yuhai himself, holding a sheet like metal paper that turned to glowing sand under Bob's hand. He wakes doubting Yuhai.
+- Bob dreamed [the Red Lady](../NPC%20Sheets/Red%20Lady.md) and [Luna](../NPC%20Sheets/The%20Moon.md) bickering over [Yuhai](../NPC%20Sheets/Yuhai.md), then Yuhai himself, holding a sheet like metal paper that turned to glowing sand under Bob's hand. He wakes doubting Yuhai.
 - Iter's shrunken head has a twin with a scar she does not remember. Her own head is on her neck.
 - [Ember](../Player%20Sheets/Ember%20Spanner.md) is still gone.
 

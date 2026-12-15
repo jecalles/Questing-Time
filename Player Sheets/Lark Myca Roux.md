@@ -9,7 +9,7 @@ tags: [player-reference, magic-system, ability]
 
 A small, slender fae, four and a half feet, with skin that runs from obsidian to mahogany with a tree-like undertone, and purplish tattoos over all of it, each ringed by a soft aura a few centimetres deep. The tattoos shift colour and pattern with what each one does; she did not choose them. The Sharp Forest itself is her patron: it chose her tattoos, and her gas-and-powder magic is its gift. She flies. She wears a cropped top and shorts to keep the tattoos visible, grey palladium boots that roll up or down, a hooded cloak of living mushroom leather, and a modular gas rig on her back with two hoses and a nozzle she can point. Five squirrels with a drug problem travel with her. She is the one who talks the party out of fights and into deals, and the one who brews things; she is broke, cheerful, and refuses to call on her diplomat family because she will not hear "I told you so."
 
-**Now:** Health **Normal** · Tokens **2** · Gold **2** (+20 in the group fund) · Truth serum **2/4** · Gas **3** charges · as of Session Nine (2026-12-02). Log: [Character Logs/Lark Myca Roux](../Character%20Logs/Lark%20Myca%20Roux.md).
+**Now:** Health **Normal** · Tokens **3** · Gold **2** (+20 in the group fund) · Truth serum **2/4** · Gas **3** charges · as of Session Ten (2026-12-09). Log: [Character Logs/Lark Myca Roux](../Character%20Logs/Lark%20Myca%20Roux.md).
 
 ---
 
@@ -112,6 +112,8 @@ See [Abilities](../Mechanics/Abilities.md) for full entries.
 ---
 
 ## LAST BEAT
+
+Session Ten: she decided to go home to [the Sharp Forest](../Lore/Sharp%20Forest.md). Her squirrels Yes and No quarreled, and No is conscious. She warned that getting in is the hard part: fey love a trick and a test. She carried the crystals the beam left of [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md), splashed him when he woke, and rolled 11 to see a dimmed comet pass, which was [Hailey](../NPC%20Sheets/Hailey.md). In her epilogue she said she is adopted and left home on bad terms. [Alistrassa](../Player%20Sheets/Alistrassa.md) read her on Instinct 15 as a bio-silicon fusion hybrid, with shimmering, LED-like wings unlike any fey she knows. Bob learned that fey are bubbles at the interface of the planes, and that Lark came from the reincarnation of a progenitor fairy, who is herself. He nearly took her as his patron. Ends with 3 tokens and full health.
 
 Session Nine: sat judging Bob, then Charisma with disadvantage 14: the ancestor now rides on her forearm. She does not know this mushroom; adulterated forms turn up at [the Red Line](../Lore/Places/The%20Red%20Line.md), and the true one is local to [Squishnestashire](../Lore/Places/Squishnestashire.md)'s munchkin candy forests. Pooled with the ancestor, Wisdom 8 plus 13 made 21. Four times she has been alive and each time it was a good idea to go home, so she says the party should go home to the forest. Took a vial of Bob's blood. Ends with 2 tokens and normal health.
 

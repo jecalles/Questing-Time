@@ -60,7 +60,7 @@ Sheet: [Nonna](../NPC%20Sheets/Nonna.md).
 
 ### Robert
 
-Runs [the Tavern](../Lore/Places/The%20Tavern.md). Bob knew him on sight for a fellow follower of Yuhai.
+Runs [the Tavern](../Lore/Places/The%20Tavern.md). Bob knew him on sight for a fellow follower of [Yuhai](../NPC%20Sheets/Yuhai.md).
 
 Sheet: [Robert](../NPC%20Sheets/Robert.md).
 
@@ -84,7 +84,7 @@ Sheet: [Bartholomew Groundshaker](../NPC%20Sheets/Bartholomew%20Groundshaker.md)
 
 The super senior: fifty years a student, never graduated, better than some of the professors and paid to teach. The [Abjuration](../Lore/Places/Abjuration.md) clerk's desk, flip-flops, a fleece, board shorts. Looks like a dog; is not a dog. Knows the sun god personally. Threw the party in [the quad](../Lore/Places/The%20Quad.md), fronting his band, the Snarfettes.
 
-Broke his leg after his party; in a cast at his desk.
+Broke his leg after his party. At Session Ten [the Moon](../NPC%20Sheets/The%20Moon.md)'s beam left him incapacitated in a steaming heap, and he is in the [Restoration](../Lore/Places/Restoration.md) clinic. [Hailey](../NPC%20Sheets/Hailey.md) is an old friend and lover of his.
 
 Sheet: [Snarfa](../NPC%20Sheets/Snarfa.md).
 
@@ -169,3 +169,9 @@ Sheet: [Fillibus](../NPC%20Sheets/Fillibus.md).
 About twelve, in black face paint, on a guitar with no holes and no cable. Guitarist in Snarfa's band, the Snarfettes, with a goblin and a drow. Snarfa picked him up in a small town. A prodigy.
 
 Sheet: [Jimmy](../NPC%20Sheets/Jimmy.md).
+
+### Hailey
+
+An aspect of a comet, in a woman's shape: naked, glowing, of ordinary height, with ice-blue eyes and a cold touch. Snarfa's old friend and lover. She came through the Material Plane while the gods gossip. She says [Yuhai](../NPC%20Sheets/Yuhai.md) was once mortal, "mortal for now", and that the Moon is not getting out much. The Moon's beam burned her aspect away. A dimmed comet passed afterward.
+
+Sheet: [Hailey](../NPC%20Sheets/Hailey.md).

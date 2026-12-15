@@ -107,3 +107,16 @@ Sent [Finnegan](../NPC%20Sheets/Seamus.md) off to pick a flower so the party cou
 - The Red Lady fears an ill-timed comment would push the Moon and her human man apart. She asked Iter to get [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md) to talk to the Moon, without letting on who asked. Bob has not been told.
 
 **State at close:** Health Normal · Tokens 1 (not confirmed at Session Nine) · Gold 20 (+20 in the group fund).
+
+## Session Ten (2026-12-09)
+
+- Told [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md) that her goddess worries about the Moon's company, and that they share a goal in the Moon's well-being and a concern about [Yuhai](../NPC%20Sheets/Yuhai.md).
+- Met [Hailey](../NPC%20Sheets/Hailey.md) in [the quad](../Lore/Places/The%20Quad.md). A 15 on Instinct showed Hailey and [Snarfa](../NPC%20Sheets/Snarfa.md) had been lovers.
+- After [the Moon](../NPC%20Sheets/The%20Moon.md)'s beam she worked on Snarfa, and returned Bob's clothes, cleaned. Instinct 7 showed only wisps of Hailey.
+- Wrote down Yuhai's line: "Luna, this is how I can join you."
+- A 15 on Charisma and Instinct read apotheosis: Yuhai is so incompetent that he lines up with the universe. On his current path he becomes the most powerful creature in existence, by diminishing all others rather than augmenting himself.
+- Swept up Hailey's stardust, gave it to Snarfa, and saw him into the [Restoration](../Lore/Places/Restoration.md) clinic.
+- In [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md)'s epilogue she called on [the Red Lady](../NPC%20Sheets/Red%20Lady.md), whose help took Bob's total to 23.
+- Rolled Charisma 4 against 11 and did not notice that [Alistrassa](../Player%20Sheets/Alistrassa.md) stayed up on rune research.
+
+**State at close:** Health Normal · Tokens 3 · Gold 20 (+20 in the group fund).

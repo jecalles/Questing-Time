@@ -104,3 +104,17 @@ Not at the table. In play he was still in the story.
 - Ends with a mighty headache, untethered and hungry.
 
 **State at close:** Health Normal · Tokens 0 · Deaths 3 · Gold 20 (+20 in the group fund).
+
+## Session Ten (2026-12-09)
+
+- Woke clean, in a towel. [Iter](../Player%20Sheets/Iter%20Bravus.md) returned his clothes, and he tucked them in his blood-toed pouch. Reaching for Yuhai's moon trinket, he found it gone.
+- Rolled Charisma with Hubrisy (9) and the moon turned full. Iter told him [the Red Lady](../NPC%20Sheets/Red%20Lady.md) worries about the Moon's company.
+- In [the quad](../Lore/Places/The%20Quad.md) [Hailey](../NPC%20Sheets/Hailey.md), an old lover of [Snarfa](../NPC%20Sheets/Snarfa.md), said [Yuhai](../NPC%20Sheets/Yuhai.md) was once mortal. Bob called Yuhai a charlatan whose cult worked like a pyramid scheme.
+- Rolled Constitution with Hubrisy for 18, the highest of the three. [The Moon](../NPC%20Sheets/The%20Moon.md) went black but for one point and fired a beam. Bob spent three tokens on his dodge (14) and was incinerated into crystallized black sand. His fourth death.
+- In the Bardo Yuhai had killed the Guardian, the many-eyed figure who weighs the heart. "Bob, welcome back. I thought I killed you this time." Bob threw sand and called on all the Bobs. A second Bob appeared who could perceive nothing, and Bob hid inside him, incorporeal. The two waddled to the scale, and Bob climbed its central shaft and dove onto the pan that held his heart. The scale came to balance higher than he expected.
+- He rejected Yuhai to his face (16) and saw sharp rectilinear lines in Yuhai's eyes, the sand tablet's pattern.
+- Woke naked and covered in sand. [Alistrassa](../Player%20Sheets/Alistrassa.md) gathered it off him and [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) splashed him.
+- Fell back through the sky and saw the [Sharp Forest](../Lore/Sharp%20Forest.md): a silver glimmer, and an impossibly dense megacity at its heart. He knows "the sharp point" is made of the stuff Yuhai is made of.
+- In Lark's epilogue an 18 on his Wisdom die earned him a D6 for good. He learned that fey are bubbles at the interface of the planes, and nearly took Lark as his patron. "I will follow you, but you are not my master."
+
+**State at close:** Health Normal · Tokens 0 · Deaths 4 · Gold 20 (+20 in the group fund).

@@ -16,6 +16,8 @@ Four regions, and the ways between them. Read this first; each region has its ow
 
 Squish Nesta is the world. Nobody knows what happened to Old Squishnesta. Some say it never existed.
 
+The continent is one landmass, modeled on Pangea 220 million years ago, in the Late Triassic. The GM has shown the table the map. The names printed on it are placeholders and will change. Where the City, the Shire and the Forest sit on it is not ruled yet.
+
 # New Squishnesta
 
 Colloquially "the City." A techno-magical metropolis of fifty to a hundred thousand people, maybe four generations old, with no walls: it fades outward, less and less dense, until it is all pastoral. It sits inland, on a river with a waterfall, with [the Castle](../Lore/Places/The%20Castle.md) on a cliff at its heart and [the College of Mages](../Lore/The%20College%20of%20Mages.md) abutting it. Freight trains float in on abjurative runes with [the Shire](../Lore/Places/Squishnestashire.md)'s produce. It smells faintly of bubblegum.
@@ -47,6 +49,8 @@ Most small towns hold one; a city may hold several. Anyone can pin a flyer; no i
 At [the Shire](../Lore/Places/Squishnestashire.md)'s edge: dense forest and bog, sparsely peopled at its perimeter and not at all deep in, where huge silicon monoliths innervated by trees and mycelium hum and glow. The name comes from the bite of the vegetation, not the silicon. Home to the Druids of the Forest, the Forest Fae of Razor's Edge, and the Anachrons — silicon automata that guard what they were built to guard. [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) is from here; so, in a sense she does not fully understand, is her magic. Full entry: [Sharp Forest](../Lore/Sharp%20Forest.md).
 
 Same continent as [the City](../Lore/New%20Squishnesta.md), deeper in. If the City is western Europe running out to its coast, the Forest is the steppe gone to forest: not arid but sunken and green, more humid the further in, with deep rivers and tributaries running every way.
+
+[Lark](../Player%20Sheets/Lark%20Myca%20Roux.md)'s home lies in a basin, a pocket just behind a mountain range 3,300 meters tall, with a dense forest grown up against it. From Squishnestashire it is a long way west-northwest: by the coast and over the mountains, or through the Ethereal Plane, which is a quick route through everywhere. At the center of the old forest, a bubble of light pulses with a faint hum.
 
 # The UKaves
 

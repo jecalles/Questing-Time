@@ -42,7 +42,7 @@ fifty-year super senior, asking discreetly who hands out kill-runes
 with no safeguards. The answer came back soggy, half a folio, to the
 back of her head: *Heinous. You sure? Ask if you need help.*
 
-Bob stepped into the moonlight and asked Yuhai. The moon darkened at
+Bob stepped into the moonlight and asked [Yuhai](../NPC%20Sheets/Yuhai.md). The moon darkened at
 the name, then a beam of it lit the way toward [the depot](../Lore/Places/The%20Red%20Line%20Depot.md). [Iter](../Player%20Sheets/Iter%20Bravus.md) healed
 [Munge](../NPC%20Sheets/Munge.md) to nearly whole; he picked up a club and came. The depot was
 rusted warehouses with holes in the walls that looked made rather than
@@ -106,7 +106,7 @@ one, boys."
   out. You keep the empty pouch.
 - Finnegan is in the third train container at [the depot](../Lore/Places/The%20Red%20Line%20Depot.md) with six short
   guards. Bob is in there with him. The shooting has started.
-- It is October and the moon is waxing. When Bob says Yuhai's name,
+- It is October and the moon is waxing. When Bob says [Yuhai](../NPC%20Sheets/Yuhai.md)'s name,
   the moon darkens.
 - [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) is at the College. She left a note and took the tent.
 

@@ -108,7 +108,7 @@ music.
 Ra's high five landed like a thunderclap and put two people on the
 floor. He was the sun god, he explained, and for a moment it was noon.
 "What's up, Alistrassa? Why don't you cut some runes?" To Bob he said
-"Welcome, brother," and mentioned that he and the Moon went way back.
+"Welcome, brother," and mentioned that he and [the Moon](../NPC%20Sheets/The%20Moon.md) went way back.
 They used to date. It did not go well. They were still friends. He
 should call her. A single tear fell from him onto a small Munchkin. Bob,
 who knows perfectly well that the Sun is what lights the Moon, kept it
@@ -179,7 +179,7 @@ deep. Most of the party guests assumed it was part of the show.
 
 Bob, meanwhile, was dead and drunk, and standing again before the robed
 figure with many eyes and six pairs of wings, with the Moon in her human
-form at its side and Yuhai beside her, confused as ever. "My son, my
+form at its side and [Yuhai](../NPC%20Sheets/Yuhai.md) beside her, confused as ever. "My son, my
 favourite acolyte," said Yuhai. "How? Why are you here?" Bob explained
 that he was absolutely hammered. The figure held his head steady with
 one finger while he moshed in a small circle and took out his heart,
@@ -249,7 +249,7 @@ hour, there would be an inspector with her books.
   Pudge's, N0008, and N0241, crossed out in red. Pudge has not worked out
   what that means.
 - Bob can cast. He copied [Snarfa](../NPC%20Sheets/Snarfa.md)'s privacy dome and it worked. After he
-  died, the Moon told him it was a wonderful spell, and to ask more.
+  died, [the Moon](../NPC%20Sheets/The%20Moon.md) told him it was a wonderful spell, and to ask more.
 - Bob has died three times now. He came back naked and covered in sand,
   next to his old body.
 - Hamlet has no police and fewer than a hundred people. A death there

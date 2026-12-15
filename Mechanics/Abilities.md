@@ -155,7 +155,7 @@ Roll Charisma to befriend a nearby creature as a companion. Tiered by the creatu
 
 - **Minor** (small doves, sentient toadstools) and **Lesser** — trivially available given a high Charisma die.
 - **Common** and **Greater** — require a narrative beat to unlock.
-- **Major** — forest-scale companionship ([the Sharp Forest](../Lore/Sharp%20Forest.md) itself is a Major Aspect of Gaia). Requires regional attunement plus a developed narrative arc, not a single beat.
+- **Major** — forest-scale companionship ([the Sharp Forest](../Lore/Sharp%20Forest.md) itself is a Major Aspect of [Gaia](../NPC%20Sheets/Gaia.md)). Requires regional attunement plus a developed narrative arc, not a single beat.
 
 **Mechanics for a bonded companion in play are not yet written** — this is an advancement track, not a finished ability.
 
@@ -189,7 +189,7 @@ For all checks, roll 2x dice pools. The GM secretly rolls a **d4** to set the lu
 
 **Crit-scale rolls.** For a rare high-stakes check rolled on a die larger than a d4 (e.g. a d100 to commune with a higher power), the GM may swap the d4 for wild results on the extremes of that die instead — a natural max or min triggering an outsized narrative outcome. GM's discretion; not a standing rule.
 
-**The deity die.** When Bob invokes the Moon or Yuhai, the d4 becomes a d100: even is advantage, odd is disadvantage, and the size picks the side. See [Questing Time! Mechanics > Bob's Moon casting](../Mechanics/Questing%20Time!%20Mechanics.md#bobs-moon-casting).
+**The deity die.** When Bob invokes [the Moon](../NPC%20Sheets/The%20Moon.md) or [Yuhai](../NPC%20Sheets/Yuhai.md), the d4 becomes a d100: even is advantage, odd is disadvantage, and the size picks the side. See [Questing Time! Mechanics > Bob's Moon casting](../Mechanics/Questing%20Time!%20Mechanics.md#bobs-moon-casting).
 
 Spelled **"Hubrisy"**, not "Hubris."
 
@@ -302,7 +302,7 @@ A character may hold this alongside a learned channel, and one is not a cover fo
 
 **Every Celestial has two faces** — a person's shape in the Celestial Sphere, a heavenly body in the material world (see [Magic System > The Immaterial Planes](../Lore/Magic%20System.md#the-immaterial-planes)). This block describes the manifested, material-world body, and that body can be killed.
 
-**Manifestation clause.** Killing a Celestial's manifestation actually harms the Celestial, scaled to its Order. Harm runs one level up, scaled to the piece. A being of small Order dies when its manifestation is killed. A larger piece, killed, **diminishes** the Celestial's Order by a karmic amount. Killing a Greater aspect of Ra may diminish Ra. Killing Ra, a Major aspect, may put the Sun in peril.
+**Manifestation clause.** Killing a Celestial's manifestation actually harms the Celestial, scaled to its Order. Harm runs one level up, scaled to the piece. A being of small Order dies when its manifestation is killed. A larger piece, killed, **diminishes** the Celestial's Order by a karmic amount. Killing a Greater aspect of [Ra](../NPC%20Sheets/Ra.md) may diminish Ra. Killing Ra, a Major aspect, may put the Sun in peril.
 
 **The killer takes a karmic consequence too**, keyed to the relationship: amplificatory if the two were enemies, diminishing if they were allies. Killing an allied Celestial is a betrayal in the karmic sense even when it is also a tactical necessity.
 
@@ -310,7 +310,7 @@ A character may hold this alongside a learned channel, and one is not a cover fo
 
 Grants casting access to Gifted magic. Roll Charisma to cast; targets resist with Instinct.
 
-A Gifted caster does not analyze a spell. They ask for it — "the spirit of the forest comes upon me, and I wish this spell to go away," or "Red Lady, give me strength." This decides how a Gifted spell is classified. The patron's intent sets the school, not what the spell looks like. A mushroom is what [Fungal Shield](#fungal-shield) looks like; protection is what the patron wants; the patron's wish is what makes it Abjuration.
+A Gifted caster does not analyze a spell. They ask for it — "the spirit of the forest comes upon me, and I wish this spell to go away," or "[Red Lady](../NPC%20Sheets/Red%20Lady.md), give me strength." This decides how a Gifted spell is classified. The patron's intent sets the school, not what the spell looks like. A mushroom is what [Fungal Shield](#fungal-shield) looks like; protection is what the patron wants; the patron's wish is what makes it Abjuration.
 
 ### Communing
 

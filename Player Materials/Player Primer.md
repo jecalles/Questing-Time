@@ -47,7 +47,7 @@ A few places every local knows:
 - **[The Castle](../Lore/Places/The%20Castle.md)** — the seat of culture and power. Aristocratic, gaudy, insular.
 - **[The General Store](../Lore/Places/The%20General%20Store.md)** — a shop that sells a bit of everything.
 - **[The Questing Board](../Lore/Places/The%20Questing%20Board.md)** — the town-square board where jobs get posted. See "The Board," below.
-- **[The Red Line](../Lore/Places/The%20Red%20Line.md)** — the City's poorest district, ringed by a road paved in red brick. A seedy ghetto, home mostly to Munchkins and to lesser and minor fey. Everyone knows there's illicit business behind its doors, and everyone knows better than to ask whose.
+- **[The Red Line](../Lore/Places/The%20Red%20Line.md)** — [the City](../Lore/New%20Squishnesta.md)'s poorest district, ringed by a road paved in red brick. A seedy ghetto, home mostly to Munchkins and to lesser and minor fey. Everyone knows there's illicit business behind its doors, and everyone knows better than to ask whose.
 - **The Well** — a somewhat well-known landmark within the Red Line: a mysterious, magical well, and a congregating spot for feyfolk and their friends.
 
 Races you'll meet around the City: the Munchkin, High Elves, Humans, and Fey (Seelie) — see Races, above.

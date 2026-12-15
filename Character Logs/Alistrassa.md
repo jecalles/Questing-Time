@@ -108,3 +108,14 @@ Sheet: [Player Sheets/Alistrassa](../Player%20Sheets/Alistrassa.md).
 - Wants a quick way back if she leaves town. The Dean's office suggested [the College](../Lore/The%20College%20of%20Mages.md)'s mirrors; a rune of seeing written to each place would also work.
 
 **State at close:** Health Normal · Karma Normal · Tokens 0 · Gold 0.
+
+## Session Ten (2026-12-09)
+
+- Her player was ill and the GM ran [Alistrassa](../Player%20Sheets/Alistrassa.md) in the background.
+- Gathered the sand off [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md), clean for the first time in nine sessions.
+- Explained (Intelligence 8) that illuminated beings ascend by aggregating and descend by splitting. A burst comet leaves a cascade of elementals, and a planet would resonate with [Gaia](../NPC%20Sheets/Gaia.md)'s aspects or strengthen Gaia.
+- Read [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) on Instinct 15 as a bio-silicon fusion hybrid.
+- Sent [Snarfa](../NPC%20Sheets/Snarfa.md) to the [Restoration](../Lore/Places/Restoration.md) clinic, not Abjuration.
+- Stayed up on rune research and rolled 10. The GM holds the result for her player.
+
+**State at close:** unchanged from Session Nine: Health Normal · Karma Normal · Tokens 0 · Gold 0.

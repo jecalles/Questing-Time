@@ -96,7 +96,7 @@ reach as if he were not there, and ran.
 
 Pudge caught her again and could not keep her. Lark, sitting on the
 ground at the back, shouted reasons. Bob, running, tried a thing he had
-seen done: he asked his moth to help, nicely, and the Moon answered.
+seen done: he asked his moth to help, nicely, and [the Moon](../NPC%20Sheets/The%20Moon.md) answered.
 The moth lit up silver. Bob could see through its eyes. It was called
 **Mothra** now, and it went through a small crack in time and space and
 came out in the girl's face. Iter tripped over nothing and face-planted
@@ -104,7 +104,7 @@ on the cobbles. "God damn it, lady, we're just trying to help."
 
 The girl pulled the nails out of a loose board as she passed a doorway,
 and the lintel came down behind her. She went up a street tree toward
-the rooftops. Lark introduced her squirrels to the table: Larry, Curly,
+the rooftops. Lark introduced her squirrels to the table: [Larry](../NPC%20Sheets/Lark's%20Squirrels.md), Curly,
 The Bald One I Think, Yes and No. The Bald One had a sticker for the
 girl, from Lark's travels. Lark built a catapult out of a gas tank, with
 Iter's help, and launched him. He landed two roofs away, dazed, still
@@ -116,7 +116,7 @@ herself about which end was which. It was not loaded.
 Pudge and Bob took hold of the tree, one each side, and pulled it out of
 the ground. The girl held on all the way down and landed on her feet.
 Pudge, from the ground, tried to say sorry for suplexing her. "I promise
-I'm not scary." Bob took hold of her, gently, with the spirit of Yuhai
+I'm not scary." Bob took hold of her, gently, with the spirit of [Yuhai](../NPC%20Sheets/Yuhai.md)
 in it, and this time whatever was helping her was held off by something
 bigger. His sand went all over her. Iter knelt down. "Are you okay? Are
 you hurt?" The Bald One landed on the girl's chest and put the sticker
@@ -210,9 +210,9 @@ Before dawn, everyone rested.
   takes her shape, screams, and moves her out of reach. She cried when
   [Iter](../Player%20Sheets/Iter%20Bravus.md) asked if she was hurt. She is with you now, and you are on
   neutral terms with her. [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) and she are more than that.
-- Lark is back. Her squirrels are Larry, Curly, The Bald One I Think, Yes
+- Lark is back. Her squirrels are [Larry](../NPC%20Sheets/Lark's%20Squirrels.md), Curly, The Bald One I Think, Yes
   and No.
-- Bob's moth is Mothra. When the Moon answers, it can go through a crack
+- Bob's moth is Mothra. When [the Moon](../NPC%20Sheets/The%20Moon.md) answers, it can go through a crack
   in time and space, and Bob can see through its eyes.
 - [Penny](../NPC%20Sheets/Penny.md)'s runes hold off physical harm: Iter's parasol from the side she
   holds it open toward, [Alistrassa](../Player%20Sheets/Alistrassa.md)'s cloak always. Penny is tired. It is
@@ -232,7 +232,7 @@ Before dawn, everyone rested.
   broke, and Lark does not know how.
 - You are in an old schoolhouse library across the river, red tin roof,
   full of books people tried to burn. Ember knows the owners.
-- Iter went to talk to the Red Lady. That conversation is still to come.
+- Iter went to talk to [the Red Lady](../NPC%20Sheets/Red%20Lady.md). That conversation is still to come.
 - Alistrassa has a chit in for a book on the sand.
 
 ## State at close

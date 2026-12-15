@@ -67,3 +67,15 @@ Not at the table (missed her train); the GM played her.
 - Four times she has been alive, and each time it was a good idea to go home. Says the party should go home to the forest: [the Sharp Forest](../Lore/Sharp%20Forest.md).
 
 **State at close:** Health Normal · Tokens 2 · Gold 2 (+20 in the group fund).
+
+## Session Ten (2026-12-09)
+
+- She decided to go home to [the Sharp Forest](../Lore/Sharp%20Forest.md). Her squirrels Yes and No quarreled, and No is conscious.
+- Warned that getting in is the hard part: fey love a trick and a test.
+- Carried the crystals [the Moon](../NPC%20Sheets/The%20Moon.md)'s beam left of [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md), and splashed him when he woke. Rolled 11 to see a dimmed comet pass, which was [Hailey](../NPC%20Sheets/Hailey.md).
+- Asked for an epilogue and got one. She said she is adopted and left home on bad terms.
+- [Alistrassa](../Player%20Sheets/Alistrassa.md) read her on Instinct 15 as a bio-silicon fusion hybrid, with shimmering, LED-like wings unlike any fey she knows.
+- Bob learned that fey are bubbles at the interface of the planes, and that [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) came from the reincarnation of a progenitor fairy, who is herself. He nearly took her as his patron: "I will follow you, but you are not my master."
+- The epilogue ends on "To the Sharp Forest".
+
+**State at close:** Health Normal · Tokens 3 · Gold 2 (+20 in the group fund) · Truth serum 2/4 · Gas 3 charges.

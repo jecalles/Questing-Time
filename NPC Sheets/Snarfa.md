@@ -7,7 +7,7 @@ tags: [npc]
 
 Fifty years a student at [The College of Mages](../Lore/The%20College%20of%20Mages.md), never graduated, better than some of the professors and paid to teach. He sits the Abjuration clerk's desk in flip-flops, a fleece, board shorts and a backwards cap, frequently high, and gets about on a longboard. He looks like a dog and is explicitly not a dog: golden, with big floppy ears. Nobody has explained this and nobody asks. Smoke rings off his joint hang in the air as runes, the numbers in his sudoku get up and dance, and his magic reads as more flowing than other wizards'. He knows [the sun god](../NPC%20Sheets/Ra.md) personally and carries a phone nobody can explain.
 
-**Now:** Leg broken, in a cast at the Abjuration desk · out of spell slots · as of Session Six (2026-10-07).
+**Now:** Incapacitated, in the [Restoration](../Lore/Places/Restoration.md) clinic · as of Session Ten (2026-12-09).
 
 ## WHAT THE PARTY KNOWS
 
@@ -24,6 +24,7 @@ Fifty years a student at [The College of Mages](../Lore/The%20College%20of%20Mag
 - [Calliope](../NPC%20Sheets/Calliope.md) is an old friend: "She was once my muse."
 - He would not stop Ra's beam himself: "He's really strong."
 - He kissed Iter at the end of the night and left with her.
+- He left the room at the sight of a comet. [Hailey](../NPC%20Sheets/Hailey.md) is an old friend and lover of his. [The Moon](../NPC%20Sheets/The%20Moon.md)'s beam burned her aspect away and left him incapacitated in a steaming heap. [Iter](../Player%20Sheets/Iter%20Bravus.md) gave him Hailey's stardust, and the clinic took him in.
 
 ## ALIGNMENT
 

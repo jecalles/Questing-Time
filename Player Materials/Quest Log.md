@@ -5,30 +5,39 @@ tags: [player-reference]
 
 # Quest Log
 
-The jobs you've taken on, and where each one stands. Current to Session
-Seven; rewritten after every session.
+The jobs you have taken on, and where each one stands. Current to Session
+Ten. Rewritten after every session.
 
 ## Open
 
-**Finnegan.** You got Finnegan back from the depot for the Don at Session
-Three, and you never delivered him. You told the Don, through Munge, that
-you'd bring him once you'd healed and learned more. Your own plan was to
-take his arm, let the Don have his death, and have Snarfa raise him
-somewhere else under a new face. The face and the name, Seamus, were done.
-At Session Seven he was gone from the library in the night. The moth saw
-"enormous munchkins" and violence. You are not chasing him, and you can pick
-the thread up if you like.
+**[The Sharp Forest](../Lore/Sharp%20Forest.md).** You mean to go. [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) is going home and says getting in
+is the hard part, because fey love a trick and a test. [Iter](../Player%20Sheets/Iter%20Bravus.md) needs a tree and
+a purple mushroom. [Pudge](../Player%20Sheets/Pudge.md) loved the books about it as a boy. It lies a long
+way west-northwest of [Squishnestashire](../Lore/Places/Squishnestashire.md), by the coast and over the mountains,
+or through the Ethereal Plane. You have not set a day to leave.
+
+**[The Moon](../NPC%20Sheets/The%20Moon.md) and [Yuhai](../NPC%20Sheets/Yuhai.md).** [The Red Lady](../NPC%20Sheets/Red%20Lady.md) thinks someone in the Moon's life is a
+bad influence, and Iter has told Bob so. You share a goal in the Moon's
+well-being, and a concern about Yuhai. At Session Ten the Moon fired a beam that burned Bob to black
+sand and burned [Hailey](../NPC%20Sheets/Hailey.md) away. In the Bardo, Yuhai had killed the Guardian, the figure who
+weighs Bob's heart, and called the Moon Luna.
+
+**[Snarfa](../NPC%20Sheets/Snarfa.md).** The beam left him incapacitated. He is in the [Restoration](../Lore/Places/Restoration.md) clinic.
+
+**[Finnegan](../NPC%20Sheets/Seamus.md).** You got Finnegan back from [the depot](../Lore/Places/The%20Red%20Line%20Depot.md) for [the Don](../NPC%20Sheets/Don%20Aldo%20Zuccaro.md), and you never
+delivered him. You told the Don, through [Munge](../NPC%20Sheets/Munge.md), that you would bring him once
+you had healed and learned more. At Session Seven he was gone from the
+library in the night. The moth saw "enormous munchkins" and violence. You are
+not chasing him, and you can pick the thread up if you like.
 
 **Who wanted Finnegan dead?** Someone sent him a death rune in an envelope,
-by way of Hamlet. Your read: not the Don, or not with the Don's knowledge,
-and perhaps the College, over the laundering. Pudge recalls the rune as a
-hurried professional job, not in the draftsman's own ink.
+by way of [Hamlet](../Lore/Places/Hamlet.md). Your read: not the Don, or not with the Don's knowledge,
+and perhaps [the College](../Lore/The%20College%20of%20Mages.md), over the laundering.
 
-**Ada's books.** Ember took most of Ada's papers and left in the night.
-Alistrassa's lens showed the edits glowing pale beige. At Session Seven
-the glowing sand lifted the ink off the ledgers and showed the true
-entries, the same line again and again: "Bardo material, one crate, two
-gold bars". Ada reads the books as cooking themselves.
+**[Ada](../NPC%20Sheets/Ada%20Crane.md)'s books.** [Ember](../Player%20Sheets/Ember%20Spanner.md) took most of Ada's papers and left in the night.
+[Alistrassa](../Player%20Sheets/Alistrassa.md)'s lens showed the edits glowing pale beige. The glowing sand
+lifted the ink off the ledgers and showed the true entries: "Bardo material,
+one crate, two gold bars". Ada reads the books as cooking themselves.
 
 **A Bob on the list.** Alistrassa's wasting list has sixteen names crossed
 out and a seventeenth circled, and it says Bob. Everyone else on it is dead.
@@ -39,17 +48,28 @@ the work. Nobody has said what it is.
 
 ## Personal
 
-**The envelope — Pudge.** Thornbush gave the order again: get the envelope
-to Finnegan, confirm he has it, report back. Finnegan is gone and the rune
-is still in your pack.
+**The envelope: [Pudge](../Player%20Sheets/Pudge.md).** [Thornbush](../NPC%20Sheets/Mark%20Thornbush.md) gave the order again: get the envelope to
+[Finnegan](../NPC%20Sheets/Seamus.md), confirm he has it, report back. Finnegan is gone and the rune is
+still in your pack.
 
-**Runes for a dying wizard — Alistrassa.** A cure for her wasting disease,
-or a way to cast without paying for it. Both roads lead to whoever studies
-karma. In the meantime: the ROD, and a light source for it.
+**A tree and a purple mushroom: [Iter](../Player%20Sheets/Iter%20Bravus.md).** [The Red Lady](../NPC%20Sheets/Red%20Lady.md) offers bark skin, and
+sends you to befriend a tree and a purple mushroom first.
+
+**A department, and runes for a dying wizard: [Alistrassa](../Player%20Sheets/Alistrassa.md).** You are an
+underdean with six weeks to build a department, and you want [Penny](../NPC%20Sheets/Penny.md) as your
+assistant. The ROD still needs a light source. Both roads to a cure lead to
+whoever studies karma. You stayed up on rune research and the GM holds the
+result for you.
+
+**Home: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).** You are adopted, and you left on bad terms. Going back is
+the next job.
+
+**[The golem](../NPC%20Sheets/Winkel's%20Golem.md): [Winkel](../Player%20Sheets/Winkel.md).** A gnome far down the coast, on the far side of the
+mountains, has slipped his cage. Get the golem and get to safety.
 
 ## Done
 
-**Deliver Finnegan to the Don.** Done at Session One: 100 gold, 50 on
+**Deliver [Finnegan](../NPC%20Sheets/Seamus.md) to [the Don](../NPC%20Sheets/Don%20Aldo%20Zuccaro.md).** Done at Session One: 100 gold, 50 on
 delivery and 50 more for the next job.
 
 **Recover Finnegan.** Done at Session Three. Where he went next is under

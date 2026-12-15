@@ -9,9 +9,9 @@ tags: [session-log]
 [the Red Line](../Lore/Places/The%20Red%20Line.md) and [the Don](../NPC%20Sheets/Don%20Aldo%20Zuccaro.md).*
 
 Four roads into [the City](../Lore/New%20Squishnesta.md). [Iter Bravus](../Player%20Sheets/Iter%20Bravus.md) led a blind man through the caves
-under New Squishnesta for days, following a vision from the Red Lady —
+under New Squishnesta for days, following a vision from [the Red Lady](../NPC%20Sheets/Red%20Lady.md) —
 find a man stumbling out of the depths — while the man, [Baeon](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md) "Bob"
-Oberoni, prayed to Yuhai and trusted a divining rock. Both came up into
+Oberoni, prayed to [Yuhai](../NPC%20Sheets/Yuhai.md) and trusted a divining rock. Both came up into
 daylight caked in cave and, in Bob's case, in the ash of his dead
 priest, which he refuses to wash off. [Lark Myca Roux](../Player%20Sheets/Lark%20Myca%20Roux.md) floated out of the
 [Sharp Forest](../Lore/Sharp%20Forest.md) on the far edge of [the Shire](../Lore/Places/Squishnestashire.md) with five squirrels who had
@@ -100,8 +100,8 @@ weaker.
  everything Finnegan said in the tavern and left. Bob knew him alive.
 - Pudge was sent by the College to see this quest succeed. The wizard
  who sent him was agitated and hiding something.
-- The Red Lady's guidance to [Iter](../Player%20Sheets/Iter%20Bravus.md) is "it's about a place," not a man.
- Yuhai charged Bob to lead the Bobs in the light of the moon. The two
+- [The Red Lady](../NPC%20Sheets/Red%20Lady.md)'s guidance to [Iter](../Player%20Sheets/Iter%20Bravus.md) is "it's about a place," not a man.
+ [Yuhai](../NPC%20Sheets/Yuhai.md) charged Bob to lead the Bobs in the light of the moon. The two
  seem to be pushing the same way.
 - [Hamlet](../Lore/Places/Hamlet.md) sits under a shiny mist and, for Iter, bad lute music. Nobody
  knows why.

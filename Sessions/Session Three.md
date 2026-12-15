@@ -32,10 +32,10 @@ wings, holding a set of golden scales with one feather on them. The
 Moon was there and appeared troubled. His heart went down, the feather
 stayed up, and he was thrown back into his body. He died again a short
 while later and went to the same place, where the figure was unchanged,
-the Moon had progressed from troubled to disappointed, and Yuhai was
+[the Moon](../NPC%20Sheets/The%20Moon.md) had progressed from troubled to disappointed, and [Yuhai](../NPC%20Sheets/Yuhai.md) was
 present and deeply confused about the proceedings. The heart sank; the
 feather held; back he went. Earlier, unconscious and not yet dead, he
-had reached for the Red Lady and the Moon together and been told, by
+had reached for [the Red Lady](../NPC%20Sheets/Red%20Lady.md) and the Moon together and been told, by
 both, to fuck off, darling. He fell a third time and lived, because
 Iter grew a mushroom thick enough to catch him. He got up with a broken
 spine and sand all over him that nobody could account for.
@@ -79,7 +79,7 @@ could say what it meant.
 - Bob died twice and came back twice. Both times: a towering white-robed
   figure, a pink bulbous head, many eyes, six pairs of wings, golden
   scales, one feather. Both times his heart weighed more than the
-  feather. The Moon watched both times and was not pleased. Yuhai was
+  feather. [The Moon](../NPC%20Sheets/The%20Moon.md) watched both times and was not pleased. [Yuhai](../NPC%20Sheets/Yuhai.md) was
   there the second time and did not appear to know why.
 - Bob survived a third fall and has a broken spine. He was covered in
   sand afterwards. It looked like the sand from the crate.
