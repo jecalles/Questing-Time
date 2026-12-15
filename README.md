@@ -23,3 +23,17 @@ takes five minutes.
 | Who you've met | [People You've Met](Player%20Materials/People%20You've%20Met.md) |
 | The world | [Questing Time! Geography](Lore/Questing%20Time!%20Geography.md), [Factions](Lore/Factions.md), [Magic System](Lore/Magic%20System.md) |
 | The odds behind a roll | [Dice Probability Reference](Mechanics/Dice%20Probability%20Reference.md) |
+
+## Sending a change
+
+A build from the GM's private notes makes this repo, and each build
+replaces every note in it. So a pull request that edits a note cannot
+merge as it stands. The GM copies your change into the private notes
+instead. The next build carries it, closes your pull request and
+credits you. A change to the lore is the GM's call, as it is at the
+table.
+
+A folder of your own is different. The build never touches it, so a
+pull request inside it merges as normal. `Cartographer/`, the map
+generator, is one. To start a folder of your own, ask the GM
+to add it to the build's keep list.
