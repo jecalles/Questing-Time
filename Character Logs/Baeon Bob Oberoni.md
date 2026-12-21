@@ -118,3 +118,12 @@ Not at the table. In play he was still in the story.
 - In Lark's epilogue an 18 on his Wisdom die earned him a D6 for good. He learned that fey are bubbles at the interface of the planes, and nearly took Lark as his patron. "I will follow you, but you are not my master."
 
 **State at close:** Health Normal · Tokens 0 · Deaths 4 · Gold 20 (+20 in the group fund).
+
+## Session Eleven (2026-12-16)
+
+- His player was away, and the GM ran Bob.
+- On Wisdom 4 (his Wisdom is a d6 since Session Ten) he recalled the pattern in [Yuhai](../NPC%20Sheets/Yuhai.md)'s eyes shifting colour, toward gold.
+- In [the goose](../NPC%20Sheets/Untitled%20Goose%20Friend.md) fight he took the [enchanted daggers](../Mechanics/Items%20and%20Equipment.md#enchanted-daggers) to the geese around [Pudge](../Player%20Sheets/Pudge.md). Prowess 19 and an exploding d4 made 29, and 17 with the d4s made 22: two geese dead. In the next round he killed the goose pinning Pudge (25 and 28).
+- Helped [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) harvest five pineal glands (17).
+
+**State at close:** Health Normal · Tokens 0 · Deaths 4 · Gold 20 (+20 in the group fund).

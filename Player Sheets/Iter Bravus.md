@@ -11,7 +11,7 @@ tags: [player-reference, magic-system, ability]
 
 A dark elf of about fifty, which is young, in a long white Edwardian dress, lace and loose-cut, torn in places and spotted with black mould that matches her hair — and never without her sunglasses or a long black parasol that always looks like it is dripping. She carries herself like nobility, and talks like a pretentious high elf on purpose, to people who least expect a rebel to sound that way. She is the party's healer, and heals the way other people pick fights: it is her rebellion. Fragile as glass up close, so she stays at range and sends mushrooms in. Prays to someone she calls [the Red Lady](../NPC%20Sheets/Red%20Lady.md), whom she reaches through fungus and long conversation. Her name means "bad trip," and she is in on the joke.
 
-**Now:** Health **Normal** · Tokens **3** · Gold **20** (+20 in the group fund) · as of Session Ten (2026-12-09). Log: [Character Logs/Iter Bravus](../Character%20Logs/Iter%20Bravus.md).
+**Now:** Health **Minor**, Normal by morning · Tokens **3** · Gold **20** (+20 in the group fund) · as of Session Eleven (2026-12-16). Log: [Character Logs/Iter Bravus](../Character%20Logs/Iter%20Bravus.md).
 
 ---
 
@@ -86,6 +86,8 @@ See [Abilities](../Mechanics/Abilities.md) for full entries. Casting rules: [Que
 ---
 
 ## LAST BEAT
+
+Session Eleven: her player was away, and the GM ran Iter. Healed the gutted horse with spores (Charisma 17) before Alistrassa's runes saved it. Helped sew Alistrassa's parachute. Held up her shrunken heads and recalled her death at [the depot](../Lore/Places/The%20Red%20Line%20Depot.md). Not convinced someone set the geese on them (Wisdom 3).
 
 Session Ten: told [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md) that her goddess, [the Red Lady](../NPC%20Sheets/Red%20Lady.md), worries about the Moon's company, and that they share a goal in the Moon's well-being and a concern about [Yuhai](../NPC%20Sheets/Yuhai.md). In [the quad](../Lore/Places/The%20Quad.md) she met [Hailey](../NPC%20Sheets/Hailey.md): Instinct with disadvantage against the light (1), then 15, which showed that Hailey and [Snarfa](../NPC%20Sheets/Snarfa.md) were lovers. She told Hailey that Bob returns a little different each time. After [the Moon](../NPC%20Sheets/The%20Moon.md)'s beam she worked on Snarfa, returned Bob's clothes, cleaned, and rolled Instinct 7 to see only wisps of Hailey. She wrote down Yuhai's line, "Luna, this is how I can join you". Reading apotheosis she rolled 15 on Charisma and Instinct: Yuhai is so incompetent that he lines up with the universe, and on his current path he becomes the most powerful creature in existence by diminishing all others. She swept up Hailey's stardust, gave it to Snarfa, and saw him into the [Restoration](../Lore/Places/Restoration.md) clinic. In [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md)'s epilogue she called on the Red Lady, whose help took Bob's total to 23. She rolled Charisma 4 against 11 and did not notice that [Alistrassa](../Player%20Sheets/Alistrassa.md) stayed up on rune research. Ends with 3 tokens.
 

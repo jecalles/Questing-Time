@@ -120,3 +120,13 @@ Sent [Finnegan](../NPC%20Sheets/Seamus.md) off to pick a flower so the party cou
 - Rolled Charisma 4 against 11 and did not notice that [Alistrassa](../Player%20Sheets/Alistrassa.md) stayed up on rune research.
 
 **State at close:** Health Normal · Tokens 3 · Gold 20 (+20 in the group fund).
+
+## Session Eleven (2026-12-16)
+
+- Her player was away, and the GM ran [Iter](../Player%20Sheets/Iter%20Bravus.md).
+- [Tim Aboul](../NPC%20Sheets/Tim%20Aboul.md), who gave her the sleeping potions, took [Snarfa](../NPC%20Sheets/Snarfa.md) in at the clinic.
+- On the road, read the gutted horse as at death's door (Charisma 17) and healed it with spores. The bowels held.
+- Helped sew [Alistrassa](../Player%20Sheets/Alistrassa.md)'s parachute. Her stitching would have come apart, and Alistrassa caught it.
+- Told Alistrassa they had been attacked by nearly nothing but the library and the munchkins, then held up her shrunken heads and recalled her death at [the depot](../Lore/Places/The%20Red%20Line%20Depot.md). Not convinced someone set the geese on them (Wisdom 3).
+
+**State at close:** Health Minor, Normal by morning · Tokens 3 · Gold 20 (+20 in the group fund).

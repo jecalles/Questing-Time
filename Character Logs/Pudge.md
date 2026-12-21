@@ -97,3 +97,13 @@ Asked [Finnegan](../NPC%20Sheets/Seamus.md) the practical questions (which way i
 - In the doorway of Alistrassa's office he talked to Patsy. Charisma 4 pooled with Patsy's Insight 3 made 7: Patsy shivered about something big and scary in the hall. Insight 12: Patsy has not been able to trust any people, but trusts [Pudge](../Player%20Sheets/Pudge.md), and cannot say more here.
 
 **State at close:** Health Normal · Tokens 3 · Gold 20 (+20 in the group fund).
+
+## Session Eleven (2026-12-16)
+
+- Back after missing Session Ten. Read [Hailey](../NPC%20Sheets/Hailey.md) as a god with raw sexual energy. Reported [the Moon](../NPC%20Sheets/The%20Moon.md)'s beam to [the College](../Lore/The%20College%20of%20Mages.md) as its Warden.
+- Slept a full night. At 8 a.m. the smell of oolong and fresh shortbread drew him to the empty mess hall. The tea was poisoned (Constitution 3 against 20), and he went Critical. Patsy had none.
+- On Instinct 22 he saw that this may be the second time an attempt on someone else's life has hurt him. He found no target. "How did they know I would be there?"
+- In [the goose](../NPC%20Sheets/Untitled%20Goose%20Friend.md) fight he held off one goose at Critical, swept its legs (Prowess 5), and was pinned. A kick at disadvantage cracked its ribs. Bob killed it.
+- At camp Patsy laid a poultice of leaves on the bite. Constitution 14 ended the poison. "This is the farthest I've stepped from [the Shire](../Lore/Places/Squishnestashire.md)."
+
+**State at close:** Health Major, Minor by morning · Tokens 0 · Gold 20 (+20 in the group fund).

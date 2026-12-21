@@ -119,3 +119,20 @@ Sheet: [Player Sheets/Alistrassa](../Player%20Sheets/Alistrassa.md).
 - Stayed up on rune research and rolled 10. The GM holds the result for her player.
 
 **State at close:** unchanged from Session Nine: Health Normal · Karma Normal · Tokens 0 · Gold 0.
+
+## Session Eleven (2026-12-16)
+
+- Back from illness. Gathered [Hailey](../NPC%20Sheets/Hailey.md)'s stardust into her pouch of Bardo sand, which moves where she directs it.
+- Matched [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md)'s markings, long parallel lines cut at right angles, to the pattern Bob saw in [Yuhai](../NPC%20Sheets/Yuhai.md)'s eyes. No roll needed.
+- Is an underdean, "accidentally".
+- Spent four hours of the night on research, her held roll from Session Ten. Intelligence 13 on forest expeditions: logistics, survival, morale. Maps of the northern continent, with nothing on the Forest's interior. The [Abjuration](../Lore/Places/Abjuration.md) shield books. Runecraft 35, seven sets of common runes.
+- Wrote a Light rune and a Haste rune (Intelligence 9: it also speeds metabolism and the sense of time), and a flask that refills itself from the air. It overflowed on the road.
+- Lent Lark three pinches of Bardo sand. Packed provisions with [Martha](../NPC%20Sheets/Martha%20Woolsworth.md): salted meat, dried fruit, bread.
+- In [the goose](../NPC%20Sheets/Untitled%20Goose%20Friend.md) fight: threw Bardo sand and choked two geese on bread with Bread Lungs (Wisdom and Instinct pooled, 22). The goose on the horse went Critical, the other Major. It spent no sand.
+- Read the blunderbuss through a new lens with Bardo sand: Intelligence 16 and Charisma 2, a total of 26. She fired without disadvantage, met the goose's 7 with tokens, added the d6 for 15, and took its head off. Then scared a second goose off.
+- Saved the disemboweled horse. Intelligence 18 found runic holism, added 18 to her Runecraft (53), and gave her Runic Mending. A half-hour surgery, runes carved in the flesh.
+- Sewed a parachute with [Iter](../Player%20Sheets/Iter%20Bravus.md), in case the goose drops her. Iter was not convinced someone set the geese on them.
+- First time out of [New Squishnesta](../Lore/New%20Squishnesta.md) since she arrived.
+
+**State at close:** Health Minor · Karma Normal · Tokens 0 · Gold 0 · Runecraft 53.
+

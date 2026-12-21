@@ -15,9 +15,9 @@ Six schools, a spire each, small rooms off every spire, one shared quad in the m
 | --- | --- | --- |
 | **[Restoration](../Lore/Places/Restoration.md)** | The clinic: bumps and bruises below, surgery above. The dean's study up the spire. A karmic-restoration desk stacked with a dead man's case files. Under the spire, a fey wellspring. | [Dean Alistair](../NPC%20Sheets/Dean%20Alistair.md); [Tim Aboul](../NPC%20Sheets/Tim%20Aboul.md) at the clinic; [Dartha](../NPC%20Sheets/Dartha.md) at the dean's door |
 | **[Abjuration](../Lore/Places/Abjuration.md)** | The calmest room in the College. Rune-stone couches, tea, a writing room with ink and quills, intro texts, a seminar on the board. If the College is ever attacked, everyone falls back here. | [Snarfa](../NPC%20Sheets/Snarfa.md) at the clerk's desk; [Penny](../NPC%20Sheets/Penny.md) in the writing room |
-| **[Transmutation](../Lore/Places/Transmutation.md)** | Laboratories. Reaction chambers, cauldrons, glass furnaces, glass boxes with something changing inside, a tool shop, a dark room behind black curtains. Lab coats on humans, an elf and a gnome. "We helped build the train lines." | [Lartha](../NPC%20Sheets/Lartha.md) at the desk; [Eustace](../NPC%20Sheets/Eustace.md) and [Muriel](../NPC%20Sheets/Muriel.md) at the bench |
+| **[Transmutation](../Lore/Places/Transmutation.md)** | Laboratories. Reaction chambers, cauldrons, glass furnaces, glass boxes with something changing inside, a tool shop, a dark room behind black curtains. Lab coats on humans, an elf and a gnome. "We helped build the train lines." | [Eustace](../NPC%20Sheets/Eustace.md) and [Muriel](../NPC%20Sheets/Muriel.md) at the bench |
 | **[Evocation](../Lore/Places/Evocation.md)** | An amphitheatre of charred cobblestone panels where the fire wizards practise. A cold plunge for afterwards. | Victoria Ashburne, the dean; [Jeff](../NPC%20Sheets/Jeff.md) |
-| **Divination** | The College's archaeology: the obsidian, the digs. Not yet walked. | — |
+| **Divination** | The College's archaeology: the obsidian, the digs. Not yet walked. | [Lartha](../NPC%20Sheets/Lartha.md) at the front desk |
 | **Conjuration** | Not yet walked. Dungeons underneath: trapped creatures, demons. When something gets out, Conjuration feeds the deep — a Kraken comes down through a portal, upside down, and takes it. | — |
 
 **The ring.** Six vertices round [the quad](../Lore/Places/The%20Quad.md), a spire at each. Picture the clock: [Evocation](../Lore/Places/Evocation.md) at nine, [Abjuration](../Lore/Places/Abjuration.md) at three, straight across the quad from it. Nine is the Castle side. Opposite schools face each other, so Conjuration and Divination share a diagonal, and [Restoration](../Lore/Places/Restoration.md) and [Transmutation](../Lore/Places/Transmutation.md) the other. Which vertex each takes is not set.
@@ -76,7 +76,7 @@ Who you meet, and where they are. Blocks in Stat Blocks > Named Characters.
 | [Dartha](../NPC%20Sheets/Dartha.md), the dean's fairy receptionist | Restoration |
 | [Snarfa](../NPC%20Sheets/Snarfa.md), the super senior | the [Abjuration](../Lore/Places/Abjuration.md) desk, [the quad](../Lore/Places/The%20Quad.md) |
 | [Penny](../NPC%20Sheets/Penny.md), first-year abjuration | the writing room |
-| [Lartha](../NPC%20Sheets/Lartha.md), [Transmutation](../Lore/Places/Transmutation.md)'s clerk | Transmutation |
+| [Lartha](../NPC%20Sheets/Lartha.md), Divination's receptionist | Divination |
 | [Eustace](../NPC%20Sheets/Eustace.md), transmuter | the bench |
 | [Muriel](../NPC%20Sheets/Muriel.md), transmuter | the bench |
 | Victoria Ashburne, Dean of [Evocation](../Lore/Places/Evocation.md) | the Evocation spire |
@@ -95,12 +95,12 @@ Who you meet, and where they are. Blocks in Stat Blocks > Named Characters.
 
 - **Someone blew the road** between the College and [the Castle](../Lore/Places/The%20Castle.md), just past the gate. A crater, a fallen beam, fifty feet of smoke. A bridge over the [Brightwater](../Lore/Places/The%20River%20Squish.md) gone the same night.
 - **A plug of stone in [the quad](../Lore/Places/The%20Quad.md).** [Ra](../NPC%20Sheets/Ra.md)'s beam bored through into Conjuration's dungeons. [Transmutation](../Lore/Places/Transmutation.md) poured sand into the hole and it set as stone on the way down. Beside it stands what is left of Bob's last body: legs, and bare skeleton from the waist up.
-- **[Snarfa](../NPC%20Sheets/Snarfa.md)'s party is over.** A floating stage, eleven cut lenses, a crowd that thinks the demons were part of the show. Ra is still here, tripping. Snarfa is at the [Abjuration](../Lore/Places/Abjuration.md) desk with his leg in a cast, out of slots.
-- **Finals.** The end of the semester. White tea to black, brisk walks for ink, an abjuration shield round a first-year sitting her midterm.
-- **The party holds a red velvet couch in Abjuration.** Two bottles of Snarfa's sixty-year Sylvan, one empty. Two blunderbusses nobody here can work. [Seamus](../NPC%20Sheets/Seamus.md) — blonde, flat-nosed, silent — goes where [Pudge](../Player%20Sheets/Pudge.md) goes, on a rope.
+- **Late December, and the semester is over.** The halls are quiet. At 8 a.m. the mess hall is empty: oolong, fresh shortbread, nobody to eat it.
+- **A poisoned pot of tea.** [Pudge](../Player%20Sheets/Pudge.md) drank it in the empty mess hall and went Critical. Sleeping-willow bark, enough to drop an elephant. Nobody knows who poured it, or for whom.
+- **[Snarfa](../NPC%20Sheets/Snarfa.md) lies unconscious in the [Restoration](../Lore/Places/Restoration.md) clinic** under [Tim Aboul](../NPC%20Sheets/Tim%20Aboul.md)'s care, after [the Moon](../NPC%20Sheets/The%20Moon.md)'s beam in the quad. The Warden has reported the attack.
+- **The party is gone**, on the road to [the Sharp Forest](../Lore/Sharp%20Forest.md) with two horses and both blunderbusses.
 - **[Penny](../NPC%20Sheets/Penny.md) has finished the runes**: [Iter](../Player%20Sheets/Iter%20Bravus.md)'s parasol canvas and [Alistrassa](../Player%20Sheets/Alistrassa.md)'s cloak. She is tired and quiet. Midterms.
 - **[Martha](../NPC%20Sheets/Martha%20Woolsworth.md) has a pinch of sand** and a note to look into it, somewhere under the day's chits.
-- **Pudge is back from the basement**, the envelope still in his coat. [Thornbush](../NPC%20Sheets/Mark%20Thornbush.md) wants word that Finnegan has it.
 - **The College is tidying.** [The archway](../Lore/Places/The%20Archway.md) seal is fresh. The right meetings are cancelled.
 - **Ada Crane came upstairs late.** Her books were taken on the road, and the party got them back. She went on with them across the river, to a library. See [Ada Crane](../NPC%20Sheets/Ada%20Crane.md).
 - **Something is being built**, by [the Don](../NPC%20Sheets/Don%20Aldo%20Zuccaro.md)'s account, and the College wants regulation pushed through city hall. Nobody inside has said what.

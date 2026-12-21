@@ -1,6 +1,9 @@
 ---
 description: "Character sheet for Lark Myca Roux (player: Robyn) — a Forest Fae druidic alchemist of Razor's Edge with a gas rig, five named squirrels, and a Forest for a patron."
-tags: [player-reference, magic-system, ability]
+tags:
+  - player-reference
+  - magic-system
+  - ability
 ---
 
 **Forest Fae of Razor's Edge, [Sharp Forest](../Lore/Sharp%20Forest.md) · she/her · Druidic Alchemist — "Lark"**
@@ -9,7 +12,7 @@ tags: [player-reference, magic-system, ability]
 
 A small, slender fae, four and a half feet, with skin that runs from obsidian to mahogany with a tree-like undertone, and purplish tattoos over all of it, each ringed by a soft aura a few centimetres deep. The tattoos shift colour and pattern with what each one does; she did not choose them. The Sharp Forest itself is her patron: it chose her tattoos, and her gas-and-powder magic is its gift. She flies. She wears a cropped top and shorts to keep the tattoos visible, grey palladium boots that roll up or down, a hooded cloak of living mushroom leather, and a modular gas rig on her back with two hoses and a nozzle she can point. Five squirrels with a drug problem travel with her. She is the one who talks the party out of fights and into deals, and the one who brews things; she is broke, cheerful, and refuses to call on her diplomat family because she will not hear "I told you so."
 
-**Now:** Health **Normal** · Tokens **3** · Gold **2** (+20 in the group fund) · Truth serum **2/4** · Gas **3** charges · as of Session Ten (2026-12-09). Log: [Character Logs/Lark Myca Roux](../Character%20Logs/Lark%20Myca%20Roux.md).
+**Now:** Health **Minor** · Tokens **0** · Gold **2** (+20 in the group fund) · Truth serum **2/4** · Gas **2** charges · as of Session Eleven (2026-12-16). Log: [Character Logs/Lark Myca Roux](../Character%20Logs/Lark%20Myca%20Roux.md).
 
 ---
 
@@ -76,7 +79,17 @@ See [Abilities](../Mechanics/Abilities.md) for full entries.
 
 **Library** — a flora notebook and books on [Sharp Forest](../Lore/Sharp%20Forest.md) geography; borrowed references on [New Squishnesta](../Lore/New%20Squishnesta.md); a maker's journal she reads from to build toward new abilities; an old leather-bound family grimoire on mushrooms and potions that reveals more of itself as her practice deepens; and a scratch book with a truth-serum recipe on a loose sheet. — and a **mycology field notebook**, "a poke deck for mushrooms," one page per species she has met or means to.
 
-**A vial of Bob's blood** — drawn at Session Nine, enough to do blood alchemy with. Untried.
+**A vial of Bob's blood** — drawn at Session Nine. Ten drops. One went into a casting mix at Session Eleven, so nine are left.
+
+**Morning dew** — three drops at Session Eleven. One is set aside in its own vial.
+
+**Five giant goose pineal glands** — harvested at Session Eleven with Bob's help.
+
+**Bardo sand, three pinches** — lent by [Alistrassa](../Player%20Sheets/Alistrassa.md) for now. She snorted one, and two are left. She is familiar with it: no disadvantage when she crafts with it, but not proficient.
+
+**Broken vials** — half her alchemy vials broke in the goose fight. The rest came through.
+
+**[Untitled Goose Friend](../NPC%20Sheets/Untitled%20Goose%20Friend.md)** — a giant goose she tranced and tamed at Session Eleven. Aligned with her, and it follows her.
 
 **Sleeping mat**, clipped to the rucksack. **The moth cage**, borrowed from Bob, lately [Finnegan](../NPC%20Sheets/Seamus.md)'s.
 
@@ -112,6 +125,8 @@ See [Abilities](../Mechanics/Abilities.md) for full entries.
 ---
 
 ## LAST BEAT
+
+Session Eleven: said she learned at about 30 that she was adopted. She is 60 to 70, and she is the only one in her family with the markings. As a child she explored [the Sharp Forest](../Lore/Sharp%20Forest.md), and her markings glowed near the mountains that ring it. Read [the Moon](../NPC%20Sheets/The%20Moon.md)'s beam on Instinct 23 as a sloppy hit to keep Hailey and [Snarfa](../NPC%20Sheets/Snarfa.md) quiet. Mixed a drop of Bob's blood with morning dew, and studied three pinches of Bardo sand. Named the poison in Pudge's tea for 2 tokens. In the goose fight her Talk to Animals (natural 19) turned three geese neutral, and a charge of hallucination gas tranced them. Tamed one, [Untitled Goose Friend](../NPC%20Sheets/Untitled%20Goose%20Friend.md), and harvested five pineal glands.
 
 Session Ten: she decided to go home to [the Sharp Forest](../Lore/Sharp%20Forest.md). Her squirrels Yes and No quarreled, and No is conscious. She warned that getting in is the hard part: fey love a trick and a test. She carried the crystals the beam left of [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md), splashed him when he woke, and rolled 11 to see a dimmed comet pass, which was [Hailey](../NPC%20Sheets/Hailey.md). In her epilogue she said she is adopted and left home on bad terms. [Alistrassa](../Player%20Sheets/Alistrassa.md) read her on Instinct 15 as a bio-silicon fusion hybrid, with shimmering, LED-like wings unlike any fey she knows. Bob learned that fey are bubbles at the interface of the planes, and that Lark came from the reincarnation of a progenitor fairy, who is herself. He nearly took her as his patron. Ends with 3 tokens and full health.
 

@@ -33,6 +33,12 @@ A conjured thing is [Held](../Mechanics/Abilities.md#held).
 
 **A rune in glass.** A rune etched into a lens filters what passes through it; light is a flow like any other. [Alistrassa](../Player%20Sheets/Alistrassa.md)'s lens is the first ([Items and Equipment > Alistrassa's Lenses](../Mechanics/Items%20and%20Equipment.md#alistrassas-lenses)).
 
+**Light, not sound.** Silence does nothing to a rune. Darkness or a bright flash can, because a rune works on how light flows. Incantation suffers under Silence. Evocation does not.
+
+**The language bends.** Magical language is pliant: with the vocabulary and the syntax, a writer fuses clauses. A general haste rune speeds the target's metabolism and sense of time too, unless the writer names the target. Every 5 points of Runecraft give a set of common runes.
+
+**Whole-making.** Runic holism encodes the unity of the original thing. Quilters mend with it, and so do healers. Runic Mending carved into flesh closes a wound.
+
 **Conjuration by rune.** A conjuration rune lets an immaterial spirit project into a space and move matter there: a wind spirit shelving a library's books. The projection is held in the space, and knows it. Some wizards do that to the unwilling. Some spirits want the visit, and a friend on the far side can cast the summons back the other way. Many conjurers skip the rune and hold the spirit with their own concentration.
 
 # Gifted Magic

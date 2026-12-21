@@ -79,3 +79,18 @@ Not at the table (missed her train); the GM played her.
 - The epilogue ends on "To the Sharp Forest".
 
 **State at close:** Health Normal · Tokens 3 · Gold 2 (+20 in the group fund) · Truth serum 2/4 · Gas 3 charges.
+
+## Session Eleven (2026-12-16)
+
+- Said she learned at about 30 that she was adopted. The GM puts her at 60 to 70. She is the only one in her family with the markings: long parallel lines cut at right angles, the pattern Bob saw in [Yuhai](../NPC%20Sheets/Yuhai.md)'s eyes.
+- As a child she explored [the Sharp Forest](../Lore/Sharp%20Forest.md) and felt a calling deeper in. Her markings glowed near the mountains that ring it. Her parents keep it hush-hush.
+- Read [the Moon](../NPC%20Sheets/The%20Moon.md)'s beam on Instinct 23 as a sloppy hit, made in some desperation to keep [Hailey](../NPC%20Sheets/Hailey.md) and [Snarfa](../NPC%20Sheets/Snarfa.md) quiet. Bob was not necessarily the target.
+- Her squirrels are no help with the Forest: she picked them up outside the city at Session Zero, and they have never been. [The Bald One I Think](../NPC%20Sheets/Lark's%20Squirrels.md), "T-Boy", slept with her in the squirrel pile.
+- Mixed one drop of Bob's blood with morning dew (Charisma 13). Blood can stand in for tree sap, not one for one, and a mix needs a carrier fluid.
+- Borrowed three pinches of Bardo sand from [Alistrassa](../Player%20Sheets/Alistrassa.md). Found it iridescent in any light, heat resistant, and aligned with wind and earth at once. She is now familiar with it.
+- Named the poison in [Pudge](../Player%20Sheets/Pudge.md)'s tea on a 7, spending 2 tokens: sleeping-willow bark.
+- In the goose fight her Talk to Animals, a natural 19 against 15, made three geese neutral. She led them off (Charisma 15), took a bite (Constitution 3 plus a token), then tranced them with a charge of hallucination gas.
+- Tamed one of them, [Untitled Goose Friend](../NPC%20Sheets/Untitled%20Goose%20Friend.md), on a promise of a meal a day and an adventure in the Forest. Harvested five pineal glands with Bob's help.
+- Half her vials broke in the fight (luck 9).
+
+**State at close:** Health Minor · Tokens 0 · Gold 2 (+20 in the group fund) · Truth serum 2/4 · Gas 2 charges.

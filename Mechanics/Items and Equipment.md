@@ -53,7 +53,7 @@ Holder: [Iter Bravus](../Player%20Sheets/Iter%20Bravus.md).
 
 A matched pair, taken from the tusked figure in the library at Session Eight. Each adds **1d4** to its attack. A wielder holding both attacks twice per turn. Whether that is two attacks or two actions is not ruled.
 
-Holder: the party's pack, unassigned.
+Holder: [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md), who fought with both at Session Eleven.
 
 ## Lark's Gas Rig
 
@@ -75,11 +75,11 @@ A shelter that is magically larger on the inside — currently one small room, e
 
 Holder: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
 
-## Pudge's Hammer
+## Pudge's Club
 
-A two-handed weapon, plain and mechanical: a standard Prowess attack, no roll modifier. Made from the tusk — possibly a femur — of a large magical creature.
+A two-handed weapon, plain and mechanical: the femur of a large, ancient animal. A standard Prowess attack. If the Prowess roll lands the attack, add a d8 to the damage.
 
-**Dormant magic, not yet mechanical.** The hammer holds an unknown magical ability, currently suppressed by Pudge's own [Abilities > Magical Dampening](../Mechanics/Abilities.md#magical-dampening) — he doesn't know it's magical. Not built out — a seed for later, not a current effect.
+**Dormant magic, not yet mechanical.** The club holds an unknown magical ability, currently suppressed by Pudge's own [Abilities > Magical Dampening](../Mechanics/Abilities.md#magical-dampening) — he doesn't know it's magical. Not built out — a seed for later, not a current effect.
 
 Holder: [Pudge](../Player%20Sheets/Pudge.md).
 
@@ -167,7 +167,9 @@ Three substances circulate through [The Red Line](../Lore/Places/The%20Red%20Lin
 
 ## Guns
 
-Common, unremarkable, and not magical. A gun is a weapon with reach: **two zones**, three at disadvantage, an automatic miss beyond that, per [Questing Time! Mechanics > Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat). Damage is the ordinary margin table — a gun does not add a click.
+Common, unremarkable, and not magical. A gun is a weapon with reach: **two zones**, three at disadvantage, an automatic miss beyond that, per [Questing Time! Mechanics > Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat). Damage is the ordinary margin table, and every gun adds a d6, as below.
+
+**Familiarity sets the roll.** A shooter who is not familiar with guns rolls Prowess at disadvantage. If the shot lands on Prowess alone, add a d6 to the damage. A proficient shooter adds the d6 to the Prowess roll itself, so it helps the shot land. A roll that teaches a shooter the weapon can lift the disadvantage for one shot: at Session Eleven [Alistrassa](../Player%20Sheets/Alistrassa.md) read a blunderbuss through her lens (26) and fired it without disadvantage. That did not make her familiar with guns.
 
 **Reloading costs the object interaction.** Since a turn carries one move, one action and one object interaction, a shooter can fire every turn and spend nothing else doing it.
 
@@ -192,6 +194,8 @@ Doing this at speed is a daring feat. Doing it in a depot is routine.
 A thin layer of glittering **sand** lined the bottom of a buried Bootlegger crate, under a load of contraband confections. The party bagged it and kept a small separate sample. Blinding to look at; almost none of it spilled. **[Alistrassa](../Player%20Sheets/Alistrassa.md)'s lens burns brighter at it than at anything else** — brighter than at Bramblebeard, brighter than at [Finnegan](../NPC%20Sheets/Seamus.md).
 
 At Session Nine the sand struck [Alistrassa](../Player%20Sheets/Alistrassa.md) and most of it spilled across the hall. The party scooped what it could, and the pouch is partly refilled. When she opened it afterward a wisp swirled out and went back in at her word. It can be given commands, she says, and "may send you somewhere else, full of untrue visions".
+
+At Session Eleven the sand moved where she directed it and held her lenses in place, angling them as it worked. [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) borrowed three pinches and studied it. It is iridescent in any light and resists heat, and it can be sifted and recovered. It is not physically common sand. It is aligned with wind and earth at once and oscillates with fire. [Hailey](../NPC%20Sheets/Hailey.md)'s stardust is in the pouch now too. A common spell cast with the sand spends 20 minus the casting roll from what is left.
 
 The party knows only its ledger name, Bardo material (Session Seven). Casting a plain Identify would tell her, and **speed her wasting disease**; she is holding out for a safe version built at [the College](../Lore/The%20College%20of%20Mages.md).
 

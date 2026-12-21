@@ -32,6 +32,12 @@ The Don's man, with you since Session One. Hat sideways, a dent in his head from
 
 Sheet: [Tommy Two Cheeks](../NPC%20Sheets/Tommy%20Two%20Cheeks.md).
 
+### Untitled Goose Friend
+
+A giant goose, 11 to 14 feet tall, from the flock that attacked you at the lake past the last farm. Lark tranced it and tamed it with a promise of a meal a day and an adventure in [the Sharp Forest](../Lore/Sharp%20Forest.md). It follows her.
+
+Sheet: [Untitled Goose Friend](../NPC%20Sheets/Untitled%20Goose%20Friend.md).
+
 ## The Red Line
 
 ### Don Aldo Zuccaro
@@ -122,7 +128,7 @@ Sheet: [Jeff](../NPC%20Sheets/Jeff.md).
 
 ### Tim Aboul
 
-The Restoration clinic. Bald, white moustache, monocle. Does not treat karma: "We practise none of it."
+The Restoration clinic. Short and bald, with a white moustache and round glasses. Does not treat karma: "We practise none of it." Gave Iter two sleeping potions. At Session Eleven he took Snarfa in and read the Moon's beam as from an immaterial origin.
 
 Sheet: [Tim Aboul](../NPC%20Sheets/Tim%20Aboul.md).
 

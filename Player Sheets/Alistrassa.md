@@ -9,7 +9,7 @@ tags: [player-reference, magic-system]
 
 A six-foot high elf in robes who walked into the College on her first day and went straight for a dean. She is dying of a karmic wasting disease — her soul is rotting, and when she dies there is no Celestial waiting — and every innate cast she makes brings it closer, so she has taken up the human way: books, ink, runes, and the calligraphy of them. Sharp, frantic, polite to a fault, envious of anyone relaxed. Wears glasses with slide-in lenses, one of which is a spell. Winded halfway down a flight of stairs.
 
-**Now:** Health **Normal** · Karma **Normal** · Tokens **0** · Gold **0** (flat broke; the College account covers materials) · as of Session Nine (2026-12-02). Log: [Character Logs/Alistrassa](../Character%20Logs/Alistrassa.md).
+**Now:** Health **Minor** · Karma **Normal** · Tokens **0** · Gold **0** (flat broke; the College account covers materials) · Runecraft **53** · as of Session Eleven (2026-12-16). Log: [Character Logs/Alistrassa](../Character%20Logs/Alistrassa.md).
 
 ## STATS
 
@@ -33,6 +33,10 @@ A six-foot high elf in robes who walked into the College on her first day and we
 **Cantrip, divination — Comprehend** — parses the actual information a source is giving, once Identify has found it. Consumes knowledge fast; played as interrogating the GM, in-universe, within reason. Costs her the same as any cast.
 **Shield, innate** — she may cast *Shield* from innate magic. Once she is skilled with karmic magic and standing in Bardo sand, it costs no karmic magic.
 **Rune lenses** — she can inscribe a lens with a rune she knows, narratively, in minor beats. See [Items and Equipment > Alistrassa's Lenses](../Mechanics/Items%20and%20Equipment.md#alistrassas-lenses).
+**Runecraft 53** — every 5 points give her a set of common runes. She wrote a Light rune, a Haste rune and a self-filling flask that draws water from the air. A general haste rune also speeds the target's metabolism and sense of time unless she names the target.
+
+**Runic Mending** — runic holism, whole-making: runes that encode the unity of the original thing. Carved into flesh, they close a wound. Learned at Session Eleven on Intelligence 18.
+
 **Free runes** — she draws runes up to Lesser with no roll, and Common runes if she takes her time, in any medium she can reasonably inscribe. See [Questing Time! Mechanics > Playtest rulings](../Mechanics/Questing%20Time!%20Mechanics.md#playtest-rulings). A new rune costs 5 on a running Intelligence total, from her existing 22; see [Questing Time! Mechanics > Roll Till You Sum](../Mechanics/Questing%20Time!%20Mechanics.md#roll-till-you-sum).
 
 ## ITEMS AND EQUIPMENT
@@ -45,11 +49,11 @@ A six-foot high elf in robes who walked into the College on her first day and we
 **[Alistrassa's ROD](../Mechanics/Items%20and%20Equipment.md#alistrassas-rod)** (formerly the projector) — **In design.** The Reconfigurable Optical Drive: a brass staff that casts by light. Segments of lenses and mirrors turn and lock to choose the runes. A lantern cap at the top casts round her, the shield; a spiked cap at the bottom focuses far off, the gun. Behind it, the notes she made with [Penny](../NPC%20Sheets/Penny.md): a stage of heat-resistant pipe, [Muriel](../NPC%20Sheets/Muriel.md)'s transmittative ink, a folio slate, and the theory of a reprogrammable rune projector built from stacked primitives.
 - **Design:** done at Session Nine: a telescopic stand, an illumination box, lenses. Two ways to turn the segments. Mechanical switchers are somatic and reliable. A lunar stationary orbit is finickier and hands-free. Still to do: cut the lenses, shape the rod, find the light.
 - **Build:** 0 of 30, for the ROD itself.
-- **Light:** no sum. A steady source of her own, not found yet, and the hard part. What it turns out to be is played at the table.
+- **Light:** no sum. A steady source of her own, and the hard part. What it turns out to be is played at the table.
 - **Rolls:** Intelligence, rolled till the sum. One free roll at the start of each session, on either; one more for a session she works on one at the table.
 - **The light shell:** its first spell, 23 runes to repel, attract, defuse, infuse and enlarge. Eleven cut in [Ra](../NPC%20Sheets/Ra.md)'s beam at Session Five; twelve need a divine beam.
 
-**Pouch of glowing sand** — partly refilled. After the sand struck her most of it spilled in the hall; the party scooped what it could, and a wisp went back in when she opened the pouch. She will not use it again yet: it knocks her out.
+**Pouch of glowing sand** — partly refilled, with [Hailey](../NPC%20Sheets/Hailey.md)'s stardust in it since Session Ten. A common spell cast with it spends 20 minus the casting roll from what is left. She lent [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) three pinches at Session Eleven. After the sand struck her most of it spilled in the hall; the party scooped what it could, and a wisp went back in when she opened the pouch. She will not use it again yet: it knocks her out.
 
 **Metamagic textbook** — owned and unread until Session Nine. She read it through in a day, on a plan action.
 
@@ -60,6 +64,8 @@ A six-foot high elf in robes who walked into the College on her first day and we
 - ***Wilfram's Bestiary of Aspectual Beings*:** non-Illuminated beings, the aspects of [Gaia](../NPC%20Sheets/Gaia.md).
 - ***Children of Iluvatar*:** elves and their spiritual lives. Karma comes into it, but not as a study of karma.
 - ***Order from Chaos*:** a popular account of the Order of Beings and how karma moves, from the Silvan Romantic Period. It reads like early natural philosophy, and it is still the standard introduction.
+
+**A parachute** — sewn at Session Eleven with Iter, in case [Untitled Goose Friend](../NPC%20Sheets/Untitled%20Goose%20Friend.md) drops her. She caught Iter's stitching before it came apart.
 
 **Blunderbuss** — one of [Iter](../Player%20Sheets/Iter%20Bravus.md)'s two, from [the depot](../Lore/Places/The%20Red%20Line%20Depot.md). She is not sure which end goes where.
 **A cloak**, runed by Penny against physical harm, on [the College](../Lore/The%20College%20of%20Mages.md) account. Abjurative runes add a D10 to her Constitution rolls against physical attacks.
@@ -79,6 +85,8 @@ A six-foot high elf in robes who walked into the College on her first day and we
 [The College of Mages](../Lore/Factions.md#the-college-of-mages), [Restoration](../Lore/Places/Restoration.md); the karmic-restoration desk. An underdean, saddled with building a department and given six weeks to do it. She has asked the Dean for a seal or proxy to hire for six weeks, and wants [Penny](../NPC%20Sheets/Penny.md) as her assistant. Such approvals normally pass about five people, her dean or advisor among them. She has an office and rooms in [Abjuration](../Lore/Places/Abjuration.md).
 
 ## LAST BEAT
+
+Session Eleven: back from illness. Poured [Hailey](../NPC%20Sheets/Hailey.md)'s stardust into her sand, and matched Lark's markings to the pattern Bob saw in [Yuhai](../NPC%20Sheets/Yuhai.md)'s eyes. Spent four hours of the night on her held research: forest expeditions, maps of the northern continent, the [Abjuration](../Lore/Places/Abjuration.md) shield books and runes, to Runecraft 35. In [the goose](../NPC%20Sheets/Untitled%20Goose%20Friend.md) fight she choked two geese with Bread Lungs (22), then read the blunderbuss through her lens with Bardo sand (26) and blew a goose's head off. Saved a gutted horse with Runic Mending (Intelligence 18). First time out of [New Squishnesta](../Lore/New%20Squishnesta.md) since she arrived.
 
 Session Ten: her player was ill, and the GM ran Alistrassa in the background. She gathered the sand off [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md), clean for the first time in nine sessions. Asked about [Hailey](../NPC%20Sheets/Hailey.md)'s end, she explained (Intelligence 8) that illuminated beings ascend by aggregating and descend by splitting, so a burst comet leaves a cascade of elementals, and a planet would resonate with [Gaia](../NPC%20Sheets/Gaia.md)'s aspects or strengthen Gaia. She read [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) on Instinct 15 as a bio-silicon fusion hybrid, and sent [Snarfa](../NPC%20Sheets/Snarfa.md) to the [Restoration](../Lore/Places/Restoration.md) clinic, not Abjuration. That night she stayed up on rune research and rolled 10. The GM holds the result for her player.
 

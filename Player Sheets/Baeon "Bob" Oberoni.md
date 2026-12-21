@@ -9,7 +9,7 @@ tags: [player-reference]
 
 A human, six and a half feet of brick outhouse under a ragged, floppy cultist's robe that hides it — he is usually hunched, and the party has seen him stand up only once. Covered in the ash of his dead prophet, Yuhai, which he refuses to wash off and now also carries in a vial at his neck. Carries a moth in a very small cage (the moth is out now, and follows him), a pair of chopsticks, a rusted sword hilt, a sacred cowbell, and two wax-sealed scrolls he has not opened. A paladin who thinks he draws his power from a dead false prophet, and who has no magic at all. His luck is decided by a die he never sees. "I just want to save my kids." Prays to the moon; reaches, so far, someone else.
 
-**Now:** Health **Normal** · Tokens **0** · Deaths **4** · Gold **20** (+20 in the group fund) · as of Session Ten (2026-12-09). Log: [Character Logs/Baeon Bob Oberoni](../Character%20Logs/Baeon%20Bob%20Oberoni.md).
+**Now:** Health **Normal** · Tokens **0** · Deaths **4** · Gold **20** (+20 in the group fund) · as of Session Eleven (2026-12-16). Log: [Character Logs/Baeon Bob Oberoni](../Character%20Logs/Baeon%20Bob%20Oberoni.md).
 
 ---
 
@@ -37,12 +37,6 @@ See [Abilities](../Mechanics/Abilities.md) for full entries.
 **[Abilities > Fungible](../Mechanics/Abilities.md#fungible)** — if Bob dies, keep playing him as a new character with the same stats and a narrative explanation at the GM's discretion.
 
 **[Abilities > Gifted Channel](../Mechanics/Abilities.md#gifted-channel)** — through [the Moon](../NPC%20Sheets/The%20Moon.md), since Session Five. Roll Charisma to cast; targets resist with Instinct. He does not study a spell: he copies what he has seen and asks her, nicely. How the roll works is still being settled.
-
-**[Abilities > Wounded](../Mechanics/Abilities.md#wounded)** — disadvantage on Charisma and Prowess based checks.
-
-**[Abilities > Intimidating](../Mechanics/Abilities.md#intimidating)** — advantage on Intimidation checks.
-
-**[Abilities > Luck of the Coin](../Mechanics/Abilities.md#luck-of-the-coin)** — narratively finds money in unexpected places. After finding money, one stat's die size is demoted, GM's choice, until the end of the encounter.
 
 **Read up on the planes** — advantage, for good, on Intelligence and Wisdom rolls about how the planes are laid out, from the library's books.
 
@@ -74,6 +68,8 @@ See [Abilities](../Mechanics/Abilities.md) for full entries.
 
 **A half-filled spittoon.**
 
+**[Enchanted Daggers](../Mechanics/Items%20and%20Equipment.md#enchanted-daggers)** — the matched pair from the library, each adding a d4 to its attack. He fought with both at Session Eleven.
+
 ---
 
 ## ALIGNMENT
@@ -91,6 +87,8 @@ See [Abilities](../Mechanics/Abilities.md) for full entries.
 ---
 
 ## LAST BEAT
+
+Session Eleven: his player was away, and the GM ran Bob. On Wisdom 4 he saw the pattern in Yuhai's eyes shift colour, toward gold. In [the goose](../NPC%20Sheets/Untitled%20Goose%20Friend.md) fight he killed three geese with the enchanted daggers (29 and 22, then 25 and 28). Helped Lark harvest the pineal glands.
 
 Session Ten: clean, in a towel, with no sand on him. Rolled Charisma with Hubrisy (9) and the moon turned full. Met [Hailey](../NPC%20Sheets/Hailey.md) in [the quad](../Lore/Places/The%20Quad.md), who said [Yuhai](../NPC%20Sheets/Yuhai.md) was once mortal. Rolled Constitution with Hubrisy for 18, the highest in the quad, and [the Moon](../NPC%20Sheets/The%20Moon.md) went black but for one point and fired a beam. He rolled Prowess to dodge, spent three tokens to reach 14, and burned to crystallized black sand. His fourth death.
 

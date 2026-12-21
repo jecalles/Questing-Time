@@ -7,9 +7,9 @@ tags: [player-reference, magic-system, ability]
 
 **Player:** Alyssa
 
-A half-giant in a journeyman's leather armour [the College](../Lore/The%20College%20of%20Mages.md) gave him, carrying a two-handed hammer made from the tusk or femur of something large and magical. Big, quiet and hard to rattle — pleas and threats slide off him the way spells do. He is the College's Warden, sent along with the party to make sure their quest succeeds, and he says so. Magic near him fails: the runes in his armour dampen every spell cast in his zone, friend or enemy, unless he has attuned to the caster first. He watches more than he talks, and the party has learned that when he does talk it is a practical question. He opened the envelope in [Hamlet](../Lore/Places/Hamlet.md) himself, and his armour ate a death rune that would have killed anyone else.
+A half-giant in a journeyman's leather armour [the College](../Lore/The%20College%20of%20Mages.md) gave him, carrying a two-handed club, the femur of a large, ancient animal. Big, quiet and hard to rattle — pleas and threats slide off him the way spells do. He is the College's Warden, sent along with the party to make sure their quest succeeds, and he says so. Magic near him fails: the runes in his armour dampen every spell cast in his zone, friend or enemy, unless he has attuned to the caster first. He watches more than he talks, and the party has learned that when he does talk it is a practical question. He opened the envelope in [Hamlet](../Lore/Places/Hamlet.md) himself, and his armour ate a death rune that would have killed anyone else.
 
-**Now:** Health **Normal** · Tokens **3** · Gold **20** (+20 in the group fund) · as of Session Nine (2026-12-02). Log: [Character Logs/Pudge](../Character%20Logs/Pudge.md).
+**Now:** Health **Major**, Minor by morning · Tokens **0** · Gold **20** (+20 in the group fund) · as of Session Eleven (2026-12-16). Log: [Character Logs/Pudge](../Character%20Logs/Pudge.md).
 
 ---
 
@@ -40,7 +40,7 @@ See [Abilities](../Mechanics/Abilities.md) for full entries.
 
 ## ITEMS AND EQUIPMENT
 
-**Pudge's Hammer** — two-handed, a plain Prowess attack. Made from the tusk (possibly the femur) of a large magical creature, with an unknown magical ability currently suppressed by his own Magical Dampening.
+**[Pudge's Club](../Mechanics/Items%20and%20Equipment.md#pudges-club)** — two-handed, the femur of a large, ancient animal. A Prowess attack, plus a d8 to the damage when the Prowess roll lands. It holds an unknown magical ability, suppressed by his own Magical Dampening.
 
 **Pudge's Leather Armor** — a journeyman's set, gift of [the College](../Lore/The%20College%20of%20Mages.md). Reduces incoming Health-track clicks by one step. Carries the abjurative runes that grant Magical Dampening; taking it off is one of the two ways to let magic heal him outside combat.
 - **Runes now:** common-grade abjuration, no elaborations. They turn magical effects off him, healing and buffs included, and give no protection from physical attacks. Light still reaches his eyes.
@@ -71,6 +71,8 @@ See [Abilities](../Mechanics/Abilities.md) for full entries.
 ---
 
 ## LAST BEAT
+
+Session Eleven: slept a full night, then drank poisoned tea in [the College](../Lore/The%20College%20of%20Mages.md)'s empty mess hall at 8 a.m. (Constitution 3 against 20) and went Critical. It was sleeping-willow bark, and he wonders how anyone knew he would be there. Reported the beam to the College as its Warden. In [the goose](../NPC%20Sheets/Untitled%20Goose%20Friend.md) fight he swept a goose's legs, was pinned, and cracked its ribs with a kick. Patsy's poultice and a Constitution 14 at camp ended the poison. The farthest he has been from [the Shire](../Lore/Places/Squishnestashire.md).
 
 Session Nine: crossed the hall with the party and touched the empty chair, oddly cool for a seat someone had just left; leaving, the space put them at the stair-head at once. In the doorway of [Alistrassa](../Player%20Sheets/Alistrassa.md)'s office he talked to Patsy. Charisma 4 pooled with Patsy's Insight 3 made 7: Patsy shivered about something big and scary in the hall. Insight 12: Patsy has not been able to trust any people, but trusts Pudge, and cannot say more here. Asked Alistrassa for stronger anti-magic runes and had his armor elaborated (see Items). Declared a pull toward [the Sharp Forest](../Lore/Sharp%20Forest.md) from the books he read as a boy. Ends with 3 tokens and normal health.
 
