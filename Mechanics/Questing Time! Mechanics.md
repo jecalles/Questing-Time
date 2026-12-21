@@ -392,6 +392,8 @@ Provisional. Tried at the table; any of it may change.
 
 **Saying the token aloud.** When a failure is unclear, the GM says "take a token" out loud.
 
+**Consuming Bardo sand.** [Alistrassa](../Player%20Sheets/Alistrassa.md) can consume a pinch of Bardo sand for a long rest. Any use counts: consuming it, spending it. The sand gives more time on every axis. It is a conserved resource: she must get more. When [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md) dies, she may get some back on a straight luck check.
+
 # Advancement
 
 This is a milestone-driven game — characters accumulate abilities and equipment far more than they change their base dice. Every character gets story beats at roughly the same rate; whether a beat actually moves the needle depends on whether the character leans into it, and whether they succeed.

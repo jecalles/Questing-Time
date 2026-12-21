@@ -136,3 +136,18 @@ Sheet: [Player Sheets/Alistrassa](../Player%20Sheets/Alistrassa.md).
 
 **State at close:** Health Minor · Karma Normal · Tokens 0 · Gold 0 · Runecraft 53.
 
+## Side session (2026-12-19)
+
+Set in the morning before the road, between the poisoned tea and the geese.
+
+- Learned the Mirror Teleport Rune: through [the College](../Lore/The%20College%20of%20Mages.md)'s teleportation runes, a mirror takes her back there. Back to the party is very hard. [Penny](../NPC%20Sheets/Penny.md) drew the runes for her to copy.
+- [Martha](../NPC%20Sheets/Martha%20Woolsworth.md) found her looking less sallow. She supplied the road: two horses, 20 to 30 pounds of dried meat and elven bread, tents, blankets, warm clothes, a wineskin, port, an elixir and a healing relic. Pointed her at Professor Mirrorstone in Divination and at [Fillibus](../NPC%20Sheets/Fillibus.md) in Conjuration.
+- [Dean Alistair](../NPC%20Sheets/Dean%20Alistair.md), on Instinct 13 with his help: an anonymous grant funds karmic restoration, 4 gold bars a year in perpetuity, through the City Council's emissaries. "In perpetuity" caught her lens. He had filed the department's paperwork weeks ago; he stamped a fresh consent. [Mark Thornbush](../NPC%20Sheets/Mark%20Thornbush.md) has been removed, and [Pudge](../Player%20Sheets/Pudge.md) has a new handler.
+- Back at Martha's, the pens sent the consent on to the City Council, the Funders League and Restoration. Martha says chits are runic conjuration and hard to redirect, and run through tubes kept by a few secretaries on the first basement level. [Alistrassa](../Player%20Sheets/Alistrassa.md) told her about the beam and asked her to keep watch. One stage of alignment with Martha.
+- [Transmutation](../Lore/Places/Transmutation.md): [Eustace](../NPC%20Sheets/Eustace.md) and [Muriel](../NPC%20Sheets/Muriel.md), beside a cage that holds an invisible dragon or nothing. She talked them through the whole ROD (43) and left them a watermarked copy (19). Took twelve soul crystals. Eustace warned her off simulacrum farming: the lost civilization of dwarves.
+- Conjuration: Fillibus, with [Sir Jasper Montgomery](../NPC%20Sheets/Sir%20Jasper%20Montgomery.md) and [Gloop Glorp McNulty](../NPC%20Sheets/Gloop%20Glorp%20McNulty.md). Gloop Glorp, back from [the Junggar Basin](../Lore/Places/Junggar%20Basin.md), warned her about [the Sharp Forest](../Lore/Sharp%20Forest.md). Fillibus caged her a magenta light elemental in a cage bigger on the inside. On soul stones: they catch souls in the ethereal planes, and copying her own is the hard road. Wisdom 10: the stuff of the immaterial planes is Bardo sand. Intelligence 11: the crystals she likes are the ones that shine in her glasses. He gave her [Humphrey](../NPC%20Sheets/Humphrey.md).
+- A chit brought a book by [Umbrelica von Neus](../NPC%20Sheets/Umbrelica%20von%20Neus.md) on reincarnation and the planes.
+- [Professor Mirrorstone](../NPC%20Sheets/Evelyn%20Mirrorstone.md): a cup of black tea she did not drink (16), fieldwork advice, a glimpse of Bob over two geese. In Mirrorstone's mirror, Alistrassa's seven karmic nodes wobble, misshapen, against Mirrorstone's steady ones. Mirrorstone sent her to Penny.
+- Penny failed her incantation exam a second time. Alistrassa gave her runes that sound clear tones, so a spell can be taken apart and matched; Penny got the gist (18 pooled). Alistrassa will ask Martha about a fast track, and offered to learn incantation alongside her.
+
+**State at close:** Health Minor · Karma Normal · Tokens 0 · Gold 0 · Runecraft 53.

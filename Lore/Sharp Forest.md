@@ -7,6 +7,8 @@ Dense forest and bogs only sparsely populated at its perimeter. The name comes f
 
 From the air, the last of the moonlight points at the foothills and the heart of the forest. At the center, a pulsing bubble of light, and in it what looks like an impossibly dense, fractal megacity folding inward. [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md) knows "the sharp point" there is made of the stuff [Yuhai](../NPC%20Sheets/Yuhai.md) is made of.
 
+**Where, and what waits.** The Forest lies in [the Junggar Basin](../Lore/Places/Junggar%20Basin.md). A detective passing through [the College](../Lore/The%20College%20of%20Mages.md) calls it "a forest filled with aspects", and warns of bats, pumas, trees, fairies ("they're nice") and sand pits.
+
 # Factions
 
 Full entries: [Factions](../Lore/Factions.md).

@@ -9,7 +9,7 @@ tags: [player-reference, magic-system]
 
 A six-foot high elf in robes who walked into the College on her first day and went straight for a dean. She is dying of a karmic wasting disease — her soul is rotting, and when she dies there is no Celestial waiting — and every innate cast she makes brings it closer, so she has taken up the human way: books, ink, runes, and the calligraphy of them. Sharp, frantic, polite to a fault, envious of anyone relaxed. Wears glasses with slide-in lenses, one of which is a spell. Winded halfway down a flight of stairs.
 
-**Now:** Health **Minor** · Karma **Normal** · Tokens **0** · Gold **0** (flat broke; the College account covers materials) · Runecraft **53** · as of Session Eleven (2026-12-16). Log: [Character Logs/Alistrassa](../Character%20Logs/Alistrassa.md).
+**Now:** Health **Minor** · Karma **Normal** · Tokens **0** · Gold **0** (flat broke; the College account covers materials) · Runecraft **53** · as of Session Eleven (2026-12-16). The side session (played 2026-12-19) fills the morning before the road. Log: [Character Logs/Alistrassa](../Character%20Logs/Alistrassa.md).
 
 ## STATS
 
@@ -37,6 +37,8 @@ A six-foot high elf in robes who walked into the College on her first day and we
 
 **Runic Mending** — runic holism, whole-making: runes that encode the unity of the original thing. Carved into flesh, they close a wound. Learned at Session Eleven on Intelligence 18.
 
+**Mirror Teleport Rune** — [the College](../Lore/The%20College%20of%20Mages.md) has teleportation runes drawn in it: look through a mirror and you are there. Going back to the College is trivial; going back to the party is very hard. Taken with her Runecraft; [Penny](../NPC%20Sheets/Penny.md) drew the runes for her to copy. Hers from the side session (2026-12-19).
+
 **Free runes** — she draws runes up to Lesser with no roll, and Common runes if she takes her time, in any medium she can reasonably inscribe. See [Questing Time! Mechanics > Playtest rulings](../Mechanics/Questing%20Time!%20Mechanics.md#playtest-rulings). A new rune costs 5 on a running Intelligence total, from her existing 22; see [Questing Time! Mechanics > Roll Till You Sum](../Mechanics/Questing%20Time!%20Mechanics.md#roll-till-you-sum).
 
 ## ITEMS AND EQUIPMENT
@@ -49,11 +51,22 @@ A six-foot high elf in robes who walked into the College on her first day and we
 **[Alistrassa's ROD](../Mechanics/Items%20and%20Equipment.md#alistrassas-rod)** (formerly the projector) — **In design.** The Reconfigurable Optical Drive: a brass staff that casts by light. Segments of lenses and mirrors turn and lock to choose the runes. A lantern cap at the top casts round her, the shield; a spiked cap at the bottom focuses far off, the gun. Behind it, the notes she made with [Penny](../NPC%20Sheets/Penny.md): a stage of heat-resistant pipe, [Muriel](../NPC%20Sheets/Muriel.md)'s transmittative ink, a folio slate, and the theory of a reprogrammable rune projector built from stacked primitives.
 - **Design:** done at Session Nine: a telescopic stand, an illumination box, lenses. Two ways to turn the segments. Mechanical switchers are somatic and reliable. A lunar stationary orbit is finickier and hands-free. Still to do: cut the lenses, shape the rod, find the light.
 - **Build:** 0 of 30, for the ROD itself.
-- **Light:** no sum. A steady source of her own, and the hard part. What it turns out to be is played at the table.
+- **Light:** no sum. A steady source of her own, and the hard part. What it turns out to be is played at the table. Found at the side session: a common magenta light elemental, in a cage made bigger on the inside.
 - **Rolls:** Intelligence, rolled till the sum. One free roll at the start of each session, on either; one more for a session she works on one at the table.
 - **The light shell:** its first spell, 23 runes to repel, attract, defuse, infuse and enlarge. Eleven cut in [Ra](../NPC%20Sheets/Ra.md)'s beam at Session Five; twelve need a divine beam.
 
-**Pouch of glowing sand** — partly refilled, with [Hailey](../NPC%20Sheets/Hailey.md)'s stardust in it since Session Ten. A common spell cast with it spends 20 minus the casting roll from what is left. She lent [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) three pinches at Session Eleven. After the sand struck her most of it spilled in the hall; the party scooped what it could, and a wisp went back in when she opened the pouch. She will not use it again yet: it knocks her out.
+**The ROD at the side session.** She talked [Eustace](../NPC%20Sheets/Eustace.md) and [Muriel](../NPC%20Sheets/Muriel.md) through the whole design (Charisma and Intelligence pooled, 43 against the design's complexity of 30, so they understood it), and left them a copy under her watermark, 19 points of countersign. [Transmutation](../Lore/Places/Transmutation.md) has the material components and is working the engineering and making and shaping the glass. Her part is cutting the lenses. For now the segments take preset arrangements, scripted with runes; lenses that reconfigure themselves, from metamaterials, are greater work, a ROD 2.0. Next on the list: bracers that soak up other magic and feed it back, "a regenerative braking system for magic". Eustace says they will hold for fire and lightning, not for force. They need capacitors.
+
+**From the side session (2026-12-19):**
+- **A magenta light elemental** in a cage [Fillibus](../NPC%20Sheets/Fillibus.md) made bigger on the inside. Common, a radiant ball with eyes and no mouth that hums brighter and darker. "They're not people, darling." She is less sure. Kept well, it is safe; the danger is her relationship with it.
+- **Twelve soul crystals** from Transmutation's pile. One glows bright to her. Her ranking of them follows the brightness in her glasses.
+- **[Humphrey](../NPC%20Sheets/Humphrey.md)**, a homunculus from Fillibus's pocket. Loves building.
+- **A case of six enchanted pens** from [Martha](../NPC%20Sheets/Martha%20Woolsworth.md), which copy a page as they write. **The fourth copy** of [Dean Alistair](../NPC%20Sheets/Dean%20Alistair.md)'s consent, and a clean quarter folio.
+- **A healing relic** from Martha, for the road.
+- **An introductory text** on reincarnation and the material and immaterial planes, by [Umbrelica von Neus](../NPC%20Sheets/Umbrelica%20von%20Neus.md), by chit.
+- **Bardo sand gives a long rest.** Consumed as a material component, by any use at all, it gives her a long rest: the sand buys time on every axis. It is a conserved resource. She gets some back when Bob dies, on a straight luck check.
+
+**Pouch of glowing sand** — partly refilled, with [Hailey](../NPC%20Sheets/Hailey.md)'s stardust in it since Session Ten. A common spell cast with it spends 20 minus the casting roll from what is left. She lent [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) three pinches at Session Eleven. 37 of 50 left at the side session. After the sand struck her most of it spilled in the hall; the party scooped what it could, and a wisp went back in when she opened the pouch. She will not use it again yet: it knocks her out.
 
 **Metamagic textbook** — owned and unread until Session Nine. She read it through in a day, on a plan action.
 
@@ -79,12 +92,17 @@ A six-foot high elf in robes who walked into the College on her first day and we
 | The party | Neutral (both ways) | Session Two (2026-09-09) |
 | [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) | Neutral | Session Six |
 | [Ember](../Player%20Sheets/Ember%20Spanner.md) | Neutral | Session Six |
+| [Martha](../NPC%20Sheets/Martha%20Woolsworth.md) | One stage up, for confiding in her | the side session (2026-12-19) |
 
 ## FACTION
 
 [The College of Mages](../Lore/Factions.md#the-college-of-mages), [Restoration](../Lore/Places/Restoration.md); the karmic-restoration desk. An underdean, saddled with building a department and given six weeks to do it. She has asked the Dean for a seal or proxy to hire for six weeks, and wants [Penny](../NPC%20Sheets/Penny.md) as her assistant. Such approvals normally pass about five people, her dean or advisor among them. She has an office and rooms in [Abjuration](../Lore/Places/Abjuration.md).
 
+Karmic restoration is a sub-department of [Restoration](../Lore/Places/Restoration.md). An anonymous grant funds it: 4 gold bars a year, in perpetuity, through [the College](../Lore/The%20College%20of%20Mages.md)'s usual emissaries with the City Council. Through her lens, "in perpetuity" stands out: somebody is betting on her living. The department must formally exist before it can staff. [Dean Alistair](../NPC%20Sheets/Dean%20Alistair.md) says he filed the paperwork weeks ago, and it never landed. He wrote and stamped his consent again. [Martha](../NPC%20Sheets/Martha%20Woolsworth.md)'s pens sent copies to the City Council, the Funders League and Restoration, and the money comes when they clear. A sub-department this size has three to five professors, more research and fieldwork than lectures. She can teach Intro to Karmic Restoration from her notes. Thirty days is the first milestone inside the six weeks. What it asks is not set.
+
 ## LAST BEAT
+
+Side session (2026-12-19), the morning before the road: ran the College. [Martha](../NPC%20Sheets/Martha%20Woolsworth.md) supplied the trip and took her side. [Dean Alistair](../NPC%20Sheets/Dean%20Alistair.md) showed her the anonymous grant behind her post. Transmutation took the ROD design. [Fillibus](../NPC%20Sheets/Fillibus.md) caged her a light elemental and gave her [Humphrey](../NPC%20Sheets/Humphrey.md). [Professor Mirrorstone](../NPC%20Sheets/Evelyn%20Mirrorstone.md) showed her her own karmic nodes, wobbling. She ended on the couch in Abjuration with [Penny](../NPC%20Sheets/Penny.md), who had failed her incantation exam again. See [Character Logs/Alistrassa](../Character%20Logs/Alistrassa.md).
 
 Session Eleven: back from illness. Poured [Hailey](../NPC%20Sheets/Hailey.md)'s stardust into her sand, and matched Lark's markings to the pattern Bob saw in [Yuhai](../NPC%20Sheets/Yuhai.md)'s eyes. Spent four hours of the night on her held research: forest expeditions, maps of the northern continent, the [Abjuration](../Lore/Places/Abjuration.md) shield books and runes, to Runecraft 35. In [the goose](../NPC%20Sheets/Untitled%20Goose%20Friend.md) fight she choked two geese with Bread Lungs (22), then read the blunderbuss through her lens with Bardo sand (26) and blew a goose's head off. Saved a gutted horse with Runic Mending (Intelligence 18). First time out of [New Squishnesta](../Lore/New%20Squishnesta.md) since she arrived.
 

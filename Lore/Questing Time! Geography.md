@@ -50,7 +50,7 @@ At [the Shire](../Lore/Places/Squishnestashire.md)'s edge: dense forest and bog,
 
 Same continent as [the City](../Lore/New%20Squishnesta.md), deeper in. If the City is western Europe running out to its coast, the Forest is the steppe gone to forest: not arid but sunken and green, more humid the further in, with deep rivers and tributaries running every way.
 
-[Lark](../Player%20Sheets/Lark%20Myca%20Roux.md)'s home lies in a basin, a pocket just behind a mountain range 3,300 meters tall, with a dense forest grown up against it. From Squishnestashire it is a long way west-northwest: by the coast and over the mountains, or through the Ethereal Plane, which is a quick route through everywhere. At the center of the old forest, a bubble of light pulses with a faint hum.
+[Lark](../Player%20Sheets/Lark%20Myca%20Roux.md)'s home lies in a basin, [the Junggar Basin](../Lore/Places/Junggar%20Basin.md), a pocket just behind a mountain range 3,300 meters tall, with a dense forest grown up against it. From Squishnestashire it is a long way west-northwest: by the coast and over the mountains, or through the Ethereal Plane, which is a quick route through everywhere. At the center of the old forest, a bubble of light pulses with a faint hum.
 
 # The UKaves
 

@@ -42,9 +42,13 @@ At nine, Evocation's hallway runs on past the vertex and splits three ways: out 
 
 **Chits.** Nobody browses. You write a small chit — one inkpot, one book, a number — and the book comes to you. The chit is an IOU of magical expression: every wizard pays into a pot of books-coming-to-you and books-going-away, and the same paper, scaled up, runs the College's real business. A quarto carries a serious working. A full folio, countersigned by wizards, has ceded countries. You get a chit back for what you borrow, and nobody enforces the return so much as remembers it. See [Items and Equipment > Ways-and-Means chits](../Mechanics/Items%20and%20Equipment.md#ways-and-means-chits).
 
+**The tube room.** Chits are runic conjuration, and hard to redirect. They run through a hub of tubes on the first basement level, down the hall and down the stairs from procurement, on the same floor as [Mark Thornbush](../NPC%20Sheets/Mark%20Thornbush.md)'s office. A few secretaries keep it.
+
+**Mirrors home.** Teleport runes are drawn inside the College. Look at one through a mirror and you step through to it, so getting back here is easy. Going the other way, to the party, is hard. See [Alistrassa](../Player%20Sheets/Alistrassa.md)'s Mirror Teleport Rune.
+
 **Indexing is social.** No catalogue a stranger can read. Clerks know where things are. The only index you own is the one you write yourself, as an inscription of your own. Ask the clerk of the school whose subject you want.
 
-**Who studies here.** The place began as a mission: elves, casting by innate magic, set out to educate the poor humans. Charity, the elven kind. Mostly elves now, with a number of humans: the upper ranks elven, the scholarship largely human (see [Factions > The College of Mages](../Lore/Factions.md#the-college-of-mages)). For an elf, magical study is writing a history of having been magical. For a human, it is discovery, and the human scholars fill the shelves.
+**Who studies here.** The place began as a mission: elves, casting by innate magic, set out to educate the poor humans. Charity, the elven kind. Mostly elves now, with a number of humans: the upper ranks elven, the scholarship largely human (see [Factions > The College of Mages](../Lore/Factions.md#the-college-of-mages)). For an elf, magical study is writing a history of having been magical. For a human, it is discovery, and the human scholars fill the shelves. The mix runs by school. Divination is even. Evocation, oddly, has fewer elves and more humans, though it leans on innate magic.
 
 **The magic is in the ink.** Runes go down in an ink that shimmers as it dries; the caster spends nothing. What the student learns is the calligraphy — "the flick" — because the shape and the motion are the spell. See [Magic System > Runes](../Lore/Magic%20System.md#runes).
 

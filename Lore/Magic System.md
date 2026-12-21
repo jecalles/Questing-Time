@@ -41,6 +41,8 @@ A conjured thing is [Held](../Mechanics/Abilities.md#held).
 
 **Conjuration by rune.** A conjuration rune lets an immaterial spirit project into a space and move matter there: a wind spirit shelving a library's books. The projection is held in the space, and knows it. Some wizards do that to the unwilling. Some spirits want the visit, and a friend on the far side can cast the summons back the other way. Many conjurers skip the rune and hold the spirit with their own concentration.
 
+**Incantation and inscription.** Incantation is partly innate: a voice that can sing a spell into being, refined by practice. A student who reads runes at a glance can still fail it twice. Runes that sound clear tones, chained at set pitches, volumes and lengths, can take an incantation apart and build it back. The metamagical name is transmagics. Few have done more than read about it.
+
 # Gifted Magic
 
 Practiced by Warlocks, Clerics, Druids, and other devotees of higher powers, this discipline focuses on magic given freely of higher Illuminated races (typically celestials and infernals, but in some historic cases even by genius sorcerers), or delegated by a non-Illuminated Major Aspect on its celestial's behalf. This discipline involves the maintenance of relationships: between your gods, your communities, your lands, etc. Improvement typically involves Charisma or Wisdom and takes the form of emotional, interpersonal work. Gifted magic is most strongly affected by alignment, both in amplification and in resistance.
@@ -156,6 +158,12 @@ The material world sits alongside several immaterial planes: the Dream, the Feyw
 The Dream is part of the geography of the immaterial planes. It is not necessarily contiguous with the Celestial Sphere or the realm of the Infernals. A being can reach the Dream without reaching either of those realms.
 
 **The Devils' domain has a name: the Seven Hells**. The Demons hold their own plane beside it, still unnamed. **The Celestial Sphere is named too, and it is the strange one: it sits co-incident with the material world**, rather than beside it the way the others do.
+
+**The von Neus primer.** [Umbrelica von Neus](../NPC%20Sheets/Umbrelica%20von%20Neus.md)'s introductory text on reincarnation and the planes: material and immaterial planes lie mostly orthogonal and mirror the same geometry. A material body carries an immaterial soul. An immaterial body often coalesces around a physical object. In passing, the author finds the symmetry so complete that material and immaterial look like convention more than physics.
+
+**Soul stones.** Conjurers catch souls in soul crystals as the souls move through the ethereal planes. Each stone resonates with its own kind of soul, so the catch depends on where you fish and with which stone. A practised hand picks a crystal by feel and moves a light elemental into it by hand. A simulacrum needs a soul crystal above everything else. The easy way to fill one is another soul. Copying your own is something nobody in the College has heard of.
+
+**Light elementals.** Common elementals of light, conjured in sets of colour: cyan, magenta, yellow, and the complementary set. They are not people. A cage bigger on the inside holds one.
 
 **Planar shift is social.** Major beings cross between planes to see each other, as a matter of course. Ra comes when Snarfa phones.
 
