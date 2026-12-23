@@ -1968,7 +1968,7 @@ window.QT_ART = (() => {
     if (near && (ROOFS[c.g] || WALLS[c.g])) {
       const h = houseAt(near, 0, 0);
       if (h) {
-        if (ROOFS[h.kind].spire) { const n = [near(h.x - 1, 0), near(h.x + h.w, 0), near(0, h.y - 1)].find((q) => q && GROUND[q.g]); const under = n ? n.g : 'quadstone'; ctx.drawImage(groundTile(under, x, y, null), dx, dy); if (sky.amount > 0.25) lying(ctx, under, x, y, dx, dy, still ? 0 : t, near); } // there is sky round a spire, so there has to be ground behind it
+        if (ROOFS[h.kind].spire) { const n = [near(0, h.y - 1), near(h.x - 1, 0), near(h.x + h.w, 0)].find((q) => q && GROUND[q.g]); const under = n ? n.g : 'quadstone'; ctx.drawImage(groundTile(under, x, y, null), dx, dy); if (sky.amount > 0.25) lying(ctx, under, x, y, dx, dy, still ? 0 : t, near); } // there is sky round a spire, so there has to be ground behind it
         houseCell(ctx, h, 0, 0, dx, dy);
         const f = c.g === 'door' ? fits.door : c.g === 'spiredoor' ? fits.spiredoor : c.g === 'spirewin' ? fits.spirewin : c.g === 'wall_window' ? (h.kind === 'roof_thatch' ? fits.window : fits.citywindow) : c.g === 'wall_boarded' && -h.x & 1 ? fits.boarded : c.g === 'wall_shop' ? fits.shop : null;
         if (c.g === 'wall_ware') { const k = rnd2(h.x + 40, h.y + h.w), f = fits['ware' + (k > 0.72 ? 1 : k > 0.4 ? 2 : 0)], cut = h.y + h.rh === 0 ? 10 : 0; ctx.drawImage(f, 0, cut, 16, 16 - cut, dx, dy + cut, 16, 16 - cut); return; }
