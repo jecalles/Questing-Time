@@ -214,6 +214,17 @@
         if (wp) warp(wp); else announce();
       }
     }
+    if (!busy) stroll(dt);
+  }
+  /** People turn round and potter about while nobody is talking. */
+  function stroll(dt) {
+    const m = cur, people = m.npcs.filter(here);
+    const free = (x, y) => {
+      const c = cell(m, x, y);
+      return !solid(c) && !c.use && !(m.warps && m.warps[`${x},${y}`]) && !people.some((n) => n.x === x && n.y === y)
+        && !(P.x === x && P.y === y) && !(P.moving && P.tx === x && P.ty === y);
+    };
+    window.QT_LIFE.tick(m, people, performance.now(), dt, { free, player: P });
   }
   function tryStep(dir) {
     P.dir = dir;
@@ -258,7 +269,7 @@
   }
   /** One of the people. If art.js does not know their size yet, they are drawn large. */
   function figure(n, x, y) {
-    try { blitChar(ctx, n.def.look, n.dir, 0, x, y); } catch (e) {
+    try { blitChar(ctx, n.def.look, n.dir, n.f || 0, x, y); } catch (e) {
       if (n.def.look.size === 'l') throw e;
       n.def.look = { ...n.def.look, size: 'l' };
     }
@@ -279,7 +290,7 @@
       if (c.o && !gone(c)) { const a = propAt(c.o, x, y, t) || unpainted(); things.push({ y: y * TS + 15, draw: () => ctx.drawImage(a, x * TS - cx - (a.width === 32 ? 0 : (a.width - 16) / 2), y * TS - cy + 16 - a.height) }); }
       if (c.over) over.push([dx, dy, c.over]);
     }
-    for (const n of m.npcs) if (here(n)) things.push({ y: n.y * TS + 14, draw: () => figure(n, n.x * TS - cx, n.y * TS - cy) });
+    for (const n of m.npcs) if (here(n)) { const px = n.px == null ? n.x * TS : n.px, py = n.py == null ? n.y * TS : n.py; things.push({ y: py + 14, draw: () => figure(n, Math.round(px) - cx, Math.round(py) - cy) }); }
     for (const p of peers.values()) if (p.m === m.id) {
       p.px += (p.x * TS - p.px) * 0.2; p.py += (p.y * TS - p.py) * 0.2;
       things.push({ y: p.py + 13, draw: () => { ctx.globalAlpha = 0.92; blitChar(ctx, lookFor(p.r, p.k, false), p.d, 0, p.px - cx, p.py - cy); ctx.globalAlpha = 1; } });
@@ -1201,7 +1212,7 @@
     state: () => S, mode: () => mode, busy: () => busy, rules: window.QT_RULES,
     pos: () => ({ map: cur && cur.id, x: P.x, y: P.y, dir: P.dir, moving: P.moving }),
     go: (mapId, x, y, dir = 0) => { placePlayer(mapId, x, y, dir); save(); },
-    sound: SND, chart: CHART, ink, pencil,
+    sound: SND, chart: CHART, ink, pencil, people: () => cur.npcs.filter(here),
   };
   const hot = window.claude && window.claude.hot;
   try { if (hot && hot.snapshot) hot.snapshot(() => ({ save: S })); } catch (e) { /* older viewer */ }

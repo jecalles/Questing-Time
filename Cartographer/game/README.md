@@ -21,6 +21,7 @@ There is no build step and nothing to install. These files make the page:
 | `sound.js` | Plays the score | Rarely |
 | `atlas.js` | The Cartographer's map, small | Nobody. `tools/build-atlas.mjs` writes it |
 | `chart.js` | Distances, days, and painting the map | Rarely |
+| `life.js` | People turning round and strolling. Checked by `tools/check-life.mjs` | Rarely |
 | `engine.js` | Movement, dialogue, the map screen, and running a fight | Only when the game needs a new verb |
 | `index.html` | The page and its styles | Rarely |
 
