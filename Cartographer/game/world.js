@@ -1978,7 +1978,7 @@ window.QT_WORLD = (() => {
         bill: { made: true, say: ['He sends the sausages. I send them back with something on them.'] },
         candy: { src: 'Sessions/Session One.md', say: ['It is an ingredient. It was always an ingredient.'] },
       } },
-    { id: 'don', map: 'parlour', x: 10, y: 5, dir: 2, name: 'The Don', faction: 'families',
+    { id: 'don', map: 'parlour', x: 10, y: 5, dir: 2, name: 'The Don', codex: 'Don Aldo Zuccaro', faction: 'families',
       look: { size: 's', skin: '#d29a72', hair: '#d8d2d0', top: '#f4efe6', legs: '#f4efe6', tie: '#231d28', cigar: '#8a4a78' },
       talk: [(S, api) => {
         const met = S.flags['met:don']; S.flags['met:don'] = true;

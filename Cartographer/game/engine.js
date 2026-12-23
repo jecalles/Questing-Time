@@ -355,7 +355,7 @@
     if (words) {
       const text = words.trim(), again = crossed.has(wp.travel); crossed.add(wp.travel); // a road you know needs only a glance
       $('#veil-text').textContent = text; $('#veil-more').hidden = false;
-      await reading(text, veil, again ? 0.5 : 1);
+      await reading(text, veil, again ? 0.4 : 0.7);
       $('#veil-text').textContent = ''; $('#veil-more').hidden = true;
     }
     placePlayer(wp.to, wp.x, wp.y, wp.dir);
@@ -1256,14 +1256,16 @@
       // An emblem from art.js, or a plain bullet for whatever has none.
       const emblem = (kind) => { const c = ART.emblem && ART.emblem(kind); if (!c) return h('span', { class: 'emblem bullet', 'aria-hidden': 'true' }); c.className = 'emblem'; c.setAttribute('aria-hidden', 'true'); return c; };
       const bust = (look) => { const c = h('canvas', { class: 'emblem bust', width: 48, height: 48, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(portrait(look, 'calm'), 0, 0); return c; };
+      /** Somebody who is in the vault, but does not stand anywhere in the game. */
+      const face = (name) => { const f = ART.codexFace && ART.codexFace(name); if (!f) return null; const c = h('canvas', { class: 'emblem bust', width: 48, height: 48, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(f, 0, 0, 48, 48); return c; };
       const link = (e, name) => { const c = ART.emblem && ART.emblem('page'); return h('a', { href: W.vaultUrl + encodeURI(e.path).replace(/#/g, '%23'), target: '_blank', rel: 'noopener', title: 'Open the vault page', 'aria-label': `${name}, in the vault` }, c || '↗'); };
       const DAY = (d) => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
       /** One entry. The vault opens most of its lines with the name, and that is the title here, so it is taken off the front. */
       const entry = (e, other) => {
-        const side = e.name.startsWith('Side Session - '), name = side ? e.name.slice(15).replace(/^./, (c) => c.toUpperCase()) : e.name, met = W.npcs.find((n) => n.name === name && n.look && !n.party);
+        const side = e.name.startsWith('Side Session - '), name = side ? e.name.slice(15).replace(/^./, (c) => c.toUpperCase()) : e.name, met = W.npcs.find((n) => (n.name === name || n.codex === name) && n.look && !n.party);
         const played = e.text.match(/^.*?\(played (\d{4}-\d\d-\d\d)\)\s*[—:]\s*/), low = e.text.toLowerCase(), at = ['', 'the ', 'professor '].map((p) => p + name.toLowerCase()).find((p) => low.startsWith(p) && /^(,|:| —) /.test(low.slice(p.length)));
         const text = (played ? e.text.slice(played[0].length) : at ? e.text.slice(at.length).replace(/^(,|:| —) /, '') : e.text).replace(/^./, (c) => c.toUpperCase());
-        return h('div', { class: 'entry' }, met ? bust(met.look) : emblem(W.emblems[e.name] || (side ? 'quill' : other)), h('div', {},
+        return h('div', { class: 'entry' }, (met ? bust(met.look) : face(e.name)) || emblem(W.emblems[e.name] || (side ? 'quill' : other)), h('div', {},
           h('h4', {}, name, ' ', link(e, name)), played ? h('p', { class: 'when', text: `${side ? 'Side session, played' : 'Played'} ${DAY(played[1])}` }) : null, h('p', { text })));
       };
       const list = (title, kind, arr, other) => [h('h3', { class: 'part' }, emblem(kind), title), h('div', { class: 'entries' }, arr.map((e) => entry(e, other)))];
