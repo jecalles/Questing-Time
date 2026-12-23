@@ -650,13 +650,13 @@
     return openPanel('check', (el, done) => {
       const box = dieEl('Instinct or Intelligence', S.dice.ins);
       const out = h('div', { class: 'verdict', 'aria-live': 'polite' }), acts = h('div', { class: 'acts' });
-      el.append(h('h2', { text: spec.label }), h('p', { class: 'kicker', text: `A Planned Action. ${need.join(', then ')}: the higher you roll, the more you see.` }), box.el, out, acts);
+      el.append(h('h2', { text: spec.label }), h('p', { class: 'kicker', text: `A Planned Action. ${need.join(', then ')}: the higher you roll, the more you see.${has('loupe') ? ' You have a glass in one eye, so you have advantage.' : ''}` }), box.el, out, acts);
       const finish = (n) => { SND.fx(n ? 'pass' : 'fail'); if (!n) { S.tokens += 1; refreshHud(); } S.flags[key] = n; save(); done(n ? seen(n) : [spec.none]); };
       const go = async (stat) => {
         acts.replaceChildren();
         const die = S.dice[stat], free = need.filter((k) => k <= die / 2).length;
         box.el.firstChild.textContent = `Your ${STAT[stat]}`; setDie(box, die);
-        const r = roll(die, S.health >= 3 && PROACTIVE[stat] ? -1 : 0, top);
+        const r = roll(die, netMode([S.health >= 3 && PROACTIVE[stat] ? -1 : 0, has('loupe') ? 1 : 0]), top); // Ellis's glass
         await spin(box, r);
         let total = r.total;
         const settle = () => {

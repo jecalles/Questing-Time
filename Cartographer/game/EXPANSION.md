@@ -629,7 +629,8 @@ Each step can be played when it is done.
    "Open doors" and "The count".
 5. **The Red Line, second half.** *Built.* The depot, the oldest street, the
    library and the manor, with the bridge job (three ways to get a car) and "The
-   blank on the map" (four endings). Ellis's shop is not built.
+   blank on the map" (four endings). Ellis's shop came later: it is on the
+   square, on this side of the bricks.
 6. **The College.** *Built.* The bridge can be crossed. The gate, the quad, the
    long hall, the reading room, Procurement, the tube room, the mess hall, the
    clinic, the labs and the arena. The jobs are "A visitor's chit" (three
@@ -665,8 +666,9 @@ and the chapters are added while they do.
    it.
 2. **Trickster.** Built. A lie is a Planned Action with advantage, for a Fey, in
    talk and in fights. Anybody can tell one.
-3. **Small ideas for places that are built:** Ellis's shop on the Red Line, and
-   an instrument for each of the Five Families in the City's waltz.
+3. **Small ideas for places that are built.** Ellis's shop is built, at the bottom
+   of the square, with a job, "They are lovely". Next, an instrument for each of
+   the Five Families in the City's waltz.
 4. **The party's own lines.** No player has been asked yet. See
    [The party](#the-party). A phrase for each of them in the camp's tune goes
    with this, if they like the idea.

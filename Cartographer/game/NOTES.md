@@ -76,6 +76,10 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
   things in them, the sewer and its wheels, Halfway, and the Clog. Osric,
   Hester, Bunt, Nib, the Welts and Mr Buckle. The game does not know what is
   further down, or what the College wants with it.
+- Ellis's room, how he looks, and nearly everything he says. The three pairs for
+  Bill's block, and the glass for one eye, which gives advantage when you look
+  something over. "I'm no magician", the bifocals, the few weeks, and teaching
+  Snarfa are the table's.
 - What Lartha says. That she is Divination's receptionist, and one of the
   -arthas, is canon.
 - Every tune and every sound.

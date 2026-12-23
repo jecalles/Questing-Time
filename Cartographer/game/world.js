@@ -126,6 +126,14 @@ window.QT_WORLD = (() => {
       text: 'There is a tag on it. TANNERS, BY THE SECOND GRATE. A LONG TIME AGO.' },
     receipt: { name: 'A receipt', kind: 'job', made: true,
       text: 'RECEIVED. It has a number on it, and a very good stamp. It does not say what was received.' },
+    specsmoke: { name: 'Spectacles that make it evening', kind: 'job', made: true,
+      text: 'You look at the sun through them. It looks back, and it seems tired.' },
+    specnear: { name: 'Spectacles that see your nose', kind: 'job', made: true,
+      text: 'You can read the grain in the wood of a table. You cannot find the table.' },
+    specfar: { name: 'Spectacles that see the Castle', kind: 'job', made: true,
+      text: 'You can count the tiles on it. You have to hold on to something.' },
+    loupe: { name: 'A glass for one eye', kind: 'keep', made: true,
+      text: 'A loupe, from Ellis. Advantage when you look something over. You will notice things. He said that he was sorry about that.' },
     squash: { name: 'Sack of squash', kind: 'job', made: true,
       text: 'The one crop the last farm grows. A goose could eat a sack of it, and would like to.' },
   };
@@ -544,6 +552,11 @@ window.QT_WORLD = (() => {
     'ჲ': { g: 'cobble', o: 'grate', os: 'leafflat', solid: true, use: 'tannergrate' }, 'ჳ': { g: 'grass', o: 'mugstall', os: 'stall', solid: true, counter: true }, 'ჴ': { g: 'grass', solid: true, counter: true },
     'ჵ': { g: 'woodhall', or: 'floor', over: 'hanglamps' }, 'ჶ': { g: 'woodhall', or: 'floor', o: 'potplant', os: 'toadstools', solid: true, use: 'potplant' },
     'ჹ': { g: 'cavefloor', or: 'yard', solid: true, bump: 'deep' }, 'ჼ': { g: 'grass', o: 'tent', solid: true }, 'ჿ': { g: 'grass', solid: true },
+    // Ellis's shop. Armenian from here on.
+    'Ա': { g: 'specwall', or: 'wallshelf', solid: true, use: 'specwall' }, 'Բ': { g: 'wallface', o: 'eyechart', os: 'notice', solid: true, use: 'eyechart' },
+    'Գ': { g: 'floor', o: 'lenswheel', os: 'barrel', solid: true, use: 'lenswheel' }, 'Դ': { g: 'floor', solid: true, use: 'lenswheel' },
+    'Ե': { g: 'floor', o: 'lenstray', os: 'table', solid: true, use: 'lenstray' }, 'Զ': { g: 'floor', solid: true, use: 'lenstray' },
+    'Է': { g: 'floor', o: 'lowstool', os: 'stool', solid: true, use: 'lowstool' },
     'ć': { g: 'woodhall', or: 'floor', o: 'messtable', solid: true }, 'ĉ': { g: 'woodhall', or: 'floor', o: 'teapot', solid: true, use: 'teapot' }, 'ċ': { g: 'woodhall', or: 'floor', o: 'shortbread', solid: true, use: 'shortbread' },
   };
 
@@ -576,7 +589,7 @@ window.QT_WORLD = (() => {
       .put(24, 11, 'A').put(25, 11, 'a').put(22, 14, 'A').put(23, 14, 'a').put(11, 13, 'A').put(12, 13, 'a')
       .many('B', [[20, 6], [26, 11], [13, 13]]).many('C', [[21, 6], [24, 14], [10, 13]])
       .house(8, 18, 5, 2, '3', { door: 2, doorCh: 'd', windows: [0, 4] })
-      .house(15, 18, 6, 2, '4', { door: 3, doorCh: 'd', windows: [1, 5] })
+      .house(15, 18, 6, 2, '4', { door: 3, windows: [1, 5] }).put(20, 22, '$')
       .fill(34, 15, 2, 1, '#').fill(32, 16, 4, 1, '#')
       .fill(30, 17, 4, 1, '#').fill(34, 17, 2, 1, ';')
       .fill(29, 18, 3, 1, '#').fill(32, 18, 4, 1, ';')
@@ -595,11 +608,13 @@ window.QT_WORLD = (() => {
       '35,9': { to: 'station', x: 22, y: 21, dir: 3, travel: 'Round the back of the store, and up Station Road.' },
       '15,6': { to: 'drum', x: 7, y: 8, dir: 3 },
       '25,6': { to: 'store', x: 5, y: 6, dir: 3 },
+      '18,21': { to: 'ellis', x: 5, y: 6, dir: 3 },
       // "The bricks are a road, not a wall, and anyone may walk it."
       ...Object.fromEntries(['34,17', '35,17', '32,18', '31,19', '30,20', '29,21', '28,22', '28,23'].map((k) => [k, { to: 'well', x: 2, y: 11, dir: 1, travel: 'Over the red brick.' }])),
     },
     signs: {
       '25,18': { say: 'MILLBANK STREET. It is on this side of the red brick. Somebody has cleaned the sign.', learn: ['millbank'], src: 'Lore/Factions.md#the-millbanks' },
+      '20,22': { say: 'ELLIS. SPECTACLES. Under it, smaller: NEAR, FAR, AND BOTH. Under that, very small: YOU SHOULD COME IN.', mark: ['ellis'], made: true },
       '13,7': 'THE BATTERED DRUM. Formerly the Broken Drum. Formerly the Mended Drum.',
       '27,7': 'GENERAL STORE. A bit of everything.',
       '31,10': { say: 'STATION ROAD. Vegetables keep left.', mark: ['station'] },
@@ -638,6 +653,20 @@ window.QT_WORLD = (() => {
       .put(5, 8, 'e').put(6, 8, 'e')
       .done(),
     warps: { '5,8': { to: 'square', x: 25, y: 7, dir: 0 }, '6,8': { to: 'square', x: 25, y: 7, dir: 0 } },
+  };
+
+  // "Everything Munchkin-sized." The room is made up.
+  maps.ellis = {
+    name: 'Ellis\'s Shop', sub: 'Spectacles',
+    place: ['ellis'], music: 'city', amb: 'shop',
+    rows: mk(12, 8, ' ').room(12, 8)
+      .many('Ա', [[1, 1], [2, 1], [3, 1], [4, 1], [8, 1], [9, 1], [10, 1]]).put(6, 1, 'Բ')
+      .fill(2, 3, 3, 1, 'c')
+      .put(9, 3, 'Գ').put(10, 3, 'Դ').put(9, 5, 'Ե').put(10, 5, 'Զ')
+      .many('Է', [[1, 5], [7, 4]])
+      .put(5, 7, 'e').put(6, 7, 'e')
+      .done(),
+    warps: { '5,7': { to: 'square', x: 18, y: 22, dir: 0 }, '6,7': { to: 'square', x: 18, y: 22, dir: 0 } },
   };
 
   maps.road = {
@@ -1375,6 +1404,8 @@ window.QT_WORLD = (() => {
       text: 'Formally, the Battered Drum. Robert\'s place.', way: 'It is on the square.' },
     store: { sheet: 'city', name: 'The General Store', at: 'General Store', go: { map: 'store', x: 5, y: 7, dir: 3 }, src: 'Lore/Places/The General Store.md',
       text: 'A bit of everything.', way: 'It is on the square.' },
+    ellis: { sheet: 'city', name: 'Ellis\'s Shop', at: 'Ellis\'s Shop', go: { map: 'ellis', x: 5, y: 6, dir: 3 }, src: 'Lore/Places/Ellis\'s Shop.md',
+      text: 'Spectacles. Mind your head.', way: 'It is at the bottom of the square, on this side of the red brick.' },
     well: { sheet: 'city', survey: true, name: 'The Well', at: [1010, 985], go: { map: 'well', x: 17, y: 12, dir: 3 }, src: 'Player Materials/Player Primer.md',
       text: 'A well, and whoever is sitting round it.', way: 'It is a little way in from the red brick.' },
     bills: { sheet: 'city', survey: true, name: 'Bill\'s block', at: [1570, 1185], go: { map: 'block', x: 12, y: 6, dir: 3 }, src: 'Lore/Places/The Red Line.md',
@@ -1575,6 +1606,24 @@ window.QT_WORLD = (() => {
   const hands = ['decimal', 'blink', 'later'];
   const counted = (S) => hands.filter((id) => S.flags['hand:' + id]).length;
   const askOr = (extra) => ({ menu: [{ label: 'Ask about...', then: [{ ask: true }] }, ...extra, { label: 'Leave.', leave: true }] });
+  // Ellis's three pairs. Each went to the wrong person, and each of them is being polite about it.
+  const pairs = { specsmoke: 'The pair that makes it evening.', specnear: 'The pair that sees your nose.', specfar: 'The pair that sees the Castle.' };
+  const wearers = ['decimal', 'blink', 'kathy'];
+  const allOf = (S, key) => wearers.every((id) => S.flags[key + ':' + id]);
+  const eyes = (id, { has, wants, no, how, yes }) => [
+    { label: 'How are the new spectacles?', if: (S) => S.quests.specs === 1 && !S.flags['specs:' + id], leave: true, then: [
+      ...how, { do: (S, api) => { S.flags['specs:' + id] = true; api.give(has); return allOf(S, 'specs') ? [{ who: '', say: 'That is all three pairs. Now, who wants which?', made: true }] : []; } },
+    ] },
+    { label: 'Try these on.', if: (S) => S.quests.specs === 1 && S.flags['specs:' + id] && !S.flags['fits:' + id], leave: true, then: [
+      { menu: [
+        ...Object.entries(pairs).map(([pair, label]) => ({ label, if: (S) => S.items[pair] > 0, leave: true, then: pair === wants ? [
+          { do: (S, api) => { api.take(pair); S.flags['fits:' + id] = true; } }, ...yes, { say: 'They pinch.' },
+          { do: (S, api) => { if (allOf(S, 'fits')) { api.reach('specs', 2); return [{ who: '', say: 'That is all three. Ellis will want to know what they said.', made: true }]; } return []; } },
+        ] : pair === has ? [{ say: 'Those are the ones I gave you.' }] : no })),
+        { label: 'In a minute.', leave: true },
+      ] },
+    ] },
+  ];
   const petitionEnd = (end) => ({ do: (S) => { S.flags.petEnd = end; S.flags.petDay = Math.floor(S.clock / 24); } });
   const printIt = { label: 'Could you print this?', if: (S) => S.quests.petition === 3, leave: true, then: [
     { who: '', say: 'Errata reads the petition. Errata reads all of the names.' },
@@ -1667,11 +1716,15 @@ window.QT_WORLD = (() => {
       talk: meet('kathy', [
         { say: 'Kathy. Candlesticks. Yes, that is a butcher, and that is a baker.', src: 'Lore/Places/The Red Line.md' },
         { say: 'Go on. Say it. Everybody gets to say it once.', made: true },
-      ], { say: 'You have had your once.' }),
+      ], { say: 'You have had your once.' }, eyes('kathy', { has: 'specfar', wants: 'specsmoke',
+        how: [{ say: 'They are lovely. I can see a candlestick in a window at the far end of the street. It is one of mine.', made: true }, { say: 'I have walked into four that are here.' }, { who: '', say: 'Kathy holds them out to you, and misses.' }],
+        no: [{ say: 'I can see the wick. I can see the INSIDE of the wick.', made: true }, { who: '', say: 'There is a small smell of burning.' }, { say: 'That was my eyebrow. Not these.' }],
+        yes: [{ who: '', say: 'Kathy lights one, and looks at it. Then she goes on looking at it.', made: true }, { say: 'There is a blue bit. At the bottom. I have made nine thousand of these, and nobody said.' }] })),
       shrug: 'I do the sticks. If it does not hold a candle, it does not hold my interest.',
       about: {
         bill: { made: true, say: ['He bought forty sticks off me the year nobody bought sticks. He has not got forty candles.', 'He forgets I know that.'] },
         feast: { made: true, say: ['One in every window that has a window. That is my week. Look down the street tonight.'] },
+        ellis: { made: true, say: (S) => (S.quests.specs >= 3 ? ['I went back to tell him that they pinch. He shook my hand.'] : ['He looks at my candles and he says, too bright. I look at his shop and I say, too low.']) },
         well: { src: 'Player Materials/Player Primer.md', say: ['I put a light there, now and then. The feyfolk like it, and it is the only place round here nobody is selling anything.'] },
         families: { made: true, say: ['I sell to all five. You cannot threaten a person when you are choosing candlesticks. I have seen them try.'] },
         sky: { made: true, say: ['You do not forget the night the sky does your job for you.'] },
@@ -1687,10 +1740,14 @@ window.QT_WORLD = (() => {
         { who: '', say: 'Decimal ties the bag with a knot you have never seen before, and hands it to nobody until somebody comes.' },
         { do: () => { S.flags['hand:decimal'] = true; } },
         { say: 'Later takes it. Blink watches Later. That is all there is.' },
-      ] : [{ say: S.quests.count >= 2 ? 'Two hundred and forty. Tell anyone.' : 'I am counting.' }, askOr([])])],
+      ] : [{ say: S.quests.count >= 2 ? 'Two hundred and forty. Tell anyone.' : 'I am counting.' }, askOr(eyes('decimal', { has: 'specsmoke', wants: 'specnear',
+        how: [{ say: 'Lovely. Tell him that they are lovely. I put them on, and it was evening. I took them off, and it was not.', made: true }, { say: 'I did that eleven times. I take them off to count.' }],
+        no: [{ say: 'There are four hundred and twelve tiles on the Castle. One is loose.', made: true }, { say: 'I cannot find my hands.' }],
+        yes: [{ say: 'There is WRITING on these.', made: true }, { who: '', say: 'Decimal reads a copper, and then the next one. It takes some time. They all say the same thing.' }, { say: 'I thought it was a pattern.' }] }))])],
       shrug: 'Four hundred and six. You made me lose my place, and I did not.',
       about: {
         count: { made: true, say: ['It is not short. It is short when they say it.'] },
+        ellis: { made: true, say: ['Four steps down, and six rows of spectacles, and one sold. I went in to count.'] },
         ruby: { src: 'Lore/Factions.md#the-corner-crew', say: ['She has a book. She checks mine against it. It has never been different.'] },
         candy: { made: true, say: ['I count it. I do not eat it. You cannot do both.'] },
       } },
@@ -1703,10 +1760,14 @@ window.QT_WORLD = (() => {
           fail: [{ who: '', say: 'You look away first. Everybody does.' }] },
         { say: 'One bag. One Later. No stops. He sneezed.' },
         { do: () => { S.flags['hand:blink'] = true; } },
-      ] : [{ say: S.quests.count >= 2 ? 'I saw you go in and I saw you come out.' : 'I can see you.' }, askOr([])])],
+      ] : [{ say: S.quests.count >= 2 ? 'I saw you go in and I saw you come out.' : 'I can see you.' }, askOr(eyes('blink', { has: 'specnear', wants: 'specfar',
+        how: [{ say: 'I can see my nose. I can see ALL of it. I watched it for an hour, and it did not do anything.', made: true }, { say: 'They are lovely. I keep them in my pocket, where they are safe.' }],
+        no: [{ say: 'Who put the sun out?', made: true }, { say: 'Not these. I was in the dark, and somebody could have said that I blinked.' }],
+        yes: [{ say: 'There is a man on the depot wall. He has got odd socks on. He does not know.', made: true }, { who: '', say: 'You look. There is a wall. You take the rest on trust.' }] }))])],
       shrug: 'I did not see that.',
       about: {
         maps: { made: true, say: (S) => (S.marks.lookout === 'ink' ? ['You drew me. I saw you do it. I see everything. That was the point of me.'] : ['You are drawing? Do not draw me. If I am on a map, I am not a lookout. I am a landmark.']) },
+        ellis: { made: true, say: ['He asked me to read the bottom line. I read him what it said on the back.'] },
         count: { made: true, say: ['I saw every bit of it. I never saw anything. That is what is wrong with it.'] },
         party: { src: 'Sessions/Session Three.md', say: ['I saw smoke, over the depot. I am not saying who I saw under it.'] },
       } },
@@ -1846,7 +1907,7 @@ window.QT_WORLD = (() => {
   const handOver = (end) => ({ do: (S, api) => { S.flags.mapEnd = end; api.setQuest('blank', 2); } });
   const redline2 = [
     { id: 'mapmaker', map: 'square', x: 21, y: 9, dir: 0, name: 'Assistant mapmaker', faction: 'college',
-      look: { size: 'm', skin: '#e2b48e', hair: '#5a4632', top: '#6d7fae', legs: '#3e4560', robe: true, glasses: true },
+      look: { size: 'm', skin: '#e2b48e', hair: '#5a4632', top: '#6d7fae', legs: '#3e4560', robe: true, specs: true },
       talk: [(S, api) => {
         const q = S.quests.blank || 0;
         if (q === 2) return [{ say: S.flags.mapEnd === 'college' ? 'It has gone to be engraved. "Of no interest" took a whole afternoon to get off the plate.' : 'We heard you had finished it. We did not hear from you. It has been put down as weather damage.' }, askOr([])];
@@ -1962,7 +2023,7 @@ window.QT_WORLD = (() => {
         maps: { made: true, say: ['The best map of this street is in a drawer in this room. It has nothing on it but names.'] },
       } },
     { id: 'errata', map: 'library', x: 9, y: 2, dir: 0, name: 'Errata', faction: 'families',
-      look: { size: 's', skin: '#a9764f', hair: '#c0443c', top: '#3f5f56', legs: '#3a3444', cut: 'swept', glasses: true },
+      look: { size: 's', skin: '#a9764f', hair: '#c0443c', top: '#3f5f56', legs: '#3a3444', cut: 'swept', specs: true },
       talk: [(S, api) => {
         const met = S.flags['met:errata']; S.flags['met:errata'] = true;
         const open = met ? [{ say: 'Still open. We do not have a way of closing.' }] : [
@@ -2402,9 +2463,67 @@ window.QT_WORLD = (() => {
       about: {
         maps: { made: true, say: ['Our best seller! It is complete and correct. It says so on the front.', 'Whatever is missing from it is not in stock.'] },
         store: { src: 'Lore/Places/The General Store.md', say: ['A bit of everything! Everything you can see, at any rate.'] },
+        ellis: { made: true, say: ['If you want to look good, we do sunglasses! If you want to look, he is at the bottom of the square!'] },
         candy: { made: true, say: ['We do a boiled sweet. It is a sweet. It has been boiled. That is the end of what it does.'] },
         party: { made: true, say: ['Adventurers? I love adventurers. They buy rope and never come back for the change.'] },
         college: { made: true, say: ['Lovely customers. They pay in little pieces of paper and I have learned not to put them in a drawer together.'] },
+      } },
+
+    // ------------------------------------------------- the spectacles shop
+    // The vault gives him a trade, a pupil and one line. How he looks and how he talks are made up.
+    { id: 'ellis', map: 'ellis', x: 3, y: 2, dir: 0, name: 'Ellis', faction: null,
+      look: { size: 's', skin: '#e6b890', hair: '#b9b2c4', top: '#6b5f9a', legs: '#4a3b52', apron: true, specs: true, cut: 'swept' },
+      talk: [(S, api) => {
+        const met = S.flags['met:ellis'], q = S.quests.specs || 0; S.flags['met:ellis'] = true;
+        const small = races[S.race].size === 's';
+        if (q === 2) return [
+          { say: 'Well? What did they say?' },
+          { who: '', say: 'You tell him. All three of them say that they pinch.' },
+          { say: 'They PINCH.' },
+          { who: '', say: 'He puts down his cloth. He has to sit down for a moment.' },
+          { say: 'Nobody says that about a pair that they are not wearing.', made: true },
+          { say: 'Four silver, for your legs. And this. It goes in one eye. After that you will notice things, and I am sorry.' },
+          { do: () => { api.earn(400); api.give('loupe'); api.setQuest('specs', 3); } },
+        ];
+        return [
+          ...(met ? [{ say: q === 1 ? 'Near, for counting. Far, for looking. Smoked, for flames. It is not hard. I told the lad that it was not hard.' : q === 3 ? 'Kathy was in here this morning, about the pinching. It was wonderful.' : 'Near, or far?' }] : [
+            small ? { say: 'Come in. Stand up straight. Go on. You can, in here.', made: true } : { say: 'Mind the beam. And that one. And the lamp. I am sorry. It was built for people.', made: true },
+            { say: 'Ellis. I do near, and I do far, and I do both in one pair, with a line across. The line is the clever part.', src: 'Lore/Places/Ellis\'s Shop.md' },
+          ]),
+          { menu: [
+            { label: 'Ask about...', then: [{ ask: true }] },
+            { label: 'You look like somebody with a problem.', if: (S2) => !S2.quests.specs, leave: true, then: [
+              { say: 'I made three pairs for Bill\'s block. Near, for somebody who counts all day. Far, for somebody who looks. Smoked, for somebody who stares at flames.', made: true, mark: ['bills'] },
+              { say: 'I sent them round with a lad. He got the right three people. He did not look to see who got what.' },
+              { say: 'And they have all sent word that they are lovely. That is how I knew.' },
+              { who: '', say: 'You say that lovely sounds all right.' },
+              { say: 'It is a first pair of spectacles! You get a headache, and you fall off a step! NOBODY says that they are lovely. They have not got them on.' },
+              { menu: [
+                { label: 'I will go and swap them round.', leave: true, then: [{ do: () => { api.setQuest('specs', 1); } }, { say: 'Decimal, Blink and Kathy. Ask them how the spectacles are. They will lie to you. They are being kind.' }] },
+                { label: 'Not now.', leave: true, then: [{ say: 'No. Well. They are not in any danger. They are only being polite, in the dark.' }] },
+              ] },
+            ] },
+            { label: 'Could you make me a pair?', if: (S2) => !S2.flags.fitted, then: [
+              { who: '', say: 'He looks at your left eye, and then your right eye, and then for some reason your ears. He writes down four numbers.', made: true },
+              { say: 'I can. A few weeks.', src: 'Lore/Places/Ellis\'s Shop.md' },
+              { who: '', say: 'You ask if he could do it any faster.' },
+              { say: 'I\'m no magician.', src: 'Player Materials/People You\'ve Met.md#ellis' },
+              { do: (S2) => { S2.flags.fitted = true; } },
+            ] },
+            { label: 'Leave.', leave: true },
+          ] },
+        ];
+      }],
+      shrug: 'I could not tell you. Now, if it were a bit closer.',
+      about: {
+        ellis: { src: 'Lore/Places/Ellis\'s Shop.md', say: ['It is the south end of town, and the bricks are just there. People ask me which side I am on. I am on the ground floor.'] },
+        college: { src: 'NPC Sheets/Snarfa.md', say: ['I taught one of theirs to blow glass, once. Snarfa. It is all breathing, glass. He was the best I ever had at breathing out.'] },
+        party: { src: 'Sessions/Side Session - Alistrassa\'s Lenses.md', say: ['One of them came about some lenses, for the College. She had a drawing. I will do a great deal for somebody with a drawing.'] },
+        maps: { made: true, say: ['The writing on them gets smaller every year. I am not complaining. I sent the College a card.'] },
+        candy: { made: true, say: ['It gets on the lenses. I can tell you what anybody on this side of town has been eating, and with which hand.'] },
+        sky: { made: true, say: ['I was looking at it through a smoked pair. I recommend a smoked pair.', 'I sold nine the next day. It is a bit late, the next day.'] },
+        redline: { made: true, say: ['They come over the bricks with their collars up, and they come in as if they were looking for somewhere else.', 'Nobody minds being seen with a knife. It is the squinting.'] },
+        trains: { made: true, say: ['Have you seen the size they print the timetable? Lovely people. I would not change a thing.'] },
       } },
 
     // --------------------------------------------------- the road
@@ -3487,6 +3606,12 @@ window.QT_WORLD = (() => {
       { who: '', say: 'On the road there are hoof prints. Two horses, going on west.', mark: ['camp'], src: 'Sessions/Session Eleven.md' },
   ];
   const uses = {
+    // Ellis's shop
+    specwall: [{ who: '', say: 'Rows and rows of spectacles, all looking at you. Every pair is about the right size for a doll, or for a Munchkin with somewhere to be.', src: 'Lore/Places/Ellis\'s Shop.md' }],
+    eyechart: [{ who: '', say: 'A card, with letters that get smaller as they go down. The last line says IF YOU CAN READ THIS, YOU DO NOT NEED ME. SIT DOWN ANYWAY.', made: true }],
+    lenswheel: [{ who: '', say: 'A wet stone, on a treadle. Ellis pushes it with one foot, and holds the glass against it with two fingers, and goes somewhere else for an hour.', made: true, fx: 'grind' }],
+    lenstray: [{ who: '', say: 'Lenses, on felt. You look through one. There is a very large eye, looking back. It is Ellis. He would like you to put it down.', made: true }],
+    lowstool: [{ who: '', say: 'A stool, about as high as your shin. You sit on it. You are now sitting on the floor, with a stool.', made: true }],
     // the railway
     rails: [{ who: '', say: 'Runes in the rail, and runes under the car, and a hand\'s width of nothing in between. If you put a coin in the nothing, it goes somewhere else.', src: 'Lore/New Squishnesta.md#the-trains', fx: 'sigil' }],
     departures: [(S) => [
@@ -3994,6 +4119,12 @@ window.QT_WORLD = (() => {
       'Get a cargo car to put in the gap in the bridge. Talk Phineas round, sit in the last car on tonight\'s run, or drink Bramblebeard for his.',
       'You have a car. Go and see Phineas about the sigils.',
       'Done. There is a stone basin in the bridge, and people are walking on it.',
+    ] },
+    specs: { name: 'They are lovely', stages: [
+      '',
+      'Ellis sent three pairs of spectacles to Bill\'s block, and all three went to the wrong people: Decimal, Blink and Kathy. Get them back, look at what each pair does, and find out who it was for.',
+      'Everybody has the right pair. They say that they pinch. Tell Ellis.',
+      'Done. Nobody has said a kind word about them since.',
     ] },
     count: { name: 'The count', stages: [
       '',
@@ -4745,6 +4876,7 @@ window.QT_WORLD = (() => {
     mender: { rain: 'That is not an injury. You are wet.', storm: 'If you are struck by it, come straight to me. If you can.', wind: 'Three people with a roof tile already.', snow: 'Snowballs. Eleven so far. One of them had a turnip in it.' },
     regular: { rain: 'I am here because of the rain. Yesterday I was here because of the sun.', storm: 'Well, I cannot go home in that.', wind: 'I leaned on it all the way here, and then I came in and fell over.', snow: 'I looked at it through the window. That was plenty.' },
     shopkeep: { rain: 'Lovely weather for lanterns!', storm: 'We are open! We are always open! That was only the sign!', wind: 'If you see an awning, it is ours!', snow: 'Lanterns! Rope! Things that are warm if you hold them for a while!' },
+    ellis: { rain: 'Everybody comes in, to wipe theirs. I have hung up a cloth.', storm: 'I do not grind in a storm. I jump, and then somebody has a lens with a jump in it.', wind: 'Grit. It is very bad for glass, and it is very good for trade.', snow: 'You are squinting. No, go on. That is how it starts.' },
     farmhand: { rain: 'Same field. Wetter.', storm: 'I am the tallest thing in this field. I have been thinking about that.', wind: 'It all leans one way, and then it all leans the other way. That is the news.', snow: 'Same field. I cannot prove it.' },
     elder: { rain: 'It rains on us too. They have not managed to stop that.', storm: 'I have seen worse. I have seen it from this chair.', wind: 'You would think it would shift the mist.', snow: 'It is the only thing that comes here without a form to fill in.' },
     mistfarmer: { rain: 'It comes down shiny. I have stopped looking.', storm: 'You cannot see it coming, here. You just get it.', wind: 'Look at that. It blows right through the mist, and the mist stays where it is.', snow: 'White on shiny. I have been walking with my hands out in front.' },
@@ -4856,7 +4988,7 @@ window.QT_WORLD = (() => {
     'The Archway': 'arch', 'The Castle': 'castle', 'The College Basement': 'cellar', 'The Don\'s House': 'house', 'The Don\'s Safe House': 'house', 'The Financial District': 'coins', 'The General Store': 'shop', 'The Hamlet Tavern': 'tankard',
     'The Quad': 'fountain', 'The Questing Board': 'board', 'The Red Line Depot': 'train', 'The Red Line': 'candy', 'The River Squish': 'river', 'The Schoolhouse Library': 'schoolhouse', 'The Squirrel Tree': 'tree', 'The Tanners': 'hides',
     'The Tavern': 'tankard', 'The UKaves': 'cave', 'The Western Garrison': 'shield', Transmutation: 'flask',
-    'Bartholomew Groundshaker': 'cog', Calliope: 'lyre', Ellis: 'spectacles', Gaia: 'planet', Hailey: 'comet', 'Halvard Ironspur': 'swords', Humphrey: 'figurine', Jimmy: 'guitar', 'Lark\'s Squirrels': 'squirrel', Ra: 'sun', 'The Moon': 'moon',
+    'Bartholomew Groundshaker': 'cog', Calliope: 'lyre', Gaia: 'planet', Hailey: 'comet', 'Halvard Ironspur': 'swords', Humphrey: 'figurine', Jimmy: 'guitar', 'Lark\'s Squirrels': 'squirrel', Ra: 'sun', 'The Moon': 'moon',
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 

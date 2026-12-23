@@ -323,6 +323,7 @@ window.QT_SCORE = (() => {
     crackle: [{ n: 'white', bp: 3000, q: 1.5, d: 0.012, v: 0.2 }],
     clink: [{ w: 'sine', f: 2350, d: 0.12, v: 0.06 }, { w: 'sine', f: 3520, t: 0.01, d: 0.09, v: 0.04 }],
     tick: [{ n: 'white', bp: 3600, q: 4, d: 0.014, v: 0.22 }],
+    grind: [{ n: 'white', bp: 2600, q: 3, d: 0.9, v: 0.14, a: 0.25 }, { w: 'triangle', f: [310, 296], d: 0.9, v: 0.05, a: 0.2 }],
     creak: [{ w: 'sawtooth', f: [92, 128], bp: 700, q: 5, d: 0.4, v: 0.3, a: 0.12 }],
     lap: [{ n: 'pink', lp: [900, 350], d: 0.7, v: 0.28, a: 0.25 }],
     // the railway
