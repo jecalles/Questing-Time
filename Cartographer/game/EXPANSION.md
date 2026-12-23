@@ -306,7 +306,7 @@ they own.
 | c | **Full screen** | *Built.* Nothing is left outside the game screen, and F or a switch fills the display with it. See [Full screen](#full-screen) below | |
 | d | **Times of day** you can see | *Built.* Light changes by the hour: dawn, day, dusk, night. Windows and street lamps come on, and fireflies come out. Shadows are long early and late, market stalls are covered at night, some windows go dark after half past ten, and fights take the hour. After dark most people go in: see [After dark](#after-dark) below | |
 | e | **Weather** | *Built.* `weather.js` decides rain, storm, wind or snow from the game's clock alone, so it is the same for everybody. A little over half of days have a spell, a few hours long; the first day never does. It is drawn on the maps and behind outdoor fights, and it changes the background sound. Rooms and the party's camp stay dry. It never blocks a job. Thirty-five people have a line for each kind, said once a day | |
-| f | **Keys for the Sheet** | *Built.* 1 to 7 open and turn to Sheet, Bag, Jobs, Codex, Notes, Sound and Help. Left and right turn the page. B, J, C and H open Bag, Jobs, Codex and Help. The numbers are shown on the tabs | |
+| f | **Keys for the Sheet** | *Built.* 1 to 6 open and turn to Sheet, Bag, Jobs, Codex, Sound and Help. Left and right turn the page, and up and down scroll it. B, J, C and H open Bag, Jobs, Codex and Help. The numbers are shown on the tabs | |
 | h | **Animalese**: chattering speech | *Built, and not yet listened to.* Vowels and consonants from the letters on the screen, about in time with them. | What was asked: sound like a voice and not a beep. Pitch and speed come from who they are: high and quick for a Munchkin, low and slow for a dwarf. See [More like a voice](#more-like-a-voice) below |
 | i | **People who move** | Everybody stands still, facing one way, and blinks | They turn round now and then, and sometimes walk a step or two and come back. Nobody goes far from their spot, stands in a doorway or blocks the only way through. They stop and face you when you come up to them. Shopkeepers stay behind the counter and only turn. The party mostly turn. Nobody moves under reduced motion |
 
@@ -438,7 +438,7 @@ older kind. There is one autosave, and no list of slots.
 | --- | --- | --- |
 | Saving | The game saves itself in the browser, in one slot, as you play | The same, with a small sign on the Sheet that says when it last saved |
 | Coming back | "Continue as..." on the title screen | The same, with the day, the place and the look of the character |
-| Starting again | "New adventurer" replaces the save without a word, and so does "Start over" in the Notes | Both ask first, and name who will be lost. The old save goes only when the new character walks into the square |
+| Starting again | "New adventurer" replaces the save without a word, and so does "Start over" in the Sheet | Both ask first, and name who will be lost. The old save goes only when the new character walks into the square |
 | Old saves | Filled in when they are missing something newer | The same, tested against a kept copy of each shape a save has had |
 | Two tabs | The last one to save wins | If one of them starts somebody new, the other says so and stops saving |
 | No storage (a private window) | The game plays, and forgets | The same, and the title screen says so |
@@ -533,6 +533,41 @@ clothes are guesses.
   for when the link is shared. It shows the players' characters, so it stays off
   any public page until each of them has agreed.
 
+### Playing together
+
+Asked for by Ash, 23 December. Simple for the first pass: you see the other
+players' characters walking about, and you can wave at them.
+
+**What is there now.** In the Claude artifact, everybody who has the page open
+at the same moment is in the world together. You see their character, as they
+made it, walking on the same map as you, with their name over it, and the status
+bar counts them. **Nobody has tried it with two real players yet.** It does not
+work in a local copy, and it would not work on the public page.
+
+**First pass:**
+
+1. **Try it with two people**, in the artifact, and mend what turns up.
+2. **Emotes.** Walk up to another player and press the button that talks to
+   people. In place of words, there is a short list: wave, bow, laugh, dance,
+   point at something, offer a sweet. It shows over your head as a small picture
+   for a few seconds, and you turn to face each other.
+   - Everybody on the map sees it, with a small sound.
+   - They can answer from the same list. Nothing waits for them if they do not.
+   - No typing. Nothing has to be moderated, and nobody can be rude in it.
+   - The party in the camp do not use them: their gestures are their players'.
+3. **A place for the public page to do it.** A small service that passes on who
+   is where, and forgets it when they leave. It keeps no accounts and no
+   history. The game should ask for "who else is here" in one place, so that the
+   artifact and the public page can each answer in their own way.
+
+**What it is made of.** An emote is one more field beside the position that is
+already sent, and it is checked as strictly as the rest: it has to be one from
+the list, or it is dropped. The pictures are the art session's.
+
+**Not in the first pass:** trading, fighting side by side, shared jobs, and one
+clock for everybody. Each player has their own day and weather, so two people on
+one map can be there on different days. That is fine for waving.
+
 ### The public page
 
 When it is ready, put the game on Vercel, at `qt.aeldritch.com`, where anybody
@@ -546,8 +581,9 @@ can play it and the address does not change.
 - Somebody with access to the domain has to add the DNS record that Vercel asks
   for.
 - **Other players will not appear there as it stands.** Seeing who else is in the
-  world uses a feature of the Claude artifact page. The public page needs a small
-  service of its own for that, or it goes out as a game for one.
+  world uses a feature of the Claude artifact page. See
+  [Playing together](#playing-together). Until that is built, the public page is
+  a game for one.
 - The title, the description, the picture for when the link is shared and the
   icon are written in by the same script. The description says that this is the
   world of the Questing Time campaign. How John would like to be credited, if at
@@ -571,7 +607,7 @@ A player can brush against these and collect what the public would know. The
 game never explains them:
 
 - where the money goes. Each chapter has one sum that does not add up, and
-  the notes keep a list
+  the notes in `world.js` say which
 - who poisoned the tea, and who wanted Finnegan dead
 - what the College is building
 - the shiny mist over Hamlet
@@ -651,5 +687,5 @@ freedom, and yes, it can snow.* What was asked, for the record:
    should they stay inside the game?
 5. Is it all right for a stranger to walk into the party's camp and talk to
    them? Nothing said there would count at the table.
-6. The rulings the fights already need. They are listed in the game under
-   Sheet, then Notes, as open.
+6. The rulings the fights already need. They are listed in
+   [NOTES.md](NOTES.md).

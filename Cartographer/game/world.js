@@ -4044,72 +4044,6 @@ window.QT_WORLD = (() => {
     ] },
   };
 
-  // What the slice had to make up, and what the rules left open. Shown in
-  // the game under Notes, for the GM.
-  const notes = {
-    canon: [
-      'Race dice, abilities, the six stats and the die ladder.',
-      'Exploding dice, advantage and disadvantage, Planned Actions and their auto-success.',
-      'Determination Tokens: one per failed check, spent after the roll is seen, never in combat.',
-      'Alignment tiers, the 20% DC shift, and shared racial identity lifting a stranger to Neutral.',
-      'Combat by zones, the margin bands, the Health track, defending, engulfment.',
-      'The toadstool swarm, its dice, and its drop at three clicks. The goose\'s dice are the Beast block, the brute.',
-      'Information tiers when you look something over: 5, 10 and 15, on Instinct or Intelligence.',
-      'Giant geese: how big they are, that they nest by water, and that they can be talked to. What you find at the lake is what Session Eleven left there.',
-      'Roll Till You Sum, for wearing something down.',
-      'The Moon dice, rolled once a night.',
-      'Every place, and every public event an NPC mentions.',
-      'Where things are on the map, and how far apart, from the Cartographer. The vault fixes the bearings and the days; the metres are the Cartographer\'s.',
-      'That official maps leave the Red Line out, and that there is bad lute music in the mist over Hamlet.',
-    ],
-    made: [
-      'The floor job, its fee, and how the toadstools came up.',
-      'That the toadstools can be talked down.',
-      'The goose job: that one of the two geese left asleep woke up and wandered down to the last farm, the egg, the last farm and its farmer.',
-      'The ideas you can try in a fight, one for each stat, with their DCs and what they do.',
-      'The layout of the square, the road and Hamlet.',
-      'What people answer when you ask them about something, where the line has no vault page of its own.',
-      'The official map, its price, and that what people tell you goes on it a little wrong.',
-      'The exact spot of the last farm.',
-      'Where exactly the party\'s camp is, how it is laid out, and what the party do with their hands while you talk to them. What they say is quoted from the logs.',
-      'Everybody in the Red Line except Bill, Bambi, Kathy, Deuce and Lil Mikey. Both jobs there, the five doors and the one that was missed.',
-      'What is down the Well.',
-      'Using a cargo car as a bridge, and all three ways to get one. Rivet, Errata, the doorman, and the assistant mapmaker.',
-      'The map job, and what happens to the sheet: the College, the library, the Don, or Winnie Millbank.',
-      'Drinking against somebody: each side adds up Constitution, and the first to 24 falls over last. You may use Charisma and Wisdom once each.',
-      'At the College: everybody but Martha Woolsworth, the standing chit about the Red Line, the books, the porters\' book, Mr Crome\'s form, and how the rooms are laid out. Which spire stands where, apart from Evocation and Abjuration.',
-      'That the poisoned pot was washed by a porter. Who poured it, and for whom, is the table\'s to find out, and the game does not know.',
-      'What Tim Aboul, Fillibus, Eustace, Muriel, Jeff, Sir Jasper and Gloop Glorp say, past the few lines the log has. The bowl by the crate.',
-      'The four rules the elementals fight by: one grows, one cannot be thrown at, one cracks, and one puts you somewhere else.',
-      'The Station past the fact of it, the stops on the West and North Lines, and everybody at all three. That you can ride in an empty, for twenty copper, at 24 kilometres an hour. The petition, the rule behind it, and the pigeonholes.',
-      'The candy forest\'s trees, stream and hedge, Tansy Brittle, Fitch and Pim, and how you find the patch. The mushroom, and that nobody knows who supplies the pills, are the table\'s. The game does not know either.',
-      'That the other goose slept on, and how it was woken. The dinner horn.',
-      'Seaside past the beach, the train and the sand: the quay, everybody on it, the whale, and all four ways that it can go.',
-      'Everything under the City past the fact of it: the dig, the tunnels, the four things in them, the sewer and its wheels, Halfway, and the Clog. Osric, Hester, Bunt, Nib, the Welts and Mr Buckle. The game does not know what is further down, or what the College wants with it.',
-      'What Lartha says. That she is Divination\'s receptionist, and one of the -arthas, is canon.',
-      'Every tune and every sound.',
-      'That any Drau hears the lute. The vault has only one who did.',
-      'The walking stick, the lantern, and every price except an ale being copper.',
-      'That it is Feast Week again, and that it can snow.',
-      'What the weather does, and what people say about it.',
-      'All NPC wording, Bill, the Don, Bramblebeard and both Millbanks included. The facts under it are the table\'s; the voices are the game\'s.',
-    ],
-    open: [
-      'Leaving a zone in melee needs "a successful Prowess check". Against what? The slice rolls it against the enemy\'s Prowess.',
-      'Major Damage is reduced mobility or disadvantage in one stat, GM\'s call. The slice always picks reduced mobility, at DC 5 to cross a zone, and DC 8 at Critical.',
-      'Night Vision gives no DC for its Constitution roll in bright light, so the slice leaves that half out. The other half works: a Drau needs no lamp under the ground.',
-      'Is haggling a Planned Action? The slice says yes, so tokens can be spent on it.',
-      'The Moon is shown but does not touch any roll yet. She is rolled once for each night in the game.',
-      'Walking is 3.5 kilometres an hour, by daylight. A night under a hedge mends nothing.',
-      'May you spend your own tokens on your own roll in a fight? The Mechanics page only bars spending them on someone else\'s. The Play Card reads as if nobody may. The slice says no, and they pile up.',
-      'Throwing something rolls Prowess or Intelligence, whichever is better. The rules leave that choice to the GM.',
-      'Tripping gives no DC. A gassed goose rolls Wisdom against 4 each turn or wastes it.',
-      'Toadstools take their whole turn to cross a zone. Everything else moves and acts.',
-      'A beast off its own ground gives up at three clicks.',
-      'The slice stops at Incapacitated. Nobody dies.',
-    ],
-  };
-
   // ------------------------------------ the candy forest, and Seaside
   // Everybody here is made up. Who buys the mushrooms is open at the table, so nobody in the game knows.
   const netsEnd = (end, copper) => ({ do: (S, api) => { S.flags.netEnd = end; api.earn(copper); api.setQuest('nets', 4); if (end !== 'landed') api.shift('homesteaders', 1, 'They are telling it all down the coast.'); } });
@@ -4903,5 +4837,5 @@ window.QT_WORLD = (() => {
     feywell: { not: [{ say: 'You want me to give you my name? And what would I use?' }] },
   } };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, rumours, notes, smalltalk, plans, nights, names };
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, rumours, smalltalk, plans, nights, names };
 })();

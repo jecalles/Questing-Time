@@ -1112,15 +1112,15 @@
   }
 
   // ---------------------------------------------------------------- menu
-  const TABS = [['sheet', 'Sheet'], ['bag', 'Bag'], ['jobs', 'Jobs'], ['codex', 'Codex'], ['notes', 'Notes'], ['sound', 'Sound'], ['help', 'Help']];
+  const TABS = [['sheet', 'Sheet'], ['bag', 'Bag'], ['jobs', 'Jobs'], ['codex', 'Codex'], ['sound', 'Sound'], ['help', 'Help']];
   /** One switch, with its state in its name. `after` redraws whatever it sits in. */
   const soundSwitch = (after) => h('button', { type: 'button', 'data-k': 'mute', 'aria-pressed': String(SND.playing().on), text: SND.playing().on ? 'Sound on' : 'Sound off', onclick: () => { SND.toggle(); after('mute'); } });
   SND.watch(() => { const { on } = SND.playing(); for (const b of document.querySelectorAll('[data-k="mute"]')) { b.textContent = on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(on)); } });
   const fullSwitch = (after) => h('button', { type: 'button', 'data-k': 'full', 'aria-pressed': String(isFull()), text: isFull() ? 'Leave full screen' : 'Full screen', onclick: async () => { await setFull(!isFull()); after('full'); } });
   const howTo = () => [
     h('dl', { class: 'keys' }, [
-      ['Arrows or WASD', 'Walk. In a list, move up and down it.'], ['Space or Enter', 'Talk, read, and say yes.'], ['X or Esc', 'Open the Sheet, or go back.'],
-      ['M', 'Your map, once you have bought one.'], ['1 to 7', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'],
+      ['Arrows or WASD', 'Walk. In a list, move up and down it. In the Sheet, up and down scroll.'], ['Space or Enter', 'Talk, read, and say yes.'], ['X or Esc', 'Open the Sheet, or go back.'],
+      ['M', 'Your map, once you have bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'],
     ].flatMap(([k, t]) => [h('dt', { text: k }), h('dd', { text: t })])),
     h('p', { text: 'On a phone, the arrows walk, A is yes and B is the Sheet.' }),
     h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who has this page open shows up in the world with you.' }),
@@ -1132,13 +1132,12 @@
       onClose(() => done());
       const body = h('div', { class: 'tabbody' });
       const bar = h('div', { class: 'tabs', role: 'tablist' }, TABS.map(([id, label], i) => h('button', { type: 'button', role: 'tab', 'data-tab': id, 'data-first': id === tab, 'aria-label': label, onclick: () => show(id) }, h('kbd', { text: String(i + 1) }), ' ' + label)));
-      const show = (id) => { tab = id; SND.fx('next'); draw(); bar.querySelector(`[data-tab="${id}"]`).focus({ preventScroll: true }); };
+      const show = (id) => { tab = id; SND.fx('next'); draw(); el.scrollTop = 0; bar.querySelector(`[data-tab="${id}"]`).focus({ preventScroll: true }); };
       const again = (k) => { draw(); body.querySelector(`[data-k="${k}"]`).focus({ preventScroll: true }); };
       el.append(bar, body, h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet', text: 'Close', onclick: () => done() })));
       const draw = () => {
         for (const b of bar.children) b.setAttribute('aria-selected', b.dataset.tab === tab);
-        body.replaceChildren(...({ sheet, bag, jobs, codex, notes, sound, help }[tab])());
-        body.scrollTop = 0;
+        body.replaceChildren(...({ sheet, bag, jobs, codex, sound, help }[tab])().filter(Boolean)); // an empty place would be written out as "null"
       };
       const sheet = () => [
         h('div', { class: 'who' }, headshot(S), h('div', {}, h('h2', { text: S.name }), h('p', { class: 'kicker', text: `${race().name}. ${race().blurb}` }))),
@@ -1150,6 +1149,7 @@
         ...Object.entries(W.factions).map(([id, f]) => h('p', {}, h('strong', { text: `${f.name}: ${TIERS[S.align[id]]}. ` }), f.text)),
         h('h3', { text: 'Tonight' }), h('p', { text: `${today()}. ${moonNow().text}. ${moonNow().gives}` }),
         h('p', { class: 'small', text: elsewhere ? 'Not being saved: somebody new has started in another tab.' : KEEP.said() }),
+        h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet danger', text: 'Start over with a new adventurer', onclick: () => { save(); done('restart'); } })),
       ];
       const bag = () => {
         const ids = Object.keys(S.items).filter(has);
@@ -1187,17 +1187,9 @@
       const list = (title, arr) => [h('h3', { text: title }), ...arr.map((e) => h('p', { class: 'entry' }, e.text, ' ', link(e)))];
       const codex = () => [
         h('h2', { text: 'Codex' }),
-        h('p', { class: 'kicker', text: `Each line is the vault's own description of its page, current to ${W.asOf.label}.` }),
+        h('p', { class: 'kicker', text: `The world, as of ${W.asOf.label.toLowerCase()}` }),
         CODEX.party ? h('p', { text: CODEX.party }) : null,
         ...list('The story so far, at the table', CODEX.sessions), ...list('Places', CODEX.places), ...list('People', CODEX.people),
-      ];
-      const notes = () => [
-        h('h2', { text: 'Notes for the table' }),
-        h('p', { class: 'kicker', text: 'What this slice took from the vault, what it made up, and what the rules left it to decide.' }),
-        h('h3', { text: 'From the vault' }), h('ul', {}, W.notes.canon.map((t) => h('li', { text: t }))),
-        h('h3', { text: 'Made up for the game' }), h('ul', {}, W.notes.made.map((t) => h('li', { text: t }))),
-        h('h3', { text: 'Rulings the game had to make' }), h('ul', {}, W.notes.open.map((t) => h('li', { text: t }))),
-        h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet danger', text: 'Start over with a new adventurer', onclick: () => { save(); done('restart'); } })),
       ];
       draw();
       pager = { show, turn: (by) => show(TABS[(TABS.findIndex(([id]) => id === tab) + by + TABS.length) % TABS.length][0]) };
@@ -1404,6 +1396,29 @@
     els[(i + delta + els.length) % els.length].focus();
     return true;
   }
+  // Up and down in the Sheet scroll it. A button that is in sight, and next in that
+  // direction, is picked out on the way, so that the keyboard can still reach it.
+  let glide = null; // { dir, owed, held }: which way it is going, and how far a single press still has to go
+  const inSheet = () => !!pager && !panel.hidden && panel.classList.contains('menu');
+  function scrollPanel(dir) {
+    const box = panel.getBoundingClientRect(), els = [...panel.querySelectorAll('button:not([disabled])')].filter((b) => !b.closest('.tabs'));
+    const at = els.indexOf(document.activeElement), next = at < 0 ? (dir > 0 ? els[0] : null) : els[at + dir] || (dir < 0 ? panel.querySelector('.tabs [aria-selected="true"]') : null);
+    const end = dir > 0 ? panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 2 : panel.scrollTop <= 1, r = next && next.getBoundingClientRect();
+    if (next && (end || (!next.closest('.tabs') && r.top >= box.top && r.bottom <= box.bottom))) next.focus({ preventScroll: true });
+    if (!end) glide = { dir, owed: 72 + (glide && glide.dir === dir ? Math.max(0, glide.owed) : 0), held: false }; // quick presses add up
+  }
+  function rollOn(dt) {
+    if (!glide) return;
+    if (!inSheet()) { glide = null; return; }
+    const by = glide.held ? dt * 620 : Math.min(dt * 620, glide.owed); panel.scrollTop += glide.dir * Math.ceil(by); glide.owed -= by;
+    if (glide.owed <= 0 && !glide.held) glide = null;
+  }
+  /** Up, down, left or right while the Sheet is open. */
+  function turnSheet(dir, held) {
+    if (dir === 0 || dir === 3) { if (!held) scrollPanel(dir === 0 ? 1 : -1); else glide = { dir: dir === 0 ? 1 : -1, owed: 0, held: true }; return; }
+    if (held) return;
+    if (document.activeElement.closest('.level')) moveFocus(dir === 1 ? 1 : -1); else pager.turn(dir === 1 ? 1 : -1);
+  }
   function pressA() {
     const a = document.activeElement;
     if (focusBox && a && focusBox.contains(a) && a.tagName === 'BUTTON') return a.click();
@@ -1430,11 +1445,12 @@
     if (typing) { if (e.key === 'Escape') e.target.blur(); if (e.key === 'Enter') { e.preventDefault(); moveFocus(1); } return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return; // the browser's own
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    const page = (/^[1-7]$/.test(k) && TABS[k - 1][0]) || { b: 'bag', j: 'jobs', c: 'codex', h: 'help' }[k];
+    const page = (/^[1-9]$/.test(k) && TABS[k - 1] && TABS[k - 1][0]) || { b: 'bag', j: 'jobs', c: 'codex', h: 'help' }[k];
     if (page) { e.preventDefault(); if (!e.repeat) { if (pager) pager.show(page); else openMenu(page); } return; }
     if (k === 'f') { e.preventDefault(); if (!e.repeat) setFull(!isFull()); return; }
     if (k in KEYDIR) {
       e.preventDefault();
+      if (inSheet()) return turnSheet(KEYDIR[k], e.repeat);
       if (pager && (KEYDIR[k] === 1 || KEYDIR[k] === 2) && !document.activeElement.closest('.level')) { if (!e.repeat) pager.turn(KEYDIR[k] === 1 ? 1 : -1); return; }
       if (focusBox) { if (!e.repeat) moveFocus(KEYDIR[k] === 0 || KEYDIR[k] === 1 ? 1 : -1); return; }
       held[KEYDIR[k]] = true; return;
@@ -1450,11 +1466,11 @@
     if (k === 'x' || k === 'Escape') { e.preventDefault(); if (!e.repeat) pressB(); }
   });
   window.addEventListener('keyup', (e) => { if (e.key === ' ' && e.target && e.target.tagName === 'BUTTON') e.preventDefault(); });
-  window.addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (k in KEYDIR) held[KEYDIR[k]] = false; });
-  window.addEventListener('blur', () => { for (const k of [0, 1, 2, 3]) held[k] = false; });
+  window.addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (k in KEYDIR) { held[KEYDIR[k]] = false; if (glide) glide.held = false; } });
+  window.addEventListener('blur', () => { glide = null; for (const k of [0, 1, 2, 3]) held[k] = false; });
   for (const b of document.querySelectorAll('[data-dir]')) {
     const dir = Number(b.dataset.dir);
-    const down = (e) => { e.preventDefault(); if (focusBox) moveFocus(dir === 0 || dir === 1 ? 1 : -1); else held[dir] = true; };
+    const down = (e) => { e.preventDefault(); if (inSheet()) turnSheet(dir); else if (focusBox) moveFocus(dir === 0 || dir === 1 ? 1 : -1); else held[dir] = true; };
     const up = () => { held[dir] = false; };
     b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
     b.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -1471,7 +1487,7 @@
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     if (mode === 'world') updateWorld(dt);
     if (mode === 'title') LAND.draw(ctx, t, { VW, VH, ...view, still: reduced }); else if (mode === 'battle' && bat) drawBattle(t); else if (mode === 'map' && chart) drawMap(t); else if (cur) drawWorld(t);
-    blink(t);
+    blink(t); rollOn(dt);
     if (cur && ticks++ % 15 === 0) soundScene();
     requestAnimationFrame(frame);
   }

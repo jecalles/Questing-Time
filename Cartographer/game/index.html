@@ -227,6 +227,8 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
 .stamp { justify-self: start; font-family: var(--display); letter-spacing: .12em; color: var(--brick); border: 2px solid var(--brick); padding: 0 8px; transform: rotate(-5deg); }
 
 .tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+.panel.menu { padding-top: 0; }
+.panel.menu .tabs { position: sticky; top: 0; z-index: 1; margin: 0 -11px; padding: 11px 11px 8px; background: #231a30; } /* in sight while you scroll */
 .tabs button[aria-selected="true"] { background: var(--gum); border-color: var(--gum); color: #2a0f20; }
 .tabs button[aria-selected="true"] kbd { color: inherit; }
 .tabbody { display: grid; gap: 8px; align-content: start; }

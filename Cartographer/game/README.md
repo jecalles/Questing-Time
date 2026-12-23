@@ -35,7 +35,8 @@ Canon is the campaign vault that this folder sits in, [Questing Time!](../../REA
 Every entry in `world.js` carries either `src:` (a vault path: the fact is the
 table's) or `made: true` (it was invented for the game, and is the GM's to
 keep, rewrite or strike). NPC wording is always a draft; the facts under it
-are cited. The same split is shown in the game, under Sheet, then Notes.
+are cited. [NOTES.md](NOTES.md) has the same split in words, for the GM, with the
+rulings that the game had to make.
 
 You can ask most people about things. A subject is a place on your map, or one
 of the `topics` in world.js that a line, sign, flyer or rumour has taught you
@@ -164,7 +165,7 @@ Its dice were checked against the vault's Play Card: opposed-roll odds for all
 alignment table all come out the same.
 
 Where the rules leave a number to the GM, the slice had to pick one. Those
-picks are listed in `world.js` under `notes.open`.
+picks are listed in [NOTES.md](NOTES.md).
 
 ## What comes next
 
@@ -175,4 +176,5 @@ Cartographer's maps become part of play.
 
 Published as a Claude artifact, the page shows everyone who has it open
 walking around the same maps. That is presence only: nothing is shared but
-where you are. Locally it is single-player.
+where you are and how you look. Locally it is single-player. What comes next is
+in [EXPANSION.md](EXPANSION.md#playing-together).
