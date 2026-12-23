@@ -1815,5 +1815,59 @@ window.QT_ART = (() => {
     if (f.lit) { const x = Math.round(px + 10), y = ground - 12; R(ctx, x, y, 6, 8, '#4b2f58'); R(ctx, x + 1, y + 2, 4, 5, '#ffe08a'); R(ctx, x + 2, y + 3, 2, 3, '#fffbe0'); R(ctx, x + 1, y - 2, 4, 1, '#4b2f58'); }
   }
 
-  return { art, buildArt, propAt, portrait, blitChar, lookFor, drawGround, drawOver, drawFight, R, blob, hash, rngFrom };
+  // ================================================================= icons
+  // Small signs for the dark status bar, 12 by 12. No outline: the bar is the outline.
+  const HEART = ['............', '.xxxx..xxxx.', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', '.xxxxxxxxxx.', '..xxxxxxxx..', '...xxxxxx...', '....xxxx....', '.....xx.....', '............'];
+  const ICONS = {
+    token: [{ p: '#ff7ab8', P: '#c94a8c', l: '#ffc2dc', w: '#fff6fb' }, '.....ll.....', '...llppPP...', '.llppppppPP.', '.lpppwwpppP.', '.lpppwwpppP.', '.lpwwwwwwpP.', '.lppwwwwppP.', '.lppwwwwppP.', '.lpwwppwwpP.', '.PPppppppPP.', '...PPppPP...', '.....PP.....'],
+    map: [{ p: '#f3dfae', d: '#cfa978', D: '#a87a58', r: '#ff5a5a', g: '#5fae6a', b: '#5aa9d6' }, '............', 'ppp......ppp', 'ppppddddpppp', 'ggppddddpprp', 'gppprdddprpr', 'pprpddrdpprp', 'prppddddrppp', 'ppppbdddpppp', 'pppbbbddpppp', 'pppDdbbbpppp', 'DDD.DDDD.DDD', '............'],
+    sheet: [{ p: '#fbf0d6', d: '#c9ae92', k: '#7d5f86', r: '#ff7ab8' }, '.pppppppd...', '.pppppppdd..', '.prrrrppddd.', '.pppppppppp.', '.pkkpkkkkpp.', '.pppppppppp.', '.pkkpkkkppp.', '.pppppppppp.', '.pkkpkkkkpp.', '.pppppppppp.', '.dddddddddd.', '............'],
+    people: [{ h: '#c98a5a', s: '#f2c49a', b: '#ff7ab8', H: '#8a6cc0', S: '#d9a27c', m: '#7fe0b0' }, '............', '.......HHH..', '..hhh..HSHH.', '.hhhhh.SSSH.', '.hsssh.SSS..', '..sss..SSS..', '..sss.mmmmm.', '.bbbbb.mmmmm', 'bbbbbbbmmmmm', 'bbbbbbbmmmmm', 'bbbbbbbmmmmm', '............'],
+    soundon: [{ s: '#fbf0d6', d: '#c9ae92', w: '#7fe0b0' }, '............', '....ss....w.', '...sss..w..w', '..ssss...w.w', 'dsssss.w.w.w', 'dsssss.w.w.w', 'dsssss.w.w.w', 'dsssss.w.w.w', '..dsss...w.w', '...dss..w..w', '....ds....w.', '............'],
+    soundoff: [{ s: '#a893b8', d: '#7d6a92', w: '#ff7a7a' }, '............', '....ss......', '...sss......', '..ssss.w...w', 'dsssss.ww.ww', 'dsssss..www.', 'dsssss..www.', 'dsssss.ww.ww', '..dsss.w...w', '...dss......', '....ds......', '............'],
+  };
+  /**
+   * A 12 by 12 picture for the status bar, a new canvas each time so it can go straight into the page.
+   *   'sky' (hour 0 to 23), 'heart' (health step, 0 is Normal, 5 and up is the worst), 'coin' ('copper' | 'silver' | 'gold'),
+   *   'sound' (true | false), 'token', 'map', 'sheet', 'people'
+   */
+  function icon(name, n) {
+    const c = cvs(12, 12), g = c.getContext('2d');
+    if (name === 'sound') name = n === false ? 'soundoff' : 'soundon';
+    if (ICONS[name]) { const [pal, ...rows] = ICONS[name]; put(g, 0, 0, rows, pal); return c; }
+    if (name === 'coin') { // told apart by the pips as well as the metal: one, two, three
+      const [dark, mid, light, mark] = { copper: ['#9c4f35', '#d9824f', '#ffbe8c', '#6e2f28'], silver: ['#7f86a8', '#c3cade', '#ffffff', '#4f5578'], gold: ['#c08428', '#ffd166', '#fff3b8', '#8a5518'] }[n] || [];
+      if (!dark) return c;
+      const cut = [4, 2, 1, 1, 0, 0, 0, 0, 1, 1, 2, 4], on = (x, y) => y >= 0 && y < 12 && x >= cut[y] && x < 12 - cut[y];
+      for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) if (on(x, y)) R(g, x, y, 1, 1, on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1) ? mid : x + y < 11 ? light : dark);
+      for (const [x, y] of { copper: [[5, 5]], silver: [[3, 5], [7, 5]], gold: [[5, 3], [3, 6], [7, 6]] }[n]) R(g, x, y, 2, 2, mark);
+    } else if (name === 'sky') {
+      const h = ((Math.floor(n) % 24) + 24) % 24, sun = h >= 6 && h < 19, k = sun ? (h - 6) / 12 : ((h + 5) % 24) / 10, low = h < 8 && h > 4 || h > 16 && h < 20;
+      const [top, foot, land] = !sun && !low ? ['#1d2350', '#39428a', '#1f3a4a'] : low ? ['#7a6cc0', '#ffb27a', '#4d6a58'] : ['#58b4e8', '#b4e6f6', '#5fae5a'];
+      for (let y = 0; y < 12; y++) for (let x = y === 0 || y === 11 ? 1 : 0; x < (y === 0 || y === 11 ? 11 : 12); x++) R(g, x, y, 1, 1, y > 9 ? land : mix(top, foot, y / 9));
+      const x = Math.round(k * 6), y = Math.round(5 - Math.sin(k * Math.PI) * 4); // the top left of a body six across, or five
+      if (sun) { for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) if ((i && i < 5) || (j && j < 5)) R(g, x + i, y + j, 1, 1, i + j < 4 ? '#fffbd8' : i + j > 7 ? '#ffc23a' : '#ffe06a'); } else {
+        blob(g, x + 2.5, y + 2.5, 2.9, 2.9, (i, j) => ((i - x - 4) ** 2 + (j - y - 1.4) ** 2 < 5.2 ? null : '#fff6cf'));
+        for (const [i, j] of [[1, 1], [10, 2], [6, 0], [2, 7], [9, 7]]) if (Math.hypot(i - x - 2.5, j - y - 2.5) > 3.6) R(g, i, j, 1, 1, '#cdd6ff');
+      }
+      for (let i = 1; i < 11; i++) R(g, i, 10, 1, 1, land);
+    } else if (name === 'heart') {
+      const step = clamp(Math.floor(n) || 0, 0, 5), on = (x, y) => y >= 0 && y < 12 && HEART[y][x] === 'x';
+      const crack = [0, 6, 6, 5, 4, 5, 6, 5, 5, 5, 5, 0]; // where it splits, by row
+      for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) {
+        if (!on(x, y)) continue;
+        const rim = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1);
+        let full = x === 2 && y > 1 && y < 5 || x === 3 && y === 2 ? '#ffd0dc' : x > 8 || y > 7 ? '#d8344f' : '#ff5a72', X = x, Y = y;
+        if (step === 1) { if (x > 7 && y < 4 && !(x === 8 && y === 3)) continue; } // a piece out of the shoulder
+        if (step === 2) { if (x === crack[y] || y < 6 && x === crack[y] + 1) continue; if (x > crack[y]) full = rim ? '#d8344f' : null; } // cracked, and one side run dry
+        if (step === 3) { if (y < 8) full = rim ? '#d8344f' : null; if (x === crack[y] && y < 6) full = null; } // the last of it, in the bottom
+        if (step === 4) full = rim && (x + y) % 3 ? '#b06a86' : null; // nothing left but a broken line
+        if (step === 5) { full = '#9c93ac'; if (x === crack[y] || x === crack[y] + 1) continue; if (x > crack[y]) { Y = y + 1; if (y > 9) continue; } else if (rim) full = '#c4bcd0'; } // in two, and grey
+        if (full) R(g, X, Y, 1, 1, full);
+      }
+    }
+    return c;
+  }
+
+  return { art, buildArt, propAt, portrait, blitChar, lookFor, drawGround, drawOver, drawFight, icon, R, blob, hash, rngFrom };
 })();
