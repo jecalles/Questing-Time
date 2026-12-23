@@ -16,7 +16,7 @@ The traincars don't actually abnegate gravity — that's a common in-world misun
 
 **A cargo car is an open stone basin** — curved walls, no roof, and **no doors**. Freight goes in over the side and comes out the same way. So a car is a pit rather than a room: something inside it has total cover from anything shooting past, and no quick way out. Climbing in or out costs a move and an action both. The runes are easy to maintain in place, but sending a field technician out to fix or lay new ones is expensive — rune maintenance is presumed to be a large portion of the economy. The trains are set up for agriculture and goods, not people: [the College of Mages](../Lore/The%20College%20of%20Mages.md) benefits most from them politically, and mages can simply teleport via Derived conjuration. Fixed portal sites likely exist, controlled and rent-extracted. Line layout and its politics: [Questing Time! Geography > Trains](../Lore/Questing%20Time!%20Geography.md#trains).
 
-[The Shire](../Lore/Places/Squishnestashire.md)'s agricultural output is mostly monocropping under somewhat austere practices — the surrounding environment pushed hard to subsist — plus a small seafaring trade of minor fishing and whaling off the northern coast.
+[Squishnestashire](../Lore/Places/Squishnestashire.md)'s agricultural output is mostly monocropping under somewhat austere practices — the surrounding environment pushed hard to subsist — plus a small seafaring trade of minor fishing and whaling off the southwest coast.
 
 # Key Locations
 

@@ -46,7 +46,7 @@ Bob woke cold on the floor with drool on his chin and his hands crusted with blo
 - Alistrassa is an underdean with six weeks to build a department. She wants [Penny](../NPC%20Sheets/Penny.md) and has asked the Dean for a seal to hire. Her projector design is done, with lenses, the rod and a light source still to find.
 - Mushrooms did Alistrassa no good, and a full eight-hour trance cleared it.
 - Patsy is frightened of something large in the hall, trusts [Pudge](../Player%20Sheets/Pudge.md), and cannot talk about it in the College. Pudge's armor runes are getting an elaboration that extends them to a body he touches.
-- [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md)'s ancestor rides her forearm and says go home. She calls mushrooms creatures of death and says bad batches turn up at [the Red Line](../Lore/Places/The%20Red%20Line.md). The Sour Patch mushroom grows in the candy forests of [the Shire](../Lore/Places/Squishnestashire.md).
+- [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md)'s ancestor rides her forearm and says go home. She calls mushrooms creatures of death and says bad batches turn up at [the Red Line](../Lore/Places/The%20Red%20Line.md). The Sour Patch mushroom grows in the candy forests of [Squishnestashire](../Lore/Places/Squishnestashire.md).
 - [The Sharp Forest](../Lore/Sharp%20Forest.md) is a side quest: you can go there or come back. Alistrassa has reasons to stay.
 
 ## State at close

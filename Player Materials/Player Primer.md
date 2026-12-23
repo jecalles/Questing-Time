@@ -11,11 +11,11 @@ Use this to decide where you're from, who you know, why you read the questing bo
 
 **[New Squishnesta](../Lore/New%20Squishnesta.md)** — "the City." A techno-magical metropolis and the center of most people's world. It runs on farm produce and on magical services sold abroad, and it smells faintly of bubblegum. Nobody knows what happened to Old Squishnesta. Some say it never existed. See The City, below, for the landmarks every local knows.
 
-**[Squishnestashire](../Lore/Places/Squishnestashire.md)** — "the Shire." The farm country surrounding the City, stretching all the way to the coast. Sparse, agrarian, and proud of it. The floating traincars that feed the City load up here. Shire folk are hearty, plainspoken, and suspicious of anything that interrupts the harvest.
+**[Squishnestashire](../Lore/Places/Squishnestashire.md)** — the farm country surrounding the City, stretching all the way to the coast. Sparse, agrarian, and proud of it. The floating traincars that feed the City load up here. Squishnestashire folk are hearty, plainspoken, and suspicious of anything that interrupts the harvest.
 
 **[Sharp Forest](../Lore/Sharp%20Forest.md)** — a distant forest and bogland, named for the density and bite of its vegetation. Only its perimeter is settled, and sparsely. The Druids keep it, and they don't encourage visitors. Travelers' tales say the forest itself is alive, in a slow and creeping way — and that deep inside, where only the Wild ones live, there are humming stones and clockwork things older than anyone can name. Nobody who repeats these tales has seen any of it firsthand.
 
-**The lands beyond** — the world is larger than the City and the Shire, but common folk know little of it. Folk say the dead go somewhere — past the River Styx, the stories claim, though no map shows the way. Now and then a stranger turns up in the City — a Drau, one of the walking dead, even an infernal — living proof that other lands exist. Few can say where they hail from, and the strangers rarely volunteer it. Everyone knows there's a war on somewhere, and nobody can tell you against whom.
+**The lands beyond** — the world is larger than the City and Squishnestashire, but common folk know little of it. Folk say the dead go somewhere — past the River Styx, the stories claim, though no map shows the way. Now and then a stranger turns up in the City — a Drau, one of the walking dead, even an infernal — living proof that other lands exist. Few can say where they hail from, and the strangers rarely volunteer it. Everyone knows there's a war on somewhere, and nobody can tell you against whom.
 
 *Playing a Drau, Undead, Devil, or Demon? Your character knows their own homeland — more than this page tells. Work out those details with your GM.*
 
@@ -60,7 +60,7 @@ These are the powers an ordinary person could name, and what they're known for. 
 
 **The Five Families** — everyone knows [the Red Line](../Lore/Places/The%20Red%20Line.md) answers to five crime families, even if nobody says so where a City official can hear. Two names come up more than the rest: **[the Don](../NPC%20Sheets/Don%20Aldo%20Zuccaro.md)**, who runs things the old way and expects to be treated with respect, and **Bill the Butcher**, sweet as anything, beloved by his own district, and not a man to cross.
 
-**The Homesteaders** — the farm folk of [the Shire](../Lore/Places/Squishnestashire.md) and their kin in the City. Not so much an organization as a people. They want to be left alone, and they are slow to rouse — but loyal and fearsome when a cause finally aligns them.
+**The Homesteaders** — the farm folk of [Squishnestashire](../Lore/Places/Squishnestashire.md) and their kin in the City. Not so much an organization as a people. They want to be left alone, and they are slow to rouse — but loyal and fearsome when a cause finally aligns them.
 
 **The Smuggler's Guild** — everyone has heard of the Guild, and most have bought from it once without knowing. It has a hand in every trade, legal or not, and it takes no side in any quarrel: money talks, and the Guild listens. Generally decent to common folk — except to any authority that refuses to bribe or be bribed.
 
@@ -95,6 +95,6 @@ Most towns keep one questing board; a major city may keep several. It's the stan
 A quick checklist:
 
 1. **Pick a race** — stats and starting dice are in Races, above.
-2. **Pick a home** — [the City](../Lore/New%20Squishnesta.md), [the Red Line](../Lore/Places/The%20Red%20Line.md), [the Shire](../Lore/Places/Squishnestashire.md), the Forest's edge, or somewhere stranger (talk to your GM).
+2. **Pick a home** — [the City](../Lore/New%20Squishnesta.md), [the Red Line](../Lore/Places/The%20Red%20Line.md), [Squishnestashire](../Lore/Places/Squishnestashire.md), the Forest's edge, or somewhere stranger (talk to your GM).
 3. **Pick a connection** — a faction above that your character belongs to, works for, resents, or owes.
 4. **Pick a reason** — why does your character read the questing board? Coin, glory, escape, or something they're looking for.
