@@ -27,7 +27,7 @@ window.QT_LANDING = (() => {
     const tall = VW < VH * 1.1;
     const hy = Math.round(tall ? clamp(VH * 0.235, 58, 150) : VH * 0.36);          // the horizon
     const feet = tall ? hy + Math.round(clamp(VH * 0.26, 88, 130)) : VH - 17;      // where the party stands
-    return { tall, hy, feet, brow: feet - 27, city: Math.round(tall ? VW * 0.53 : VW * 0.68), party: Math.round(tall ? (VW - 195) / 2 + 10 : Math.max(VW * 0.32, Math.min(VW - 216, VW * 0.46))) };
+    return { tall, hy, feet, brow: feet - 27, city: Math.round(tall ? VW * 0.53 : VW * 0.68), party: Math.round(tall ? (VW - 195) / 2 + 10 : Math.max(VW * 0.3, Math.min(VW - 220, VW * 0.46))) };
   }
   function clear(VW, VH) {
     const L = layout(VW, VH);
@@ -598,7 +598,7 @@ window.QT_LANDING = (() => {
     if (h > 5.5 && h < 20 && hv < 0.7) for (let i = 0; i < 7; i++) { const a = T / 1000, x = Math.round(wrap(a * 5 + (i < 4 ? i * 9 : 170 + i * 11), VW + 160) - 80), y = Math.round(L.hy * 0.55 + (i < 4 ? Math.abs(i - 1.5) * 5 : i * 3) + Math.sin(a / 2 + i) * 3), up = !still && Math.floor(a * 5 + i * 1.7) % 4 < 2, c = mix('#3b3560', B.ink[1], 0.25); R(ctx, x, y, 1, 1, c); R(ctx, x - 2, y + (up ? -1 : 0), 2, 1, c); R(ctx, x + 1, y + (up ? -1 : 0), 2, 1, c); }
 
     // the hilltop
-    const hx = S(11); ctx.drawImage(B.hill, hx - 20, L.brow - 26);
+    const hx = S(8); ctx.drawImage(B.hill, hx - 20, L.brow - 26);
     party(ctx, T, v, B, hx, still);
     if (!still && B.w) fall(ctx, T, B.w, VW, VH, hx);
   }
