@@ -734,7 +734,7 @@
     shift(f, delta, why) {
       const before = S.align[f];
       S.align[f] = Math.max(0, Math.min(4, before + delta));
-      if (S.align[f] !== before) toast(`${why} ${W.factions[f].name}: ${TIERS[before]} to ${TIERS[S.align[f]]}.`);
+      if (S.align[f] !== before) toast(`${why} ${W.factions[f].name} now see you as ${TIERS[S.align[f]]}.`);
     },
     /** Start drawing: what is in front of you goes on the sheet at once. */
     sketch: () => { sketch(); refreshHud(); },
