@@ -143,7 +143,7 @@ window.QT_LANDING = (() => {
   /** The city by day, with what will be lit after dark. */
   function paintCity(W, CITYH, bridged, snow) {
     const c = cvs(W, CITYH), g = c.getContext('2d'), mid = W / 2, own = new Int32Array(W * CITYH), lit = [], live = { smoke: [], rail: [], wet: [], falls: null };
-    let me = 0; // whoever painted a pixel last owns it, so a window behind a wall does not shine through
+    const WATER = -1; let me = 0; // whoever painted a pixel last owns it, so a window behind a wall does not shine through
     const P = (x, y, w, h, col) => { R(g, x, y, w, h, col); for (let j = Math.max(0, y); j < Math.min(CITYH, y + h); j++) for (let i = Math.max(0, x); i < Math.min(W, x + w); i++) own[j * W + i] = me; };
     const light = (x, y, w, h, col, when, kind) => { P(x, y, w, h, kind === 'lamp' ? '#f4e2b0' : '#5a5a86'); lit.push({ x, y, w, h, col, when, me, kind }); };
     const haze = (col, d) => mix(col, snow ? '#dbe4f0' : '#b4d2dc', clamp((d - 3000) / 9000, 0, 0.72));
@@ -160,7 +160,7 @@ window.QT_LANDING = (() => {
         const out = !k; if (out) k = cellOf('shire', x, y) || 'p';
         if (!out && k !== 'r' && nearTo(x, y, 'r', 46)) k = 'r'; else if (!out && k !== 'e' && nearTo(x, y, 'e', 22)) k = 'e';
         const v = rnd2(Math.floor(x / 30), Math.floor(y / 30));
-        if (k === 'r') { col = v > 0.7 ? '#8fd4ee' : '#58b0dc'; live.wet.push(px, Y); }
+        if (k === 'r') { col = v > 0.7 ? '#8fd4ee' : '#58b0dc'; }
         else if (out && k === 'w') col = v > 0.5 ? '#4f9356' : '#3f7f54';
         else if (out && k === 'c') col = v > 0.5 ? '#f0a4c8' : '#dc86b4';
         else if (k === 'e') col = '#cc4a3a';
@@ -173,14 +173,14 @@ window.QT_LANDING = (() => {
         col = haze(col, d);
         if (last == null) last = Y;
         const cliff = hh - height(x + 26, y - 40) > 5 && Math.abs(y - scarpAt(x)) < 90;
-        if (Y >= last) { const n = Math.max(1, Y - last); R(g, px, Y - n + 1, 1, n, cliff ? mix('#8d7f9c', '#b8a8b4', rnd2(px, Y)) : col); }
+        if (Y >= last) { const n = Math.max(1, Y - last); R(g, px, Y - n + 1, 1, n, cliff ? mix('#8d7f9c', '#b8a8b4', rnd2(px, Y)) : col); for (let j = Math.max(0, Y - n + 1); j <= Y; j++) own[j * W + px] = k === 'r' && !cliff ? WATER : 0; }
         last = Y;
       }
     }
     // the face of the scarp, on the side we can see
     for (let i = 0; i < 700; i++) {
       const x = -1320 + (i / 699) * 2280, y = scarpAt(x), [px, top, d] = spot(x, y + 8), foot = rowOf(d, 0), X = Math.round(mid + px);
-      for (let Y = Math.round(top); Y <= Math.round(foot); Y++) { const v = rnd2(X >> 1, Y), band = (Y - top) / (foot - top + 0.01); R(g, X, Y, 1, 1, haze(band < 0.12 ? (snow ? '#ffffff' : '#9fd06a') : v > 0.72 ? '#cbbcc2' : v > 0.3 ? '#a596aa' : '#83769a', d)); }
+      for (let Y = Math.round(top); Y <= Math.round(foot); Y++) { const v = rnd2(X >> 1, Y), band = (Y - top) / (foot - top + 0.01); R(g, X, Y, 1, 1, haze(band < 0.12 ? (snow ? '#ffffff' : '#9fd06a') : v > 0.72 ? '#cbbcc2' : v > 0.3 ? '#a596aa' : '#83769a', d)); if (X >= 0 && X < W) own[Y * W + X] = 0; }
     }
 
     // Everything that stands up, from the back to the front.
@@ -211,7 +211,7 @@ window.QT_LANDING = (() => {
         P(x0, y - n, w, n + 1, wall); P(x0 + w - 1, y - n, 1, n + 1, mix(wall, '#5a3a78', 0.3)); roofed(x0, y - n - rh, w, rh, col); if (!snow) P(x0, y - n, w, 1, mix(wall, '#4a3070', 0.28));
         const candy = ['#ff9ad0', '#9dffd8', '#ffd27a', '#ff7f9a'];
         for (let i = x0 + (w > 3 ? 1 : 0); i < x0 + w - 1; i += 2) if (n > 1 && rnd2(i + me, y) < (red ? 0.62 : 0.5)) light(i, y - n + 1 + (n > 3 && rnd2(i, me) > 0.5 ? 1 : 0), 1, 1, red && rnd2(me, i) < 0.5 ? candy[Math.floor(rnd2(i, me + 5) * 4)] : rnd2(me, i) > 0.8 ? '#fff0b8' : '#ffc860', rnd2(me, 11), 'pane');
-        if (o.q * 97 % 1 < 0.075 && z > 0.8) { P(x0 + 1, y - n - rh - 1, 1, 2, h('#9a7078')); live.smoke.push({ x: x0 + 1, y: y - n - rh - 2, seed: o.n }); }
+        if (o.q * 97 % 1 < (red ? 0.05 : 0.085) && z > 0.8) { P(x0 + 1, y - n - rh - 1, 1, 2, h('#9a7078')); live.smoke.push({ me, x: x0 + 1, y: y - n - rh - 2, seed: o.n }); }
       },
       college(o, x, y, z, h) { // six spires round one quad, Evocation on the Castle side
         const S = ASHLAR.slice(1), C = SLATE, ring = [[-9, -5, 15, 9], [9, -5, 17, 10], [-20, 0, 17, 10], [20, 0, 18, 11], [-10, 4, 20, 12], [10, 4, 17, 11]];
@@ -232,12 +232,12 @@ window.QT_LANDING = (() => {
         tower(0, -12, 7, 12, 13); for (let i = -6; i < 7; i += 3) if (i) light(x + i, y - 13, 1, 3, '#ffe09a', rnd2(i + 9, 3) * 0.6, 'pane'); for (let i = -6; i < 7; i += 4) P(x + i, y - 9, 2, 5, h(ROSE[2]));
         wallOf(x - 15, y - 6, 31, 7, CREAM, h); for (let i = -15; i < 16; i += 2) P(x + i, y - 7, 1, 1, h(CREAM[3])); tower(-15, 1, 5, 12, 8); tower(15, 1, 5, 13, 8); P(x - 2, y - 5, 5, 6, h(GILT)); P(x - 1, y - 4, 3, 5, h('#5a3a5c')); for (const i of [-10, -6, 6, 10]) light(x + i, y - 4, 1, 1, '#ffc860', 0.2 + rnd2(i + 20, 1) * 0.4, 'pane');
       },
-      falls(o, x, y, z, h) { const foot = Math.round(rowOf(o.d + 60, 0)) + 2, top = y - 1; P(x - 4, top, 9, foot - top + 1, h('#85789c')); P(x - 3, top, 7, 1, h('#58b0dc')); P(x - 2, top + 1, 5, foot - top, h('#dff4fc')); live.falls = [x - 2, top + 1, 5, foot]; },
+      falls(o, x, y, z, h) { const foot = Math.round(rowOf(o.d + 60, 0)) + 2, top = y - 1; P(x - 4, top, 9, foot - top + 1, h('#85789c')); P(x - 3, top, 7, 1, h('#58b0dc')); P(x - 2, top + 1, 5, foot - top, h('#dff4fc')); live.falls = [x - 2, top + 1, 5, foot, me]; },
       station(o, x, y, z, h) { P(x - 13, y - 6, 27, 8, h('#c9b8a8')); P(x - 13, y - 6, 1, 8, h('#e6d8c4')); for (let j = 0; j < 7; j++) { const w = Math.round(12 * Math.sqrt(1 - ((6 - j) / 7) ** 2)); P(x - w, y - 12 + j, w * 2 + 1, 1, h(snow && j < 4 ? '#f2f6fc' : j % 2 ? '#8fb8cc' : '#b4d6e2')); } for (let i = -9; i <= 9; i += 6) { P(x + i, y - 10, 1, 5, h('#5f6a86')); light(x + i + 2, y - 3, 2, 3, '#ffd884', 0.15, 'pane'); } P(x - 1, y - 15, 3, 4, h('#e6d8c4')); light(x, y - 14, 1, 1, '#fff4c8', 0.05, 'pane'); P(x - 14, y + 1, 29, 1, h('#8b7a80')); },
-      depot(o, x, y, z, h) { P(x - 14, y - 6, 28, 8, h('#a8705c')); for (let i = -14; i < 14; i += 3) P(x + i, y - 6, 1, 8, h('#8c5650')); roofed(x - 15, y - 10, 30, 4, h('#96604f')); P(x - 6, y - 10, 4, 3, h('#c58a5c')); P(x + 2, y - 3, 5, 5, h('#4c3a50')); light(x + 3, y - 2, 3, 4, '#ff9f50', 0.4, 'pane'); light(x - 9, y - 3, 2, 1, '#ffc860', 0.5, 'pane'); P(x + 10, y - 16, 2, 7, h('#7a5058')); live.smoke.push({ x: x + 10, y: y - 17, seed: 0.4 }); },
+      depot(o, x, y, z, h) { P(x - 14, y - 6, 28, 8, h('#a8705c')); for (let i = -14; i < 14; i += 3) P(x + i, y - 6, 1, 8, h('#8c5650')); roofed(x - 15, y - 10, 30, 4, h('#96604f')); P(x - 6, y - 10, 4, 3, h('#c58a5c')); P(x + 2, y - 3, 5, 5, h('#4c3a50')); light(x + 3, y - 2, 3, 4, '#ff9f50', 0.4, 'pane'); light(x - 9, y - 3, 2, 1, '#ffc860', 0.5, 'pane'); P(x + 10, y - 16, 2, 7, h('#7a5058')); live.smoke.push({ me, x: x + 10, y: y - 17, seed: 0.4 }); },
       school(o, x, y, z, h) { P(x - 4, y - 3, 8, 4, h('#f4e6cc')); roofed(x - 5, y - 6, 10, 3, h('#d8402f')); P(x - 1, y - 9, 2, 3, h('#f4e6cc')); light(x - 3, y - 2, 1, 2, '#ffd070', 0.3, 'pane'); light(x + 1, y - 2, 1, 2, '#ffd070', 0.5, 'pane'); },
       market(o, x, y, z, h) { P(x - 10, y - 1, 21, 4, h('#ecd6a8')); [['#e2574c', -10], ['#4f9fd0', -4], ['#f0b840', 3], ['#5fb46a', 8]].forEach(([c, i], n) => { const Y = y + (n & 1) * 2; P(x + i, Y - 2, 5, 3, h('#a87850')); for (let k = 0; k < 5; k++) P(x + i + k, Y - 4, 1, 2, h(k & 1 ? '#fff6e4' : c)); light(x + i + 2, Y - 2, 1, 1, '#ffc060', 0.1 + n * 0.1, 'lamp'); }); },
-      tavern(o, x, y, z, h) { P(x - 5, y - 6, 11, 7, h('#f0d8ac')); P(x - 5, y - 3, 11, 1, h('#8a5a48')); roofed(x - 6, y - 10, 13, 4, h('#b86a44')); for (const i of [-3, 0, 3]) light(x + i, y - 5, 2, 2, '#ffb84c', 0.02, 'pane'); light(x - 2, y - 2, 2, 2, '#ffb84c', 0.02, 'pane'); P(x + 3, y - 13, 2, 4, h('#9a7078')); live.smoke.push({ x: x + 3, y: y - 14, seed: 0.8 }); },
+      tavern(o, x, y, z, h) { P(x - 5, y - 6, 11, 7, h('#f0d8ac')); P(x - 5, y - 3, 11, 1, h('#8a5a48')); roofed(x - 6, y - 10, 13, 4, h('#b86a44')); for (const i of [-3, 0, 3]) light(x + i, y - 5, 2, 2, '#ffb84c', 0.02, 'pane'); light(x - 2, y - 2, 2, 2, '#ffb84c', 0.02, 'pane'); P(x + 3, y - 13, 2, 4, h('#9a7078')); live.smoke.push({ me, x: x + 3, y: y - 14, seed: 0.8 }); },
       fort(o, x, y, z, h) { P(x - 5, y - 4, 10, 4, h('#a7a3b6')); for (const i of [-6, 4]) P(x + i, y - 6, 3, 6, h('#bdb9c8')); P(x, y - 8, 1, 4, h('#6a6480')); P(x + 1, y - 8, 2, 2, h('#4c78b8')); },
       manor(o, x, y, z, h) { P(x - 6, y - 6, 12, 7, h('#d9c3c0')); roofed(x - 7, y - 10, 14, 4, h('#5f5488')); for (let i = -4; i < 5; i += 3) light(x + i, y - 4, 1, 2, '#e8ffd0', 0.6 + rnd2(i + 9, 2) * 0.3, 'pane'); },
       bridge(o, x, y, z, h) { // three arches; the middle one went in the river in Session Six
@@ -256,6 +256,9 @@ window.QT_LANDING = (() => {
     me++; for (const pts of [LINE, NEAR]) { let was = null; for (const [x, y] of lay(pts)) { const X = Math.round(mid + x), Y = Math.round(y); if (X === was) continue; was = X; P(X, Y, 1, 1, '#5b4a66'); P(X, Y + 1, 1, 1, X % 3 ? '#8b7a80' : '#6b5a6c'); if (X % 13 === 0) P(X, Y + 2, 1, 2, '#6f6076'); } }
     live.rail = NEAR.length ? (() => { const seen = {}, o = []; for (const [x, y, d] of lay(NEAR)) { const X = Math.round(x); if (seen[X] == null) { seen[X] = 1; o.push([X, Math.round(y), d]); } } return o; })() : [];
 
+    // Only water that nothing stands in front of may glint, and only the part of the Falls that shows may run.
+    for (let y = 0; y < CITYH; y++) for (let x = 0; x < W - 1; x++) if (own[y * W + x] === WATER && own[y * W + x + 1] === WATER) live.wet.push(x, y);
+    if (live.falls) { const [x, y, w, foot, who] = live.falls; live.fall = []; for (let j = y; j <= foot; j++) for (let i = 0; i < w; i++) if (own[j * W + x + i] === who) live.fall.push(i, j); }
     live.lit = lit.filter((l) => own[l.y * W + l.x] === l.me);
     live.smoke = live.smoke.filter((l) => own[(l.y + 1) * W + l.x] === l.me);
     return { c, live, mid };
@@ -363,22 +366,33 @@ window.QT_LANDING = (() => {
       limb(g, 48, 34, 62, 4, 4, 5.4, BONE, 0.3); ell(g, 60, 4, 4, 4, BONE, 0.4); ell(g, 66, 6, 3.6, 4, BONE); R(g, 63, 3, 1, 4, BONE[1]); ell(g, 47, 36, 3.4, 3, BONE); ell(g, 52, 34, 3.5, 3.2, K, 0.3); R(g, 50, 35, 5, 1, K[1]);
       R(g, 32, 24, 8, 5, K[1]); ell(g, 36, 18, 7.4, 8, H); R(g, 28, 18, 2, 4, K[2]); R(g, 43, 18, 2, 4, K[1]); for (let i = 0; i < 9; i++) R(g, 31 + i, 11 + (i % 3) * 3, 1, 4, H[i % 2 ? 1 : 3]);
     },
-    /** Bob. 0 sits hunched in the robe, 1 is getting up, 2 is standing, and is enormous. */
+    /** Bob. 0 sits hunched in the robe with his arms round his knees, 1 is getting up, 2 is standing, and is enormous. */
     bob(g, f) {
-      const T = T4('#7a7268'), ROPE = '#a8916c', K = T4('#d8b196'), patch = (x, y) => { R(g, x, y, 5, 4, mix(T[2], '#a08a6c', 0.5)); dots(g, [[x, y + 4], [x + 2, y + 4], [x + 4, y - 1]], T[0]); };
+      const T = T4('#847a6c'), ROPE = '#c0a26c', K = T4('#d8b196'), H = T4('#6a5a50'), patch = (x, y) => { R(g, x, y, 5, 4, mix(T[2], '#a08a6c', 0.5)); dots(g, [[x, y + 4], [x + 2, y + 4], [x + 4, y - 1]], T[0]); };
       const hem = (x0, x1, y) => { for (let x = x0; x < x1; x++) { const n = Math.floor(rnd2(x, 5) * 3.4); if (n) g.clearRect(x, y - n + 1, 1, n); } };
-      const ash = (n, x0, y0, w, h) => { for (let i = 0; i < n; i++) R(g, x0 + Math.floor(rnd2(i, 61) * w), y0 + Math.floor(rnd2(i, 62) * h), 1 + (i % 3 === 0), 1, i % 2 ? '#a9a5a6' : '#3c3a44'); };
+      const ash = (n, x0, y0, w, h) => { for (let i = 0; i < n; i++) R(g, x0 + Math.floor(rnd2(i, 61) * w), y0 + Math.floor(rnd2(i, 62) * h), 1, 1, i % 2 ? '#b9b4b4' : '#4a464e'); };
+      /** His face in the hood, three quarters on, looking left at the others. */
+      const face = (x, y) => {
+        ell(g, x + 1, y - 1, 10, 10, T, 0.2); for (let j = 0; j < 7; j++) R(g, x + 8 + j, y - 7 + Math.round(j * j * 0.16), 3, 3, T[j > 3 ? 1 : 2]); // the hood, and its silly end
+        ell(g, x - 2, y + 1, 7.4, 8, [T[0], T[0], T[0], T[0]]); ell(g, x - 3, y + 2, 6.2, 6.8, K, 0.3);
+        dots(g, [[x - 8, y - 5, 9, 2], [x, y - 4, 3, 3], [x - 7, y - 3, 2, 1]], H[2]); dots(g, [[x - 6, y - 5, 4, 1]], H[3]); // hair that has not been washed on principle
+        dots(g, [[x - 7, y - 1, 3, 1], [x - 2, y - 1, 3, 1]], H[1]); dots(g, [[x - 6, y + 1, 1, 2], [x - 1, y + 1, 1, 2]], '#3a2440'); R(g, x - 5, y + 2, 2, 3, K[1]); R(g, x - 5, y + 2, 1, 2, K[3]);
+        blob(g, x - 3, y + 6.6, 5, 2.6, (a, b) => ((a + b) & 1 ? mix(K[1], H[2], 0.5) : null)); R(g, x - 5, y + 6, 4, 1, mix(K[1], '#6a2a40', 0.55)); dots(g, [[x + 1, y + 3, 2, 1], [x - 8, y + 4], [x, y - 2]], '#a49ea2'); // stubble, and Yuhai
+      };
       if (f === 0) {
-        cloth(g, [[46, 28, 45], [51, 22, 51], [60, 19, 54], [73, 14, 59]], T); R(g, 19, 60, 35, 2, ROPE); for (let x = 20; x < 54; x += 3) R(g, x, 61, 1, 1, '#7d6a50'); R(g, 46, 62, 2, 7, ROPE);
-        for (const [x, a, b] of [[27, 52, 72], [34, 49, 72], [42, 53, 72], [49, 58, 72]]) for (let y = a; y < b; y++) R(g, x + ((y >> 3) & 1), y, 1, 1, T[1]);
-        patch(37, 64); ash(26, 23, 47, 28, 24); hem(14, 59, 73);
-        ell(g, 37, 42, 9, 8.6, T, 0.2); for (let j = 0; j < 7; j++) R(g, 44 + j, 37 + Math.round(j * j * 0.16), 3, 3, T[j > 3 ? 1 : 2]); R(g, 37, 36, 1, 12, T[1]); ash(7, 31, 36, 12, 10); // the hood, and its silly end
+        cloth(g, [[50, 32, 51], [56, 28, 55], [66, 27, 57], [73, 25, 59]], T); // his back, and the skirts of the robe behind him
+        for (const [x, a, b] of [[47, 54, 72], [53, 58, 72]]) for (let y = a; y < b; y++) R(g, x + ((y >> 3) & 1), y, 1, 1, T[1]); patch(46, 63);
+        limb(g, 40, 70, 26, 57, 10, 9, T, 0.3); limb(g, 26, 57, 22, 69, 9, 8, T, 0.1); limb(g, 44, 71, 33, 59, 9, 8, T, -0.3); limb(g, 33, 59, 31, 69, 8, 7, T, -0.4); // his knees, up
+        hem(17, 59, 73); R(g, 15, 71, 9, 3, K[2]); R(g, 15, 71, 7, 1, K[3]); R(g, 26, 71, 9, 3, K[1]); dots(g, [[15, 73], [17, 73], [26, 73], [28, 73]], K[0]); // bare feet, and big ones
+        limb(g, 47, 52, 41, 62, 8, 7, T, 0.2); limb(g, 41, 62, 27, 60, 7, 6, T, 0.5); ell(g, 23, 60, 3.8, 3, K, 0.4); dots(g, [[20, 59, 1, 3], [22, 61, 1, 2], [24, 61, 1, 2]], K[1]); R(g, 27, 58, 2, 5, T[0]); // an arm round them
+        R(g, 44, 68, 13, 2, ROPE); for (let x = 45; x < 57; x += 3) R(g, x, 69, 1, 1, '#8a6e48'); R(g, 48, 70, 5, 4, '#e2b04a'); R(g, 48, 70, 2, 3, '#ffe08a'); R(g, 50, 73, 1, 1, '#6a4420'); // the sacred cowbell
+        ash(16, 30, 55, 26, 16); face(36, 43);
       } else if (f === 1) {
-        cloth(g, [[32, 28, 46], [38, 21, 53], [52, 20, 54], [73, 17, 56]], T); R(g, 21, 52, 33, 2, ROPE); for (const x of [28, 35, 43, 49]) R(g, x, 40, 1, 32, T[1]); patch(38, 60); ash(26, 24, 34, 26, 36); hem(17, 56, 73); limb(g, 22, 40, 20, 56, 7, 6, T); limb(g, 52, 40, 55, 56, 7, 6, T, -0.4); ell(g, 38, 27, 8.4, 8.4, T, 0.2); R(g, 45, 24, 5, 3, T[1]);
+        cloth(g, [[33, 26, 48], [39, 20, 54], [53, 21, 53], [73, 18, 56]], T, 0.1); R(g, 22, 53, 31, 2, ROPE); for (const x of [30, 37, 45]) R(g, x, 56, 1, 16, T[1]); patch(40, 62); hem(18, 56, 73); limb(g, 22, 41, 18, 56, 8, 7, T, 0.2); limb(g, 52, 41, 56, 56, 8, 7, T, -0.4); ell(g, 17, 59, 3.4, 3.6, K); ell(g, 57, 59, 3.4, 3.6, K, -0.3); ash(18, 24, 38, 26, 32); face(37, 26);
       } else {
         cloth(g, [[17, 25, 49], [22, 16, 57], [34, 18, 55], [46, 21, 52], [73, 18, 55]], T, 0.1); limb(g, 18, 24, 14, 44, 9, 7, T, 0.1); limb(g, 55, 24, 59, 44, 9, 7, T, -0.4); ell(g, 14, 47, 3.6, 4, K); ell(g, 59, 47, 3.6, 4, K, -0.3);
         R(g, 21, 45, 31, 2, ROPE); R(g, 44, 47, 2, 10, ROPE); for (const x of [27, 34, 42, 48]) for (let y = 48; y < 72; y++) R(g, x + ((y >> 4) & 1), y, 1, 1, T[1]); R(g, 36, 20, 1, 22, T[1]); dots(g, [[25, 27, 7, 1], [41, 27, 7, 1]], T[1]); patch(38, 60); ash(34, 20, 20, 32, 50); hem(18, 55, 73);
-        ell(g, 37, 10, 8, 8.6, T, 0.2); for (let j = 0; j < 6; j++) R(g, 43 + j, 6 + Math.round(j * j * 0.2), 3, 3, T[j > 2 ? 1 : 2]); R(g, 37, 3, 1, 13, T[1]);
+        R(g, 26, 47, 5, 5, '#e2b04a'); R(g, 26, 47, 2, 4, '#ffe08a'); face(37, 12);
       }
     },
     /** Iter, back to the light, under the parasol. */
@@ -479,8 +493,8 @@ window.QT_LANDING = (() => {
   const WIDE = { ember: [-62, 5], alistrassa: [27, 1], lark: [59, 0], pudge: [88, 1], winkel: [116, 4], golem: [134, 0], bob: [166, 4], iter: [195, 3] };
   // Upright there is not the width, so they are in two rows, and nobody is out of the picture.
   const TALL = { alistrassa: [27, 0], lark: [62, 0], pudge: [94, 0], winkel: [124, 5], golem: [143, 0], ember: [34, 30], bob: [92, 31], iter: [157, 32] };
-  function party(ctx, T, v, B, hx, still) {
-    const { L } = B, { VW } = v, near = L.tall ? 1 : clamp((VW - L.party - 14) / 200, 0.6, 1), PLACE = L.tall ? TALL : near === 1 ? WIDE : Object.fromEntries(Object.entries(WIDE).map(([n, [x, y]]) => [n, [Math.round(x * near), y]])), x0 = L.party + hx, y0 = L.feet, warm = clamp(B.lamps, 0, 1), show = (name, f, dx = 0, dy = 0) => { const [x, y] = PLACE[name]; ctx.drawImage(fig(B, name, f), x0 + x - FX + dx, y0 + y - FY + dy); };
+  function party(ctx, T, v, B, still) {
+    const { L } = B, { VW } = v, near = L.tall ? 1 : clamp((VW - L.party - 14) / 200, 0.6, 1), PLACE = L.tall ? TALL : near === 1 ? WIDE : Object.fromEntries(Object.entries(WIDE).map(([n, [x, y]]) => [n, [Math.round(x * near), y]])), x0 = L.party, y0 = L.feet, warm = clamp(B.lamps, 0, 1), show = (name, f, dx = 0, dy = 0) => { const [x, y] = PLACE[name]; ctx.drawImage(fig(B, name, f), x0 + x - FX + dx, y0 + y - FY + dy); };
     const shade = (name, rx, dx = 0) => { const [x, y] = PLACE[name]; ctx.globalAlpha = 0.28; blob(ctx, x0 + x + dx, y0 + y, rx, 2.4, () => '#28265c'); ctx.globalAlpha = 1; };
     const light = (x, y, q, col, a) => { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.drawImage(once('lamp' + q + col, () => bloom(q, col, 0.8)), Math.round(x - q), Math.round(y - q)); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; };
     for (const [n, q, d] of [['alistrassa', 15, 4], ['lark', 8], ['pudge', 14], ['iter', 15], ['golem', 17], ['winkel', 9], ['bob', 22], ['ember', 18, -2]]) shade(n, q, d);
@@ -553,35 +567,34 @@ window.QT_LANDING = (() => {
   /** The whole picture. t in milliseconds. */
   function draw(ctx, t, v) {
     const { VW, VH, moon, bridged, still } = v, hour = v.hour == null ? 19.4 : wrap(v.hour, 24), B = bake(VW, VH, hour, v.weather || null, !!bridged), { L, h, low, city } = B, T = still ? 4000 : t;
-    const drift = still ? 0 : Math.sin((T / 90000) * Math.PI * 2), hv = heavy(B.w), dark = clamp(Math.max((h - 19.2) / 1.6, (5.6 - h) / 1.2), 0, 1);
-    const S = (k) => Math.round(drift * k); // a layer, slid along
+    const hv = heavy(B.w), dark = clamp(Math.max((h - 19.2) / 1.6, (5.6 - h) / 1.2), 0, 1);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 
     // sky
     ctx.drawImage(B.sky, 0, 0); if (VH > B.sky.height) R(ctx, 0, B.sky.height, VW, VH - B.sky.height, B.ink[2]);
     if (dark > 0 && hv < 0.8) for (let i = 0; i < Math.round((VW * L.hy) / 260); i++) { const x = Math.floor(rnd2(i, 1) * VW), y = Math.floor(rnd2(i, 2) ** 1.3 * (L.hy - 6)), tw = still ? 1 : 0.7 + 0.3 * Math.sin(T / 700 + i * 2.4); ctx.globalAlpha = dark * (1 - hv) * tw * (0.35 + rnd2(i, 3) * 0.65); R(ctx, x, y, 1, 1, i % 7 ? '#dfe6ff' : '#ffe9c8'); if (i % 23 === 0) { ctx.globalAlpha *= 0.45; R(ctx, x - 1, y, 3, 1, '#dfe6ff'); R(ctx, x, y - 1, 1, 3, '#dfe6ff'); } }
     ctx.globalAlpha = 1;
-    const sx = Math.round(L.city + 30 + S(1)); // the sun comes down over the mountains
+    const sx = Math.round(L.city + 30); // the sun comes down over the mountains
     if (h > 14.5 && h < 19.6 && hv < 0.75) {
       const y = Math.round(L.hy - (19 - h) * L.hy * 0.3 - 5), a = 1 - hv / 0.75;
       ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter'; const halo = once('halo' + (low > 0.3), () => bloom(96, low > 0.3 ? '#ff8a48' : '#ffe0a0', 0.62)); ctx.drawImage(halo, sx - 96, y - 96); ctx.globalCompositeOperation = 'source-over';
       blob(ctx, sx, y, 8.5, 8.5, (i, j) => (low > 0.35 ? (j > y + 3 ? '#ff9a50' : j > y - 3 ? '#ffb85c' : '#ffd87c') : '#fff6c8')); ctx.globalAlpha = 1;
     }
     const nightly = clamp(Math.max((h - 18.6) / 0.9, (6.8 - h) / 1), 0, 1), along = wrap(h - 18.6, 24) / 12.2;
-    if (nightly > 0 && hv < 0.85) paintMoon(ctx, Math.round(VW * (L.tall ? 0.76 : 0.9) - along * VW * (L.tall ? 0.4 : 0.3)) + S(1), Math.round(L.hy * (0.34 - 0.14 * Math.sin(along * Math.PI))), moon && moon.phase != null ? moon.phase : 2, nightly * (1 - hv));
+    if (nightly > 0 && hv < 0.85) paintMoon(ctx, Math.round(VW * (L.tall ? 0.76 : 0.9) - along * VW * (L.tall ? 0.4 : 0.3)), Math.round(L.hy * (0.34 - 0.14 * Math.sin(along * Math.PI))), moon && moon.phase != null ? moon.phase : 2, nightly * (1 - hv));
     const nc = Math.round((L.tall ? 3 : 4) + hv * 7);
-    for (let i = 0; i < nc; i++) { const c = B.clouds[i % 6], far = rnd2(i, 21), x = Math.round(wrap(rnd2(i, 9) * 900 + (T / 1000) * (0.7 + far) + S(2), VW + 140) - 100), y = Math.round(L.hy * (0.06 + rnd2(i, 14) * 0.62) - 4); ctx.globalAlpha = 0.78 + hv * 0.2; ctx.drawImage(c, x, y); }
+    for (let i = 0; i < nc; i++) { const c = B.clouds[i % 6], x = Math.round(wrap(rnd2(i, 9) * 900 + 12, VW + 140) - 100), y = Math.round(L.hy * (0.06 + rnd2(i, 14) * 0.62) - 4); ctx.globalAlpha = 0.78 + hv * 0.2; ctx.drawImage(c, x, y); }
     ctx.globalAlpha = 1;
 
     // mountains and the sea, then the city
-    ctx.drawImage(B.far, L.city - B.far.width / 2 + S(2), L.hy - 40);
-    const cx = L.city - city.mid + S(5), cy = L.hy - HOR + 1, on = (x) => x > -8 && x < VW + 8;
+    ctx.drawImage(B.far, L.city - B.far.width / 2, L.hy - 40);
+    const cx = L.city - city.mid, cy = L.hy - HOR + 1, on = (x) => x > -8 && x < VW + 8;
     ctx.drawImage(B.town, cx, cy);
     const live = city.live;
     if (!still) { // the river, the Falls
-      const wet = live.wet; for (let i = 0; i < 46; i++) { const n = Math.floor(T / 420 + rnd2(i, 6) * 50), q = Math.floor(rnd2(i, n) * (wet.length / 2)) * 2, x = cx + wet[q]; if (on(x)) { ctx.globalAlpha = 0.6; R(ctx, x, cy + wet[q + 1], 2, 1, low > 0.3 ? '#ffd9a0' : dark > 0.5 ? '#a8b8f0' : '#e6f8ff'); } }
+      const wet = live.wet; if (wet.length) for (let i = Math.min(46, wet.length >> 5); i--;) { const n = Math.floor(T / 420 + rnd2(i, 6) * 50), q = Math.floor(rnd2(i, n) * (wet.length / 2)) * 2, x = cx + wet[q]; if (on(x)) { ctx.globalAlpha = 0.6; R(ctx, x, cy + wet[q + 1], 2, 1, low > 0.3 ? '#ffd9a0' : dark > 0.5 ? '#a8b8f0' : '#e6f8ff'); } }
     }
-    if (live.falls) { const [x, y, w, foot] = live.falls; for (let i = 0; i < w; i++) for (let j = y; j <= foot; j++) { const k = rnd2(i, Math.floor(j - T / 70 + i * 3)); if (k > 0.55) { ctx.globalAlpha = 0.7; R(ctx, cx + x + i, cy + j, 1, 1, k > 0.8 ? '#ffffff' : '#7ec4e4'); } } for (let i = 0; i < 6; i++) { const k = wrap(T / 1600 + i / 6, 1); ctx.globalAlpha = (1 - k) * 0.4 * (1 - dark * 0.5); blob(ctx, cx + x + 2 + Math.round((rnd2(i, 5) - 0.5) * 12 * (0.5 + k)), cy + foot + 1 - Math.round(k * 5), 1.6 + k * 2, 1.2 + k, () => '#f4fbff'); } }
+    if (live.falls) { const [x, y, w, foot] = live.falls; for (let n = 0; n < live.fall.length; n += 2) { const i = live.fall[n], j = live.fall[n + 1], k = rnd2(i, Math.floor(j - T / 70 + i * 3)); if (k > 0.55) { ctx.globalAlpha = 0.7; R(ctx, cx + x + i, cy + j, 1, 1, k > 0.8 ? '#ffffff' : '#7ec4e4'); } } for (let i = 0; i < 6; i++) { const k = wrap(T / 1600 + i / 6, 1); ctx.globalAlpha = (1 - k) * 0.4 * (1 - dark * 0.5); blob(ctx, cx + x + 2 + Math.round((rnd2(i, 5) - 0.5) * 12 * (0.5 + k)), cy + foot + 1 - Math.round(k * 5), 1.6 + k * 2, 1.2 + k, () => '#f4fbff'); } }
     ctx.globalAlpha = 1;
 
     // lights
@@ -590,7 +603,8 @@ window.QT_LANDING = (() => {
     if (!still && B.lamps > 0.5) { const l = live.lit, n = Math.floor(T / 900); for (let i = 0; i < 9; i++) { const q = l[Math.floor(rnd2(i, n + i * 13) * l.length)]; if (q && on(cx + q.x)) { ctx.globalAlpha = 0.6; R(ctx, cx + q.x, cy + q.y, q.w, q.h, '#3b3666'); } } ctx.globalAlpha = 1; }
     if (live.fire) { const [x, y] = live.fire, f = Math.floor(T / 130) % 4; R(ctx, cx + x - 1, cy + y, 3, 2, '#ff8a3c'); R(ctx, cx + x - (f & 1), cy + y - 1, 2, 2, '#ffd27a'); if (f === 2) R(ctx, cx + x, cy + y - 3, 1, 2, '#ffb050'); }
     if (live.books) for (let i = 0; i < 5; i++) { const a = T / (2300 + i * 400) + i * 1.3, x = cx + live.books[0] + Math.round(Math.cos(a) * (12 + i * 3)), y = cy + live.books[1] - i * 3 + Math.round(Math.sin(a * 1.6) * 4); R(ctx, x, y, 2, 1, mix(['#fff6e0', '#f0a0a0', '#a8d8f0'][i % 3], B.mul, 0.35)); if (Math.floor(T / 200 + i) & 1) R(ctx, x + (i & 1 ? 2 : -1), y - 1, 1, 1, '#ffffff'); } // anything that can fly, flies
-    for (const s of live.smoke) if (on(cx + s.x)) for (let i = 0; i < 4; i++) { const k = wrap(T / 5200 + i / 4 + s.seed * 3.7, 1); ctx.globalAlpha = (1 - k) * 0.5; const q = 0.8 + k * 1.8; blob(ctx, cx + s.x + Math.round(k * 7), cy + s.y - Math.round(k * 12), q, q, () => mix(mix('#f6f0f4', B.mul, 0.4), B.ink[1], 0.25)); }
+    { const pale = mix(mix('#fffaf6', B.mul, 0.32), B.ink[2], 0.12), grey = mix(mix('#a9a3ba', B.mul, 0.42), B.ink[1], 0.2), lean = B.w ? (B.w.kind === 'snow' ? 7 : 15) : 6; // chimneys: a puff leaves small and thick, and is wide and thin by the time it goes
+      for (const s of live.smoke) if (on(cx + s.x)) for (let i = 0; i < 6; i++) { const k = wrap(T / (6400 + s.seed * 2600) + i / 6 + s.seed * 3.7, 1), q = 1.1 + k * 2.6, x = cx + s.x + Math.round(k * k * lean + Math.sin(k * 5 + s.seed * 9) * 1.2), y = cy + s.y - Math.round(k * 17); ctx.globalAlpha = (1 - k) ** 0.7 * 0.92; blob(ctx, x, y, q, q * 0.85, (a, b) => (a + b <= x + y ? pale : grey)); } }
     ctx.globalAlpha = 1;
 
     // a train of stone basins, floating a little off its line, from the Station to the Depot
@@ -598,9 +612,9 @@ window.QT_LANDING = (() => {
     if (h > 5.5 && h < 20 && hv < 0.7) for (let i = 0; i < 7; i++) { const a = T / 1000, x = Math.round(wrap(a * 5 + (i < 4 ? i * 9 : 170 + i * 11), VW + 160) - 80), y = Math.round(L.hy * 0.55 + (i < 4 ? Math.abs(i - 1.5) * 5 : i * 3) + Math.sin(a / 2 + i) * 3), up = !still && Math.floor(a * 5 + i * 1.7) % 4 < 2, c = mix('#3b3560', B.ink[1], 0.25); R(ctx, x, y, 1, 1, c); R(ctx, x - 2, y + (up ? -1 : 0), 2, 1, c); R(ctx, x + 1, y + (up ? -1 : 0), 2, 1, c); }
 
     // the hilltop
-    const hx = S(8); ctx.drawImage(B.hill, hx - 20, L.brow - 26);
-    party(ctx, T, v, B, hx, still);
-    if (!still && B.w) fall(ctx, T, B.w, VW, VH, hx);
+    ctx.drawImage(B.hill, -20, L.brow - 26);
+    party(ctx, T, v, B, still);
+    if (!still && B.w) fall(ctx, T, B.w, VW, VH, 0);
   }
 
   return { draw, clear, layout };
