@@ -78,6 +78,16 @@
 
   // ================================================================== maps
   const maps = {};
+  /** Things a fight is drawn with that art.js does not have (yet): people out of the figures, and plain boxes. */
+  function buildScenes() {
+    const c = document.createElement('canvas'); c.width = 24; c.height = 34;
+    blitChar(c.getContext('2d'), { size: 's', skin: '#dca37e', hair: '#5a2f2a', top: '#6a3f58', legs: '#2f2a3a', hat: 'cap', hatCol: '#2f2433' }, 2, 0, 4, 17);
+    if (!art.pirate) art.pirate = c;
+    for (const { scene } of Object.values(W.enemies)) {
+      for (const k of ['near', 'far']) if (!art[scene[k]]) scene[k] = 'cobble2';
+      if (!art[scene.prop]) art[scene.prop] = unpainted();
+    }
+  }
   function buildMaps() {
     for (const [id, m] of Object.entries(W.maps)) {
       const w = Math.max(...m.rows.map((r) => r.length));
@@ -96,7 +106,8 @@
   /** A cell as it is now: the first `alt` whose flag is set takes over. */
   const now = (c) => (c && c.alt && S && c.alt.find((a) => S.flags[a.flag])) || c;
   const solid = (c) => !c || (c.solid && !gone(c));
-  const npcAt = (m, x, y) => m.npcs.find((n) => n.x === x && n.y === y);
+  const here = (n) => !n.def.when || (S && n.def.when(S)); // some people only turn up later
+  const npcAt = (m, x, y) => m.npcs.find((n) => n.x === x && n.y === y && here(n));
 
   // ======================================================== time and the map
   const placeOf = (mapId) => W.maps[mapId].place[0];
@@ -233,7 +244,7 @@
     if (!n && c && c.counter) n = npcAt(cur, fx + DIRS[P.dir][0], fy + DIRS[P.dir][1]);
     if (n) { n.dir = 3 - P.dir; return script(n.def.talk, n.def); }
     if (c && c.use && !gone(c)) {
-      if (c.use === 'sign') { const t = (cur.signs || {})[`${fx},${fy}`]; if (t) script([{ who: '', say: t.say || t, mark: t.mark, learn: t.learn }]); return; }
+      if (c.use === 'sign') { const t = (cur.signs || {})[`${fx},${fy}`]; if (t) { S.heard[`sign:${S.map}:${fx},${fy}`] = 1; script([{ who: '', say: t.say || t, mark: t.mark, learn: t.learn }]); } return; }
       if (W.uses[c.use]) script(W.uses[c.use]);
     }
   }
@@ -268,7 +279,7 @@
       if (c.o && !gone(c)) { const a = propAt(c.o, x, y, t) || unpainted(); things.push({ y: y * TS + 15, draw: () => ctx.drawImage(a, x * TS - cx - (a.width === 32 ? 0 : (a.width - 16) / 2), y * TS - cy + 16 - a.height) }); }
       if (c.over) over.push([dx, dy, c.over]);
     }
-    for (const n of m.npcs) things.push({ y: n.y * TS + 14, draw: () => figure(n, n.x * TS - cx, n.y * TS - cy) });
+    for (const n of m.npcs) if (here(n)) things.push({ y: n.y * TS + 14, draw: () => figure(n, n.x * TS - cx, n.y * TS - cy) });
     for (const p of peers.values()) if (p.m === m.id) {
       p.px += (p.x * TS - p.px) * 0.2; p.py += (p.y * TS - p.py) * 0.2;
       things.push({ y: p.py + 13, draw: () => { ctx.globalAlpha = 0.92; blitChar(ctx, lookFor(p.r, p.k, false), p.d, 0, p.px - cx, p.py - cy); ctx.globalAlpha = 1; } });
@@ -488,6 +499,10 @@
     reach(id, stage) { if (S.quests[id] > 0 && S.quests[id] < stage) S.quests[id] = stage; },
     take(id) { S.items[id] = Math.max(0, (S.items[id] || 0) - 1); },
     has: (id) => has(id),
+    /** The night goes by, and mends nothing. */
+    overnight() { S.clock = CHART.morning(S.clock); drawMoonChip(); refreshHud(); },
+    /** Wait for the evening, if it is not dark yet. */
+    untilDark() { if (!CHART.isNight(S.clock)) S.clock = Math.floor(S.clock / 24) * 24 + 21; drawMoonChip(); refreshHud(); },
     /** Whose door you are facing, from the map's `doors`. */
     door: () => (cur.doors || {})[`${P.x + DIRS[P.dir][0]},${P.y + DIRS[P.dir][1]}`],
     carriedOut(map, x, y, dir) { S.health = 2; placePlayer(map, x, y, dir); refreshHud(); },
@@ -530,6 +545,7 @@
       if (st.look) { dlg.hidden = true; await run((await look(st.look)).map((text) => ({ who: '', say: text, src: st.look.src })), npc); continue; }
       if (st.battle) { dlg.hidden = true; const r = await battle(st.battle); await run(r === 'win' ? st.win : st.lose, npc); continue; }
       if (st.sum) { dlg.hidden = true; const r = await wearDown(st.sum); await run(r === 'win' ? st.win : st.lose, npc); continue; }
+      if (st.drink) { dlg.hidden = true; const r = await drinkOff(st.drink); await run(r === 'win' ? st.win : st.lose, npc); continue; }
       if (st.ask) { dlg.hidden = true; await askAbout(npc); dlg.hidden = false; continue; }
       if (st.survey) { await survey(st.survey); continue; }
       if (st.shop) { dlg.hidden = true; await shop(st.shop); continue; }
@@ -609,7 +625,7 @@
         mine = !mine;
       }
       const out = f.over();
-      T.log(out === 'win' ? `${def.name} ${def.yield ? 'has had enough' : 'is finished'}.` : 'You go down.');
+      T.log(out === 'win' ? `${def.name} ${def.yield ? (def.plural ? 'have had enough' : 'has had enough') : (def.plural ? 'are finished' : 'is finished')}.` : 'You go down.');
       SND.fx(out === 'win' ? 'win' : 'lose');
       await T.pick([{ id: 'ok', label: 'Continue' }]);
       done(out);
@@ -660,7 +676,43 @@
 
   function drawBattle(t) {
     const f = bat.f, floor = VH - (panel.hidden ? 0 : panel.getBoundingClientRect().height / SC);
-    drawFight(ctx, f, t, { VW, VH, floor, hero: lookFor(S.race, S.kit, has('sunglasses')) });
+    drawFight(ctx, f, t, { VW, VH, floor, hour: S.clock % 24, hero: lookFor(S.race, S.kit, has('sunglasses')) });
+  }
+
+  // ------------------------------------------------------------- drinking
+  /** Roll Till You Sum, from both sides of a table. Whoever gets to the target first is the one still sitting up. */
+  function drinkOff(spec) {
+    SND.fx('clink');
+    return openPanel('battle sum', async (el, done) => {
+      let mine = 0, theirs = 0, round = 0;
+      const used = {}, bar = (cls) => h('div', { class: 'bar ' + cls }, h('i')), a = bar(''), b = bar('foe');
+      const you = h('p', { class: 'kicker' }), foe = h('p', { class: 'kicker' }), tray = h('div', { class: 'tray' }), log = h('p', { 'aria-live': 'polite' }), acts = h('div', { class: 'acts' });
+      const draw = () => {
+        you.textContent = `You: ${Math.min(mine, spec.target)} of ${spec.target}`; foe.textContent = `${spec.foe}: ${Math.min(theirs, spec.target)} of ${spec.target}`;
+        a.firstChild.style.width = Math.min(100, (mine / spec.target) * 100) + '%'; b.firstChild.style.width = Math.min(100, (theirs / spec.target) * 100) + '%';
+      };
+      const pick = (opts) => new Promise((res) => { acts.replaceChildren(...opts.map((o) => h('button', { type: 'button', text: o.label, onclick: () => { acts.replaceChildren(); SND.fx('pick'); res(o); } }))); acts.firstChild.focus({ preventScroll: true }); });
+      el.append(h('h2', { text: spec.label }), h('p', { class: 'small', text: 'Roll Till You Sum. Dice explode, and it all counts. First there is the one still sitting up.' }), you, a, foe, b, tray, log, acts);
+      log.textContent = 'Two cups. They are not small cups.'; draw();
+      for (;;) {
+        const how = await pick([{ stat: 'con', label: `Drink (Constitution d${S.dice.con})` },
+          !used.cha && { stat: 'cha', label: `Tell a story instead (Charisma d${S.dice.cha})`, say: 'You tell a long story while the cup is full, and by the end of it, it is somehow his cup.' },
+          !used.wis && { stat: 'wis', label: `Eat something first (Wisdom d${S.dice.wis})`, say: 'You eat a whole loaf. Nobody told you not to.' }].filter(Boolean));
+        if (how.stat !== 'con') used[how.stat] = true;
+        const r = roll(S.dice[how.stat], 0), q = roll(spec.die, 0), one = dieEl('You', S.dice[how.stat]), two = dieEl(spec.foe, spec.die);
+        tray.replaceChildren(one.el, two.el);
+        await Promise.all([spin(one, r), spin(two, q)]);
+        mine += r.total; theirs += q.total; round += 1; SND.fx('clink'); draw();
+        log.textContent = how.say || ['He pours again before you have put it down.', 'He is telling somebody your life story. It is a good one.', 'The table has begun to lean. It is a train. It may be leaning.'][round % 3];
+        const over = mine >= spec.target || theirs >= spec.target;
+        if (!over) continue;
+        const win = mine >= spec.target && (theirs < spec.target || mine >= theirs);
+        log.textContent = win ? `${spec.foe} looks at the cup, and then past it, and goes slowly under the table.` : 'You decide to rest your eyes.';
+        SND.fx(win ? 'win' : 'lose');
+        await pick([{ label: 'Continue' }]);
+        return done(win ? 'win' : 'lose');
+      }
+    });
   }
 
   // --------------------------------------------------------------- asking
@@ -1137,7 +1189,7 @@
     requestAnimationFrame(frame);
   }
   function start(hot) {
-    buildArt(); buildMaps(); fit(); drawMoonChip();
+    buildArt(); buildScenes(); buildMaps(); fit(); drawMoonChip();
     new ResizeObserver(fit).observe(stage);
     const carried = hot && hot.save ? load(hot.save) : null;
     if (carried) { S = carried; cur = maps[S.map]; begin(); } else title();

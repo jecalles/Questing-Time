@@ -71,6 +71,22 @@ window.QT_SCORE = (() => {
         E5 - G5 - C6 C6 | A5 - - - G5 E5 | F#5 - A5 A5 F#5 - | G5 - - - - . |
         A5 - - G5 F5 - | G#5 - - G5 F5 - | E5 - G5 G5 E5 - | C#5 - E5 - A5 - |
         F5 - E5 F5 A5 - | G5 - F5 F5 D5 - | C5 - - - E5 G5 | C5 - C5 - C5 .` } },
+    // The waltz again, on what each house has: a clock and a flute, a good piano, and hammers.
+    oldest: { level: 1.0, name: 'Magic, Money and Manners', per: 6, speed: 2.7, rest: 60, chords: 'Am Am Dm E Am C D7 G F Fm C A7 Dm E Am Am', comp: 'waltz', compWith: 'bell', compV: 0.16,
+      lead: { with: 'flute', v: 0.38, notes: `E5 - C5 - E5 - | A4 - - - B4 C5 | D5 - F5 - D5 - | B4 - - - - . |
+        E5 - A5 - C6 - | G5 - - - E5 C5 | F#5 - A5 - F#5 - | D5 - - - - . |
+        A5 - - G5 F5 - | G#5 - - F5 C5 - | E5 - G5 - E5 - | C#5 - E5 - G5 - |
+        F5 - E5 D5 A4 - | G#4 - B4 - E5 - | C5 - - - B4 - | A4 - - - - .` } },
+    manor: { level: 1.0, name: 'Magic, Money and Lawns', per: 6, speed: 3.6, rest: 60, chords: 'C G Am F C Am D7 G F C F C Dm G7 C C', comp: 'waltz', compWith: 'pluck', compV: 0.2,
+      lead: { with: 'pluck', v: 0.46, notes: `G5 - E5 - G5 - | D5 - - - B4 D5 | C5 - E5 - A5 - | F5 - - - - . |
+        E5 - G5 - C6 - | A5 - - - G5 E5 | F#5 - A5 - F#5 - | G5 - - - - . |
+        A5 - F5 - A5 - | G5 - E5 - C5 - | A5 - F5 - D5 - | E5 - - - - . |
+        F5 - E5 F5 A5 - | G5 - F5 - D5 - | C5 - - - E5 G5 | C5 - - - - .` } },
+    depot: { level: 0.75, name: 'Two Stones Having an Argument', per: 8, speed: 3.7, rest: 32, chords: 'Dm Dm C Dm F C Dm A7 Dm Dm C Dm Bb C Dm Dm', comp: 'drive', compWith: 'bass', compV: 0.3, drums: 'drive',
+      lead: { with: 'reed', v: 0.3, notes: `D4 - F4 - A4 - F4 - | D4 - - - . . A4 G4 | E4 - G4 - C5 - G4 - | D4 - - - - - . . |
+        A4 - C5 - F5 - C5 - | G4 - - - . . E4 G4 | F4 - A4 - D5 - A4 - | C#4 - E4 - A4 - . . |
+        D4 - F4 - A4 - F4 - | D5 - - - . . A4 G4 | E4 - G4 - C5 - G4 - | D4 - - - - - . . |
+        D5 - Bb4 - F4 - Bb4 - | C5 - G4 - E4 - G4 - | A4 - F4 - D4 - F4 - | D4 - - - - - . .` } },
     fight: { level: 0.85, name: 'Planned Actions Only', per: 8, speed: 5.1, rest: 0, chords: 'Dm Dm Bb C Dm Dm Gm A7 Bb C Dm F Gm Bb A7 A7', comp: 'drive', compWith: 'pluck', compV: 0.26, drums: 'drive',
       lead: { with: 'reed', v: 0.36, notes: `D5 . D5 F5 . E5 D5 . | A4 . A4 D5 . E5 F5 . | F5 . F5 D5 . F5 Bb5 . | G5 . E5 C5 . E5 G5 . |
         A5 . A5 F5 . E5 D5 . | F5 . D5 A4 . D5 F5 . | G5 . Bb5 A5 . G5 D5 . | E5 - C#5 - A4 - C#5 E5 |
@@ -103,6 +119,11 @@ window.QT_SCORE = (() => {
       { fx: 'sugar', every: [0.4, 2.2], v: 0.5 }, { fx: 'cornercall', every: [9, 24], v: 0.5 }, { fx: 'clink', every: [2, 7], v: 0.5 }, { fx: 'drip', every: [4, 11], v: 0.5 }],
     block: [{ n: 'pink', bp: 480, q: 0.8, v: 0.13, sway: [0.27, 0.5] }, { fx: 'sugar', every: [0.8, 3], v: 0.4 }, { fx: 'cleaver', every: [5, 14], v: 0.3 }, { fx: 'clink', every: [1, 4], v: 0.6 }, { fx: 'cornercall', every: [14, 34], v: 0.4 }],
     butcher: [{ n: 'brown', lp: 260, v: 0.12, sway: [0.2, 0.3] }, { fx: 'cleaver', every: [2, 6], v: 0.55 }, { fx: 'crackle', every: [0.1, 0.6], v: 0.5 }],
+    oldest: [{ n: 'brown', lp: 360, v: 0.14, sway: [0.08, 0.4] }, { fx: 'sugar', every: [2, 6], v: 0.3 }, { fx: 'clink', every: [3, 9], v: 0.4 }, { fx: 'townbell', every: [50, 110], v: 0.3 }],
+    parlour: [{ n: 'brown', lp: 200, v: 0.08, sway: [0.1, 0.3] }, { fx: 'tick', every: [1, 1], v: 0.4 }, { fx: 'crackle', every: [0.3, 1.2], v: 0.4 }, { fx: 'purr', every: [5, 12], v: 0.5 }],
+    press: [{ n: 'brown', lp: 240, v: 0.1, sway: [0.1, 0.3] }, { fx: 'press', every: [2.4, 3.2], v: 0.35 }, { fx: 'creak', every: [9, 22], v: 0.3 }],
+    garden: [{ n: 'pink', bp: 420, q: 0.6, v: 0.1, sway: [0.09, 0.6] }, { fx: 'bird', every: [4, 12], v: 0.6, when: day }, { fx: 'snip', every: [3, 9], v: 0.5, when: day }, { fx: 'cricket', every: [1, 3], v: 0.4, when: night }],
+    depot: [{ n: 'brown', lp: 300, v: 0.2, sway: [0.07, 0.4] }, { fx: 'sigil', every: [3, 8], v: 0.6 }, { fx: 'chain', every: [4, 12], v: 0.5 }, { fx: 'hammer', every: [2, 9], v: 0.4, when: day }, { fx: 'carhum', every: [10, 24], v: 0.8 }],
     camp: [wind, { fx: 'crackle', every: [0.12, 0.7], v: 0.7 }, { fx: 'cricket', every: [1.2, 3], v: 0.4 }, { fx: 'goosesnore', every: [5, 8], v: 0.4 }, { fx: 'whicker', every: [18, 45], v: 0.3 }, { fx: 'owl', every: [20, 50], v: 0.5 }],
     paper: [{ n: 'brown', lp: 200, v: 0.06, sway: [0.1, 0.3] }],
   };
@@ -145,6 +166,12 @@ window.QT_SCORE = (() => {
     // things that live here
     honk: [{ w: 'sawtooth', f: [310, 235], bp: 900, q: 2.2, d: 0.2, v: 0.75, a: 0.02 }, { w: 'sawtooth', f: [340, 210], bp: 800, q: 2.2, t: 0.24, d: 0.3, v: 0.8, a: 0.02 }],
     honkfar: [{ w: 'sawtooth', f: [330, 250], bp: 700, q: 3, d: 0.2, v: 0.14, a: 0.04 }, { w: 'sawtooth', f: [350, 230], bp: 650, q: 3, t: 0.3, d: 0.25, v: 0.12, a: 0.04 }],
+    sigil: [{ w: 'sine', f: [220, 226], d: 1.8, v: 0.12, a: 0.6 }, { w: 'sine', f: [331, 329], d: 1.8, v: 0.07, a: 0.7 }, { i: 'bell', f: 'A5', t: 0.5, d: 0.9, v: 0.05 }],
+    chain: [0, 0.07, 0.13, 0.22, 0.27].map((t, k) => ({ n: 'white', bp: 3400 - k * 260, q: 7, t, d: 0.05, v: 0.24 - k * 0.03 })),
+    hammer: [0, 0.42].map((t) => ({ w: 'triangle', f: [1240, 1180], t, d: 0.16, v: 0.12 })),
+    press: [{ n: 'brown', lp: 700, d: 0.16, v: 0.6 }, { n: 'pink', bp: [900, 1800], q: 1, t: 0.3, d: 0.2, v: 0.2, a: 0.05 }, { w: 'sine', f: [110, 70], t: 0.56, d: 0.12, v: 0.4 }],
+    purr: [{ n: 'brown', lp: 170, d: 1.5, v: 0.5, a: 0.4 }, { w: 'triangle', f: [52, 48], d: 1.5, v: 0.14, a: 0.4 }],
+    snip: [{ n: 'white', bp: 4200, q: 4, d: 0.03, v: 0.18 }, { n: 'white', bp: 3600, q: 4, t: 0.09, d: 0.04, v: 0.2 }],
     sugar: [{ n: 'white', bp: 5200, q: 3, d: 0.01, v: 0.16 }, { n: 'white', bp: 4300, q: 3, t: 0.05, d: 0.008, v: 0.1 }],
     cornercall: [{ w: 'sine', f: [980, 1320], d: 0.14, v: 0.09, a: 0.03 }, { w: 'sine', f: [1320, 1100], t: 0.17, d: 0.24, v: 0.08, a: 0.02 }],
     drip: [{ w: 'sine', f: [900, 1500], d: 0.05, v: 0.12 }, { w: 'sine', f: [900, 1500], t: 0.34, d: 0.05, v: 0.04 }],
@@ -169,7 +196,7 @@ window.QT_SCORE = (() => {
   };
 
   // What the ground sounds like underfoot, by the art it is drawn with.
-  const ground = { cobble: 'step-stone', cobble2: 'step-stone', rlstreet: 'step-stone', brick: 'step-stone', bridge: 'step-wood', floor: 'step-wood', floor_broken: 'step-wood', door: 'step-wood' };
+  const ground = { cobble: 'step-stone', cobble2: 'step-stone', rlstreet: 'step-stone', yard: 'step-stone', brick: 'step-stone', bridge: 'step-wood', floor: 'step-wood', floor_broken: 'step-wood', door: 'step-wood' };
 
   return { instruments, tunes, places, fx, ground };
 })();

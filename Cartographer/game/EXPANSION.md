@@ -396,8 +396,11 @@ Each step can be played when it is done.
 4. **The Red Line, first half.** *Built.* The game asks "draw it, or leave it
    off?" already. Bill's lines are drafts for John. Bill's block, the Well and the corners, with
    "Open doors" and "The count".
-5. **The Red Line, second half.** The depot, the oldest street, the library and
-   the manor, with the bridge job and "The blank on the map".
+5. **The Red Line, second half.** *Built.* The depot, the oldest street, the
+   library and the manor, with the bridge job (three ways to get a car) and "The
+   blank on the map" (four endings). Ellis's shop is not built. The lines for the
+   Don, the Millbanks and Bramblebeard are drafts for John. The bridge can be
+   seen but not crossed until step 6.
 6. **The College.**
 7. **The Shire by rail.**
 8. **Under the City.**

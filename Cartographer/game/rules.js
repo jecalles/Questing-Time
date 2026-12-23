@@ -75,7 +75,7 @@ window.QT_RULES = (() => {
     f.initiative = () => {
       const mine = explode(f.pro()), theirs = explode(f.dice.pro);
       const first = mine.total !== theirs.total ? mine.total > theirs.total : f.pro() >= f.dice.pro;
-      return { first, say: `Initiative. You roll ${mine.total}, ${def.short.toLowerCase()} rolls ${theirs.total}. ${first ? 'You go first.' : 'It goes first.'}` };
+      return { first, say: `Initiative. You roll ${mine.total}, ${def.short.toLowerCase()} rolls ${theirs.total}. ${first ? 'You go first.' : def.plural ? 'They go first.' : 'It goes first.'}` };
     };
     f.startTurn = () => { f.moved = false; f.handled = false; f.guard = false; };
 
@@ -112,7 +112,7 @@ window.QT_RULES = (() => {
         if (id === 'close') { f.pz += Math.sign(f.ez - f.pz); out.push({ say: `You cross a zone. ${def.zones[f.pz]}.` }); return { events: out, done: false }; }
         const a = roll(f.pro(), f.engulfed() ? -1 : 0), b = roll(f.dice.pro);
         const to = f.ez > 0 ? f.ez - 1 : f.ez + 1;
-        if (a.total < b.total && !f.dazed) { out.push({ say: `You break away badly: ${a.total} against ${b.total}. It gets a swing.` }); swing(out); }
+        if (a.total < b.total && !f.dazed) { out.push({ say: `You break away badly: ${a.total} against ${b.total}. ${def.plural ? 'They get' : 'It gets'} a swing.` }); swing(out); }
         else out.push({ say: `You get clear: ${a.total} against ${b.total}.` });
         if (hero.health < 4) f.pz = to;
         return { events: out, done: hero.health >= 4 };
@@ -153,7 +153,7 @@ window.QT_RULES = (() => {
       f.guard = false;
       hero.health = Math.min(4, hero.health + n);
       out.push({ roll: { la: `${def.short}: Prowess`, na: f.dice.pro, a, lb: `Your ${STAT[s]}`, nb: die, b }, hurt: n,
-        say: n ? `${def.short} gets you: ${a.total} against ${b.total}. ${band(n)}` : `${def.short} rolls ${a.total} against your ${b.total}. Nothing gets through.` });
+        say: n ? `${def.short} ${def.plural ? 'get' : 'gets'} you: ${a.total} against ${b.total}. ${band(n)}` : `${def.short} rolls ${a.total} against your ${b.total}. Nothing gets through.` });
     }
     f.swing = () => { const out = []; swing(out); return out; };
 
