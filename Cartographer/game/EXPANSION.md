@@ -297,7 +297,7 @@ they own.
 
 ## Faces, names, light and comforts
 
-*Asked for by Ash, 23 December. Not built, except where it says so.*
+*Asked for by Ash, 23 December.*
 
 | | What | What is there now | What to do |
 |---|---|---|---|
@@ -536,18 +536,20 @@ clothes are guesses.
 When it is ready, put the game on Vercel, at `qt.aeldritch.com`, where anybody
 can play it and the address does not change.
 
-- There is nothing to build. The game is plain files, so the project serves this
-  folder as it is, without `tools/` and the plans.
-- `index.html` has no doctype, character set or viewport line of its own. The
-  artifact page adds them, and so does `tools/serve.mjs`. Here it needs them
-  written in, or a phone shows the whole thing tiny.
+- **The folder for it is ready to make**, and nothing has been put up:
+  `node game/tools/build-site.mjs <folder>`. It copies only what the page loads,
+  without `tools/` and the plans, and writes in what the artifact page adds by
+  itself: doctype, character set, and the line that stops a phone showing the
+  whole thing tiny. Vercel then serves that folder as it is.
 - Somebody with access to the domain has to add the DNS record that Vercel asks
   for.
 - **Other players will not appear there as it stands.** Seeing who else is in the
   world uses a feature of the Claude artifact page. The public page needs a small
   service of its own for that, or it goes out as a game for one.
-- It needs a title, a description and a picture for when the link is shared, an
-  icon, and a line saying whose world this is.
+- The title, the description, the picture for when the link is shared and the
+  icon are written in by the same script. The description says that this is the
+  world of the Questing Time campaign. How John would like to be credited, if at
+  all, is for him to say.
 - Saves do not move over from the artifact page or a local copy, because a
   browser keeps them by address.
 
