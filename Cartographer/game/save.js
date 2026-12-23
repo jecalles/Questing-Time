@@ -35,7 +35,7 @@ window.QT_SAVE = (() => {
       for (const i of Object.keys(s.items)) for (const id of (W.items[i] || {}).learn || []) s.known[id] = 1;
     }
     // from before you could choose how you look
-    if (!s.body) s.body = bodyFor(s.race, s.kit || 0);
+    s.body = { ...bodyFor(s.race, s.kit || 0), ...s.body }; // the lists have grown since some of them
     for (const [id, f] of Object.entries(W.factions)) if (s.align[id] === undefined) s.align[id] = 1 + (f.kin.includes(s.race) ? 1 : 0);
     // the ground may have changed under somebody since
     const row = W.maps[s.map] && W.maps[s.map].rows[s.y], c = row && W.legend[row[s.x]];

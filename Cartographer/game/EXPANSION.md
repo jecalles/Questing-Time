@@ -302,9 +302,9 @@ they own.
 | | What | What is there now | What to do |
 |---|---|---|---|
 | a | **Portraits** when you talk to somebody | *Built.* A face beside the words, or above them on a phone, drawn from the same fields as the figure, with a blink. Signs have none. Everybody is calm, unless their faction counts you an ally (pleased) or an enemy (cross). The party is always calm | Lines where somebody is plainly pleased or cross can say so with `mood: 'pleased'` or `mood: 'cross'`. None do yet |
-| b | **Real names** from the lore | Two of the fifteen people have a canon name: Robert and Matthew Barley | See [Names](#names) below |
+| b | **Real names** from the lore | *Built.* Ask somebody their name, and most people will tell you | See [Names](#names) below |
 | c | **Full screen** | *Built.* Nothing is left outside the game screen, and F or a switch fills the display with it. See [Full screen](#full-screen) below | |
-| d | **Times of day** you can see | *Partly built.* Light changes by the hour: dawn, day, dusk, night. Windows and street lamps come on, and fireflies come out. Shadows are long early and late, market stalls are covered at night, some windows go dark after half past ten, and fights take the hour | Next: people indoors at night |
+| d | **Times of day** you can see | *Built.* Light changes by the hour: dawn, day, dusk, night. Windows and street lamps come on, and fireflies come out. Shadows are long early and late, market stalls are covered at night, some windows go dark after half past ten, and fights take the hour. After dark most people go in: see [After dark](#after-dark) below | |
 | e | **Weather** | *Built.* `weather.js` decides rain, storm, wind or snow from the game's clock alone, so it is the same for everybody. A little over half of days have a spell, a few hours long; the first day never does. It is drawn on the maps and behind outdoor fights, and it changes the background sound. Rooms and the party's camp stay dry. It never blocks a job. Thirty-five people have a line for each kind, said once a day | |
 | f | **Keys for the Sheet** | *Built.* 1 to 7 open and turn to Sheet, Bag, Jobs, Codex, Notes, Sound and Help. Left and right turn the page. B, J, C and H open Bag, Jobs, Codex and Help. The numbers are shown on the tabs | |
 | h | **Animalese**: chattering speech | *Built, and not yet listened to.* Vowels and consonants from the letters on the screen, about in time with them. | What was asked: sound like a voice and not a beep. Pitch and speed come from who they are: high and quick for a Munchkin, low and slow for a dwarf. See [More like a voice](#more-like-a-voice) below |
@@ -357,20 +357,34 @@ the browser does not allow it, which may include the shared page. There, the
 game fills the page instead. The picture scales by whole pixels, so it stays
 sharp.
 
+### After dark
+
+**Built.** From seven in the evening until six, most of the people who were made
+up for the game leave the street. `nights` in world.js says where they go.
+
+- Three of them, and the stone carver once the bridge is up, are in the Tavern,
+  and have something to say about it.
+- The rest are at home. There is light under the door, and you can knock. If two
+  people live there, you say who you want.
+- **Everybody who has a job to give can be found all night.** A job that needs
+  somebody outside keeps them outside. Wat will let you start in the morning.
+- Nobody goes in while you are looking. It is settled when you walk on to a map.
+- Nobody from the vault is moved. The Red Line, the Station and the students on
+  the quad do not go to bed.
+
 ### Names
 
-- **Canon already:** Robert, Matthew Barley.
+**Built.** `names` in world.js has them. "Their name" is the first thing under
+Ask about, until they have told you. After that the game uses it.
+
+- **Canon already:** Robert, Matthew Barley, and the people of the later chapters
+  who are in the vault.
 - **The shopkeep** is in the vault (cheerful, helpful, unassuming) with no name.
-  That may be on purpose, so the game keeps it that way for now.
-- **The other twelve** were invented for the game. No canon name belongs to
-  them, and a canon name must not be put on an invented person. Two ways on:
-  - *Swap in a canon person* where one fits the spot. Penny, a first-year in
-    Abjuration, belongs in the College's writing room, where the vault has her,
-    and not on the square.
-  - *Give the rest made-up names*, marked `made: true` like everything else
-    invented.
-- Until you have met somebody, the game can go on calling them "Old woman". The
-  name shows once they have told you it.
+  That may be on purpose, so you cannot ask.
+- **Everybody else** was invented, and so is their name. `check-world.mjs` stops
+  if one of those names is anywhere in the vault, or is used twice.
+- Not everybody says. The old woman in Hamlet gives hers when the petition is
+  done, the corner kid when the Red Line likes you, and two people never do.
 
 ### More like a voice
 
@@ -406,7 +420,8 @@ day. Mood shifts it, using the `pleased` and `cross` that portraits have already
 - It needs a listening test with Ash before it goes to everybody, because a
   voice that is nearly right is worse than a beep.
 
-**Order.** What is left is names (b), and people indoors at night (d).
+**Order.** Everything in the table is built. What is left is for the voices to be
+listened to.
 
 ## The save, the player and the public page
 
@@ -437,7 +452,7 @@ accounts, which are not planned.
 on the screen once `art.js` has it (`BODY`, `bodyFor` and `heroLook`). Until then
 only your clothes change.
 
-The creator shows your character as you change them: the figure from the
+**Built.** The creator shows your character as you change them: the figure from the
 world, turning round, beside the talking portrait.
 
 It borrows its shape from the one in `trip-planner` (`docs/PORTRAITS.md` there),
@@ -449,6 +464,7 @@ people in code, so each choice is a few numbers handed to `art.js`.
 | Name, race | As now. Race still sets the dice, and it sets size, ears and the skin tones on offer |
 | Skin | Notches, with no names, in no order of better or usual |
 | Build | Notches, with no names |
+| Face | Notches: eyes, nose, freckles |
 | Hair, and beard | Styles, "none" among them, for everybody |
 | Hair colour, clothes colour | From the game's own palette |
 | One thing worn | A hat, glasses, a scarf, or nothing |
@@ -511,7 +527,9 @@ clothes are guesses.
 - It holds still for anybody who has asked for less motion.
 - It draws in code like everything else. `engine.js` hands over the hour, the
   weather, the moon and whether the bridge is mended.
-- Still to do: one frame of it makes the picture for when the link is shared.
+- `tools/build-pictures.mjs` makes one frame of it into `share.png`, the picture
+  for when the link is shared. It shows the players' characters, so it stays off
+  any public page until each of them has agreed.
 
 ### The public page
 

@@ -43,6 +43,8 @@ of the `topics` in world.js that a line, sign, flyer or rumour has taught you
 is what they say to everything else.
 
 What people say about the weather is in `smalltalk`, one line for each kind.
+Where they go after dark is in `nights`, and what they are called once they have
+told you is in `names`. Both are only for people who were made up for the game.
 They say it once a day, before anything else.
 
 ## The party
@@ -142,6 +144,7 @@ the Cartographer's map. Anything the Cartographer marks secret is left out.
 node game/tools/check-world.mjs   # exits, signs, people and vault citations
 node game/tools/check-sound.mjs   # every tune adds up, every sound exists
 node game/tools/check-voice.mjs   # every line can be spoken, in the time there is
+node game/tools/build-pictures.mjs # share.png and icon.png again, from the drawing code. Needs Chrome
 node game/tools/check-saves.mjs   # an old saved game still loads, and nothing in it is lost
 node game/tools/sim-fights.mjs    # plays every fight thousands of times, per race
 ```

@@ -24,6 +24,8 @@ for (const calm of [false, true]) {
     const w = Math.max(...map.rows.map((r) => r.length)), h = map.rows.length;
     const cells = map.rows.map((r) => [...r.padEnd(w, ' ')].map((ch) => W.legend[ch] || W.legend[' '])), m = { ...map, id, w, h, cells };
     const npcs = W.npcs.filter((n) => n.map === id).map((n) => ({ def: n, x: n.x, y: n.y, dir: n.dir || 0 }));
+    // the fullest it gets: whoever comes in for the evening as well
+    for (const n of W.npcs) { const k = W.nights.people[n.id]; if (k && k.map === id) npcs.push({ def: { ...n, x: k.x, y: k.y, dir: k.dir }, x: k.x, y: k.y, dir: k.dir || 0 }); }
     const open = (x, y) => y >= 0 && y < h && x >= 0 && x < w && !cells[y][x].solid;
     const plain = (x, y) => open(x, y) && !cells[y][x].use && !(m.warps && m.warps[`${x},${y}`]);
     const at = (x, y) => npcs.some((n) => n.x === x && n.y === y);

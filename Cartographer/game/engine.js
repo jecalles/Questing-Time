@@ -96,7 +96,8 @@
         const drawn = (k) => (k.or && !art[k.g] ? { ...k, g: k.or } : k), c = drawn(W.legend[ch]); // art.js may not have this one yet
         return c.alt ? { ...c, alt: c.alt.map(drawn) } : c;
       }));
-      maps[id] = { ...m, id, w, h: m.rows.length, cells, npcs: W.npcs.filter((n) => n.map === id).map((n) => ({ def: n, x: n.x, y: n.y, dir: n.dir || 0 })) };
+      maps[id] = { ...m, id, w, h: m.rows.length, cells, npcs: [...W.npcs.filter((n) => n.map === id).map((n) => ({ def: n, x: n.x, y: n.y, dir: n.dir || 0 })),
+        ...W.npcs.filter((n) => (W.nights.people[n.id] || {}).map === id).map((n) => { const k = W.nights.people[n.id]; return { def: n, x: k.x, y: k.y, dir: k.dir || 0, guest: true }; })] };
     }
   }
   let cur = null;
@@ -105,7 +106,23 @@
   /** A cell as it is now: the first `alt` whose flag is set takes over. */
   const now = (c) => (c && c.alt && S && c.alt.find((a) => S.flags[a.flag])) || c;
   const solid = (c) => !c || (c.solid && !gone(c));
-  const here = (n) => !n.def.when || (S && n.def.when(S)); // some people only turn up later
+  const here = (n) => (!n.def.when || (S && n.def.when(S))) && !!n.guest === !!n.in; // some people only turn up later, and some go in at night
+  // After dark most people go in: to the Tavern, or home, where they come to the door. `nights` in world.js says who.
+  // It is settled when you walk on to a map, so nobody vanishes while you are looking.
+  const nightNo = () => Math.floor((S.clock - 12) / 24);
+  function goIn() {
+    const late = CHART.isNight(S.clock);
+    for (const m of Object.values(maps)) for (const n of m.npcs) {
+      const k = W.nights.people[n.def.id]; if (!k) continue;
+      const was = n.in; n.in = late && !(k.out && k.out(S));
+      if (was && !n.in && !n.guest && m === cur && Math.abs(P.x - n.x) + Math.abs(P.y - n.y) < 1) n.in = true; // you are standing where they stand
+    }
+  }
+  /** Who will come to the door at x, y. */
+  const behind = (m, x, y) => m.npcs.filter((n) => { const k = n.in && !n.guest && W.nights.people[n.def.id]; return k && k.door === `${x},${y}` && (!n.def.when || n.def.when(S)) && !(k.shy && k.shy(S)); });
+  const homes = (m) => m.npcs.filter((n) => n.in && !n.guest && W.nights.people[n.def.id].door).map((n) => W.nights.people[n.def.id].door.split(',').map(Number)).filter(([x, y]) => behind(m, x, y).length);
+  /** What you call somebody: what they told you, or else what you can see. */
+  const called = (def) => (S && S.heard[`name:${def.id}`] && W.names.people[def.id] ? W.names.people[def.id].name : def.name);
   const npcAt = (m, x, y) => m.npcs.find((n) => n.x === x && n.y === y && here(n));
 
   // ======================================================== time and the map
@@ -205,9 +222,11 @@
     cur = maps[mapId];
     Object.assign(P, { x, y, px: x * TS, py: y * TS, dir, moving: false });
     S.map = mapId; S.x = x; S.y = y; S.dir = dir;
+    goIn();
     $('#place').textContent = cur.name;
     $('#place-sub').textContent = cur.sub || '';
     ink(cur.place); drawMoonChip(); sketch();
+    if (homes(cur).length && S.heard.late !== nightNo()) { S.heard.late = nightNo(); toast('It is late, and most people have gone in. You can knock where there is somebody at home.'); }
     refreshHud(); announce();
   }
 
@@ -309,7 +328,7 @@
     P.dir = dir;
     const nx = P.x + DIRS[dir][0], ny = P.y + DIRS[dir][1], c = cell(cur, nx, ny);
     if (solid(c) || npcAt(cur, nx, ny)) {
-      if (c && c.bump && !gone(c) && performance.now() - lastBump > 1800) { lastBump = performance.now(); SND.fx('bump'); const b = (cur.bumps || {})[c.bump] || 'Not this way.'; toast(b.say || b); pencil(b.mark); learn(b.learn); }
+      if (c && c.bump && !gone(c) && performance.now() - lastBump > 1800) { lastBump = performance.now(); SND.fx('bump'); const b = behind(cur, nx, ny).length ? 'There is a light under the door. You could knock.' : (cur.bumps || {})[c.bump] || 'Not this way.'; toast(b.say || b); pencil(b.mark); learn(b.learn); }
       return;
     }
     P.moving = true; P.tx = nx; P.ty = ny;
@@ -334,12 +353,29 @@
     S.heard[key] = day;
     return [{ say: mine[w.kind], made: true }];
   }
+  /** What somebody says in the Tavern of an evening, the first time you find them there that night. */
+  function evening(n) {
+    const key = `eve:${n.def.id}`;
+    if (!n.guest || S.heard[key] === nightNo()) return [];
+    S.heard[key] = nightNo(); return W.nights.people[n.def.id].say;
+  }
+  function knock(who) {
+    return script([{ who: '', say: 'You knock.', fx: 'knock' }, async () => {
+      let n = who[0];
+      if (who.length > 1) {
+        const o = await choose([...who.map((k) => ({ label: `Ask for ${called(k.def)}.`, n: k })), { label: 'Say sorry, and go.' }]);
+        if (!o.n) return; n = o.n;
+      }
+      await run([...W.nights.people[n.def.id].say, ...weatherTalk(n.def), ...[].concat(n.def.talk)], n.def);
+    }]);
+  }
   function interact() {
     const fx = P.x + DIRS[P.dir][0], fy = P.y + DIRS[P.dir][1];
     let n = npcAt(cur, fx, fy);
     const c = cell(cur, fx, fy);
     if (!n && c && c.counter) n = npcAt(cur, fx + DIRS[P.dir][0], fy + DIRS[P.dir][1]);
-    if (n) { if (!n.def.away) n.dir = 3 - P.dir; return script([...weatherTalk(n.def), ...[].concat(n.def.talk)], n.def); }
+    if (n) { if (!n.def.away) n.dir = 3 - P.dir; return script([...evening(n), ...weatherTalk(n.def), ...[].concat(n.def.talk)], n.def); }
+    const door = behind(cur, fx, fy); if (door.length) return knock(door);
     if (c && c.use && !gone(c)) {
       if (c.use === 'sign') { const t = (cur.signs || {})[`${fx},${fy}`]; if (t) { S.heard[`sign:${S.map}:${fx},${fy}`] = 1; script([{ who: '', say: t.say || t, mark: t.mark, learn: t.learn }]); } return; }
       if (W.uses[c.use]) script(W.uses[c.use]);
@@ -390,7 +426,7 @@
     things.sort((a, b) => a.y - b.y);
     for (const th of things) th.draw();
     for (const [dx, dy, name] of over) ctx.drawImage(art[name], dx, dy);
-    drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, night: CHART.isNight(S.clock), hour: S.clock % 24, weather: weatherNow() });
+    drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, night: CHART.isNight(S.clock), hour: S.clock % 24, weather: weatherNow(), home: homes(m) });
     drawDark(m, cx, cy, t);
     placeTags(cx, cy);
   }
@@ -636,7 +672,7 @@
       api.give(id);
       return [{ who: '', say: `You pocket the ${W.items[id].name}.` }];
     },
-    rest() { if (S.health <= 2) S.health = 0; S.clock = CHART.morning(S.clock); SND.fx('sleep'); drawMoonChip(); refreshHud(); },
+    rest() { if (S.health <= 2) S.health = 0; S.clock = CHART.morning(S.clock); goIn(); SND.fx('sleep'); drawMoonChip(); refreshHud(); },
     night: () => CHART.isNight(S.clock),
     heal(n) { S.health = Math.max(0, S.health - n); refreshHud(); },
     setQuest(id, stage) {
@@ -658,7 +694,7 @@
     /** Night Vision: no lamp needed. */
     sees: () => seesInDark(),
     /** The night goes by, and mends nothing. */
-    overnight() { S.clock = CHART.morning(S.clock); drawMoonChip(); refreshHud(); },
+    overnight() { S.clock = CHART.morning(S.clock); goIn(); drawMoonChip(); refreshHud(); },
     /** Wait for the evening, if it is not dark yet. */
     untilDark() { if (!CHART.isNight(S.clock)) S.clock = Math.floor(S.clock / 24) * 24 + 21; drawMoonChip(); refreshHud(); },
     /** Whose door you are facing, from the map's `doors`. */
@@ -687,7 +723,7 @@
         const who = st.who !== undefined ? st.who : npc ? npc.name : '';
         const sense = npc && npc.faction && st.who === undefined && can('ancient') ? `you sense: ${TIERS[S.align[npc.faction]]}` : '';
         pencil(st.mark); learn(st.learn);
-        await say(who, typeof st.say === 'function' ? st.say(S) : st.say, st.quote || sense, voiceOf(st, who, npc), faceOf(st, npc));
+        await say(who && npc && who === npc.name ? called(npc) : who, typeof st.say === 'function' ? st.say(S) : st.say, st.quote || sense, voiceOf(st, who, npc), faceOf(st, npc));
         continue;
       }
       if (st.menu) {
@@ -882,17 +918,25 @@
     for (;;) {
       const known = [...Object.keys(W.topics).filter((id) => S.known[id]), ...Object.keys(W.places).filter((id) => S.marks[id])];
       const yes = known.filter((id) => about[id]), no = known.filter((id) => !about[id]);
+      const mine = W.names.people[npc.id], asked = mine && !S.heard[`name:${npc.id}`];
       const id = await openPanel('ask', (el, done, onClose) => {
         onClose(() => done());
         const chip = (k) => { const heard = S.heard[`${npc.id}:${k}`]; return h('button', { type: 'button', class: heard ? 'heard' : '', 'data-first': k === last, text: subject(k), onclick: () => done(k), 'aria-label': subject(k) + (heard ? ', asked already' : '') }); };
-        el.append(h('h2', { text: 'Ask about' }), h('p', { class: 'kicker', text: npc.name }),
+        el.append(h('h2', { text: 'Ask about' }), h('p', { class: 'kicker', text: called(npc) }),
+          asked ? h('div', { class: 'chips' }, h('button', { type: 'button', class: S.heard[`no-name:${npc.id}`] ? 'heard' : '', 'data-first': last === 'name', text: 'Their name', onclick: () => done('name') })) : '',
           yes.length ? h('div', { class: 'chips' }, yes.map(chip)) : h('p', { class: 'kicker', text: known.length ? 'Nothing you know of seems to interest them.' : 'You have not heard about anything yet. Read signs, take flyers, buy an ale.' }),
           no.length && all ? h('div', {}, h('h3', { text: 'They may not know' }), h('div', { class: 'chips' }, no.map(chip))) : '',
           h('div', { class: 'acts' }, no.length && !all ? h('button', { type: 'button', class: 'quiet', text: 'Something else', onclick: () => { all = true; done('more'); } }) : '', h('button', { type: 'button', class: 'quiet', text: 'That is all', onclick: () => done() })));
       });
       if (!id) return;
       if (id === 'more') continue;
-      SND.fx('pick'); last = id; S.heard[`${npc.id}:${id}`] = 1;
+      SND.fx('pick'); last = id;
+      if (id === 'name') { // some people will not say, or not yet
+        const tells = mine.name && (!mine.when || mine.when(S));
+        await run(tells ? mine.say : mine.not, npc);
+        S.heard[`${tells ? '' : 'no-'}name:${npc.id}`] = 1; dlg.hidden = true; save(); continue;
+      }
+      S.heard[`${npc.id}:${id}`] = 1;
       const a = about[id], lines = a && a.say && (typeof a.say === 'function' ? a.say(S, api) : a.say);
       if (!a) await run([typeof npc.shrug === 'string' ? { say: npc.shrug } : npc.shrug], npc);
       else if (a.steps) await run(a.steps, npc);
@@ -1169,12 +1213,13 @@
     return c;
   }
   const whereabouts = (s) => `Day ${CHART.dayOf(s.clock)}. ${W.maps[s.map].name}.`;
-  const LABELS = { build: 'Build', skin: 'Skin', hair: 'Hair', beard: 'Beard', tint: 'Hair colour', cloth: 'Clothes', worn: 'Wearing' };
+  const LABELS = { build: 'Build', skin: 'Skin', face: 'Face', hair: 'Hair', beard: 'Beard', tint: 'Hair colour', cloth: 'Clothes', worn: 'Wearing' };
   /** How many there are to choose from, and what one of them is called. */
   const choices = (k, r) => (typeof BODY[k] === 'number' ? BODY[k] : (Array.isArray(BODY[k]) ? BODY[k] : BODY[k][r] || []).length);
   /** The screen where you say who you are. `back` is what to do instead. */
   function creator(el, done, back) {
-    const roll = (n) => Math.floor(Math.random() * n), any = (r) => Object.fromEntries(Object.keys(BODY).map((k) => [k, roll(choices(k, r))]));
+    const roll = (n) => Math.floor(Math.random() * n), bare = { beard: 0.6, worn: 0.45 }; // most people have no beard, and a good many no hat
+    const any = (r) => Object.fromEntries(Object.keys(BODY).map((k) => [k, Math.random() < (bare[k] || 0) ? 0 : roll(choices(k, r))]));
     const races = Object.keys(W.races); let chosen = races[roll(races.length)], body = any(chosen), turned = 0;
     const figure = h('canvas', { class: 'figure', width: 128, height: 160, role: 'img', 'aria-label': 'Your character, turning round' }), bust = h('div', { class: 'bust' });
     const info = h('div', { class: 'raceinfo' }), rows = h('div', { class: 'looks' });
@@ -1192,7 +1237,7 @@
         const word = one ? one.name : '';
         b.setAttribute('aria-label', `${LABELS[k]}: ${word || `${at + 1} of ${n}`}. Left and right change it.`);
         b.replaceChildren(h('span', { class: 'what', text: LABELS[k] }), h('span', { class: 'less', text: '\u2039' }),
-          h('span', { class: 'is' }, hex ? h('i', { class: 'swatch', style: `background:${hex}` }) : null, word ? h('b', { text: word }) : h('span', { class: 'pips' }, Array.from({ length: n }, (_, i) => h('i', { class: i === at ? 'on' : '' })))), h('span', { class: 'more-of', text: '\u203a' }));
+          h('span', { class: 'is' }, hex ? h('i', { class: 'swatch', style: `background:${hex}` }) : null, word ? h('b', { text: word }) : h('span', { class: n > 8 ? 'pips many' : 'pips' }, Array.from({ length: n }, (_, i) => h('i', { class: i === at ? 'on' : '' })))), h('span', { class: 'more-of', text: '\u203a' }));
       }
       const r = W.races[chosen];
       info.replaceChildren(h('p', { text: r.blurb }),

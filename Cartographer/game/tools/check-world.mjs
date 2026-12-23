@@ -5,7 +5,7 @@
  *
  * Exits non-zero if anything is wrong.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -33,7 +33,9 @@ for (const [id, m] of Object.entries(W.maps)) {
   const h = m.rows.length, w = m.rows[0].length;
   const at = (x, y) => W.legend[(m.rows[y] || '')[x]];
   const solid = (x, y) => { const c = at(x, y); return !c || (c.solid && !(c.alt || []).some((a) => !a.solid)); }; // some open up later
-  const people = W.npcs.filter((n) => n.map === id);
+  const inside = Object.entries(W.nights.people).filter(([, k]) => k.map === id).map(([who, k]) => ({ id: `${who} (at night)`, x: k.x, y: k.y }));
+  const people = [...W.npcs.filter((n) => n.map === id), ...inside];
+  for (const n of inside) if (people.some((p) => p !== n && p.x === n.x && p.y === n.y)) no(id, n.id, 'is on top of somebody');
 
   m.rows.forEach((r, y) => {
     if (r.length !== w) no(id, 'row', y, 'is the wrong length');
@@ -77,6 +79,10 @@ for (const [id, m] of Object.entries(W.maps)) {
     || ((at(x + a, y + b) || {}).counter && seen.has(`${x + 2 * a},${y + 2 * b}`)));
   for (const k of Object.keys(m.warps || {})) if (!seen.has(k)) no(id, 'exit cannot be reached at', k);
   for (const n of people) if (!beside(n.x, n.y)) no(id, n.id, 'cannot be spoken to');
+  for (const [who, k] of Object.entries(W.nights.people)) if (k.door && (W.npcs.find((n) => n.id === who) || {}).map === id) {
+    const [x, y] = xy(k.door);
+    if ((at(x, y) || {}).bump !== 'locked') no(id, who, 'has no door at', k.door); else if (!seen.has(`${x},${y + 1}`)) no(id, who, 'lives behind a door that cannot be reached');
+  }
   const uses = {};
   m.rows.forEach((r, y) => [...r].forEach((ch, x) => { const u = (W.legend[ch] || {}).use; if (u) uses[u] = uses[u] || beside(x, y); }));
   for (const [u, ok] of Object.entries(uses)) if (!ok) no(id, u, 'cannot be reached');
@@ -155,6 +161,31 @@ for (const [id, set] of Object.entries(W.smalltalk.lines)) {
   if (!n) { no('small talk for nobody:', id); continue; }
   if (n.party) no(id, 'should not have small talk');
   for (const k of ['rain', 'storm', 'wind', 'snow']) if (!set[k]) no(id, 'has nothing to say about', k);
+}
+
+// Where people go at night, and what they are called: only people who were made up, and everybody has something to say.
+const vaultText = [];
+const readAll = (dir) => { for (const f of readdirSync(dir, { withFileTypes: true })) { if (f.name.startsWith('.') || f.name === 'Cartographer') continue; const p = join(dir, f.name); if (f.isDirectory()) readAll(p); else if (f.name.endsWith('.md')) vaultText.push(f.name, readFileSync(p, 'utf8')); } };
+readAll(vault); const canon = vaultText.join('\n');
+for (const [id, k] of Object.entries(W.nights.people)) {
+  const n = W.npcs.find((p) => p.id === id);
+  if (!n) { no('a night for nobody:', id); continue; }
+  if (n.party || new RegExp(`\\b${n.name}\\b`).test(canon) && /[A-Z]\w+ [A-Z]/.test(n.name)) no(id, 'is in the vault, and must not be moved');
+  if (!k.gone && !(k.say || []).length) no(id, 'has nothing to say at night');
+  if (!k.gone && !k.door && !W.maps[k.map]) no(id, 'goes nowhere at night');
+}
+const called = new Set(W.npcs.map((n) => n.name));
+for (const [id, k] of Object.entries(W.names.people)) {
+  const n = W.npcs.find((p) => p.id === id);
+  if (!n) { no('a name for nobody:', id); continue; }
+  if (n.party || !n.about) no(id, 'cannot be asked for a name');
+  if (!k.name && !k.not) no(id, 'neither tells you nor refuses');
+  if (k.name && !(k.say || []).length) no(id, 'does not say it');
+  if (k.when && !k.not) no(id, 'has nothing to say until then');
+  if (!k.name) continue;
+  if (called.has(k.name)) no(id, 'has the same name as somebody:', k.name);
+  called.add(k.name);
+  for (const w of k.name.split(' ')) if (new RegExp(`\\b${w}\\b`).test(canon)) no(id, 'has a name that is in the vault:', w);
 }
 
 // Conditions in scripts name real factions and real jobs.

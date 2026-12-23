@@ -236,6 +236,7 @@ window.QT_SCORE = (() => {
     'step-stone': [{ n: 'white', bp: 2300, q: 1.4, d: 0.03, v: 0.16 }, { w: 'sine', f: [170, 110], d: 0.03, v: 0.12 }],
     'step-wood': [{ w: 'sine', f: [210, 120], d: 0.05, v: 0.3 }, { n: 'pink', bp: 700, q: 1, d: 0.03, v: 0.1 }],
     bump: [{ w: 'sine', f: [130, 80], d: 0.09, v: 0.4 }],
+    knock: [0, 0.17, 0.36].flatMap((at) => [{ w: 'sine', f: [210, 120], t: at, d: 0.07, v: 0.4 }, { n: 'pink', bp: [900, 700], q: 2, t: at, d: 0.04, v: 0.35 }]),
     door: [{ n: 'pink', bp: [500, 900], q: 3, d: 0.16, v: 0.3 }, { w: 'sine', f: [120, 70], t: 0.15, d: 0.1, v: 0.45 }],
     road: [0, 0.28, 0.56, 0.84].map((t, k) => ({ n: 'pink', bp: 850, q: 0.8, t, d: 0.07, v: 0.8 - k * 0.15 })),
     // the College. "They hummed at a natural frequency."

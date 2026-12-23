@@ -2788,6 +2788,7 @@ window.QT_WORLD = (() => {
             { say: 'Every cabbage I have ever picked has gone in one of these. I have never seen where. I hope it is nice.', src: 'Lore/Places/Squishnestashire.md' },
           ]),
           askOr([{ label: want ? 'Thrupp says you have a car to fill.' : 'Can I help you fill that? (A day\'s work)', leave: true, then: [
+            { if: () => api.night(), then: [{ who: '', say: 'You say that you will start first thing. You sleep in the bottom of the car, in the leaves. He wakes you up by filling it.' }, { do: () => api.overnight() }] },
             { say: 'It has got to be full by dark. It is six hundred. I generally count them, and then they go by quicker.', made: true },
             { check: { stat: 'con', dc: 8, label: 'Load six hundred cabbages', planned: true },
               pass: [{ who: '', say: 'Up, and over. Somewhere past four hundred you stop being a person with a cabbage, and are only a place that cabbages go through. It is oddly restful.' }, { do: () => api.earn(150) }, { say: 'That is a silver and a half, and you can have the last one.', mood: 'pleased' }],
@@ -4466,7 +4467,7 @@ window.QT_WORLD = (() => {
       talk: meet('prudence', [
         { say: 'We are not tanners. Nobody here is. It is a name.', made: true },
         { who: '', say: 'You had not said anything. You may have breathed in.' },
-      ], (S) => [{ say: S.quests.washed >= 5 ? ({ up: 'I have been told not to use my own range.', ticket: 'I have told him that spring is a long way off. He says that it is ninety-one teeth.', down: 'I am making a cushion for somebody\'s chair. It has to be a dark colour, because of where it is going.' })[S.flags.washEnd] : 'He is still at that grate. I can see him from the window. I can see him from all of the windows.', made: true }], [
+      ], (S, api) => [{ say: S.quests.washed >= 5 ? ({ up: 'I have been told not to use my own range.', ticket: 'I have told him that spring is a long way off. He says that it is ninety-one teeth.', down: 'I am making a cushion for somebody\'s chair. It has to be a dark colour, because of where it is going.' })[S.flags.washEnd] : api.night() ? 'I have had to put him to bed twice. He goes to the window and waves at the drain.' : 'He is still at that grate. I can see him from the window. I can see him from all of the windows.', made: true }], [
         { label: 'Your boy has asked me to find a tortoise.', if: (S) => S.flags['met:tuck'] && (S.quests.washed || 0) < 3, leave: true, then: [
           { say: 'Oh, he has not.', made: true }, { say: 'It went down in October. In that rain. I heard it go. It went round twice, and then it went.' },
           { say: 'I told him that it had gone to the Shire. It is what my mother told me, about a horse.' },
@@ -4835,5 +4836,72 @@ window.QT_WORLD = (() => {
     bramblebeard: { rain: 'RAIN! On a sailor! It does not know who it is talking to!', storm: 'NOW it is a voyage! Hold on to something! Not that!', wind: 'She wants to be off! Feel her pull! She is a table! But feel her pull!', snow: 'It is snowing in my cup, and I have not thrown away one drop!' },
   } };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, rumours, notes, smalltalk, plans };
+  // Where people are after dark, from seven until six. Only invented people:
+  // nobody from the vault is moved. Two sorts:
+  //   { map, x, y, dir, say }  in that room, with something to say the first time
+  //   { door: 'x,y', say }     at home, behind that door. Knock, and they come
+  // and { gone: true } for somebody with nowhere we can follow. `out(S)` keeps
+  // them where they are by day, when a job needs it, and `shy(S)` keeps them
+  // from the door. Everybody who has a job to give can be found all night. The
+  // Red Line, the Station and the students on the quad do not go to bed, and a
+  // few others have their reasons.
+  const nights = { made: true, people: {
+    student: { map: 'drum', x: 11, y: 5, dir: 0, say: [{ say: 'It is quieter in here than in the College. Nobody has exploded for an hour.' }] },
+    farmer: { map: 'drum', x: 7, y: 4, dir: 3, say: [{ say: 'I have sold the squash. This is the squash.' }, { who: '', say: 'You are shown an ale.' }] },
+    dwarf: { map: 'drum', x: 3, y: 5, dir: 0, say: [{ say: 'I am not on until six. Do not say "train" to me.' }] },
+    carver: { map: 'drum', x: 13, y: 4, dir: 2, out: (S) => !S.flags.bridged, say: [{ who: '', say: 'The stone carver is reading the wall. There is nothing written on it.' }, { say: 'Nobody has carved it. I like to look at one, now and then, before somebody does.' }] },
+    mapmaker: { door: '10,21', say: [{ who: '', say: 'The assistant mapmaker opens the door, with a candle in one hand and a pen in the other. It is not clear how.' }] },
+    farmhand: { gone: true },
+    elder: { door: '18,6', say: [{ who: '', say: 'The door opens before you have finished. She was on the other side of it.' }, { say: 'Nobody has knocked on that since the letter. Come where I can see you.' }] },
+    mistfarmer: { door: '6,13', say: [{ who: '', say: 'The Munchkin farmer opens the top half of the door. The bottom half would have done.' }] },
+    child: { door: '15,13', say: [{ who: '', say: 'Somebody says that it is far too late. Then the letter box opens, and there are two eyes in it.' }, { say: 'I am asleep.' }] },
+    lastfarmer: { door: '24,7', say: [{ who: '', say: 'The farmer looks out of the window first, and up, and then opens the door.' }] },
+    thrupp: { door: '6,11', out: (S) => S.quests.petition === 2 && !!S.flags.westWork, say: [{ who: '', say: 'Gammer Thrupp opens the door in a shawl, with the handbell under her arm. She takes it in at night. There are seven people who would like to move it.' }] },
+    nell: { door: '6,11', say: [{ who: '', say: 'Nell comes down in a nightshirt with a cabbage on it.' }] },
+    wat: { door: '27,11', say: [{ who: '', say: 'Wat has to bend down to look out of his own door.' }, { say: 'I was only counting them. It sends me off.' }] },
+    onley: { door: '8,5', say: [{ who: '', say: 'The door opens, and the smell comes out, and then Josper Onley.' }] },
+    sib: { door: '23,5', say: [{ say: 'Is it a letter?' }, { who: '', say: 'You say that it is not a letter.' }, { say: 'No. Well. You had better come in off the step.' }] },
+    tam: { door: '23,5', say: [{ who: '', say: 'Tam comes to the door with half a rope of onions, still plaiting it. Tam lodges here, and pays in rope.' }] },
+    tansy: { door: '25,8', say: [{ who: '', say: 'Your knuckles stay on the door. Tansy opens it with a warm knife. She has done this before.' }] },
+    hesper: { door: '3,14', out: (S) => !S.flags.netEnd, say: [{ who: '', say: 'Hesper Brack opens the door with her boots on. You have never seen her with them off, and nor has anybody.' }] },
+    lugg: { door: '3,14', say: [{ who: '', say: 'Ivo Lugg has the back room. He writes down the time that you knocked.' }] },
+    dob: { door: '13,14', out: (S) => !S.flags.netEnd, say: [{ who: '', say: 'The door opens, and it is full of Dob.' }] },
+    littledob: { door: '13,14', out: (S) => !S.flags.netEnd, say: [{ who: '', say: 'He is sitting up in bed, in his coat, by the window that looks out at the harbour.' }] },
+    prudence: { door: '6,6', say: [{ who: '', say: 'Prudence Welt opens the door by the width of one eye, sees that it is you, and opens it by the width of two.' }] },
+    tuck: { door: '6,6', shy: (S) => !S.flags['met:tuck'], say: [{ who: '', say: 'There are feet on the stairs, a good many for one boy. He has got his boots on, under his nightshirt, in case.' }] },
+    buckle: { door: '28,6', say: [{ say: 'Come in, come in. No, stand there. That is where the draught stops.' }] },
+  } };
+
+  // What people are called, once you have asked them and they have told you.
+  // Until then the game calls them what you can see. All of these are made up,
+  // for people who were made up, and no name here is one from the vault. The
+  // shopkeep has none on purpose: the vault gives none.
+  //   { name, say }        they tell you
+  //   { ..., when, not }   they tell you once when(S) is true, and until then say `not`
+  //   { not }              they do not tell people
+  const names = { made: true, people: {
+    oldmunchkin: { name: 'Osk Tibble', say: [{ say: 'Osk Tibble. There were a lot of Tibbles, when there was more of it.' }] },
+    student: { name: 'Sorrel Vane', say: [{ say: 'Sorrel Vane. It will be Doctor Vane, if Divination is to be believed. It was full, so I could not ask.' }] },
+    farmer: { name: 'Wilf Marrow', say: [{ say: 'Marrow. Wilf Marrow. Yes. I grow squash. Go on, then, get it over with.' }] },
+    dwarf: { name: 'Corm Ferris', say: [{ say: 'Corm Ferris. If anybody asks who dropped it, you never met me.' }] },
+    cornerkid: { name: 'Jory', when: (S) => S.align.families >= 3, say: [{ say: 'Jory. Do not shout it.' }, { who: '', say: 'You did not shout it. The kid looks up and down the street anyway.' }], not: [{ say: 'I have not got one. Have you got one? Keep it.' }] },
+    mapmaker: { name: 'Perrin Ludd', say: [{ say: 'Perrin Ludd. It is on the sheet. Bottom corner, under the scale. You would need a glass.' }] },
+    mender: { name: 'Fenna Pell', say: [{ say: 'Fenna Pell. You are the first person today who has asked me that before showing me something.' }] },
+    regular: { name: 'Bram', say: [{ say: 'Bram. Same as the stool.' }, { who: '', say: 'You look. Somebody has cut BRAM into the stool.' }] },
+    farmhand: { name: 'Pip Yarrow', say: [{ say: 'Pip Yarrow. It is a weed. My mother liked it.' }] },
+    elder: { name: 'Bettony Marl', when: (S) => S.quests.petition >= 5, not: [{ say: 'I will give you it when there is a town for it to be from.' }],
+      say: [{ say: 'I said that I would tell you when there was a town for it to be from. Well. There is a sheet of paper for it to be from.' }, { say: 'Bettony Marl. It is the first one on the list. You have been carrying it about.' }] },
+    mistfarmer: { name: 'Dunstan Hobb', say: [{ say: 'Dunstan Hobb. You can write it in the mist. It stays for about as long as you would think.' }] },
+    child: { name: 'Merle', say: [{ say: 'Merle. When I am a giant it is going to be MERLE.' }] },
+    lastfarmer: { name: 'Gil Ardley', say: [{ say: 'Gil Ardley. It was going to go on the gate. Then there was a goose.' }] },
+    surveyor: { name: 'Tobin Ell', say: [{ say: 'Tobin Ell. Yes, like the measure. It was this or cloth.' }] },
+    carver: { name: 'Orrin Harrower', say: [{ say: 'Orrin Harrower. Five Rs. I did not choose the trade so much as get a run at it.' }] },
+    queuer: { name: 'Linnet Fry', say: [{ say: 'Linnet Fry. I was going to let you say yours first.' }] },
+    oldelf: { name: 'Ismere', say: [{ who: '', say: 'The old elf tells you. It takes some time. There is a part in the middle that has to be said standing up.' }, { say: 'That is the first half. You may say Ismere.' }] },
+    brow: { name: 'Ansel Crake', say: [{ say: 'Ansel Crake. People say "the one with no eyebrows". There are four of us. We have a table.' }] },
+    doorman: { not: [{ say: 'If you knew that, you would ask for me. And then I would be a visitor.' }] },
+    feywell: { not: [{ say: 'You want me to give you my name? And what would I use?' }] },
+  } };
+
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, rumours, notes, smalltalk, plans, nights, names };
 })();
