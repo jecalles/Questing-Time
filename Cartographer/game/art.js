@@ -2289,6 +2289,243 @@ window.QT_ART = (() => {
   /** Pinched at the crown, down at the front, a band round it. P draws from the corner of a head ten across. */
   function fedora(sp, P) { const B = tones(sp.hatCol || '#5a5060'); P(1, 0, 8, 4, B[2]); P(1, -1, 3, 1, B[3]); P(6, -1, 3, 1, B[2]); P(4, 0, 2, 1, B[0]); P(1, 0, 3, 2, B[3]); P(8, 0, 1, 4, B[1]); P(1, 3, 8, 1, '#2a2030'); P(-2, 4, 14, 1, B[3]); P(-1, 5, 13, 1, B[1]); }
 
+  // ------------------------------------------------------------ making somebody
+  // What the character creator can ask for. A body is a few places in these
+  // lists, kept in saves and sent to other players, so a list only ever grows
+  // at the end. Looks change nothing in the rules. Race still sets the size,
+  // the ears, the wings and the skins on offer; everything else is for everybody.
+  const FACES = 12; // eyes, nose and freckles: the first six are the ones the six colours used to come with
+  const FIGURES = { // across the front, across the side, and whether there is a belly
+    s: [[4, 4], [6, 5], [8, 6], [10, 8], [10, 9, 1]], m: [[4, 4], [6, 5], [8, 6], [10, 8], [10, 9, 1]], d: [[6, 5], [8, 6], [10, 8], [12, 9], [12, 10, 1]],
+  }, STOOD = { s: 1, m: 1, d: 2 }; // the notch each size was drawn at before there were notches
+  const BODY = {
+    build: 5,
+    skin: {
+      human: ['#5a3328', '#7a4a34', '#97603f', '#b57c52', '#cf9a6e', '#e3ae84', '#f0bd92', '#fbdcc0'],
+      munchkin: ['#5e372c', '#7f4e38', '#a0683f', '#bd8358', '#d69f76', '#e8b186', '#f3bf94', '#fddcc4'],
+      highelf: ['#54362e', '#80543c', '#a87650', '#c8986a', '#dcb48a', '#eecaa4', '#fbe3c8', '#f4e6dc'],
+      fey: ['#5a3328', '#8a5a3e', '#b98a5e', '#f6d6b4', '#a8cf9a', '#8cbcc8', '#e8b0c4', '#b8a4d8'],
+      drau: ['#3c3654', '#565078', '#6f6a8c', '#7f74b4', '#9a8fc9', '#b4b0d4', '#8fa0bc', '#c8b8dc'],
+      dwarf: ['#553024', '#7a4a32', '#9c6440', '#b87c50', '#cf9468', '#e2a878', '#f0c09a', '#a89488'],
+    },
+    face: FACES,
+    hair: [['none', 'None'], ['short', 'Short'], ['swept', 'Swept over'], ['tuft', 'Tuft'], ['leafy', 'Leafy'], ['bob', 'Bob'], ['long', 'Long'], ['waves', 'Waves'], ['bun', 'Bun'], ['tail', 'Ponytail'], ['plait', 'Plait'], ['bunches', 'Bunches'], ['curls', 'Curls'], ['cloud', 'Cloud'], ['locs', 'Locs'], ['rows', 'Cornrows'], ['crest', 'Crest']].map(([id, name]) => ({ id, name })),
+    beard: [['none', 'None'], ['full', 'Full'], ['stubble', 'Stubble'], ['tache', 'Moustache'], ['goatee', 'Goatee'], ['trim', 'Trimmed'], ['burns', 'Side whiskers'], ['long', 'Long'], ['plaits', 'Plaited']].map(([id, name]) => ({ id, name })),
+    tint: [['Brown', '#7a4a2c'], ['Ginger', '#d2502f'], ['Straw', '#f2dc84'], ['Mint', '#6fd3a4'], ['Moonlight', '#f1ecff'], ['Chestnut', '#a5622f'], ['Soot', '#383044'], ['Bark', '#4e3230'], ['Auburn', '#8a3530'], ['Slate', '#9694a6'], ['Rose', '#ee8cb8'], ['Sky', '#5f9ee0'], ['Violet', '#8a68c8'], ['Marigold', '#eca436']].map(([name, hex]) => ({ name, hex })),
+    // and: the colour of whatever is worn with it
+    cloth: [['Candyfloss', '#ff7ab8', '#5a74c8'], ['Mint', '#7fe0b0', '#c8584a'], ['Butter', '#ffd166', '#54469a'], ['Sky', '#7fc0ee', '#e8862e'], ['Marmalade', '#e8862e', '#3f7f8a'], ['Lilac', '#b79cf0', '#e2b04a'], ['Brick', '#c2452f', '#e8c878'], ['Moss', '#5f8f4a', '#d86a4a'], ['Ink', '#3f5fa8', '#ffd166'], ['Cream', '#efe4cc', '#c2452f'], ['Plum', '#7a4a86', '#7fe0b0'], ['Leather', '#9a6a42', '#5f8f4a']].map(([name, hex, and]) => ({ name, hex, and })),
+    worn: [['none', 'Nothing'], ['cap', 'Cap'], ['straw', 'Straw hat'], ['pointed', 'Pointed hat'], ['fedora', 'Felt hat'], ['woolly', 'Woolly hat'], ['kerchief', 'Kerchief'], ['flowers', 'Flowers'], ['specs', 'Glasses'], ['scarf', 'Scarf']].map(([id, name]) => ({ id, name })),
+  };
+  const COVERS = { cap: 1, straw: 1, pointed: 1, fedora: 1, woolly: 1, kerchief: 1 }; // hats that sit where the top of the hair would be
+  const dim = (c) => { const [r, g, b] = rgb(c); return r * 0.3 + g * 0.59 + b * 0.11 < 112; };
+  const raceOf = (id) => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(RACE_LOOK, id) ? id : 'human');
+  const notch = (v, n, or) => (Number.isInteger(v) && v >= 0 && v < n ? v : or);
+  /** The body of somebody who only ever chose a race and was given a colour. */
+  function bodyFor(raceId, kit) {
+    const id = raceOf(raceId), L = RACE_LOOK[id], k = notch(kit % KITS.length, KITS.length, 0), tint = BODY.tint.findIndex((t) => t.hex === L.hair);
+    return { build: STOOD[L.size], face: k, skin: BODY.skin[id].indexOf(L.skin), hair: BODY.hair.findIndex((h) => h.id === L.cut), beard: L.beard ? 1 : 0, tint, cloth: k, worn: 0 };
+  }
+  const plain = new Map(), made = new Map(), SHELF = 96;
+  /** Keep the newest n, so that trying everything on does not fill the memory. */
+  function shelve(map, key, v, n) { map.set(key, v); if (map.size > n) map.delete(map.keys().next().value); return v; }
+  /** The look of a made body. Anything missing or out of range is what bodyFor would say: bodies arrive from other people's games. */
+  function heroLook(raceId, body, shades) {
+    const id = raceOf(raceId), b = body && typeof body === 'object' ? body : {};
+    if (!plain.has(id)) plain.set(id, bodyFor(id, 0));
+    const d = plain.get(id), skins = BODY.skin[id], build = notch(b.build, BODY.build, d.build), skin = notch(b.skin, skins.length, d.skin), hair = notch(b.hair, BODY.hair.length, d.hair), beard = notch(b.beard, BODY.beard.length, d.beard), tint = notch(b.tint, BODY.tint.length, d.tint), cloth = notch(b.cloth, BODY.cloth.length, d.cloth), worn = notch(b.worn, BODY.worn.length, 0), face = notch(b.face, FACES, d.face), dark = shades ? 1 : 0;
+    const key = `${id}/${build}/${skin}/${hair}/${beard}/${tint}/${cloth}/${worn}/${face}/${dark}`;
+    if (made.has(key)) return made.get(key);
+    const L = RACE_LOOK[id], C = BODY.cloth[cloth], w = BODY.worn[worn].id, col = BODY.tint[tint].hex, cut = BODY.hair[hair].id, chin = BODY.beard[beard].id;
+    const sp = { size: L.size, skin: skins[skin], hair: col, cut: cut === 'none' ? 'bald' : cut, top: C.hex, legs: '#4a4270', face: L.skin + L.hair + KITS[face % KITS.length] + (face < KITS.length ? '' : face), trim: C.and };
+    if (L.ears) sp.ears = true;
+    if (L.wings) sp.wings = true;
+    if (shades) sp.shades = true;
+    if (build !== STOOD[L.size]) { sp.fig = FIGURES[L.size][build]; sp.bulk = build - STOOD[L.size]; }
+    if (chin !== 'none') { sp.beard = col; if (chin !== 'full') sp.chin = chin; }
+    if (w === 'specs') sp.specs = !shades; // sunglasses go on instead
+    else if (w === 'scarf') sp.scarf = C.and;
+    else if (w !== 'none') { sp.hat = w; sp.hatCol = C.and; if (COVERS[w]) sp.capped = true; }
+    return shelve(made, key, sp, SHELF);
+  }
+
+  // Hair on the figure, over the plain head. Places are counted on the ten by
+  // ten of the head, facing right; hp turns them over for left. behind is drawn
+  // before the body, over after the head. q.cap is the first row not under a hat.
+  const curly = (i, j) => ((i * 5 + j * 3 + 70) % 7 < 2 ? 0.8 : (i * 3 + j * 5 + 60) % 6 < 2 ? -0.8 : 0);
+  /** A round mass of curls, leaving the face clear if asked. */
+  function bush(q, cx, cy, rx, ry, to = 99, face) {
+    for (let j = Math.max(q.cap, Math.ceil(cy - ry)); j <= Math.min(to, cy + ry); j++) for (let i = Math.ceil(cx - rx); i <= cx + rx; i++) {
+      const u = (i - cx) / rx, v = (j - cy) / ry; if (u * u + v * v > 1 || (face && i > 4 && j > 3)) continue;
+      q.hp(i, j, 1, 1, pick4(q.H, 2.3 - u * 0.8 - v * 0.7 + curly(i, j)));
+    }
+  }
+  const curlsAt = (big) => ({
+    behind(q) { if (!q.dir) bush(q, 4.5, 3 - big, 6.4 + big * 1.3, 5.8 + big * 1.2, 8); },
+    over(q) { if (q.dir === 3) bush(q, 4.5, 3.2 - big, 6.4 + big * 1.3, 6 + big * 1.2); else if (q.side) bush(q, 3.4 - big * 0.2, 3 - big, 5.8 + big * 1.3, 5.8 + big * 1.2, 8, true); else bush(q, 4.5, 0.8 - big * 1.4, 5.6 + big, 2.7 + big, 2); },
+  });
+  const wave = [0, 1, 1, 0];
+  const HAIR = {
+    bob: {
+      behind({ hp, H, dir }) { if (!dir) { hp(-1, 4, 2, 6, H[2]); hp(9, 4, 2, 6, H[1]); } },
+      over({ hp, H, dir, side }) {
+        if (side) { hp(-1, 3, 4, 6, H[2]); hp(-1, 3, 1, 6, H[1]); hp(3, 6, 1, 3, H[2]); hp(0, 9, 4, 1, H[1]); hp(1, 4, 1, 4, H[3]); }
+        else if (dir) { hp(-1, 4, 12, 5, H[2]); hp(8, 4, 3, 5, H[1]); hp(0, 9, 10, 1, H[1]); hp(1, 4, 1, 4, H[3]); }
+        else { hp(0, 5, 1, 5, H[2]); hp(9, 5, 1, 5, H[1]); hp(-1, 5, 1, 3, H[3]); }
+      },
+    },
+    waves: {
+      behind({ hp, H, dir }) { if (!dir) for (let j = 4; j < 15; j++) { const o = wave[j & 3]; hp(-1 - o, j, 3, 1, H[2]); hp(-1 - o, j, 1, 1, H[3]); hp(8 + o, j, 3, 1, H[1]); } },
+      over({ hp, H, dir, side }) {
+        if (side) for (let j = 4; j < 15; j++) { const o = wave[j & 3]; hp(-o, j, j > 6 ? 4 : 3, 1, H[2]); hp(-o, j, 1, 1, H[1]); hp(2 - o, j, 1, 1, H[3]); }
+        else if (dir) for (let j = 4; j < 16; j++) { const o = wave[j & 3], n = j > 14 ? 2 : 0; hp(n - o, j, 10 + (o - n) * 2, 1, H[2]); hp(8 + o - n, j, 2, 1, H[1]); for (const i of [2, 5]) hp(i + o, j, 1, 1, H[i < 3 ? 3 : 1]); }
+      },
+    },
+    tail: {
+      behind({ hp, H, dir, cap }) { if (!dir) { if (cap < 0) { hp(3, -2, 5, 3, H[2]); hp(3, -2, 2, 1, H[3]); } hp(10, 5, 2, 6, H[1]); hp(10, 11, 1, 1, H[1]); } },
+      over({ hp, H, dir, side, cap, sp }) {
+        const d = cap < 0 ? 0 : 4;
+        if (side) { hp(-2, d, 2, 3, H[2]); hp(-4, d + 1, 3, 7, H[2]); hp(-4, d + 2, 1, 6, H[1]); hp(-3, d + 1, 1, 5, H[3]); hp(-4, d + 8, 2, 1, H[1]); hp(0, d, 1, 3, sp.trim); }
+        else if (dir) { hp(2, d + 2, 6, 8, H[1]); hp(3, d + 2, 4, 9, H[2]); hp(4, d + 3, 1, 7, H[3]); hp(4, d + 11, 2, 1, H[1]); hp(3, d + 1, 4, 1, sp.trim); }
+      },
+    },
+    plait: {
+      over({ hp, H, dir, side, tall, sp }) {
+        const n = Math.min(4, (tall + 1) >> 1), x = side ? -1 : dir ? 3 : 7, w = dir === 3 ? 4 : 3, y = side || dir ? 6 : 8;
+        for (let i = 0; i < n; i++) { const o = dir === 3 ? 0 : i & 1; hp(x + o, y + i * 2, w, 2, H[i & 1 ? 1 : 2]); hp(x + o, y + i * 2, w - 2, 1, H[3]); hp(x + o + w - 1, y + i * 2 + 1, 1, 1, H[0]); }
+        hp(x + 1, y + n * 2, w - 1, 1, sp.trim); hp(x + 1, y + n * 2 + 1, w - 2, 1, H[1]);
+      },
+    },
+    bunches: {
+      over({ hp, H, side, sp }) {
+        if (side) { hp(0, 4, 4, 1, sp.trim); hp(0, 5, 4, 5, H[2]); hp(0, 5, 1, 5, H[1]); hp(2, 5, 1, 4, H[3]); hp(1, 10, 2, 2, H[1]); return; }
+        for (const m of [0, 1]) { const p = (i, j, w, n, c) => hp(m ? 10 - i - w : i, j, w, n, c); p(-1, 3, 1, 2, sp.trim); p(-4, 3, 3, 6, H[m ? 1 : 2]); p(-4, 4, 1, 4, H[m ? 1 : 3]); p(-3, 2, 2, 1, H[2]); p(-4, 9, 2, 2, H[1]); }
+      },
+    },
+    curls: curlsAt(0),
+    cloud: curlsAt(1.5),
+    locs: {
+      behind({ hp, H, dir }) { if (!dir) for (const [i, n, t] of [[-2, 8, 2], [0, 10, 1], [8, 10, 2], [10, 8, 1]]) { hp(i, 4, 2, n, H[t]); hp(i, 4, 1, n - 1, H[t + 1]); for (let j = 6; j < n + 3; j += 3) hp(i, j, 2, 1, H[t - 1]); } },
+      over({ hp, H, dir, side, cap }) {
+        for (let i = side ? -1 : dir ? -1 : 1; i < (side ? 4 : dir ? 11 : 9); i += 2) {
+          if (cap < 0) hp(i + (dir ? 1 : 0), dir ? 0 : 1, 1, 3, H[1]);
+          if (!dir) continue;
+          const n = 9 + ((i * 3 + 9) % 4), y = side && i > 1 ? 5 : 3; hp(i, y, 2, n, H[2]); hp(i + 1, y, 1, n, H[1]); hp(i, y, 1, 2, H[3]); for (let j = y + 3 + (i & 2) / 2; j < y + n; j += 3) hp(i, j, 2, 1, H[1]); hp(i + 1, y + 1, 1, n - 2, H[0]);
+        }
+      },
+    },
+    rows: {
+      over({ hp, H, dir, side, sp }) {
+        if (side) { for (const [j, i, w] of [[0, 3, 5], [2, 1, 7], [4, 0, 5], [6, 0, 3]]) hp(i, j, w, 1, H[2]); for (const i of [-1, 1]) { hp(i, 7, 1, 5, H[2]); hp(i, 12, 1, 1, sp.trim); } }
+        else if (dir) for (let i = 0; i < 10; i += 2) { hp(i, i % 8 ? 0 : 2, 1, 11 - (i % 8 ? 0 : 2), H[2]); hp(i, 11, 1, 1, sp.trim); }
+        else for (let i = 1; i < 10; i += 2) hp(i, i === 9 ? 2 : 0, 1, i === 9 ? 3 : i % 4 === 3 ? 4 : 5, H[2]);
+      },
+    },
+    crest: {
+      over({ hp, H, dir, side, cap }) {
+        const up = cap < 0;
+        if (side) { if (up) [-1, -3, -2, -4, -3, -5, -3, -4, -2].forEach((t, i) => { hp(i, t, 1, 2 - t + (i ? 0 : 3), H[2]); hp(i, t, 1, 2, H[3]); hp(i, 1, 1, 1, H[1]); }); hp(-1, up ? 0 : 4, 2, up ? 6 : 3, H[1]); }
+        else if (dir) { hp(3, up ? -3 : 4, 4, up ? 11 : 4, H[2]); hp(6, up ? -3 : 4, 1, up ? 11 : 4, H[1]); if (up) { hp(3, -3, 1, 9, H[3]); hp(4, -5, 2, 2, H[2]); } }
+        else if (up) { hp(3, -3, 4, 6, H[2]); hp(4, -5, 2, 2, H[3]); hp(3, -3, 1, 5, H[3]); hp(6, -2, 1, 5, H[1]); hp(4, 3, 2, 1, H[1]); }
+      },
+    },
+  };
+  /** Whiskers other than the full beard, on the figure. */
+  function whiskers(sp, dir, hp, B, tall) {
+    const side = dir !== 0, c = sp.chin, thin = mix(sp.skin, sp.beard, 0.42);
+    if (c === 'stubble') { if (side) { hp(5, 8, 4, 1, thin); hp(4, 9, 5, 1, thin); hp(8, 8, 2, 1, sp.skin); } else { hp(1, 8, 1, 1, thin); hp(8, 8, 1, 1, thin); hp(2, 9, 6, 1, thin); } }
+    if (c === 'burns') { if (side) { hp(3, 6, 2, 4, B[2]); hp(5, 8, 1, 2, B[1]); } else { hp(0, 6, 1, 3, B[2]); hp(1, 7, 1, 3, B[2]); hp(9, 6, 1, 3, B[1]); hp(8, 7, 1, 3, B[1]); } }
+    if (c === 'trim') { if (side) { hp(4, 7, 1, 2, B[2]); hp(4, 9, 6, 1, B[2]); hp(5, 10, 4, 1, B[1]); hp(7, 8, 3, 1, B[2]); } else { hp(1, 7, 1, 2, B[2]); hp(8, 7, 1, 2, B[1]); hp(2, 9, 6, 1, B[2]); hp(3, 10, 4, 1, B[1]); hp(3, 8, 4, 1, B[2]); } }
+    if (c === 'tache' || c === 'goatee') { if (side) { hp(7, 8, 3, 1, B[2]); hp(6, 9, 1, 1, B[1]); } else { hp(3, 8, 4, 1, B[2]); hp(2, 9, 1, 1, B[2]); hp(7, 9, 1, 1, B[1]); } }
+    if (c === 'goatee') { if (side) { hp(8, 9, 2, 3, B[2]); hp(8, 11, 1, 1, B[1]); } else { hp(4, 10, 2, 2, B[2]); hp(5, 10, 1, 2, B[1]); } }
+    if (c === 'long' || c === 'plaits') {
+      const n = Math.min(c === 'long' ? 8 : 6, tall - 1);
+      if (side) { hp(4, 8, 6, 2, B[2]); hp(7, 8, 3, 1, B[3]); hp(4, 9, 1, 1, B[1]); } else { hp(0, 7, 1, 2, B[2]); hp(9, 7, 1, 2, B[1]); hp(0, 8, 10, 2, B[2]); hp(3, 8, 4, 1, B[3]); hp(4, 9, 2, 1, mix(sp.skin, '#b0403a', 0.5)); }
+      if (c === 'long') for (let j = 0; j < n; j++) { const w = Math.max(2, (side ? 5 : 8) - Math.floor((j * (side ? 3 : 6)) / n)), x = side ? 5 + (j > 3 ? 1 : 0) : 5 - (w >> 1); hp(x, 10 + j, w, 1, j === n - 1 ? B[1] : B[2]); hp(x + w - 1, 10 + j, 1, 1, B[1]); if (w > 4 || side) hp(x + 1, 10 + j, 1, 1, B[3]); }
+      else { hp(side ? 5 : 1, 10, side ? 4 : 8, 1, B[1]); for (const x of side ? [6] : [2, 6]) for (let j = 0; j < n; j++) { hp(x, 10 + j, 2, 1, B[j & 1 ? 1 : 2]); if (j === n - 2) hp(x, 10 + j, 2, 1, GOLD); if (j & 1) hp(x, 10 + j, 1, 1, B[2]); } }
+    }
+  }
+  const POSY = ['#ff8ab0', '#ffe07a', '#fffaf0', '#9ac0f8'];
+  /** The hats that only the creator has, on the figure. */
+  function hats(sp, dir, hp) {
+    const side = dir === 1 || dir === 2, B = tones(sp.hatCol);
+    if (sp.hat === 'woolly') { hp(1, -1, 8, 1, B[2]); hp(0, 0, 10, 2, B[2]); hp(2, -1, 3, 1, B[3]); hp(1, 0, 2, 2, B[3]); hp(8, 0, 2, 2, B[1]); for (let i = -1; i < 11; i++) hp(i, 2, 1, 2, B[i & 1 ? 3 : 1]); hp(3, -4, 4, 3, '#fbf3df'); hp(6, -3, 1, 2, '#dccdc8'); }
+    if (sp.hat === 'kerchief') {
+      hp(1, -1, 8, 1, B[2]); hp(0, 0, 10, 3, B[2]); hp(2, -1, 3, 1, B[3]); hp(1, 0, 1, 2, B[3]); hp(9, 1, 1, 2, B[1]); hp(0, 3, 10, 1, B[1]);
+      for (const [i, j] of [[3, 1], [6, 0], [7, 2], [1, 2], [5, 2]]) hp(i, j, 1, 1, '#fffaf0');
+      if (side) { hp(-2, 3, 3, 2, B[2]); hp(-2, 5, 1, 3, B[1]); hp(0, 5, 1, 2, B[2]); } if (dir === 3) { hp(2, 3, 6, 2, B[2]); hp(4, 3, 2, 2, B[0]); hp(3, 5, 1, 3, B[2]); hp(6, 5, 1, 2, B[1]); }
+    }
+    if (sp.hat === 'flowers') { hp(0, 3, 10, 1, PAL.leaf[1]); for (let n = 0; n < 5; n++) { const i = n * 2, j = n & 1 ? 1 : 2; hp(i, j, 2, 2, POSY[(n + (side ? 1 : 0)) % 4]); hp(i + 1, j + 1, 1, 1, n % 4 === 1 ? '#e8963c' : '#ffd166'); } }
+  }
+
+  // The same again for the 48 by 48 face. P has the brush, the tones, where the
+  // face is, lit (light from the upper left), and cap (hair over the skull down
+  // to a line). behind goes under the shoulders, front over the face.
+  const ringlets = (P, grow, r) => {
+    const { g, H, cy, rx, ry, lit } = P, low = cy + 7, ok = (y) => y >= P.brim && y <= low, tone = (x, y, k) => (ok(y) ? lit(H, x, y, k, 2 + curly(x >> 1, y >> 1) * 0.8) : null);
+    blob(g, 24, cy - 3, rx + grow, ry + grow * 0.7, tone); for (let i = 0; i < 18; i++) { const a = (i / 9) * Math.PI; blob(g, 24 + Math.cos(a) * (rx + grow - 0.5), cy - 3 + Math.sin(a) * (ry + grow * 0.7 - 0.5), r, r, (x, y) => (ok(y) ? pick4(H, (x + y < 24 + cy ? 2.6 : 1.4) + curly(x >> 1, y >> 1) * 0.6) : null)); }
+  };
+  const parted = (P, low) => P.cap((x) => (Math.abs(x - 24) > P.side ? P.cy + low : P.cy - 12 + Math.abs(x - 24) * 0.75), (x, y, k) => (x === 24 ? P.K[1] : (x + (y >> 1)) % 5 === 0 ? P.H[1] : P.lit(P.H, x, y, k, 2.4)));
+  const strand = (g, H, x, y, n, t) => { for (let j = 0; j < n && y + j < 48; j++) { const k = (j + x) % 5 === 0 ? 1 : 0; R(g, x, y + j, 3, 1, H[t - k]); R(g, x, y + j, 1, 1, H[Math.min(3, t + 1 - k)]); R(g, x + 2, y + j, 1, 1, H[Math.max(0, t - 1 - k)]); } };
+  const LOCKS = {
+    bob: {
+      behind({ g, H, cy, rx, lit }) { blob(g, 24, cy + 1, rx + 4, 15, (x, y, k) => (y > cy + 12 ? null : lit(H, x, y, k, 1.7))); },
+      front({ cap, cy, side }) { cap((x) => (Math.abs(x - 24) > side ? cy + 12 : cy - 6)); },
+    },
+    waves: {
+      behind({ g, H, cy, rx, lit }) { blob(g, 24, cy - 2, rx + 3, 14, (x, y, k) => lit(H, x, y, k, 1.8)); for (let y = cy - 2; y < 47; y++) { const w = rx + 3.4 + Math.sin(y * 0.75) * 1.7; for (let x = Math.round(24 - w); x <= 24 + w; x++) R(g, x, y, 1, 1, (x + Math.round(Math.sin(y * 0.75) * 2)) % 5 === 0 ? H[1] : lit(H, x, y, 0, 1.9)); } },
+      front({ cap, cy, side, H, lit }) { cap((x) => (Math.abs(x - 24) > side ? cy + 9 : cy - 11 + Math.abs(x - 19) * 0.55), (x, y, k) => ((x + Math.round(Math.sin(y * 0.75) * 2)) % 6 === 0 ? H[1] : lit(H, x, y, k, 2.4))); },
+    },
+    tail: {
+      behind({ g, H, cy, rx, lit, sp, brim }) { const x0 = 24 + rx, d = brim > 0 ? 8 : 0; blob(g, x0 + 4, cy + 4 + d / 2, 4.6, 13, (x, y, k) => (y > 47 ? null : (x + (y >> 2)) % 4 === 0 ? H[1] : pick4(H, x < x0 + 4 ? 2.6 : 1.5))); if (!d) blob(g, x0 - 1, cy - 9, 5, 4.4, (x, y, k) => lit(H, x, y, k, 2.8)); R(g, Math.round(x0 + 1), cy - 6 + d, 5, 2, sp.trim); },
+      front({ cap, cy, side, H, lit }) { cap((x) => (Math.abs(x - 24) > side ? cy + 1 : cy - 10 + Math.abs(x - 24) * 0.25), (x, y, k) => ((x * 2 + y * 3) % 9 === 0 ? H[1] : lit(H, x, y, k, 2.4))); },
+    },
+    plait: {
+      front(P) { const { g, H, cy, rx, sp } = P; parted(P, 6); const x0 = Math.round(24 + rx - 1); let y = cy + 8, n = 0; for (; y < 42; y += 4, n++) blob(g, x0 + (n & 1 ? 1 : -1), y, 3.8, 2.9, (x, j) => (x + j < x0 + y - 1 ? H[3] : x + j > x0 + y + 2 ? H[1] : H[2])); R(g, x0 - 2, y - 1, 5, 2, sp.trim); blob(g, x0, y + 3, 2.4, 3, (x, j) => (j > 47 ? null : H[x < x0 ? 2 : 1])); },
+    },
+    bunches: {
+      behind({ g, H, cy, rx, sp }) { for (const m of [-1, 1]) { const x0 = 24 + m * (rx + 5.5); blob(g, x0, cy + 5, 4.8, 10, (x, y, k) => (x < 0 || x > 47 ? null : (x + (y >> 2)) % 4 === 0 ? H[1] : pick4(H, (m < 0 ? 2.6 : 1.7) + (x < x0 ? 0.4 : -0.4)))); R(g, Math.round(24 + m * (rx + 3)) - 1, cy - 5, 3, 4, sp.trim); } },
+      front(P) { parted(P, 1); },
+    },
+    curls: {
+      behind(P) { ringlets(P, 2.4, 3.2); },
+      front(P) { const { g, H, cy, cap, side, lit } = P; cap((x) => (Math.abs(x - 24) > side ? cy + 4 : cy - 8), (x, y, k) => lit(H, x, y, k, 2.2 + curly(x >> 1, y >> 1) * 0.7)); for (const [x, y] of [[15, -7], [19, -8], [24, -8], [28, -7], [33, -7]]) blob(g, x, cy + y, 2.7, 2.6, (i, j) => (j < P.brim ? null : i + j < x + cy + y ? H[3] : i + j > x + cy + y + 2 ? H[1] : H[2])); },
+    },
+    cloud: {
+      behind(P) { ringlets(P, 6, 3.2); },
+      front(P) { P.cap((x) => (Math.abs(x - 24) > P.side ? P.cy + 1 : P.cy - 9 + ((x * 3) % 4) * 0.5), (x, y, k) => P.lit(P.H, x, y, k, 2.1 + curly(x >> 1, y >> 1) * 0.8)); },
+    },
+    locs: {
+      behind({ g, H, cy, rx }) { for (let i = 0; i < 12; i++) strand(g, H, Math.round(24 - rx - 4 + (i * (rx * 2 + 6)) / 11), cy - 5, 24 + ((i * 5) % 4) * 2, i < 7 ? 2 : 1); },
+      front({ g, H, cap, cy, rx, side, lit }) { cap((x) => (Math.abs(x - 24) > side ? cy + 3 : cy - 8 + Math.abs(x - 24) * 0.2), (x, y, k) => (x % 3 === 0 ? H[1] : lit(H, x, y, k, 2.4))); for (const [m, d, n] of [[-1, 0, 17], [-1, 3, 14], [1, 0, 16], [1, 3, 18]]) strand(g, H, Math.round(24 + m * (rx + d - 0.5)) - 1, cy + 1, n, m < 0 ? 2 : 1); },
+    },
+    rows: {
+      behind({ g, H, cy, sp }) { for (const [x, n] of [[11, 14], [14, 17], [32, 17], [35, 14]]) { strand(g, H, x, cy + 4, n, 2); R(g, x, cy + 3 + n, 3, 2, sp.trim); } },
+      front({ cap, cy, side, H, scalp }) { cap((x) => (Math.abs(x - 24) > side ? cy + 1 : cy - 9.5 + ((x - 24) / 8) ** 2 * 2), (x, y) => { const v = Math.floor((x - 24) / (0.62 + (y - cy + 14) * 0.045) + 50) % 5; return v === 0 ? scalp : (y + v) % 3 === 0 ? H[1] : v < 3 ? H[3] : H[2]; }); },
+    },
+    crest: {
+      front({ g, H, cap, cy, rx, ry, side, brim, scalp }) { cap((x) => (Math.abs(x - 24) > side ? cy : cy - 8), (x, y) => (((x - 24) / (rx - 0.6)) ** 2 + ((y - cy) / (ry - 0.6)) ** 2 > 1 ? null : scalp)); for (let x = 18; x < 31; x++) { const top = Math.max(1, cy - ry - 8 + Math.abs(x - 24) + ((x * 5) % 4)); for (let y = Math.max(top, brim); y < cy - 7 + ((x * 3) % 3); y++) R(g, x, y, 1, 1, pick4(H, 2.9 - (x - 18) * 0.16 + (y < top + 2 ? 0.6 : 0) - ((x + (y >> 2)) % 4 === 0 ? 0.8 : 0))); } },
+    },
+  };
+  /** Whiskers other than the full beard, on the face. */
+  function whiskersOn({ g, sp, K, cy, rx, ry, lit }) {
+    const c = sp.chin, B = tones(sp.beard), thin = mix(sp.skin, sp.beard, 0.4), E = (x) => Math.abs(x - 24), jaw = (fn) => blob(g, 24, cy + 1.4, rx - 0.2, ry - 0.8, fn);
+    if (c === 'stubble') { jaw((x, y) => (y < cy + (E(x) < 7 ? 6 : 4) || (x + y) & 1 ? null : thin)); return; }
+    if (c === 'burns') { for (const m of [-1, 1]) blob(g, 24 + m * (rx - 1.4), cy + 5, 3, 7, (x, y, k) => ((x + y) % 4 === 0 ? B[1] : lit(B, x, y, k, 2.3))); return; }
+    if (c === 'trim') jaw((x, y, k) => (y < cy + 3 || ((x - 24) / (rx - 3.4)) ** 2 + ((y - cy - 3) / 6.6) ** 2 < 1 ? null : (x * 3 + y) % 5 === 0 ? B[1] : lit(B, x, y, k, 2.2)));
+    if (c === 'long' || c === 'plaits') blob(g, 24, cy + (c === 'long' ? 17 : 12), rx - (c === 'long' ? 0.5 : 1), c === 'long' ? 15 : 7.5, (x, y, k) => (y < cy + 4 + (E(x) < 7 ? 3 : 0) || y > 47 ? null : (x * 3 + (y >> 2)) % 7 === 0 ? B[1] : lit(B, x, y, k, 2.3)));
+    if (c === 'plaits') for (const m of [-1, 1]) for (let i = 0, y = cy + 18; y < 48; y += 3, i++) { const x0 = 24 + m * 5; blob(g, x0 + (i & 1 ? 0.6 : -0.6), y, 3, 2.2, (x, j) => (j > 47 ? null : x + j < x0 + y ? B[3] : B[m < 0 ? 2 : 1])); if (i === 1) R(g, x0 - 2, y - 1, 5, 2, GOLD); }
+    if (c === 'goatee') blob(g, 24, cy + 13, 3.6, 3.8, (x, y, k) => (y < cy + 10 ? null : lit(B, x, y, k, 2.4)));
+    for (const m of [-1, 1]) for (let i = 0; i < 6; i++) R(g, 24 + (m < 0 ? -1 - i : i), cy + 6 + (i > 3 ? 1 : 0), 1, i > 4 ? 1 : 2, B[i === 0 ? 1 : m < 0 ? 3 : 2]);
+    if (c === 'tache') { R(g, 17, cy + 6, 1, 2, B[3]); R(g, 16, cy + 5, 1, 1, B[2]); R(g, 30, cy + 6, 1, 2, B[2]); R(g, 31, cy + 5, 1, 1, B[1]); }
+  }
+  /** The hats that only the creator has, on the face. */
+  function hatsOn({ g, sp, cy, rx, lit }) {
+    const B = tones(sp.hatCol);
+    if (sp.hat === 'woolly') { blob(g, 24, cy - 7, rx + 1.8, 11, (x, y, k) => (y > cy - 7 ? null : x % 3 === 0 ? B[1] : lit(B, x, y, k, 2.4))); blob(g, 24, cy - 6, rx + 2.6, 3, (x) => (x % 3 === 0 ? B[1] : x < 28 ? B[3] : B[2])); blob(g, 24, Math.max(4, cy - 19), 4.8, 4.4, (x, y) => ((x * 3 + y * 5) % 7 < 2 ? '#dccdc8' : '#fbf3df')); }
+    if (sp.hat === 'kerchief') { const x0 = Math.round(24 + rx + 1); blob(g, x0 + 2, cy + 3, 2.2, 4, (x) => B[x < x0 + 2 ? 2 : 1]); blob(g, x0 + 4, cy, 3, 2, () => B[2]); blob(g, 24, cy - 4, rx + 2, 11.6, (x, y, k) => { const low = cy - 7 + Math.abs(x - 24) * 0.42; return y > low ? null : y > low - 1.2 ? B[1] : (x + 2) % 6 < 2 && (y + ((x + 2) % 12 < 6 ? 0 : 3)) % 6 < 2 ? '#fffaf0' : lit(B, x, y, k, 2.3); }); R(g, x0, cy - 1, 2, 2, B[0]); }
+    if (sp.hat === 'flowers') for (let n = 0; n < 9; n++) { const x0 = Math.round(24 + (n - 4) * 3.4), y0 = Math.round(cy - 10 + (n - 4) ** 2 * 0.36 + (n & 1)); R(g, x0 - 2, y0 + 2, 5, 1, PAL.leaf[n & 1 ? 1 : 3]); for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) R(g, x0 + i * 2 - (i > 0 ? 1 : 0), y0 + j * 2 - (j > 0 ? 1 : 0), 2, 2, POSY[n % 4]); R(g, x0, y0, 2, 2, n % 4 === 1 ? '#e8963c' : '#ffd166'); }
+  }
+
   /** One frame of a person, feet on the bottom edge of a 16 by 24 cell. dir: 0 down, 1 right, 2 left, 3 up. f: 0 stand, 1 and 2 stride. */
   function drawChar(g, ox, oy, sp, dir, f, shut) {
     if (sp.armour) return drawArmour(g, ox, oy, sp, dir, f);
@@ -2296,17 +2533,20 @@ window.QT_ART = (() => {
     const sizes = { s: { body: 4, leg: 2, w: 6 }, d: { body: 5, leg: 3, w: 10 }, m: { body: 6, leg: 4, w: 6 }, l: { body: 8, leg: 5, w: 10 }, xl: { body: 10, leg: 6, w: 12 } }, dm = { ...(sizes[sp.size || 'm'] || sizes.l) }; // a size it does not know is a large one
     if (sp.rig) { dm.body = 5; dm.leg = 3; } // small, but not a munchkin
     if (sp.glasses) dm.w = 8; // tall, not broad
+    if (sp.fig) dm.w = sp.fig[0];
     const side = dir === 1 || dir === 2, flip = dir === 2;
-    const K = tones(sp.skin), H = tones(sp.cut === 'bald' ? mix(sp.skin, '#fff0dc', 0.18) : sp.hair), T = tones(sp.top), bare = sp.tattoo ? mix(sp.skin, '#1c1420', 0.5) : null, L = tones(bare || (sp.hooves ? mix(sp.hair, '#c08a5c', 0.25) : sp.legs)), boot = sp.hunch ? sp.skin : bare ? '#9a9aa8' : sp.hooves ? '#3a2834' : mix(sp.legs, '#5b2f2a', 0.62);
+    const K = tones(sp.skin), H = tones(sp.cut === 'bald' ? mix(sp.skin, '#fff0dc', 0.18) : sp.hair), T = tones(sp.top), deep = sp.face && dim(sp.skin), Q = sp.cut === 'rows' ? tones(mix(sp.skin, sp.hair, 0.35)) : sp.cut === 'crest' ? tones(mix(sp.skin, sp.hair, 0.14)) : H, bare = sp.tattoo ? mix(sp.skin, '#1c1420', 0.5) : null, L = tones(bare || (sp.hooves ? mix(sp.hair, '#c08a5c', 0.25) : sp.legs)), boot = sp.hunch ? sp.skin : bare ? '#9a9aa8' : sp.hooves ? '#3a2834' : mix(sp.legs, '#5b2f2a', 0.62);
     const SL = sp.club || sp.hunch ? K : sp.coat ? ['#a7b0c8', '#ccd4e2', '#e9edf4', '#ffffff'] : bare ? tones(mix(sp.skin, '#1c1420', 0.25)) : T; // what the arms are in: sleeves, or nothing
-    const pal = { S: K[2], s: K[1], c: mix(sp.skin, '#ff6f7c', 0.42), H: H[2], h: H[1], i: H[3], E: '#3a2440' };
+    const pal = { S: K[2], s: K[1], c: mix(sp.skin, '#ff6f7c', deep ? 0.2 : 0.42), H: Q[2], h: Q[1], i: Q[3], E: deep ? '#1c1020' : '#3a2440' };
     if (shut) pal.E = K[1];
     const foot = oy + 23, dip = f ? 1 : 0;                      // the body drops a pixel into each stride
     const ly = foot - dm.leg, by = ly - dm.body + dip, hy = by - 9 + (sp.hunch ? 3 : 0), hx = ox + 3 + (sp.hunch && side ? (flip ? -3 : 3) : 0);
-    const bw = side ? Math.max(5, dm.w - 2) : dm.w, bx = ox + 8 - (bw >> 1);
+    const bw = side ? (sp.fig ? sp.fig[1] : Math.max(5, dm.w - 2)) : dm.w, bx = ox + 8 - (bw >> 1);
 
     const bp = (i, j, w, hh, c) => R(g, flip ? bx + bw - i - w : bx + i, by + j, w, hh, c); // on the body, turned over for left
     const tall = dm.body + dm.leg - dip, kit = PARTY(g, { sp, dir, side, flip, K, H, T, L, dm, bx, bw, by, hx, hy, ox, oy, bp, tall, shut, ink: sp.tattoo && mix(sp.tattoo, '#f4e0ff', 0.35) });
+    const hp = (i, j, w, hh, c) => R(g, flip ? hx + 10 - i - w : hx + i, hy + j, w, hh, c); // on the head: the right-hand view, turned over for left
+    const locks = HAIR[sp.cut], hq = locks && { hp, H, sp, dir, side, tall, cap: sp.capped ? 2 : -99 };
     kit.behind();
     const wing = (x, y, m) => { // two pairs, thin as sugar
       const p = (i, j, w, c) => R(g, m ? x - i - w + 1 : x + i, y + j, w, 1, c), a = '#d8f7ff', b = '#a9e3f4', d = '#ffd3ec';
@@ -2318,6 +2558,7 @@ window.QT_ART = (() => {
     // long hair falls behind the body
     const long = sp.cut === 'long';
     if (long && dir === 0) { R(g, hx, hy + 6, 2, 7, H[2]); R(g, hx + 8, hy + 6, 2, 7, H[1]); }
+    if (locks && locks.behind) locks.behind(hq);
 
     // legs
     if (sp.robe) {
@@ -2328,7 +2569,7 @@ window.QT_ART = (() => {
       const leg = (off, near) => { for (let j = dip; j < dm.leg; j++) R(g, c + Math.round((off * fwd * (j + 1)) / dm.leg), ly + j, 3, 1, j === dm.leg - 1 ? boot : near ? L[2] : L[1]); if (near) R(g, c + off * fwd + (flip ? -1 : 3), ly + dm.leg - 1, 1, 1, boot); };
       leg(f === 1 ? -s : s, false); leg(f === 1 ? s : -s, true);
     } else {
-      const lw = dm.w > 8 ? 4 : 3, gap = dm.w > 8 ? 1 : 0;
+      const lw = dm.w > 8 ? 4 : dm.w < 6 ? 2 : 3, gap = dm.w > 8 ? 1 : 0;
       const leg = (x, up, tone) => { const n = dm.leg - (up ? 1 : 0); R(g, x, ly + dip, lw, n - dip, tone); R(g, x, ly + n - 1, lw, 1, boot); };
       leg(ox + 8 - gap - lw, f === 1, L[2]); leg(ox + 8 + gap, f === 2, L[1]);
       if (!f) R(g, ox + 7, ly, 1, dm.leg - 1, L[0]);
@@ -2343,6 +2584,7 @@ window.QT_ART = (() => {
     }
     if (sp.apron && dir === 3) R(g, bx, by + dm.body - 2, bw, 1, '#fbf3df');
     if (!sp.robe && !sp.apron) R(g, bx, by + dm.body - 1, bw, 1, L[0]); // a belt
+    if (sp.fig && sp.fig[2]) { const y = dm.body - 2; if (side) { bp(bw, 1, 1, dm.body - 1, T[1]); bp(bw - 2, 2, 2, y, T[2]); } else { R(g, bx, by + y, bw, 2, T[2]); R(g, bx + bw - 2, by + y, 2, 2, T[1]); } bp(1, dm.body, bw - 2, 1, T[1]); } // and over it
     if (sp.coat) { // a white coat, open down the front, over whatever they came in
       const C = ['#a7b0c8', '#d3dae6', '#f1f4f8', '#ffffff'], hh = dm.body + Math.min(3, dm.leg - 1);
       if (dir === 0) { const gap = Math.max(2, bw - 6), a = (bw - gap) >> 1; R(g, bx, by, a, hh, C[2]); R(g, bx, by, 1, hh, C[3]); R(g, bx + bw - a, by, a, hh, C[2]); R(g, bx + bw - 1, by, 1, hh, C[1]); R(g, bx + a - 1, by + 1, 1, hh - 1, C[1]); R(g, bx + bw - a, by + dm.body - 2, a, 1, C[1]); }
@@ -2362,23 +2604,31 @@ window.QT_ART = (() => {
 
     // head
     kit.beforeHead();
+    if (sp.scarf) {
+      const C = tones(sp.scarf), w = Math.max(8, bw + 2), x = ox + 8 - (w >> 1), sway = f === 1 ? 1 : 0;
+      R(g, x, by, w, 3, C[2]); R(g, x, by + 1, 2, 1, C[3]); R(g, x, by + 2, w, 1, C[1]); for (let i = 2; i < w; i += 3) R(g, x + i, by + 1, 1, 1, C[3]);
+      if (side) { bp(-3 - sway, 1, 4, 2, C[2]); bp(-4 - sway, 2, 2, 3, C[1]); bp(-4 - sway, 5, 2, 1, C[3]); } else { const n = Math.min(5, dm.body), t = dir ? x + 2 : x + w - 4; R(g, t, by + 2, 3, n, C[2]); R(g, t + 2, by + 2, 1, n, C[1]); R(g, t, by + n, 3, 1, C[3]); R(g, t, by + n + 2, 1, 1, C[2]); R(g, t + 2, by + n + 2, 1, 1, C[1]); }
+    }
     put(g, hx, hy, HEADS[flip ? 1 : dir], pal, flip);
-    const hp = (i, j, w, hh, c) => R(g, flip ? hx + 10 - i - w : hx + i, hy + j, w, hh, c); // in the right-hand view, turned over for left
-    if (sp.cut === 'tuft') { hp(4, -1, 3, 1, H[2]); hp(5, -2, 2, 1, H[3]); }
-    if (sp.cut === 'leafy') { hp(1, -1, 2, 2, H[3]); hp(4, -2, 2, 3, H[2]); hp(7, -1, 2, 2, H[1]); }
-    if (sp.cut === 'swept') { hp(5, -1, 4, 1, H[3]); if (dir === 0) R(g, hx + 5, hy + 4, 4, 2, H[2]); if (side) hp(6, 4, 3, 1, H[2]); }
+    if (deep && !shut) { if (side) hp(8, 6, 1, 1, '#fff4ea'); else if (!dir) { hp(2, 6, 1, 1, '#fff4ea'); hp(7, 6, 1, 1, '#fff4ea'); } } // so the eyes show
+    if (locks) locks.over(hq);
+    if (sp.cut === 'tuft' && !sp.capped) { hp(4, -1, 3, 1, H[2]); hp(5, -2, 2, 1, H[3]); }
+    if (sp.cut === 'leafy' && !sp.capped) { hp(1, -1, 2, 2, H[3]); hp(4, -2, 2, 3, H[2]); hp(7, -1, 2, 2, H[1]); }
+    if (sp.cut === 'swept') { if (!sp.capped) hp(5, -1, 4, 1, H[3]); if (dir === 0) R(g, hx + 5, hy + 4, 4, 2, H[2]); if (side) hp(6, 4, 3, 1, H[2]); }
     if (long) {
       if (side) { hp(0, 7, 4, 6, H[2]); hp(0, 7, 1, 6, H[1]); hp(1, 13, 2, 1, H[1]); }
       if (dir === 3) { R(g, hx + 1, hy + 7, 8, 7, H[2]); R(g, hx + 7, hy + 7, 2, 7, H[1]); R(g, hx + 2, hy + 6, 1, 7, H[3]); R(g, hx + 2, hy + 14, 6, 1, H[1]); }
     }
-    if (sp.cut === 'bun') { if (side) { hp(-1, 1, 3, 3, H[2]); hp(-1, 1, 1, 1, H[3]); } else { hp(3, -2, 4, 2, H[2]); hp(3, -2, 2, 1, H[3]); } }
+    if (sp.cut === 'bun' && sp.capped) { if (side) { hp(-2, 5, 3, 3, H[2]); hp(-2, 5, 1, 1, H[3]); } else if (dir) { hp(3, 6, 4, 3, H[2]); hp(3, 6, 2, 1, H[3]); hp(3, 8, 4, 1, H[1]); } } // under the hat, at the back
+    else if (sp.cut === 'bun') { if (side) { hp(-1, 1, 3, 3, H[2]); hp(-1, 1, 1, 1, H[3]); } else { hp(3, -2, 4, 2, H[2]); hp(3, -2, 2, 1, H[3]); } }
     if (sp.ears) { // long, and up at the tip
       if (side) { hp(3, 6, 2, 2, K[2]); hp(2, 5, 2, 1, K[2]); hp(1, 4, 1, 1, K[2]); hp(3, 7, 1, 1, K[1]); }
       else { hp(-1, 5, 1, 3, K[2]); hp(-2, 4, 1, 2, K[2]); hp(10, 5, 1, 3, K[1]); hp(11, 4, 1, 2, K[1]); }
     }
     if (sp.beard && dir !== 3) {
       const B = tones(sp.beard);
-      if (dir === 0) { R(g, hx, hy + 8, 10, 2, B[2]); R(g, hx + 1, hy + 10, 8, 2, B[2]); R(g, hx + 3, hy + 12, 4, 1, B[1]); R(g, hx + 3, hy + 8, 4, 1, B[3]); R(g, hx + 4, hy + 9, 2, 1, mix(sp.skin, '#b0403a', 0.5)); R(g, hx + 8, hy + 9, 1, 3, B[1]); R(g, hx, hy + 7, 1, 1, B[2]); R(g, hx + 9, hy + 7, 1, 1, B[1]); }
+      if (sp.chin) whiskers(sp, dir, hp, B, tall);
+      else if (dir === 0) { R(g, hx, hy + 8, 10, 2, B[2]); R(g, hx + 1, hy + 10, 8, 2, B[2]); R(g, hx + 3, hy + 12, 4, 1, B[1]); R(g, hx + 3, hy + 8, 4, 1, B[3]); R(g, hx + 4, hy + 9, 2, 1, mix(sp.skin, '#b0403a', 0.5)); R(g, hx + 8, hy + 9, 1, 3, B[1]); R(g, hx, hy + 7, 1, 1, B[2]); R(g, hx + 9, hy + 7, 1, 1, B[1]); }
       else { hp(4, 8, 6, 2, B[2]); hp(5, 10, 5, 2, B[2]); hp(6, 12, 3, 1, B[1]); hp(7, 8, 3, 1, B[3]); hp(4, 9, 1, 2, B[1]); }
     }
     if (sp.shades && dir !== 3) { if (dir === 0) { R(g, hx + 1, hy + 6, 8, 1, '#2b2140'); R(g, hx + 1, hy + 6, 3, 2, '#2b2140'); R(g, hx + 6, hy + 6, 3, 2, '#2b2140'); R(g, hx + 2, hy + 6, 1, 1, '#8f86c8'); R(g, hx + 7, hy + 6, 1, 1, '#8f86c8'); } else { hp(3, 6, 7, 1, '#2b2140'); hp(6, 6, 4, 2, '#2b2140'); hp(7, 6, 1, 1, '#8f86c8'); } }
@@ -2399,16 +2649,18 @@ window.QT_ART = (() => {
       hp(0, 1, 10, 3, B[2]); hp(1, 0, 8, 1, B[2]); hp(2, -1, 6, 1, B[2]); hp(2, 0, 3, 1, B[3]); hp(1, 1, 2, 2, B[3]); hp(8, 1, 2, 3, B[1]); hp(4, -2, 2, 1, B[3]);
       if (dir === 0) { R(g, hx, hy + 4, 10, 1, B[1]); R(g, hx + 1, hy + 4, 7, 1, B[0]); } else if (side) { hp(7, 3, 6, 1, B[2]); hp(6, 4, 7, 1, B[0]); }
     }
+    if (sp.face && sp.hat) hats(sp, dir, hp);
     kit.onHead(hp);
   }
   const CW = 36, CH = 42, CX = 10, CY = 15;   // a frame, and where the 16 by 24 cell sits in it
-  const sheets = new Map(), looks = new WeakMap();
+  const sheets = new Map(), trying = new Map(), looks = new WeakMap(); // trying: made bodies, which come and go
   /** Every frame of one look: stand and two strides, then the same with eyes shut. */
   function sheetFor(sp) {
     let c = looks.get(sp);
     if (c) return c;
     const key = JSON.stringify(sp);
-    c = sheets.get(key);
+    const store = sp.face ? trying : sheets;
+    c = store.get(key);
     if (!c) {
       const who = { cut: sp.beard ? 'short' : sp.robe && sp.size === 'm' && !sp.ears ? 'bun' : sp.ears ? 'long' : 'short', ...sp };
       c = cvs(CW * 6, CH * 4);
@@ -2419,7 +2671,7 @@ window.QT_ART = (() => {
         selout(one); if (sp.tattoo) aura(one, mix(sp.tattoo, '#f4e0ff', 0.35), sp.tattoo);
         g.drawImage(pool(one, CX + 8, CY + 22.5, sp.size === 'xl' ? 9.5 : sp.size === 'd' || sp.size === 'l' ? 8 : 6.5, 2.2), f * CW, dir * CH);
       }
-      sheets.set(key, c);
+      shelve(store, key, c, sp.face ? SHELF : Infinity);
     }
     looks.set(sp, c);
     return c;
@@ -2435,7 +2687,7 @@ window.QT_ART = (() => {
   // A face for talking to, from the same fields as the figure, so everybody has
   // one. Small things the fields do not say (eyes, nose, freckles) are picked
   // from the look itself, so a person keeps their face.
-  const faces = new Map();
+  const faces = new Map(), triedFaces = new Map();
   /** A plain warm ground behind a face, darker to one side. */
   function backing(G, sp) {
     const bg = mix('#f4dcae', sp.top, 0.22);
@@ -2463,15 +2715,18 @@ window.QT_ART = (() => {
   /** A 48 by 48 bust. mood: 'calm', 'pleased' or 'cross'. shut: eyes closed, for a blink. */
   function portrait(sp, mood = 'calm', shut = false) {
     const turn = sp.eyes === 'changing' && !still ? Math.floor(performance.now() / 1300) % 6 : 0, key = JSON.stringify(sp) + mood + shut + turn;
-    if (faces.has(key)) return faces.get(key);
+    const kept = sp.face ? triedFaces : faces;
+    if (kept.has(key)) return kept.get(key);
     if (sp.armour || sp.blob) { const c = cvs(48, 48); backing(c.getContext('2d'), sp); c.getContext('2d').drawImage((sp.armour ? armourFace : blobFace)(sp, mood, shut), 0, 0); faces.set(key, c); return c; }
-    const one = cvs(48, 48), g = one.getContext('2d', { willReadFrequently: true }), seed = hash(sp.skin + sp.hair + sp.top + (sp.hat || '')), r = rngFrom(seed);
+    const one = cvs(48, 48), g = one.getContext('2d', { willReadFrequently: true }), seed = hash(sp.face || sp.skin + sp.hair + sp.top + (sp.hat || '')), r = rngFrom(seed);
     const cut = sp.cut || (sp.beard ? 'short' : sp.robe && sp.size === 'm' && !sp.ears ? 'bun' : sp.ears ? 'long' : 'short');
     const K = tones(sp.skin), H = tones(sp.hair), T = tones(sp.top), small = sp.size === 's', broad = sp.size === 'd' || sp.size === 'l';
-    const [hr, hg, hb] = rgb(sp.hair), old = Math.max(hr, hg, hb) - Math.min(hr, hg, hb) < 16 && hr > 110;
+    const [hr, hg, hb] = rgb(sp.hair), old = !sp.face && Math.max(hr, hg, hb) - Math.min(hr, hg, hb) < 16 && hr > 110;
     const eye0 = ['#5a8a4a', '#4a7ab8', '#7a5030', '#6a5a9a', '#3f8a8a'][(r() * 5) | 0], eye = sp.eyes === 'changing' ? ['#e0486a', '#f09a2c', '#d8c82c', '#3fb45e', '#3f8ee0', '#a04fe0'][turn] : eye0, nose = r(), freck = r() < 0.3 && !old;
-    const cy = small ? 26 : 23, rx = broad ? 13.4 : small ? 13 : 12.2, ry = small ? 12 : 13;
+    const cy = small ? 26 : 23, bulk = sp.bulk || 0, rx = (broad ? 13.4 : small ? 13 : 12.2) + bulk * 0.45, ry = small ? 12 : 13;
     const lit = (ramp, x, y, k, base = 2.2) => pick4(ramp, base - 0.15 + Math.max(0, 1 - Math.hypot((x - 18) / 8, (y - cy + 7) / 7)) * 1.5 - Math.max(0, (x - 28) / 9) * 1.1 - (k > 0.84 && x > 24 ? 0.7 : 0));
+    const deep = sp.face && dim(sp.skin), rim = sp.capped ? cy - 8 : -99, P = { g, H, K, T, sp, cy, rx, ry, lit, side: rx - 2.6, brim: rim, scalp: mix(sp.skin, sp.hair, sp.cut === 'rows' ? 0.3 : 0.22) };
+    if (deep) K[3] = mix(sp.skin, '#ffd0a4', 0.17); // a soft light: the usual one goes chalky
     if (sp.parasol) { // the underside of it, behind her
       blob(g, 31, 15, 23, 18, (x, y, k) => { const a = Math.atan2((y - 15) / 18, (x - 31) / 23), rib = Math.abs(((a / 0.785 + 8.5) % 1) - 0.5); return x > 47 || x < 0 || y < 0 ? null : k > 0.9 ? SILK[3] : rib < 0.05 ? SILK[0] : x + y < 40 ? '#5a5074' : SILK[2]; });
       for (const [x, y, n] of [[13, 27, 3], [43, 30, 4], [38, 32, 2]]) R(g, x, y, 1, n, SILK[1]);
@@ -2479,9 +2734,10 @@ window.QT_ART = (() => {
     if (sp.club) { R(g, 40, 8, 5, 40, BONE[2]); R(g, 40, 8, 1, 40, BONE[3]); R(g, 44, 8, 1, 40, BONE[1]); blob(g, 39, 6, 4, 4.4, (x, y) => (x + y < 44 ? BONE[3] : BONE[2])); blob(g, 45, 6, 3.6, 4.4, (x, y) => (x > 47 ? null : x + y < 50 ? BONE[2] : BONE[1])); R(g, 42, 3, 1, 4, BONE[0]); R(g, 41, 20, 1, 6, BONE[1]); }
     if (sp.wings) for (const m of [-1, 1]) { blob(g, 24 + m * 17, 30, 7, 11, (x, y, k) => (k > 0.72 ? '#8fd0ea' : (x + y) % 5 === 0 ? '#ffd3ec' : '#d8f7ff')); }
     if (cut === 'long') { blob(g, 24, cy + 6, rx + 3.4, 19, (x, y, k) => lit(H, x, y, k, 1.7)); }
-    if (cut === 'bun') blob(g, 24, cy - 14, 6, 5, (x, y, k) => lit(H, x, y, k, 2.4));
+    if (LOCKS[cut] && LOCKS[cut].behind) LOCKS[cut].behind(P);
+    if (cut === 'bun') blob(g, sp.capped ? 24 + rx : 24, sp.capped ? cy + 8 : cy - 14, 6, 5, (x, y, k) => lit(H, x, y, k, 2.4));
     // shoulders and neck
-    const sw = broad ? 21 : small ? 14 : 17;
+    const sw = (broad ? 21 : small ? 14 : 17) + bulk * (broad ? 1.6 : 2);
     blob(g, 24, 51, sw, 13, (x, y, k) => (y > 47 ? null : pick4(T, 2 + (x < 22 && k > 0.62 && k < 0.88 ? 0.8 : 0) - (x > 29 && k > 0.45 ? 0.9 : 0))));
     R(g, 20, cy + 9, 8, 8, K[1]); R(g, 20, cy + 9, 3, 8, K[2]);
     if (sp.robe) { for (let i = 0; i < 6; i++) { R(g, 17 + i, 40 + i, 3, 2, T[3]); R(g, 28 - i, 40 + i, 3, 2, T[1]); } }
@@ -2494,6 +2750,7 @@ window.QT_ART = (() => {
     if (sp.rig) for (const x of [16, 31]) { R(g, x, 37, 2, 11, '#5d5f74'); R(g, x, 37, 1, 11, '#9a9cb4'); R(g, x, 42, 2, 1, GOLD); }
     if (sp.hunch) { R(g, 15, 43, 5, 4, mix(sp.top, '#a08a6c', 0.5)); for (const [x, y] of [[14, 43], [20, 45], [17, 42], [16, 47]]) R(g, x, y, 1, 1, '#d8c8a4'); }
     if (sp.glasses) { for (let i = 0; i < 7; i++) { R(g, 15 + i, 38 + i, 3, 4, '#e8dcc0'); R(g, 31 - i, 38 + i, 3, 4, '#c8b8a4'); } R(g, 15, 38, 1, 1, GOLD); R(g, 33, 38, 1, 1, GOLD); }
+    if (sp.scarf) { const C = tones(sp.scarf); blob(g, 24, cy + 14, 13.5, 5, (x, y) => (y > 47 ? null : (x + y) % 7 < 2 ? C[3] : y > cy + 16 ? C[1] : C[2])); for (let y = cy + 15; y < 48; y++) { R(g, 29, y, 7, 1, (y - cy) % 6 < 2 ? C[3] : C[2]); R(g, 34, y, 2, 1, C[1]); } }
     // ears, then the head
     for (const m of [-1, 1]) {
       if (sp.horns) for (let i = 0; i < 9; i++) R(g, Math.round(24 + m * (rx - 1 + i) - (m < 0 ? 1 : 0)), Math.round(cy - 1 + i * 0.7), 2, 5 - (i > 6 ? 2 : 0), i > 1 && i < 6 && m ? mix(sp.skin, '#e0607a', 0.18) : K[m < 0 ? 2 : 1]);
@@ -2502,7 +2759,7 @@ window.QT_ART = (() => {
     }
     blob(g, 24, cy, rx, ry, (x, y, k) => lit(K, x, y, k, 2.15));
     blob(g, 24, cy + 4, rx - 0.6, ry - 3.4, (x, y, k) => lit(K, x, y, k, 2.15)); // cheeks
-    for (const m of [-1, 1]) blob(g, 24 + m * 8, cy + 6, 2.8, 1.8, () => mix(sp.skin, '#ff6f7c', mood === 'pleased' ? 0.42 : 0.26));
+    for (const m of [-1, 1]) blob(g, 24 + m * 8, cy + 6, 2.8, 1.8, () => mix(sp.skin, '#ff6f7c', (mood === 'pleased' ? 0.42 : 0.26) * (deep ? 0.55 : 1)));
     if (freck) for (const [x, y] of [[15, 5], [17, 4], [18, 6], [30, 4], [32, 6], [31, 5]]) R(g, x, cy + y, 1, 1, K[1]);
     if (old) { for (const m of [-1, 1]) { R(g, 24 + m * 9 - 1, cy + 4, 3, 1, K[1]); R(g, 24 + m * 5 - 1, cy + 8, 1, 2, K[1]); } R(g, 20, cy - 6, 8, 1, K[1]); }
     // eyes
@@ -2515,25 +2772,28 @@ window.QT_ART = (() => {
         const top = mood === 'cross' ? 1 : 0;
         R(g, x, ey + top, 4, 5 - top, '#fffdf8'); R(g, x + (m < 0 ? 1 : 0), ey + top, 3, 5 - top, eye); R(g, x + 1, ey + 1 + top, 2, 3 - top, dark); R(g, x + 1, ey + top, 1, 1, '#ffffff'); R(g, x, ey - 1 + top, 4, 1, dark); R(g, m < 0 ? x - 1 : x + 4, ey + top, 1, 1, dark);
       }
-      for (let i = 0; i < 5; i++) R(g, x + i - (m < 0 ? 1 : 0), ey - 4 + (mood === 'cross' ? (m < 0 ? i >> 1 : (4 - i) >> 1) + 1 : mood === 'pleased' ? -(i > 0 && i < 4 ? 1 : 0) : i === (m < 0 ? 0 : 4) ? 1 : 0), 1, old || sp.beard ? 2 : 1, brow);
+      for (let i = 0; i < 5; i++) R(g, x + i - (m < 0 ? 1 : 0), ey - 4 + (mood === 'cross' ? (m < 0 ? i >> 1 : (4 - i) >> 1) + 1 : mood === 'pleased' ? -(i > 0 && i < 4 ? 1 : 0) : i === (m < 0 ? 0 : 4) ? 1 : 0), 1, old || (sp.beard && !sp.chin) ? 2 : 1, brow);
     }
-    R(g, 23, cy + 4, nose > 0.6 ? 3 : 2, nose > 0.3 ? 2 : 1, K[1]); if (nose > 0.6) R(g, 23, cy + 3, 1, 1, K[3]);
-    const lip = mix(sp.skin, '#8a2a48', 0.6);
+    R(g, 23, cy + 4, nose > 0.6 ? 3 : 2, nose > 0.3 ? 2 : 1, deep ? mix(sp.skin, '#ffc890', 0.24) : K[1]); if (nose > 0.6) R(g, 23, cy + 3, 1, 1, K[3]);
+    const lip = deep ? mix(sp.skin, '#e0707c', 0.5) : mix(sp.skin, '#8a2a48', 0.6);
     const mouth = () => { if (mood === 'pleased') { R(g, 20, cy + 8, 8, 1, lip); R(g, 21, cy + 9, 6, 1, '#fffaf0'); R(g, 22, cy + 10, 4, 1, lip); R(g, 19, cy + 7, 1, 1, lip); R(g, 28, cy + 7, 1, 1, lip); } else if (mood === 'cross') { R(g, 21, cy + 8, 6, 1, lip); R(g, 20, cy + 9, 1, 1, lip); R(g, 27, cy + 9, 1, 1, lip); } else { R(g, 21, cy + 8, 6, 1, lip); R(g, 20, cy + 7, 1, 1, lip); } };
-    if (sp.beard) {
+    if (sp.chin) whiskersOn(P);
+    else if (sp.beard) {
       const B = tones(sp.beard);
       blob(g, 24, cy + 13, rx + (broad ? 1 : -1.5), broad ? 11 : 7.5, (x, y, k) => (y < cy + 5 + (Math.abs(x - 24) < 7 ? 2 : 0) || y > 47 ? null : (x * 3 + (y >> 2)) % 7 === 0 ? B[1] : lit(B, x, y, k, 2.3)));
       R(g, 17, cy + 6, 14, 2, B[3]); R(g, 16, cy + 7, 3, 2, B[2]); R(g, 29, cy + 7, 3, 2, B[1]); R(g, 21, cy + 8, 6, 3, B[1]);
     }
     mouth();
     // hair in front
-    const cap = (low, fn) => blob(g, 24, cy - 2, rx + 1.8, ry + 0.6, (x, y, k) => (y > low(x) ? null : fn ? fn(x, y, k) : (x + (y >> 1)) % 6 === 0 && y > cy - 11 ? H[1] : lit(H, x, y, k, 2.4)));
+    const cap = (low, fn) => blob(g, 24, cy - 2, rx + 1.8, ry + 0.6, (x, y, k) => (y > low(x) || y < rim ? null : fn ? fn(x, y, k) : (x + (y >> 1)) % 6 === 0 && y > cy - 11 ? H[1] : lit(H, x, y, k, 2.4)));
     const edge = Math.abs, side = rx - 2.6;
-    if (cut === 'swept') cap((x) => (edge(x - 24) > side ? cy + 1 : cy - 9 + (x - 14) * 0.42));
+    P.cap = cap;
+    if (LOCKS[cut]) LOCKS[cut].front(P);
+    else if (cut === 'swept') cap((x) => (edge(x - 24) > side ? cy + 1 : cy - 9 + (x - 14) * 0.42));
     else if (cut === 'long') cap((x) => (edge(x - 24) > side ? cy + 14 : cy - 10 + edge(x - 24) * 0.5));
     else if (cut === 'bun') cap((x) => (edge(x - 24) > side ? cy + 2 : cy - 9 + edge(x - 24) * 0.3));
-    else if (cut === 'leafy') { cap((x) => (edge(x - 24) > side ? cy + 5 : cy - 6 + ((x * 5) % 7) * 0.5)); for (const [x, y, q] of [[14, -13, 4], [21, -16, 4.4], [29, -15, 4.4], [35, -11, 3.6]]) blob(g, x, cy + y, q * 0.6, q, (i, j, k) => (i < x ? H[3] : H[2])); }
-    else if (cut === 'tuft') { cap((x) => (edge(x - 24) > side ? cy + 2 : cy - 8 + ((x * 3) % 5) * 0.6)); for (const [x, y, q] of [[21, -15, 4], [26, -17, 5]]) blob(g, x, cy + y, q * 0.7, q, (i) => (i < x ? H[3] : H[2])); }
+    else if (cut === 'leafy') { cap((x) => (edge(x - 24) > side ? cy + 5 : cy - 6 + ((x * 5) % 7) * 0.5)); for (const [x, y, q] of [[14, -13, 4], [21, -16, 4.4], [29, -15, 4.4], [35, -11, 3.6]]) if (!sp.capped) blob(g, x, cy + y, q * 0.6, q, (i, j, k) => (i < x ? H[3] : H[2])); }
+    else if (cut === 'tuft') { cap((x) => (edge(x - 24) > side ? cy + 2 : cy - 8 + ((x * 3) % 5) * 0.6)); for (const [x, y, q] of [[21, -15, 4], [26, -17, 5]]) if (!sp.capped) blob(g, x, cy + y, q * 0.7, q, (i) => (i < x ? H[3] : H[2])); }
     else if (cut === 'bald') { blob(g, 19, cy - 8, 4.4, 2.4, (x, y, k) => (k > 0.6 ? null : K[3])); R(g, 17, cy - 9, 4, 1, mix(K[3], '#ffffff', 0.6)); } // it takes a shine
     else cap((x) => (edge(x - 24) > side ? cy + 3 : cy - 7 + ((x * 3 + seed % 5) % 6) * 0.5 - (x > 27 ? 2 : 0)));
     if (sp.shades) { R(g, 13, ey - 1, 22, 2, '#2b2140'); for (const x of [14, 26]) { R(g, x, ey - 1, 8, 6, '#2b2140'); R(g, x + 1, ey, 3, 1, '#8f86c8'); R(g, x + 1, ey + 1, 1, 2, '#6a5fa8'); } }
@@ -2542,6 +2802,7 @@ window.QT_ART = (() => {
     if (sp.hat === 'fedora') { const B = tones(sp.hatCol || '#5a5060'); blob(g, 24, cy - 10, 12.5, 9, (x, y) => (y > cy - 7 || (x > 22 && x < 26 && y < cy - 16) ? null : pick4(B, 2.7 - ((x - 14) / 20) * 1.6))); R(g, 12, cy - 9, 24, 3, '#2a2030'); blob(g, 24, cy - 6, 20, 2.8, (x, y) => (y > cy - 6 ? B[0] : x < 22 ? B[3] : B[2])); }
     if (sp.hat === 'straw') { const B = PAL.thatch; blob(g, 24, cy - 10, 11, 9, (x, y) => (y > cy - 7 ? null : (x + y) % 3 === 0 ? B[2] : x < 21 ? B[4] : x > 30 ? B[2] : B[3])); R(g, 13, cy - 9, 22, 2, '#c8584a'); blob(g, 24, cy - 6, 22, 3.2, (x, y, k) => (y > cy - 5 ? B[1] : (x + y * 2) % 5 === 0 ? B[2] : x < 24 ? B[4] : B[3])); }
     if (sp.hat === 'cap') { const B = tones(sp.hatCol || '#c2452f'); blob(g, 24, cy - 7, rx + 1.6, 10, (x, y, k) => (y > cy - 5 ? null : x === 24 || edge(x - 24) === 7 ? B[1] : lit(B, x, y, k, 2.4))); blob(g, 25, cy - 4, 14, 2.6, (x, y) => (y > cy - 4 ? B[0] : B[2])); R(g, 23, cy - 18, 3, 2, B[3]); }
+    if (sp.face && sp.hat) hatsOn(P);
     if (sp.glasses) { for (const x of [14, 27]) { R(g, x, ey - 2, 7, 1, GOLD); R(g, x, ey + 6, 7, 1, '#b98f3c'); R(g, x - 1, ey - 1, 1, 7, GOLD); R(g, x + 7, ey - 1, 1, 7, '#b98f3c'); R(g, x + 5, ey, 1, 2, '#e4fbff'); } R(g, 22, ey, 4, 1, GOLD); blob(g, 36, ey - 7, 4, 4, (x, y, k) => (k > 0.55 ? GOLD : x + y < 36 + ey - 7 ? '#d6f8ff' : '#6fd8f0')); R(g, 35, ey - 3, 1, 2, GOLD); } // and one of the spare lenses, slid up
     if (sp.horns) for (const m of [-1, 1]) for (let i = 0; i < 13; i++) { const x = 24 + m * (5 + Math.sin(i / 5) * 5), y = cy - 10 - i, n = i > 9 ? 2 : i > 5 ? 3 : 4; R(g, Math.round(x - n / 2), Math.round(y), n, 1, i % 3 === 0 ? BONE[0] : BONE[m < 0 ? 2 : 1]); if (i % 3) R(g, Math.round(x - n / 2), Math.round(y), 1, 1, BONE[3]); }
     selout(one);
@@ -2553,8 +2814,7 @@ window.QT_ART = (() => {
     // a plain warm ground behind, darker to one side
     const c = cvs(48, 48), G = c.getContext('2d'); backing(G, sp);
     G.drawImage(one, 0, 0);
-    faces.set(key, c);
-    return c;
+    return shelve(kept, key, c, sp.face ? SHELF * 2 : Infinity);
   }
 
   // ================================================================ scenes
@@ -3054,5 +3314,5 @@ window.QT_ART = (() => {
   // The brushes, for landing.js, so that the hilltop is painted with the same hand.
   const kit = { settle, cvs, rgb, mix, tones, selout, foliage, glow, drift, lay, fall, lightAt, lampsAt, rnd2, PAL, SLATE, ASHLAR, BONE };
 
-  return { art, buildArt, propAt, portrait, blitChar, lookFor, drawGround, buildings, drawOver, darkness, drawFight, icon, R, blob, hash, rngFrom, kit };
+  return { art, buildArt, propAt, portrait, blitChar, lookFor, BODY, bodyFor, heroLook, drawGround, buildings, drawOver, darkness, drawFight, icon, R, blob, hash, rngFrom, kit };
 })();
