@@ -304,7 +304,7 @@ they own.
 | d | **Times of day** you can see | *Built.* Light changes by the hour: dawn, day, dusk, night. Windows and street lamps come on, and fireflies come out. Shadows are long early and late, market stalls are covered at night, some windows go dark after half past ten, and fights take the hour. After dark most people go in: see [After dark](#after-dark) below | |
 | e | **Weather** | *Built.* `weather.js` decides rain, storm, wind or snow from the game's clock alone, so it is the same for everybody. A little over half of days have a spell, a few hours long; the first day never does. It is drawn on the maps and behind outdoor fights, and it changes the background sound. Rooms and the party's camp stay dry. It never blocks a job. Thirty-five people have a line for each kind, said once a day | |
 | f | **Keys for the Sheet** | *Built.* 1 to 6 open and turn to Sheet, Bag, Jobs, Codex, Sound and Help. Left and right turn the page, and up and down scroll it. B, J, C and H open Bag, Jobs, Codex and Help. The numbers are shown on the tabs | |
-| h | **Animalese**: chattering speech | *Built, and not yet listened to.* Vowels and consonants from the letters on the screen, about in time with them. | What was asked: sound like a voice and not a beep. Pitch and speed come from who they are: high and quick for a Munchkin, low and slow for a dwarf. See [More like a voice](#more-like-a-voice) below |
+| h | **Animalese**: chattering speech | *Built.* Vowels and consonants from the letters on the screen, about in time with them. | What was asked: sound like a voice and not a beep. Pitch and speed come from who they are: high and quick for a Munchkin, low and slow for a dwarf. See [More like a voice](#more-like-a-voice) below |
 | i | **People who move** | Everybody stands still, facing one way, and blinks | They turn round now and then, and sometimes walk a step or two and come back. Nobody goes far from their spot, stands in a doorway or blocks the only way through. They stop and face you when you come up to them. Shopkeepers stay behind the counter and only turn. The party mostly turn. Nobody moves under reduced motion |
 
 **On h: make our own.** The page has no libraries and no audio files, and
@@ -385,9 +385,10 @@ Ask about, until they have told you. After that the game uses it.
 
 ### More like a voice
 
-Asked for by Ash, 23 December. **Built,** in `voice.js`, and waiting for Ash's
-ears: nobody has listened to it yet. It took the place of a murmur, one soft note
-every few letters. What makes a noise sound like somebody talking:
+Asked for by Ash, 23 December. **Built,** in `voice.js`. Ash listened to it
+the same day, and heard some static, and voices that went on after the words had
+stopped. Both are mended: the text now appears as it is said. It took the place
+of a murmur, one soft note every few letters. What makes a noise sound like somebody talking:
 
 1. **Vowels you can tell apart.** A buzz, like vocal cords, put through two or
    three narrow filters. Where those sit is what makes an "ah" not an "ee". The
@@ -414,11 +415,10 @@ day. Mood shifts it, using the `pleased` and `cross` that portraits have already
 - It should sound like talking, and never like words.
 - Quiet, and on its own slider in the Sound tab, with off among the choices.
 - The party have none, as now. Their voices are their players'.
-- It needs a listening test with Ash before it goes to everybody, because a
-  voice that is nearly right is worse than a beep.
+- The words on the screen go by the voice, so the two end together. A line with
+  no voice is typed as before.
 
-**Order.** Everything in the table is built. What is left is for the voices to be
-listened to.
+**Order.** Everything in the table is built.
 
 ## The save, the player and the public page
 
@@ -657,23 +657,30 @@ character creator are built too.
 
 ## What is left
 
-1. **[Playing together](#playing-together), first pass.** Two people try it,
-   then emotes, then a small service for the public page.
+**The order, from Ash, 23 December: no new chapters until the public page is
+up.** Everything else is finished first, so that the players can start playing,
+and the chapters are added while they do.
+
+**Before the public page:**
+
+1. **[Playing together](#playing-together), first pass.** Emotes, then two
+   people try it, then a small service, so that it works on the public page too.
 2. **Trickster.** The one ability that does nothing in the game yet. The Sheet
    says so.
-3. **The party's own lines.** No player has been asked yet. See
-   [The party](#the-party).
-4. **Listening.** Nobody has heard the voices yet.
+3. **Small ideas for places that are built:** Ellis's shop on the Red Line, and
+   an instrument for each of the Five Families in the City's waltz.
+4. **The party's own lines.** No player has been asked yet. See
+   [The party](#the-party). A phrase for each of them in the camp's tune goes
+   with this, if they like the idea.
 5. **Other machines.** A real phone, Safari and Firefox.
-6. **[The public page](#the-public-page).** It waits for John, the players, a DNS
-   record, and 5 above.
+6. **[The public page](#the-public-page).** It also waits for a yes from John and
+   from each player, and for a DNS record.
 
-**Small ideas, with no order:** Ellis's shop on the Red Line; an instrument for
-each of the Five Families in the City's waltz; a phrase for each of the party in
-the camp's tune, if their players like it.
-
-**Waiting for the table:** the Sharp Forest, and further down the caves. The
-party's places are brought up to date after each session.
+**After it, one at a time, as the table gets there:** the Sharp Forest, and
+further down the caves. From then on people have saved games that matter, so a
+new chapter must open for somebody who is halfway through, and
+`tools/check-saves.mjs` gets a save from before each one. The party's places are
+brought up to date after each session, as now.
 
 ## Decisions
 

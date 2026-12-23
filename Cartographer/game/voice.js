@@ -5,6 +5,8 @@
  *   QT_VOICE.who(seed, size, own)      the voice one person always has
  *   QT_VOICE.plan(text, who, opts)     what to say and when, as numbers only
  *   QT_VOICE.play(ac, out, noise, t, plan)   say it; returns { stop }
+ *   QT_VOICE.room(text)                how long a line should take, in seconds
+ *   QT_VOICE.reached(plan, seconds)    how many letters have been said by then
  *
  * A buzz, like vocal cords, goes through three narrow filters side by side.
  * Where those sit is what makes an "ah" not an "ee", and they slide from one
@@ -50,6 +52,9 @@ window.QT_VOICE = (() => {
     return out;
   }
 
+  /** How long a line should take to say, which is also how long it takes to appear. */
+  const room = (text) => Math.min(6, 0.3 + text.length * 0.0185);
+
   /**
    * What to say. `room` is how many seconds there are for it: if it would run
    * over, the later syllables of long words go first, then every other word.
@@ -62,7 +67,7 @@ window.QT_VOICE = (() => {
       const s = syllables(m[1]); if (!s.length) continue;
       const shout = m[1].length > 1 && m[1] === m[1].toUpperCase() && /[A-Z]/.test(m[1]);
       const end = /[?]/.test(m[2]) ? '?' : /[!]/.test(m[2]) ? '!' : /[.:;]/.test(m[2]) ? '.' : /,/.test(m[2]) ? ',' : '';
-      words.push({ s, shout, end }); total += s.length;
+      words.push({ s, shout, end, from: m.index, to: m.index + m[0].length }); total += s.length;
     }
     const rests = () => words.reduce((n, w) => n + (w.end === ',' ? 0.6 : w.end ? 1.3 : 0), 0);
     if (total + rests() > most) for (const w of words) if (w.s.length > 2) { total -= w.s.length - 2; w.s = [w.s[0], w.s[w.s.length - 1]]; }
@@ -70,13 +75,14 @@ window.QT_VOICE = (() => {
     while (total + rests() > most && words.length > 2) { const n = words.length; words = words.filter((w, i) => i % 3 !== 1 || w.end || w.shout); total = words.reduce((k, w) => k + w.s.length, 0); if (words.length === n) break; }
     if (total + rests() > most) { let left = most; words = words.filter((w) => (left -= w.s.length + (w.end ? 1 : 0)) >= 0 || left + w.s.length + 1 === most); }
 
-    const up = mood === 'pleased' ? 1.6 : mood === 'cross' ? -1.2 : 0, swing = voice.lilt * (mood === 'pleased' ? 1.35 : mood === 'cross' ? 0.7 : 1), seg = [];
+    const up = mood === 'pleased' ? 1.6 : mood === 'cross' ? -1.2 : 0, swing = voice.lilt * (mood === 'pleased' ? 1.35 : mood === 'cross' ? 0.7 : 1), seg = [], marks = [[0, 0]]; // marks: by this time, this many letters
     let t = 0, from = 0;
     while (from < words.length) { // one sentence at a time
       let to = from; while (to < words.length - 1 && !/[.?!]/.test(words[to].end)) to++;
       const line = words.slice(from, to + 1), stop = line[line.length - 1].end, count = line.reduce((n, w) => n + w.s.length, 0);
       let k = 0;
       line.forEach((w, i) => {
+        marks.push([t, w.from]);
         w.s.forEach((s, j) => {
           const at = count > 1 ? k / (count - 1) : 1, last = k === count - 1, first = j === 0 && (w.s.length > 1 || w.shout || i % 2 === 0);
           let note = 2 - at * 4.5 + (first ? 1.3 : -0.4) * swing + (r() - 0.5) * 1.6;
@@ -87,11 +93,21 @@ window.QT_VOICE = (() => {
           seg.push({ t, d: len, on: s.on, tail: s.tail, form: F, hz: voice.hz * semis(note + up), to: voice.hz * semis(note + up + (last && stop === '?' ? 3 : last ? -2 : -0.5)), v: (first ? 1 : 0.78) * (w.shout ? 1.35 : 1) * (stop === '!' ? 1.12 : 1) });
           t += len; k++;
         });
+        if (w.end) marks.push([t, w.to]);
         if (w.end === ',') t += step * 0.6; else if (w.end) t += step * 1.3;
       });
       from = to + 1;
     }
-    return { seg, dur: seg.length ? seg[seg.length - 1].t + seg[seg.length - 1].d : 0, throat: voice.throat, breath: voice.breath, loud: voice.loud, hard: mood === 'cross' };
+    const dur = seg.length ? seg[seg.length - 1].t + seg[seg.length - 1].d : 0;
+    while (marks.length > 1 && marks[marks.length - 1][0] >= dur) marks.pop();
+    marks.push([dur, text.length]);
+    return { seg, marks, dur, throat: voice.throat, breath: voice.breath, loud: voice.loud, hard: mood === 'cross' };
+  }
+
+  /** How many letters have been said after `t` seconds. The text on the screen goes by this, so the two end together. */
+  function reached(P, t) {
+    const i = P.marks.findIndex((m) => m[0] > t); if (i < 0) return P.marks[P.marks.length - 1][1]; if (!i) return 0;
+    const [a, n] = P.marks[i - 1], [b, m] = P.marks[i]; return Math.floor(n + (m - n) * (t - a) / (b - a));
   }
 
   let cords = null;
@@ -107,23 +123,26 @@ window.QT_VOICE = (() => {
     const mouth = [[7, 0.9], [9, P.hard ? 1.25 : 0.95], [11, P.hard ? 1 : 0.68]].map(([q, v]) => { const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.Q.value = q; g.gain.value = v * Math.sqrt(q) * 0.62; buzz.connect(f); breath.connect(f); f.connect(g); g.connect(level); return f; });
     const chest = ac.createBiquadFilter(), low = ac.createGain(); chest.type = 'lowpass'; chest.frequency.value = 330 * P.throat; low.gain.value = 0.3; buzz.connect(chest); chest.connect(low); low.connect(level);
     const teeth = ac.createBiquadFilter(), hiss = ac.createGain(); teeth.type = 'bandpass'; hiss.gain.setValueAtTime(0, t0); air.connect(teeth); teeth.connect(hiss); hiss.connect(all);
-    const puff = (t, [f, q, d, v]) => { teeth.frequency.setValueAtTime(Math.min(f * (0.6 + P.throat * 0.4), 9000), t); teeth.Q.setValueAtTime(q, t); hiss.gain.setValueAtTime(0, t); hiss.gain.linearRampToValueAtTime(v, t + 0.006); hiss.gain.setTargetAtTime(0, t + d * 0.6, d * 0.22); };
+    // Each puff fades up and down, and the one before it is gone before the filter moves. Cut off short, they crackle.
+    const puff = (t, [f, q, d, v]) => { const at = Math.max(t0, t); if (at > t0 + 0.015) hiss.gain.setTargetAtTime(0, at - 0.014, 0.003); teeth.frequency.setValueAtTime(Math.min(f * (0.6 + P.throat * 0.4), 6800), at); teeth.Q.setValueAtTime(q, at); hiss.gain.setTargetAtTime(v * 0.55, at + 0.001, 0.007); hiss.gain.setTargetAtTime(0, at + Math.max(0.014, d * 0.5), d * 0.2); };
     let shut = true; // whether the voice has to start again after a stop or a rest
     P.seg.forEach((s, i) => {
-      const c = START[s.on] || {}, t = t0 + s.t, open = t + (c.gap || (c.hiss ? c.hiss[2] * 0.7 : c.hum ? 0.032 : 0.008)), over = t + s.d, next = P.seg[i + 1], runs = next && next.t - (s.t + s.d) < 0.01;
-      const via = c.via && c.via.map((f) => f * P.throat);
-      buzz.frequency[shut ? 'setValueAtTime' : 'linearRampToValueAtTime'](s.hz, shut ? t : open); buzz.frequency.linearRampToValueAtTime(s.to, over);
+      // Everything in a syllable happens inside it, in this order: t, open, there, leave, over. If one is late, the filters jump, and it sounds like static.
+      const c = START[s.on] || {}, t = t0 + s.t, over = t + s.d, open = t + Math.min(s.d * 0.42, c.gap || (c.hiss ? c.hiss[2] * 0.7 : c.hum ? 0.032 : 0.008)), leave = over - Math.min(0.03, s.d * 0.25), there = Math.min(open + 0.045, leave);
+      const next = P.seg[i + 1], runs = next && next.t - (s.t + s.d) < 0.01, via = c.via && c.via.map((f) => f * P.throat);
+      if (shut) buzz.frequency.setValueAtTime(s.hz, t); else buzz.frequency.linearRampToValueAtTime(s.hz, open);
+      buzz.frequency.linearRampToValueAtTime(s.to, over);
       mouth.forEach((f, k) => { // slide in from the last sound, or from where the consonant puts the mouth
-        if (via) { f.frequency[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](via[k], t + (i ? 0.012 : 0)); f.frequency.linearRampToValueAtTime(s.form[k], open + 0.045); } else if (!i) f.frequency.setValueAtTime(s.form[k], t); else f.frequency.linearRampToValueAtTime(s.form[k], open + 0.03);
-        f.frequency.setValueAtTime(s.form[k], over - 0.012);
+        if (!i) f.frequency.setValueAtTime(via ? via[k] : s.form[k], t); else if (via) f.frequency.linearRampToValueAtTime(via[k], t + (open - t) * 0.5);
+        f.frequency.linearRampToValueAtTime(s.form[k], there); f.frequency.setValueAtTime(s.form[k], over - 0.004);
       });
-      if (c.gap || c.hiss) { level.gain.setTargetAtTime(0.0, t, 0.007); level.gain.setTargetAtTime(s.v * 0.5, open, 0.011); } else if (c.hum) { level.gain.setTargetAtTime(s.v * 0.5 * c.hum, t, 0.01); level.gain.setTargetAtTime(s.v * 0.5, open, 0.014); } else level.gain.setTargetAtTime(s.v * 0.5, t, 0.012);
-      if (c.hiss) puff(t + (c.gap || 0), c.hiss);
-      level.gain.setTargetAtTime(runs ? s.v * 0.33 : 0, over - 0.03, runs ? 0.018 : 0.016);
+      if (c.gap || c.hiss) { level.gain.setTargetAtTime(0, t, 0.008); level.gain.setTargetAtTime(s.v * 0.5, open, 0.012); } else if (c.hum) { level.gain.setTargetAtTime(s.v * 0.5 * c.hum, t, 0.012); level.gain.setTargetAtTime(s.v * 0.5, open, 0.014); } else level.gain.setTargetAtTime(s.v * 0.5, t, 0.012);
+      if (c.hiss) puff(t + (c.gap ? open - t : 0), c.hiss);
+      level.gain.setTargetAtTime(runs ? s.v * 0.33 : 0, leave, runs ? 0.018 : 0.016);
       if (s.tail && !runs) puff(over - 0.02, [6000, 2.5, 0.07, 0.13]);
       shut = !runs;
     });
     return { stop() { const t = ac.currentTime; all.gain.cancelScheduledValues(t); all.gain.setTargetAtTime(0, t, 0.015); for (const n of [buzz, air, waver]) try { n.stop(t + 0.1); } catch (e) { /* it has ended */ } } };
   }
-  return { who, plan, play, syllables, VOWEL, START };
+  return { who, room, plan, reached, play, syllables, VOWEL, START };
 })();

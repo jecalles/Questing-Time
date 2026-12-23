@@ -4837,5 +4837,16 @@ window.QT_WORLD = (() => {
     feywell: { not: [{ say: 'You want me to give you my name? And what would I use?' }] },
   } };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, rumours, smalltalk, plans, nights, names };
+  // The picture beside each vault page in the Codex, by the page's name. `emblem()` in art.js draws them.
+  // Somebody who is in the game has their own face instead, and nobody else is given one.
+  const emblems = {
+    Abjuration: 'rune', 'Ellis\'s Shop': 'spectacles', Evocation: 'flame', Groundskeeping: 'broom', Hamlet: 'village', 'Junggar Basin': 'mountains', Procurement: 'crate', Restoration: 'leafcross', Squishnestashire: 'farm',
+    'The Archway': 'arch', 'The Castle': 'castle', 'The College Basement': 'cellar', 'The Don\'s House': 'house', 'The Don\'s Safe House': 'house', 'The Financial District': 'coins', 'The General Store': 'shop', 'The Hamlet Tavern': 'tankard',
+    'The Quad': 'fountain', 'The Questing Board': 'board', 'The Red Line Depot': 'train', 'The Red Line': 'candy', 'The River Squish': 'river', 'The Schoolhouse Library': 'schoolhouse', 'The Squirrel Tree': 'tree', 'The Tanners': 'hides',
+    'The Tavern': 'tankard', 'The UKaves': 'cave', 'The Western Garrison': 'shield', Transmutation: 'flask',
+    'Bartholomew Groundshaker': 'cog', Calliope: 'lyre', Ellis: 'spectacles', Gaia: 'planet', Hailey: 'comet', 'Halvard Ironspur': 'swords', Humphrey: 'figurine', Jimmy: 'guitar', 'Lark\'s Squirrels': 'squirrel', Ra: 'sun', 'The Moon': 'moon',
+    'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
+  };
+
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, rumours, smalltalk, plans, emblems, nights, names };
 })();

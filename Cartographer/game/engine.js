@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   /** The dark, until art.js has its own: flat, with plain round holes in it. */
@@ -514,9 +514,12 @@
       dlgMore.hidden = true;
       let i = 0;
       const finish = () => { clearInterval(tick); i = text.length; dlgText.textContent = text; dlgMore.hidden = false; };
-      // Somebody you can hear talks a little slower than the words would come on their own, so that the two keep together.
-      const heard = voice && SND.speak(text, voice, { room: Math.min(4.5, 0.35 + text.length * 0.024), mood: whose[1] }), pace = heard ? 1.2 : 2;
-      const tick = setInterval(() => { i += pace; dlgText.textContent = text.slice(0, i); if (i >= text.length) finish(); }, reduced ? 1 : 22);
+      // When you can hear them, the words appear as they are said, and both end together.
+      const heard = voice && SND.speak(text, voice, { room: VOICE.room(text), mood: whose[1] }), from = performance.now();
+      const tick = setInterval(() => {
+        if (heard && !reduced) { const t = (performance.now() - from) / 1000 - heard.lag; i = t >= heard.dur ? text.length : Math.min(text.length - 1, VOICE.reached(heard, t)); } else i += 2;
+        dlgText.textContent = text.slice(0, i); if (i >= text.length) finish();
+      }, reduced ? 1 : 22);
       advance = () => { SND.hush(); if (i < text.length) return finish(); advance = null; SND.fx('next'); res(); };
     });
   }
@@ -1183,13 +1186,27 @@
         return [h('h2', { text: 'Jobs' }), ...mine.map(([id, st]) => h('div', { class: 'row' }, h('div', {}, h('strong', { text: W.quests[id].name }), h('p', { text: W.quests[id].stages[st] })))),
           mine.length ? null : h('p', { text: 'Nothing yet. Jobs are pinned to the Board in the square.' })];
       };
-      const link = (e) => h('a', { href: W.vaultUrl + encodeURI(e.path).replace(/#/g, '%23'), target: '_blank', rel: 'noopener', text: 'Vault page' });
-      const list = (title, arr) => [h('h3', { text: title }), ...arr.map((e) => h('p', { class: 'entry' }, e.text, ' ', link(e)))];
+      // An emblem from art.js, or a plain bullet for whatever has none.
+      const emblem = (kind) => { const c = ART.emblem && ART.emblem(kind); if (!c) return h('span', { class: 'emblem bullet', 'aria-hidden': 'true' }); c.className = 'emblem'; c.setAttribute('aria-hidden', 'true'); return c; };
+      const bust = (look) => { const c = h('canvas', { class: 'emblem bust', width: 48, height: 48, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(portrait(look, 'calm'), 0, 0); return c; };
+      const link = (e, name) => { const c = ART.emblem && ART.emblem('page'); return h('a', { href: W.vaultUrl + encodeURI(e.path).replace(/#/g, '%23'), target: '_blank', rel: 'noopener', title: 'Open the vault page', 'aria-label': `${name}, in the vault` }, c || '↗'); };
+      const DAY = (d) => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      /** One entry. The vault opens most of its lines with the name, and that is the title here, so it is taken off the front. */
+      const entry = (e, other) => {
+        const side = e.name.startsWith('Side Session - '), name = side ? e.name.slice(15).replace(/^./, (c) => c.toUpperCase()) : e.name, met = W.npcs.find((n) => n.name === name && n.look && !n.party);
+        const played = e.text.match(/^.*?\(played (\d{4}-\d\d-\d\d)\)\s*[—:]\s*/), low = e.text.toLowerCase(), at = ['', 'the ', 'professor '].map((p) => p + name.toLowerCase()).find((p) => low.startsWith(p) && /^(,|:| —) /.test(low.slice(p.length)));
+        const text = (played ? e.text.slice(played[0].length) : at ? e.text.slice(at.length).replace(/^(,|:| —) /, '') : e.text).replace(/^./, (c) => c.toUpperCase());
+        return h('div', { class: 'entry' }, met ? bust(met.look) : emblem(W.emblems[e.name] || (side ? 'quill' : other)), h('div', {},
+          h('h4', {}, name, ' ', link(e, name)), played ? h('p', { class: 'when', text: `${side ? 'Side session, played' : 'Played'} ${DAY(played[1])}` }) : null, h('p', { text })));
+      };
+      const list = (title, kind, arr, other) => [h('h3', { class: 'part' }, emblem(kind), title), h('div', { class: 'entries' }, arr.map((e) => entry(e, other)))];
       const codex = () => [
         h('h2', { text: 'Codex' }),
         h('p', { class: 'kicker', text: `The world, as of ${W.asOf.label.toLowerCase()}` }),
-        CODEX.party ? h('p', { text: CODEX.party }) : null,
-        ...list('The story so far, at the table', CODEX.sessions), ...list('Places', CODEX.places), ...list('People', CODEX.people),
+        ...(CODEX.party ? [h('h3', { class: 'part' }, emblem('folk'), 'The party'),
+          h('div', { class: 'five' }, ['iter', 'pudge', 'bob', 'lark', 'alistrassa'].map((id) => W.npcs.find((n) => n.id === id)).map((n) => h('div', {}, bust(n.look), h('span', { text: n.name })))),
+          h('p', { text: CODEX.party })] : []),
+        ...list('The story so far', 'story', CODEX.sessions, 'd20'), ...list('Places', 'place', CODEX.places, 'house'), ...list('People', 'folk', CODEX.people, 'person'),
       ];
       draw();
       pager = { show, turn: (by) => show(TABS[(TABS.findIndex(([id]) => id === tab) + by + TABS.length) % TABS.length][0]) };

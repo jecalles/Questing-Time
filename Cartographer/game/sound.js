@@ -247,7 +247,7 @@ window.QT_SOUND = (() => {
   // `before` is whether there was sound when the press began: only then does the switch turn it off.
   let before = null, told = () => {};
   for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { before = { on: !!live(), at: performance.now() }; if (!ac || ac.state !== 'running') wake(); }, true);
-  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else wake(); });
+  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { if (talking) talking.stop(); talking = null; ac.suspend(); } else wake(); });
 
   return {
     MAX, levels: () => ({ ...set }), playing: () => ({ on: !!live(), music: tune && tune.id, place: back && back.key, weather: sky && sky.id }),
@@ -269,12 +269,12 @@ window.QT_SOUND = (() => {
       rg.parts(bus.fx, ac.currentTime, step2, v, k);
       if (echo) for (const [n, q] of [[1, 0.3], [2.1, 0.12]]) rg.parts(bus.fx, ac.currentTime + echo * n, step2, v * q, k * 0.9, n > 2 ? 0.5 : -0.4);
     },
-    /** Somebody talking. `who` comes from QT_VOICE.who, and `opts` has the `room` there is for it, in seconds, and their `mood`. True if there is anything to hear. */
+    /** Somebody talking. `who` comes from QT_VOICE.who, and `opts` has the `room` there is for it, in seconds, and their `mood`. Gives back the plan, with how many seconds until it is heard as `lag`, or null if there is nothing to hear. */
     speak(text, who, opts) {
       this.hush();
-      if (!live() || !set.voice) return false;
-      const V = window.QT_VOICE; talking = V.play(ac, bus.voice, rg.noise, ac.currentTime + 0.02, V.plan(text, who, opts));
-      return true;
+      if (!live() || !set.voice) return null;
+      const V = window.QT_VOICE; P = V.plan(text, who, opts); talking = V.play(ac, bus.voice, rg.noise, ac.currentTime + 0.02, P);
+      return { ...P, lag: 0.02 + Math.min(0.4, ac.outputLatency || ac.baseLatency || 0) }; // wireless headphones can be a good deal late
     },
     hush() { if (talking) talking.stop(); talking = null; },
     level(k, n) { set[k] = Math.max(0, Math.min(MAX, n)); store(); if (bus) bus[k].gain.setTargetAtTime(gainOf(k), ac.currentTime, 0.03); },

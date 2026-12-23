@@ -21,9 +21,10 @@ const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c
 const lines = [...src.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1')).filter((t) => /[A-Za-z] [A-Za-z]|^[A-Z][a-z]+[.!?]$/.test(t));
 const people = W.npcs.filter((n) => n.look && !n.party), moods = ['calm', 'pleased', 'cross'];
 lines.forEach((text, i) => {
-  const n = people[i % people.length], who = V.who(hash(n.name), n.look.size, n.voice), room = Math.min(4.5, 0.35 + text.length * 0.024), P = V.plan(text, who, { room, mood: moods[i % 3] });
+  const n = people[i % people.length], who = V.who(hash(n.name), n.look.size, n.voice), room = V.room(text), P = V.plan(text, who, { room, mood: moods[i % 3] });
   said++; longest = Math.max(longest, P.dur); if (P.dur > room * 1.3 + 0.35) { over++; if (P.dur > room * 1.8 + 0.6) no('too long:', P.dur.toFixed(1), 's for', room.toFixed(1), JSON.stringify(text.slice(0, 60))); }
   if (!P.seg.length) no('silent:', JSON.stringify(text.slice(0, 60)));
+  if (P.marks.some(([m, n], k) => k && (m < P.marks[k - 1][0] || n < P.marks[k - 1][1])) || V.reached(P, P.dur + 0.01) !== text.length || V.reached(P, 0) > 2) no('the words do not keep up with the voice:', JSON.stringify(text.slice(0, 60)));
   let t = 0;
   for (const s of P.seg) {
     if (![s.t, s.d, s.hz, s.to, s.v, ...s.form].every(Number.isFinite)) { no('not a number in', JSON.stringify(text.slice(0, 60))); break; }

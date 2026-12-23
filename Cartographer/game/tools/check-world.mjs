@@ -194,6 +194,11 @@ for (const [id, k] of Object.entries(W.names.people)) {
 for (const k of text.matchAll(/\.align\.(\w+)/g)) if (!W.factions[k[1]]) no('a condition names a faction that does not exist:', k[1]);
 for (const k of text.matchAll(/\.quests\.(\w+)/g)) if (!W.quests[k[1]]) no('a condition names a job that does not exist:', k[1]);
 
+// The Codex names its pictures by page. codex.js is made again after each session, so a page can go or change its name.
+vm.runInNewContext(readFileSync(join(here, 'codex.js'), 'utf8'), box);
+const pages = [...box.window.QT_CODEX.places, ...box.window.QT_CODEX.people].map((e) => e.name);
+for (const name of Object.keys(W.emblems)) if (!pages.includes(name)) no('an emblem for a page that is not in the Codex:', name);
+
 const cited = new Set([...text.matchAll(/src: (?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/g)].map((k) => (k[1] || k[2]).replace(/\\'/g, "'").split('#')[0]));
 for (const f of cited) if (!existsSync(join(vault, f))) no('cited but not in the vault:', f);
 
