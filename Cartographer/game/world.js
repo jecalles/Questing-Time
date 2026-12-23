@@ -2552,112 +2552,112 @@ window.QT_WORLD = (() => {
     { id: 'farmhand', map: 'road', x: 29, y: 9, dir: 1, name: 'Farmhand', faction: 'homesteaders',
       look: { size: 's', skin: '#e8b48a', hair: '#6b4423', top: '#c99a2e', legs: '#5a4630', hat: 'straw' },
       talk: meet('farmhand', [
-        { say: 'One crop, every field, as far as you can walk. The City likes it that way.', src: 'Lore/Places/Squishnestashire.md' },
-        { say: 'Hamlet is on past the squirrel tree. You will know the tree.', mark: ['hamlet', 'squirreltree'], src: 'Lore/Places/Hamlet.md' },
-      ], { say: 'Same field.', made: true }),
-      shrug: 'I have been in this field all day.',
+        { say: 'It\'s squash in every field, as far as you can walk. The City likes it that way.', src: 'Lore/Places/Squishnestashire.md' },
+        { say: 'Hamlet\'s on past the squirrel tree. You\'ll know the tree when you see it.', mark: ['hamlet', 'squirreltree'], src: 'Lore/Places/Hamlet.md' },
+      ], { say: 'Still here. Still the same field.', made: true }),
+      shrug: 'I couldn\'t say. I\'ve been in this field all day.',
       about: {
-        squirreltree: { made: true, say: ['It is a tree. It has squirrels. People come out from the City to be told that.'] },
-        hamlet: { src: 'Sessions/Session Zero.md', say: ['Follow the road. When it gets shiny, you are there.'], learn: ['mist'] },
-        trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['It goes over my field and does not stop. I wave. It is squash. Squash does not wave.'] },
-        party: { src: 'Sessions/Session Eleven.md', say: ['Two horses, a wizard, and somebody the size of a barn. That way, toward the last farm.'], mark: ['lastfarm'] },
+        squirreltree: { made: true, say: ['The squirrel tree\'s a tree, and it\'s got squirrels in it. People come all the way out from the City to be told that.'] },
+        hamlet: { src: 'Sessions/Session Zero.md', say: ['Follow the road. When the air gets shiny, you\'re in Hamlet.'], learn: ['mist'] },
+        trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['The train goes over my field and never stops. I wave at it, but it\'s full of squash, and squash doesn\'t wave back.'] },
+        party: { src: 'Sessions/Session Eleven.md', say: ['Two horses, a wizard, and somebody the size of a barn came by. They went that way, toward the last farm.'], mark: ['lastfarm'] },
       } },
 
     // ---------------------------------------------------- Hamlet
     { id: 'elder', map: 'hamlet', x: 16, y: 8, dir: 0, name: 'Old woman', faction: 'homesteaders', voice: { pace: 0.85, breath: 2 },
       look: { size: 'm', skin: '#e8b48a', hair: '#d9d9e0', top: '#6d597a', legs: '#6d597a', robe: true },
       talk: [(S, api) => {
-        const letter = (S.items.oldletters ? [{ who: '', say: 'You give her the letter that was meant for her. She knows the hand on the other one. It is her own.' }, { do: () => { api.take('oldletters'); S.flags.elderLetter = true; } }] : []); // she gets it whoever has the petition
+        const letter = (S.items.oldletters ? [{ who: '', say: 'You give her the letter that was meant for her. She knows the handwriting on the other one, the one that never left the City. It\'s her own.' }, { do: () => { api.take('oldletters'); S.flags.elderLetter = true; } }] : []); // she gets it whoever has the petition
         const q = S.quests.petition || 0, met = S.flags['met:elder']; S.flags['met:elder'] = true;
         const hello = met ? [] : [
-          { say: 'Hamlet. Fewer than a hundred of us. We were a township until they dissolved it, not twenty years back.', learn: ['township'], src: 'Lore/Places/Hamlet.md' },
-          { say: 'Nobody polices us. About three deaths in three years, and all of them natural.' },
+          { say: 'This is Hamlet. There are fewer than a hundred of us. We were a township until they dissolved it, not twenty years back.', learn: ['township'], src: 'Lore/Places/Hamlet.md' },
+          { say: 'Nobody polices us. We\'ve had about three deaths in three years, and all of them were natural.' },
         ];
         const pitch = [
-          { say: 'You can read? Then read that.', made: true },
-          { who: '', say: 'It is one sheet. It asks for the township of Hamlet to be put back where it was. There are sixty-one names on it, and eleven crosses, and a paw.' },
-          { say: 'A village cannot ask for itself. That is the rule. Two others have to put their hands to it.', learn: ['petition'] },
-          { say: 'And there is no line from here to any other. There is no line from any of us to any other. They made the rule, and then they made the railway.', src: 'Lore/Questing Time! Geography.md#trains' },
-          { say: 'There is a stop at the end of the West Line, and one on the North. They have not even got names. I have lived between them for seventy years, and I have not met either.', learn: ['stops'], mark: ['station', 'weststop', 'northstop'] },
-          { say: 'You will want to know mine. I will give you it when there is a town for it to be from.' },
+          { say: 'Can you read? Then read this.', made: true },
+          { who: '', say: 'It\'s a petition, on one sheet. It asks for Hamlet to be made a township again. It\'s been signed with sixty-one names, eleven crosses, and a paw print.' },
+          { say: 'A village can\'t ask for itself. That\'s the rule. Two other villages have to sign it as well.', learn: ['petition'] },
+          { say: 'And no train line joins one village to another. They made that rule about two villages, and then they built the railway so that we\'d never meet any.', src: 'Lore/Questing Time! Geography.md#trains' },
+          { say: 'There\'s a village at the end of the West Line, and one on the North Line. They haven\'t even got names. I\'ve lived between them for seventy years, and I\'ve never met anybody from either.', learn: ['stops'], mark: ['station', 'weststop', 'northstop'] },
+          { say: 'You\'ll want to know my name. I\'ll give it to you when there\'s a town for me to be from.' },
           { menu: [
-            { label: 'I will take it round.', leave: true, then: [{ do: () => { api.give('petition'); api.setQuest('petition', 2); } }, { say: 'The Station, in the City. You go in to come out. Do not fold it.' }] },
-            { label: 'Not now.', leave: true, then: [{ say: 'It has kept twenty years.' }] },
+            { label: 'I\'ll take the petition round. (To both villages)', leave: true, then: [{ do: () => { api.give('petition'); api.setQuest('petition', 2); } }, { say: 'Go to the Station, in the City. You have to go into the City to get out to anywhere else. And don\'t fold it.' }] },
+            { label: 'Not now.', leave: true, then: [{ say: 'Well, it\'s waited twenty years.' }] },
           ] },
         ];
         if (q === 1) return [...hello, ...pitch];
         if (q === 2) return [
-          { say: S.flags['pet:west'] || S.flags['pet:north'] ? 'One of them? You have MET one of them? What are they like?' : 'Have you been? Is there anybody there?', made: true },
-          { if: (S2) => S2.flags['pet:west'] || S2.flags['pet:north'], then: [{ who: '', say: S.flags['pet:west'] ? 'You tell her about the bell. She laughs until she has to hold on to the wall.' : 'You tell her about the pigeonhole. She does not say anything for a bit.' }] }, askOr([])];
+          { say: S.flags['pet:west'] || S.flags['pet:north'] ? 'You\'ve been to one of them? You\'ve MET them? What are they like?' : 'Have you been to the two villages yet? Is there anybody there?', made: true },
+          { if: (S2) => S2.flags['pet:west'] || S2.flags['pet:north'], then: [{ who: '', say: S.flags['pet:west'] ? 'You tell her about the village that\'s been arguing over a bell for eleven years. She laughs until she has to hold on to the wall.' : 'You tell her about the letters in the Station that nobody ever delivered. She doesn\'t say anything for a bit.' }] }, askOr([])];
         if (q === 3) return [
-          { who: '', say: 'She reads the new names out loud, one at a time. It takes a while. She reads the crosses, too.' },
-          { say: 'This lot are from HERE. And this lot are from ALSO HERE.', made: true, mood: 'pleased' },
+          { who: '', say: 'She reads the new names out loud, one at a time. It takes a while. She reads out the crosses, too.' },
+          { say: 'Where it says which village they\'re from, one lot have put HERE. And the other lot have put ALSO HERE.', made: true, mood: 'pleased' },
           ...letter,
-          { say: 'Well. Somebody has to have it. Who?' },
+          { say: 'Well, that\'s everybody. Now, who should we give it to?' },
           { menu: [
-            { label: 'You keep it. All three of you.', leave: true, then: [
-              { say: 'And who decides?' }, { who: '', say: 'You say that ninety people have decided. It is written down.' },
-              { who: '', say: 'She thinks about that. Then she goes in, and comes out with a box. There is no seal in it. She has kept it very clean.' },
-              { say: 'We shall want three copies. One for here, one for HERE, and one for ALSO HERE. The wagon can go on Thursday. There is not a wagon. There will have to be a wagon.', mood: 'pleased' },
-              petitionEnd('home'), { do: () => { api.take('petition'); api.earn(800); api.setQuest('petition', 5); api.shift('homesteaders', 1, 'Three villages have been seen talking.'); } },
-              { say: 'We had a collection. It is eight silver, and a button. I have kept the button.' },
+            { label: 'You keep it. All three villages. (Never mind the Council)', leave: true, then: [
+              { say: 'Then who decides whether we\'re a town?' }, { who: '', say: 'You say that three villages have just decided. It\'s written down.' },
+              { who: '', say: 'She thinks about that. Then she goes in, and comes out with the box that Hamlet\'s official seal used to live in. It\'s empty. She\'s kept it very clean.' },
+              { say: 'We\'ll want three copies. One for us, one for HERE, and one for ALSO HERE. The wagon can take them on Thursday. We haven\'t got a wagon. We\'ll have to get a wagon.', mood: 'pleased' },
+              petitionEnd('home'), { do: () => { api.take('petition'); api.earn(800); api.setQuest('petition', 5); api.shift('homesteaders', 1, 'You got three villages talking to each other.'); } },
+              { say: 'We had a collection for you. It\'s eight silver and a button. I\'ve kept the button.' },
             ] },
-            { label: 'I will take it to the Council.', leave: true, then: [{ say: 'They had the last one, and they had the seal. The Castle road is shut. There is a slot for them, at the Station. Get a receipt.', mark: ['station'] }] },
-            { label: 'I know somebody with a press.', if: (S2) => S2.flags['met:errata'], leave: true, then: [{ say: 'In the Red Line? We do not agree on much with the Red Line.', src: 'Lore/Factions.md#the-five-families' }, { say: 'Mind you, nobody has ever told me what it was we did not agree on.' }] },
-            { label: 'I am still thinking.', leave: true, then: [{ say: 'Think, then. It is a lot of names.' }] },
+            { label: 'I\'ll take it to the Council. (They might say no)', leave: true, then: [{ say: 'The Council had our last petition, and they had our seal. The Castle road\'s shut, but there\'s a slot for letters to them at the Station. Get a receipt.', mark: ['station'] }] },
+            { label: 'I know somebody with a printing press. (Tell everyone)', if: (S2) => S2.flags['met:errata'], leave: true, then: [{ say: 'Is that in the Red Line? We don\'t agree with the Red Line about much.', src: 'Lore/Factions.md#the-five-families' }, { say: 'Mind you, nobody\'s ever told me what it was we didn\'t agree about.' }] },
+            { label: 'I\'m still thinking.', leave: true, then: [{ say: 'Think about it, then. There are a lot of names on that.' }] },
           ] }];
-        if (q === 4 && S.flags.petEnd === 'press' && Math.floor(S.clock / 24) <= S.flags.petDay) return [{ say: 'Two hundred of them? In the crates? Then we shall know in the morning. Everything comes back on the morning empties.', made: true }, ...letter, askOr([])];
+        if (q === 4 && S.flags.petEnd === 'press' && Math.floor(S.clock / 24) <= S.flags.petDay) return [{ say: 'They printed two hundred of them? And they\'re in the crates? Then we\'ll know in the morning. The empty crates always come back on the morning train.', made: true }, ...letter, askOr([])];
         if (q === 4) return [
           ...letter,
           ...(S.flags.petEnd === 'council' ? [
-            { who: '', say: 'She holds the receipt a long way off, and then close to.' },
-            { say: 'It has a number. We are a number. That is one more thing than we were on Monday.', made: true },
-            { say: 'Twenty years I have written to them, and that is the first time anything has come back. I am going to put it in the box.' },
+            { who: '', say: 'She holds the Council\'s receipt a long way off, and then close to.' },
+            { say: 'It\'s got a number on it. The Council\'s given Hamlet a number. That\'s one more thing than we had on Monday.', made: true },
+            { say: 'I\'ve been writing to them for twenty years, and this is the first time anything\'s come back. I\'m going to put it in the box.' },
           ] : [
-            { say: 'There was one in the bottom of a squash crate. Then there was one in every squash crate.', made: true },
-            { say: 'They come back signed. There are four hundred names on it already, and I do not know these people. Some of them are from the Red Line. One of them has put "good luck, farmer".' },
+            { say: 'We found a copy of our petition at the bottom of a squash crate. Then we found one in every squash crate.', made: true },
+            { say: 'They\'re coming back signed. There are four hundred names already, and I don\'t know any of these people. Some of them are from the Red Line. One of them\'s put "good luck, farmer".' },
           ]),
-          { say: 'We had a collection. It is eight silver, and a button. I have kept the button.' },
+          { say: 'We had a collection for you. It\'s eight silver and a button. I\'ve kept the button.' },
           { do: () => { if (api.has('receipt')) api.take('receipt'); api.earn(800); api.setQuest('petition', 5); } }];
-        return [...hello, ...(met ? [{ say: ({ home: 'We are still not a township. But we know what we are not, now, and so do two other places.', council: 'It is under consideration. So am I, at my age.', press: 'There are more every morning. I have stopped counting the names. I have started on the crosses.' })[S.flags.petEnd] || 'Still fewer than a hundred.', made: true }] : []),
-          askOr([{ label: 'You kept the box. What for?', if: () => q === 0, leave: true, then: pitch }])];
+        return [...hello, ...(met ? [{ say: ({ home: 'We still aren\'t a township. But now we\'ve met our neighbours, and they aren\'t one either.', council: 'The Council says our petition\'s under consideration. So am I, at my age.', press: 'More signed petitions come every morning. I\'ve stopped counting the names. I\'ve started on the crosses.' })[S.flags.petEnd] || 'There are still fewer than a hundred of us.', made: true }] : []),
+          askOr([{ label: 'What\'s in that box you keep?', if: () => q === 0, leave: true, then: pitch }])];
       }],
-      shrug: 'That will be a City thing.',
+      shrug: 'I don\'t know. That\'ll be a City thing.',
       about: {
-        petition: { made: true, say: (S) => (S.quests.petition >= 5 ? ['It was never for them. I see that now. It was so that I could find out who would sign it.'] : ['The cat signed it because the cat was there. I am not having it said that anybody was left out.']) },
-        deadpost: { made: true, say: (S) => (S.flags.elderLetter ? ['I wrote to them the week we were dissolved, and they wrote to us. We were side by side in a cupboard for twenty years. We could have been friends.'] : ['I wrote to both of them, once. You put it in the box, and it goes to the City. After that I do not know what it does.']) },
-        township: { src: 'Lore/Places/Hamlet.md', say: ['We had a seal, and a man to look after it. They wrote and asked for the seal back.', 'I have the box it came in.'] },
-        hamlet: { src: 'Lore/Places/Hamlet.md', say: ['A store, a tavern, and each other. You can see all of it from here.'] },
-        mist: { src: 'Sessions/Session Zero.md', say: ['It has been shiny a while. My knees have not been any worse.'] },
-        party: { src: 'Sessions/Session Zero.md', say: (S) => (S.quests.floor >= 4 ? ['They were here one evening. The sweeping took longer. You are the first one to come back and see about it.'] : ['They were here one evening. The sweeping took longer.']) },
-        trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['There is no stop here. There was going to be. That was when we were a township.'] },
-        war: { made: true, say: ['They took names, and then a letter came to say they had enough. I kept that one too.'] },
+        petition: { made: true, say: (S) => (S.quests.petition >= 5 ? ['That petition was never really for the Council. I see that now. It was so I could find out who\'d sign it.'] : ['The cat signed our petition because the cat was there. Nobody\'s going to say we left anybody out.']) },
+        deadpost: { made: true, say: (S) => (S.flags.elderLetter ? ['I wrote to that village on the North Line the week we were dissolved, and they wrote to me. Neither letter was delivered. They sat side by side in a cupboard for twenty years. We could\'ve been friends.'] : ['I wrote to both the other villages, once. You put a letter in the box, and it goes to the City. I don\'t know what happens to it after that.']) },
+        township: { src: 'Lore/Places/Hamlet.md', say: ['When Hamlet was a township, we had an official seal, and a man to look after it. Then they wrote and asked for the seal back.', 'I\'ve still got the box it came in.'] },
+        hamlet: { src: 'Lore/Places/Hamlet.md', say: ['Hamlet\'s a store, a tavern, and each other. You can see all of it from here.'] },
+        mist: { src: 'Sessions/Session Zero.md', say: ['The mist\'s been shiny for a while now. My knees haven\'t been any worse.'] },
+        party: { src: 'Sessions/Session Zero.md', say: (S) => (S.quests.floor >= 4 ? ['Those travellers were here for one evening. The sweeping up took longer. You\'re the first person who\'s come back to see about it.'] : ['Those travellers were here for one evening. The sweeping up took longer.']) },
+        trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['There\'s no train stop in Hamlet. There was going to be one, back when we were a township.'] },
+        war: { made: true, say: ['They took names for the war, and then a letter came to say they had enough. I kept that one too.'] },
       } },
     { id: 'mistfarmer', map: 'hamlet', x: 10, y: 10, dir: 3, name: 'Munchkin farmer', faction: 'homesteaders',
       look: { size: 's', skin: '#d9a273', hair: '#4a3626', top: '#b56576', legs: '#355070', hat: 'straw' },
       talk: meet('mistfarmer', [
-        { say: 'The mist? It has been shiny a while now. Nobody knows why.', learn: ['mist'], src: 'Sessions/Session Zero.md' },
-      ], { say: 'Still shiny.' }),
-      shrug: 'I would have to ask the squash.',
+        { say: 'The mist? It\'s been shiny for a while now. Nobody knows why.', learn: ['mist'], src: 'Sessions/Session Zero.md' },
+      ], { say: 'The mist\'s still shiny.' }),
+      shrug: 'I don\'t know. I\'d have to ask the squash.',
       about: {
-        mist: { made: true, say: ['It does not wet the leaves. That is not how mist goes.', 'The squash like it. I do not ask the squash.'] },
-        redline: { src: 'Lore/Factions.md#the-five-families', say: ['I have cousins there. We do not agree on much. They think I am a farmer, and I think they are not.'] },
-        township: { made: true, say: (S) => (S.quests.petition ? ['I signed something! There was something to sign!'] : ['I would sign something. If there was something to sign.']) },
-        petition: { made: true, say: ['I am third from the top. I pressed quite hard. You can feel me on the back.'] },
+        mist: { made: true, say: ['That mist doesn\'t get the leaves wet. Mist is supposed to.', 'The squash seem to like it. I haven\'t asked them why.'] },
+        redline: { src: 'Lore/Factions.md#the-five-families', say: ['I\'ve got cousins in the Red Line. We don\'t agree on much. They think I\'m just a farmer, and I think they\'ve forgotten how.'] },
+        township: { made: true, say: (S) => (S.quests.petition ? ['I signed something! There was finally something to sign!'] : ['I\'d sign something to get our township back. If there was something to sign.']) },
+        petition: { made: true, say: ['I\'m the third name on the petition. I pressed quite hard. You can feel me on the back.'] },
       } },
     { id: 'child', map: 'hamlet', x: 19, y: 9, dir: 2, name: 'Child', faction: 'homesteaders',
       look: { size: 's', skin: '#f1d2b0', hair: '#c99a2e', top: '#7fe0b0', legs: '#355070' },
       talk: meet('child', [
-        { say: 'There was a man in the tavern that night in black armour. It ate the light.', learn: ['armour'], src: 'Sessions/Session Zero.md' },
-      ], { say: 'I am not supposed to go in the tavern.', made: true }),
-      shrug: 'I do not know. Do you know?',
+        { say: 'The night the floor broke, there was a man in the tavern in black armour. It was so black it ate the light.', learn: ['armour'], src: 'Sessions/Session Zero.md' },
+      ], { say: 'I\'m not supposed to go in the tavern.', made: true }),
+      shrug: 'I don\'t know. Do you know?',
       about: {
-        armour: { src: 'Sessions/Session Zero.md', say: ['He had one arm. The other one was gone. He listened to the Munchkin talk and he left early.', 'I looked in at the window. He looked at the window.'] },
-        floor: { src: 'Sessions/Session Zero.md', say: (S) => (S.quests.floor >= 4 ? ['You FIXED it. There was a hole and you could see all the way down.', 'It was better before.'] : ['A squirrel bit a man in the FACE.', 'And then a mushroom came up as big as a tree. It was the best night.']) },
-        party: { made: true, say: ['One of them is a GIANT. I had not seen one before. I am going to be one.'] },
-        geese: { made: true, say: (S) => (S.quests.goose >= 5 ? ['Did you see the teeth? Did it see YOU?'] : ['You have to be very big, or very quiet. I am practising quiet.']) },
-        mist: { made: true, say: ['You can write your name in it if you are quick.'] },
-        petition: { made: true, say: ['I did the paw. I mean the cat did it. I held the cat.'] },
+        armour: { src: 'Sessions/Session Zero.md', say: ['The man in black armour had one arm. The other one was gone. He listened to the Munchkin talk, and he left early.', 'I looked in at him through the window. He looked back.'] },
+        floor: { src: 'Sessions/Session Zero.md', say: (S) => (S.quests.floor >= 4 ? ['You FIXED the tavern floor. There was a hole, and you could see all the way down.', 'It was better before.'] : ['A squirrel bit a man in the FACE.', 'And then a mushroom as big as a tree came up through the tavern floor. It was the best night.']) },
+        party: { made: true, say: ['One of those people\'s a GIANT. I\'d never seen one before. I\'m going to be one.'] },
+        geese: { made: true, say: (S) => (S.quests.goose >= 5 ? ['Did you see the goose\'s teeth? Did it see YOU?'] : ['To get near the big geese, you have to be very big, or very quiet. I\'m practising quiet.']) },
+        mist: { made: true, say: ['You can write your name in the mist, if you\'re quick.'] },
+        petition: { made: true, say: ['I did the paw print. I mean, the cat did it. I held the cat.'] },
       } },
 
     // --------------------------------------------- Barley's tavern
@@ -2666,22 +2666,22 @@ window.QT_WORLD = (() => {
       talk: [(S, api) => {
         const q = S.quests.floor || 0;
         const chat = { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] };
-        if (q >= 4) return [{ say: 'The floor has still not recovered. That is a carpenter\'s flyer.' }, chat];
+        if (q >= 4) return [{ say: 'The floor still hasn\'t recovered. But that needs a carpenter, and he can have his own flyer.' }, chat];
         if (q === 3) return [
-          { say: 'They are gone? All of them? I will not ask how.' },
+          { say: 'The toadstools are gone? All of them? I won\'t ask how.' },
           { say: (S2) => `${api.coin(S2.flags.fee)}, as agreed.` },
           { do: (S2) => { api.earn(S2.flags.fee); api.setQuest('floor', 4); } },
-          { do: () => api.shift('homesteaders', 1, 'Word gets round the Shire.') },
-          { if: (S2) => !S2.quests.goose, then: [{ say: 'If you are still looking for work, go and see what is on the Board. Not here. Here is finished.' }] },
+          { do: () => api.shift('homesteaders', 1, 'You cleared Matthew Barley\'s floor.') },
+          { if: (S2) => !S2.quests.goose, then: [{ say: 'If you want more work, go and see what\'s on the Questing Board. There\'s nothing left to do here.' }] },
         ];
         if (q === 2) return [
-          { say: 'They are through there, round the hole. Mind the hole.' },
+          { say: 'The toadstools are through there, round the hole. Mind the hole.' },
           { if: (S2) => S2.health !== 1 && S2.health !== 2, then: [chat] },
           { if: (S2) => S2.health === 1 || S2.health === 2, then: [
             { menu: [
               { label: 'Rest on the bench first.', leave: true, then: [
                 { do: () => api.rest() },
-                { who: '', say: 'A long rest on a tavern bench. You wake mended. Matthew does not charge you.', made: true },
+                { who: '', say: 'You have a long rest on a tavern bench, and wake up mended. Matthew doesn\'t charge you.', made: true },
               ] },
               { label: 'Go on.', leave: true },
             ] },
@@ -2689,39 +2689,39 @@ window.QT_WORLD = (() => {
         ];
         const intro = q === 1
           ? [{ say: 'You took the flyer. Good. Look at it.' }]
-          : [{ say: 'Here about the floor? Without the flyer? Customs are customs. Fine. Look at it.' }];
+          : [{ say: 'You\'re here about the floor? Without the flyer? You\'re supposed to bring the flyer. Fine. Look at it.' }];
         return intro.concat([
-          { say: 'A while back a Munchkin came in for an envelope I was holding. Four strangers with him.', src: 'Sessions/Session Zero.md' },
+          { say: 'A while back, a Munchkin came in for an envelope I was holding. He had four strangers with him.', src: 'Sessions/Session Zero.md' },
           { say: 'By the end of the night there was smoke, a squirrel had bitten somebody in the face, and a mushroom the size of a small tree had come up through my floor.', src: 'Sessions/Session Zero.md' },
-          { say: 'The Munchkin bounced off the ceiling. They carried him out in a moth cage with his limbs hanging out. Nobody paid.', src: 'Sessions/Session Zero.md' },
-          { say: 'The big one I can live with. It is the little ones. They came up after, round the hole, and there are more every morning.', made: true },
-          { say: 'One gold if you clear them. Stick, lantern, kind words. I do not care how.', made: true },
+          { say: 'The Munchkin bounced off the ceiling. They carried him out in a moth cage, with his arms and legs hanging out of it. Nobody paid.', src: 'Sessions/Session Zero.md' },
+          { say: 'I can live with the big mushroom. It\'s the little toadstools I mind. They came up afterwards, round the hole, and there are more every morning.', made: true },
+          { say: 'I\'ll pay one gold if you clear them. Use a stick, a lantern, kind words. I don\'t care how.', made: true },
           { menu: [
-            { label: 'Talk the fee up.', leave: true, then: [
-              { check: { stat: 'cha', dc: 8, faction: 'homesteaders', label: 'Talk the fee up', planned: true },
+            { label: 'Ask for a bigger fee. (Charisma)', leave: true, then: [
+              { check: { stat: 'cha', dc: 8, faction: 'homesteaders', label: 'Ask for a bigger fee', planned: true },
                 pass: [{ say: 'One gold and five silver. You drive like a Munchkin.' }, { do: (S2) => { S2.flags.fee = 1500; } }],
-                fail: [{ say: 'One gold. The floor ate my savings.' }, { do: (S2) => { S2.flags.fee = 1000; } }] },
+                fail: [{ say: 'It\'s one gold. The floor ate my savings.' }, { do: (S2) => { S2.flags.fee = 1000; } }] },
             ] },
-            { label: 'Tell him there are twice as many as he thinks. (A lie)', leave: true, then: [
-              { check: { stat: 'cha', dc: 8, faction: 'homesteaders', label: 'Tell him there are twice as many', planned: true, lie: true },
-                pass: [{ say: 'TWICE? One and five silver. And keep your voice down. I have customers.' }, { who: '', say: 'He has one customer. It is you.' }, { do: (S2) => { S2.flags.fee = 1500; } }],
-                fail: [{ say: 'I count them every morning. I have not got a great deal else on. One gold.' }, { do: (S2) => { S2.flags.fee = 1000; } }] },
+            { label: 'Say there are twice as many as he thinks. (A lie)', leave: true, then: [
+              { check: { stat: 'cha', dc: 8, faction: 'homesteaders', label: 'Say there are twice as many', planned: true, lie: true },
+                pass: [{ say: 'TWICE as many? One gold and five silver, then. And keep your voice down. I\'ve got customers.' }, { who: '', say: 'He has one customer. It is you.' }, { do: (S2) => { S2.flags.fee = 1500; } }],
+                fail: [{ say: 'I count them every morning. I haven\'t got a great deal else to do. It\'s one gold.' }, { do: (S2) => { S2.flags.fee = 1000; } }] },
             ] },
             { label: 'One gold is fair.', leave: true, then: [{ do: (S2) => { S2.flags.fee = 1000; } }] },
           ] },
           { do: () => api.setQuest('floor', 2) },
-          { say: 'They are through there, round the hole. Mind the hole.' },
+          { say: 'They\'re through there, round the hole. Mind the hole.' },
         ]);
       }],
-      shrug: 'I have a hole in my floor. I have not been following the news.',
+      shrug: 'I\'ve got a hole in my floor. I haven\'t been following the news.',
       about: {
-        floor: { src: 'Sessions/Session Zero.md', say: ['There was smoke. Then there was the squirrel. Then the boards went up, there, and it kept coming.', 'I had only just varnished.'] },
-        finnegan: { src: 'Sessions/Session Zero.md', say: ['He bounced off my ceiling. There is a mark.', 'They took him out in a moth cage with his arms and legs hanging out of it.'], learn: ['party'] },
-        party: { src: 'Sessions/Session Zero.md', say: ['Four of them. I would know them again. I would like them to know that.'] },
-        armour: { src: 'Sessions/Session Zero.md', say: ['He listened to the Munchkin brag, and he left early.', 'I have thought about it since. He is the only one in the room that night who got it right.'] },
-        township: { made: true, say: ['If we were a township there would be a fund for this sort of thing.'] },
-        petition: { made: true, say: ['I put my name down. I wrote "tavern" after it. Then I looked at the floor, and I put a question mark.'] },
-        mist: { made: true, say: ['It stops at the door. I am grateful for that. Not much stops at the door.'] },
+        floor: { src: 'Sessions/Session Zero.md', say: ['First there was smoke. Then there was the squirrel. Then the boards went up, just there, and the mushroom kept coming.', 'I\'d only just varnished that floor.'] },
+        finnegan: { src: 'Sessions/Session Zero.md', say: ['Finnegan bounced off my ceiling. He left a mark.', 'They took him out in a moth cage with his arms and legs hanging out of it.'], learn: ['party'] },
+        party: { src: 'Sessions/Session Zero.md', say: ['There were four of them with Finnegan. I\'d know them again. I\'d like them to know that.'] },
+        armour: { src: 'Sessions/Session Zero.md', say: ['The man in black armour listened to the Munchkin brag, and then he left early.', 'I\'ve thought about it since. He\'s the only one who was in here that night and made the right decision.'] },
+        township: { made: true, say: ['If Hamlet was still a township, there\'d be a fund for mending floors.'] },
+        petition: { made: true, say: ['I signed the petition. I wrote "tavern" after my name. Then I looked at the floor, and I put a question mark.'] },
+        mist: { made: true, say: ['The mist stops at my door. I\'m grateful for that. Not much stops at my door.'] },
       } },
 
     // ---------------------------------------------- the last farm
@@ -2730,72 +2730,72 @@ window.QT_WORLD = (() => {
       talk: [(S, api) => {
         const q = S.quests.goose || 0;
         const bed = { if: (S2) => S2.health === 1 || S2.health === 2, then: [{ menu: [
-          { label: 'Can I sleep in the barn?', leave: true, then: [{ do: () => api.rest() }, { who: '', say: 'A long rest in the straw. You wake mended.', made: true }] },
-          { label: 'I will manage.', leave: true },
+          { label: 'Can I sleep in the barn?', leave: true, then: [{ do: () => api.rest() }, { who: '', say: 'You have a long rest in the straw, and wake up mended.', made: true }] },
+          { label: 'I\'ll manage.', leave: true },
         ] }] };
         const chat = { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] };
         if (q >= 5) {
           const g = S.quests.goose2 || 0;
           if (g === 2) return [
-            ...(S.flags.goose2End === 'woken' ? [{ say: 'I heard it wake up. Everybody heard it wake up. There is a man in Hamlet who has gone to stay with his sister.', made: true }] : [{ say: 'There are two of them out there now. They went over, just now, low, round and round. They were not doing anything. They were doing it together.', made: true, mood: 'pleased' }]),
-            { say: 'I blew the dinner horn just now, for the lads. Both of them came. It is hours to that lake, and they were here before the lads were.' },
-            { say: 'You had better have it. I will use a bell. Four silver, and mind where you blow that.' },
+            ...(S.flags.goose2End === 'woken' ? [{ say: 'I heard that other goose wake up. Everybody heard it wake up. There\'s a man in Hamlet who\'s gone to stay with his sister.', made: true }] : [{ say: 'There are two of those geese out there now. They just flew over, low, round and round. They weren\'t after anything. They were just doing it together.', made: true, mood: 'pleased' }]),
+            { say: 'I blew the dinner horn for the lads just now, and both geese came. It\'s hours to that lake, and they were here before the lads were.' },
+            { say: 'You\'d better have the horn. I\'ll use a bell. Here\'s four silver as well, and be careful where you blow that.' },
             { do: () => { api.earn(400); api.give('horn'); api.setQuest('goose2', 3); } },
           ];
-          return [{ say: g === 3 ? 'I put squash out for them. I do not know why. Yes, I do.' : S.flags.gooseHome ? 'Quiet, isn\'t it. I keep looking at the hay.' : 'It has not come back. I still look up a lot.' }, bed,
+          return [{ say: g === 3 ? 'I put squash out for the geese now. I don\'t know why. Yes, I do.' : S.flags.gooseHome ? 'It\'s quiet without that goose, isn\'t it. I keep looking at the hay.' : 'The goose hasn\'t come back. I still look up a lot.' }, bed,
             { menu: [{ label: 'Ask about...', then: [{ ask: true }] },
-              { label: 'What about the other one?', if: () => !g && S.flags.heapsSeen, leave: true, then: [
-                { say: 'What other one?' }, { who: '', say: 'You tell the farmer about the heap that goes up and down.' },
-                { say: 'It is still ASLEEP? It has been out there for days. In this?' },
-                { say: 'I am not saying I am fond of them. I am saying that you do not leave a thing out in the cold because you do not like its face. Will you go and wake it up? Gently. From the end without the teeth.', made: true },
+              { label: 'What about the other goose? The one asleep in the clearing?', if: () => !g && S.flags.heapsSeen, leave: true, then: [
+                { say: 'What other goose?' }, { who: '', say: 'You tell the farmer about the heap of leaves by the lake that goes up and down.' },
+                { say: 'It\'s still ASLEEP? It\'s been out there for days. In this cold?' },
+                { say: 'I\'m not saying I\'m fond of geese. I\'m saying you don\'t leave a thing out in the cold because you don\'t like its face. Will you go and wake it up? Do it gently. Start at the end without the teeth.', made: true },
                 { do: () => api.setQuest('goose2', 1) },
               ] },
               { label: 'Leave.', leave: true }] }];
         }
         if (q === 4) return S.flags.gooseHome ? [
-          { say: 'It just got up and went? And there was an egg?' },
-          { say: 'Well. I would have been in a state too.' },
-          { say: 'One gold and two silver. I put the two silver in for the egg.' },
+          { say: 'The goose just got up and went? And there was an egg?' },
+          { say: 'Well. I\'d have been in a state too.' },
+          { say: 'Here\'s one gold and two silver. The two silver\'s for the egg.' },
           { do: () => { api.earn(1200); api.setQuest('goose', 5); } },
-          { do: () => api.shift('homesteaders', 1, 'It gets about that you did right by a goose.') },
+          { do: () => api.shift('homesteaders', 1, 'You got the goose home to its egg.') },
         ] : [
-          { say: 'I saw it go over. Low, and complaining.' },
-          { say: 'One gold. That is what I said, and you did it.' },
+          { say: 'I saw the goose fly over. It was low, and it was complaining.' },
+          { say: 'I said one gold, and you did what I asked. Here it is.' },
           { do: () => { api.earn(1000); api.setQuest('goose', 5); } },
         ];
         if (q === 2 || q === 3) return [
-          { say: q === 3 ? 'An egg. So that is what it thinks my hay is.' : 'It is still there. I have looked. I keep looking.' },
-          { if: () => !api.has('squash'), then: [{ say: 'Take a sack of squash. If it will follow anything, it will follow that.' }, { do: () => api.give('squash') }, { who: '', say: 'You shoulder the sack of squash.' }] },
+          { say: q === 3 ? 'It\'s lost an egg. So that\'s what it thinks my hay is.' : 'The goose is still on my hay. I\'ve looked. I keep looking.' },
+          { if: () => !api.has('squash'), then: [{ say: 'Take a sack of squash. If that goose will follow anything, it\'ll follow squash.' }, { do: () => api.give('squash') }, { who: '', say: 'You shoulder the sack of squash.' }] },
           bed, chat,
         ];
         return [
-          { say: q === 1 ? 'You came about the goose. You will have noticed the goose.' : 'If you have come about the goose, good. If you have not, you have now.' },
-          { say: 'A party went by with two horses, making for the lake. Next thing I know there is that on my hay.', learn: ['party', 'geese'], src: 'Sessions/Session Eleven.md' },
-          { say: 'I have had geese off that lake before. They come at you. This one says good morning to the fence.', made: true },
-          { say: 'It thinks the rick is its egg. I went to fork some hay and it was very upset.', made: true },
-          { say: 'One gold if it is gone. The lake is a few hours on, up the road. If I were you I would look there first and see what they did to it.', mark: ['lake'] },
+          { say: q === 1 ? 'You came about the goose. You\'ll have noticed the goose.' : 'If you\'ve come about the goose, good. If you haven\'t, you have now.' },
+          { say: 'A party went by with two horses, making for the lake. Next thing I know, there\'s a giant goose on my hay.', learn: ['party', 'geese'], src: 'Sessions/Session Eleven.md' },
+          { say: 'I\'ve had geese off that lake before, and they go for you. This one says good morning to the fence.', made: true },
+          { say: 'It thinks my hayrick\'s its egg. I went to fork some hay, and it was very upset.', made: true },
+          { say: 'I\'ll pay one gold if you get rid of it. The lake\'s a few hours on, up the road. If I were you, I\'d look there first, and find out what they did to it.', mark: ['lake'] },
           { do: () => api.setQuest('goose', 2) },
         ];
       }],
-      shrug: 'You are asking the wrong end of the road.',
+      shrug: 'I wouldn\'t know. News runs out before it gets this far up the road.',
       about: {
-        geese: { src: 'NPC Sheets/Untitled Goose Friend.md', say: ['They nest by the water. Eleven foot, some of them. There are teeth in the beak. I do not know who they are for.', 'You can talk to one. You would not want to talk to two.'] },
-        party: { src: 'Sessions/Session Eleven.md', say: ['Two horses and no wagon. There are feathers on the road past my gate, and some of them are longer than I am.', 'They did not come back this way, so either it went well or it did not.'], mark: ['lake'] },
-        lake: { src: 'Sessions/Session Eleven.md', say: ['A few hours on. Pretty. Do not get between anything and the water.'] },
-        sharp: { made: true, say: ['People go out that way. I could count on this hand the ones who came back past me, and I would have a finger over.'] },
-        lastfarm: { made: true, say: ['There is not one after it. I have looked.'] },
-        hamlet: { made: true, say: ['Too busy.'] },
+        geese: { src: 'NPC Sheets/Untitled Goose Friend.md', say: ['The geese nest by the lake. Some of them are eleven foot tall. They\'ve got teeth in their beaks. I don\'t know who the teeth are for.', 'You can talk to one of those geese. You wouldn\'t want to talk to two.'] },
+        party: { src: 'Sessions/Session Eleven.md', say: ['They had two horses and no wagon. There are feathers on the road past my gate, and some of them are longer than I am.', 'They didn\'t come back this way. So either it went well, or it didn\'t.'], mark: ['lake'] },
+        lake: { src: 'Sessions/Session Eleven.md', say: ['The lake\'s a few hours on. It\'s pretty. Don\'t get between a goose and the water.'] },
+        sharp: { made: true, say: ['People do go out to the Sharp Forest. I can count the ones who came back past me on one hand, and I\'d have a finger left over.'] },
+        lastfarm: { made: true, say: ['There isn\'t another farm after this one. I\'ve looked.'] },
+        hamlet: { made: true, say: ['Hamlet? It\'s too busy for me.'] },
       } },
   ];
 
   // Getting the goose home, however it was managed.
   const gooseHome = (how) => [
     { who: '', say: how },
-    { do: (S, api) => { S.flags.gooseGone = true; return api.travel('lake', 18, 11, 3, 'A few hours, with a goose behind you.'); } },
+    { do: (S, api) => { S.flags.gooseGone = true; return api.travel('lake', 18, 11, 3, 'You walk for a few hours, with a goose behind you.'); } },
     { if: (S) => S.flags.eggTaken, then: [{ who: '', say: 'You put the egg back in the nest. The goose watches you do it, first with one eye and then with the other.' }],
-      else: [{ who: '', say: 'There is a nest at the edge of the water, and one egg in it. The goose stops.' }] },
+      else: [{ who: '', say: 'There\'s a nest at the edge of the water, with one egg in it. The goose stops.' }] },
     { do: (S, api) => { S.flags.eggTaken = false; S.flags.gooseHome = true; api.take('egg'); S.quests.goose = 4; } },
-    { who: '', say: 'It sits down. It shuffles. It looks at you as if you had been the one making a fuss.', made: true },
+    { who: '', say: 'The goose sits down on the egg and shuffles until it\'s comfortable. It looks at you as if you\'d been the one making a fuss.', made: true },
   ];
 
   // ---------------------------------------------------------- the railway
@@ -3617,23 +3617,23 @@ window.QT_WORLD = (() => {
   );
 
   const heapsLook = [
-      { who: '', say: 'Three heaps of leaves in a clearing, each as long as a cart. Two are flat. One goes up and down.', src: 'Sessions/Session Eleven.md' },
-      { look: { id: 'heaps', label: 'Look over the clearing', none: 'Leaves. You leave the one that is breathing alone.',
+      { who: '', say: 'There are three heaps of leaves in the clearing, each as long as a cart. Two are flat. The third one goes up and down.', src: 'Sessions/Session Eleven.md' },
+      { look: { id: 'heaps', label: 'Look over the clearing', none: 'It\'s just leaves. You stay away from the heap that\'s breathing.',
         tiers: [
-          [5, 'Something very large lay down under each of these, or was laid. Somebody covered them up. It looks almost kind.'],
-          [10, 'The air here smells sweet and wrong. Whatever slept here was gassed, and not to kill it.'],
-          [15, 'Two trails lead out. One goes west beside a person\'s footprints, keeping pace with them. The other goes round in circles, and then east, toward the last farm.'],
+          [5, 'Something very large lay down under each of these heaps, or was laid there. Then somebody covered it with leaves. It looks almost kind.'],
+          [10, 'The air here smells sweet and wrong. Whatever slept here was gassed, but not to kill it.'],
+          [15, 'Two trails lead out of the clearing. One goes west beside a person\'s footprints, keeping pace with them. The other goes round in circles, and then east, toward the last farm.'],
         ] } },
-      { if: (S) => !S.flags.heapsSeen, then: [{ who: '', say: 'The third one is still asleep. That is a job for another day, and possibly for someone else.' }, { do: (S) => { S.flags.heapsSeen = true; } }] },
-      { who: '', say: 'On the road there are hoof prints. Two horses, going on west.', mark: ['camp'], src: 'Sessions/Session Eleven.md' },
+      { if: (S) => !S.flags.heapsSeen, then: [{ who: '', say: 'Whatever\'s under the third heap is still asleep. That\'s a job for another day, and possibly for someone else.' }, { do: (S) => { S.flags.heapsSeen = true; } }] },
+      { who: '', say: 'There are hoof prints on the road. Two horses went on west.', mark: ['camp'], src: 'Sessions/Session Eleven.md' },
   ];
   const uses = {
     // Ellis's shop
-    specwall: [{ who: '', say: 'Rows and rows of spectacles, all looking at you. Every pair is about the right size for a doll, or for a Munchkin with somewhere to be.', src: 'Lore/Places/Ellis\'s Shop.md' }],
-    eyechart: [{ who: '', say: 'A card, with letters that get smaller as they go down. The last line says IF YOU CAN READ THIS, YOU DO NOT NEED ME. SIT DOWN ANYWAY.', made: true }],
-    lenswheel: [{ who: '', say: 'A wet stone, on a treadle. Ellis pushes it with one foot, and holds the glass against it with two fingers, and goes somewhere else for an hour.', made: true, fx: 'grind' }],
-    lenstray: [{ who: '', say: 'Lenses, on felt. You look through one. There is a very large eye, looking back. It is Ellis. He would like you to put it down.', made: true }],
-    lowstool: [{ who: '', say: 'A stool, about as high as your shin. You sit on it. You are now sitting on the floor, with a stool.', made: true }],
+    specwall: [{ who: '', say: 'There are rows and rows of spectacles, all looking at you. Every pair is about the right size for a doll, or for a busy Munchkin.', src: 'Lore/Places/Ellis\'s Shop.md' }],
+    eyechart: [{ who: '', say: 'It\'s a chart of letters that get smaller as they go down. The last line says IF YOU CAN READ THIS, YOU DO NOT NEED ME. SIT DOWN ANYWAY.', made: true }],
+    lenswheel: [{ who: '', say: 'It\'s a wet grindstone, turned by a pedal. Ellis works the pedal with one foot, holds the glass against the stone with two fingers, and daydreams for an hour.', made: true, fx: 'grind' }],
+    lenstray: [{ who: '', say: 'There are lenses laid out on felt. You look through one, and see a very large eye looking back. It\'s Ellis. He\'d like you to put it down.', made: true }],
+    lowstool: [{ who: '', say: 'It\'s a stool, about as high as your shin. You sit on it. It feels the same as sitting on the floor.', made: true }],
     // the railway
     rails: [{ who: '', say: 'Runes in the rail, and runes under the car, and a hand\'s width of nothing in between. If you put a coin in the nothing, it goes somewhere else.', src: 'Lore/New Squishnesta.md#the-trains', fx: 'sigil' }],
     departures: [(S) => [
@@ -3869,134 +3869,134 @@ window.QT_WORLD = (() => {
     ],
     goosefriend: [{ who: '', say: 'Twelve feet of goose, more or less, with its head under its wing. The part of the bill you can see has teeth.', fx: 'goosesnore', src: 'NPC Sheets/Untitled Goose Friend.md' }],
     rick: [(S, api) => {
-      if (S.flags.gooseGone) return [{ who: '', say: 'A hayrick with a dent in the top the size of a cart. It is still warm.' }];
+      if (S.flags.gooseGone) return [{ who: '', say: 'The hayrick has a dent in the top the size of a cart. It\'s still warm.' }];
       const q = S.quests.goose || 0;
-      const see = { who: '', say: 'A goose the height of the farmhouse door and half as much again is sitting on the hay. Its pupils are different sizes.', fx: 'honk', src: 'NPC Sheets/Untitled Goose Friend.md' };
-      if (q < 2) return [see, { who: '', say: 'There is a farmer over there who would like to talk about it.' }];
+      const see = { who: '', say: 'A goose is sitting on the hay. It\'s half as tall again as the farmhouse door, and its pupils are different sizes.', fx: 'honk', src: 'NPC Sheets/Untitled Goose Friend.md' };
+      if (q < 2) return [see, { who: '', say: 'There\'s a farmer over there who\'d like to talk about it.' }];
       return [see, { menu: [
-        { label: 'Show it the egg. (Charisma)', if: () => api.has('egg'), leave: true, then: [
-          { check: { stat: 'cha', dc: 5, label: 'Show it the egg', planned: true },
-            pass: gooseHome('The goose looks at the egg. It looks at the hay. It gets down, with dignity, and follows the egg.'),
-            fail: [{ who: '', say: 'The goose looks at the egg, and at the hay, and stays with the bigger one.' }] },
+        { label: 'Show the goose its egg. (Charisma)', if: () => api.has('egg'), leave: true, then: [
+          { check: { stat: 'cha', dc: 5, label: 'Show the goose its egg', planned: true },
+            pass: gooseHome('The goose looks at the egg. It looks at the hay. Then it gets down, with dignity, and follows the egg.'),
+            fail: [{ who: '', say: 'The goose looks at the egg, and then at the hay, and stays with the bigger one.' }] },
         ] },
         { label: 'Lay a trail of squash. (Intelligence)', if: () => api.has('squash'), leave: true, then: [
           // A beast has Intelligence d4: "a lure, trap or false trail works" (Stat Blocks, Beast).
           { check: { stat: 'int', dc: 5, label: 'Lead a goose with squash', planned: true },
-            pass: [{ do: () => api.take('squash') }].concat(gooseHome('One squash every ten paces, west. The goose finds the first by luck and the rest by conviction.')),
-            fail: [{ who: '', say: 'You leave the first one too close. The goose eats it without getting up.' }] },
+            pass: [{ do: () => api.take('squash') }].concat(gooseHome('You drop one squash every ten paces, heading west. The goose finds the first one by luck, and the rest on purpose.')),
+            fail: [{ who: '', say: 'You leave the first squash too close. The goose eats it without getting up.' }] },
         ] },
-        { label: 'Talk it down. (Charisma)', leave: true, then: [
+        { label: 'Talk to the goose. (Charisma)', leave: true, then: [
           // "They can be talked to and tamed one at a time" (Untitled Goose Friend).
           { sum: { stat: 'cha', target: 25, enemy: 'goose', label: 'Talk to the goose',
-            lines: ['You tell the goose, kindly, that this is hay.', 'The goose is listening, or it is about to bite you. The face is the same.', 'You ask it where it lives. It looks west.', 'You say the word "egg". It stands up.'] },
-            win: gooseHome('You start walking, still talking. After a while there are very large feet behind you.'),
-            lose: [{ do: () => api.carriedOut('lastfarm', 15, 9, 1) }, { who: 'Farmer', say: 'I got you out by the belt. It let me. I think it was sorry.' }] },
+            lines: ['You tell the goose, kindly, that this is hay.', 'Either the goose is listening, or it\'s about to bite you. Its face looks the same for both.', 'You ask the goose where it lives. It looks west.', 'You say the word "egg". The goose stands up.'] },
+            win: gooseHome('You start walking, still talking. After a while you hear very large feet behind you.'),
+            lose: [{ do: () => api.carriedOut('lastfarm', 15, 9, 1) }, { who: 'Farmer', say: 'I pulled you out by the belt. The goose let me. I think it was sorry.' }] },
         ] },
         { label: 'Drive it off. (Prowess)', leave: true, then: [
           { battle: 'goose',
             win: [
               { do: (S2) => { S2.flags.gooseGone = true; S2.flags.gooseDriven = true; S2.quests.goose = 4; } },
-              { who: '', say: 'The goose takes off, badly, through the top of a hedge. It goes away west with one wing low.' },
+              { who: '', say: 'The goose takes off, badly, through the top of a hedge. It flies away west with one wing low.' },
             ],
-            lose: [{ do: () => api.carriedOut('lastfarm', 15, 9, 1) }, { who: 'Farmer', say: 'I got you out by the belt. It has gone back to the hay. It is telling the hay about it.' }] },
+            lose: [{ do: () => api.carriedOut('lastfarm', 15, 9, 1) }, { who: 'Farmer', say: 'I pulled you out by the belt. The goose has gone back to the hay. I think it\'s telling the hay about you.' }] },
         ] },
-        { label: 'Leave it be.', leave: true },
+        { label: 'Leave the goose alone.', leave: true },
       ] }];
     }],
     nest: [(S, api) => {
-      if (S.flags.gooseHome || S.flags.eggSat) return [{ who: '', say: S.flags.gooseUp && !S.flags.eggSat ? 'The goose is on the nest. The other one is out on the water, going round and round, and not in circles.' : 'The goose is on the nest. It hisses at you, but only to be correct.', fx: 'honk' }];
+      if (S.flags.gooseHome || S.flags.eggSat) return [{ who: '', say: S.flags.gooseUp && !S.flags.eggSat ? 'The goose is on its nest. The other goose is out on the water, swimming round and round. It seems happy.' : 'The goose is on its nest. It hisses at you, but only out of good manners.', fx: 'honk' }];
       if (S.flags.eggTaken) return api.has('egg') ? [
         { who: '', say: 'The nest is empty. You have the egg.' },
         { menu: [
-          { label: 'Put it back.', leave: true, then: [{ do: (S2) => { S2.flags.eggTaken = false; api.take('egg'); } }, { who: '', say: 'You put the egg back and heap down round it.' }] },
+          { label: 'Put the egg back.', leave: true, then: [{ do: (S2) => { S2.flags.eggTaken = false; api.take('egg'); } }, { who: '', say: 'You put the egg back, and heap goose down round it.' }] },
           { label: 'Keep it warm a while longer.', leave: true },
         ] },
-      ] : [{ who: '', say: 'A nest, empty.' }];
+      ] : [{ who: '', say: 'It\'s an empty nest.' }];
       return [
-        { who: '', say: 'A nest of branches, wide enough to park a cart in. Giant geese nest by water.', src: 'NPC Sheets/Untitled Goose Friend.md' },
-        { who: '', say: S.flags.gooseDriven ? 'One egg. There are fresh prints round it. Something came back, and did not sit down.' : 'One egg, the size of a bucket. It is not quite cold. Nobody is sitting on it.', made: true },
+        { who: '', say: 'It\'s a nest of branches, wide enough to park a cart in. Giant geese nest by water.', src: 'NPC Sheets/Untitled Goose Friend.md' },
+        { who: '', say: S.flags.gooseDriven ? 'There\'s one egg in it. There are fresh goose prints round the nest. Something came back, but it didn\'t sit down.' : 'There\'s one egg in it, the size of a bucket. It isn\'t quite cold. Nobody\'s sitting on it.', made: true },
         { do: () => api.reach('goose', 3) },
         { menu: [
-          { label: 'Take the egg, and keep it warm.', if: (S2) => !S2.flags.gooseDriven, leave: true, then: [
+          { label: 'Take the egg, and keep it warm. (The goose might want it)', if: (S2) => !S2.flags.gooseDriven, leave: true, then: [
             { do: (S2) => { S2.flags.eggTaken = true; api.give('egg'); } },
-            { who: '', say: 'You button your coat round it. You look ridiculous, and it is worth it.' },
+            { who: '', say: 'You button your coat round the egg. You look ridiculous, and it\'s worth it.' },
           ] },
-          { label: 'Heap down round it.', if: (S2) => !!S2.flags.gooseDriven, leave: true, then: [{ who: '', say: 'You do what you can. You are not a goose.' }] },
-          { label: 'Leave it.', leave: true },
+          { label: 'Heap goose down round the egg.', if: (S2) => !!S2.flags.gooseDriven, leave: true, then: [{ who: '', say: 'You do what you can to keep it warm. You aren\'t a goose.' }] },
+          { label: 'Leave the nest alone.', leave: true },
         ] },
       ];
     }],
     carcass: [
-      { who: '', say: 'A dead goose, or what is left of one. It has been butchered for the meat, and tidily.', src: 'Sessions/Session Eleven.md' },
-      { look: { id: 'carcass', label: 'Look over the dead', src: 'Sessions/Session Eleven.md', none: 'Feathers. A great many feathers.',
+      { who: '', say: 'It\'s a dead goose, or what\'s left of one. It\'s been neatly butchered for the meat.', src: 'Sessions/Session Eleven.md' },
+      { look: { id: 'carcass', label: 'Look over the dead geese', src: 'Sessions/Session Eleven.md', none: 'You find feathers. A great many feathers.',
         tiers: [
-          [5, 'Two of them have bread packed down their throats. Not eaten. Packed.'],
-          [10, 'One has no head. There is shot in the reeds behind where it stood.'],
-          [15, 'Every skull has been opened with care, and one small thing taken out of each. Somebody knew just where to cut.'],
+          [5, 'Two of the geese have bread packed down their throats. They didn\'t eat it. Somebody packed it in.'],
+          [10, 'One goose has no head. There\'s shot in the reeds behind where it stood.'],
+          [15, 'Every skull has been opened with care, and one small thing\'s been taken out of each. Somebody knew just where to cut.'],
         ] } },
     ],
     heaps: [(S, api) => {
-      if (S.flags.gooseUp) return [{ who: '', say: 'Three heaps of leaves, and all of them are flat.', made: true }];
+      if (S.flags.gooseUp) return [{ who: '', say: 'There are three heaps of leaves, and all of them are flat now.', made: true }];
       if (S.quests.goose2 !== 1) return heapsLook;
       const up = (end, tail) => [
         { do: () => { S.flags.gooseUp = true; S.flags.goose2End = end; api.setQuest('goose2', 2); } }, ...tail,
-        ...(S.flags.gooseHome ? [{ who: '', say: 'It goes down to the water in a wavering line, and gets in. The other one looks over from the nest, and makes a noise that you have not heard from a goose before. It is not a honk. It is about a third of one.', fx: 'honkfar' }]
-          : [{ who: '', say: S.flags.eggTaken ? 'It goes to the nest. It looks in, and it is empty. Then it looks at you. You undo your coat, and give it back the egg.' : 'It goes down to the water, and it finds the nest, and the egg that nobody is sitting on. It looks round, in case it is anybody\'s.' },
-            { who: '', say: 'It sits down. It shuffles. That is that settled.', fx: 'honkfar' }, { do: () => { if (S.flags.eggTaken) api.take('egg'); S.flags.eggTaken = false; S.flags.eggSat = true; } }]),
+        ...(S.flags.gooseHome ? [{ who: '', say: 'The second goose wobbles down to the water and gets in. The first one looks over from its nest and makes a noise you\'ve never heard from a goose. It isn\'t a honk. It\'s about a third of one.', fx: 'honkfar' }]
+          : [{ who: '', say: S.flags.eggTaken ? 'The goose goes to the nest and looks in. It\'s empty. Then the goose looks at you. You undo your coat, and give back the egg.' : 'The goose goes down to the water and finds the nest, and the egg that nobody\'s sitting on. It looks round, to see if the egg belongs to anybody.' },
+            { who: '', say: 'The goose sits down on the egg and shuffles until it\'s comfortable. That\'s settled, then.', fx: 'honkfar' }, { do: () => { if (S.flags.eggTaken) api.take('egg'); S.flags.eggTaken = false; S.flags.eggSat = true; } }]),
       ];
       return [
-        { who: '', say: 'The third heap goes up and down. There is frost on the leaves. The end of a bill sticks out, and there is frost on that too.', fx: 'goosesnore' },
+        { who: '', say: 'The third heap of leaves goes up and down. There\'s a goose asleep under it. The end of its bill sticks out, with frost on it.', fx: 'goosesnore' },
         { menu: [
-          { label: 'Go and ask the goose on the nest.', if: () => !!S.flags.gooseHome, leave: true, then: [
-            { who: '', say: 'You walk up to a nest, and tell a goose, out loud, that you could do with a hand.' },
-            { who: '', say: 'It looks at you. It looks at the egg. It looks at you. Then it gets up, and waits, and you understand.' },
+          { label: 'Ask the other goose to help. (The one on the nest)', if: () => !!S.flags.gooseHome, leave: true, then: [
+            { who: '', say: 'You walk up to the nest, and tell a goose, out loud, that you could do with some help.' },
+            { who: '', say: 'The goose looks at you, and then at its egg, and then at you again. It gets up off the nest, and waits. You understand what it wants.' },
             { check: { stat: 'cha', dc: 5, label: 'Sit on an egg, convincingly', planned: true, lie: true },
-              pass: [{ who: '', say: 'You sit on the egg. You shuffle. The goose watches you do it, and nods, once, and goes.' }],
-              fail: [{ who: '', say: 'You sit on the egg. The goose comes back twice, and moves you. Then it goes.' }] },
-            { who: '', say: 'You are there for two hours. It is surprisingly restful. At some point you notice that you have hissed at a duck.', made: true },
-            { do: () => up('friend', [{ who: '', say: 'Over in the clearing, one goose is standing by a heap of leaves, and saying the same small thing over and over. Then there are two geese.', fx: 'honkfar' }]) },
+              pass: [{ who: '', say: 'You sit on the egg, and shuffle until you\'re comfortable. The goose watches you do it, nods once, and goes.' }],
+              fail: [{ who: '', say: 'You sit on the egg. The goose comes back twice to move you into a better position. Then it goes.' }] },
+            { who: '', say: 'You sit there for two hours. It\'s surprisingly restful. At some point you notice that you\'ve hissed at a duck.', made: true },
+            { do: () => up('friend', [{ who: '', say: 'Over in the clearing, the goose stands by the heap of leaves, making the same small noise over and over. Then there are two geese.', fx: 'honkfar' }]) },
           ] },
-          { label: 'Sit with it until it wakes.', leave: true, then: [
-            { who: '', say: 'You sit down against it. It is like leaning on a warm hill. You pull some of the leaves over.' },
+          { label: 'Sit with the goose until it wakes. (All night)', leave: true, then: [
+            { who: '', say: 'You sit down against the goose. It\'s like leaning on a warm hill. You pull some of the leaves over yourself.' },
             { check: { stat: 'con', dc: 6, label: 'Stay awake', planned: true },
-              pass: [{ who: '', say: 'You see the whole night go by. About four, it starts to run in its sleep, and you put a hand on it, and it stops.' }],
-              fail: [{ who: '', say: 'You are asleep before it is dark. You wake once. Somebody has moved the leaves so that they cover you as well.' }] },
+              pass: [{ who: '', say: 'You stay awake the whole night. At about four, the goose starts to run in its sleep. You put a hand on it, and it stops.' }],
+              fail: [{ who: '', say: 'You\'re asleep before it\'s dark. You wake up once. Somebody has moved the leaves so that they cover you as well.' }] },
             { do: () => api.overnight() },
-            { do: () => up('friend', [{ who: '', say: 'In the morning there is an eye. It looks at you for a long time, the way you look at a ceiling in a strange house. Then it gets up, very carefully, so as not to wake you.' }]) },
+            { do: () => up('friend', [{ who: '', say: 'In the morning, the goose has one eye open. It looks at you for a long time, the way you look at the ceiling in a strange house. Then it gets up, very carefully, so as not to disturb you.' }]) },
           ] },
-          { label: 'Hold a squash under its nose.', if: () => api.has('squash'), leave: true, then: [
-            { do: () => api.take('squash') }, { who: '', say: 'For a while, nothing. Then the bill twitches. Then there is no squash, and there is a goose, and it does not know where it is, and it has found out who is nearest.', fx: 'honk' },
-            { sum: { stat: 'cha', target: 20, enemy: 'goose', label: 'Talk to the other goose',
-              lines: ['You tell it that it has been asleep. It takes this badly.', 'You tell it what day it is. It did not ask.', 'You say that there is a lake. It turns its head, and there is.', 'You say that you are going to stop talking now, and you do. That was all it wanted.'] },
-              win: [{ do: () => up('woken', [{ who: '', say: 'It stands there and steams for a bit.' }]) }],
-              lose: [{ do: () => up('woken', [{ do: () => api.carriedOut('lake', 12, 13, 2) }, { who: '', say: 'When you come to, you are on the road. It has put you there. It has also put leaves on you.' }]) }] },
+          { label: 'Hold a squash under its nose. (It\'ll wake up at once)', if: () => api.has('squash'), leave: true, then: [
+            { do: () => api.take('squash') }, { who: '', say: 'For a while, nothing happens. Then the bill twitches. Then the squash is gone, and the goose is awake. It doesn\'t know where it is, and you\'re the nearest person to blame.', fx: 'honk' },
+            { sum: { stat: 'cha', target: 20, enemy: 'goose', label: 'Calm the goose down',
+              lines: ['You tell the goose that it\'s been asleep. It takes this badly.', 'You tell the goose what day it is. It hadn\'t asked.', 'You tell the goose there\'s a lake nearby. It turns its head, and sees the lake.', 'You tell the goose that you\'re going to stop talking now, and you do. That was all it wanted.'] },
+              win: [{ do: () => up('woken', [{ who: '', say: 'The goose stands there, and calms down, and steams a bit.' }]) }],
+              lose: [{ do: () => up('woken', [{ do: () => api.carriedOut('lake', 12, 13, 2) }, { who: '', say: 'When you wake up, you\'re on the road. The goose carried you there. It\'s put leaves on you, too.' }]) }] },
           ] },
-          { label: 'Let it sleep a bit longer.', leave: true },
+          { label: 'Let the goose sleep a bit longer.', leave: true },
         ] },
       ];
     }],
     darkturf: [
-      { who: '', say: 'A patch of dark turf the size of a table. Something was cut open here.', src: 'Sessions/Session Eleven.md' },
-      { who: '', say: 'Hoofprints lead away from it. Whatever it was, somebody mended it, and it got up and walked.' },
+      { who: '', say: 'There\'s a patch of dark turf the size of a table. Something was cut open here.', src: 'Sessions/Session Eleven.md' },
+      { who: '', say: 'Hoofprints lead away from it. Whatever it was, somebody mended it, and it got up and walked away.' },
     ],
     board: [{ open: 'board' }],
     chronicle: [
-      { who: '', say: 'A fat ledger on a stand. Somebody has been writing down what four strangers got up to.', learn: ['party'] },
+      { who: '', say: 'It\'s a fat ledger on a stand. Somebody\'s been writing down what four strangers got up to.', learn: ['party'] },
       { open: 'codex:sessions' },
     ],
     finnegan_table: [
-      { who: '', say: 'A card on the table: RESERVED. F. BRAMBLEBUSH, CONTRACTS. It has gathered dust.', learn: ['finnegan'], src: 'Lore/Places/The Tavern.md' },
-      { who: '', say: 'A flyer is pinned beside it. One sealed envelope, the tavern in Hamlet, a long day\'s walk north-west. No fee is named.', src: 'Sessions/Session Zero.md' },
-      { who: '', say: 'Somebody has written TAKEN across it.' },
+      { who: '', say: 'There\'s a card on the table: RESERVED. F. BRAMBLEBUSH, CONTRACTS. It\'s gathered dust.', learn: ['finnegan'], src: 'Lore/Places/The Tavern.md' },
+      { who: '', say: 'A flyer\'s pinned beside it, for a job. It says to fetch one sealed envelope from the tavern in Hamlet, a long day\'s walk north-west. It doesn\'t say what it pays.', src: 'Sessions/Session Zero.md' },
+      { who: '', say: 'Somebody\'s written TAKEN across the flyer.' },
     ],
     squirreltree: [
-      { who: '', say: 'The squirrel tree. A landmark on the long walk to Hamlet.', src: 'Lore/Places/The Squirrel Tree.md' },
+      { who: '', say: 'This is the squirrel tree. It\'s a landmark on the long walk to Hamlet.', src: 'Lore/Places/The Squirrel Tree.md' },
       { if: (S) => !S.flags.climbed, then: [
         { menu: [
-          { label: 'Climb it.', leave: true, then: [
+          { label: 'Climb the tree. (Prowess)', leave: true, then: [
             { check: { stat: 'pro', dc: 8, label: 'Climb the squirrel tree', planned: true },
               pass: [
-                { who: '', say: 'From the top you can see Hamlet: a handful of roofs on the corner of a brook, under a shiny mist.', src: 'Sessions/Session Zero.md' },
+                { who: '', say: 'From the top you can see Hamlet. It\'s a handful of roofs on the corner of a brook, under a shiny mist.', src: 'Sessions/Session Zero.md' },
                 { do: (S) => { S.flags.climbed = true; } },
               ],
               fail: [{ who: '', say: 'You get as far as the first branch. A squirrel watches you come back down.' }] },
@@ -4007,33 +4007,33 @@ window.QT_WORLD = (() => {
     ],
     swarm: [(S, api) => {
       if (S.flags.swarmCleared) return [
-        { who: '', say: 'A mushroom the size of a small tree, up through the floor. The little ones are gone.' },
+        { who: '', say: 'There\'s a mushroom the size of a small tree, up through the floor. The little toadstools are gone.' },
       ];
       if ((S.quests.floor || 0) < 2) return [
-        { who: '', say: 'A mushroom the size of a small tree, up through the floor. Round it, the boards are thick with toadstools.' },
-        { who: '', say: 'They turn, very slightly, to look at you. Talk to the keep first.' },
+        { who: '', say: 'There\'s a mushroom the size of a small tree, up through the floor. All round it, the boards are thick with toadstools.' },
+        { who: '', say: 'They turn, very slightly, to look at you. You should talk to Matthew Barley first.' },
       ];
       const won = [
         { do: (S2) => { S2.flags.swarmCleared = true; api.setQuest('floor', 3); } },
-        { who: '', say: 'The boards are clear. The big one stays where it is. Tell Matthew.' },
+        { who: '', say: 'The boards are clear. The big mushroom stays where it is. Go and tell Matthew Barley.' },
       ];
       const lost = [
         { do: () => api.carriedOut('barley', 7, 7, 3) },
-        { who: 'Matthew Barley', say: 'I dragged you out by the boots. Sit a while. They will keep.' },
+        { who: 'Matthew Barley', say: 'I dragged you out by the boots. Sit down a while. Those toadstools aren\'t going anywhere.' },
       ];
       return [
         { who: '', say: 'The toadstools turn, very slightly, to look at you.', fx: 'puff' },
         { menu: [
-          { label: 'Wade in. (Prowess)', leave: true, then: [{ battle: 'toadstools', win: won, lose: lost }] },
-          { label: 'Talk them down. (Charisma)', leave: true, then: [
-            { sum: { stat: 'cha', target: 20, enemy: 'toadstools', label: 'Talk the swarm down',
+          { label: 'Wade in and fight them. (Prowess)', leave: true, then: [{ battle: 'toadstools', win: won, lose: lost }] },
+          { label: 'Talk them into leaving. (Charisma)', leave: true, then: [
+            { sum: { stat: 'cha', target: 20, enemy: 'toadstools', label: 'Talk the toadstools into leaving',
               lines: [
-                'You crouch at the edge of the hole and start talking. It is not clear they have ears.',
-                'A few caps tilt. You keep going.',
-                'You have their attention now, which is worse.',
-                'You are making promises on behalf of a tavern keep.',
+                'You crouch at the edge of the hole and start talking. You can\'t tell if toadstools have ears.',
+                'A few of the caps tilt toward you. You keep going.',
+                'You\'ve got their full attention now, which is worse.',
+                'You start making promises on Matthew\'s behalf.',
               ] },
-              win: [{ who: '', say: 'They listen. One by one they fold their caps and go back down the hole.', made: true }].concat(won),
+              win: [{ who: '', say: 'The toadstools listen. One by one, they fold their caps and go back down the hole.', made: true }].concat(won),
               lose: lost },
           ] },
           { label: 'Not yet.', leave: true },
