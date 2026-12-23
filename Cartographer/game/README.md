@@ -66,10 +66,12 @@ step in its map's `enter`. `S.marks` then holds `'ink'` or `'off'`.
 - A map's `doors` says who is behind each door tile.
 - `or` in the legend is what to draw until `art.js` has the first choice.
 - `when: (S) => ...` on a person says when they are there. The surveyor comes
-  only if the College gets the map.
+  only if the College gets the map. On a flyer, it says when it is pinned up.
 - `alt` in the legend changes a tile once a flag is set, as the bridge does.
 - `S.flags.mapEnd` says who has the finished sheet: `college`, `library`, `don`
   or `winnie`. `S.flags.bridged` says the gap in the bridge is filled.
+  `S.flags.chitTo` is where the College sends anybody who asks about the Red
+  Line: `book`, `sedge` or `people`.
 - `{ drink: { foe, die, target, label }, win, lose }` is a drinking match.
 
 ## After each session

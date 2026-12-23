@@ -27,7 +27,7 @@ const warps = Object.values(W.maps).flatMap((m) => Object.values(m.warps || {}))
 for (const [id, m] of Object.entries(W.maps)) {
   const h = m.rows.length, w = m.rows[0].length;
   const at = (x, y) => W.legend[(m.rows[y] || '')[x]];
-  const solid = (x, y) => { const c = at(x, y); return !c || c.solid; };
+  const solid = (x, y) => { const c = at(x, y); return !c || (c.solid && !(c.alt || []).some((a) => !a.solid)); }; // some open up later
   const people = W.npcs.filter((n) => n.map === id);
 
   m.rows.forEach((r, y) => {

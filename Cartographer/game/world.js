@@ -102,6 +102,10 @@ window.QT_WORLD = (() => {
       text: 'The size of a bucket. Warm, if you keep it inside your coat.' },
     parcel: { name: 'Butcher\'s parcel', kind: 'job', made: true,
       text: 'Good meat, in brown paper, with a bow. It will not be good tomorrow.' },
+    drains: { name: 'Some Drains of the Lower Lawn', kind: 'job', made: true,
+      text: 'Volume two. Not what you asked for. A chit in the front says it is out to F. Sedge.' },
+    quarto: { name: 'A clean quarto', kind: 'job', made: true,
+      text: 'One sheet of good paper, stamped by Procurement. Whatever is written on it will happen, so mind the wording.' },
     squash: { name: 'Sack of squash', kind: 'job', made: true,
       text: 'The one crop the last farm grows. A goose could eat a sack of it, and would like to.' },
   };
@@ -150,7 +154,7 @@ window.QT_WORLD = (() => {
       dice: { pro: 12, con: 10, int: 6, wis: 8, cha: 20, ins: 4 },
       yield: 3, dead: 5,
       zones: ['Your end of the car', 'The middle', 'The coupling'], zone: 2, start: 0,
-      scene: { sky: '#8fd0ee', wall: 'fence', near: 'yard', far: 'track', prop: 'cargocar', body: 'pirate' },
+      scene: { sky: '#8fd0ee', wall: 'fence', near: 'yard', far: 'track', prop: 'cargocar', body: 'pirate', count: 3 },
       states: ['All aboard', 'Hanging on', 'One fewer', 'Gone'],
       throw: { label: 'Throw a turnip' },
       moves: 'The crew come along the edge of the car, one behind another, whistling.',
@@ -219,8 +223,8 @@ window.QT_WORLD = (() => {
         if (opt.door != null) api.put(x + opt.door, wy + 1, opt.doorCh || 'D');
         return api;
       },
-      room(w2, h2) {
-        api.fill(0, 0, w2, h2, 'V').fill(1, 1, w2 - 2, 1, 'W').fill(1, 2, w2 - 2, h2 - 3, '_');
+      room(w2, h2, floor = '_') {
+        api.fill(0, 0, w2, h2, 'V').fill(1, 1, w2 - 2, 1, 'W').fill(1, 2, w2 - 2, h2 - 3, floor);
         return api;
       },
       done() { return g.map((r) => r.join('')); },
@@ -232,7 +236,7 @@ window.QT_WORLD = (() => {
   const legend = {
     '.': { g: 'grass' }, ',': { g: 'grass2' }, ':': { g: 'cobble' }, '=': { g: 'road' }, '#': { g: 'brick' },
     ';': { g: 'cobble2', solid: true, bump: 'redline' },
-    '~': { g: 'water', solid: true }, 'b': { g: 'bridge' }, 'u': { g: 'bridge', solid: true, bump: 'bridge', alt: [{ flag: 'bridged', g: 'bridge', o: 'cargocar', solid: true, bump: 'bridged' }] },
+    '~': { g: 'water', solid: true }, 'b': { g: 'bridge' }, 'u': { g: 'bridge', solid: true, bump: 'bridge', alt: [{ flag: 'bridged', g: 'bridge', o: 'cargocar' }] },
     'T': { g: 'grass', o: 'tree', solid: true }, 't': { g: 'grass', o: 'bush', solid: true },
     'L': { g: 'cobble', o: 'lamp', solid: true },
     'X': { g: 'grass', over: 'rail', solid: true }, 'x': { g: 'road', over: 'rail' },
@@ -296,6 +300,23 @@ window.QT_WORLD = (() => {
     'η': { g: 'grass', o: 'horse', solid: true, use: 'horse' }, 'θ': { g: 'grass', solid: true, use: 'horse' },
     'Η': { g: 'grass', o: 'horsescar', solid: true, use: 'horsescar' }, 'Θ': { g: 'grass', solid: true, use: 'horsescar' },
     'γ': { g: 'grass', o: 'goosesleep', solid: true, use: 'goosefriend' }, 'Γ': { g: 'grass', solid: true, use: 'goosefriend' },
+    // the College, outside. Accented letters from here on.
+    'ä': { g: 'quadstone', or: 'cobble' }, 'ö': { g: 'plug', or: 'cobble2' }, 'ü': { g: 'quadstone', or: 'cobble', solid: true },
+    'ï': { g: 'crater', or: 'road', solid: true, use: 'crater' }, 'î': { g: 'crater', or: 'road', o: 'fallenbeam', solid: true, use: 'crater' },
+    'ê': { g: 'quadstone', or: 'cobble', o: 'bobsbones', solid: true, use: 'bobsbones' }, 'ò': { g: 'quadstone', or: 'cobble', o: 'archway' },
+    'à': { g: 'roof_spire', or: 'roof_drum', solid: true }, 'è': { g: 'spirewall', or: 'wall', solid: true }, 'é': { g: 'spirewin', or: 'wall_window', solid: true },
+    'ĺ': { g: 'quadstone', or: 'cobble', o: 'lamp', solid: true },
+    'ì': { g: 'spiredoor', or: 'door', solid: true, use: 'sign' }, 'í': { g: 'spiredoor', or: 'door' },
+    'ó': { g: 'quadstone', or: 'cobble', o: 'sign', solid: true, use: 'sign' }, 'ô': { g: 'road', o: 'sign', solid: true, use: 'sign' },
+    // and inside. Things two cells wide have a second, empty cell after them.
+    'ā': { g: 'woodhall', or: 'floor' }, 'ē': { g: 'carpet', or: 'rug' }, 'ī': { g: 'wallface', o: 'notice', solid: true, use: 'sign' }, 'ĩ': { g: 'wallface', o: 'notice', solid: true, use: 'sinkcard' },
+    'ō': { g: 'carpet', or: 'rug', o: 'floatstone', solid: true, use: 'floatstone' }, 'č': { g: 'woodhall', or: 'floor', o: 'lectern', solid: true, use: 'portersbook' },
+    'ū': { g: 'woodhall', or: 'floor', o: 'tallshelf', solid: true, use: 'shelves' }, 'ă': { g: 'woodhall', or: 'floor', o: 'ladder', solid: true }, 'ą': { g: 'woodhall', or: 'floor', o: 'flyingbook' },
+    'ĕ': { g: 'woodhall', or: 'floor', o: 'visitordesk', solid: true, counter: true }, 'ĭ': { g: 'woodhall', or: 'floor', solid: true, counter: true },
+    'ŏ': { g: 'woodhall', or: 'floor', o: 'readtable', solid: true }, 'ŭ': { g: 'woodhall', or: 'floor', solid: true }, 'ď': { g: 'woodhall', or: 'floor', o: 'stool', solid: true },
+    'ħ': { g: 'woodhall', or: 'floor', o: 'counter', solid: true, counter: true }, 'ŀ': { g: 'woodhall', or: 'floor', o: 'crate', solid: true },
+    'ę': { g: 'woodhall', or: 'floor', o: 'tubes', solid: true, use: 'tubes' }, 'į': { g: 'woodhall', or: 'floor', o: 'sortdesk', solid: true }, 'ų': { g: 'woodhall', or: 'floor', o: 'chitbasket', solid: true, use: 'chitbasket' },
+    'ć': { g: 'woodhall', or: 'floor', o: 'messtable', solid: true }, 'ĉ': { g: 'woodhall', or: 'floor', o: 'teapot', solid: true, use: 'teapot' }, 'ċ': { g: 'woodhall', or: 'floor', o: 'shortbread', solid: true, use: 'shortbread' },
   };
 
   const maps = {};
@@ -340,6 +361,7 @@ window.QT_WORLD = (() => {
     warps: {
       '6,0': { to: 'road', x: 42, y: 12, dir: 2, travel: 'Out along the Hamlet road.' },
       '7,0': { to: 'road', x: 42, y: 13, dir: 2, travel: 'Out along the Hamlet road.' },
+      '0,12': { to: 'quad', x: 44, y: 29, dir: 2, travel: 'Into the basin, across, and out the other side.' },
       '15,6': { to: 'drum', x: 7, y: 8, dir: 3 },
       '25,6': { to: 'store', x: 5, y: 6, dir: 3 },
       // "The bricks are a road, not a wall, and anyone may walk it."
@@ -355,7 +377,6 @@ window.QT_WORLD = (() => {
     bumps: {
       redline: { say: 'The Red Line. The bricks are a road, not a wall, and anyone may walk it.', mark: ['redline'] },
       bridge: { say: 'Bridge Street runs on to the river, and stops. Somebody dropped the bridge. Nobody has put it back.', mark: ['bridge'], src: 'Sessions/Session Six.md' },
-      bridged: { say: 'A stone basin sits in the gap, not quite touching either end. It hums. People are already walking over it as if it had always been there. The College is on the other side, and is not built yet.', mark: ['college'] },
       locked: 'Nobody answers.',
     },
   };
@@ -713,6 +734,115 @@ window.QT_WORLD = (() => {
     bumps: { coast: { say: 'The road goes on, to the coast and the mountains and the Sharp Forest. It is a long way, and it is not built yet.', mark: ['sharp'] } },
   };
 
+  // The College, after the party. "Six vertices round the quad, a spire at each. Picture the clock: Evocation at nine, Abjuration at three."
+  // Which school has which of the other four is not set in the vault, except by pairs. Here it is Restoration at one and Transmutation at seven,
+  // Conjuration at eleven and Divination at five.
+  maps.quad = {
+    name: 'The College of Mages', sub: 'The semester is over', outdoor: true,
+    place: ['college'], music: 'college', amb: 'quad',
+    rows: mk(48, 34, '.')
+      .fill(13, 7, 18, 1, 'ä').fill(11, 8, 22, 10, 'ä').fill(3, 14, 38, 2, 'ä').fill(17, 18, 10, 7, 'ä').fill(11, 24, 22, 2, 'ä')
+      .house(11, 1, 6, 4, 'à', { door: 3, doorCh: 'ì', windows: [1, 5], win: 'é', wall: 'è' })
+      .house(27, 1, 6, 4, 'à', { door: 3, doorCh: 'ì', windows: [1, 5], win: 'é', wall: 'è' })
+      .house(3, 8, 6, 4, 'à', { door: 2, doorCh: 'í', windows: [0, 4], win: 'é', wall: 'è' })
+      .house(35, 8, 6, 4, 'à', { door: 3, doorCh: 'ì', windows: [1, 5], win: 'é', wall: 'è' })
+      .house(11, 18, 6, 4, 'à', { door: 3, doorCh: 'ì', windows: [1, 5], win: 'é', wall: 'è' })
+      .house(27, 18, 6, 4, 'à', { door: 3, doorCh: 'ì', windows: [1, 5], win: 'é', wall: 'è' })
+      .fill(23, 11, 4, 3, 'ö').put(28, 12, 'ê').many('ĺ', [[13, 9], [30, 9], [13, 16], [30, 16], [18, 21], [25, 21]])
+      .fill(0, 26, 48, 1, 't').fill(20, 26, 5, 1, 'ü').fill(21, 26, 3, 1, 'ä').put(22, 26, 'ò')
+      .fill(21, 27, 3, 2, '=').fill(0, 29, 48, 2, '=')
+      .many('F', [[10, 27], [10, 28], [10, 31], [10, 32], [10, 33]])
+      .fill(5, 28, 5, 4, 'ï').put(7, 30, 'î').put(12, 28, 'ô').put(19, 24, 'ó')
+      .fill(45, 0, 3, 34, '~').fill(45, 29, 3, 2, 'b')
+      .many('T', [[1, 2], [4, 1], [7, 4], [20, 1], [23, 2], [36, 2], [40, 4], [43, 1], [1, 9], [43, 11], [1, 17], [5, 20], [2, 23], [8, 24], [37, 19], [41, 22], [43, 17], [36, 24], [15, 33], [28, 33], [36, 32], [42, 33], [1, 32], [2, 28]])
+      .many('t', [[9, 7], [34, 7], [9, 17], [34, 17], [18, 5], [25, 5], [38, 28], [30, 28]])
+      .many(',', [[6, 6], [22, 4], [38, 6], [4, 17], [39, 17], [6, 22], [38, 21], [16, 28], [26, 32], [33, 31], [18, 32]])
+      .done(),
+    warps: {
+      '47,29': { to: 'square', x: 2, y: 12, dir: 1, travel: 'Back over the river.' },
+      '47,30': { to: 'square', x: 2, y: 12, dir: 1, travel: 'Back over the river.' },
+      '5,13': { to: 'hall', x: 3, y: 7, dir: 3 },
+    },
+    signs: {
+      '14,6': 'CONJURATION. There is a second door behind this one, and a third behind that. All three are shut.',
+      '30,6': 'RESTORATION. "Bumps and bruises, ground floor." The door is on the latch. Somebody inside is being quiet for somebody else.',
+      '38,13': 'ABJURATION. The door is shut, and the step is warm. You feel a good deal safer for standing on it.',
+      '14,23': 'TRANSMUTATION. "We helped build the train lines." Through the glass, something in a box is slowly becoming something else.',
+      '30,23': 'DIVINATION. A card in the window says: WE KNOW. PLEASE COME BACK IN THE NEW YEAR.',
+      '19,24': { say: 'THE COLLEGE OF MAGES. VISITORS: the public reading room is in the long hall. Go in at Evocation, on your left. Kindly do not go on the plug.', mark: ['college'] },
+      '12,28': { say: 'ROAD CLOSED. The Castle is straight on. You cannot go straight on.', mark: ['castle'], src: 'Lore/The College of Mages.md' },
+    },
+    enter: [{ if: (S) => !S.flags.sawQuad, then: [
+      { do: (S) => { S.flags.sawQuad = true; } },
+      { who: '', say: 'You can still hear the square, over the water. You had not noticed it was loud.' },
+    ] }],
+  };
+  maps.hall = {
+    name: 'The long hall', sub: 'Evocation, and on past it',
+    place: ['college'], music: 'college', amb: 'hall',
+    rows: mk(30, 9, ' ').room(30, 9, 'ā').fill(1, 4, 28, 2, 'ē')
+      .many('K', [[2, 1], [3, 1], [4, 1], [5, 1], [10, 1], [11, 1], [16, 1], [17, 1], [18, 1], [23, 1], [24, 1]])
+      .many('D', [[7, 1], [13, 1], [20, 1], [26, 1]]).many('ī', [[8, 1], [14, 1], [21, 1], [27, 1]])
+      .put(11, 7, 'č').many('ō', [[28, 3], [27, 5]])
+      .put(3, 8, 'e').put(4, 8, 'e')
+      .done(),
+    warps: {
+      '3,8': { to: 'quad', x: 5, y: 14, dir: 0 }, '4,8': { to: 'quad', x: 5, y: 14, dir: 0 },
+      '7,1': { to: 'reading', x: 11, y: 11, dir: 3 }, '13,1': { to: 'procurement', x: 5, y: 6, dir: 3 },
+      '20,1': { to: 'mess', x: 9, y: 9, dir: 3 }, '26,1': { to: 'tuberoom', x: 8, y: 7, dir: 3, travel: 'Down one flight, and mind your head.' },
+    },
+    signs: {
+      '8,1': { say: 'READING ROOM. Open to the public. Under it, in pencil: "Has anyone told the public?"' },
+      '14,1': 'PROCUREMENT. "If you want it, I have a form for it. If you need it, I have two."',
+      '21,1': 'MESS HALL. Breakfast from eight. A second card has been pinned over the hours, and it is blank.',
+      '27,1': 'DOWN: TUBES, GROUNDSKEEPING. Please take the stairs if the stones are busy. The stones are not busy.',
+    },
+  };
+  maps.reading = {
+    name: 'The public reading room', sub: 'Nobody browses',
+    place: ['college'], music: 'college', amb: 'reading',
+    rows: mk(24, 13, ' ').room(24, 13, 'ā').fill(11, 3, 2, 9, 'ē')
+      .fill(1, 2, 9, 1, 'ū').fill(14, 2, 9, 1, 'ū').put(10, 2, 'ă')
+      .many('ŏ', [[3, 6], [6, 6], [18, 5]]).many('ŭ', [[4, 6], [7, 6], [19, 5]]).many('ď', [[3, 7], [6, 5], [19, 6]])
+      .put(15, 9, 'ĕ').put(16, 9, 'ĭ').put(18, 9, 'ų').many('ą', [[9, 4], [21, 7], [3, 10]])
+      .put(11, 12, 'e').put(12, 12, 'e')
+      .done(),
+    warps: { '11,12': { to: 'hall', x: 7, y: 2, dir: 0 }, '12,12': { to: 'hall', x: 7, y: 2, dir: 0 } },
+  };
+  maps.procurement = {
+    name: 'Procurement', sub: 'One form or two',
+    place: ['college'], music: 'college', amb: 'reading',
+    rows: mk(12, 8, ' ').room(12, 8, 'ā')
+      .many('K', [[2, 1], [3, 1], [4, 1], [7, 1], [8, 1], [9, 1]])
+      .fill(3, 3, 6, 1, 'ħ').put(2, 3, 'ų').many('ŀ', [[1, 2], [10, 2], [10, 3], [10, 5]])
+      .put(5, 7, 'e').put(6, 7, 'e')
+      .done(),
+    warps: { '5,7': { to: 'hall', x: 13, y: 2, dir: 0 }, '6,7': { to: 'hall', x: 13, y: 2, dir: 0 } },
+  };
+  // "A hub of tubes on the first basement level ... A few secretaries keep it."
+  maps.tuberoom = {
+    name: 'The tube room', sub: 'It always arrives', weather: false,
+    place: ['college'], music: 'college', amb: 'tubes',
+    rows: mk(18, 9, ' ').room(18, 9, 'ā')
+      .fill(2, 2, 14, 1, 'ę')
+      .many('į', [[3, 4], [8, 4], [13, 4]]).many('ĭ', [[4, 4], [9, 4], [14, 4]]).many('ų', [[6, 4], [11, 4]])
+      .put(8, 8, 'e').put(9, 8, 'e')
+      .done(),
+    warps: { '8,8': { to: 'hall', x: 26, y: 2, dir: 0 }, '9,8': { to: 'hall', x: 26, y: 2, dir: 0 } },
+  };
+  // "At 8 a.m. the mess hall is empty: oolong, fresh shortbread, nobody to eat it."
+  maps.mess = {
+    name: 'The mess hall', sub: 'Laid for two hundred',
+    place: ['college'], music: 'college', amb: 'mess',
+    rows: mk(20, 11, ' ').room(20, 11, 'ā')
+      .many('ć', [[2, 5], [4, 5], [6, 5], [12, 5], [14, 5], [16, 5], [2, 8], [4, 8], [6, 8], [12, 8], [14, 8], [16, 8]])
+      .many('ŭ', [[3, 5], [5, 5], [7, 5], [13, 5], [15, 5], [17, 5], [3, 8], [5, 8], [7, 8], [13, 8], [15, 8], [17, 8]])
+      .put(9, 2, 'ĉ').put(10, 2, 'ċ').put(14, 1, 'ĩ').many('K', [[3, 1], [4, 1], [5, 1]])
+      .put(9, 10, 'e').put(10, 10, 'e')
+      .done(),
+    warps: { '9,10': { to: 'hall', x: 20, y: 2, dir: 0 }, '10,10': { to: 'hall', x: 20, y: 2, dir: 0 } },
+  };
+
   // --------------------------------------------------------------- places
   // What can go on the map in your pack. `at` is a name in atlas.js, which
   // has the Cartographer's position for it, or a point in metres. `go` is
@@ -758,11 +888,11 @@ window.QT_WORLD = (() => {
     kitchens: { sheet: 'city', survey: true, name: 'The back of Bill\'s', at: [1600, 1130], src: 'Lore/Factions.md#the-butcher',
       text: 'There is a door behind the crates, and it is warm.' },
     college: { sheet: 'city', name: 'The College of Mages', at: 'College of Mages', src: 'Lore/The College of Mages.md',
-      text: 'Six schools, a spire each.', way: 'Over the river, if the bridge were up. It is not built yet.' },
+      text: 'Six schools, a spire each.', go: { map: 'quad', x: 22, y: 28, dir: 3 }, way: 'Down Bridge Street and over the river, once there is something in the gap.' },
     castle: { sheet: 'city', name: 'The Castle', at: 'Castle', src: 'Lore/Places/The Castle.md',
-      text: 'The seat of culture and power.', way: 'Over the river, if the bridge were up. It is not built yet.' },
+      text: 'The seat of culture and power.', way: 'Over the river, and past the College. Somebody blew the road up. It is not built yet.' },
     bridge: { sheet: 'city', name: 'The broken bridge', at: 'Broken Bridge', src: 'Sessions/Session Six.md',
-      text: 'There is a gap of fifteen feet in the middle of it.', way: 'It is down Bridge Street, and it is not built yet, or rebuilt.' },
+      text: 'There is a gap of fifteen feet in the middle of it.', way: 'Down Bridge Street, on the west side of the square.' },
     station: { sheet: 'city', name: 'The Train Station', at: 'Train Station', src: 'Lore/Questing Time! Geography.md',
       text: 'Where the lines meet.', way: 'It is at the north end of the City, and it is not built yet.' },
     redline: { sheet: 'city', name: 'The Red Line', at: [1130, 1100], src: 'Lore/Places/The Red Line.md',
@@ -802,6 +932,8 @@ window.QT_WORLD = (() => {
     war: { name: 'The war', kind: 'things' },
     sky: { name: 'The night the sky went white', kind: 'things' },
     moon: { name: 'The Moon', kind: 'things' },
+    chits: { name: 'Chits', kind: 'things' },
+    tea: { name: 'The pot of tea', kind: 'things' },
   };
 
   /** Somebody you can ask. `first` is said once, `again` after that. `extra` goes in the menu above "Leave". */
@@ -1247,6 +1379,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'That is a fair question.',
       about: {
+        chits: { src: 'Mechanics/Items and Equipment.md#ways-and-means-chits', say: ['I do not touch them. The last person holding one is in jail, or is dead. Now and then he is on fire.', 'A man\'s word you can take back. Paper just goes and does it.'] },
         redline: { src: 'NPC Sheets/Don Aldo Zuccaro.md', say: ['My people were here before the City. There was a village, and then there was a wall that says it is a road.'] },
         families: { src: 'Lore/Factions.md#the-don', say: ['There is a table. People sit down at it, and then they do not have to do the other thing. I own the table.'] },
         finnegan: { src: 'NPC Sheets/Don Aldo Zuccaro.md', say: ['I am waiting on him.'] },
@@ -1288,6 +1421,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'We have a book on that. Somebody has it.',
       about: {
+        chits: { made: true, say: (S) => ((chitSettled(S) && { people: ['A student came in. From the College. They said a piece of paper had told them to ask somebody who lived here.', 'We thought it was a raid. They stayed for soup.'], sedge: ['There is somebody up at the College who answers letters about us now. They got two things wrong and they asked which two.'], book: ['Their book about us is out where people can read it. Good. Now people can argue with it.'] }[S.flags.chitTo]) || ['A piece of paper that does whatever it says. I print pieces of paper. I think about that a lot.']) },
         library: { src: 'Lore/Places/The Red Line.md', say: ['We do a bit of organising. A very small amount. Last month we got everybody on one stair to agree about a light bulb.'] },
         redline: { made: true, say: ['The bricks are a road. So you can walk on them. So you can walk over them. People forget the second one.'] },
         families: { made: true, say: ['We do not take sides. We lend to all five. The Butchers are very overdue.'] },
@@ -1343,6 +1477,7 @@ window.QT_WORLD = (() => {
         : met ? [{ say: 'How nice. Again.' }] : [{ say: 'How nice. A visitor. We are so seldom of interest.', src: 'Lore/Factions.md#the-millbanks', learn: ['millbank'] }]).concat(askOr([])); }],
       shrug: 'What an unusual question. Have you seen the hedges?',
       about: {
+        chits: { src: 'Mechanics/Items and Equipment.md#ways-and-means-chits', say: ['We have always found them so convenient. A good many are addressed to us by name.', 'One simply has to be on good terms with the people who write them.'] },
         ceding: { src: 'Lore/Factions.md#the-millbanks', say: ['It was a very long time ago, and it was a very long table.', 'Somebody had to be the one to say yes. I hope you never have to be good at it.'] },
         millbank: { src: 'Lore/Factions.md#the-millbanks', say: ['There have always been Millbanks. One tries to go on being one.'] },
         families: { made: true, say: ['There are some gentlemen in the district who are in business. They are always very civil. So am I.'] },
@@ -1521,6 +1656,7 @@ window.QT_WORLD = (() => {
       ], { say: 'I am revising. This is what it looks like.', made: true }),
       shrug: 'That is not on the reading list.',
       about: {
+        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['You write what you want, and it comes. If you write it badly, that comes as well.', 'Do not sign one you have not read. Do not sign one you have read, either, if it is long.'] },
         trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['The runes under the cars and the runes on the track repel each other. A gentle push of evocation moves them along.', 'People say "floating". It is falling, and being refused.'] },
         college: { src: 'Lore/The College of Mages.md', say: ['Six schools, a spire each, and one quad in the middle. Nobody browses. You write a chit, and the book comes to you.', 'If you owe it a book, that comes to you as well.'] },
         castle: { src: 'Lore/Places/The Castle.md', say: ['Next door. They have the crown and we have the stairs.'] },
@@ -1860,7 +1996,388 @@ window.QT_WORLD = (() => {
   ];
 
   // ------------------------------------------------------- things you use
+  // ----------------------------------------------------------- the College
+  // Everybody here is made up but Martha Woolsworth. The rooms, the tubes, the
+  // empty mess hall and the pot are the vault's. Nobody here knows who poured
+  // the tea, or who for, and none of the three things that clear Alby says
+  // anything about it either. Leave it so: the players are looking.
+  const potFound = (key) => ({ do: (S, api) => { S.flags['pot:' + key] = true; if (['book', 'seen', 'card'].every((k) => S.flags['pot:' + k])) api.reach('pot', 2); } });
+  const onPot = (S, key) => S.quests.pot === 1 && !S.flags['pot:' + key];
+  const tubeSeen = (key) => ({ do: (S, api) => { S.flags['tube:' + key] = true; if (['in', 'sort', 'back'].every((k) => S.flags['tube:' + k])) api.reach('chit', 3); } });
+  const chitSettled = (S) => S.quests.chit >= 5 && Math.floor(S.clock / 24) > S.flags.chitDay; // it takes a night for anybody to feel it
+  const askedFor = (S) => S.quests.chit === 2;
+  const sawAlby = [
+    { say: 'Alby? At eight? He was here. He was shouting at us to get off the plug.', made: true },
+    { say: 'He does it every morning. We are fond of it.' },
+    potFound('seen'),
+  ];
+  const bookIt = (stat, name) => ({ label: `Read it with ${name}.`, leave: true, then: [
+    { check: { stat, dc: 7, label: 'Read it against the grain', planned: true },
+      pass: [
+        { who: '', say: 'The word "generously" is in it eleven times. You start to look at what is standing next to it.' },
+        { who: '', say: 'A third of the district was generously given. It does not say who was living on it. There is a footnote where it might have, and the footnote says "see drains".', learn: ['ceding'], src: 'Lore/Factions.md#the-millbanks' },
+      ],
+      fail: [{ who: '', say: 'It was a kindness, and everybody was very generous, and there is a nice engraving of a wall. You feel better informed. You are not.' }] },
+    { do: (S) => { S.flags.readKindness = true; } },
+  ] });
+  const college = [
+    { id: 'carver', map: 'quad', x: 25, y: 27, dir: 2, name: 'Stone carver', faction: 'mechanics',
+      look: { size: 'd', skin: '#c99a78', hair: '#8a8f98', top: '#8d8577', legs: '#4c4a55', beard: '#8a8f98', apron: true },
+      talk: meet('carver', [
+        { say: 'Seal is done. Second time this month. They wanted it fresh.', made: true },
+        { say: 'It was fresh. I said that. They said, fresher.' },
+      ], { say: 'If you lean on it, I will know.' }),
+      shrug: 'I do letters. Ask me about an R.',
+      about: {
+        college: { src: 'Lore/Places/The Archway.md', say: ['That is the seal, over the arch. Same as on their envelopes. I get paid by the arch. Somebody else has the envelopes.'] },
+        bridge: { made: true, say: ['I came over it this morning. It is a bath. It is a good bath. I would have put a lip on it.'] },
+        sky: { src: 'Lore/The College of Mages.md', say: ['There was a hole in that lawn you could have posted a house down. They filled it with sand, and it was stone by the bottom. I have looked at it. No joints. It is horrible.'] },
+        castle: { src: 'Lore/The College of Mages.md', say: ['Follow the road till there is not one. It is on the other side of that.'] },
+      } },
+    { id: 'tibb', map: 'quad', x: 20, y: 11, dir: 1, name: 'Tibb', faction: 'college',
+      look: { size: 'm', skin: '#e4b892', hair: '#5a3a28', top: '#4a6a9a', legs: '#4a6a9a', robe: true, hat: 'pointed', hatCol: '#4a6a9a', cut: 'tuft' },
+      talk: [(S) => (onPot(S, 'seen') ? sawAlby : S.flags['met:tibb'] ? [{ say: 'Forty-one. That is our best. We did it with our eyes shut, and then we opened them and it was four.' }, askOr([])] : [
+        { do: (S2) => { S2.flags['met:tibb'] = true; } },
+        { say: 'Everybody has gone home. We live here. Do you want a go?', made: true },
+        { who: '', say: 'You have a go. It lands on your foot, and stops there, and looks up at you.', fx: 'sack' },
+        { say: 'That was really good, for a first one.' }, askOr([]),
+      ])],
+      shrug: 'Orsa might know. Orsa did the reading.',
+      about: {
+        chits: { made: true, say: ['I wrote one for "something good". I got a pear. It was a really good pear.'] },
+        tea: { src: 'Lore/The College of Mages.md', say: ['Somebody poisoned a whole pot, and somebody drank it. Enough for an elephant. We do not know who. We just have squash now.'] },
+        sky: { src: 'Sessions/Session Five.md', say: ['That was a really good party, right up to it.'] },
+        college: { made: true, say: ['It is mostly stairs. You get to like it. The stairs do not get to like you.'] },
+      } },
+    { id: 'orsa', map: 'quad', x: 21, y: 13, dir: 1, name: 'Orsa', faction: 'college',
+      look: { size: 'm', skin: '#d8c0dc', hair: '#e6dfc0', top: '#7a4f8a', legs: '#7a4f8a', robe: true, ears: true, specs: true },
+      talk: [(S) => (onPot(S, 'seen') ? sawAlby : S.flags['met:orsa'] ? [{ say: 'Tibb counts. I make sure there is something to count.' }, askOr([])] : [
+        { do: (S2) => { S2.flags['met:orsa'] = true; } },
+        { say: 'You are standing on the only bit of the quad we have not lost a sack down.', made: true }, askOr([]),
+      ])],
+      shrug: 'I did that module. It did not come up.',
+      about: {
+        sky: { src: 'Lore/The College of Mages.md', say: ['The beam went straight down through the lawn and into Conjuration\'s dungeons. Transmutation put the plug in. It is one piece, all the way.', 'You can hear it is hollow under there if you jump. We are not allowed to jump.'] },
+        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['It is an IOU. Everybody pays into a pot of books coming and books going, and then you ask for one and it comes.', 'It works because nobody has ever looked at the pot.'] },
+        college: { src: 'Lore/The College of Mages.md', say: ['Elves founded it, as a charity, to teach humans. I am one of the elves. I am failing Evocation, which is feelings, and passing the rest, which is not.'] },
+        tea: { made: true, say: ['People keep asking who. Nobody has asked Alby if he is all right.'] },
+      } },
+    { id: 'queuer', map: 'hall', x: 25, y: 3, dir: 1, name: 'Somebody queueing', faction: 'college',
+      look: { size: 'm', skin: '#8a5a40', hair: '#1f1a22', top: '#3f7a6a', legs: '#3f7a6a', robe: true, cut: 'short' },
+      talk: meet('queuer', [
+        { say: 'I am waiting for the stone.', made: true },
+        { who: '', say: 'There are two stones. Both of them are here. There is nobody else.' },
+        { say: 'It is only polite to leave it a minute.' },
+      ], { say: 'After you. No, after you.' }),
+      shrug: 'I would not like to say. There may be somebody ahead of me who knows.',
+      about: {
+        college: { made: true, say: ['In term this goes back to the door. You make friends. I made one. She got to the front.'] },
+        tea: { made: true, say: ['I was in the queue for breakfast that day. I was the queue. Then I thought I would leave it a minute.'] },
+      } },
+    { id: 'crome', map: 'hall', x: 13, y: 6, dir: 2, name: 'Mr Crome', faction: 'college',
+      look: { size: 'm', skin: '#e8cdb4', hair: '#6a6470', top: '#4c5058', legs: '#3a3c46', specs: true, cut: 'short' },
+      talk: [(S, api) => {
+        const q = S.quests.pot || 0, n = ['book', 'seen', 'card'].filter((k) => S.flags['pot:' + k]).length;
+        if (q === 1) return [
+          { say: ['The pot. Yes. There is a form, and the form has a box, and the box says "responsible". I have to put a name in it.', 'That is one thing. A box is not filled in by one thing.', 'Two. I am still holding the pen.'][n], made: true },
+          { say: n ? 'Is there more?' : 'He had it in his hands. He had washed it. I am not saying it was him. I am saying his name fits.' },
+          askOr([]),
+        ];
+        if (q === 2) return [
+          { who: '', say: 'You give it to him in order. The porters\' book has Alby down for the quad at eight. Two students heard him there. And the card over the sink says WASH ALL POTS AT ONCE, and is signed by Groundskeeping.' },
+          { say: 'That is our card.' }, { who: '', say: 'You say that it is.' }, { say: 'I wrote that card.', mood: 'cross' },
+          { check: { stat: 'cha', dc: 7, faction: 'college', label: 'Tell him what to put in the box', planned: true },
+            pass: [{ say: '"Not known." It does not say I may not. It has only never been done.' }, { who: '', say: 'He writes it slowly, in very good handwriting, and blots it.' }],
+            fail: [{ say: 'I cannot leave it empty. It will be sent back.' }, { who: '', say: 'You say that it could be sent back until somebody finds out. He thinks about that for some time. Then he writes "not known", and looks as if he has jumped off something.' }] },
+          { say: 'We are meant to be tidying. That was the word. I thought it meant this.' },
+          { do: () => { api.setQuest('pot', 3); api.shift('college', 1, 'A box on a form is right, for once.'); } },
+        ];
+        return [{ say: q > 2 ? 'It has not been sent back. I check every morning.' : 'If it is about the lawn, there is a form. If it is about the hole in the lawn, there was a form. It was on the lawn.', made: true }, askOr([])];
+      }],
+      shrug: 'There will be a form for that. I hope there is a form for that.',
+      about: {
+        tea: { src: 'Lore/The College of Mages.md', say: (S) => (S.quests.pot > 2 ? ['Not known. By anybody. I find I sleep better than when I had a name.'] : ['Sleeping-willow bark. Enough to drop an elephant. I had to look up how to spell it.', 'Who poured it is a matter for somebody. I do the form.']) },
+        college: { src: 'Lore/The College of Mages.md', say: ['The wizards have a council, and it is above ours. They have not come down to look at it. So we get on.'] },
+        sky: { made: true, say: ['There is no box for "the sun".'] },
+        chits: { made: true, say: ['I use a form. A form only does what you ask if somebody reads it. It is much safer.'] },
+      } },
+    { id: 'ottoline', map: 'reading', x: 16, y: 8, dir: 0, name: 'Ottoline Pinch', faction: 'college',
+      look: { size: 'm', skin: '#f0d2b4', hair: '#c9b184', top: '#5a6f4a', legs: '#4a4038', specs: true, cut: 'bun' },
+      talk: [(S, api) => {
+        const q = S.quests.chit || 0;
+        if (q < 2) return [
+          { say: 'A visitor. An actual one. Do not move, I have a stamp.', made: true, learn: ['chits'], mood: 'pleased' },
+          { who: '', say: 'She has a stamp. It has never been used. She uses it.', fx: 'stamp' },
+          { say: 'You do not look for a book here. You ask for it, and it comes to you. What would you like to know about?', src: 'Lore/The College of Mages.md#how-the-college-works' },
+          { menu: [
+            { label: 'Who dropped the bridge?', then: [{ say: 'That is not a subject. That is a question. We are a library.' }] },
+            { label: 'The night the sky went white.', then: [{ say: 'We have a box of letters about the lawn.' }] },
+            { label: 'The Red Line.', leave: true, then: [
+              { who: '', say: 'She stops, and then she writes it down very neatly: one book, the Red Line, for a visitor. It goes into the tube.', fx: 'tube' },
+              { who: '', say: 'You wait. It is not a long wait. A book comes over the shelves, turns once to find you, and lands.', fx: 'thunk' },
+              { who: '', say: 'SOME DRAINS OF THE LOWER LAWN. Volume two.' },
+              { say: 'Oh.' },
+              { say: 'A chit does what it says. It always does what it says. So somebody, somewhere, has said something.', src: 'Mechanics/Items and Equipment.md#ways-and-means-chits' },
+              { say: 'I cannot leave the desk, in case there is another one of you. The tube room is down the stairs, at the end of the hall. Would you ask them?' },
+              { do: () => { api.give('drains'); api.setQuest('chit', 1); api.setQuest('chit', 2); } },
+            ] },
+            { label: 'Nothing today.', leave: true, then: [{ say: 'Then I shall leave the stamp out.' }] },
+          ] },
+        ];
+        if (q < 5) return [{ say: ['', '', 'Down the stairs, at the end of the hall. There are three of them. They do not agree about much.', 'Sedge? Over there. Behind the pile. I thought the pile was ours.', 'A new one, on top of the old one. That is how all of it works, if you go down far enough.'][q], made: true }, askOr([])];
+        return [
+          { if: () => !S.flags.chitPaid, then: [
+            { say: ({ book: 'I tried it. I asked for the Red Line, and the Red Line came. So I asked again. It came again.', sedge: 'I tried it. I asked for the Red Line and Sedge came over, looking surprised, and told me about it. Nobody has ever told me about anything at this desk.', people: 'I tried it. It sent back a note. "Ask somebody who lives there." I have got my coat out. I have not put it on yet.' })[S.flags.chitTo], made: true, mood: 'pleased' },
+            { say: 'There is a small fund for visitors. No visitor has ever visited it.' },
+            { do: () => { S.flags.chitPaid = true; api.earn(500); } },
+          ], else: [{ say: 'My visitor!', mood: 'pleased' }] },
+          askOr(S.flags.readKindness ? [] : [{ label: 'Can I read it now?', leave: true, then: [
+            { who: '', say: 'A KINDNESS IN BRICK. "Being an Account of the Enclosure of the Southern District, and of Those Who Generously Made It Possible."' },
+            { say: 'It is ours, so it is written the way we would write it. You have to read it a little sideways.', src: 'Lore/The College of Mages.md#places-inside' },
+            { menu: [bookIt('ins', 'Instinct'), bookIt('wis', 'Wisdom'), { label: 'Another day.', leave: true }] },
+          ] }]),
+        ];
+      }],
+      shrug: 'I could put in a chit for it. You would be amazed what comes.',
+      about: {
+        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['You ask, and it comes, and you get a chit back to say you have it. Nobody makes you return it. Somebody remembers, that is all.'] },
+        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['There is no list. People always want to see the list. You find who knows, and you ask them.', 'I know this room. I do not know the next one. They do not know this one.'] },
+        redline: { src: 'Lore/Places/The Red Line.md', say: (S) => (S.quests.chit >= 5 ? ['I used to say we had nothing on it. We had one thing on it, and a piece of paper saying we did not.'] : ['We must have something. We have two volumes on the drains.']) },
+        maps: { made: true, say: ['Upstairs. They do not come down here to check. I have offered.'] },
+        tea: { made: true, say: ['I bring a flask.'] },
+      } },
+    { id: 'sedge', map: 'reading', x: 5, y: 6, dir: 2, name: 'Sedge', faction: 'college',
+      look: { size: 'm', skin: '#c08a62', hair: '#3a2a3a', top: '#a8763a', legs: '#a8763a', robe: true, cut: 'tuft', specs: true },
+      talk: [(S, api) => {
+        const q = S.quests.chit || 0;
+        if (q === 3) return [
+          { say: 'If it is about the book, I can explain. I cannot explain. I asked for drains.', made: true },
+          { who: '', say: 'There are forty pages of notes on the table. None of them are about drains.' },
+          { say: 'It came in October. A KINDNESS IN BRICK. I thought, that is not drains. Then I read it. Then I read it again, to see what was wrong with it.' },
+          { say: 'My essay is on drains. It was due in November.' },
+          { menu: [
+            { label: 'Here is volume two.', leave: true, then: [
+              { who: '', say: 'You put SOME DRAINS OF THE LOWER LAWN on the table. Sedge looks at it the way you would look at your own coat, on somebody else.' },
+              { do: () => { api.take('drains'); } },
+            ] },
+          ] },
+          { say: 'So they gave you mine and me yours. It will do it to the next person too, will it not? It is still down there, doing it.' },
+          { say: 'You cannot tear one up. You can put a newer one on top. It has to be a quarto, for something that goes on happening. Martha has them. Procurement, next door along.', src: 'Lore/The College of Mages.md#how-the-college-works', mark: ['college'] },
+          { do: () => api.setQuest('chit', 4) },
+        ];
+        if (q >= 5 && !chitSettled(S)) return [{ say: ({ book: 'I am to hand it back. I am on the last page. I have been on the last page for some time.', sedge: 'People are going to come and ask me? In person? Let me number these.', people: 'I asked for it again, to see. It told me to ask somebody who lives there. I am a little frightened, and I am going tomorrow.' })[S.flags.chitTo], made: true }, askOr([])];
+        if (q >= 5) return [{ say: ({ book: 'I handed it back. I have started on volume two. It is about drains. It is entirely about drains.', sedge: 'People come and ask me things. I say what the book says, and then I say what I think it is leaving out, and then I say I could be wrong. Nobody has ever let me do the third part before.', people: 'I went. I followed my own chit. I sat by a well for an hour, and somebody told me I was in Grampus\'s seat. I have changed my essay.' })[S.flags.chitTo], made: true }, askOr([])];
+        return [{ say: q === 4 ? 'Mind the wording. It does what you wrote. It has no idea what you meant.' : 'I am nearly finished. Please do not look at the pile.', made: true }, askOr([])];
+      }],
+      shrug: 'It is not in here. I have been all the way through here.',
+      about: {
+        redline: { src: 'Lore/Places/The Red Line.md', say: (S) => (S.quests.chit >= 3 ? ['Our map says "of no interest". Our book says "a kindness". I would like to meet whoever kept a straight face for both.'] : ['Why? Did somebody say something? I am doing drains.']) },
+        ceding: { src: 'Lore/Factions.md#the-millbanks', say: ['The book says a third was given, to keep the peace. It never says there were people on it. I noticed that it never says it. That is most of my forty pages.'] },
+        chits: { made: true, say: ['I got the best book I have ever read by mistake. I try not to think about what I would have got by asking.'] },
+        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['For the elves it is all writing down how magic they have always been. The humans have to find it out. That is why the shelves are full. It is mostly us, finding out.'] },
+      } },
+    { id: 'oldelf', map: 'reading', x: 20, y: 6, dir: 2, name: 'Old elf at the long table', faction: 'college',
+      look: { size: 'm', skin: '#ead9e0', hair: '#f2f0ea', top: '#cfc6da', legs: '#cfc6da', robe: true, ears: true, cut: 'long' },
+      talk: meet('oldelf', [
+        { say: 'Chapter ninety. I have just been born.', made: true },
+        { say: 'It is a history of having been magical. One begins some way before oneself.', src: 'Lore/The College of Mages.md#how-the-college-works' },
+      ], { say: 'I am three days old, and already I am remarkable.' }),
+      shrug: 'It will be in a later chapter.',
+      about: {
+        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['We began it as a kindness, for the humans. They have been very industrious. One hardly knows where to sit.'] },
+        redline: { made: true, say: ['I believe we settled that. I was told so at the time, by the people who settled it.'] },
+        war: { made: true, say: ['There have been several. I have not reached this one.'] },
+        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['A great folio of them gave away a country once. We were all so pleased with the lettering.'] },
+      } },
+    { id: 'martha', map: 'procurement', x: 6, y: 2, dir: 0, name: 'Martha Woolsworth', faction: 'college',
+      look: { size: 's', skin: '#e6b48e', hair: '#7a4a34', top: '#8a3f5a', legs: '#8a3f5a', robe: true, specs: true, cut: 'bun' },
+      talk: [(S, api) => {
+        const q = S.quests.chit || 0, met = S.flags['met:martha'];
+        const quarto = [
+          { say: 'One quarto. For a standing chit. Yours, or are you writing it for somebody?', made: true },
+          { menu: [
+            { label: 'For whoever asks next.', leave: true, then: [{ say: 'Good. Then write it for somebody who is tired, and in a hurry, and does not know what to ask for. That is who it will be.', mood: 'pleased' }] },
+            { label: 'For me.', leave: true, then: [{ say: 'Then write it as if it were for somebody you do not like, darling. It will come out fairer.' }] },
+          ] },
+          { who: '', say: 'She stamps it, enters it, rules a line under it, and hands it over. The ledger looks as if it has been printed.', fx: 'stamp' },
+          { do: () => { api.give('quarto'); } },
+          { say: 'Plain words. No "as needed". No "from time to time". There is a village that is not there any more because of "from time to time".', src: 'Mechanics/Items and Equipment.md#ways-and-means-chits' },
+        ];
+        const need = q === 4 && !api.has('quarto');
+        return [
+          { do: () => { S.flags['met:martha'] = true; } },
+          ...(met ? [{ say: need ? 'Hello again, darling. You have the look of somebody who has been told to ask for paper.' : 'Hello, darling. Mind the ink.', made: true }] : [
+            { say: 'Come in, darling. Mind the ink, mind the glass, and mind that. I do not know what that is. It came for Transmutation.', made: true },
+            { say: 'Every bit of paper and every inkpot in this building goes through me. So if you cannot find it, I can.', src: 'Lore/The College of Mages.md' },
+          ]),
+          ...(need ? quarto : [askOr([])]),
+        ];
+      }],
+      shrug: 'I have not got that down, darling. If I have not got it down, I do not say it.',
+      about: {
+        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['A chit for a book. A quarto for something serious. A folio, if you are giving away a country. I keep the folios on the high shelf, and I am not tall.', 'It is all the same promise. It is only the size of the paper that changes.'] },
+        college: { src: 'Lore/The College of Mages.md', say: ['The wizards do the wizarding. We do the rest. There is a good deal of rest.'] },
+        redline: { made: true, say: ['I am a Munchkin, darling. I know where it is.', 'I send up what they ask for and I put down what I sent. You would be surprised what a tidy ledger remembers.'] },
+        tea: { made: true, say: ['A dreadful thing. That poor porter. Has anybody sat him down?'] },
+        party: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['One of them came through here before they left. I packed for the road as well as I know how. I hope they are eating it.'] },
+        finnegan: { src: 'Sessions/Session One.md', say: ['He used to carry my letters. He never once read one. You would be surprised how rare that is.'] },
+      } },
+    { id: 'perpetua', map: 'tuberoom', x: 3, y: 5, dir: 0, name: 'Perpetua, at In', faction: 'college',
+      look: { size: 'm', skin: '#8f5f44', hair: '#c8c4cc', top: '#3f5f7a', legs: '#33425a', specs: true, cut: 'bun' },
+      talk: [(S) => (askedFor(S) && !S.flags['tube:in'] ? [
+        { say: 'Everything that goes in goes past me. Read me what you wrote.', made: true },
+        { who: '', say: 'You tell her. She already has the stub.' },
+        { say: '"One book, the Red Line, for a visitor." Clean. Beautiful, actually. I put it in as it was. Nothing wrong at In.' },
+        { say: 'There is never anything wrong at In. Ask Crisp.' },
+        tubeSeen('in'),
+      ] : [{ say: S.quests.chit >= 5 ? 'Yours goes past me now. I say good morning to it.' : 'In is this desk. If you are going out, you are at the wrong desk.', made: true }, askOr([])])],
+      shrug: 'It has not been through here. So I would say it has not happened.',
+      about: {
+        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['They go in here and they are conjured where they say. You cannot turn one round on the way. People have tried. People have been bitten.'] },
+        college: { made: true, say: ['I have never been above the ground floor. I know what all of them had for lunch.'] },
+        tea: { made: true, say: ['People have asked me who sent for it. I said, nobody has to send for tea. It is eight o\'clock. There is tea.'] },
+      } },
+    { id: 'crisp', map: 'tuberoom', x: 8, y: 5, dir: 0, name: 'Crisp, at Sorting', faction: 'college',
+      look: { size: 'm', skin: '#f2dcc4', hair: '#d8a84a', top: '#7a3f3f', legs: '#4a3238', cut: 'swept' },
+      talk: [(S, api) => {
+        const q = S.quests.chit || 0;
+        if (q === 2 && !S.flags['tube:sort']) return [
+          { say: 'Sorting does not make mistakes. Sorting does what it has been told, and sometimes it was told a hundred years ago.', made: true },
+          { who: '', say: 'Behind the desk is a wall of quartos on hooks, about a hand deep. Standing chits. Each one is still doing what it says.' },
+          { say: 'They are in order. The order is, who put them there. I know who put most of them there.' },
+          { check: { stat: 'int', dc: 6, label: 'Find the one that did it', planned: true },
+            pass: [{ who: '', say: 'You stop reading the words and look at the hooks. One of them is worn bright. It has been busy.' }],
+            fail: [{ who: '', say: 'You read a great many. One of them has been wishing somebody a happy birthday since before there was a railway. The one you want is the last one, because it always is.' }] },
+          { who: '', say: '"Let any who ask after the Red Line be given something useful instead."' },
+          { who: '', say: 'The ink is brown. The name at the bottom is a blot.' },
+          { say: 'Well, it has. Every time. Drains, mostly. Nobody has ever complained.' },
+          { who: '', say: 'You say that you are complaining.' },
+          { say: 'Then you are the first person who wanted to know. Ask Dot who has your book.' },
+          tubeSeen('sort'),
+        ];
+        if (q === 4 && api.has('quarto')) return [
+          { say: 'You have a quarto. You have a pen. I have a hook. What does it say?', made: true },
+          { menu: [
+            { label: '"Give them the book."', leave: true, then: [{ do: () => { S.flags.chitTo = 'book'; } }] },
+            { label: '"Send them to Sedge, who has read it."', leave: true, then: [{ do: () => { S.flags.chitTo = 'sedge'; } }] },
+            { label: '"Tell them to ask somebody who lives there."', leave: true, then: [{ do: () => { S.flags.chitTo = 'people'; } }, { say: 'That is outside the building.' }, { who: '', say: 'You say that it is.' }] },
+          ] },
+          { check: { stat: 'int', dc: 7, label: 'Write it so it cannot go wrong', planned: true },
+            pass: [{ who: '', say: 'Plain words, no commas. Crisp reads it twice, looking for the hole, and does not find one.' }],
+            fail: [
+              { who: '', say: 'Crisp hangs it up. There is a noise in the pipes, and a boot comes out.', fx: 'thunk' },
+              { say: 'You put "at once".' },
+              { who: '', say: 'You cross out "at once". You send the boot back. Somewhere above you, somebody says thank you.' },
+            ] },
+          { who: '', say: 'It goes on the hook, on top of the old one. The old one gives a sort of sigh, which is only the paper settling.', fx: 'tube' },
+          { do: () => { api.take('quarto'); api.setQuest('chit', 5); S.flags.chitDay = Math.floor(S.clock / 24); if (S.flags.chitTo === 'people') api.shift('families', 1, 'Somebody from the College came and asked.'); else api.shift('college', 1, 'The reading room has had a visitor.'); } },
+          { say: 'It will be doing that when we are both dead. People never think of that. Tell Ottoline.' },
+        ];
+        return [{ say: chitSettled(S) ? 'Yours went four times yesterday. It is making a groove.' : q >= 5 ? 'It is up. It is quiet. It is waiting for somebody to want to know something.' : q === 4 ? 'A quarto. Not an octavo, not the back of something. Martha has them.' : 'Do not touch the hooks. Some of them are holding things up.', made: true }, askOr([])];
+      }],
+      shrug: 'There may be a chit about it. If there is, you would not thank me for finding it.',
+      about: {
+        chits: { src: 'Mechanics/Items and Equipment.md#ways-and-means-chits', say: ['It always executes. That is not a boast. That is a warning.', 'More than one wizard has bankrupted a village by signing the wrong thing. We have those. They are on the bottom hook.'] },
+        college: { made: true, say: ['People think it is held up by magic. It is held up by things somebody asked for once and nobody has stopped.'] },
+        redline: { made: true, say: ['Somebody did not want people asking. Or somebody only wanted them to have a nice book about drains. It is the same chit either way.'] },
+      } },
+    { id: 'dot', map: 'tuberoom', x: 13, y: 5, dir: 0, name: 'Dot, at Returns', faction: 'college',
+      look: { size: 's', skin: '#f0c8a4', hair: '#4a2f24', top: '#c8a04a', legs: '#5a4a3a', cut: 'tuft' },
+      talk: [(S) => (askedFor(S) && !S.flags['tube:back'] ? [
+        { say: 'Nothing has come back since the end of term. I dust.', made: true },
+        { who: '', say: 'You ask about the Red Line. She does not look anything up. She shuts her eyes.' },
+        { say: 'A KINDNESS IN BRICK. One copy. Sedge has it. October, a Tuesday, raining. Sedge asked for drains.', src: 'Lore/The College of Mages.md#how-the-college-works' },
+        { say: 'Well, the drains had gone, had they not? They had gone to somebody who asked for the Red Line. So Sedge got what was left.' },
+        { say: 'They will be in the reading room. They have not been anywhere else since.' },
+        tubeSeen('back'),
+      ] : [{ say: S.quests.chit >= 5 ? 'Something came back today. I have put it where I can see it.' : 'If you have borrowed something, I know. I am not cross.', made: true }, askOr([])])],
+      shrug: 'I only remember what is out. That sounds as if it is in.',
+      about: {
+        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['You get one back, to say you have it. There are no fines. There is only me, knowing.'] },
+        college: { made: true, say: ['Eleven thousand, four hundred and six out. I could tell you who. It is a comfort, on the way home.'] },
+        geese: { made: true, say: ['ON GEESE. Out. ON GEESE, A SECOND OPINION. Also out. Same person. I hope they are all right.'] },
+      } },
+    { id: 'alby', map: 'mess', x: 12, y: 3, dir: 0, name: 'Alby', faction: 'college',
+      look: { size: 'm', skin: '#d8a884', hair: '#8a8078', top: '#6a7a5a', legs: '#4a4a42', apron: true, cut: 'short' },
+      talk: [(S, api) => {
+        const q = S.quests.pot || 0;
+        if (!q) return [
+          { say: 'It is all right. That is a new pot. I am the one who has to say so, now. "It is a new pot."', made: true, learn: ['tea'] },
+          { say: 'Somebody drank out of the old one, the morning the big lad was took bad. Bark in it. Enough for an elephant.', src: 'Sessions/Session Eleven.md' },
+          { say: 'I come in, there is a dirty pot, I wash the pot. That is what I do. Then they tell me what was in it. So now there is nothing to look at, and there is a wet pot, and there is me.' },
+          { menu: [
+            { label: 'Was it you?', then: [{ say: 'No. Thank you for asking. Nobody has asked. They have just been very nice to me.' }] },
+            { label: 'I will find somebody who saw you.', leave: true, then: [
+              { do: () => api.setQuest('pot', 1) },
+              { say: 'There is the porters\' book, in the hall. I sign it. There are those two with the bean bag. And there is that card, over my sink. You had better read the card.' },
+              { say: 'I am not asking you who did it. I do not want to know. Whoever it was, they know where I wash up.' },
+            ] },
+            { label: 'Ask about...', then: [{ ask: true }] },
+            { label: 'Leave.', leave: true },
+          ] },
+        ];
+        if (q < 3) return [{ say: q === 2 ? 'All three? Then it is Mr Crome you want. He is by the book. He is always by the book.' : 'I keep washing it. I know it is clean.', made: true }, askOr([])];
+        if (q === 3) return [
+          { say: 'What did he put?', made: true }, { who: '', say: 'You tell him. Not known.' },
+          { who: '', say: 'Alby puts the cloth down. He has been holding it the whole time.' },
+          { say: 'That is right, though. That is just what it is.' },
+          { say: 'Here. It is two silver, it was for a hat. I do not need a hat. And sit down, and I will make you a cup, and I will have one first.', mood: 'pleased' },
+          { do: () => { api.earn(200); api.setQuest('pot', 4); if (S.health > 0 && S.health < 4) api.heal(1); } },
+          { who: '', say: 'He has one first. Then you both do. It is oolong, and it is very good.' },
+        ];
+        return [{ say: 'Sit where you like. There is only you. I will put the pot on, and I will have one first.', made: true }, askOr([])];
+      }],
+      shrug: 'I just do the pots.',
+      about: {
+        tea: { src: 'Sessions/Session Eleven.md', say: (S) => (S.quests.pot > 2 ? ['Not known. I have got used to it. It is a funny thing to be glad of.'] : ['Eight o\'clock, there is oolong. There has always been oolong. I do not know who for. That is what I keep thinking about.']) },
+        party: { src: 'Sessions/Session Eleven.md', say: ['The big one, in the leather. I never saw him drink it. I saw the chair. He got up again, they say. I would like to have said sorry.'] },
+        college: { made: true, say: ['Two hundred, in term. You cannot hear yourself. I moan about it. Then they go, and I lay for two hundred anyway.'] },
+      } },
+    { id: 'hallow', map: 'mess', x: 16, y: 3, dir: 2, name: 'Mrs Hallow, the cook', faction: 'college',
+      look: { size: 'm', skin: '#a8714e', hair: '#2f2430', top: '#e0d8c8', legs: '#5a5a6a', apron: true, cut: 'bun' },
+      talk: meet('hallow', [
+        { say: 'You will have a piece of shortbread. That was not a question.', made: true },
+        { say: 'I bake at six and I leave at seven. In between, there is butter.' },
+      ], { say: 'You are thinner than you were at the door.' }),
+      shrug: 'Not my kitchen, not my business. And this is my kitchen.',
+      about: {
+        tea: { made: true, say: ['I do the shortbread. The shortbread was fine. I have said that to four people with notebooks.', 'Alby cries in the pantry. He thinks I think it is onions.'] },
+        college: { src: 'Lore/The College of Mages.md', say: ['Six deans, and not one of them has ever brought a plate back.'] },
+        bill: { made: true, say: ['The meat for the high table used to come from over the river. The bridge went, and we had parsnips. Nobody up there has worked out why.'] },
+      } },
+  ];
+
   const uses = {
+    // the College
+    crater: [
+      { who: '', say: 'The road goes in on this side and comes out on that one. In between there is a hole, with a beam in it. Nobody has said who.', src: 'Lore/The College of Mages.md', mark: ['castle'] },
+      { who: '', say: 'Somebody has put a chair at the edge, facing the hole. There is nobody in it.', made: true },
+    ],
+    bobsbones: [
+      { who: '', say: 'A pair of legs, standing up, in what is left of a robe. From the waist up it is only bones. It has very good posture.', src: 'Lore/The College of Mages.md' },
+      { who: '', say: 'There is a flower in the ribs. It is fresh.', made: true, learn: ['party'] },
+    ],
+    floatstone: [{ who: '', say: 'A flat stone, a hand above the carpet. You put one foot on it, and it takes a moment to decide about you.', src: 'Lore/The College of Mages.md' }],
+    shelves: [(S) => (S.flags.shelvesRead ? [{ who: '', say: 'You run a finger along the spines. They lean away, very slightly.', made: true }] : [
+      { do: () => { S.flags.shelvesRead = true; } },
+      { who: '', say: 'You reach for one. It is not that it moves. It is that your hand is somewhere else.', made: true },
+      { who: '', say: 'Nobody browses.', src: 'Lore/The College of Mages.md#how-the-college-works' },
+    ])],
+    tubes: [{ who: '', say: 'Brass, floor to ceiling, and warm. Something goes past behind the metal, in a hurry, and it is gone before you have turned your head.', fx: 'tube', src: 'Lore/The College of Mages.md#how-the-college-works' }],
+    chitbasket: [{ who: '', say: '"One inkpot." "One book, short." "One book, shorter." "An apology, for D., in person if possible."', made: true, learn: ['chits'] }],
+    teapot: [(S) => [{ who: '', say: S.quests.pot > 3 ? 'The new pot. There is a cosy on it. Somebody has knitted it a pair of ears.' : 'A blue and white teapot, very clean. A label is tied to the handle: NEW POT. The label has been written out more than once.', made: true, learn: ['tea'] }]],
+    shortbread: [(S) => [{ who: '', say: S.flags.hadShortbread ? 'You have had yours. You have another.' : 'It is still warm. It is laid out for two hundred. You are the first.', made: true }, { do: () => { S.flags.hadShortbread = true; } }]],
+    sinkcard: [(S) => [
+      { who: '', say: 'WASH ALL POTS AT ONCE. NO EXCEPTIONS. By order, Groundskeeping. The signature says "E. Crome".', made: true },
+      ...(onPot(S, 'card') ? [{ who: '', say: 'So he did as he was told, and it was by the person who is asking.' }, potFound('card')] : []),
+    ]],
+    portersbook: [(S) => [
+      { who: '', say: 'The porters\' book. Everybody signs, with the hour, and where they are going.', made: true },
+      ...(onPot(S, 'book') ? [
+        { who: '', say: 'You turn back to the morning. Half past seven, A. POTTLE, THE QUAD, SWEEPING. Nine, A. POTTLE, MESS HALL, POTS. The ink of the first is under the ink of the second. It was not put in after.' },
+        { who: '', say: 'At eight, he was not in the mess hall. The book does not say who was.' }, potFound('book'),
+      ] : [{ who: '', say: 'Today there is one name in it. A. POTTLE.' }]),
+    ]],
     // the Red Line
     door: [(S, api) => {
       const id = api.door(), left = S.items.parcel || 0;
@@ -2097,6 +2614,9 @@ window.QT_WORLD = (() => {
     { id: 'road', title: 'NOTICE', from: 'By order of the City',
       body: 'The road between the College and the Castle is closed until further notice. So is one bridge.',
       tag: 'From the table, Session Six', note: 'Somebody blew the road and dropped a bridge over the Brightwater.' },
+    { id: 'chit', quest: 'chit', when: (S) => S.flags.bridged, mark: ['college'], learn: ['chits'], title: 'VISITORS WELCOME', from: 'The visitor desk, the public reading room, the College',
+      body: 'The reading room is open to the public. We believe the public may not have heard. Come and ask for a book. Bring your own reason.',
+      tag: 'New for the game', note: 'The reading room, its visitor desk and how chits work are canon. The mix-up, and everybody in it but Martha, are made up.' },
     { id: 'pin', title: 'YOUR FLYER HERE', from: 'The custom',
       body: 'Anyone can pin a flyer. You do not need an introduction. Take one and the job is yours.',
       tag: 'How the game grows', note: 'New jobs arrive as flyers. This one is waiting for the next.' },
@@ -2105,6 +2625,21 @@ window.QT_WORLD = (() => {
   const shops = { general: { name: 'The General Store', stock: ['map', 'lantern', 'sunglasses'], faction: 'merchants', haggle: 'lantern', haggleDC: 9 } };
 
   const quests = {
+    chit: { name: 'A visitor\'s chit', stages: [
+      '',
+      'The College\'s reading room is open to visitors. Go over the river, in at Evocation, and ask at the desk for a book.',
+      'You asked for one book and got another. Find out how, in the tube room, down the stairs at the end of the hall. Ask all three desks.',
+      'An old standing chit sends drains to anyone who asks about the Red Line. Somebody called Sedge has had your book since autumn. Look for them in the reading room.',
+      'Nobody can cancel a standing chit. You can write another on top of it. Get a clean quarto from Martha Woolsworth in Procurement, and take it to Crisp in the tube room.',
+      'Done. Anyone who asks about the Red Line will get an answer.',
+    ] },
+    pot: { name: 'The pot', stages: [
+      '',
+      'Alby washed a teapot, and is going to be blamed for what was in it. Find out where he was at eight, who saw him, and why he washed it. The porters\' book is in the long hall, the students are on the quad, and there is a card over his sink.',
+      'You have all three. Take them to Mr Crome in the long hall.',
+      'It says "not known" in the box. Tell Alby.',
+      'Done. It was not Alby. That is all anybody knows.',
+    ] },
     floor: { name: 'The floor has not recovered', stages: [
       '',
       'Matthew Barley of Hamlet wants help with his taproom floor. Hamlet is a long day\'s walk north-west.',
@@ -2177,6 +2712,8 @@ window.QT_WORLD = (() => {
       'Using a cargo car as a bridge, and all three ways to get one. Rivet, Errata, the doorman, and the assistant mapmaker.',
       'The map job, and what happens to the sheet: the College, the library, the Don, or Winnie Millbank.',
       'Drinking against somebody: each side adds up Constitution, and the first to 24 falls over last. You may use Charisma and Wisdom once each.',
+      'At the College: everybody but Martha Woolsworth, the standing chit about the Red Line, the books, the porters\' book, Mr Crome\'s form, and how the rooms are laid out. Which spire stands where, apart from Evocation and Abjuration.',
+      'That the poisoned pot was washed by a porter. Who poured it, and for whom, is the table\'s to find out, and the game does not know.',
       'Every tune and every sound.',
       'That any Drau hears the lute. The vault has only one who did.',
       'The walking stick, the lantern, and every price except an ale being copper.',
@@ -2200,13 +2737,24 @@ window.QT_WORLD = (() => {
     ],
   };
 
-  npcs.push(...redline, ...redline2, ...party);
+  npcs.push(...redline, ...redline2, ...party, ...college);
 
   // What people say about the weather, before anything else and once a day.
   // All of it is made up, and none of it matters to a job. The party has none:
   // their lines are their players'. Snow never outlasts the fall, so nobody
   // talks about yesterday's.
   const smalltalk = { made: true, lines: {
+    carver: { rain: 'It finds every mistake you ever made, rain. It runs down it and points.', storm: 'I am up a ladder, holding a chisel, under an arch. Go on. Say something.', wind: 'I cut the R, and the dust went in my eye, and that is why it is a B.', snow: 'It has filled in all my letters. It says nothing now. It looks better.' },
+    tibb: { rain: 'It is heavier when it is wet. It is more of a hacky puddle.', storm: 'Orsa says we should go in. We have a streak!', wind: 'I kick it and it comes back. I do not need Orsa at all.', snow: 'We lost it. It is white. I do not know why it is white.' },
+    orsa: { rain: 'I could keep it off us. It is on the syllabus. It is on the second syllabus.', storm: 'We are the tallest thing on a lawn. I have told Tibb. Tibb says we have a streak.', wind: 'It is not cheating if it is weather.', snow: 'No two are the same. I have checked nine. I was told to stop.' },
+    queuer: { rain: 'People come in out of it, and then there is a proper queue. I am hoping.', storm: 'I counted. It is getting further off. It has let somebody else go first.', wind: 'The stones drift a bit, in this. You have to be patient with them.', snow: 'Somebody said it was snowing. I did not want to lose my place.' },
+    crome: { rain: 'I have a form for the gutters. I have sent it to the gutters.', storm: 'That will be tiles. That will be so many tiles.', wind: 'Shut the door, please. I have papers. I had papers.', snow: 'It is over everything. It is quite tidy, really. I went out and looked at it.' },
+    ottoline: { rain: 'People come into libraries when it rains. Everybody says so. I have put out a second chair.', storm: 'The books do not like it. That one is behind me, and I am pretending I have not noticed.', wind: 'Something blew in under the door. It was a leaf. I stamped it.', snow: 'It is very quiet. It is always very quiet. But today it is on purpose.' },
+    sedge: { rain: 'Rain. I ought to have something to say about where it goes. I had a whole book on it.', storm: 'Is that outside? I thought it was my stomach.', wind: 'Do not open that. There are forty pages, and they are not numbered.', snow: 'Is it winter? It was October. I sat down in October.' },
+    oldelf: { rain: 'It rained in chapter four, also.', storm: 'We used to do those by hand.', wind: 'One does not get the winds one used to.', snow: 'Ah. That will be somebody\'s first. How nice for them.' },
+    martha: { rain: 'Wipe your feet, darling, and then stand on that. No, on that.', storm: 'I have eleven crates of glass coming over a river in this. I am not thinking about it.', wind: 'Everything has a paperweight. The paperweights have a page of their own.', snow: 'I put in for salt in August. Nobody laughed at me to my face.' },
+    alby: { rain: 'I swept that quad. Now it is swept and wet.', storm: 'It is all right in here. It is thick, this place. Sit by the oven.', wind: 'Leaves. I do them at half past seven, and by nine they have all come back to work.', snow: 'I did a path. Then I did it again. It is a nice job, though. You can see where you have been.' },
+    hallow: { rain: 'Soup.', storm: 'Soup, and sit away from the window.', wind: 'It gets in the flue and the bread leans. It is still bread.', snow: 'Soup, and there is a pudding, and I will not be argued with.' },
     oldmunchkin: { rain: 'Good. The river was looking thin.', storm: 'You can hear the river from here. You are not meant to hear the river from here.', wind: 'It is blowing upstream. The river does not know which way to go.', snow: 'It does not settle on the river. The river has never once let it.' },
     student: { rain: 'I know a spell for this. It is next year.', storm: 'That one was thunder. I think that one was thunder.', wind: 'Those were my notes.', snow: 'It is not magic. I checked. I was a little disappointed.' },
     farmer: { rain: 'That is doing more work than I have all week.', storm: 'It will be flat by morning. All of it. Flat and wet.', wind: 'Hold on to your hat. Mine is in Hamlet.', snow: 'That is the field done for today. That is all the fields done for today.' },

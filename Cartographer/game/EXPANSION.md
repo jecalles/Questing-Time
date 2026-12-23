@@ -301,7 +301,7 @@ they own.
 | d | **Times of day** you can see | *Partly built.* Light changes by the hour: dawn, day, dusk, night. Windows and street lamps come on, and fireflies come out. Shadows are long early and late, market stalls are covered at night, some windows go dark after half past ten, and fights take the hour | Next: people indoors at night |
 | e | **Weather** | *Built.* `weather.js` decides rain, storm, wind or snow from the game's clock alone, so it is the same for everybody. A little over half of days have a spell, a few hours long; the first day never does. It is drawn on the maps and behind outdoor fights, and it changes the background sound. Rooms and the party's camp stay dry. It never blocks a job. Thirty-five people have a line for each kind, said once a day | |
 | f | **Keys for the Sheet** | *Built.* 1 to 7 open and turn to Sheet, Bag, Jobs, Codex, Notes, Sound and Help. Left and right turn the page. B, J, C and H open Bag, Jobs, Codex and Help. The numbers are shown on the tabs | |
-| h | **Animalese**: chattering speech | Each person has a murmur, with a pitch of their own, as their words appear | Grow the murmur into one short sound a letter, in time with the text. Pitch and speed come from who they are: high and quick for a Munchkin, low and slow for a dwarf |
+| h | **Animalese**: chattering speech | Each person has a murmur, with a pitch of their own, as their words appear | Grow the murmur into one short sound a letter, in time with the text, and make it sound like a voice and not a beep. Pitch and speed come from who they are: high and quick for a Munchkin, low and slow for a dwarf. See [More like a voice](#more-like-a-voice) below |
 | i | **People who move** | Everybody stands still, facing one way, and blinks | They turn round now and then, and sometimes walk a step or two and come back. Nobody goes far from their spot, stands in a doorway or blocks the only way through. They stop and face you when you come up to them. Shopkeepers stay behind the counter and only turn. The party mostly turn. Nobody moves under reduced motion |
 
 **On h: make our own.** The page has no libraries and no audio files, and
@@ -365,6 +365,38 @@ sharp.
     invented.
 - Until you have met somebody, the game can go on calling them "Old woman". The
   name shows once they have told you it.
+
+### More like a voice
+
+Asked for by Ash, 23 December. The murmur now is one soft note every few
+letters. What makes a noise sound like somebody talking:
+
+1. **Vowels you can tell apart.** A buzz, like vocal cords, put through two or
+   three narrow filters. Where those sit is what makes an "ah" not an "ee". The
+   letters on the screen choose: a, e, i, o, u, and y as a sixth.
+2. **Consonants with some mouth in them.** A hiss for s, sh and f, a small stop
+   and a puff for p, t and k, a hum for m and n, a slide into the next vowel for
+   l, r and w. Short, and quieter than the vowels.
+3. **One sound running into the next.** The filters glide from vowel to vowel,
+   and don't start again for each letter. This matters most.
+4. **A tune to the sentence.** It drifts down as it goes, rises at the end of a
+   question, jumps on an exclamation, and stops for commas and full stops.
+5. **Nobody quite steady.** A little waver and breath, and never the same pitch
+   twice.
+6. **A body.** A small person has a short throat, so the filters move up along
+   with the pitch. That is the difference between a Munchkin and a speeded-up
+   human.
+
+Each person keeps one voice, worked out from who they are, with an override for
+anybody who should have one: Phineas shouts over trains, the old elf has all
+day. Mood shifts it, using the `pleased` and `cross` that portraits have already.
+
+- It is made in `sound.js`, with no recordings.
+- It should sound like talking, and never like words.
+- Quiet, and on its own slider in the Sound tab, with off among the choices.
+- The party have none, as now. Their voices are their players'.
+- It needs a listening test with Ash before it goes to everybody, because a
+  voice that is nearly right is worse than a beep.
 
 **Order.** What is left is names (b), animalese (h) and people indoors at night (d).
 
@@ -520,9 +552,12 @@ Each step can be played when it is done.
    "Open doors" and "The count".
 5. **The Red Line, second half.** *Built.* The depot, the oldest street, the
    library and the manor, with the bridge job (three ways to get a car) and "The
-   blank on the map" (four endings). Ellis's shop is not built. The bridge can be
-   seen but not crossed until step 6.
-6. **The College.**
+   blank on the map" (four endings). Ellis's shop is not built.
+6. **The College, first half.** *Built.* The bridge can be crossed. The gate, the
+   quad, the long hall, the reading room, Procurement, the tube room and the mess
+   hall, with "A visitor's chit" (three endings) and "The pot".
+   **Second half:** the clinic, the labs and the arena, with "The invisible
+   dragon" and "Bouts".
 7. **The Shire by rail.**
 8. **Under the City.**
 

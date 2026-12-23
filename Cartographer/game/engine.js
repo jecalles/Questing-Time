@@ -302,8 +302,8 @@
     cam.y = m.h * TS <= VH ? (m.h * TS - VH) / 2 : Math.max(0, Math.min(m.h * TS - VH, fy - VH / 2));
     const cx = Math.round(cam.x), cy = Math.round(cam.y);
     R(ctx, 0, 0, VW, VH, '#120d16');
-    const x0 = Math.max(0, Math.floor(cx / TS) - 1), x1 = Math.min(m.w - 1, Math.floor((cx + VW) / TS) + 1);
-    const y0 = Math.max(0, Math.floor(cy / TS)), y1 = Math.min(m.h - 1, Math.floor((cy + VH) / TS) + 4);
+    const x0 = Math.max(0, Math.floor(cx / TS) - 3), x1 = Math.min(m.w - 1, Math.floor((cx + VW) / TS) + 3);
+    const y0 = Math.max(0, Math.floor(cy / TS)), y1 = Math.min(m.h - 1, Math.floor((cy + VH) / TS) + 5);
     const things = [], over = [];
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const c = now(m.cells[y][x]), dx = x * TS - cx, dy = y * TS - cy;
@@ -941,6 +941,7 @@
       el.append(h('h2', { text: 'The Questing Board' }), h('p', { class: 'kicker', text: 'Anyone can pin a flyer. Take one and the job is yours.' }));
       const wall = h('div', { class: 'flyers' });
       for (const f of W.flyers) {
+        if (f.when && !f.when(S)) continue; // not pinned up yet
         const stage = f.quest ? S.quests[f.quest] || 0 : 0;
         const card = h('article', { class: 'flyer' + (f.id === 'pin' ? ' blank' : '') },
           h('h3', { text: f.title }), h('p', { class: 'body', text: f.body }), h('p', { class: 'from', text: f.from }),

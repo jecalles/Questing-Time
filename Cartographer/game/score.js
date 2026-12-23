@@ -82,6 +82,12 @@ window.QT_SCORE = (() => {
         E5 - G5 - C6 - | A5 - - - G5 E5 | F#5 - A5 - F#5 - | G5 - - - - . |
         A5 - F5 - A5 - | G5 - E5 - C5 - | A5 - F5 - D5 - | E5 - - - - . |
         F5 - E5 F5 A5 - | G5 - F5 - D5 - | C5 - - - E5 G5 | C5 - - - - .` } },
+    // "The semester is over": the halls are quiet, so this is mostly gaps
+    college: { level: 0.8, name: 'Six Spires, Nobody In', per: 6, speed: 2.7, rest: 80, chords: 'Am Em F C Dm Am Dm E7 Am G F C Dm E7 Am Am', comp: 'waltz', compWith: 'bell', compV: 0.12,
+      lead: { with: 'flute', v: 0.3, notes: `E5 - - A5 - - | G5 - - B4 - - | C5 - D5 C5 A4 - | G4 - - - - . |
+        F5 - - D5 - - | E5 - C5 A4 - - | D5 - F5 B4 - - | G#4 - - - - . |
+        A4 - C5 E5 - - | D5 - B4 G4 - - | A4 - C5 F5 - - | E5 - - - - . |
+        D5 - F5 A5 - - | G#5 - E5 B4 - - | C5 - B4 A4 - - | A4 - - - - .` } },
     depot: { level: 0.75, name: 'Two Stones Having an Argument', per: 8, speed: 3.7, rest: 32, chords: 'Dm Dm C Dm F C Dm A7 Dm Dm C Dm Bb C Dm Dm', comp: 'drive', compWith: 'bass', compV: 0.3, drums: 'drive',
       lead: { with: 'reed', v: 0.3, notes: `D4 - F4 - A4 - F4 - | D4 - - - . . A4 G4 | E4 - G4 - C5 - G4 - | D4 - - - - - . . |
         A4 - C5 - F5 - C5 - | G4 - - - . . E4 G4 | F4 - A4 - D5 - A4 - | C#4 - E4 - A4 - . . |
@@ -126,6 +132,11 @@ window.QT_SCORE = (() => {
     garden: [{ n: 'pink', bp: 420, q: 0.6, v: 0.1, sway: [0.09, 0.6] }, { fx: 'bird', every: [4, 12], v: 0.6, when: dryday }, { fx: 'snip', every: [3, 9], v: 0.5, when: day }, { fx: 'cricket', every: [1, 3], v: 0.4, when: drynight }],
     depot: [{ n: 'brown', lp: 300, v: 0.2, sway: [0.07, 0.4] }, { fx: 'sigil', every: [3, 8], v: 0.6 }, { fx: 'chain', every: [4, 12], v: 0.5 }, { fx: 'hammer', every: [2, 9], v: 0.4, when: day }, { fx: 'carhum', every: [10, 24], v: 0.8 }],
     camp: [wind, { fx: 'crackle', every: [0.12, 0.7], v: 0.7 }, { fx: 'cricket', every: [1.2, 3], v: 0.4 }, { fx: 'goosesnore', every: [5, 8], v: 0.4 }, { fx: 'whicker', every: [18, 45], v: 0.3 }, { fx: 'owl', every: [20, 50], v: 0.5 }],
+    quad: [wind, { fx: 'farfire', every: [6, 18], v: 0.5 }, { fx: 'sack', every: [1.2, 3.5], v: 0.35, when: dryday }, { fx: 'bird', every: [9, 24], v: 0.35, when: dryday }, { fx: 'owl', every: [12, 34], v: 0.5, when: night }, { fx: 'townbell', every: [60, 120], v: 0.25 }],
+    hall: [{ n: 'brown', lp: 220, v: 0.1, sway: [0.07, 0.5] }, { fx: 'farfire', every: [5, 15], v: 0.7 }, { fx: 'tube', every: [8, 22], v: 0.3 }, { fx: 'creak', every: [10, 26], v: 0.4 }],
+    reading: [{ n: 'brown', lp: 200, v: 0.08, sway: [0.1, 0.3] }, { fx: 'page', every: [3, 11], v: 0.5 }, { fx: 'tick', every: [1, 1], v: 0.3 }, { fx: 'tube', every: [14, 34], v: 0.25 }],
+    tubes: [{ n: 'pink', bp: 300, q: 1.2, v: 0.14, sway: [0.21, 0.5] }, { fx: 'tube', every: [1.5, 5], v: 0.6 }, { fx: 'thunk', every: [3, 9], v: 0.5 }, { fx: 'stamp', every: [5, 16], v: 0.4 }],
+    mess: [{ n: 'brown', lp: 240, v: 0.1, sway: [0.1, 0.3] }, { fx: 'kettle', every: [12, 28], v: 0.5 }, { fx: 'clink', every: [4, 12], v: 0.4 }, { fx: 'crackle', every: [0.2, 1.1], v: 0.4 }],
     paper: [{ n: 'brown', lp: 200, v: 0.06, sway: [0.1, 0.3] }],
   };
 
@@ -149,6 +160,14 @@ window.QT_SCORE = (() => {
     bump: [{ w: 'sine', f: [130, 80], d: 0.09, v: 0.4 }],
     door: [{ n: 'pink', bp: [500, 900], q: 3, d: 0.16, v: 0.3 }, { w: 'sine', f: [120, 70], t: 0.15, d: 0.1, v: 0.45 }],
     road: [0, 0.28, 0.56, 0.84].map((t, k) => ({ n: 'pink', bp: 850, q: 0.8, t, d: 0.07, v: 0.8 - k * 0.15 })),
+    // the College
+    tube: [{ n: 'pink', bp: [300, 1500], q: 2.5, a: 0.08, d: 0.45, v: 0.4 }, { n: 'brown', lp: 300, t: 0.4, d: 0.08, v: 0.4 }],
+    thunk: [{ w: 'sine', f: [140, 70], d: 0.12, v: 0.55 }, { n: 'pink', bp: 700, q: 0.8, d: 0.05, v: 0.3 }],
+    stamp: [{ w: 'sine', f: [110, 60], d: 0.08, v: 0.55 }, { n: 'white', bp: 1800, q: 1, d: 0.03, v: 0.2 }],
+    page: [{ n: 'white', bp: [2600, 4200], q: 0.9, a: 0.05, d: 0.2, v: 0.14 }],
+    kettle: [{ w: 'sine', f: [1500, 2100], a: 0.5, d: 1.6, v: 0.07 }, { n: 'white', bp: 3000, q: 1.5, a: 0.4, d: 1.7, v: 0.07 }],
+    farfire: [{ n: 'brown', lp: [200, 700], a: 0.12, d: 0.7, v: 0.35 }, { w: 'sine', f: [90, 45], t: 0.1, d: 0.4, v: 0.2 }],
+    sack: [{ n: 'pink', bp: 1100, q: 1, d: 0.05, v: 0.3 }, { w: 'sine', f: [190, 130], d: 0.05, v: 0.15 }],
     // the page
     next: [{ w: 'triangle', f: [560, 640], d: 0.04, v: 0.25 }],
     pick: [{ w: 'triangle', f: [660, 880], d: 0.06, v: 0.28 }],
@@ -209,7 +228,7 @@ window.QT_SCORE = (() => {
   };
 
   // What the ground sounds like underfoot, by the art it is drawn with.
-  const ground = { cobble: 'step-stone', cobble2: 'step-stone', rlstreet: 'step-stone', yard: 'step-stone', brick: 'step-stone', bridge: 'step-wood', floor: 'step-wood', floor_broken: 'step-wood', door: 'step-wood' };
+  const ground = { cobble: 'step-stone', cobble2: 'step-stone', rlstreet: 'step-stone', yard: 'step-stone', brick: 'step-stone', bridge: 'step-wood', floor: 'step-wood', floor_broken: 'step-wood', door: 'step-wood', quadstone: 'step-stone', plug: 'step-stone', woodhall: 'step-wood' };
 
   return { instruments, tunes, places, weather, fx, ground };
 })();
