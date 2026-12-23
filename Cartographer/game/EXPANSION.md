@@ -663,8 +663,8 @@ and the chapters are added while they do.
 
 1. **[Playing together](#playing-together).** Built. Two real people have to try
    it.
-2. **Trickster.** The one ability that does nothing in the game yet. The Sheet
-   says so.
+2. **Trickster.** Built. A lie is a Planned Action with advantage, for a Fey, in
+   talk and in fights. Anybody can tell one.
 3. **Small ideas for places that are built:** Ellis's shop on the Red Line, and
    an instrument for each of the Five Families in the City's waltz.
 4. **The party's own lines.** No player has been asked yet. See

@@ -96,6 +96,9 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
 - Night Vision gives no DC for its Constitution roll in bright light, so the
   slice leaves that half out. The other half works: a Drau needs no lamp under
   the ground.
+- Which rolls are deception? Trickster gives a Fey advantage on them. The slice
+  says a Charisma roll is one if what you say is not true, and that it works in a
+  fight as well.
 - Is haggling a Planned Action? The slice says yes, so tokens can be spent on
   it.
 - The Moon is shown but does not touch any roll yet. She is rolled once for each

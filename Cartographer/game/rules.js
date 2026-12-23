@@ -80,6 +80,9 @@ window.QT_RULES = (() => {
     };
     /** Injury and the state of the ground, for a proactive roll. */
     const hinder = (stat) => (hero.health >= 3 && PROACTIVE[stat] ? -1 : 0);
+    /** Trickster (Mechanics, Abilities): a lie is a Planned Action, with advantage. */
+    const fibs = (t) => !!(t.lie && hero.trickster);
+    const sure = (t) => fibs(t) && t.dc <= hero.dice[t.stat] / 2;
 
     f.initiative = () => {
       const mine = explode(f.pro()), theirs = explode(f.dice.pro);
@@ -105,7 +108,7 @@ window.QT_RULES = (() => {
       if (def.kind === 'swarm' && !f.handled && hero.lantern && !f.lit) o.push({ id: 'light', label: 'Light the lantern', hint: 'Object interaction. Light is a way out of a swarm.' });
       return o;
     };
-    f.tricks = () => def.tricks.filter((t) => !f.used[t.stat]).map((t) => ({ id: 'trick:' + t.stat, label: t.label, hint: `${STAT[t.stat]} d${hero.dice[t.stat]}, DC ${t.dc}. ${t.gain}` }));
+    f.tricks = () => def.tricks.filter((t) => !f.used[t.stat]).map((t) => ({ id: 'trick:' + t.stat, label: t.label, hint: `${STAT[t.stat]} d${hero.dice[t.stat]}, DC ${t.dc}${sure(t) ? ', no roll' : fibs(t) ? ', with advantage' : ''}. ${t.gain}` }));
 
     /** Do one thing. Returns { events, done }; `done` means the action is spent. */
     f.act = (id) => {
@@ -142,9 +145,10 @@ window.QT_RULES = (() => {
       }
       const t = def.tricks.find((k) => 'trick:' + k.stat === id);
       f.used[t.stat] = true;
-      const die = hero.dice[t.stat], r = roll(die, hinder(t.stat), t.dc), ok = r.total >= t.dc;
+      const die = hero.dice[t.stat], easy = sure(t), r = easy ? null : roll(die, netMode([hinder(t.stat), fibs(t) ? 1 : 0]), t.dc), ok = easy || r.total >= t.dc;
       if (!ok) hero.tokens += 1;
-      out.push({ roll: { la: `Your ${STAT[t.stat]}`, na: die, a: r, dc: t.dc }, say: `${r.total} against DC ${t.dc}. ${ok ? t.pass : t.fail}`, hit: ok ? 1 : 0 });
+      if (easy) out.push({ say: `No roll. DC ${t.dc} is half your d${die} or less, and it is a lie. ${t.pass}`, hit: 1 });
+      else out.push({ roll: { la: `Your ${STAT[t.stat]}`, na: die, a: r, dc: t.dc }, say: `${r.total} against DC ${t.dc}. ${ok ? t.pass : t.fail}`, hit: ok ? 1 : 0 });
       if (ok) {
         const g = t.effect;
         if (g.edge) f.edge = true;

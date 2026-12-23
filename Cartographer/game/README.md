@@ -166,6 +166,9 @@ Its dice were checked against the vault's Play Card: opposed-roll odds for all
 36 matchups, the DC 5/10/15 odds, the advantage medians and the 20-row
 alignment table all come out the same.
 
+Mark a check or a fight trick `lie: true` if what you say in it is not true. That
+is what Trickster looks for.
+
 Where the rules leave a number to the GM, the slice had to pick one. Those
 picks are listed in [NOTES.md](NOTES.md).
 

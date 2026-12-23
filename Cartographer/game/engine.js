@@ -584,8 +584,10 @@
     if (spec.faction && tier === 0) flags.push(-1);
     if (spec.faction && tier === 4) flags.push(1);
     if (S.health >= 3 && PROACTIVE[spec.stat]) flags.push(-1);
-    const md = netMode(flags);
-    const auto = spec.planned && dc <= die / 2;
+    const fibber = spec.lie && can('trickster'); // a lie, told by somebody who is good at them
+    if (fibber) flags.push(1);
+    const md = netMode(flags), planned = spec.planned || fibber;
+    const auto = planned && dc <= die / 2;
     return openPanel('check', (el, done) => {
       const box = dieEl(`Your ${STAT[spec.stat]}`, die);
       const lines = h('div', { class: 'lines' });
@@ -596,8 +598,10 @@
         const f = W.factions[spec.faction];
         add(dc === spec.dc ? `${f.name} are ${TIERS[tier]} toward you. The DC stays ${dc}.` : `${f.name} are ${TIERS[tier]} toward you. DC ${spec.dc} becomes ${dc}.`);
       }
+      if (fibber) add('Trickster: it is a lie, so you have advantage.');
       if (md) add(md > 0 ? 'Rolled with advantage.' : 'Rolled with disadvantage.');
-      el.append(h('h2', { text: spec.label }), h('p', { class: 'kicker', text: `${STAT[spec.stat]} check, DC ${dc}. ${spec.planned ? 'A Planned Action.' : 'A Snap Decision.'}` }), lines, box.el, out, acts);
+      else if (fibber) add('Something else is against you, so it is an ordinary roll.');
+      el.append(h('h2', { text: spec.label }), h('p', { class: 'kicker', text: `${STAT[spec.stat]} check, DC ${dc}. ${planned ? 'A Planned Action.' : 'A Snap Decision.'}` }), lines, box.el, out, acts);
       const finish = (pass, total) => {
         SND.fx(pass ? 'pass' : 'fail');
         if (!pass) { S.tokens += 1; out.append(h('p', { class: 'gain', text: 'You take a Determination Token.' })); }
@@ -621,7 +625,7 @@
             ? `${total} against DC ${dc}. ${diff >= 10 ? 'Unbelievable.' : diff >= 5 ? 'Effortless.' : 'Success.'}`
             : `${total} against DC ${dc}. Short by ${-diff}.` }));
           if (diff >= 0) return finish(true, total);
-          if (spec.planned && S.tokens > 0) {
+          if (planned && S.tokens > 0) {
             acts.replaceChildren(
               h('button', { type: 'button', text: `Spend a token for +1 (you have ${S.tokens})`, onclick: () => { S.tokens -= 1; total += 1; refreshHud(); SND.fx('token'); settle(); refocus(); } }),
               h('button', { type: 'button', class: 'quiet', text: 'Take the failure', onclick: () => finish(false, total) }));
@@ -763,7 +767,7 @@
 
   // ---------------------------------------------------------------- battle
   let bat = null; // { f, t0 }: the fight being drawn
-  const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood') });
+  const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), trickster: can('trickster'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood') });
   function setDie(box, n) { box.n = n; box.face.dataset.d = n; box.face.lastChild.textContent = 'd' + n; box.face.firstChild.textContent = '?'; box.face.classList.remove('boom'); box.note.textContent = ''; }
 
   /** The parts a fight and a Roll Till You Sum share: dice, log, and playing events out. */

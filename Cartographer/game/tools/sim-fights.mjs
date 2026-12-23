@@ -46,7 +46,7 @@ for (const [id, def] of Object.entries(W.enemies)) {
     const cell = (choose, lantern) => {
       let w = 0; const turns = [];
       for (let i = 0; i < N; i++) {
-        const h = { dice: { ...race.dice }, health: 0, tokens: 0, grace: race.abilities.includes('grace'), armed: true, lantern };
+        const h = { dice: { ...race.dice }, health: 0, tokens: 0, grace: race.abilities.includes('grace'), trickster: race.abilities.includes('trickster'), armed: true, lantern };
         const f = R.fight(def, h), first = f.initiative().first;
         let mine = first, n = 0;
         while (!f.over() && n < 200) {
