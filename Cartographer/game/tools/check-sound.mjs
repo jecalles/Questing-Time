@@ -33,7 +33,8 @@ for (const [id, t] of Object.entries(score.tunes)) {
   } catch (e) { no(id + ':', e.message); }
 }
 for (const [id, list] of Object.entries(score.fx)) parts(id, list);
-for (const [id, layers] of Object.entries(score.places)) for (const l of layers) if (l.fx ? !score.fx[l.fx] : !l.n) no(id, 'has a layer with no sound:', l.fx);
+for (const [id, layers] of Object.entries({ ...score.places, ...score.weather })) for (const l of layers) if (l.fx ? !score.fx[l.fx] : !l.n) no(id, 'has a layer with no sound:', l.fx);
+for (const id of Object.keys(score.weather)) if (score.places[id]) no('weather', id, 'has the same name as a place');
 for (const [g, name] of Object.entries(score.ground)) if (!score.fx[name]) no('ground', g, 'has no sound', name);
 
 const asked = new Set();
@@ -41,5 +42,5 @@ for (const m of read('engine.js').matchAll(/SND\.fx\(([^)]*)\)/g)) for (const q 
 for (const m of read('world.js').matchAll(/fx: (?:'([\w-]+)'|\{([^}]*)\})/g)) for (const q of (m[1] ? `'${m[1]}'` : m[2]).matchAll(/'([\w-]+)'/g)) asked.add(q[1]);
 for (const name of asked) if (!score.fx[name]) no('nothing in score.js for the sound', name);
 
-console.log(`${Object.keys(score.tunes).length} tunes, ${Object.keys(score.places).length} backgrounds, ${Object.keys(score.fx).length} effects, ${bad} problem${bad === 1 ? '' : 's'}`);
+console.log(`${Object.keys(score.tunes).length} tunes, ${Object.keys(score.places).length} backgrounds, ${Object.keys(score.weather).length} kinds of weather, ${Object.keys(score.fx).length} effects, ${bad} problem${bad === 1 ? '' : 's'}`);
 process.exit(bad ? 1 : 0);

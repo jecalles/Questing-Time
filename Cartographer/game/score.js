@@ -98,23 +98,24 @@ window.QT_SCORE = (() => {
   // little. `fx` layers drop a sound in now and then, `every` so many seconds.
   // `when` is asked about the hour, the job flags and who is listening.
   const day = (s) => !s.night, night = (s) => s.night;
+  const dryday = (s) => day(s) && !s.wet, drynight = (s) => night(s) && !s.wet;
   const wind = { n: 'pink', bp: 420, q: 0.6, v: 0.16, sway: [0.09, 0.6] };
-  const fields = [wind, { fx: 'bird', every: [3, 10], v: 0.6, when: day }, { fx: 'cricket', every: [0.9, 2.2], v: 0.5, when: night }, { fx: 'owl', every: [14, 40], v: 0.6, when: night }];
+  const fields = [wind, { fx: 'bird', every: [3, 10], v: 0.6, when: dryday }, { fx: 'cricket', every: [0.9, 2.2], v: 0.5, when: drynight }, { fx: 'owl', every: [14, 40], v: 0.6, when: night }];
   const places = {
     square: [{ n: 'pink', bp: 520, q: 0.8, v: 0.13, sway: [0.31, 0.5], when: day }, { n: 'brown', lp: 700, v: 0.13, sway: [0.12, 0.3] },
-      { fx: 'carhum', every: [9, 22], v: 0.6 }, { fx: 'bird', every: [7, 20], v: 0.35, when: day }, { fx: 'townbell', every: [45, 100], v: 0.5 }, { fx: 'cricket', every: [2, 6], v: 0.25, when: night }],
+      { fx: 'carhum', every: [9, 22], v: 0.6 }, { fx: 'bird', every: [7, 20], v: 0.35, when: dryday }, { fx: 'townbell', every: [45, 100], v: 0.5 }, { fx: 'cricket', every: [2, 6], v: 0.25, when: drynight }],
     tavern: [{ n: 'pink', bp: 430, q: 0.9, v: 0.2, sway: [0.43, 0.5] }, { n: 'brown', lp: 260, v: 0.14, sway: [0.2, 0.3] },
       { fx: 'crackle', every: [0.15, 0.9], v: 0.6 }, { fx: 'clink', every: [2.5, 9], v: 0.5 }],
     shop: [{ n: 'brown', lp: 240, v: 0.08, sway: [0.1, 0.3] }, { fx: 'tick', every: [1, 1], v: 0.5 }],
     fields,
     // Session Zero: "a shiny mist over the whole village ... and lute music, somehow a bad cover of itself, that only Iter could hear."
     // Iter is a Drau. That every Drau can hear it is made up.
-    hamlet: [{ n: 'brown', lp: 900, v: 0.12, sway: [0.17, 0.3] }, { fx: 'shimmer', every: [2.5, 7], v: 0.5 }, { fx: 'cricket', every: [2, 5], v: 0.3, when: night },
+    hamlet: [{ n: 'brown', lp: 900, v: 0.12, sway: [0.17, 0.3] }, { fx: 'shimmer', every: [2.5, 7], v: 0.5 }, { fx: 'cricket', every: [2, 5], v: 0.3, when: drynight },
       { fx: 'badlute', every: [9, 18], v: 0.8, when: (s) => s.race === 'drau', src: 'Sessions/Session Zero.md' }],
     brokenfloor: [{ n: 'brown', lp: 220, v: 0.12, sway: [0.2, 0.3] }, { fx: 'crackle', every: [0.4, 2], v: 0.45 }, { fx: 'creak', every: [5, 14], v: 0.5 },
       { fx: 'puff', every: [2, 6], v: 0.4, when: (s) => !s.flags.swarmCleared }],
     farm: [...fields, { fx: 'honkfar', every: [8, 20], v: 0.5, when: (s) => !s.flags.gooseGone }],
-    lake: [wind, { n: 'brown', lp: 520, v: 0.2, sway: [0.28, 0.8] }, { fx: 'lap', every: [1.8, 4.5], v: 0.5 }, { fx: 'honkfar', every: [12, 32], v: 0.4 }, { fx: 'cricket', every: [1, 3], v: 0.4, when: night }],
+    lake: [wind, { n: 'brown', lp: 520, v: 0.2, sway: [0.28, 0.8] }, { fx: 'lap', every: [1.8, 4.5], v: 0.5 }, { fx: 'honkfar', every: [12, 32], v: 0.4 }, { fx: 'cricket', every: [1, 3], v: 0.4, when: drynight }],
     redline: [{ n: 'pink', bp: 480, q: 0.8, v: 0.13, sway: [0.27, 0.5] }, { n: 'brown', lp: 400, v: 0.13, sway: [0.1, 0.4] },
       { fx: 'sugar', every: [0.4, 2.2], v: 0.5 }, { fx: 'cornercall', every: [9, 24], v: 0.5 }, { fx: 'clink', every: [2, 7], v: 0.5 }, { fx: 'drip', every: [4, 11], v: 0.5 }],
     block: [{ n: 'pink', bp: 480, q: 0.8, v: 0.13, sway: [0.27, 0.5] }, { fx: 'sugar', every: [0.8, 3], v: 0.4 }, { fx: 'cleaver', every: [5, 14], v: 0.3 }, { fx: 'clink', every: [1, 4], v: 0.6 }, { fx: 'cornercall', every: [14, 34], v: 0.4 }],
@@ -122,10 +123,19 @@ window.QT_SCORE = (() => {
     oldest: [{ n: 'brown', lp: 360, v: 0.14, sway: [0.08, 0.4] }, { fx: 'sugar', every: [2, 6], v: 0.3 }, { fx: 'clink', every: [3, 9], v: 0.4 }, { fx: 'townbell', every: [50, 110], v: 0.3 }],
     parlour: [{ n: 'brown', lp: 200, v: 0.08, sway: [0.1, 0.3] }, { fx: 'tick', every: [1, 1], v: 0.4 }, { fx: 'crackle', every: [0.3, 1.2], v: 0.4 }, { fx: 'purr', every: [5, 12], v: 0.5 }],
     press: [{ n: 'brown', lp: 240, v: 0.1, sway: [0.1, 0.3] }, { fx: 'press', every: [2.4, 3.2], v: 0.35 }, { fx: 'creak', every: [9, 22], v: 0.3 }],
-    garden: [{ n: 'pink', bp: 420, q: 0.6, v: 0.1, sway: [0.09, 0.6] }, { fx: 'bird', every: [4, 12], v: 0.6, when: day }, { fx: 'snip', every: [3, 9], v: 0.5, when: day }, { fx: 'cricket', every: [1, 3], v: 0.4, when: night }],
+    garden: [{ n: 'pink', bp: 420, q: 0.6, v: 0.1, sway: [0.09, 0.6] }, { fx: 'bird', every: [4, 12], v: 0.6, when: dryday }, { fx: 'snip', every: [3, 9], v: 0.5, when: day }, { fx: 'cricket', every: [1, 3], v: 0.4, when: drynight }],
     depot: [{ n: 'brown', lp: 300, v: 0.2, sway: [0.07, 0.4] }, { fx: 'sigil', every: [3, 8], v: 0.6 }, { fx: 'chain', every: [4, 12], v: 0.5 }, { fx: 'hammer', every: [2, 9], v: 0.4, when: day }, { fx: 'carhum', every: [10, 24], v: 0.8 }],
     camp: [wind, { fx: 'crackle', every: [0.12, 0.7], v: 0.7 }, { fx: 'cricket', every: [1.2, 3], v: 0.4 }, { fx: 'goosesnore', every: [5, 8], v: 0.4 }, { fx: 'whicker', every: [18, 45], v: 0.3 }, { fx: 'owl', every: [20, 50], v: 0.5 }],
     paper: [{ n: 'brown', lp: 200, v: 0.06, sway: [0.1, 0.3] }],
+  };
+
+  // Weather, laid over whatever background is playing. The same layers as above,
+  // and louder or softer with how hard it is coming down.
+  const weather = {
+    rain: [{ n: 'pink', hp: 900, v: 0.13, sway: [0.11, 0.3] }, { n: 'brown', lp: 480, v: 0.12, sway: [0.07, 0.4] }, { fx: 'raindrop', every: [0.05, 0.3], v: 0.5 }],
+    storm: [{ n: 'pink', hp: 700, v: 0.2, sway: [0.16, 0.5] }, { n: 'brown', lp: 560, v: 0.24, sway: [0.09, 0.7] }, { fx: 'raindrop', every: [0.03, 0.16], v: 0.6 }, { fx: 'gust', every: [5, 13], v: 0.8 }, { fx: 'thunder', every: [14, 38], v: 0.9 }],
+    wind: [{ n: 'brown', lp: 620, v: 0.2, sway: [0.08, 0.9] }, { fx: 'gust', every: [3, 9], v: 0.8 }],
+    snow: [{ n: 'brown', lp: 260, v: 0.1, sway: [0.05, 0.6] }, { fx: 'gust', every: [14, 32], v: 0.25 }],
   };
 
   // Effects. Each part: `w` a wave or `n` a noise or `i` an instrument;
@@ -174,6 +184,9 @@ window.QT_SCORE = (() => {
     snip: [{ n: 'white', bp: 4200, q: 4, d: 0.03, v: 0.18 }, { n: 'white', bp: 3600, q: 4, t: 0.09, d: 0.04, v: 0.2 }],
     sugar: [{ n: 'white', bp: 5200, q: 3, d: 0.01, v: 0.16 }, { n: 'white', bp: 4300, q: 3, t: 0.05, d: 0.008, v: 0.1 }],
     cornercall: [{ w: 'sine', f: [980, 1320], d: 0.14, v: 0.09, a: 0.03 }, { w: 'sine', f: [1320, 1100], t: 0.17, d: 0.24, v: 0.08, a: 0.02 }],
+    raindrop: [{ w: 'sine', f: [1500, 2300], d: 0.02, v: 0.05 }, { n: 'white', bp: 4200, q: 2, d: 0.012, v: 0.1 }],
+    gust: [{ n: 'pink', bp: [340, 620], q: 1.6, d: 1.5, v: 0.32, a: 1.1 }],
+    thunder: [{ n: 'brown', lp: [420, 90], d: 2.6, v: 0.7, a: 0.12 }, { n: 'brown', lp: [240, 70], t: 0.9, d: 3, v: 0.45, a: 0.3 }],
     drip: [{ w: 'sine', f: [900, 1500], d: 0.05, v: 0.12 }, { w: 'sine', f: [900, 1500], t: 0.34, d: 0.05, v: 0.04 }],
     cleaver: [{ n: 'white', bp: [2600, 900], q: 1.2, d: 0.05, v: 0.34 }, { w: 'sine', f: [170, 80], d: 0.1, v: 0.4 }],
     goosesnore: [{ n: 'pink', bp: [240, 420], q: 2, d: 1.3, v: 0.5, a: 0.6 }, { w: 'sawtooth', f: [150, 128], bp: 420, q: 3, t: 1.5, d: 0.7, v: 0.12, a: 0.2 }],
@@ -198,5 +211,5 @@ window.QT_SCORE = (() => {
   // What the ground sounds like underfoot, by the art it is drawn with.
   const ground = { cobble: 'step-stone', cobble2: 'step-stone', rlstreet: 'step-stone', yard: 'step-stone', brick: 'step-stone', bridge: 'step-wood', floor: 'step-wood', floor_broken: 'step-wood', door: 'step-wood' };
 
-  return { instruments, tunes, places, fx, ground };
+  return { instruments, tunes, places, weather, fx, ground };
 })();

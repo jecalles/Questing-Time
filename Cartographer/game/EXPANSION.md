@@ -137,13 +137,18 @@ then Sound. Nothing in the game is told by sound alone.
 
 **Built:**
 
-- **Seven tunes:** a waltz for the City, a music-box version for the title, a
+- **Thirteen tunes:** a waltz for the City, a music-box version for the title, a
   jig for the taverns, and one each for the Shire, Hamlet's mist, the last farm
-  and lake, and fights. Each leaves a stretch of quiet before it returns.
-- **Nine backgrounds,** which change with the hour and with what you have done.
+  and lake, and fights. The camp has a quiet one, and the Red Line has five: the
+  City's waltz with a wrong note in it, Bill's block, the oldest street, the
+  manor and the depot. Each leaves a stretch of quiet before it returns.
+- **Eighteen backgrounds,** which change with the hour and with what you have done.
   Birds by day, crickets and an owl by night; hearths and glasses in the
   taverns; a goose honking far off, until you take it home.
-- **Forty-two effects:** footsteps by surface, dice that rattle and land, coins,
+- **Four kinds of weather,** rain, storm, wind and snow, laid over the
+  background. Birds and crickets go quiet in the wet. Heard once the weather
+  itself is turned on.
+- **Fifty-seven effects:** footsteps by surface, dice that rattle and land, coins,
   paper, pencil and ink, doors, wins and losses, the goose. Each speaker has
   their own murmur.
 - **One from canon:** the lute in Hamlet's mist, "a bad cover of itself". At the
@@ -153,13 +158,14 @@ then Sound. Nothing in the game is told by sound alone.
 
 | Place | Music | Background and effects |
 |---|---|---|
-| Red Line | The City waltz, slower and sweeter, with a wrong note in it. Each family gets its own instrument for the same tune | Sugar crackling, street calls, the cleaver at Bill's, open doors in Feast Week |
-| The depot | Work rhythm, no tune | Sigil hum, chains, a fence that is loud to climb |
-| The party's camp | A quiet setting with one phrase for each character, if their players like the idea | Fire, two horses, a very large goose asleep |
 | The College | Thin and echoing: the semester is over | Chits in the tubes, a kettle, fire wizards a long way off |
 | Transmutation and Conjuration | None | Clear tones at set pitches, since canon has runes that sound them |
 | Trains and Seaside | A travelling tune that picks up each region as you pass | The hum of the cars, gulls, surf |
 | Under the City | None, on purpose | Drips, your own footsteps coming back. Deeper, a trace of jazz from the Top End |
+
+**Ideas not built yet for places that are:** each of the Five Families gets its
+own instrument for the City's waltz. The camp's tune gets one phrase for each
+character, if their players like the idea.
 
 The Snarfettes and Calliope are canon musicians. Their songs should come from
 the table, not from here.

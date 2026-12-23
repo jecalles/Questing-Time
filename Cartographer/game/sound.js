@@ -160,7 +160,7 @@ window.QT_SOUND = (() => {
     }
     /** A background: steady noise, and small sounds dropped in at random. */
     function place(out, id, ask, t0) {
-      const layers = SC.places[id].filter((l) => !l.when || l.when(ask)), stops = [], drops = [];
+      const layers = (SC.places[id] || SC.weather[id]).filter((l) => !l.when || l.when(ask)), stops = [], drops = [];
       for (const l of layers) {
         if (l.fx) { const gap = () => l.every[0] + Math.random() * (l.every[1] - l.every[0]); drops.push({ l, gap, next: t0 + gap() * (l.every[0] === l.every[1] ? 1 : Math.random()) }); continue; }
         const s = ac.createBufferSource(), g = ac.createGain(), lfo = osc('sine', t0, t0 + 36000), depth = ac.createGain();
@@ -189,7 +189,7 @@ window.QT_SOUND = (() => {
   try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k of Object.keys(set)) if (typeof s[k] === typeof set[k]) set[k] = s[k]; } catch (e) { /* no storage */ }
   const LOUD = { music: 0.42, places: 0.6, fx: 0.75 };
   const gainOf = (bus) => LOUD[bus] * (set[bus] / MAX) ** 1.5 * 1.6;
-  let ac = null, rg = null, master = null, bus = null, want = {}, tune = null, back = null;
+  let ac = null, rg = null, master = null, bus = null, want = {}, tune = null, back = null, sky = null, falling = null;
 
   function wake() {
     if (set.mute || document.hidden) return;
@@ -206,7 +206,7 @@ window.QT_SOUND = (() => {
       settle();
     } catch (e) { ac = null; }
   }
-  const tick = () => { const until = ac.currentTime + 0.3; if (tune) tune.p.tick(until); if (back) back.p.tick(until); };
+  const tick = () => { const until = ac.currentTime + 0.3; if (tune) tune.p.tick(until); if (back) back.p.tick(until); if (sky) sky.p.tick(until); };
   function swap(old, busName, fade, make) {
     const t = ac.currentTime;
     if (old) {
@@ -223,6 +223,12 @@ window.QT_SOUND = (() => {
     if (!ac || ac.state === 'closed') return;
     if ((tune && tune.id) !== want.music) { tune = swap(tune, 'music', want.music === 'fight' ? 0.12 : 0.9, want.music && ((g, t) => rg.tune(g, want.music, t))); if (tune) tune.id = want.music; }
     if ((back && back.key) !== want.key) { back = swap(back, 'places', 0.9, want.place && ((g, t) => rg.place(g, want.place, want.ask, t))); if (back) back.key = want.key; }
+    const kind = falling && falling.kind;
+    if ((sky && sky.id) !== kind) {
+      let hard = null;
+      sky = swap(sky, 'places', 2, kind && ((g, t) => { hard = ac.createGain(); hard.gain.value = falling.amount; hard.connect(g); return rg.place(hard, kind, {}, t); }));
+      if (sky) Object.assign(sky, { id: kind, hard, amount: falling.amount });
+    } else if (sky && Math.abs(sky.amount - falling.amount) > 0.02) { sky.amount = falling.amount; sky.hard.gain.setTargetAtTime(sky.amount, ac.currentTime, 0.8); }
   }
   const live = () => ac && ac.state === 'running' && !set.mute;
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch (e) { /* no storage */ } };
@@ -231,13 +237,16 @@ window.QT_SOUND = (() => {
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else wake(); });
 
   return {
-    MAX, levels: () => ({ ...set }), playing: () => ({ on: !!live(), music: tune && tune.id, place: back && back.key }),
+    MAX, levels: () => ({ ...set }), playing: () => ({ on: !!live(), music: tune && tune.id, place: back && back.key, weather: sky && sky.id }),
     /** Say where we are. The tune and the background follow, and only change if they need to. */
-    scene(music, place, ask) {
+    scene(music, place, where) {
+      const ask = { ...where, wet: !!falling && falling.kind !== 'wind' };
       const heard = place ? SC.places[place].map((l) => (!l.when || l.when(ask) ? 1 : 0)).join('') : '';
       want = { music: music || null, place: place || null, ask, key: place ? place + heard : null };
       if (ac && !set.mute) settle();
     },
+    /** What is coming down, `{ kind, amount }`, or null. Call it before scene(), which acts on it. */
+    weather(w) { falling = w && SC.weather[w.kind] && w.amount > 0 ? { kind: w.kind, amount: Math.min(1, w.amount) } : null; },
     fx(name, v = 1, pitch = 1) { if (live()) rg.parts(bus.fx, ac.currentTime + 0.005, SC.fx[name], v, pitch); },
     foot(ground) { if (live()) rg.parts(bus.fx, ac.currentTime, SC.fx[SC.ground[ground] || 'step-soft'], 0.55 + Math.random() * 0.2, 0.92 + Math.random() * 0.16); },
     /** The murmur under somebody's words. Pitch comes from who they are. */

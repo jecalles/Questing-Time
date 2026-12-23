@@ -690,8 +690,9 @@ window.QT_WORLD = (() => {
   // the names in `stands` below, and what the camp has lying about in it.
   // `dark` means you always get there after nightfall, and `moon` is the one
   // that was up: "a new moon, dark, and the stars looked brighter for it".
+  // `weather: false` keeps the sky clear, since they could see those stars.
   maps.camp = {
-    name: 'A Camp', sub: 'On the road to the Sharp Forest', outdoor: true, dark: 'You see a fire after dark.', moon: 0,
+    name: 'A Camp', sub: 'On the road to the Sharp Forest', outdoor: true, dark: 'You see a fire after dark.', moon: 0, weather: false,
     place: ['camp'], music: 'camp', amb: 'camp',
     rows: mk(30, 19, '.')
       .fill(2, 12, 28, 2, '=').fill(0, 12, 2, 2, 'U')
