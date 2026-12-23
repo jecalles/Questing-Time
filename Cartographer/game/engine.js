@@ -33,12 +33,12 @@
   }
   const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? Math.min(ms, 60) : ms));
   // ================================================================= words
-  function coin(c) {
-    const g = Math.floor(c / 1000), s = Math.floor((c % 1000) / 100), k = c % 100;
-    const out = [];
-    if (g) out.push(`${g} gold`); if (s) out.push(`${s} silver`); if (k || !out.length) out.push(`${k} copper`);
-    return out.join(', ');
+  /** An amount in coppers, as coins: [['gold', 4], ['silver', 2]]. */
+  function change(c) {
+    const out = [['gold', Math.floor(c / 1000)], ['silver', Math.floor((c % 1000) / 100)], ['copper', c % 100]].filter(([, n]) => n);
+    return out.length ? out : [['copper', 0]];
   }
+  const coin = (c) => change(c).map(([metal, n]) => `${n} ${metal}`).join(', ');
   function rollText(r) {
     let t = r.parts.join(' + ');
     if (r.parts.length > 1) t += ` = ${r.total}`;
@@ -180,7 +180,19 @@
     VW = Math.ceil(r.width / SC); VH = Math.ceil(r.height / SC);
     cv.width = VW; cv.height = VH; cv.style.width = VW * SC + 'px'; cv.style.height = VH * SC + 'px';
     ctx.imageSmoothingEnabled = false;
+    const room = Math.min(r.width / 980, r.height / 600);
+    document.documentElement.style.setProperty('--ui', room >= 2 ? 2 : room >= 1.4 ? 1.5 : 1);
   }
+  // Full screen. Where the browser does not allow it, the game fills the page instead.
+  const root = document.documentElement, isFull = () => root.classList.contains('full');
+  async function setFull(on) {
+    root.classList.toggle('full', on);
+    try {
+      if (on && document.fullscreenEnabled && !document.fullscreenElement) await root.requestFullscreen();
+      if (!on && document.fullscreenElement) await document.exitFullscreen();
+    } catch (e) { /* not allowed here: it fills the page */ }
+  }
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) root.classList.remove('full'); });
 
   let mode = 'title';      // title | world | battle | map
   let busy = false;        // a script is running
@@ -318,7 +330,9 @@
   // =================================================================== ui
   const dlg = $('#dlg'), dlgWho = $('#dlg-who'), dlgText = $('#dlg-text'), dlgMore = $('#dlg-more'), dlgOpts = $('#dlg-opts');
   const panel = $('#panel');
-  let advance = null, closer = null, focusBox = null;
+  let advance = null, closer = null, focusBox = null, pager = null; // pager turns the pages of the Sheet
+  /** The buttons under your thumbs go away when a box opens, so nothing would say they had been let go. */
+  const letGo = () => { for (const k of [0, 1, 2, 3]) held[k] = false; };
 
   function toast(text) {
     const tEl = $('#toast'), now = performance.now();
@@ -326,16 +340,32 @@
     tEl.textContent = !tEl.hidden && now - toast.at < 80 ? `${tEl.textContent} ${text}` : text; tEl.hidden = false; toast.at = now;
     clearTimeout(toast.t); toast.t = setTimeout(() => { tEl.hidden = true; }, 3400);
   }
+  // The status bar says things in small pictures. `words` is what each one means, for a pointer resting on it and for a screen reader.
+  const drawn = {};
+  function icon(name, n) {
+    const key = `${name}:${n}`, make = window.QT_ART.icon;
+    if (!(key in drawn)) { const c = make && make(name, n); drawn[key] = c ? c.toDataURL() : null; }
+    return drawn[key] ? h('img', { class: 'ico', src: drawn[key], alt: '' }) : null;
+  }
+  /** Fill one item of the bar: `bits` is [icon, which one, what stands beside it]. With no picture for it, it says `plain`. */
+  function item(el, words, bits, plain = words) {
+    const pics = bits.map(([name, n]) => icon(name, n));
+    el.title = words;
+    if (pics.some((p) => !p)) return el.replaceChildren(plain);
+    el.replaceChildren(h('span', { class: 'sr', text: words }), ...bits.flatMap(([, , beside], i) => [pics[i], beside === '' || beside == null ? null : h('span', { 'aria-hidden': 'true' }, typeof beside === 'number' ? String(beside) : beside)]).filter(Boolean));
+  }
   function refreshHud() {
     if (!S) return;
     const hidden = S.giggle && mode === 'battle';
-    const hp = $('#hp');
-    hp.textContent = hidden ? 'Feeling fine' : HEALTH[S.health];
+    const hp = $('#hp'), well = hidden ? 'Feeling fine' : HEALTH[S.health];
+    item(hp, well, [['heart', hidden ? 0 : S.health, hidden || S.health ? well : '']]);
     hp.dataset.lvl = hidden ? 0 : S.health;
     $('#hud').classList.toggle('fight', mode === 'battle');
-    $('#tok').textContent = `${S.tokens} token${S.tokens === 1 ? '' : 's'}`;
-    $('#purse').textContent = coin(S.copper);
-    $('#clock').textContent = today();
+    item($('#tok'), `${S.tokens} Determination Token${S.tokens === 1 ? '' : 's'}`, [['token', undefined, S.tokens]], `${S.tokens} token${S.tokens === 1 ? '' : 's'}`);
+    item($('#purse'), coin(S.copper), change(S.copper).map(([metal, n]) => ['coin', metal, n]));
+    item($('#clock'), today(), [['sky', Math.floor(S.clock % 24), `Day ${CHART.dayOf(S.clock)}`]]);
+    item($('#btn-map'), 'Map', [['map', undefined, h('kbd', { text: 'M' })]]);
+    item($('#btn-menu'), 'Sheet', [['sheet', undefined, h('kbd', { text: 'X' })]]);
     $('#btn-map').hidden = !has('map') || mode === 'battle';
   }
 
@@ -387,7 +417,8 @@
   function openPanel(cls, build) {
     return new Promise((res) => {
       const prevCloser = closer;
-      const done = (v) => { panel.hidden = true; panel.replaceChildren(); closer = prevCloser; focusBox = null; res(v); };
+      const done = (v) => { panel.hidden = true; panel.replaceChildren(); closer = prevCloser; focusBox = null; pager = null; res(v); };
+      letGo();
       panel.className = 'panel ' + cls; panel.hidden = false; panel.scrollTop = 0;
       closer = null;
       build(panel, done, (fn) => { closer = fn; });
@@ -555,7 +586,7 @@
 
   async function script(steps, npc) {
     if (busy) return;
-    busy = true;
+    busy = true; letGo();
     try { await run(steps, npc); } finally {
       dlg.hidden = true; advance = null; focusBox = null; busy = false;
       refreshHud(); save(); announce();
@@ -953,18 +984,31 @@
   }
 
   // ---------------------------------------------------------------- menu
+  const TABS = [['sheet', 'Sheet'], ['bag', 'Bag'], ['jobs', 'Jobs'], ['codex', 'Codex'], ['notes', 'Notes'], ['sound', 'Sound'], ['help', 'Help']];
+  /** One switch, with its state in its name. `after` redraws whatever it sits in. */
+  const soundSwitch = (after) => h('button', { type: 'button', 'data-k': 'mute', 'aria-pressed': String(!SND.levels().mute), text: SND.levels().mute ? 'Sound off' : 'Sound on', onclick: () => { SND.mute(!SND.levels().mute); after('mute'); } });
+  const fullSwitch = (after) => h('button', { type: 'button', 'data-k': 'full', 'aria-pressed': String(isFull()), text: isFull() ? 'Leave full screen' : 'Full screen', onclick: async () => { await setFull(!isFull()); after('full'); } });
+  const howTo = () => [
+    h('dl', { class: 'keys' }, [
+      ['Arrows or WASD', 'Walk. In a list, move up and down it.'], ['Z or Enter', 'Talk, read, and say yes.'], ['X or Esc', 'Open the Sheet, or go back.'],
+      ['M', 'Your map, once you have bought one.'], ['1 to 7', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'],
+    ].flatMap(([k, t]) => [h('dt', { text: k }), h('dd', { text: t })])),
+    h('p', { text: 'On a phone, the arrows walk, A is yes and B is the Sheet.' }),
+    h('p', { text: 'Walk up to people and things, and press Z. Jobs are pinned to the Board in the square. Anyone else who has this page open shows up in the world with you.' }),
+  ];
   function menu(startTab) {
     let tab = startTab || 'sheet';
     SND.fx('paper');
     return openPanel('menu', (el, done, onClose) => {
       onClose(() => done());
-      const tabs = [['sheet', 'Sheet'], ['bag', 'Bag'], ['jobs', 'Jobs'], ['codex', 'Codex'], ['notes', 'Notes'], ['sound', 'Sound']];
       const body = h('div', { class: 'tabbody' });
-      const bar = h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, label]) => h('button', { type: 'button', role: 'tab', 'data-tab': id, text: label, onclick: () => { tab = id; SND.fx('next'); draw(); } })));
+      const bar = h('div', { class: 'tabs', role: 'tablist' }, TABS.map(([id, label], i) => h('button', { type: 'button', role: 'tab', 'data-tab': id, 'data-first': id === tab, 'aria-label': label, onclick: () => show(id) }, h('kbd', { text: String(i + 1) }), ' ' + label)));
+      const show = (id) => { tab = id; SND.fx('next'); draw(); bar.querySelector(`[data-tab="${id}"]`).focus({ preventScroll: true }); };
+      const again = (k) => { draw(); body.querySelector(`[data-k="${k}"]`).focus({ preventScroll: true }); };
       el.append(bar, body, h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet', text: 'Close', onclick: () => done() })));
       const draw = () => {
         for (const b of bar.children) b.setAttribute('aria-selected', b.dataset.tab === tab);
-        body.replaceChildren(...({ sheet, bag, jobs, codex, notes, sound }[tab])());
+        body.replaceChildren(...({ sheet, bag, jobs, codex, notes, sound, help }[tab])());
         body.scrollTop = 0;
       };
       const sheet = () => [
@@ -1000,9 +1044,9 @@
           } });
           return h('div', { class: 'row' }, h('div', {}, h('strong', { text: label }), h('p', { text })), h('div', { class: 'level' }, turn(-1), h('span', { text: n ? '●'.repeat(n) + '○'.repeat(SND.MAX - n) : 'Off' }), turn(1)));
         };
-        return [h('h2', { text: 'Sound' }), row('music', 'Music', 'The tune of the place you are in, or the fight.'), row('places', 'Background', 'Weather, water, birds, and other people\'s evenings.'), row('fx', 'Effects', 'Footsteps, dice, coins and geese.'),
-          h('p', { class: 'small', text: 'Nothing in the game is told by sound alone. The button at the top of the page turns all of it off.' })];
+        return [h('h2', { text: 'Sound' }), h('div', { class: 'row' }, h('div', {}, h('strong', { text: 'All of it' }), h('p', { text: 'Nothing in the game is told by sound alone.' })), soundSwitch(again)), row('music', 'Music', 'The tune of the place you are in, or the fight.'), row('places', 'Background', 'Weather, water, birds, and other people\'s evenings.'), row('fx', 'Effects', 'Footsteps, dice, coins and geese.')];
       };
+      const help = () => [h('h2', { text: 'Help' }), ...howTo(), h('div', { class: 'acts' }, fullSwitch(again))];
       const jobs = () => {
         const mine = Object.entries(S.quests).filter(([, st]) => st > 0);
         return [h('h2', { text: 'Jobs' }), ...mine.map(([id, st]) => h('div', { class: 'row' }, h('div', {}, h('strong', { text: W.quests[id].name }), h('p', { text: W.quests[id].stages[st] })))),
@@ -1025,6 +1069,7 @@
         h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet danger', text: 'Start over with a new adventurer', onclick: () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } S = null; done('restart'); } })),
       ];
       draw();
+      pager = { show, turn: (by) => show(TABS[(TABS.findIndex(([id]) => id === tab) + by + TABS.length) % TABS.length][0]) };
     }).then((v) => { if (v === 'restart') title(); });
   }
 
@@ -1054,12 +1099,18 @@
           } })));
         draw();
       };
-      el.append(h('p', { class: 'eyebrow', text: 'A playable slice of' }), h('h1', { class: 'logo', text: 'Questing Time!' }),
+      const front = (focus) => {
+        el.replaceChildren(h('p', { class: 'eyebrow', text: 'A playable slice of' }), h('h1', { class: 'logo', text: 'Questing Time!' }),
         h('p', { class: 'kicker', text: 'A city that runs on magic, money and candy. Somebody has to clean up after the party.' }),
         h('div', { class: 'acts' },
           saved ? h('button', { type: 'button', text: `Continue as ${saved.name}`, onclick: () => { S = saved; done(); } }) : null,
           h('button', { type: 'button', class: saved ? 'quiet' : '', text: 'New adventurer', onclick: () => pickRace('') })),
-        h('p', { class: 'small', text: `Current to ${W.asOf.label}. Arrows or WASD to walk, Z or Enter to act, X or Esc for your sheet.` }));
+          h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet', 'data-k': 'help', text: 'How to play', onclick: help }), soundSwitch(front), fullSwitch(front)),
+          h('p', { class: 'small', text: `Current to ${W.asOf.label}.` }));
+        if (focus) el.querySelector(`[data-k="${focus}"]`).focus({ preventScroll: true });
+      };
+      const help = () => { el.replaceChildren(h('h2', { text: 'How to play' }), ...howTo(), h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Back', onclick: () => front('help') }))); refocus(); };
+      front();
     }).then(begin);
   }
   function begin() {
@@ -1096,7 +1147,7 @@
       if (moon.phase === 2) return '#fdf6d8';
       return (moon.phase === 1 ? x > 5 : x < 6) ? '#fdf6d8' : '#4a4266';
     });
-    $('#moon-text').textContent = moon.text;
+    $('#moon-text').textContent = moon.text; $('#moon').title = moon.text;
   }
 
   // ================================================================ sound
@@ -1136,8 +1187,8 @@
     for (const k of [...peers.keys()]) if (!seen.has(k)) peers.delete(k);
     const n = peers.size;
     const chip = $('#here');
-    chip.hidden = false;
-    chip.textContent = n ? `${n} other${n === 1 ? '' : 's'} in the world` : 'Nobody else is here';
+    chip.hidden = !n;
+    item(chip, `${n} other${n === 1 ? '' : 's'} in the world`, [['people', undefined, n]]);
   }
   const tagBox = $('#tags');
   function placeTags(cx, cy) {
@@ -1179,7 +1230,10 @@
   }
   function pressB() {
     if (closer) return closer();
-    if (mode === 'world' && !busy && panel.hidden) { busy = true; menu().finally(() => { busy = false; save(); }); }
+    openMenu();
+  }
+  function openMenu(tab) {
+    if (mode === 'world' && !busy && panel.hidden) { busy = true; menu(tab).finally(() => { busy = false; save(); }); }
   }
   function pressMap() {
     if (mode === 'map' && closer) return closer();
@@ -1190,9 +1244,14 @@
   window.addEventListener('keydown', (e) => {
     const typing = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
     if (typing) { if (e.key === 'Escape') e.target.blur(); if (e.key === 'Enter') { e.preventDefault(); moveFocus(1); } return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // the browser's own
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const page = (/^[1-7]$/.test(k) && TABS[k - 1][0]) || { b: 'bag', j: 'jobs', c: 'codex', h: 'help' }[k];
+    if (page) { e.preventDefault(); if (!e.repeat) { if (pager) pager.show(page); else openMenu(page); } return; }
+    if (k === 'f') { e.preventDefault(); if (!e.repeat) setFull(!isFull()); return; }
     if (k in KEYDIR) {
       e.preventDefault();
+      if (pager && (KEYDIR[k] === 1 || KEYDIR[k] === 2) && !document.activeElement.closest('.level')) { if (!e.repeat) pager.turn(KEYDIR[k] === 1 ? 1 : -1); return; }
       if (focusBox) { if (!e.repeat) moveFocus(KEYDIR[k] === 0 || KEYDIR[k] === 1 ? 1 : -1); return; }
       held[KEYDIR[k]] = true; return;
     }
@@ -1219,10 +1278,6 @@
   $('#btn-menu').addEventListener('click', (e) => { e.currentTarget.blur(); pressB(); });
   dlg.addEventListener('click', (e) => { if (advance && !e.target.closest('button')) advance(); });
   $('#btn-map').addEventListener('click', (e) => { e.currentTarget.blur(); pressMap(); });
-  const muteBtn = $('#mute');
-  const showMute = () => { const off = SND.levels().mute; muteBtn.textContent = off ? 'Sound off' : 'Sound on'; muteBtn.setAttribute('aria-pressed', !off); };
-  muteBtn.addEventListener('click', () => { muteBtn.blur(); SND.mute(!SND.levels().mute); showMute(); });
-  showMute();
 
   // ================================================================= boot
   let last = 0, ticks = 0;

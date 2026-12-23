@@ -138,12 +138,12 @@ for (const n of W.npcs.filter((p) => p.party)) {
   for (const a of Object.values(n.about || {})) { if (!a.steps) no(n.id, 'needs steps, not say, in about'); else walkSteps(a.steps); }
 }
 
-// Small talk belongs to somebody, has a line for every kind of weather there is, and never to the party or anyone John has not passed.
+// Small talk belongs to somebody, has a line for every kind of weather there is, and never to the party.
 for (const [id, set] of Object.entries(W.smalltalk.lines)) {
   const n = W.npcs.find((p) => p.id === id);
   if (!n) { no('small talk for nobody:', id); continue; }
-  if (n.party || n.john) no(id, 'should not have small talk');
-  for (const k of ['rain', 'storm', 'wind']) if (!set[k]) no(id, 'has nothing to say about', k);
+  if (n.party) no(id, 'should not have small talk');
+  for (const k of ['rain', 'storm', 'wind', 'snow']) if (!set[k]) no(id, 'has nothing to say about', k);
 }
 
 // Conditions in scripts name real factions and real jobs.
@@ -153,7 +153,5 @@ for (const k of text.matchAll(/\.quests\.(\w+)/g)) if (!W.quests[k[1]]) no('a co
 const cited = new Set([...text.matchAll(/src: (?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/g)].map((k) => (k[1] || k[2]).replace(/\\'/g, "'").split('#')[0]));
 for (const f of cited) if (!existsSync(join(vault, f))) no('cited but not in the vault:', f);
 
-const john = W.npcs.filter((n) => n.john).map((n) => n.name);
-if (john.length) console.log(`  waiting for John to look at: ${john.join(', ')}`);
 console.log(`${Object.keys(W.maps).length} maps, ${W.npcs.length} people, ${answers} answers, ${quotes} quotes checked, ${cited.size} vault pages cited, ${bad} problem${bad === 1 ? '' : 's'}`);
 process.exit(bad ? 1 : 0);

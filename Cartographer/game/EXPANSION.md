@@ -276,7 +276,8 @@ Three drafts, for tone:
 > **Winnie**, on Millbank Street: "It has our name on it and it is on the wrong
 > side of the bricks. Ask my grandmother why. I have."
 
-**Who the game may use.** John should correct this list:
+**Who the game may use.** John gave the game complete creative freedom on 23
+December, so the first two rows are now both free to use. The other two stand:
 
 | | People |
 |---|---|
@@ -296,10 +297,10 @@ they own.
 |---|---|---|---|
 | a | **Portraits** when you talk to somebody | *Built.* A face beside the words, or above them on a phone, drawn from the same fields as the figure, with a blink. Signs have none. Everybody is calm, unless their faction counts you an ally (pleased) or an enemy (cross). The party is always calm | Lines where somebody is plainly pleased or cross can say so with `mood: 'pleased'` or `mood: 'cross'`. None do yet |
 | b | **Real names** from the lore | Two of the fifteen people have a canon name: Robert and Matthew Barley | See [Names](#names) below |
-| c | **Full screen** | Nothing | First clear everything from around the game screen, so that full screen is the same screen, only bigger. See [Full screen](#full-screen) below |
+| c | **Full screen** | *Built.* Nothing is left outside the game screen, and F or a switch fills the display with it. See [Full screen](#full-screen) below | |
 | d | **Times of day** you can see | *Partly built.* Light changes by the hour: dawn, day, dusk, night. Windows and street lamps come on, and fireflies come out. Shadows are long early and late, market stalls are covered at night, some windows go dark after half past ten, and fights take the hour | Next: people indoors at night |
-| e | **Weather** | *Built.* `weather.js` decides rain, storm or wind from the game's clock alone, so it is the same for everybody. A little over half of days have a spell, a few hours long; the first day never does. It is drawn on the maps and behind outdoor fights, and it changes the background sound. Rooms and the party's camp stay dry. It never blocks a job. Thirty people have a line for each kind, said once a day | Snow is drawn but switched off (`SNOW` in `weather.js`) until John says the season allows it |
-| f | **Keys for the Sheet** | X or Esc opens and closes it. M opens the map. The arrows move between buttons | 1 to 7 for Sheet, Bag, Jobs, Codex, Notes, Sound and Help, opening the Sheet at that page if it is shut. Left and right change page. Letters for the ones used most: B for Bag, J for Jobs, C for Codex. The keys are shown on the tabs |
+| e | **Weather** | *Built.* `weather.js` decides rain, storm, wind or snow from the game's clock alone, so it is the same for everybody. A little over half of days have a spell, a few hours long; the first day never does. It is drawn on the maps and behind outdoor fights, and it changes the background sound. Rooms and the party's camp stay dry. It never blocks a job. Thirty-five people have a line for each kind, said once a day | |
+| f | **Keys for the Sheet** | *Built.* 1 to 7 open and turn to Sheet, Bag, Jobs, Codex, Notes, Sound and Help. Left and right turn the page. B, J, C and H open Bag, Jobs, Codex and Help. The numbers are shown on the tabs | |
 | h | **Animalese**: chattering speech | Each person has a murmur, with a pitch of their own, as their words appear | Grow the murmur into one short sound a letter, in time with the text. Pitch and speed come from who they are: high and quick for a Munchkin, low and slow for a dwarf |
 | i | **People who move** | Everybody stands still, facing one way, and blinks | They turn round now and then, and sometimes walk a step or two and come back. Nobody goes far from their spot, stands in a doorway or blocks the only way through. They stop and face you when you come up to them. Shopkeepers stay behind the counter and only turn. The party mostly turn. Nobody moves under reduced motion |
 
@@ -311,7 +312,7 @@ unless their own player agrees to a voice, even a chattering one.
 
 ### Full screen
 
-*Clarified by Ash, 23 December.* Nothing should be left outside the game screen.
+*Clarified by Ash and built, 23 December.* Nothing should be left outside the game screen.
 
 **First, clear the page:**
 
@@ -354,21 +355,18 @@ sharp.
 
 - **Canon already:** Robert, Matthew Barley.
 - **The shopkeep** is in the vault (cheerful, helpful, unassuming) with no name.
-  That may be on purpose, so ask John before giving one.
+  That may be on purpose, so the game keeps it that way for now.
 - **The other twelve** were invented for the game. No canon name belongs to
   them, and a canon name must not be put on an invented person. Two ways on:
   - *Swap in a canon person* where one fits the spot. Penny, a first-year in
-    Abjuration, could take the College student's place in the square. She is not
-    on the lists above, so that is John's to allow.
+    Abjuration, belongs in the College's writing room, where the vault has her,
+    and not on the square.
   - *Give the rest made-up names*, marked `made: true` like everything else
-    invented, for John to keep or strike.
+    invented.
 - Until you have met somebody, the game can go on calling them "Old woman". The
   name shows once they have told you it.
 
-**Order.** f and c go together, since both change the Sheet, and can go in at
-any time. Portraits come before
-the party's camp, which needs them most. Then speech, then weather and the rest
-of the light. Names can go in as John answers.
+**Order.** What is left is names (b), animalese (h) and people indoors at night (d).
 
 ## What the game leaves alone
 
@@ -399,12 +397,11 @@ Each step can be played when it is done.
    only. Approved lines are added as players send them. No player has been
    asked yet.
 4. **The Red Line, first half.** *Built.* The game asks "draw it, or leave it
-   off?" already. Bill's lines are drafts for John. Bill's block, the Well and the corners, with
+   off?" already. Bill's block, the Well and the corners, with
    "Open doors" and "The count".
 5. **The Red Line, second half.** *Built.* The depot, the oldest street, the
    library and the manor, with the bridge job (three ways to get a car) and "The
-   blank on the map" (four endings). Ellis's shop is not built. The lines for the
-   Don, the Millbanks and Bramblebeard are drafts for John. The bridge can be
+   blank on the map" (four endings). Ellis's shop is not built. The bridge can be
    seen but not crossed until step 6.
 6. **The College.**
 7. **The Shire by rail.**
@@ -427,7 +424,9 @@ first.
    themselves, from their sheets.*
 2. Will you write or approve their lines?
 
-**For John**
+**For John.** *Answered through Ash, 23 December: the game has complete creative
+freedom, and yes, it can snow.* What was asked, for the record:
+
 1. May the game use the people under "Ask first"? The Red Line chapter needs
    Bill, and its ending needs the Don and Winnie. The College needs Fillibus.
 2. Can there be another Feast Week now?

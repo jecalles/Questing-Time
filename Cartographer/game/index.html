@@ -3,7 +3,8 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Jersey+15&family=Jersey+20&display=swap">
 <style>
-/* Layout: one stage, wide on a desk and tall on a phone, with a thin strip above it and the touch pad below. */
+/* Layout: one stage and nothing outside it. A framed screen on a desk, the whole window on a phone or in full screen (`html.full`).
+   `--ui` is how much larger the words are drawn on a big screen; engine.js sets it. */
 :root {
   --night: #1a1224;      /* the page: plum-black, the City after dark */
   --plum: #2a1c38;       /* panels */
@@ -31,15 +32,9 @@ h1, h2, h3 { text-wrap: balance; }
 h1, h2, h3, b, strong { font-weight: 400; }
 strong, b { color: var(--butter); }
 
-.shell { max-width: 980px; margin-inline: auto; padding-block: 12px 20px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 10px; }
-.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
-.top h1 { font-family: var(--small); font-size: 30px; line-height: 1; color: var(--gum); letter-spacing: .02em; text-shadow: 2px 2px 0 #5a1f47; }
-.top .sub { color: var(--dim); }
-.top .right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-family: var(--small); font-size: 15px; color: var(--dim); }
-.chip { display: inline-flex; align-items: center; gap: 6px; }
-#moon-ico { width: 18px; height: 18px; image-rendering: pixelated; }
+body { margin: 0; display: grid; place-items: center; min-height: 100%; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hud, .dlg, .panel, #toast, .pad { zoom: var(--ui, 1); }
 
 button { font: inherit; color: var(--ink); background: var(--plum-2); border: 2px solid var(--plum-3); border-radius: 4px;
   padding: 7px 12px; cursor: pointer; text-align: left; }
@@ -49,14 +44,13 @@ button:disabled { opacity: .45; cursor: default; }
 button.quiet { background: transparent; color: var(--dim); }
 button.danger { border-color: var(--brick); color: var(--brick); }
 button small { display: block; font-family: var(--small); font-size: 15px; color: var(--dim); }
-.top button { padding: 2px 8px; font: 15px var(--small); }
 a { color: var(--gum); }
 
-.stage { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #120d16;
+.stage { position: relative; width: min(1600px, 100vw - 24px, (100dvh - 24px) * 1.6); aspect-ratio: 16 / 10; overflow: hidden; background: #120d16;
   border: 3px solid var(--plum-3); border-radius: 6px; }
 .stage canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 #tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-#tags .tag { position: absolute; left: 0; top: 0; font: 15px var(--small); white-space: nowrap; padding: 0 5px;
+#tags .tag { position: absolute; left: 0; top: 0; font: calc(15px * var(--ui, 1)) var(--small); white-space: nowrap; padding: 0 5px;
   background: rgba(18, 13, 22, .78); border-radius: 3px; color: var(--mint); }
 
 .hud { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; justify-content: space-between; align-items: flex-start;
@@ -67,7 +61,11 @@ a { color: var(--gum); }
 .hud .where b { display: block; color: var(--ink); }
 .hud .where span { font: 15px var(--small); color: var(--dim); }
 .hud .me { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px 10px; pointer-events: auto; }
-.hud .me button { padding: 0 8px; }
+.hud .me button { padding: 0 8px; display: inline-flex; align-items: center; gap: 6px; }
+.it { position: relative; display: inline-flex; align-items: center; gap: 5px; }
+.it[hidden] { display: none; }
+.ico, #moon-ico { width: 24px; height: 24px; image-rendering: pixelated; position: static !important; }
+kbd { font: 15px var(--small); color: var(--dim); }
 #hp { color: var(--mint); }
 #hp[data-lvl="1"] { color: var(--butter); }
 #hp[data-lvl="2"] { color: #ff9d5c; }
@@ -75,7 +73,7 @@ a { color: var(--gum); }
 #purse { color: var(--butter); }
 
 .dlg { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; min-height: 72px; padding: 9px 12px 10px;
-  background: rgba(42, 28, 56, .96); border: 2px solid var(--gum); border-radius: 6px; cursor: pointer; }
+  background: rgba(42, 28, 56, .96); border: 2px solid var(--gum); border-radius: 6px; cursor: pointer; max-width: 980px; margin-inline: auto; }
 .dlg .who { color: var(--gum); font: 15px var(--small); letter-spacing: .06em; text-transform: uppercase; }
 #dlg-face { position: absolute; left: 8px; top: 8px; width: 96px; height: 96px; image-rendering: pixelated; border: 2px solid var(--plum-3); border-radius: 4px; }
 #dlg-face[hidden] { display: none; }
@@ -86,7 +84,7 @@ a { color: var(--gum); }
 .opts:empty { display: none; }
 
 .panel { position: absolute; inset: 8px; z-index: 5; overflow: auto; padding: 14px 16px; display: grid; gap: 10px; align-content: start;
-  background: rgba(42, 28, 56, .97); border: 2px solid var(--plum-3); border-radius: 6px; }
+  background: rgba(42, 28, 56, .97); border: 2px solid var(--plum-3); border-radius: 6px; max-width: 980px; margin-inline: auto; }
 .panel h2 { font: 30px/1 var(--small); color: var(--gum); }
 .panel h3 { font: 15px var(--small); color: var(--mint); letter-spacing: .08em; text-transform: uppercase; margin-top: 6px; }
 .kicker { color: var(--dim); }
@@ -98,6 +96,7 @@ a { color: var(--gum); }
 .row .own { color: var(--mint); }
 .row button { flex: none; }
 
+.panel.title, .panel.battle { max-width: none; }
 .panel.title { background: rgba(26, 18, 36, .86); justify-items: center; align-content: safe center; text-align: center; }
 .panel.title > * { max-width: 520px; }
 .eyebrow { color: var(--butter); letter-spacing: .14em; text-transform: uppercase; font: 15px var(--small); }
@@ -150,11 +149,11 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
 .bar i { display: block; height: 100%; width: 0; background: var(--gum); transition: width .3s; }
 
 #pins { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.pin { position: absolute; left: 0; top: 0; font: 15px/1 var(--small); white-space: nowrap; }
+.pin { position: absolute; left: 0; top: 0; font: calc(15px * var(--ui, 1))/1 var(--small); white-space: nowrap; }
 button.pin { pointer-events: auto; padding: 1px 5px; border: 0; border-radius: 3px; color: var(--parch-ink); background: rgba(247, 239, 214, .82); }
 button.pin.pencil { color: #5d5862; background: rgba(247, 239, 214, .6); font-style: italic; }
 button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1; }
-.pin.blank { font: italic 17px var(--flyer); color: #8a7550; }
+.pin.blank { font: italic calc(17px * var(--ui, 1)) var(--flyer); color: #8a7550; }
 .panel.mapp { inset: 8px 8px 8px auto; width: min(300px, 42%); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { padding: 5px 10px; border-color: var(--gum); }
@@ -187,6 +186,7 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
 
 .tabs { display: flex; flex-wrap: wrap; gap: 5px; }
 .tabs button[aria-selected="true"] { background: var(--gum); border-color: var(--gum); color: #2a0f20; }
+.tabs button[aria-selected="true"] kbd { color: inherit; }
 .tabbody { display: grid; gap: 8px; align-content: start; }
 .tabbody p, .tabbody li { max-width: 68ch; }
 .tabbody ul { padding-left: 20px; display: grid; gap: 4px; }
@@ -198,8 +198,10 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
 #toast { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); z-index: 7; max-width: min(90%, 460px); padding: 6px 12px;
   background: var(--parch); color: var(--parch-ink); border-radius: 4px; text-align: center; box-shadow: 0 3px 0 rgba(0, 0, 0, .4); }
 
-.pad { display: none; justify-content: space-between; align-items: center; gap: 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pad { display: none; position: absolute; z-index: 2; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom, 0px)); pointer-events: none; opacity: .74; justify-content: space-between; align-items: flex-end; gap: 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
 .dpad { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); }
+.pad button { pointer-events: auto; }
+.dlg:not([hidden]) ~ .pad, .panel:not([hidden]) ~ .pad { display: none; } /* out of the way while somebody is talking */
 .dpad button, .ab button { text-align: center; font-size: 20px; padding: 0; touch-action: none; }
 .ab button { font: 30px/1 var(--small); }
 .dpad [data-dir="3"] { grid-area: 1 / 2; } .dpad [data-dir="2"] { grid-area: 2 / 1; }
@@ -207,11 +209,14 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
 .ab { display: flex; gap: 12px; align-items: flex-end; }
 .ab button { width: 66px; height: 66px; border-radius: 50%; }
 #btn-a { background: var(--gum); border-color: var(--gum); color: #2a0f20; margin-bottom: 26px; }
-.foot { font: 15px var(--small); color: var(--dim); max-width: 80ch; }
 
-@media (max-width: 620px), (pointer: coarse) { .pad { display: flex; } }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 3px 16px; margin: 0; }
+.keys dt { color: var(--butter); } .keys dd { margin: 0; color: var(--ink); }
+
+html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; border: 0; border-radius: 0; }
+@media (max-width: 620px), (pointer: coarse) { .pad { display: flex; } kbd { display: none; } }
+@media (max-width: 620px), (pointer: coarse) and (max-height: 620px) { .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; border: 0; border-radius: 0; } }
 @media (max-width: 620px) {
-  .stage { aspect-ratio: 3 / 4; }
   .dlg.faced { padding-left: 12px; min-height: 72px; }
   #dlg-face { left: -2px; top: auto; bottom: calc(100% + 4px); border-color: var(--gum); }
   .hud .where span { display: none; }
@@ -229,42 +234,35 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
   .panel.battle.ideas .acts button small { display: block; }
   .die { width: 44px; height: 44px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
-  .hud .me { font: 15px var(--small); }
+  .hud .me { font: 15px var(--small); gap: 2px 8px; }
+  .hud .me button { padding: 3px 7px; }
 }
 @media (prefers-reduced-motion: reduce) { #dlg-more, .die.boom { animation: none; } .bar i, #veil { transition: none; } }
 </style>
 
-<div class="shell">
-  <header class="top">
-    <h1>Questing Time!</h1>
-    <span class="sub">The Questing Board</span>
-    <div class="right">
-      <span class="chip" title="The Moon dice, rolled once a night"><canvas id="moon-ico" width="12" height="12" aria-hidden="true"></canvas><span id="moon-text"></span></span>
-      <span class="chip" id="here" hidden></span>
-      <button type="button" id="mute" aria-pressed="true">Sound on</button>
+<main class="stage" id="stage">
+  <canvas id="cv" aria-label="The game world"></canvas>
+  <div id="tags"></div>
+  <div id="pins"></div>
+  <div class="hud" id="hud" hidden>
+    <div class="where"><b id="place"></b><span id="place-sub"></span></div>
+    <div class="me">
+      <span class="it" id="here" hidden></span>
+      <span class="it" id="clock"></span>
+      <span class="it" id="moon"><canvas id="moon-ico" width="12" height="12" aria-hidden="true"></canvas><span class="sr" id="moon-text"></span></span>
+      <span class="it" id="hp"></span><span class="it" id="tok"></span><span class="it" id="purse"></span>
+      <button type="button" id="btn-map" hidden></button><button type="button" id="btn-menu"></button>
     </div>
-  </header>
-
-  <div class="stage" id="stage">
-    <canvas id="cv" aria-label="The game world"></canvas>
-    <div id="tags"></div>
-    <div id="pins"></div>
-    <div class="hud" id="hud" hidden>
-      <div class="where"><b id="place"></b><span id="place-sub"></span></div>
-      <div class="me"><span id="clock"></span><span id="hp">Normal</span><span id="tok">0 tokens</span><span id="purse"></span><button type="button" id="btn-map" hidden>Map</button><button type="button" id="btn-menu">Sheet</button></div>
-    </div>
-    <div id="toast" role="status" hidden></div>
-    <div class="dlg" id="dlg" hidden>
-      <canvas id="dlg-face" width="48" height="48" aria-hidden="true" hidden></canvas>
-      <div class="who" id="dlg-who"></div>
-      <div id="dlg-text" aria-live="polite"></div>
-      <div class="opts" id="dlg-opts"></div>
-      <span id="dlg-more" aria-hidden="true" hidden>▼</span>
-    </div>
-    <div class="panel" id="panel" hidden></div>
-    <div id="veil"><span id="veil-text"></span></div>
   </div>
-
+  <div id="toast" role="status" hidden></div>
+  <div class="dlg" id="dlg" hidden>
+    <canvas id="dlg-face" width="48" height="48" aria-hidden="true" hidden></canvas>
+    <div class="who" id="dlg-who"></div>
+    <div id="dlg-text" aria-live="polite"></div>
+    <div class="opts" id="dlg-opts"></div>
+    <span id="dlg-more" aria-hidden="true" hidden>▼</span>
+  </div>
+  <div class="panel" id="panel" hidden></div>
   <div class="pad" id="pad">
     <div class="dpad">
       <button type="button" data-dir="3" aria-label="Up">▲</button>
@@ -277,10 +275,8 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
       <button type="button" id="btn-a" aria-label="Act">A</button>
     </div>
   </div>
-
-  <p class="foot">Walk with the arrows or WASD. Z or Enter talks, reads and confirms. M opens your map, once you have bought one. X or Esc opens your sheet, where the Codex, the sound levels and the Notes for the table live. Anyone else who has this page open shows up in the world with you.</p>
-</div>
-
+  <div id="veil"><span id="veil-text"></span></div>
+</main>
 <script src="art.js"></script>
 <script src="rules.js"></script>
 <script src="atlas.js"></script>

@@ -22,7 +22,7 @@ There is no build step and nothing to install. These files make the page:
 | `atlas.js` | The Cartographer's map, small | Nobody. `tools/build-atlas.mjs` writes it |
 | `chart.js` | Distances, days, and painting the map | Rarely |
 | `life.js` | People turning round and strolling. Checked by `tools/check-life.mjs` | Rarely |
-| `weather.js` | What the sky is doing, from the game's clock. Checked by `tools/check-weather.mjs` | When John rules on snow |
+| `weather.js` | What the sky is doing, from the game's clock. Checked by `tools/check-weather.mjs` | Rarely |
 | `engine.js` | Movement, dialogue, the map screen, and running a fight | Only when the game needs a new verb |
 | `index.html` | The page and its styles | Rarely |
 
@@ -71,8 +71,6 @@ step in its map's `enter`. `S.marks` then holds `'ink'` or `'off'`.
 - `S.flags.mapEnd` says who has the finished sheet: `college`, `library`, `don`
   or `winnie`. `S.flags.bridged` says the gap in the bridge is filled.
 - `{ drink: { foe, die, target, label }, win, lose }` is a drinking match.
-- `john: true` on a person means the GM has not agreed to them yet.
-  `check-world.mjs` lists them each time it runs.
 
 ## After each session
 
