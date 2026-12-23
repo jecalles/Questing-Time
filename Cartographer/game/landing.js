@@ -534,9 +534,9 @@ window.QT_LANDING = (() => {
     return c;
   }
   // Where each of them is, along from the left end of the party and up from the grass.
-  const WIDE = { ember: [-62, 5], alistrassa: [20, 1], lark: [51, 0], pudge: [77, 1], fire: [111, 3], golem: [127, -21], winkel: [144, 6], bob: [170, 4], iter: [201, 3] };
+  const WIDE = { ember: [-62, 5], alistrassa: [1, 2], lark: [37, 0], pudge: [77, 1], fire: [111, 3], golem: [127, -21], winkel: [144, 6], bob: [170, 4], iter: [201, 3] };
   // Upright there is not the width, so they are in two rows, and nobody is out of the picture.
-  const TALL = { alistrassa: [24, 0], lark: [57, 0], pudge: [86, 0], golem: [130, -20], winkel: [107, 7], fire: [134, 10], ember: [26, 30], bob: [80, 31], iter: [160, 36] };
+  const TALL = { alistrassa: [17, 0], lark: [51, 0], pudge: [86, 0], golem: [130, -20], winkel: [107, 7], fire: [134, 10], ember: [26, 30], bob: [80, 31], iter: [160, 36] };
   function party(ctx, T, v, B, still) {
     const { L } = B, { VW } = v, near = L.tall ? 1 : clamp((VW - L.party - 14) / 200, 0.6, 1), PLACE = L.tall ? TALL : near === 1 ? WIDE : Object.fromEntries(Object.entries(WIDE).map(([n, [x, y]]) => [n, [Math.round(x * near), y]])), x0 = L.party, y0 = L.feet, warm = clamp(B.lamps, 0, 1), show = (name, f, dx = 0, dy = 0) => { const [x, y] = PLACE[name]; ctx.drawImage(fig(B, name === 'fire' ? 'hearth' : name, f), x0 + x - FX + dx, y0 + y - FY + dy); };
     const shade = (name, rx, dx = 0) => { const [x, y] = PLACE[name]; ctx.globalAlpha = 0.28; blob(ctx, x0 + x + dx, y0 + y, rx, 2.4, () => '#28265c'); ctx.globalAlpha = 1; };
@@ -587,7 +587,7 @@ window.QT_LANDING = (() => {
     if (!still) for (const [i, d] of [[-15, 0], [3, 0.4], [19, 0.7]]) { const k = wrap(T / 2600 + d, 1); if (k < 0.5) R(ctx, x0 + PLACE.iter[0] + 5 + i, y0 + PLACE.iter[1] - 45 + Math.round((k * 2) ** 2 * 40), 1, 2, mix('#8a80b8', B.near, 0.4)); } // it has not rained
     { const [x, y] = PLACE.ember; ctx.drawImage(fig(B, 'bits'), x0 + x - FX, y0 + y - FY + 2); show('ember', still ? 0 : [0, 1, 0, 2, 0, 0, 1, 2][Math.floor(T / 330) % 8]); if (warm > 0.2) light(x0 + x - 13, y0 + y - 20, 10, '#ffa050', warm * 0.5); const k = (T % 17000) / 1100; if (!still && k < 1) { const px = x0 + x - 13 - k * 13, py = y0 + y - 23 - Math.sin(k * Math.PI) * 24 + k * 21; R(ctx, Math.round(px) - 1, Math.round(py), 3, 1, '#ffd87c'); R(ctx, Math.round(px), Math.round(py) - 1, 1, 3, '#ffd87c'); } } // that bit was under tension
 
-    sq(2, x0 + Math.round(41 * near), y0 - 7 + (still ? 0 : Math.floor(T / 180) % 9 === 0 ? -1 : 0), true); sq(3, x0 + Math.round(54 * near), y0 - 6 + (still ? 0 : Math.floor(T / 180) % 9 === 5 ? -1 : 0)); // Yes and No
+    sq(2, x0 + Math.round(35 * near), y0 - 7 + (still ? 0 : Math.floor(T / 180) % 9 === 0 ? -1 : 0), true); sq(3, x0 + Math.round(49 * near), y0 - 6 + (still ? 0 : Math.floor(T / 180) % 9 === 5 ? -1 : 0)); // Yes and No
     { const k = still ? 1 : 1 + Math.sin(T / 130) * 0.05 + Math.sin(T / 57) * 0.04; light(fx, fy - 14, 84, '#ff8a3c', (0.1 + warm * 0.4) * k); light(fx, fy - 12, 30, '#ffc060', (0.14 + warm * 0.4) * k); }
   }
 
