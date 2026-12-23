@@ -583,8 +583,9 @@ can play it and the address does not change.
   a game for one.
 - The title, the description, the picture for when the link is shared and the
   icon are written in by the same script. The description says that this is the
-  world of the Questing Time campaign. How John would like to be credited, if at
-  all, is for him to say.
+  world of the Questing Time campaign. The credits are
+  under Sheet, then Help: John as Dungeon Master, and Ash. John should see how
+  he is named before it goes up.
 - Saves do not move over from the artifact page or a local copy, because a
   browser keeps them by address.
 

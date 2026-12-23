@@ -26,4 +26,4 @@ createServer(async (req, res) => {
     if (file.endsWith('index.html')) body = head + body + '</body></html>';
     res.writeHead(200, { 'content-type': (types[extname(file)] || 'application/octet-stream') + '; charset=utf-8', 'cache-control': 'no-store' }).end(body);
   } catch { res.writeHead(404).end('Not found'); }
-}).listen(port, () => console.log(`The Questing Board: http://localhost:${port}`));
+}).listen(port, () => console.log(`Questing Time! http://localhost:${port}`));

@@ -1128,6 +1128,12 @@
     h('p', { text: 'On a phone, the arrows walk, A is yes and B is the Sheet.' }),
     h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who has this page open shows up in the world with you.' }),
   ];
+  /** Who is behind it, as Ash asked for it to be put. */
+  const credits = () => [
+    h('h3', { text: 'Credits' }),
+    h('p', {}, h('strong', { text: 'John' }), ', Dungeon Master. The world of Questing Time! is his.'),
+    h('p', {}, h('strong', { text: 'Ash' }), ', AKA Baeon "Bob" Oberoni. This game.'),
+  ];
   function menu(startTab) {
     let tab = startTab || 'sheet';
     SND.fx('paper');
@@ -1180,7 +1186,7 @@
         };
         return [h('h2', { text: 'Sound' }), h('div', { class: 'row' }, h('div', {}, h('strong', { text: 'All of it' }), h('p', { text: 'Nothing in the game is told by sound alone.' })), soundSwitch(again)), row('music', 'Music', 'The tune of the place you are in, or the fight.'), row('places', 'Background', 'Weather, water, birds, and other people\'s evenings.'), row('voice', 'Voices', 'People talking. You are not meant to make out the words. The party have none.'), row('fx', 'Effects', 'Footsteps, dice, coins and geese.')];
       };
-      const help = () => [h('h2', { text: 'Help' }), ...howTo(), h('div', { class: 'acts' }, fullSwitch(again))];
+      const help = () => [h('h2', { text: 'Help' }), ...howTo(), h('div', { class: 'acts' }, fullSwitch(again)), ...credits()];
       const jobs = () => {
         const mine = Object.entries(S.quests).filter(([, st]) => st > 0);
         return [h('h2', { text: 'Jobs' }), ...mine.map(([id, st]) => h('div', { class: 'row' }, h('div', {}, h('strong', { text: W.quests[id].name }), h('p', { text: W.quests[id].stages[st] })))),
@@ -1293,7 +1299,7 @@
           h('div', { class: 'acts more' }, h('button', { type: 'button', class: 'quiet', 'data-k': 'help', text: 'How to play', onclick: help }), soundSwitch(front), fullSwitch(front)));
         if (focus) el.querySelector(`[data-k="${focus}"]`).focus({ preventScroll: true });
       };
-      const help = () => { el.classList.remove('front'); el.replaceChildren(h('h2', { text: 'How to play' }), ...howTo(), h('p', { class: 'small', text: `Current to ${W.asOf.label}.` }), h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Back', onclick: () => front('help') }))); refocus(); };
+      const help = () => { el.classList.remove('front'); el.replaceChildren(h('h2', { text: 'How to play' }), ...howTo(), ...credits(), h('p', { class: 'small', text: `Current to ${W.asOf.label}.` }), h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Back', onclick: () => front('help') }))); refocus(); };
       if (again && saved) sure(); else front();
     }).then(begin);
   }

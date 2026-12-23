@@ -1,4 +1,4 @@
-<title>The Questing Board</title>
+<title>Questing Time!</title>
 <meta name="claude:search" content="A small top-down, turn-based role-playing game in low-resolution pixel art. You make an adventurer, take jobs from flyers on a town notice board, walk between a city, a village and a farm, talk to people, roll dice, and fight or talk your way through. Anyone else with the page open appears in the world.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Jersey+15&family=Jersey+20&display=swap">
@@ -245,7 +245,8 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
 .entry > div { min-width: 0; display: grid; gap: 2px; }
 .entry h4 { margin: 0; font: 400 20px/1.15 var(--display); color: var(--butter); }
 .entry .when { font: 15px var(--small); color: var(--dim); }
-.entry a { display: inline-block; vertical-align: -4px; padding: 0 5px; text-decoration: none; }
+.entry a { display: inline-block; vertical-align: -4px; padding: 0 5px; text-decoration: none; opacity: .7; }
+.entry a:hover, .entry a:focus-visible { opacity: 1; }
 .entry a canvas { display: block; width: 24px; height: 24px; image-rendering: pixelated; }
 .five { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .five div { display: grid; justify-items: center; gap: 3px; font: 15px var(--small); color: var(--butter); }
