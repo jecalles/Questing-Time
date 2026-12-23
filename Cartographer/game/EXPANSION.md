@@ -505,17 +505,19 @@ windows come on.
 | Who | What they are doing | From |
 | --- | --- | --- |
 | Alistrassa | Cutting a rune, with her lens to it. Looks up at the College | Her sheet |
-| Bob | Sitting hunched in the robe, dropping ash. Once in a long while he stands up straight, and is enormous | His sheet: they have seen him do it once |
+| Bob | Sitting hunched in the robe, in wet grass, dropping ash. Once in a long while he stands up straight, and is enormous | His sheet: they have seen him do it once |
 | Ember | Out at the edge, taking something to pieces | Her sheet: tools and reagents |
 | Iter | Under the parasol, sunglasses on, facing away from the light | Her sheet |
 | Lark | Counting squirrels. There are five. One is on Pudge | Her sheet |
-| Pudge | Standing very still with the club on his shoulder | His sheet |
+| Pudge | Standing very still, facing us, with the club on his shoulder | His sheet |
 | Winkel | Writing a note on the golem's leg | His sheet |
 
 Nobody speaks. All seven are here even though they are not together in the
 story: this is a picture of the party, not a place in the world.
 
 **Each player should see their own character here, and say yes or change it.**
+The players have approved how their characters look, provisionally (Ash, 23
+December), and will say if they want something changed.
 Ash agreed to that on 23 December. The game is shared only with the players for
 now, so it does not hold up the building, but it comes before the public page.
 Ask Ember's and Winkel's players first. Nobody had drawn either of them before,
@@ -557,7 +559,8 @@ Before it goes up:
 
 1. John is happy for the game to be public, not only playable by the table.
 2. Each player is happy for their character, and their quotes from the logs, to
-   be on a public page. Their permission so far is for how they look in the game.
+   be on a public page. Their approval so far is provisional, and is for how they
+   look in the game.
    That includes their pose on the landing screen.
 3. The save and the creator above are done.
 4. It has been played through on a real phone, and in Safari and Firefox.
