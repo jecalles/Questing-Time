@@ -250,12 +250,19 @@
     await wait(160);
   }
 
+  /** The first time you speak to somebody on a day with weather in it, they mention it. */
+  function weatherTalk(def) {
+    const w = WX.sky(S.clock), mine = W.smalltalk.lines[def.id], day = CHART.dayOf(S.clock), key = `sky:${def.id}`;
+    if (!w || !mine || !mine[w.kind] || S.heard[key] === day || cur.weather === false) return [];
+    S.heard[key] = day;
+    return [{ say: mine[w.kind], made: true }];
+  }
   function interact() {
     const fx = P.x + DIRS[P.dir][0], fy = P.y + DIRS[P.dir][1];
     let n = npcAt(cur, fx, fy);
     const c = cell(cur, fx, fy);
     if (!n && c && c.counter) n = npcAt(cur, fx + DIRS[P.dir][0], fy + DIRS[P.dir][1]);
-    if (n) { n.dir = 3 - P.dir; return script(n.def.talk, n.def); }
+    if (n) { n.dir = 3 - P.dir; return script([...weatherTalk(n.def), ...[].concat(n.def.talk)], n.def); }
     if (c && c.use && !gone(c)) {
       if (c.use === 'sign') { const t = (cur.signs || {})[`${fx},${fy}`]; if (t) { S.heard[`sign:${S.map}:${fx},${fy}`] = 1; script([{ who: '', say: t.say || t, mark: t.mark, learn: t.learn }]); } return; }
       if (W.uses[c.use]) script(W.uses[c.use]);

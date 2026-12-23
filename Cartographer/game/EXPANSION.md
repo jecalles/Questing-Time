@@ -146,8 +146,7 @@ then Sound. Nothing in the game is told by sound alone.
   Birds by day, crickets and an owl by night; hearths and glasses in the
   taverns; a goose honking far off, until you take it home.
 - **Four kinds of weather,** rain, storm, wind and snow, laid over the
-  background. Birds and crickets go quiet in the wet. Heard once the weather
-  itself is turned on.
+  background. Birds and crickets go quiet in the wet.
 - **Fifty-seven effects:** footsteps by surface, dice that rattle and land, coins,
   paper, pencil and ink, doors, wins and losses, the goose. Each speaker has
   their own murmur.
@@ -299,7 +298,7 @@ they own.
 | b | **Real names** from the lore | Two of the fifteen people have a canon name: Robert and Matthew Barley | See [Names](#names) below |
 | c | **Full screen** | Nothing | First clear everything from around the game screen, so that full screen is the same screen, only bigger. See [Full screen](#full-screen) below |
 | d | **Times of day** you can see | *Partly built.* Light changes by the hour: dawn, day, dusk, night. Windows and street lamps come on, and fireflies come out. Shadows are long early and late, market stalls are covered at night, some windows go dark after half past ten, and fights take the hour | Next: people indoors at night |
-| e | **Weather** | *Built.* `weather.js` decides rain, storm or wind from the game's clock alone, so it is the same for everybody. A little over half of days have a spell, a few hours long; the first day never does. It is drawn on the maps and behind outdoor fights, and it changes the background sound. Rooms and the party's camp stay dry. It never blocks a job | People mentioning it. Snow is drawn but switched off (`SNOW` in `weather.js`) until John says the season allows it |
+| e | **Weather** | *Built.* `weather.js` decides rain, storm or wind from the game's clock alone, so it is the same for everybody. A little over half of days have a spell, a few hours long; the first day never does. It is drawn on the maps and behind outdoor fights, and it changes the background sound. Rooms and the party's camp stay dry. It never blocks a job. Thirty people have a line for each kind, said once a day | Snow is drawn but switched off (`SNOW` in `weather.js`) until John says the season allows it |
 | f | **Keys for the Sheet** | X or Esc opens and closes it. M opens the map. The arrows move between buttons | 1 to 7 for Sheet, Bag, Jobs, Codex, Notes, Sound and Help, opening the Sheet at that page if it is shut. Left and right change page. Letters for the ones used most: B for Bag, J for Jobs, C for Codex. The keys are shown on the tabs |
 | h | **Animalese**: chattering speech | Each person has a murmur, with a pitch of their own, as their words appear | Grow the murmur into one short sound a letter, in time with the text. Pitch and speed come from who they are: high and quick for a Munchkin, low and slow for a dwarf |
 | i | **People who move** | Everybody stands still, facing one way, and blinks | They turn round now and then, and sometimes walk a step or two and come back. Nobody goes far from their spot, stands in a doorway or blocks the only way through. They stop and face you when you come up to them. Shopkeepers stay behind the counter and only turn. The party mostly turn. Nobody moves under reduced motion |

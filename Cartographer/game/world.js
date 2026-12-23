@@ -2203,5 +2203,42 @@ window.QT_WORLD = (() => {
 
   npcs.push(...redline, ...redline2, ...party);
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, rumours, notes };
+  // What people say about the weather, before anything else and once a day.
+  // All of it is made up, and none of it matters to a job. Nobody the GM has
+  // still to agree to is in here, and neither is the party. There is no snow
+  // until he says the season allows it.
+  const smalltalk = { made: true, lines: {
+    oldmunchkin: { rain: 'Good. The river was looking thin.', storm: 'You can hear the river from here. You are not meant to hear the river from here.', wind: 'It is blowing upstream. The river does not know which way to go.' },
+    student: { rain: 'I know a spell for this. It is next year.', storm: 'That one was thunder. I think that one was thunder.', wind: 'Those were my notes.' },
+    farmer: { rain: 'That is doing more work than I have all week.', storm: 'It will be flat by morning. All of it. Flat and wet.', wind: 'Hold on to your hat. Mine is in Hamlet.' },
+    dwarf: { rain: 'It is raining on top of the ground now. No wonder nobody lives up here.', storm: 'We do not have this underneath.', wind: 'Something is loose up there. Somebody should tighten it.' },
+    cornerkid: { rain: 'I am not wet. This is a look.', storm: 'I am not scared. I am just standing in a doorway. Near a doorway.', wind: 'Did you see a hat go past? No reason.' },
+    mapmaker: { rain: 'The ink runs. We have two new rivers since lunch.', storm: 'I am holding it down with both hands, and I have nothing to draw with.', wind: 'North blew off. It was only a small arrow.' },
+    robert: { rain: 'Wipe your feet. Then wipe them again.', storm: 'You will stay till it passes. Everybody says so, and then they buy something.', wind: 'Mind the door. It has opinions today.' },
+    mender: { rain: 'That is not an injury. You are wet.', storm: 'If you are struck by it, come straight to me. If you can.', wind: 'Three people with a roof tile already.' },
+    regular: { rain: 'I am here because of the rain. Yesterday I was here because of the sun.', storm: 'Well, I cannot go home in that.', wind: 'I leaned on it all the way here, and then I came in and fell over.' },
+    shopkeep: { rain: 'Lovely weather for lanterns!', storm: 'We are open! We are always open! That was only the sign!', wind: 'If you see an awning, it is ours!' },
+    farmhand: { rain: 'Same field. Wetter.', storm: 'I am the tallest thing in this field. I have been thinking about that.', wind: 'It all leans one way, and then it all leans the other way. That is the news.' },
+    elder: { rain: 'It rains on us too. They have not managed to stop that.', storm: 'I have seen worse. I have seen it from this chair.', wind: 'You would think it would shift the mist.' },
+    mistfarmer: { rain: 'It comes down shiny. I have stopped looking.', storm: 'You cannot see it coming, here. You just get it.', wind: 'Look at that. It blows right through the mist, and the mist stays where it is.' },
+    child: { rain: 'I am a fish.', storm: 'That one was the BIGGEST one.', wind: 'If I jump I go further. Watch. Did you see? Watch.' },
+    barley: { rain: 'It is on the roof and it is not on me. That is all I ask of a roof.', storm: 'I have counted the buckets. I am one short.', wind: 'If the sign comes down, it comes down. I know what it says.' },
+    lastfarmer: { rain: 'After us it has nothing left to fall on.', storm: 'That comes in off the empty side. We get it first.', wind: 'There is nothing between here and the coast to stop it. There is me.' },
+    bambi: { rain: 'The bread comes out soft on a day like this. People say they like it. They are being kind.', storm: 'Come under the awning. It is mostly awning.', wind: 'There is flour in everybody\'s hair. I am so sorry.' },
+    kathy: { rain: 'I have lit that one four times.', storm: 'Now they all want candles. On a clear day, nobody.', wind: 'Do not say it. I know. Candles.' },
+    decimal: { rain: 'Forty-one puddles. I have been here a while.', storm: 'Six between the flash and the bang. Now five.', wind: 'I had it in a neat pile.' },
+    blink: { rain: 'I can see everything. It is all rain.', storm: 'I saw that one. I saw where it went. I am not telling you where it went.', wind: 'Wind is bad for the job. Everything moves, and none of it is anybody.' },
+    later: { rain: 'I was going to go in. Later.', storm: 'I will run in a minute.', wind: 'It keeps pushing me. I am going. I said I am going.' },
+    deuce: { rain: 'Wet money counts the same. It only takes longer.', storm: 'Nobody is buying. Nobody is selling. It is almost peaceful.', wind: 'Keep your hand on your pocket. For once it is not us.' },
+    mikey: { rain: 'I am going to get bigger. That is how it works with plants.', storm: 'I am not little. It is just a very big storm.', wind: 'I weigh enough. I weigh enough!' },
+    feywell: { rain: 'It has come such a long way, and it has gone straight down the Well.', storm: 'Oh, somebody up there is having a feeling.', wind: 'It asked me my name. I did not give it.' },
+    surveyor: { rain: 'The street is a finger longer when it is wet. I have written that down.', storm: 'I am holding a tall metal stick. Yes. I had noticed.', wind: 'It was straight when I started.' },
+    doorman: { rain: 'Feet. Especially today.', storm: 'You may stand under the step. The step is as far as it goes.', wind: 'I am holding the door. The door is also holding me.' },
+    nonna: { rain: 'You are wet. Sit. Eat. Then you will be wet and full.', storm: 'It is only noise. Eat.', wind: 'Shut the door. Now shut it properly.' },
+    errata: { rain: 'People come in to get dry and go out with a pamphlet. I am in favour of rain.', storm: 'We lend umbrellas. We have never seen one come back, and we have never run out.', wind: 'Somebody opened the door, and now it is all in a different order. I think I prefer it.' },
+    phineas: { rain: 'It fills the cars. Then they are baths. Then somebody asks me why they are late.', storm: 'Nothing runs in this. Nothing runs in the other thing either, but today I have a reason.', wind: 'They sway. They are supposed to sway. Not like that.' },
+    rivet: { rain: 'Rust. That is all that is. That is rust, falling.', storm: 'Do not touch the chain. I mean it, today.', wind: 'Hear that? That is every bolt I have not got to yet.' },
+  } };
+
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, rumours, notes, smalltalk };
 })();

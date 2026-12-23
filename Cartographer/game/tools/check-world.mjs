@@ -138,6 +138,14 @@ for (const n of W.npcs.filter((p) => p.party)) {
   for (const a of Object.values(n.about || {})) { if (!a.steps) no(n.id, 'needs steps, not say, in about'); else walkSteps(a.steps); }
 }
 
+// Small talk belongs to somebody, has a line for every kind of weather there is, and never to the party or anyone John has not passed.
+for (const [id, set] of Object.entries(W.smalltalk.lines)) {
+  const n = W.npcs.find((p) => p.id === id);
+  if (!n) { no('small talk for nobody:', id); continue; }
+  if (n.party || n.john) no(id, 'should not have small talk');
+  for (const k of ['rain', 'storm', 'wind']) if (!set[k]) no(id, 'has nothing to say about', k);
+}
+
 // Conditions in scripts name real factions and real jobs.
 for (const k of text.matchAll(/\.align\.(\w+)/g)) if (!W.factions[k[1]]) no('a condition names a faction that does not exist:', k[1]);
 for (const k of text.matchAll(/\.quests\.(\w+)/g)) if (!W.quests[k[1]]) no('a condition names a job that does not exist:', k[1]);

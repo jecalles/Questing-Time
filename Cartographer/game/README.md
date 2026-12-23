@@ -22,6 +22,7 @@ There is no build step and nothing to install. These files make the page:
 | `atlas.js` | The Cartographer's map, small | Nobody. `tools/build-atlas.mjs` writes it |
 | `chart.js` | Distances, days, and painting the map | Rarely |
 | `life.js` | People turning round and strolling. Checked by `tools/check-life.mjs` | Rarely |
+| `weather.js` | What the sky is doing, from the game's clock. Checked by `tools/check-weather.mjs` | When John rules on snow |
 | `engine.js` | Movement, dialogue, the map screen, and running a fight | Only when the game needs a new verb |
 | `index.html` | The page and its styles | Rarely |
 
@@ -37,6 +38,9 @@ You can ask most people about things. A subject is a place on your map, or one
 of the `topics` in world.js that a line, sign, flyer or rumour has taught you
 (`learn: ['id']`). Each person's answers are in their `about` list, and `shrug`
 is what they say to everything else.
+
+What people say about the weather is in `smalltalk`, one line for each kind.
+They say it once a day, before anything else.
 
 ## The party
 
