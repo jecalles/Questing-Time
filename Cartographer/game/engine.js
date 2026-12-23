@@ -12,7 +12,7 @@
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   const STATS = ['pro', 'con', 'int', 'wis', 'cha', 'ins'];
-  const { art, buildArt, blitChar, lookFor, drawGround, drawOver, drawFight, propAt, R, blob, hash, rngFrom } = window.QT_ART;
+  const { art, buildArt, blitChar, lookFor, drawGround, drawOver, drawFight, propAt, portrait, R, blob, hash, rngFrom } = window.QT_ART;
   const { STAT, PROACTIVE, d, roll, netMode, adjustDC } = window.QT_RULES;
   const HEALTH = ['Normal', 'Minor Damage', 'Major Damage', 'Critical Damage', 'Incapacitated', 'Dead'];
   const TIERS = ['Enemy', 'Misaligned', 'Neutral', 'Aligned', 'Ally'];
@@ -330,8 +330,32 @@
     $('#btn-map').hidden = !has('map') || mode === 'battle';
   }
 
-  function say(who, text, note, voice) {
+  // The face beside the words: { look, mood, shut }, or null when nobody in particular is talking.
+  const faceCv = $('#dlg-face');
+  let face = null;
+  function showFace(look, mood = 'calm') {
+    face = look ? { look, mood, shut: false } : null;
+    faceCv.hidden = !face; dlg.classList.toggle('faced', !!face);
+    if (face) paintFace();
+  }
+  function paintFace() { const g = faceCv.getContext('2d'); g.clearRect(0, 0, 48, 48); g.drawImage(portrait(face.look, face.mood, face.shut), 0, 0); }
+  function blink(t) {
+    if (!face || dlg.hidden || reduced) return;
+    const shut = t % 3700 < 140;
+    if (shut !== face.shut) { face.shut = shut; paintFace(); }
+  }
+  /** Whose face goes with a line, and how they look. Narration keeps the face of whoever you are talking to. */
+  function faceOf(st, npc) {
+    let n = npc;
+    if (st.who && !(npc && npc.name === st.who)) { const named = W.npcs.filter((p) => p.name === st.who); n = named.length === 1 ? named[0] : null; }
+    if (!n || !n.look) return [null];
+    const tier = n.faction && !n.party ? S.align[n.faction] : 2;
+    return [n.look, st.mood || (tier === 0 ? 'cross' : tier === 4 ? 'pleased' : 'calm')];
+  }
+
+  function say(who, text, note, voice, whose = [null]) {
     return new Promise((res) => {
+      showFace(...whose);
       dlg.hidden = false; dlgOpts.replaceChildren(); focusBox = null;
       dlgWho.textContent = (who || '') + (who && note ? `  ·  ${note}` : ''); dlgWho.hidden = !who;
       dlgMore.hidden = true;
@@ -540,7 +564,7 @@
         const voice = !who || (npc && npc.party) ? null : // the party's voices are their players'
           npc && st.who === undefined ? [hash(npc.id), npc.look.size] : [hash(who), 'm'];
         pencil(st.mark); learn(st.learn);
-        await say(who, typeof st.say === 'function' ? st.say(S) : st.say, st.quote || sense, voice);
+        await say(who, typeof st.say === 'function' ? st.say(S) : st.say, st.quote || sense, voice, faceOf(st, npc));
         continue;
       }
       if (st.menu) {
@@ -1196,6 +1220,7 @@
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     if (mode === 'world') updateWorld(dt);
     if (mode === 'battle' && bat) drawBattle(t); else if (mode === 'map' && chart) drawMap(t); else if (cur) drawWorld(t);
+    blink(t);
     if (cur && ticks++ % 15 === 0) soundScene();
     requestAnimationFrame(frame);
   }

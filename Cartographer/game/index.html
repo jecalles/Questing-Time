@@ -77,6 +77,9 @@ a { color: var(--gum); }
 .dlg { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; min-height: 72px; padding: 9px 12px 10px;
   background: rgba(42, 28, 56, .96); border: 2px solid var(--gum); border-radius: 6px; cursor: pointer; }
 .dlg .who { color: var(--gum); font: 15px var(--small); letter-spacing: .06em; text-transform: uppercase; }
+#dlg-face { position: absolute; left: 8px; top: 8px; width: 96px; height: 96px; image-rendering: pixelated; border: 2px solid var(--plum-3); border-radius: 4px; }
+#dlg-face[hidden] { display: none; }
+.dlg.faced { padding-left: 118px; min-height: 120px; }
 #dlg-more { position: absolute; right: 10px; bottom: 4px; color: var(--butter); animation: nod 1s steps(2) infinite; }
 @keyframes nod { 50% { transform: translateY(3px); } }
 .opts { display: grid; gap: 5px; margin-top: 7px; }
@@ -209,6 +212,8 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
 @media (max-width: 620px), (pointer: coarse) { .pad { display: flex; } }
 @media (max-width: 620px) {
   .stage { aspect-ratio: 3 / 4; }
+  .dlg.faced { padding-left: 12px; min-height: 72px; }
+  #dlg-face { left: -2px; top: auto; bottom: calc(100% + 4px); border-color: var(--gum); }
   .hud .where span { display: none; }
   .hud > div { padding: 1px 6px; }
   #toast { top: 40px; }
@@ -250,6 +255,7 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
     </div>
     <div id="toast" role="status" hidden></div>
     <div class="dlg" id="dlg" hidden>
+      <canvas id="dlg-face" width="48" height="48" aria-hidden="true" hidden></canvas>
       <div class="who" id="dlg-who"></div>
       <div id="dlg-text" aria-live="polite"></div>
       <div class="opts" id="dlg-opts"></div>
