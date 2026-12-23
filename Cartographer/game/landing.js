@@ -28,7 +28,7 @@ window.QT_LANDING = (() => {
     const tall = VW < VH * 1.1;
     const hy = Math.round(tall ? clamp(VH * 0.235, 58, 150) : VH * 0.36);          // the horizon
     const feet = tall ? hy + Math.round(clamp(VH * 0.26, 88, 130)) : VH - 17;      // where the party stands
-    return { tall, hy, feet, brow: feet - 27, city: Math.round(tall ? VW * 0.53 : VW * 0.68), party: Math.round(tall ? (VW - 195) / 2 + 10 : Math.max(VW * 0.3, Math.min(VW - 220, VW * 0.46))) };
+    return { tall, hy, feet, brow: feet - 27, city: Math.round(tall ? VW * 0.53 : VW * 0.68), party: Math.round(tall ? (VW - 195) / 2 + 10 : VW * 0.308), near: tall ? Math.min(1, VW / 195) : VW / 318 };
   }
   function clear(VW, VH) {
     const L = layout(VW, VH);
@@ -292,7 +292,7 @@ window.QT_LANDING = (() => {
 
   // ============================================================ the hilltop
   const TURF = PAL.grass, crest = (x) => 26 + Math.round(3.2 * Math.sin(x / 47 + 0.6) + 1.4 * Math.sin(x / 19));
-  const treeAt = (L) => L.party + (L.tall ? -4 : -19); // where the trunk stands. Upright, there is no more room to its left
+  const treeAt = (L) => L.party + Math.round(L.tall ? -4 : -19 * L.near); // where the trunk stands. Upright, there is no more room to its left
   function paintHill(VW, VH, L, snow) {
     const w = VW + 40, c = raw(w, VH - L.brow + 26), g = c.getContext('2d'), hh = c.height, r = rngFrom(hash('hill')), feet = L.feet - L.brow + 26;
     const ink = snow ? ['#a9bcd8', '#c6d3e8', '#dce6f3', '#eef3fb', '#ffffff'] : ['#3f8450', ...TURF.slice(1)];
@@ -533,12 +533,13 @@ window.QT_LANDING = (() => {
     lick(14, 31, 6, tip - 5, lean, '#ff8f38'); lick(9, 30, 2, 6 + (f % 3) * 2, -0.6, '#ff8f38'); lick(19, 30, 2, 8 + ((f + 1) % 3) * 2, 0.6, '#ff8f38'); lick(14, 31, 4.2, tip - 9, lean, '#ffd257'); lick(14, 31, 2.4, 7, 0, '#fff8d8');
     return c;
   }
-  // Where each of them is, along from the left end of the party and up from the grass.
-  const WIDE = { alistrassa: [-46, 3], lark: [11, 0], pudge: [62, 1], fire: [99, 3], golem: [119, -21], winkel: [135, 6], bob: [167, 4], iter: [201, 3] };
+  // Where each of them is, along from the right of the tree and up from the grass, on a screen 318 across. A wider or narrower
+  // one moves them apart or together, so that they fill it from side to side and nobody is off the end.
+  const WIDE = { winkel: [-82, 6], alistrassa: [-44, 3], lark: [10, 0], pudge: [58, 1], fire: [100, 3], golem: [116, -21], bob: [148, 4], iter: [187, 3] };
   // Upright there is not the width, so they are in two rows, and nobody is out of the picture.
-  const TALL = { alistrassa: [17, 0], lark: [51, 0], pudge: [86, 0], golem: [131, -20], winkel: [101, 24], fire: [129, 21], bob: [46, 31], iter: [160, 36] };
+  const TALL = { alistrassa: [17, 0], lark: [51, 0], pudge: [86, 0], golem: [129, -20], winkel: [97, 24], fire: [125, 21], bob: [45, 31], iter: [154, 36] };
   function party(ctx, T, v, B, still) {
-    const { L } = B, { VW } = v, near = L.tall ? 1 : clamp((VW - L.party - 14) / 200, 0.6, 1), PLACE = L.tall ? TALL : near === 1 ? WIDE : Object.fromEntries(Object.entries(WIDE).map(([n, [x, y]]) => [n, [x < 0 ? x : Math.round(x * near), y]])), x0 = L.party, y0 = L.feet, warm = clamp(B.lamps, 0, 1), show = (name, f, dx = 0, dy = 0) => { const [x, y] = PLACE[name]; ctx.drawImage(fig(B, name === 'fire' ? 'hearth' : name, f), x0 + x - FX + dx, y0 + y - FY + dy); };
+    const { L } = B, near = L.near, PLACE = Object.fromEntries(Object.entries(L.tall ? TALL : WIDE).map(([n, [x, y]]) => [n, [Math.round(x * near), y]])), x0 = L.party, y0 = L.feet, warm = clamp(B.lamps, 0, 1), show = (name, f, dx = 0, dy = 0) => { const [x, y] = PLACE[name]; ctx.drawImage(fig(B, name === 'fire' ? 'hearth' : name, f), x0 + x - FX + dx, y0 + y - FY + dy); };
     const shade = (name, rx, dx = 0) => { const [x, y] = PLACE[name]; ctx.globalAlpha = 0.28; blob(ctx, x0 + x + dx, y0 + y, rx, 2.4, () => '#28265c'); ctx.globalAlpha = 1; };
     const light = (x, y, q, col, a) => { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.drawImage(once('lamp' + q + col, () => bloom(q, col, 0.8)), Math.round(x - q), Math.round(y - q)); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; };
     for (const [n, q, d] of [['alistrassa', 15, 4], ['lark', 8], ['pudge', 14], ['iter', 15], ['golem', 13], ['winkel', 9], ['bob', 20]]) shade(n, q, d);
@@ -577,8 +578,8 @@ window.QT_LANDING = (() => {
     ctx.drawImage(once('blaze' + blaze, () => flames(blaze)), fx - 14, fy - 34);
     if (!still) for (let i = 0; i < 7; i++) { const b = T / 1700 + rnd2(i, 51), n = Math.floor(b), k = b - n; ctx.globalAlpha = 1 - k; R(ctx, Math.round(fx + (rnd2(i, n) - 0.5) * 12 + Math.sin(k * 7 + i) * 3), Math.round(fy - 14 - k * 32), 1, 1, k < 0.5 ? '#ffd87c' : '#ff8a48'); } ctx.globalAlpha = 1;
 
-    // Winkel, on the far side of it, writing
-    { const [x, y] = PLACE.winkel, w = T % 12000; ctx.save(); ctx.translate(x0 + x + (L.tall ? -FX : FX), y0 + y - FY); ctx.scale(L.tall ? 1 : -1, 1); ctx.drawImage(fig(B, 'winkel', still ? 0 : w > 9600 ? 2 : Math.floor(T / 240) & 1), 0, 0); ctx.restore(); }
+    // Winkel, writing
+    show('winkel', still ? 0 : T % 12000 > 9600 ? 2 : Math.floor(T / 240) & 1);
 
     // Bob drops ash. Once in a long while he stands up straight
     const b = still ? 0 : (T + 14000) % 100000, bf = b > 88000 && b < 95000 ? (b < 88500 || b > 94500 ? 1 : 2) : 0, bx = x0 + PLACE.bob[0], by = y0 + PLACE.bob[1]; show('bob', bf);
