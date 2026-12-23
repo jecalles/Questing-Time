@@ -33,7 +33,7 @@ window.QT_LANDING = (() => {
   function clear(VW, VH) {
     const L = layout(VW, VH);
     if (L.tall) { const y = L.feet + 38; return { x: 6, y, w: VW - 12, h: VH - y - 6 }; } // on the grass, under everybody
-    return { x: 6, y: 6, w: L.party - 2, h: L.feet - 52 }; // over the fields, above Ember
+    return { x: 6, y: 6, w: L.party - 2, h: L.feet - 52 }; // over the fields, above Alistrassa
   }
 
   // ============================================================== the sky
@@ -491,22 +491,6 @@ window.QT_LANDING = (() => {
       const ly = up ? 51 : 46; limb(g, 33, 45, 40, 52, 5, 4.4, T); limb(g, 40, 52, 46, ly + 2, 4.4, 3.4, T, 0.2); ell(g, 47, ly + 1, 2, 2, K, 0.4); // the lens, at arm's length
       blob(g, 51, ly - 1, 3.4, 3.6, (x, y, k) => (k > 0.55 ? G : x + y < 49 + ly ? '#ecfbff' : '#8fdcf4')); if (!up) { limb(g, 36, 46, 44, f ? 43 : 42, 4, 3, T, 0.4); ell(g, 45, f ? 43 : 42, 1.8, 1.8, K, 0.5); for (let j = 0; j < 5; j++) R(g, 46 + j, (f ? 42 : 41) + (j >> 1), 1, 1, j > 3 ? '#ffffff' : '#c8a050'); } else { ell(g, 40, 57, 2, 2, K); }
     },
-    /** Ember, out at the edge, with her back to nobody. 0 to 2 are her hands. Faces left, looking down at it. */
-    ember(g, f) {
-      const K = T4('#eccdb8'), H = T4('#5c3630'), C = T4('#4f6480'), B = T4('#5a4238');
-      // the braid, to her ankles, laid out along the grass
-      for (let i = 0; i < 22; i++) { const x = 44 + i, y = 52 + Math.round(18 * Math.min(1, (i / 9) ** 1.3) + (i > 10 ? Math.sin(i / 2.4) : 0)); R(g, x, y, 2, 3, H[i % 3 === 0 ? 0 : i % 3 === 1 ? 2 : 3]); } R(g, 65, 70, 3, 2, '#d85a4a'); R(g, 67, 71, 3, 1, H[2]);
-      limb(g, 40, 68, 30, 60, 9, 8, C); limb(g, 30, 60, 27, 69, 8, 6, C, -0.2); R(g, 24, 68, 6, 1, C[0]); R(g, 21, 69, 9, 5, B[2]); R(g, 21, 69, 8, 1, B[3]); R(g, 21, 73, 9, 1, B[0]); // baggy, cinched, and boots
-      cloth(g, [[50, 34, 45], [54, 32, 47], [66, 33, 48], [73, 33, 49]], C); R(g, 33, 64, 15, 2, C[0]); dots(g, [[38, 62, 4, 4]], '#b08a4c'); R(g, 34, 49, 8, 2, '#f6f2ea'); R(g, 36, 51, 2, 13, C[3]); R(g, 41, 66, 6, 5, '#7a5236'); R(g, 42, 65, 1, 4, '#c8ccd8'); R(g, 44, 64, 1, 4, '#d85a4a'); // the holster on her thigh, full of tools
-      const hy = [57, 56, 58][f]; limb(g, 40, 54, 34, 60, 6, 5, C); limb(g, 34, 60, 27, hy, 4.6, 3.6, C, 0.2); ell(g, 25, hy, 1.9, 1.9, K, 0.4); limb(g, 37, 55, 30, 53 + f, 4.6, 3.6, C, 0.5); ell(g, 28, 53 + f, 1.9, 1.9, K, 0.6);
-      R(g, 20, 51, 7, 6, '#8d8b9c'); R(g, 20, 51, 7, 1, '#d6d8e0'); R(g, 26, 52, 1, 5, '#5a5870'); dots(g, [[21, 53, 2, 2]], '#ffb050'); dots(g, [[24, 54, 1, 2], [22, 56, 3, 1]], '#4a4a66'); R(g, 27, 50 + f, 1, 4, '#e0c070'); // whatever it used to be
-      profile(g, 37, 42, -1, K, H); cloth(g, [[42, 40, 45], [52, 42, 47]], H); dots(g, [[31, 38, 2, 3], [33, 36, 3, 1]], H[2]);
-    },
-    /** What she has taken out of it so far, and the hammer. */
-    bits(g) {
-      limb(g, 40, 72, 58, 67, 2, 2, TRUNK, 0.4); cloth(g, [[62, 56, 64], [71, 58, 66]], STEEL); R(g, 56, 62, 8, 1, STEEL[3]);
-      for (const [x, y, c] of [[9, 72, '#d8a84c'], [15, 73, '#a3a6b8'], [19, 71, '#c8745a']]) { R(g, x - 1, y, 3, 1, c); R(g, x, y - 1, 1, 3, c); R(g, x, y, 1, 1, '#3a2c48'); } dots(g, [[12, 73, 2, 1], [5, 73, 3, 1]], '#d6d8e0'); dots(g, [[23, 73, 1, 1]], '#ffb050');
-    },
   };
   /** A squirrel, 12 by 11, looking left. */
   function squirrel(n, f) {
@@ -550,14 +534,14 @@ window.QT_LANDING = (() => {
     return c;
   }
   // Where each of them is, along from the left end of the party and up from the grass.
-  const WIDE = { ember: [-62, 5], alistrassa: [1, 2], lark: [37, 0], pudge: [77, 1], fire: [111, 3], golem: [127, -21], winkel: [144, 6], bob: [170, 4], iter: [201, 3] };
+  const WIDE = { alistrassa: [-46, 3], lark: [11, 0], pudge: [62, 1], fire: [99, 3], golem: [119, -21], winkel: [135, 6], bob: [167, 4], iter: [201, 3] };
   // Upright there is not the width, so they are in two rows, and nobody is out of the picture.
-  const TALL = { alistrassa: [17, 0], lark: [51, 0], pudge: [86, 0], golem: [130, -20], winkel: [107, 7], fire: [134, 10], ember: [26, 30], bob: [80, 31], iter: [160, 36] };
+  const TALL = { alistrassa: [17, 0], lark: [51, 0], pudge: [86, 0], golem: [131, -20], winkel: [101, 24], fire: [129, 21], bob: [46, 31], iter: [160, 36] };
   function party(ctx, T, v, B, still) {
-    const { L } = B, { VW } = v, near = L.tall ? 1 : clamp((VW - L.party - 14) / 200, 0.6, 1), PLACE = L.tall ? TALL : near === 1 ? WIDE : Object.fromEntries(Object.entries(WIDE).map(([n, [x, y]]) => [n, [Math.round(x * near), y]])), x0 = L.party, y0 = L.feet, warm = clamp(B.lamps, 0, 1), show = (name, f, dx = 0, dy = 0) => { const [x, y] = PLACE[name]; ctx.drawImage(fig(B, name === 'fire' ? 'hearth' : name, f), x0 + x - FX + dx, y0 + y - FY + dy); };
+    const { L } = B, { VW } = v, near = L.tall ? 1 : clamp((VW - L.party - 14) / 200, 0.6, 1), PLACE = L.tall ? TALL : near === 1 ? WIDE : Object.fromEntries(Object.entries(WIDE).map(([n, [x, y]]) => [n, [x < 0 ? x : Math.round(x * near), y]])), x0 = L.party, y0 = L.feet, warm = clamp(B.lamps, 0, 1), show = (name, f, dx = 0, dy = 0) => { const [x, y] = PLACE[name]; ctx.drawImage(fig(B, name === 'fire' ? 'hearth' : name, f), x0 + x - FX + dx, y0 + y - FY + dy); };
     const shade = (name, rx, dx = 0) => { const [x, y] = PLACE[name]; ctx.globalAlpha = 0.28; blob(ctx, x0 + x + dx, y0 + y, rx, 2.4, () => '#28265c'); ctx.globalAlpha = 1; };
     const light = (x, y, q, col, a) => { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.drawImage(once('lamp' + q + col, () => bloom(q, col, 0.8)), Math.round(x - q), Math.round(y - q)); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; };
-    for (const [n, q, d] of [['alistrassa', 15, 4], ['lark', 8], ['pudge', 14], ['iter', 15], ['golem', 13], ['winkel', 9], ['bob', 20], ['ember', 18, -2]]) shade(n, q, d);
+    for (const [n, q, d] of [['alistrassa', 15, 4], ['lark', 8], ['pudge', 14], ['iter', 15], ['golem', 13], ['winkel', 9], ['bob', 20]]) shade(n, q, d);
     { // where Bob sits is wet. It stays wet when he gets up
       const x = x0 + PLACE.bob[0] - 33, y = y0 + PLACE.bob[1] - 6; ctx.drawImage(wet(B), x, y);
       for (const [i, j, w, n] of [[9, 9, 3, 1], [14, 11, 4, 2], [22, 12, 3, 3], [12, 13, 2, 4]]) { const k = still ? 0.6 : 0.5 + 0.5 * Math.sin(T / 310 + n * 2.1); ctx.globalAlpha = warm * (0.3 + k * 0.5); R(ctx, x + i, y + j, w, 1, k > 0.6 ? '#ffd28a' : '#f0924c'); } // the fire, in the water
@@ -603,9 +587,8 @@ window.QT_LANDING = (() => {
 
     show('iter');
     if (!still) for (const [i, d] of [[-15, 0], [3, 0.4], [19, 0.7]]) { const k = wrap(T / 2600 + d, 1); if (k < 0.5) R(ctx, x0 + PLACE.iter[0] + 5 + i, y0 + PLACE.iter[1] - 45 + Math.round((k * 2) ** 2 * 40), 1, 2, mix('#8a80b8', B.near, 0.4)); } // it has not rained
-    { const [x, y] = PLACE.ember; ctx.drawImage(fig(B, 'bits'), x0 + x - FX, y0 + y - FY + 2); show('ember', still ? 0 : [0, 1, 0, 2, 0, 0, 1, 2][Math.floor(T / 330) % 8]); if (warm > 0.2) light(x0 + x - 13, y0 + y - 20, 10, '#ffa050', warm * 0.5); const k = (T % 17000) / 1100; if (!still && k < 1) { const px = x0 + x - 13 - k * 13, py = y0 + y - 23 - Math.sin(k * Math.PI) * 24 + k * 21; R(ctx, Math.round(px) - 1, Math.round(py), 3, 1, '#ffd87c'); R(ctx, Math.round(px), Math.round(py) - 1, 1, 3, '#ffd87c'); } } // that bit was under tension
 
-    sq(2, x0 + Math.round(35 * near), y0 - 7 + (still ? 0 : Math.floor(T / 180) % 9 === 0 ? -1 : 0), true); sq(3, x0 + Math.round(49 * near), y0 - 6 + (still ? 0 : Math.floor(T / 180) % 9 === 5 ? -1 : 0)); // Yes and No
+    const [gx, gy] = L.tall ? [82, 27] : [Math.round(21 * near), -7]; sq(2, x0 + gx, y0 + gy + (still ? 0 : Math.floor(T / 180) % 9 === 0 ? -1 : 0), true); sq(3, x0 + gx + (L.tall ? 14 : Math.round(14 * near)), y0 + gy + 1 + (still ? 0 : Math.floor(T / 180) % 9 === 5 ? -1 : 0)); // Yes and No
     { const k = still ? 1 : 1 + Math.sin(T / 130) * 0.05 + Math.sin(T / 57) * 0.04; light(fx, fy - 14, 84, '#ff8a3c', (0.1 + warm * 0.4) * k); light(fx, fy - 12, 30, '#ffc060', (0.14 + warm * 0.4) * k); }
   }
 
