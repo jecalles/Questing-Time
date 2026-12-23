@@ -19,7 +19,7 @@
  */
 window.QT_LANDING = (() => {
   const A = window.QT_ART, CH = window.QT_CHART, { R, blob, hash, rngFrom } = A;
-  const { cvs, rgb, mix, tones, selout, foliage, fall, lampsAt, rnd2, PAL, SLATE, ASHLAR, BONE } = A.kit;
+  const { settle, cvs, rgb, mix, tones, selout, foliage, fall, lampsAt, rnd2, PAL, SLATE, ASHLAR, BONE } = A.kit;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), wrap = (v, n) => ((v % n) + n) % n, ease = (k) => k * k * (3 - 2 * k);
   const smooth = (a, b, v) => ease(clamp((v - a) / (b - a), 0, 1));
 
@@ -606,7 +606,7 @@ window.QT_LANDING = (() => {
    * always part of the way from one of those to the next; what moves across the sky goes by the exact hour.
    */
   function draw(ctx, t, v) {
-    const { VW, VH, still } = v, set = v.hour == null ? 19.4 : wrap(v.hour, 24), wx = v.weather || null, at = (h) => bake(VW, VH, h, wx, !!v.bridged);
+    settle(); const { VW, VH, still } = v, set = v.hour == null ? 19.4 : wrap(v.hour, 24), wx = v.weather || null, at = (h) => bake(VW, VH, h, wx, !!v.bridged);
     if (still) { day.hour = set; return paint(ctx, t, v, at(set), set); }
     const hour = day.hour = later(set, t), step = Math.floor(hour * 6), k = hour * 6 - step;
     paint(ctx, t, v, at(step / 6), hour);

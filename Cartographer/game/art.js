@@ -2768,13 +2768,30 @@ window.QT_ART = (() => {
   /** How far a wet sky dims everything under it. */
   const greyed = () => mix('#ffffff', sky.kind === 'storm' ? '#8c96bc' : '#b4bfd8', Math.min(1, sky.amount * 1.3));
 
+  // The clock jumps when somebody travels or sleeps. The light does not: it goes forward from the old hour to the new one, in one to four and a half seconds.
+  const dusk = { to: null, from: 0, span: 0, run: 0, last: 0, age: 1e9, map: '', veil: '#ffffff', was: '#ffffff', shown: 12 };
+  /** The next picture is not a later moment of the last one: somebody has been at the title, and it may be another game. */
+  const settle = () => { dusk.to = null; };
+  /** The hour to light a map by. `k` is how much of the change has happened, 0 to 1. */
+  function easing(hour, t, map) {
+    const D = dusk, dt = clamp(t - D.last, 0, 100); D.last = t; D.age += dt; D.run += dt;
+    if (D.to == null || still) { D.to = D.from = hour; D.span = 0; D.age = 1e9; D.was = null; }
+    else if (hour !== D.to) { D.from = D.shown; D.span = wrap(hour - D.shown, 24); D.to = hour; D.was = D.veil; D.run = D.age = 0; }
+    else if (map !== D.map && D.age < 3500) { D.run = 0; D.age = 1e9; } // it began behind the curtain, on the way here: once more, where it can be seen
+    D.map = map;
+    const u = D.span ? clamp(D.run / clamp(700 + D.span * 350, 1000, 4500), 0, 1) : 1, k = u * u * (3 - 2 * u);
+    if (k === 1) D.was = null;
+    D.shown = k === 1 ? hour : wrap(D.from + D.span * k, 24);
+    return k;
+  }
+
   /**
    * Weather, light and anything overhead. v = { cx, cy, VW, VH, x0, x1, y0, y1, night, hour, weather }, in world pixels; `hour` runs 0 to 24.
    * `weather` is { kind: 'rain' | 'storm' | 'snow' | 'wind', amount: 0 to 1 }, or nothing for a clear day.
    */
   function drawOver(ctx, m, t, v) {
     const { cx, cy, VW, VH } = v, a = about(m), T = still ? 0 : t;
-    const hour = v.hour == null ? (v.night ? 23 : 12) : v.hour, lamps = lampsAt(hour);
+    const eased = easing(v.hour == null ? (v.night ? 23 : 12) : v.hour, t, m.id), hour = dusk.shown, lamps = lampsAt(hour);
     const wx = v.weather || null, wet = wx && (wx.kind === 'rain' || wx.kind === 'storm');
     sky.hour = hour; sky.kind = wx && m.outdoor ? wx.kind : ''; sky.amount = wx && m.outdoor ? wx.amount == null ? 0.6 : wx.amount : 0;
     sky.roofed = !!a.roofed; // the Station has a glass roof: daylight, but no clouds, no long shadows and no fireflies
@@ -2819,8 +2836,8 @@ window.QT_ART = (() => {
     ctx.globalCompositeOperation = 'multiply';
     if (light !== '#ffffff') R(ctx, 0, 0, VW, VH, light);
     if (mood) R(ctx, 0, 0, VW, VH, mood);
-    if (wet) R(ctx, 0, 0, VW, VH, greyed());
-    if (sky.kind === 'snow') R(ctx, 0, 0, VW, VH, mix('#ffffff', '#dbe4f4', sky.amount));
+    const veil = wet ? greyed() : sky.kind === 'snow' ? mix('#ffffff', '#dbe4f4', sky.amount) : '#ffffff'; // the weather's share of it comes and goes with the hour
+    dusk.veil = dusk.was ? mix(dusk.was, veil, eased) : veil; if (dusk.veil !== '#ffffff') R(ctx, 0, 0, VW, VH, dusk.veil);
     ctx.globalCompositeOperation = 'source-over';
     if (m.mist) { // Hamlet's shiny mist: two sheets, and things that glint in it
       lay(ctx, weather.mist, cx - T / 95, cy, VW, VH); ctx.globalAlpha = 0.7; lay(ctx, weather.mist, cx + 90 + T / 140, cy * 1.0 + 58, VW, VH); ctx.globalAlpha = 1;
@@ -3035,7 +3052,7 @@ window.QT_ART = (() => {
   /** Rain, snow or wind over a picture that is not a map. */
   function fall(ctx, T, wx, VW, VH, cx) { sky.kind = wx ? wx.kind : ''; sky.amount = wx ? wx.amount == null ? 0.6 : wx.amount : 0; if (sky.kind) falling(ctx, T, { cx, cy: 0, VW, VH }); }
   // The brushes, for landing.js, so that the hilltop is painted with the same hand.
-  const kit = { cvs, rgb, mix, tones, selout, foliage, glow, drift, lay, fall, lightAt, lampsAt, rnd2, PAL, SLATE, ASHLAR, BONE };
+  const kit = { settle, cvs, rgb, mix, tones, selout, foliage, glow, drift, lay, fall, lightAt, lampsAt, rnd2, PAL, SLATE, ASHLAR, BONE };
 
   return { art, buildArt, propAt, portrait, blitChar, lookFor, drawGround, buildings, drawOver, darkness, drawFight, icon, R, blob, hash, rngFrom, kit };
 })();
