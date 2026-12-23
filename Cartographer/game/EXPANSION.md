@@ -149,17 +149,14 @@ then Sound. Nothing in the game is told by sound alone.
   taverns; a goose honking far off, until you take it home.
 - **Four kinds of weather,** rain, storm, wind and snow, laid over the
   background. Birds and crickets go quiet in the wet.
-- **Seventy-five effects:** footsteps by surface, dice that rattle and land, coins,
+- **Eighty-five effects:** footsteps by surface, dice that rattle and land, coins,
   paper, pencil and ink, doors, wins and losses, the goose. Each speaker has
   their own murmur.
 - **One from canon:** the lute in Hamlet's mist, "a bad cover of itself". At the
   table only Iter heard it. In the game only a Drau does.
 
-**To come, with the places they belong to:**
-
-| Place | Music | Background and effects |
-|---|---|---|
-| Under the City | None, on purpose | Drips, your own footsteps coming back. Deeper, a trace of jazz from the Top End |
+- **Under the City has no tune,** on purpose: drips, your own footsteps coming
+  back and, in one place, something from further down.
 
 **Ideas not built yet for places that are:** each of the Five Families gets its
 own instrument for the City's waltz. The camp's tune gets one phrase for each
@@ -655,13 +652,28 @@ Each step can be played when it is done.
    not said what comes next, and nobody in the game says what that is. No tune
    plays, and in one place something can be heard from further down.
 
-That is the last of the chapters. The ideas under
-[Faces, names, light and comforts](#faces-names-light-and-comforts) have no step
-of their own yet.
+That is the last of the chapters. The landing screen, the one save and the
+character creator are built too.
 
-The **landing screen** is built. Then, when it is ready: **one save**, **the
-character creator** and **the public page**, in that order. See
-[The save, the player and the public page](#the-save-the-player-and-the-public-page).
+## What is left
+
+1. **[Playing together](#playing-together), first pass.** Two people try it,
+   then emotes, then a small service for the public page.
+2. **Trickster.** The one ability that does nothing in the game yet. The Sheet
+   says so.
+3. **The party's own lines.** No player has been asked yet. See
+   [The party](#the-party).
+4. **Listening.** Nobody has heard the voices yet.
+5. **Other machines.** A real phone, Safari and Firefox.
+6. **[The public page](#the-public-page).** It waits for John, the players, a DNS
+   record, and 5 above.
+
+**Small ideas, with no order:** Ellis's shop on the Red Line; an instrument for
+each of the Five Families in the City's waltz; a phrase for each of the party in
+the camp's tune, if their players like it.
+
+**Waiting for the table:** the Sharp Forest, and further down the caves. The
+party's places are brought up to date after each session.
 
 ## Decisions
 
