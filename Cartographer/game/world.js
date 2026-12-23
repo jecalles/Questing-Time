@@ -914,21 +914,18 @@ window.QT_WORLD = (() => {
       .fill(0, 0, 44, 8, 'С').fill(0, 8, 24, 3, 'У').fill(24, 7, 20, 8, 'Т').fill(28, 6, 12, 1, 'Т')
       .fill(2, 3, 2, 5, 'У').put(2, 3, 'Ч').fill(11, 3, 3, 5, 'Ф').put(14, 5, 'Ц').put(19, 4, 'Х')
       .fill(0, 11, 24, 4, 'У').house(1, 11, 6, 2, '6', { door: 2, doorCh: 'd', windows: [0, 4] }).house(10, 11, 7, 2, '5', { door: 3, doorCh: 'd', windows: [1, 5] })
-      .fill(0, 15, 44, 2, '=').fill(14, 17, 3, 2, '=').fill(4, 19, 26, 2, 'Í').fill(0, 21, 28, 2, 'É').put(20, 21, 'Э').put(28, 21, 'Ю')
+      .fill(0, 15, 43, 2, '=').fill(43, 15, 1, 2, 'U').fill(14, 17, 3, 2, '=').fill(4, 19, 26, 2, 'Í').fill(0, 21, 28, 2, 'É').put(20, 21, 'Э').put(28, 21, 'Ю')
       .put(16, 8, 'в').put(8, 8, 'Ш').put(5, 8, 'Ш').many('Я', [[1, 9], [19, 12], [21, 12]]).many('Щ', [[21, 8], [22, 8], [22, 9]])
       .put(34, 11, 'Ъ').many('Ы', [[30, 9], [32, 8], [39, 12]]).put(40, 9, 'Ь').put(27, 13, 'з').put(18, 18, '$').put(8, 10, 'г')
       .many('T', [[1, 18], [36, 18], [41, 20], [33, 21], [38, 23], [31, 24]]).many('t', [[8, 18], [22, 18], [30, 18], [35, 22], [42, 23]]).many(',', [[11, 17], [27, 17], [39, 18], [33, 19], [36, 21], [10, 23], [20, 24], [3, 24]])
       .done(),
-    warps: {
-      '43,15': { to: 'square', x: 6, y: 1, dir: 0, travel: 'The long road back to the City, with the sea behind you.' },
-      '43,16': { to: 'square', x: 7, y: 1, dir: 0, travel: 'The long road back to the City, with the sea behind you.' },
-    },
+    warps: {}, // the only way in or out is the railway: see `rail` on the place
     signs: {
       '27,13': 'BEACH. Open all year. The sea is not included.',
       '18,18': 'SEASIDE. Under it, scratched with a key: "All right, it IS nice."',
       '8,10': 'HARBOUR RULES. One: mind the edge. There is no two. There was somebody who was going to write a two.',
     },
-    bumps: { locked: 'They are all down on the quay.' },
+    bumps: { locked: 'They are all down on the quay.', coast: 'This road only goes round the farms above the town. The City\'s much too far to walk. You\'ll have to go by rail.' },
     enter: [{ if: (S) => !S.flags.netEnd && !S.flags.sawSea, then: [{ do: (S) => { S.flags.sawSea = true; } }, { who: '', say: 'There is a rope tied to the end of the railway. It goes over the road, and down the quay, and into the sea. It is tight.', made: true }] }],
   };
 
@@ -1390,7 +1387,8 @@ window.QT_WORLD = (() => {
       text: 'A fire by the road, two horses and a goose.', way: 'Go on past the goose lake.' },
     sharp: { sheet: 'shire', name: 'To the Sharp Forest', at: 'To the Sharp Forest', src: 'Lore/Sharp Forest.md',
       text: 'By the coast, and over the mountains.', way: 'It is a long way, and it is not built yet.' },
-    seaside: { sheet: 'shire', name: 'Seaside', at: 'Seaside', go: { map: 'seaside', x: 15, y: 19, dir: 3 }, src: 'Sessions/Session Five.md',
+    // `rail`: hours by train. Nobody walks to a place that has it, there or back (Ash, 23 December).
+    seaside: { sheet: 'shire', name: 'Seaside', at: 'Seaside', rail: 9, go: { map: 'seaside', x: 15, y: 19, dir: 3 }, src: 'Sessions/Session Five.md',
       text: 'There is a beach. People save up for the ticket.', way: 'The train goes there, when it goes. Ask at the Station.' },
     // The Cartographer has three candy forests, all guesses. This is the edge of the one the East Line goes by.
     candywood: { sheet: 'shire', name: 'The candy forest', at: [20300, 2400], go: { map: 'candywood', x: 18, y: 2, dir: 0 }, src: 'Lore/Places/Squishnestashire.md',
@@ -2801,6 +2799,9 @@ window.QT_WORLD = (() => {
   // ---------------------------------------------------------- the railway
   // All of these people are made up. What they say about the lines is the vault's.
   const signed = (key) => ({ do: (S, api) => { S.flags['pet:' + key] = true; if (S.flags['pet:west'] && S.flags['pet:north']) api.setQuest('petition', 3); } });
+  // Seaside is a day away. The one passenger train goes in the morning, so if you've missed it you wait. The trolley is slower, and goes when you do.
+  const morningTrain = (api, go) => { const late = api.hour() > 9 || api.hour() < 7; if (late) api.overnight(); return go(late ? 'You sleep on the platform, and catch the morning train. ' : ''); };
+  const byTrolley = (api, go) => { api.overnight(); return go(); };
   const fare = (map, x, y, dir, text) => ({ label: 'Climb in and ride. (20 copper)', leave: true, then: [(S, api) => (api.pay(20)
     ? [...(S.flags.rodeEmpty ? [] : [{ who: '', say: 'The car has no doors. You climb in over the side, and find that you\'re at the bottom of a very large bowl.', src: 'Lore/New Squishnesta.md#the-trains' }, { do: () => { S.flags.rodeEmpty = true; } }]), { do: () => api.ride(map, x, y, dir, text) }]
     : [{ who: '', say: 'You haven\'t got twenty copper. You could walk. People do.' }])] });
@@ -2879,7 +2880,7 @@ window.QT_WORLD = (() => {
         { label: 'I can help you carry that rope. (Ride to Seaside)', if: (S) => !S.flags.netEnd, leave: true, then: [
           { say: 'Could you? They told me to bring all the rope we\'ve got. It\'s a lot more than I thought we had.', made: true },
           { who: '', say: 'There\'s a trolley behind the Seaside train. It\'s a flat stone with a handle at each end that you pump up and down. You take one, and Wren takes the other.' },
-          { do: (S, api) => { S.flags.wrenUp = true; if (!S.quests.nets) api.setQuest('nets', 1); return api.ride('seaside', 24, 20, 3, 'It takes two hours, and now you know how much a railway\'s worth of rope weighs.'); } },
+          { do: (S, api) => { S.flags.wrenUp = true; if (!S.quests.nets) api.setQuest('nets', 1); return byTrolley(api, () => api.ride('seaside', 24, 20, 3, 'You and Wren take turns at the handle, right through the night and most of the next day. Now you know how much a railway\'s worth of rope weighs.')); } },
         ] },
       ]),
       shrug: 'I only do runes, sorry. Does it glow?',
@@ -3646,7 +3647,8 @@ window.QT_WORLD = (() => {
     northline: [{ who: '', say: 'It\'s an empty train car, going back for more onions. You can tell that somebody scrubs it every day, and that it doesn\'t help.', made: true, mark: ['northstop'] },
       { menu: [fare('northstop', 17, 13, 3, 'It takes most of an hour. You stand up once, to look. It\'s all one field, and then it\'s all another field.'), { label: 'Stay here.', leave: true }] }],
     seasideline: [(S) => [{ who: '', say: 'It\'s a train car with a roof, and windows, and two rows of seats. On the front it says SEASIDE. ' + (S.flags.netEnd ? 'Somebody\'s turned round the card in the window. It says NOW.' : 'A card in the window says NOT YET.'), src: 'Sessions/Session Four.md', mark: ['seaside'] },
-      ...(S.flags.netEnd ? [{ menu: [{ label: 'Take a seat, and go to Seaside. (2 silver)', leave: true, then: [(S2, api) => (api.pay(200) ? [{ do: () => api.ride('seaside', 15, 19, 3, 'You spend an hour and a half sitting down. All along the last bit you can see the sea, with the light on it.') }] : [{ who: '', say: 'You haven\'t got two silver. People save up for this.' }])] }, { label: 'Not today.', leave: true }] }] : [])]],
+      ...(S.flags.netEnd ? [{ menu: [{ label: 'Take a seat, and go to Seaside. (2 silver)', leave: true, then: [(S2, api) => (api.pay(200) ? [{ do: () => morningTrain(api, (wait) => api.ride('seaside', 15, 19, 3, wait + 'You spend the whole day sitting down, watching fields go by. All along the last bit you can see the sea, with the light on it.')) }] : [{ who: '', say: 'You haven\'t got two silver. People save up for this.' }])] }, { label: 'Not today.', leave: true }] }] : S.flags.wrenUp ? [{ who: '', say: 'Wren\'s trolley is behind it, where you left it.', made: true },
+        { menu: [{ label: 'Pump the handle. (Back to Seaside)', leave: true, then: [{ do: (S2, api) => byTrolley(api, () => api.ride('seaside', 24, 20, 3, 'You pump the handle right through the night and most of the next day. Without the rope it\'s nearly easy.')) }] }, { label: 'Not yet.', leave: true }] }] : [])]],
     eastline: [{ who: '', say: 'It\'s an empty train car, going back for more squash. It smells of squash, and of something else underneath. Is that toffee?', made: true, mark: ['candywood'] },
       { menu: [fare('candywood', 18, 2, 0, 'It takes not quite an hour. You get down at the sixth stop, and walk the last mile towards the smell.'), { label: 'Stay here.', leave: true }] }],
     // the candy forest
@@ -3729,9 +3731,9 @@ window.QT_WORLD = (() => {
     bathingcart: [{ who: '', say: 'It\'s a hut on wheels, for changing in. You can go right down to the sea without the sea seeing you.', made: true }],
     buffer: [(S) => [{ who: '', say: S.flags.netEnd ? 'This is the end of the line. There\'s a groove in the post, where the rope was. They\'ve painted round it.' : 'This is the end of the line. There\'s a rope tied to it. The other end goes across the street, and down the quay, and into the sea.', made: true }]],
     trolley: [(S) => (S.flags.wrenUp ? [{ who: '', say: 'It\'s Wren\'s trolley. It\'s a flat stone that floats above the track, with a handle at each end.', made: true },
-      { menu: [{ label: 'Pump the handle. (Back to the City)', leave: true, then: [{ do: (S2, api) => api.ride('station', 9, 4, 0, 'Somehow it\'s uphill in both directions.') }] }, { label: 'Not yet.', leave: true }] }] : [{ who: '', say: 'It\'s a railway trolley, with a handle at each end. There\'s a card on it: "Property of the railway. So are you, if you touch it."', made: true }])],
+      { menu: [{ label: 'Pump the handle. (Back to the City)', leave: true, then: [{ do: (S2, api) => byTrolley(api, () => api.ride('station', 9, 4, 0, 'You pump the handle right through the night and most of the next day. Somehow it\'s uphill in both directions.')) }] }, { label: 'Not yet.', leave: true }] }] : [{ who: '', say: 'It\'s a railway trolley, with a handle at each end. There\'s a card on it: "Property of the railway. So are you, if you touch it."', made: true }])],
     seasidehome: [{ who: '', say: 'It\'s the train to the City, the only one there is with seats. There\'s sand on all of them already.', src: 'Sessions/Session Four.md' },
-      { menu: [{ label: 'Take the train home. (Back to the City. You\'ve got a return ticket)', leave: true, then: [{ do: (S, api) => api.ride('station', 9, 4, 0, 'You mean to look out of the window all the way. You wake up at the Station.') }] }, { label: 'Not yet.', leave: true }] }],
+      { menu: [{ label: 'Take the train home. (Back to the City. You\'ve got a return ticket)', leave: true, then: [{ do: (S, api) => morningTrain(api, (wait) => api.ride('station', 9, 4, 0, wait + 'It takes all day. You mean to look out of the window the whole way. You wake up at the Station.')) }] }, { label: 'Not yet.', leave: true }] }],
     westhome: [(S) => [{ who: '', say: 'The car\'s full to the top with cabbages. There\'s room for one more, or for you.', made: true },
       { menu: [{ label: 'Climb in with the cabbages. (Back to the City)', leave: true, then: [{ do: (S2, api) => api.ride('station', 9, 9, 0, 'At the City end they weigh you with the cabbages, and write you down under "Other".') }] }, { label: 'Not yet.', leave: true }] }]],
     northhome: [(S) => [{ who: '', say: 'The car\'s full of onions, right up to the edge. They creak a little when it moves.', made: true },

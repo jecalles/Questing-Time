@@ -49,7 +49,7 @@ The Cartographer's positions are in metres, so journeys have real lengths:
 | City to the squirrel tree | 3.4 km | Under an hour |
 | Hamlet to the geese's lake | 11.6 km | A few hours |
 | City to Hamlet | 24 km | A long day (canon) |
-| City to Seaside | 34 km | Two days, or one train |
+| City to Seaside | 34 km on the drawn map | Nobody walks it. A day by train |
 
 Rail is fast but only runs in and out of the City. Canon says the lines are
 spokes, laid so that villages cannot organise

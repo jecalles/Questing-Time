@@ -180,7 +180,7 @@
     if (from === to) return '';
     const km = CHART.km(at(from), at(to));
     if (km < 1) return '';
-    const w = rail ? { clock: S.clock + CHART.byRail(km), nights: 0 } : CHART.walk(S.clock, CHART.hours(km));
+    const w = rail ? { clock: S.clock + (W.places[from].rail || W.places[to].rail || CHART.byRail(km)), nights: 0 } : CHART.walk(S.clock, CHART.hours(km));
     S.clock = w.clock;
     const dusk = nightfall(map);
     const pair = [from, to].sort().join('-'), been = rail ? (S.rode = S.rode || []) : S.walked;
@@ -725,6 +725,7 @@
     },
     rest() { if (S.health <= 2) S.health = 0; S.clock = CHART.morning(S.clock); goIn(); SND.fx('sleep'); drawMoonChip(); refreshHud(); },
     night: () => CHART.isNight(S.clock),
+    hour: () => S.clock % 24,
     heal(n) { S.health = Math.max(0, S.health - n); refreshHud(); },
     setQuest(id, stage) {
       S.quests[id] = stage;
@@ -1089,13 +1090,15 @@
         const p = W.places[id], sure = S.marks[id] === 'ink', here = cur.place.includes(id), km = CHART.km(at(cur.place.find((k) => W.places[k].sheet === p.sheet) || cur.place[0]), at(id)), need = CHART.hours(km);
         SND.fx('pick'); aim(id);
         const lines = [p.text];
+        const byRail = !here && (p.rail || W.places[cur.place[0]].rail); // too far to walk, there or back
         if (here) lines.push('You are here.');
+        else if (byRail) lines.push(`It's too far to walk. The train takes ${CHART.spell(byRail)}.`);
         else if (km < 1) lines.push('A few minutes from here.');
         else lines.push(`${sure ? '' : 'Something like '}${sure ? km.toFixed(1) : Math.round(km)} km. On foot, ${CHART.spell(need)}.`);
-        const can = sure && !here && p.go && cur.outdoor;
+        const can = sure && !here && !byRail && p.go && cur.outdoor;
         if (can && km >= 1) { const w = CHART.walk(S.clock, need); lines.push(`Set out now and you are there on day ${CHART.dayOf(w.clock)}, ${CHART.partOf(w.clock)}.`); }
         if (!sure) lines.push(`${p.sheet === 'shire' ? 'Somebody told you about it, so it may not be quite here. ' : ''}${p.way || ''}`);
-        if (sure && !here && !cur.outdoor) lines.push('Step outside first.');
+        if (sure && !here && !byRail && !cur.outdoor) lines.push('Step outside first.');
         el.replaceChildren(h('h2', { text: p.name }), ...lines.map((t) => h('p', { text: t })), h('div', { class: 'acts' },
           can ? h('button', { type: 'button', text: 'Walk there', onclick: () => done(id) }) : null,
           p.survey && sure ? h('button', { type: 'button', class: 'quiet', text: 'Scrape it off', onclick: () => { draw(id, 'off'); const s = chart.sheet; chart = null; list(s); } }) : null,

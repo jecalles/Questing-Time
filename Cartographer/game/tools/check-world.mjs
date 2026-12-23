@@ -57,6 +57,7 @@ for (const [id, m] of Object.entries(W.maps)) {
   for (const k of Object.keys(m.signs || {})) if ((at(...xy(k)) || {}).use !== 'sign') no(id, 'sign text with no sign at', k);
   for (const k of Object.keys(m.doors || {})) if ((at(...xy(k)) || {}).use !== 'door') no(id, 'somebody is behind a door that is not there, at', k);
   for (const [k, wp] of Object.entries(m.warps || {})) {
+    if (!wp.rail && [m, W.maps[wp.to]].some((x) => x && (x.place || []).some((q) => (W.places[q] || {}).rail)) && m !== W.maps[wp.to]) no(id, 'exit at', k, 'walks to or from a place that is too far to walk to');
     const to = W.maps[wp.to];
     if (solid(...xy(k))) no(id, 'exit on a solid tile at', k);
     if (!to || !W.legend[to.rows[wp.y][wp.x]] || W.legend[to.rows[wp.y][wp.x]].solid) no(id, 'exit at', k, 'lands somewhere solid');
