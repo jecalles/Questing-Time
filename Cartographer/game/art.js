@@ -21,32 +21,13 @@ window.QT_ART = (() => {
   const art = {};
   const cvs = (w, hh) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; return c; };
   const R = (g, x, y, w, hh, c) => { g.fillStyle = c; g.fillRect(x, y, w, hh); };
-  function speck(g, r, cols, n, w = 16, hh = 16) { for (let i = 0; i < n; i++) R(g, (r() * w) | 0, (r() * hh) | 0, 1, 1, cols[(r() * cols.length) | 0]); }
-  /** Speckle only what is already painted, so nothing strays onto transparent ground. */
-  function speckOn(g, r, cols, n) {
-    const w = g.canvas.width, hh = g.canvas.height, a = g.getImageData(0, 0, w, hh).data;
-    for (let i = 0; i < n * 4 && n > 0; i++) {
-      const x = (r() * w) | 0, y = (r() * hh) | 0;
-      if (a[(y * w + x) * 4 + 3] > 40) { R(g, x, y, 1, 1, cols[(r() * cols.length) | 0]); n--; }
-    }
-  }
   function blob(g, cx, cy, rx, ry, fn) {
     for (let y = Math.ceil(cy - ry); y <= cy + ry; y++) for (let x = Math.ceil(cx - rx); x <= cx + rx; x++) {
       const k = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
       if (k <= 1) { const c = fn(x, y, k); if (c) R(g, x, y, 1, 1, c); }
     }
   }
-  /** A one-pixel dark edge round whatever is drawn, so sprites read on any ground. */
-  function outline(c, col = '#1d1420') {
-    const g = c.getContext('2d'), w = c.width, hh = c.height;
-    const src = g.getImageData(0, 0, w, hh), a = src.data, edge = [];
-    const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < hh && a[(y * w + x) * 4 + 3] > 40;
-    for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) {
-      if (!solid(x, y) && (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1))) edge.push([x, y]);
-    }
-    for (const [x, y] of edge) R(g, x, y, 1, 1, col);
-    return c;
-  }
+
   // ---------------------------------------------------------- the palette
   // Warm light, cool shadows. Every ramp runs dark to light, and its darkest
   // steps lean to blue or plum, never to black.
@@ -146,7 +127,7 @@ window.QT_ART = (() => {
       return (p(a, b) * (1 - u) + p(a + 1, b) * u) * (1 - v) + (p(a, b + 1) * (1 - u) + p(a + 1, b + 1) * u) * v;
     };
   };
-  const patch = noise2('patch', 32), grain = noise2('grain', 8), fine = noise2('fine', 4);
+  const patch = noise2('patch', 32), grain = noise2('grain', 8), fine = noise2('fine', 4), low = noise2('low', 16);
   const wob = [0, 1, 2, 3].map((i) => noise1('edge' + i, 8, 1.4, 4.4)), blade = noise1('blade', 2, -0.9, 0.9);
 
   const TURF = { grass: 1, grass2: 1, darkturf: 1 };
@@ -220,18 +201,231 @@ window.QT_ART = (() => {
     creep(g, m, wx, wy, p[0], p[1]);
   }
 
-  /** Ground kinds that change with their neighbours. Anything not here is one plain tile. */
+  const rnd2 = (x, y) => { let k = Math.imul(x + 911, 374761393) ^ Math.imul(y + 577, 668265263); k = Math.imul(k ^ (k >>> 13), 1274126177); return ((k ^ (k >>> 16)) >>> 8 & 1023) / 1023; };
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const pick4 = (ramp, v) => ramp[clamp(Math.round(v), 0, ramp.length - 1)];
+
+  // Which kinds a kind has an edge against.
+  const NAMES = ['grass', 'grass2', 'darkturf', 'road', 'cobble', 'cobble2', 'brick', 'water', 'bridge', 'crops', 'wheat', 'floor', 'floor_broken', 'hole', 'rug', 'mat', 'void', 'wallcap', 'wallface', 'wallshelf',
+    'wall', 'wall_window', 'wall_boarded', 'door', 'roof_thatch', 'roof_drum', 'roof_store', 'roof_pink', 'roof_mustard', 'roof_faded'];
+  const only = (...n) => Object.fromEntries(n.map((k) => [k, 1]));
+  const allBut = (...n) => Object.fromEntries(NAMES.filter((k) => !n.includes(k)).map((k) => [k, 1]));
+  const SAND = only('road'), BRIDGE = only('bridge'), WATER = only('water'), INWALL = only('wallface', 'wallshelf'), CAPS = only('wallcap', 'void');
+
+  /** Rounded stones, packed. Each has its own tone and is lit from the top left. */
+  function paintStones(g, wx, wy, ramp, size = 8) {
+    const n = SPAN / size, pt = (a, b) => { const A = ((a % n) + n) % n, B = ((b % n) + n) % n; return [(a + 0.5 + (b & 1 ? 0.5 : 0) + (rnd2(A, B) - 0.5) * 0.45) * size, (b + 0.5 + (rnd2(B + 50, A) - 0.5) * 0.4) * size, rnd2(A + 90, B)]; };
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const X = wx + x + 0.5, Y = wy + y + 0.5, a = Math.floor(X / size), b = Math.floor(Y / size);
+      let d1 = 99, d2 = 99, q = null;
+      for (let i = -2; i <= 1; i++) for (let k = -1; k <= 1; k++) { const o = pt(a + i, b + k), d = Math.hypot((X - o[0]) * 0.92, (Y - o[1]) * 1.12); if (d < d1) { d2 = d1; d1 = d; q = o; } else if (d < d2) d2 = d; }
+      const gap = d2 - d1, face = -(X - q[0]) * 0.5 - (Y - q[1]);
+      R(g, x, y, 1, 1, gap < 0.95 ? ramp[0] : gap < 2 && face < -0.6 ? ramp[1] : gap < 2.6 && face > 1.7 ? ramp[4] : ramp[q[2] > 0.72 ? 3 : 2]);
+    }
+  }
+  function dust(g, m, wx, wy, tone, far) { // whatever lies next door, trodden in
+    if (m) for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const d = depth(m, x, y, wx, wy, 5) + 1; if (d <= 0) R(g, x, y, 1, 1, tone(wx + x, wy + y)); else if (d < far && rnd2(wx + x, wy + y) > 0.35 + d / far * 0.6) R(g, x, y, 1, 1, tone(wx + x, wy + y)); }
+  }
+  const sandAt = (X, Y) => PAL.path[grain(X, Y) > 0.55 ? 3 : 2];
+
+  const COBBLE = ['#ab9fb0', '#bbafbb', '#c9bdc3', '#d2c8ca', '#ded5d3'], SUGAR = ['#8d5f86', '#aa7ba0', '#c497b4', '#d2a9c0', '#f0cfda'];
+  const BRICK = ['#7e4350', '#a84f4a', '#c4614f', '#d67a5c', '#eb9f78'];
+  const SEA = ['#3a86c4', '#4596cf', '#66b5de', '#98d9e6', '#ecfbf4'], EARTH = ['#5c3d52', '#7f5350', '#a5714f', '#c08d5e'];
+  const SOIL = ['#69404a', '#855049', '#9f6850', '#b57f5c'];
+  const WHEAT = ['#9b6a3e', '#c18a3f', '#dcae4a', '#f0cb63', '#fbe58f'];
+  const BOARD = ['#7b4a3e', '#a76f49', '#c08a58', '#cd9a66', '#dcb07c'];
+  const ROOM = ['#54333f', '#8a5642', '#cdae90', '#ecd6ae', '#f8e8c6'];
+
+  function paintBrick(g, wx, wy, m) {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const X = wx + x, Y = wy + y, row = Y >> 2, a = X + (row & 1 ? 4 : 0), n = (a >> 3) & 15, i = a & 7, k = Y & 3, tone = rnd2(n + 200, row), worn = grain(X, Y);
+      R(g, x, y, 1, 1, i === 7 || k === 3 ? BRICK[0] : tone > 0.93 ? mix(BRICK[1], '#e9a0c0', 0.45) : k === 0 && worn > 0.4 ? BRICK[tone > 0.5 ? 4 : 3] : BRICK[tone > 0.66 ? 3 : tone > 0.22 ? 2 : 1]);
+      if (worn < 0.24 && (i > 5 || k === 3)) R(g, x, y, 1, 1, PAL.grass[1]); // moss in the joints
+    }
+    creep(g, m, wx, wy, BRICK[0], null);
+  }
+
+  /** Water: turf, a bank where it faces us, foam, the shallows, then the deep. */
+  function paintWater(g, wx, wy, m, br, f) {
+    const w = f * 1.571;
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const X = wx + x, Y = wy + y, d = m ? depth(m, x, y, wx, wy, 9) : 99;
+      if (d <= 0) {
+        const down = depth(m, x, y + 1, wx, wy, 9) > 0, side = depth(m, x + 1, y, wx, wy, 9) > 0 || depth(m, x - 1, y, wx, wy, 9) > 0, up = depth(m, x, y - 1, wx, wy, 9) > 0;
+        R(g, x, y, 1, 1, down ? PAL.grass[0] : up ? PAL.grass[4] : side ? PAL.grass[1] : turfAt(X, Y));
+        continue;
+      }
+      const n = m & 1 ? y - wob[0][X & 127] - blade[X & 127] : 99;
+      if (n <= 4 && d > n - 2.5) { R(g, x, y, 1, 1, n < 1 ? EARTH[0] : n < 2.2 ? EARTH[rnd2(X, 5) > 0.6 ? 3 : 2] : n < 3.2 ? EARTH[rnd2(X >> 1, 6) > 0.7 ? 2 : 1] : EARTH[0]); continue; }
+      const s = m & 1 ? Math.min(d, n - 4) : d, lap = Math.sin((X + Y) * 0.19 + w) * 0.7;
+      let c;
+      if (s < 1.2 + lap) c = SEA[4];
+      else if (s < 3.4 + lap * 0.6) c = SEA[3];
+      else if (s < 6.2 + lap * 0.5) c = SEA[2];
+      else { const v = patch(X + 20, Y) * 0.6 + grain(X, Y) * 0.4; c = SEA[v > 0.5 ? 1 : 0]; }
+      R(g, x, y, 1, 1, c);
+    }
+    const r = rngFrom(hash(`rip${wx},${wy}`)); // ripples, each out for three beats in four
+    for (let i = 0; i < 3; i++) {
+      const x = 1 + ((r() * 9) | 0), y = 1 + ((r() * 13) | 0), n = 3 + ((r() * 3) | 0), beat = (r() * 4) | 0, k = (f + beat) & 3;
+      if (k === 3 || (m && depth(m, x, y, wx, wy, 9) < 7) || (m && depth(m, x + n, y, wx, wy, 9) < 7)) continue;
+      R(g, x + (k === 1 ? 1 : 0), y, n, 1, SEA[2]); if (n > 3) R(g, x + 1 + (k === 1 ? 1 : 0), y + 1, n - 3, 1, SEA[2]); if (k === 1) R(g, x + 2, y, 2, 1, SEA[3]);
+    }
+    if (br & 1) { // the side of the bridge, and its arch
+      const S = PAL.stone;
+      for (let y = 0; y < 9; y++) for (let x = 0; x < 16; x++) { const X = (wx + x) & 31, arch = ((X - 15.5) / 11) ** 2 + ((y - 9) / 6.5) ** 2 < 1; if (!arch) R(g, x, y, 1, 1, y === 0 ? S[2] : ((X + (y >> 2) * 4) & 7) === 0 || (y & 3) === 3 ? S[0] : S[1]); else R(g, x, y, 1, 1, '#2f4f86'); }
+      R(g, 0, 9, 16, 3, 'rgba(38,52,120,.35)');
+    }
+  }
+  function paintBridge(g, wx, wy, m, dry) {
+    const S = PAL.stone;
+    paintStones(g, wx, wy, [S[0], S[1], S[2], '#c6c0ca', S[3]], 8);
+    if (m & 1) { R(g, 0, 0, 16, 6, S[2]); R(g, 0, 0, 16, 1, S[3]); R(g, 0, 4, 16, 1, S[1]); R(g, 0, 5, 16, 1, S[0]); for (let x = 0; x < 16; x += 8) R(g, x + ((wx >> 1) & 7), 1, 1, 4, S[1]); R(g, 0, 6, 16, 1, SHADOW); }
+    if (m & 4) { R(g, 0, 11, 16, 5, S[2]); R(g, 0, 10, 16, 1, S[0]); R(g, 0, 11, 16, 1, S[3]); R(g, 0, 15, 16, 1, S[1]); for (let x = 0; x < 16; x += 8) R(g, x + ((wx >> 1) & 7), 12, 1, 3, S[1]); }
+    if (dry) for (let y = 0; y < 16; y++) { // the broken end: somebody dropped it
+      const cut = 5 + Math.round(blade[(y * 3) & 127] * 3 + (y % 5));
+      R(g, 0, y, cut, 1, SEA[y % 7 === 2 ? 2 : 1]); R(g, cut, y, 1, 1, S[0]); R(g, cut + 1, y, 1, 1, S[3]); if (y % 6 === 1) R(g, 1 + (y % 4), y, 2, 1, S[1]);
+    }
+  }
+
+  function paintCrops(g, wx, wy, m) {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const X = wx + x, Y = wy + y, k = Y & 7, v = fine(X, Y); R(g, x, y, 1, 1, k === 7 || k === 0 ? SOIL[0] : k === 1 ? SOIL[v > 0.5 ? 1 : 0] : k < 5 ? SOIL[v > 0.62 ? 3 : 2] : SOIL[v > 0.7 ? 2 : 1]); }
+    creep(g, m, wx, wy, SOIL[0], SOIL[1]);
+    const L = PAL.leaf;
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { // a turnip to a space, all the same: it is that kind of farm
+      const x = i * 8, y = j * 8, big = rnd2(wx + x, wy + y) > 0.3 ? 1 : 0;
+      if (m && depth(m, x + 4, y + 3, wx, wy) < 2.5) continue;
+      R(g, x + 1, y + 6, 6, 1, SOIL[0]);
+      R(g, x + 3, y + 4, 3, 2, '#e58fb4'); R(g, x + 3, y + 5, 2, 1, '#f8e2dc'); R(g, x + 5, y + 4, 1, 2, '#b8689a');
+      R(g, x + 1, y + 2, 6, 2, L[2]); R(g, x + 2, y + 1, 4, 1, L[3]); R(g, x, y + 3, 2, 2, L[1]); R(g, x + 6, y + 3, 2, 2, L[1]); R(g, x + 3, y, 2, 2, L[4]); R(g, x + 1, y + 1, 1, 1, L[3]);
+      if (big) { R(g, x + 6, y + 1, 1, 1, L[3]); R(g, x + 3, y + 3, 2, 1, L[3]); } else R(g, x + 4, y + 3, 1, 1, L[1]);
+    }
+  }
+  function paintWheat(g, wx, wy, m, _, f) {
+    const lean = f - 1;
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const X = wx + x, Y = wy + y;
+      if (m && depth(m, x, y, wx, wy) <= 0) { R(g, x, y, 1, 1, turfAt(X, Y)); continue; }
+      const front = m & 4 ? 15 - y - wob[1][X & 127] - blade[X & 127] : 99, h = X - (((Y + 40) & 7) < 4 ? lean : 0), col = h >> 1;
+      const at = Y + ((rnd2(col & 63, 9) * 8) | 0), lap = at & 7, t = rnd2(col & 63, at >> 3);
+      let v = lap < 4 ? 3 - (h & 1) * 0.9 + (lap === 0 ? 0.8 : 0) + (t - 0.5) : lap < 6 ? 1.6 : 1;
+      if (front < 6) v = front < 1 ? 0 : (X & 1 ? 1.7 : 0.6) + (front > 4.5 ? 1 : 0);       // stalks, where the field faces us
+      if (m & 1 && y - wob[0][X & 127] - blade[X & 127] < 2) v = X & 1 ? 4 : 3;                  // ears against the grass behind
+      if (m & 2 && 15 - x - wob[3][Y & 127] < 1.5) v -= 1;
+      R(g, x, y, 1, 1, pick4(WHEAT, v));
+    }
+    if (m & 4) for (let x = 0; x < 16; x++) { const e = 16 - Math.ceil(wob[1][(wx + x) & 127] + blade[(wx + x) & 127]); R(g, x, e, 1, 2, PAL.grass[0]); }
+  }
+  function paintStain(g, wx, wy, m) {
+    paintTurf(g, wx, wy, false);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const d = depth(m, x, y, wx, wy, 9); if (d > 0.9) R(g, x, y, 1, 1, mix(turfAt(wx + x, wy + y), '#6b3148', fine(wx + x, wy + y) > 0.55 ? 0.72 : 0.84)); else if (d > -0.4 && rnd2(wx + x, y) > 0.4) R(g, x, y, 1, 1, mix(turfAt(wx + x, wy + y), '#6b4048', 0.45)); }
+  }
+
+  // indoors
+  function boards(g, wx, wy, m) {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const X = wx + x, Y = wy + y, row = (Y >> 3) & 15, k = Y & 7, end = (X + row * 37) & 63, streak = grain((X >> 1) + row * 9, Y * 3), plank = rnd2(((X + row * 37) >> 6) & 1, row);
+      let v = 2 + (plank > 0.6 ? 0.6 : 0) + (streak > 0.62 ? 0.7 : streak < 0.3 ? -0.55 : 0);
+      if (k === 0) v = 3.6; if (k === 7 || end === 0) v = 0.4; if (end === 1 && k > 0) v = 3;
+      R(g, x, y, 1, 1, pick4(BOARD, v));
+      if ((end === 3 || end === 61) && (k === 2 || k === 5)) R(g, x, y, 1, 1, BOARD[0]);
+    }
+    if (m & 1) { R(g, 0, 0, 16, 4, 'rgba(84,40,72,.30)'); R(g, 0, 4, 16, 2, 'rgba(84,40,72,.14)'); }
+  }
+  function paintBroken(g, wx, wy, m) {
+    boards(g, wx, wy, m);
+    const r = rngFrom(hash(`brk${wx},${wy}`));
+    for (let i = r() < 0.42 ? 0 : r() < 0.8 ? 1 : 2; i > 0; i--) { // a gap, with splinters
+      const x = 1 + ((r() * 7) | 0), y = ((r() * 2) | 0) * 8 + 1, n = 5 + ((r() * 4) | 0);
+      for (let k = 0; k < 6; k++) { const a = x + ((r() * 2.5) | 0), b = n - ((r() * 3) | 0); R(g, a, y + k, b, 1, k === 0 ? '#3a2036' : '#4b2b3e'); if (r() > 0.5) R(g, a + b, y + k, 1, 1, BOARD[4]); }
+    }
+    for (let i = 0; i < 4; i++) { const x = (r() * 14) | 0, y = (r() * 14) | 0; R(g, x, y, 2, 1, i & 1 ? '#a884c4' : BOARD[4]); R(g, x + 1, y + 1, 1, 1, i & 1 ? '#8661a8' : BOARD[1]); }
+  }
+  function paintHole(g, wx, wy, m) {
+    paintBroken(g, wx, wy, m);
+    blob(g, 7.5, 8, 7.8, 7.2, (x, y, k) => (k > 0.8 + rnd2(x, y) * 0.25 ? null : k > 0.62 ? (y < 8 ? BOARD[1] : BOARD[4]) : k > 0.45 ? '#4b2b46' : '#2c1a36'));
+    for (const [x, y] of [[5, 9], [9, 8]]) R(g, x, y, 1, 1, '#d59be8'); // something down there is looking back
+  }
+  function paintRug(g, wx, wy, m) {
+    const C = ['#7c3358', '#a8426a', '#c65a78', '#f2c668'];
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const X = (wx + x) & 15, Y = (wy + y) & 15, d = Math.abs(X - 7.5) + Math.abs(Y - 7.5); R(g, x, y, 1, 1, d < 2.2 ? C[3] : d < 5 ? C[2] : d > 12 ? C[2] : (X + Y) & 1 ? C[1] : mix(C[1], C[0], 0.25)); }
+    const trim = (x, y, w, hh, a, b) => { R(g, x, y, w, hh, a); };
+    if (m & 1) { trim(0, 0, 16, 1, C[0]); trim(0, 1, 16, 1, C[3]); trim(0, 2, 16, 1, C[0]); } if (m & 4) { trim(0, 13, 16, 1, C[0]); trim(0, 14, 16, 1, C[3]); trim(0, 15, 16, 1, C[0]); }
+    for (const [bit, x, k] of [[8, 0, 1], [2, 13, -1]]) if (m & bit) for (let y = 0; y < 16; y++) { R(g, x, y, 3, 1, C[0]); R(g, k > 0 ? 2 : 13, y, 1, 1, C[3]); if (y & 1) R(g, k > 0 ? 0 : 15, y, 1, 1, '#f7e3c0'); else R(g, k > 0 ? 0 : 15, y, 1, 1, BOARD[1]); }
+  }
+  function paintMat(g, wx, wy, m) {
+    boards(g, wx, wy, 0);
+    R(g, 0, 0, 16, 16, 'rgba(255,236,170,.30)'); // daylight, or the lamp over the door
+    const a = m & 8 ? 2 : 0, b = m & 2 ? 14 : 16;
+    R(g, a, 4, b - a, 10, '#5d8a64'); R(g, a, 4, b - a, 1, '#86b27a'); R(g, a, 13, b - a, 1, '#3f6558');
+    for (let x = a + 1; x < b - 1; x += 2) R(g, x, 6, 1, 6, '#76a270');
+    if (m & 8) R(g, a, 4, 1, 10, '#86b27a'); if (m & 2) R(g, b - 1, 4, 1, 10, '#3f6558');
+  }
+  function paintWallface(g, wx, wy) {
+    R(g, 0, 0, 16, 16, ROOM[3]);
+    for (let y = 2; y < 11; y++) for (let x = 0; x < 16; x++) { const v = grain(wx + x, y * 3); if (v > 0.62) R(g, x, y, 1, 1, ROOM[4]); }
+    R(g, 0, 0, 16, 2, ROOM[1]); R(g, 0, 0, 16, 1, PAL.timber[2]); R(g, 0, 2, 16, 2, ROOM[2]);
+    R(g, 0, 10, 16, 6, ROOM[1]); R(g, 0, 10, 16, 1, PAL.timber[3]); R(g, 0, 15, 16, 1, ROOM[0]); // panelling
+    for (let x = 3; x < 16; x += 4) R(g, x, 11, 1, 4, ROOM[0]);
+    if (!((wx >> 4) & 3)) { R(g, 0, 0, 3, 16, PAL.timber[1]); R(g, 0, 0, 1, 16, PAL.timber[2]); R(g, 3, 2, 1, 8, ROOM[2]); }
+  }
+  const JARS = ['#6fd3a4', '#ff8ab4', '#ffd166', '#7fc0ee', '#e98a4a', '#b79cf0', '#f7ecd0', '#d2574a'];
+  function jars(g, r, x0, x1, y) { // a row of bottles and jars standing on y
+    for (let x = x0; x < x1 - 1;) { const c = JARS[(r() * 8) | 0], h = 2 + ((r() * 2.6) | 0); if (r() > 0.13) { R(g, x, y - h, 2, h, c); R(g, x + 1, y - h, 1, h, mix(c, '#4a3070', 0.3)); R(g, x, y - h, 1, 1, '#fffaf0'); if (h > 3) R(g, x, y - h - 1, 1, 1, '#c5935c'); } x += 3; }
+  }
+  function paintWallshelf(g, wx, wy) {
+    paintWallface(g, 16, wy);
+    const r = rngFrom(hash(`jar${wx},${wy}`));
+    R(g, 0, 1, 16, 13, '#6b4146');
+    for (const y of [7, 13]) { jars(g, r, 1, 15, y); R(g, 0, y, 16, 1, PAL.timber[3]); R(g, 0, y + 1, 16, 1, PAL.timber[0]); }
+  }
+  function paintCap(g, wx, wy, m) {
+    R(g, 0, 0, 16, 16, '#38253f');
+    for (let y = 0; y < 16; y += 4) for (let x = ((wy + y) >> 2) & 1 ? 0 : 4; x < 16; x += 8) { R(g, x, y, 7, 3, '#402b48'); }
+    const T = PAL.timber;
+    if (m & 1) { R(g, 0, 0, 16, 3, T[1]); R(g, 0, 0, 16, 1, T[2]); R(g, 0, 3, 16, 1, '#2a1a32'); }
+    if (m & 4) { R(g, 0, 12, 16, 4, T[1]); R(g, 0, 12, 16, 1, T[3]); R(g, 0, 11, 16, 1, '#2a1a32'); }
+    if (m & 8) { R(g, 0, 0, 3, 16, T[1]); R(g, 0, 0, 1, 16, T[2]); R(g, 3, 0, 1, 16, '#2a1a32'); }
+    if (m & 2) { R(g, 13, 0, 3, 16, T[1]); R(g, 13, 0, 1, 16, T[3]); R(g, 12, 0, 1, 16, '#2a1a32'); }
+    if (m & 32 && !(m & 6)) { R(g, 13, 12, 3, 4, T[1]); R(g, 13, 12, 3, 1, T[3]); R(g, 13, 12, 1, 4, T[3]); }
+    if (m & 64 && !(m & 12)) { R(g, 0, 12, 3, 4, T[1]); R(g, 0, 12, 3, 1, T[3]); }
+    if (m & 16 && !(m & 3)) { R(g, 13, 0, 3, 3, T[1]); R(g, 13, 0, 1, 3, T[3]); }
+    if (m & 128 && !(m & 9)) { R(g, 0, 0, 3, 3, T[1]); }
+  }
+
+  /**
+   * How each kind of ground is painted: paint(g, wx, wy, m, m2, frame). `m`
+   * is which neighbours are in `joins`, `m2` which are in `also`.
+   */
   const GROUND = {
     grass: { id: 1, paint: (g, wx, wy) => paintTurf(g, wx, wy, false) },
     grass2: { id: 2, paint: (g, wx, wy) => paintTurf(g, wx, wy, true) },
     road: { id: 3, joins: TURF, paint: paintPath },
+    cobble: { id: 4, joins: TURF, also: SAND, paint: (g, wx, wy, m, m2) => { paintStones(g, wx, wy, COBBLE); dust(g, m2, wx, wy, sandAt, 5); creep(g, m, wx, wy, COBBLE[0], null); } },
+    cobble2: { id: 5, joins: TURF, paint: (g, wx, wy, m) => { paintStones(g, wx, wy, SUGAR); const r = rngFrom(hash(`sug${wx},${wy}`)); for (let i = 0; i < 5; i++) R(g, (r() * 16) | 0, (r() * 16) | 0, 1, 1, i & 1 ? '#ffe9f2' : '#ff9cc2'); creep(g, m, wx, wy, SUGAR[0], null); } },
+    brick: { id: 6, joins: TURF, paint: paintBrick },
+    water: { id: 7, joins: allBut('water', 'bridge'), also: BRIDGE, frames: 4, paint: paintWater },
+    bridge: { id: 8, joins: WATER, paint: paintBridge },
+    crops: { id: 9, joins: allBut('crops'), paint: paintCrops },
+    wheat: { id: 10, joins: allBut('wheat'), frames: 3, paint: paintWheat },
+    darkturf: { id: 11, joins: allBut('darkturf'), paint: paintStain },
+    floor: { id: 12, joins: INWALL, paint: boards },
+    floor_broken: { id: 13, joins: INWALL, paint: paintBroken },
+    hole: { id: 14, joins: INWALL, paint: paintHole },
+    rug: { id: 15, joins: allBut('rug'), paint: paintRug },
+    mat: { id: 16, joins: CAPS, paint: paintMat },
+    wallface: { id: 17, paint: paintWallface },
+    wallshelf: { id: 18, paint: paintWallshelf },
+    wallcap: { id: 19, joins: allBut('wallcap', 'void'), paint: paintCap },
   };
   const kept = new Map();
-  function groundTile(kind, x, y, near) {
+  function groundTile(kind, x, y, near, frame = 0) {
     const G = GROUND[kind], m = G.joins && near ? maskOf(near, G.joins) : 0;
-    const key = ((G.id * 256 + m) * 8 + (y & 7)) * 8 + (x & 7);
+    let m2 = G.also && near ? maskOf(near, G.also) & 15 : 0;
+    if (kind === 'bridge' && near && !near(-1, 0)) m2 = 1;
+    const key = ((((G.id * 256 + m) * 16 + m2) * 4 + frame) * 8 + (y & 7)) * 8 + (x & 7);
     let c = kept.get(key);
-    if (!c) { c = cvs(16, 16); G.paint(c.getContext('2d'), (x & 7) * 16, (y & 7) * 16, m); kept.set(key, c); }
+    if (!c) { c = cvs(16, 16); G.paint(c.getContext('2d'), (x & 7) * 16, (y & 7) * 16, m, m2, frame); kept.set(key, c); }
     return c;
   }
 
@@ -239,7 +433,14 @@ window.QT_ART = (() => {
   // world.js lays a house as rows of roof over two rows of wall. Here the
   // whole house is painted once for its size, a cell wider all round so the
   // eaves and the shade can fall outside it, and each cell shows its part.
-  const ROOFS = { roof_thatch: 1 };
+  const ROOFS = {
+    roof_thatch: { thatch: true, wall: PAL.plaster, beam: PAL.timber },
+    roof_drum: { tile: ['#3f3f74', '#565a98', '#6f77b6', '#8d97d0', '#b3bce6'], wall: ['#a78a94', '#d2b08c', '#eccf9f', '#fae6bd'], beam: PAL.timber, dormers: true, patched: ['#8a5a6e', '#b0786c'] },
+    roof_store: { tile: ['#24626e', '#2f8a84', '#46aa98', '#6fc8ac', '#a5e3c4'], wall: ['#ab939c', '#dcc7a4', '#f4e6c4', '#fff6de'], beam: ['#3f4a5a', '#4f7470', '#6b9a86', '#9cc4a4'], awning: ['#fff4e0', '#38a08e'] },
+    roof_pink: { tile: ['#9a4680', '#c9629a', '#e985b2', '#f8a9c8', '#ffd0de'], wall: ['#c08aa4', '#f0c0c4', '#ffe2dc', '#fff4ec'], beam: ['#8a4a78', '#b86a94', '#e39ab4', '#ffcfd8'], icing: '#fffaf4' },
+    roof_mustard: { tile: ['#8a5a3c', '#ba8034', '#dba43f', '#f0c25a', '#fce08c'], wall: ['#ab8f8c', '#e0c49a', '#f6e4b8', '#fff4d6'], beam: ['#5c3a3e', '#8a5a40', '#b4804c', '#d8a866'], icing: '#ffe0a0' },
+    roof_faded: { tile: ['#5a4a68', '#75637e', '#8f7b92', '#a893a4', '#c2afb8'], wall: ['#7c6a80', '#a28f98', '#b8a5a6', '#c9b8b2'], beam: ['#4a3a4e', '#665260', '#7f6a72', '#9a868a'], holes: true },
+  };
   const WALLS = { wall: 1, wall_window: 1, wall_boarded: 1, door: 1 };
   const MAX = 14;
   /** The house that the cell at (i, j) from here belongs to, or null. */
@@ -264,9 +465,11 @@ window.QT_ART = (() => {
     if (!c) { c = cvs((h.w + 2) * 16, (h.rh + h.wh + 2) * 16); paintHouse(c, h); houses.set(key, c); }
     return c;
   }
+  const chimneyAt = (h) => (h.kind === 'roof_thatch' ? h.w * 16 - 28 : 10);
+  const hasChimney = (h) => h.w > 4 && h.kind !== 'roof_faded';
   function paintHouse(c, h) {
-    const g = c.getContext('2d', { willReadFrequently: true }), r = rngFrom(hash(`house${h.w},${h.rh}`));
-    const W = h.w * 16, x0 = 16, y0 = 16, wy = y0 + h.rh * 16, base = wy + h.wh * 16, T = PAL.timber, P = PAL.plaster, S = PAL.stone, H = PAL.thatch;
+    const g = c.getContext('2d', { willReadFrequently: true }), r = rngFrom(hash(`house${h.kind}${h.w},${h.rh}`)), K = ROOFS[h.kind];
+    const W = h.w * 16, x0 = 16, y0 = 16, wy = y0 + h.rh * 16, base = wy + h.wh * 16, T = K.beam, P = K.wall, S = PAL.stone, H = K.thatch ? PAL.thatch : K.tile;
     // walls: plaster between timbers, on a footing of stones
     R(g, x0, wy - 8, W, base - wy + 8, P[2]);
     for (let y = wy; y < base; y++) for (let x = x0; x < x0 + W; x++) { const v = fine(x, y + 60) * 0.5 + grain(x, y) * 0.5; if (v > 0.63) R(g, x, y, 1, 1, P[3]); else if (v < 0.3) R(g, x, y, 1, 1, mix(P[2], P[1], 0.5)); }
@@ -275,27 +478,46 @@ window.QT_ART = (() => {
     for (const x of [x0, x0 + W - 3]) beam(x, wy, 3, base - wy);
     for (let k = 2; k < h.w - 1; k += 2) beam(x0 + k * 16 - 1, wy, 2, 13);
     for (let x = x0; x < x0 + W; x += 6) { const w = Math.min(5, x0 + W - x); R(g, x, base - 4, Math.min(6, x0 + W - x), 4, S[0]); R(g, x, base - 4, w, 3, S[r() < 0.5 ? 1 : 2]); R(g, x, base - 4, w, 1, S[2]); }
-    // roof: thatch in combed courses, rounded at the shoulders, thick at the eaves
-    const over = 5, eave = wy + 6, top = y0 - 3, L = x0 - over, RR = x0 + W + over - 1;
-    const inset = (y) => (y < top + 9 ? Math.round(9 - Math.sqrt(Math.max(0, 81 - (top + 9 - y) ** 2))) : 0);
-    const sag = (x) => Math.round(blade[(x * 3) & 127] * 0.8);
-    for (let x = L; x <= RR; x++) for (let y = top; y <= eave + sag(x); y++) {
-      const q = inset(y); if (x < L + q || x > RR - q) continue;
-      const lap = (y - top + 60 - Math.round(1.2 * Math.sin(x / 11) + rnd2(x, 7) * 2.6)) % 12, strand = rnd2(x >> (rnd2(x, 3) > 0.6 ? 1 : 0), Math.floor((y + x * 5) / 7));
-      let v = 2.75 + (strand - 0.5) * 1.7 - ((x - L) / (RR - L)) * 0.7 - ((y - top) / (eave - top)) * 0.35 + (lap === 0 ? -1.1 : lap === 1 ? 0.7 : lap > 9 ? -0.35 : 0);
-      if (y > eave - 3 + sag(x)) v = strand > 0.5 ? 1.2 : 0.5;
-      if (x > RR - q - 2) v -= 0.9;
-      if (x < L + q + 2 || y < top + 7) v += 0.35;
-      R(g, x, y, 1, 1, H[Math.max(0, Math.min(4, Math.round(v)))]);
+    const over = K.thatch ? 5 : 4, eave = wy + (K.thatch ? 6 : 5), top = y0 - 3, L = x0 - over, RR = x0 + W + over - 1;
+    const inset = (y) => { const n = K.thatch ? 9 : 5; return y < top + n ? Math.round(n - Math.sqrt(Math.max(0, n * n - (top + n - y) ** 2))) : 0; };
+    const sag = (x) => (K.thatch ? Math.round(blade[(x * 3) & 127] * 0.8) : 0);
+    if (K.thatch) { // combed straw, rounded at the shoulders, thick at the eaves
+      for (let x = L; x <= RR; x++) for (let y = top; y <= eave + sag(x); y++) {
+        const q = inset(y); if (x < L + q || x > RR - q) continue;
+        const lap = (y - top + 60 - Math.round(1.2 * Math.sin(x / 11) + rnd2(x, 7) * 2.6)) % 12, strand = rnd2(x >> (rnd2(x, 3) > 0.6 ? 1 : 0), Math.floor((y + x * 5) / 7));
+        let v = 2.75 + (strand - 0.5) * 1.7 - ((x - L) / (RR - L)) * 0.7 - ((y - top) / (eave - top)) * 0.35 + (lap === 0 ? -1.1 : lap === 1 ? 0.7 : lap > 9 ? -0.35 : 0);
+        if (y > eave - 3 + sag(x)) v = strand > 0.5 ? 1.2 : 0.5;
+        if (x > RR - q - 2) v -= 0.9;
+        if (x < L + q + 2 || y < top + 7) v += 0.35;
+        R(g, x, y, 1, 1, pick4(H, v));
+      }
+      for (let x = L + 5; x <= RR - 5; x++) { // the ridge: a rolled cap, pegged down
+        R(g, x, top, 1, 6, H[3]); R(g, x, top, 1, 1, H[4]); if (rnd2(x, 1) > 0.55) R(g, x, top + 1, 1, 3, H[4]); R(g, x, top + 5, 1, 2, H[1]);
+        const k = (x - L) % 12; if (k < 5) { R(g, x, top + 1 + k, 1, 1, H[1]); R(g, x + 1, top + 5 - k, 1, 1, H[1]); }
+      }
+    } else { // round-ended tiles in courses, each a shade of its own
+      for (let y = top; y <= eave; y++) for (let x = L; x <= RR; x++) {
+        const q = inset(y); if (x < L + q || x > RR - q) continue;
+        const Y = y - top, row = Math.floor(Y / 6), k = Y % 6, a = x - L + (row & 1 ? 4 : 0), i = a % 8, n = Math.floor(a / 8), t = rnd2(n + 31, row + h.w), cut = i === 0 || i === 7 ? 3 : i === 1 || i === 6 ? 4 : 5;
+        let v = 2.15 + (t > 0.72 ? 0.7 : t < 0.2 ? -0.5 : 0) - ((x - L) / (RR - L)) * 0.5 - (Y / (eave - top)) * 0.3, col = null;
+        if (k > cut) v = 0.4; else if (k === cut) v -= 1; else if (k === 0) v -= 0.8; else if (i < 3 && k === 2) v += 0.9;
+        if (K.patched && t > 0.94) col = K.patched[k >= cut ? 0 : 1];
+        if (K.holes && t > 0.93) v = k > cut ? 0 : 0.3;
+        if (y > eave - 2) { v = y === eave ? 0.3 : 3.4; col = null; }
+        R(g, x, y, 1, 1, col || pick4(H, v));
+      }
+      R(g, L + 4, top, RR - L - 7, 4, H[2]); R(g, L + 4, top, RR - L - 7, 1, H[4]); R(g, L + 4, top + 3, RR - L - 7, 1, H[0]);
+      for (let x = L + 9; x < RR - 5; x += 7) R(g, x, top + 1, 1, 2, H[1]);
+      if (K.icing) for (let x = L + 1; x < RR; x++) { const n = [2, 3, 4, 4, 3, 2, 1, 1][(x - L) & 7] + ((x - L) % 24 === 10 ? 2 : 0); R(g, x, eave - 1, 1, n + 1, K.icing); R(g, x, eave - 1 + n + 1, 1, 1, mix(K.icing, '#a05a90', 0.4)); }
+      if (K.dormers && h.rh > 2) for (const dx of [0.24, 0.62]) {
+        const x = Math.round(x0 + W * dx), y = top + 18;
+        R(g, x, y + 5, 16, 13, P[2]); R(g, x + 3, y + 7, 10, 9, T[1]); R(g, x + 4, y + 8, 8, 7, '#ffd98a'); R(g, x + 4, y + 8, 8, 2, '#e8a45c'); R(g, x + 7, y + 8, 1, 7, T[1]); R(g, x, y + 17, 16, 1, T[1]);
+        for (let k = 0; k < 8; k++) { R(g, x + 7 - k - 1, y + k - 1, 3, 2, H[k & 1 ? 3 : 4]); R(g, x + 8 + k - 1, y + k - 1, 3, 2, H[k & 1 ? 1 : 2]); R(g, x + 8 - k, y + k + 1, k * 2, 1, P[2]); }
+        R(g, x + 16, y + 9, 2, 9, H[0]);
+      }
     }
-    // the ridge: a rolled cap, pegged down
-    for (let x = L + 5; x <= RR - 5; x++) {
-      R(g, x, top, 1, 6, H[3]); R(g, x, top, 1, 1, H[4]); if (rnd2(x, 1) > 0.55) R(g, x, top + 1, 1, 3, H[4]); R(g, x, top + 5, 1, 1, H[1]); R(g, x, top + 6, 1, 1, H[1]);
-      const k = (x - L) % 12; if (k < 5) { R(g, x, top + 1 + k, 1, 1, H[1]); R(g, x + 1, top + 5 - k, 1, 1, H[1]); }
-    }
-    // the chimney
-    if (h.w > 4) {
-      const cx = x0 + W - 28, cy = top - 7;
+    if (hasChimney(h)) {
+      const cx = x0 + chimneyAt(h), cy = top - 7;
       R(g, cx, cy, 11, 19, S[1]);
       for (let j = 0; j < 5; j++) for (let i = j % 2 ? -2 : 0; i < 11; i += 5) { const a = Math.max(0, i), b = Math.min(11, i + 4); R(g, cx + a, cy + 3 + j * 3, b - a, 2, S[r() < 0.4 ? 1 : 2]); }
       R(g, cx + 9, cy, 2, 19, S[0]); R(g, cx - 1, cy, 13, 3, S[2]); R(g, cx - 1, cy, 13, 1, S[3]); R(g, cx + 2, cy, 7, 1, S[0]);
@@ -304,96 +526,104 @@ window.QT_ART = (() => {
     selout(c);
     // the shade under the eaves, and what the house throws on the ground
     g.fillStyle = 'rgba(120,62,96,.32)';
-    for (let x = x0; x < x0 + W; x++) g.fillRect(x, eave + 2 + sag(x), 1, 4);
+    for (let x = x0; x < x0 + W; x++) if (!K.icing) g.fillRect(x, eave + 2 + sag(x), 1, 4);
+    if (K.awning) { // a striped awning along the front
+      const ay = wy + 6;
+      for (let x = x0 + 1; x < x0 + W - 1; x++) { const k = ((x - x0 - 1) >> 3) & 1, i = (x - x0 - 1) & 7, n = i === 0 || i === 7 ? 9 : 10, a = K.awning[k]; R(g, x, ay, 1, n, a); R(g, x, ay, 1, 1, mix(a, '#ffffff', 0.4)); R(g, x, ay + 7, 1, n - 7, mix(a, '#4a3a80', 0.22)); R(g, x, ay + n, 1, 1, mix(a, '#3a2560', 0.6)); }
+    }
     g.globalCompositeOperation = 'destination-over';
     R(g, x0 - 1, base, W + 6, 3, SHADOW); R(g, x0 + W, wy + 14, 6, base - wy - 14, SHADOW);
     g.globalCompositeOperation = 'source-over';
   }
-  const rnd2 = (x, y) => (hash(`${x},${y}`) >>> 8 & 1023) / 1023;
-  function houseCell(ctx, h, i, j, dx, dy) { ctx.drawImage(houseArt(h), (i - h.x + 1) * 16, (j - h.y + 1) * 16, 16, 16, dx, dy, 16, 16); }
-  function tile(name, w, hh, fn, edged) {
+  const snowHouses = new Map();
+  function snowHouse(h) { // the upper roof under snow, sliding toward the eaves
+    const from = houseArt(h);
+    if (!snowHouses.has(from)) {
+      const c = cvs(from.width, from.height), g = c.getContext('2d'), a = from.getContext('2d').getImageData(0, 0, from.width, from.height).data; g.drawImage(from, 0, 0);
+      const cx = hasChimney(h) ? 16 + chimneyAt(h) : -99, end = 16 + h.rh * 16 * 0.62;
+      for (let x = 12; x < from.width - 11; x++) { const low = end + wob[1][(x * 2) & 127] * 3 + blade[x & 127] * 2; for (let y = 12; y < low; y++) if (!(x >= cx - 2 && x < cx + 13 && y < 28) && a[(y * from.width + x) * 4 + 3] > 200) R(g, x, y, 1, 1, y > low - 2 ? '#b4c3e2' : y > low - 4 ? '#dfe7f6' : grain(x, y) > 0.62 ? '#ffffff' : '#f1f5fc'); }
+      snowHouses.set(from, c);
+    }
+    return snowHouses.get(from);
+  }
+  function houseCell(ctx, h, i, j, dx, dy) { ctx.drawImage(sky.kind === 'snow' && sky.amount > 0.3 ? snowHouse(h) : houseArt(h), (i - h.x + 1) * 16, (j - h.y + 1) * 16, 16, 16, dx, dy, 16, 16); }
+  function tile(name, w, hh, fn) {
     const c = cvs(w, hh), g = c.getContext('2d', { willReadFrequently: true });
     fn(g, rngFrom(hash(name)));
-    art[name] = edged ? outline(c) : c;
+    art[name] = c;
   }
 
+  // What drawOver was last told, for the ground, the props and fights, which are not told themselves.
+  const sky = { hour: 12, kind: '', amount: 0 };
+  /** Which way and how far things throw a shadow: longer near dawn and dusk, west in the morning and east in the evening. 0 is none. */
+  function slant() {
+    const h = sky.hour;
+    if (sky.kind === 'rain' || sky.kind === 'storm' || sky.kind === 'snow') return 0;
+    if (h >= 6.4 && h < 10.4) return h < 7.6 ? -3 : h < 9 ? -2 : -1;
+    if (h >= 15 && h < 19.2) return h > 17.8 ? 3 : h > 16.4 ? 2 : 1;
+    return 0;
+  }
+  const LONG = { tree: 1, squirreltree: 1, bush: 1, lamp: 1, sign: 1, pylon: 1, hay: 1, barrel: 1, crate: 1, reeds: 1, rick: 1, rickgoose: 1 };
+  const cast = new WeakMap(), white = new WeakMap();
+  /** The same picture with its long shadow on the ground beside it. Wider by the same on both sides, so it stands where it did. */
+  function withShadow(c, n) {
+    let set = cast.get(c); if (!set) cast.set(c, set = {});
+    if (set[n]) return set[n];
+    const w = c.width, hh = c.height, pad = Math.ceil(hh * 0.3 * Math.abs(n)) + 2, o = cvs(w + pad * 2, hh), g = o.getContext('2d'), a = c.getContext('2d').getImageData(0, 0, w, hh).data, seen = new Set();
+    for (let y = 0; y < hh - 2; y++) { const up = hh - 3 - y, sx = Math.round(up * 0.3 * n), sy = hh - 3 - Math.round(up * 0.22); for (let x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] > 200) { const k = sy * 4096 + x + pad + sx; if (!seen.has(k)) { seen.add(k); R(g, x + pad + sx, sy, 1, 1, 'rgba(52,40,104,.22)'); } } }
+    g.drawImage(c, pad, 0);
+    return (set[n] = o);
+  }
+  /** The same picture with snow lying on whatever faces up: a thin cap with a blue edge, so the thing still shows its shape. */
+  function snowed(c) {
+    if (white.has(c)) return white.get(c);
+    const w = c.width, hh = c.height, o = cvs(w, hh), g = o.getContext('2d'), a = c.getContext('2d').getImageData(0, 0, w, hh).data;
+    g.drawImage(c, 0, 0);
+    const on = (x, y) => x >= 0 && x < w && y >= 0 && y < hh && a[(y * w + x) * 4 + 3] > 200, deep = hh > 24 ? 3 : 2;
+    for (let x = 0; x < w; x++) {
+      let y = 0; while (y < hh && !on(x, y)) y++;
+      if (y > hh - 5) continue;
+      const n = deep + Math.round(wob[0][(x * 3) & 127] * 0.5);
+      if (on(x, y)) R(g, x, y, 1, 1, '#8798c4'); // the outline goes cold where snow sits on it
+      for (let k = 1; k <= n; k++) if (on(x, y + k)) R(g, x, y + k, 1, 1, k === n ? '#9fb0d8' : k === 1 ? '#ffffff' : '#d9e4f6');
+    }
+    white.set(c, o);
+    return o;
+  }
+  let fenceRun = 0;   // which sides the fence in the last cell drawn joins; propAt is asked for the same cell next
+  const fences = []; // by which sides they join: N 1, E 2, S 4, W 8
   const vary = {};   // name -> [variant][frame]
   const fits = {};   // what goes in a wall: see houseCell
   function fit(name, fn) { const c = cvs(16, 16); fn(c.getContext('2d')); fits[name] = c; }
-  /** The picture of a standing thing at a cell: which of its kind it is, and how the wind has it. */
+  /** The picture of a standing thing at a cell: which of its kind it is, how the wind has it, and what the hour and the sky do to it. */
   function propAt(name, x, y, t) {
+    let c = pose(name, x, y, t);
+    if (!c) return c;
+    if (sky.kind === 'snow' && sky.amount > 0.3 && OUT[name]) c = snowed(c);
+    const n = LONG[name] ? slant() : 0;
+    return n && c.width !== 32 ? withShadow(c, n) : c;
+  }
+  const OUT = { ...LONG, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1 };
+  function pose(name, x, y, t) {
+    if (name === 'fence') return fences[fenceRun] || art.fence;
+    if (name === 'stall' && vary.stallshut && (sky.hour >= 20.5 || sky.hour < 6.5)) return vary.stallshut[0][0];
     const v = vary[name];
     if (!v) return art[name];
     const k = hash(`${x},${y}`), frames = v[k % v.length];
     if (still || frames.length < 2) return frames[0];
-    return frames[Math.sin(t / 900 + x * 0.55 + y * 0.3) + 0.35 * Math.sin(t / 370 + (k & 7)) > 0.55 ? 1 : 0];
+    const gust = sky.kind === 'wind' || sky.kind === 'storm' ? 1 + sky.amount * 2.2 : 1;
+    return frames[Math.sin((t * gust) / 900 + x * 0.55 + y * 0.3) + 0.35 * Math.sin((t * gust) / 370 + (k & 7)) > 0.55 - (gust - 1) * 0.2 ? 1 : 0];
   }
 
   function buildArt() {
-    const grass = (g) => paintTurf(g, 32, 32, false);
-    tile('grass', 16, 16, grass);
-    tile('grass2', 16, 16, (g) => paintTurf(g, 48, 32, true));
-    tile('road', 16, 16, (g) => paintPath(g, 16, 16, 0));
-    const stones = (g, r, mortar, cols) => {
-      R(g, 0, 0, 16, 16, mortar);
-      for (let row = 0; row < 4; row++) for (let x = (row % 2 ? -3 : 0); x < 16; x += 6) {
-        const c = cols[(r() * cols.length) | 0];
-        R(g, x, row * 4, 5, 3, c); R(g, x, row * 4, 5, 1, 'rgba(255,255,255,.18)');
-      }
-    };
-    tile('cobble', 16, 16, (g, r) => stones(g, r, '#8a8199', ['#b9b1c9', '#aea6bf', '#c4bdd2']));
-    tile('cobble2', 16, 16, (g, r) => { stones(g, r, '#5e5468', ['#8a8094', '#7f7589', '#948a9e']); speck(g, r, ['#d97aa8', '#c2608f'], 9); });
-    tile('brick', 16, 16, (g, r) => {
-      R(g, 0, 0, 16, 16, '#6b2620');
-      for (let row = 0; row < 4; row++) for (let x = (row % 2 ? -4 : 0); x < 16; x += 8) {
-        R(g, x, row * 4, 7, 3, ['#b8432f', '#a83a29', '#c24e37'][(r() * 3) | 0]); R(g, x, row * 4, 7, 1, 'rgba(255,255,255,.12)');
-      }
-    });
-    for (let f = 0; f < 3; f++) tile('water' + f, 16, 16, (g, r) => {
-      R(g, 0, 0, 16, 16, '#3d86c6'); speck(g, r, ['#347bb8', '#4a93d2'], 18);
-      for (const [x, y] of [[1, 3], [9, 7], [4, 12], [12, 14]]) R(g, (x + f * 3) % 14, y, 4, 1, '#7fc0ee');
-    });
-    const planks = (g, r) => {
-      R(g, 0, 0, 16, 16, '#b07a45');
-      for (let y = 3; y < 16; y += 4) R(g, 0, y, 16, 1, '#8d5c30');
-      for (const [x, y] of [[5, 0], [12, 4], [3, 8], [10, 12]]) R(g, x, y, 1, 3, '#8d5c30');
-      speck(g, r, ['#a26d3b', '#bd8751'], 14);
-    };
-    tile('floor', 16, 16, planks);
-    tile('floor_broken', 16, 16, (g, r) => {
-      planks(g, r);
-      for (let i = 0; i < 5; i++) { const x = (r() * 12) | 0, y = (r() * 12) | 0; R(g, x, y, 3, 1, '#3b2416'); R(g, x + 1, y + 1, 2, 1, '#3b2416'); R(g, x + 2, y + 2, 1, 1, '#2a1a12'); }
-      speck(g, r, ['#e9dfc8', '#3b2416'], 8);
-    });
-    tile('hole', 16, 16, (g, r) => { planks(g, r); blob(g, 7.5, 7.5, 7, 6.5, (x, y, k) => (k > 0.72 ? '#3b2416' : '#150d0a')); });
-    tile('rug', 16, 16, (g) => { R(g, 0, 0, 16, 16, '#9c3b55'); R(g, 0, 0, 16, 1, '#ffd166'); R(g, 0, 15, 16, 1, '#ffd166'); for (let x = 2; x < 16; x += 4) R(g, x, 6, 2, 4, '#c85f79'); });
-    tile('mat', 16, 16, (g, r) => { planks(g, r); R(g, 1, 6, 14, 9, '#6d597a'); R(g, 2, 7, 12, 7, '#8a7499'); });
-    tile('void', 16, 16, (g) => R(g, 0, 0, 16, 16, '#120d16'));
-    tile('wallcap', 16, 16, (g) => { R(g, 0, 0, 16, 16, '#2b1f26'); R(g, 0, 0, 16, 2, '#3d2d36'); });
-    const plaster = (g) => { R(g, 0, 0, 16, 16, '#e3d5b2'); R(g, 0, 0, 16, 2, '#70482a'); R(g, 0, 13, 16, 3, '#c2b190'); R(g, 0, 0, 1, 16, '#70482a'); R(g, 15, 0, 1, 16, '#70482a'); };
-    tile('wallface', 16, 16, plaster);
-    tile('wallshelf', 16, 16, (g, r) => {
-      plaster(g); R(g, 2, 6, 12, 1, '#70482a'); R(g, 2, 11, 12, 1, '#70482a');
-      for (let i = 0; i < 4; i++) { R(g, 3 + i * 3, 3, 2, 3, ['#7fe0b0', '#ff7ab8', '#ffd166', '#7fc0ee'][(r() * 4) | 0]); R(g, 3 + i * 3, 8, 2, 3, ['#c2452f', '#7fe0b0', '#ffd166', '#b9b1c9'][(r() * 4) | 0]); }
-    });
-    const roof = (base, dark, lite) => (g) => {
-      R(g, 0, 0, 16, 16, base);
-      for (let row = 0; row < 4; row++) { R(g, 0, row * 4 + 3, 16, 1, dark); for (let x = (row % 2 ? 0 : 4); x < 16; x += 8) R(g, x, row * 4, 1, 3, dark); R(g, 0, row * 4, 16, 1, lite); }
-    };
-    tile('roof_drum', 16, 16, roof('#5d62a6', '#444883', '#7479bd'));
-    tile('roof_store', 16, 16, roof('#2f8f83', '#226b62', '#46a89b'));
-    tile('roof_pink', 16, 16, roof('#d06a9a', '#a94d79', '#e488b3'));
-    tile('roof_mustard', 16, 16, roof('#c99a2e', '#a07a20', '#dfb44a'));
-    tile('roof_thatch', 16, 16, (g) => g.drawImage(houseArt({ kind: 'roof_thatch', w: 4, rh: 2, wh: 2 }), 32, 24, 16, 16, 0, 0, 16, 16));
-    tile('roof_faded', 16, 16, roof('#8a6f84', '#6a5466', '#9c8296'));
-    const wall = (g) => { R(g, 0, 0, 16, 16, '#ead9b5'); R(g, 0, 0, 16, 1, '#70482a'); R(g, 0, 15, 16, 1, '#8d7250'); R(g, 0, 0, 1, 16, '#c9b78f'); };
-    tile('wall', 16, 16, wall);
-    tile('wall_window', 16, 16, (g) => { wall(g); R(g, 3, 3, 10, 9, '#70482a'); R(g, 4, 4, 8, 7, '#7fc6e8'); R(g, 7, 4, 1, 7, '#70482a'); R(g, 4, 7, 8, 1, '#70482a'); R(g, 5, 5, 1, 1, '#ffffff'); });
-    tile('wall_boarded', 16, 16, (g) => { R(g, 0, 0, 16, 16, '#b9a78a'); R(g, 0, 0, 16, 1, '#5a4030'); R(g, 3, 3, 10, 9, '#3a2c26'); R(g, 2, 4, 12, 2, '#8d6a45'); R(g, 2, 8, 12, 2, '#7d5c3a'); R(g, 0, 15, 16, 1, '#6a5466'); });
-    tile('door', 16, 16, (g) => { wall(g); R(g, 3, 1, 10, 15, '#5a3a1e'); R(g, 4, 2, 8, 14, '#8a5527'); R(g, 7, 2, 1, 14, '#6e431e'); R(g, 10, 8, 1, 2, '#ffd166'); });
-    tile('bridge', 16, 16, (g, r) => { stones(g, r, '#6f6880', ['#a9a2b8', '#9d96ad']); R(g, 0, 0, 16, 2, '#57506a'); R(g, 0, 14, 16, 2, '#57506a'); });
-    tile('crops', 16, 16, (g, r) => { R(g, 0, 0, 16, 16, '#7a5a3a'); for (let y = 1; y < 16; y += 4) for (let x = 1; x < 16; x += 4) { R(g, x, y, 2, 2, '#4fa15d'); R(g, x + 1, y - 1, 1, 1, '#72c279'); } });
-    tile('wheat', 16, 16, (g, r) => { R(g, 0, 0, 16, 16, '#c9a23a'); for (let x = 0; x < 16; x += 2) for (let y = (x % 4 ? 0 : 2); y < 16; y += 4) { R(g, x, y, 1, 3, '#e6c35a'); R(g, x, y + 3, 1, 1, '#a07a20'); } });
+    makeWeather();
+    // one plain picture of every ground, for anything that asks for it by name
+    for (const k of Object.keys(GROUND)) if (k !== 'water') art[k] = groundTile(k, 1, 1, null);
+    for (let f = 0; f < 3; f++) art['water' + f] = groundTile('water', 1, 1, null, f);
+    tile('void', 16, 16, (g) => R(g, 0, 0, 16, 16, '#1c1228'));
+    for (const k of Object.keys(ROOFS)) tile(k, 16, 16, (g) => g.drawImage(houseArt({ kind: k, w: 4, rh: 2, wh: 2 }), 32, 24, 16, 16, 0, 0, 16, 16));
+    const plainWall = (g) => g.drawImage(houseArt({ kind: 'roof_thatch', w: 4, rh: 2, wh: 2 }), 40, 64, 16, 16, 0, 0, 16, 16);
+    tile('wall', 16, 16, plainWall);
 
     // what sits in a wall. The wall behind is the house's own.
     fit('window', (g) => {
@@ -413,6 +643,20 @@ window.QT_ART = (() => {
 
     // standing things
     const leaf = (x, y, k, cx, cy) => (k > 0.86 ? '#28603a' : (x - cx) + (y - cy) > 3 ? '#2f7a3d' : (x - cx) + (y - cy) < -6 ? '#62b064' : '#3f8f4a');
+    fit('citywindow', (g) => { // tall and round-headed, with a sweet-striped sill
+      const T = PAL.timber;
+      blob(g, 7.5, 5, 5.6, 5.6, () => T[1]); R(g, 2, 5, 12, 6, T[1]); R(g, 2, 5, 1, 6, T[3]);
+      blob(g, 7.5, 5, 4, 4, () => '#6fb4d8'); R(g, 4, 5, 8, 6, '#7ec4dc'); R(g, 5, 4, 2, 3, '#d9f6f4'); R(g, 9, 7, 2, 2, '#d9f6f4'); R(g, 7, 1, 1, 10, T[2]); R(g, 4, 6, 8, 1, T[2]);
+      for (let x = 1; x < 15; x++) R(g, x, 11, 1, 2, (x >> 1) & 1 ? '#fff6ea' : '#f58aa8'); R(g, 1, 13, 14, 1, '#a65c80');
+    });
+    fit('boarded', (g) => {
+      R(g, 2, 2, 12, 11, '#3b2a44'); R(g, 2, 2, 12, 1, '#665260'); R(g, 2, 2, 1, 11, '#665260');
+      for (const [y, k] of [[3, 0], [7, 1], [10, 0]]) for (let x = 0; x < 16; x++) { const e = y + Math.round((k ? x : 15 - x) / 8); R(g, x, e, 1, 2, x % 7 === 3 ? '#7a5c54' : '#9c7a64'); R(g, x, e, 1, 1, '#bb9a7c'); }
+    });
+    tile('wall_window', 16, 16, (g) => { plainWall(g); g.drawImage(fits.window, 0, 0); });
+    tile('wall_boarded', 16, 16, (g) => { plainWall(g); g.drawImage(fits.boarded, 0, 0); });
+    tile('door', 16, 16, (g) => { plainWall(g); g.drawImage(fits.door, 0, 0); });
+
     // three trees, each upright and leaning; the plain name is the first of them
     const crowns = [
       [[8, 21, 6], [21, 21, 6], [14.5, 23, 6], [6.5, 14, 6], [22.5, 14, 6], [14.5, 15, 8], [10, 8, 6.5], [18.5, 8.5, 6.5], [14, 6, 5.5]],
@@ -438,46 +682,133 @@ window.QT_ART = (() => {
       return [c];
     });
     art.bush = vary.bush[0][0];
-    tile('lamp', 16, 32, (g) => { R(g, 7, 9, 2, 21, '#3a3340'); R(g, 5, 29, 6, 3, '#3a3340'); R(g, 4, 2, 8, 8, '#3a3340'); R(g, 5, 3, 6, 6, '#ffe9a6'); R(g, 6, 4, 2, 2, '#ffffff'); R(g, 6, 0, 4, 2, '#3a3340'); }, true);
-    tile('sign', 16, 16, (g) => { R(g, 7, 9, 2, 7, '#6f4a2a'); R(g, 2, 2, 12, 8, '#70482a'); R(g, 3, 3, 10, 6, '#c59a5a'); R(g, 4, 5, 8, 1, '#70482a'); R(g, 4, 7, 5, 1, '#70482a'); }, true);
-    tile('board', 32, 32, (g) => {
-      R(g, 3, 6, 2, 26, '#6f4a2a'); R(g, 27, 6, 2, 26, '#6f4a2a'); R(g, 0, 2, 32, 22, '#70482a'); R(g, 2, 4, 28, 18, '#a9743f'); R(g, 0, 0, 32, 3, '#8d5c30');
-      const paper = (x, y, w, hh, c) => { R(g, x, y, w, hh, c); for (let i = 2; i < hh - 1; i += 2) R(g, x + 1, y + i, w - 2, 1, 'rgba(60,40,30,.45)'); R(g, x + ((w / 2) | 0), y, 1, 1, '#c2452f'); };
-      paper(4, 6, 7, 9, '#f1e3b8'); paper(13, 5, 6, 7, '#ffffff'); paper(21, 7, 7, 10, '#ffb3d1'); paper(12, 14, 8, 7, '#f1e3b8'); paper(5, 16, 5, 5, '#fff1a8');
-    }, true);
-    tile('barrel', 16, 16, (g) => { R(g, 3, 2, 10, 13, '#8d5c30'); R(g, 4, 2, 8, 13, '#a9743f'); R(g, 3, 5, 10, 1, '#4a3626'); R(g, 3, 11, 10, 1, '#4a3626'); R(g, 5, 2, 6, 1, '#c59a5a'); }, true);
-    tile('crate', 16, 16, (g) => { R(g, 2, 4, 12, 11, '#a9743f'); R(g, 2, 4, 12, 1, '#c59a5a'); R(g, 2, 9, 12, 1, '#70482a'); R(g, 7, 4, 1, 11, '#70482a'); R(g, 2, 4, 1, 11, '#70482a'); R(g, 13, 4, 1, 11, '#70482a'); }, true);
-    tile('fence', 16, 16, (g) => { R(g, 0, 7, 16, 2, '#c59a5a'); R(g, 0, 11, 16, 2, '#c59a5a'); for (const x of [2, 7, 12]) R(g, x, 4, 2, 11, '#a9743f'); }, true);
-    tile('hay', 16, 16, (g, r) => { R(g, 1, 5, 14, 10, '#d9b95c'); speckOn(g, r, ['#c2a044', '#ead07c'], 22); R(g, 5, 5, 1, 10, '#8d6a2a'); R(g, 10, 5, 1, 10, '#8d6a2a'); }, true);
-    tile('counter', 16, 16, (g) => { R(g, 0, 2, 16, 14, '#70482a'); R(g, 0, 2, 16, 5, '#c59a5a'); R(g, 0, 2, 16, 1, '#dcb673'); R(g, 0, 7, 16, 1, '#52351c'); for (const x of [4, 11]) R(g, x, 9, 1, 6, '#52351c'); });
-    tile('table', 16, 16, (g) => { R(g, 1, 4, 14, 8, '#c59a5a'); R(g, 1, 4, 14, 1, '#dcb673'); R(g, 1, 11, 14, 2, '#8d5c30'); R(g, 2, 13, 2, 3, '#70482a'); R(g, 12, 13, 2, 3, '#70482a'); R(g, 9, 5, 3, 4, '#e9dfc8'); R(g, 12, 6, 1, 2, '#e9dfc8'); }, true);
-    tile('stool', 16, 16, (g) => { R(g, 4, 7, 8, 3, '#c59a5a'); R(g, 5, 10, 1, 5, '#70482a'); R(g, 10, 10, 1, 5, '#70482a'); }, true);
-    tile('shelf', 16, 16, (g, r) => { R(g, 1, 0, 14, 16, '#70482a'); for (const y of [1, 6, 11]) { R(g, 2, y, 12, 4, '#3a2c26'); for (let x = 3; x < 13; x += 3) R(g, x, y + 1, 2, 3, ['#7fe0b0', '#ff7ab8', '#ffd166', '#7fc0ee', '#e9dfc8'][(r() * 5) | 0]); } });
-    tile('lectern', 16, 16, (g) => { R(g, 6, 8, 4, 8, '#70482a'); R(g, 2, 3, 12, 6, '#8d5c30'); R(g, 3, 2, 10, 5, '#f1e3b8'); R(g, 8, 2, 1, 5, '#b9a078'); R(g, 4, 4, 3, 1, '#6d597a'); R(g, 10, 4, 2, 1, '#6d597a'); }, true);
-    tile('stall', 32, 32, (g) => {
-      R(g, 2, 10, 2, 22, '#6f4a2a'); R(g, 28, 10, 2, 22, '#6f4a2a');
-      for (let x = 0; x < 32; x += 4) R(g, x, 2, 4, 9, (x / 4) % 2 ? '#fff4f8' : '#ff7ab8');
-      for (let x = 0; x < 32; x += 4) R(g, x, 11, 4, 2, (x / 4) % 2 ? '#e9d5dd' : '#d94a8f');
-      R(g, 2, 20, 28, 4, '#c59a5a'); R(g, 2, 24, 28, 5, '#8d5c30');
-      for (const [x, c] of [[5, '#e8862e'], [10, '#e8862e'], [15, '#7c9a3d'], [20, '#ffd166'], [24, '#c2452f']]) { R(g, x, 16, 4, 4, c); R(g, x + 1, 15, 2, 1, '#3d8a4b'); }
-    }, true);
-    tile('rail', 16, 16, (g) => { R(g, 0, 4, 16, 6, '#6a6478'); R(g, 0, 4, 16, 1, '#8a8499'); R(g, 0, 9, 16, 1, '#4a4558'); R(g, 3, 6, 2, 2, '#7fe3ff'); R(g, 11, 6, 2, 2, '#7fe3ff'); });
-    tile('pylon', 16, 24, (g) => { R(g, 5, 0, 6, 24, '#6a6478'); R(g, 5, 0, 1, 24, '#8a8499'); R(g, 3, 20, 10, 4, '#4a4558'); }, true);
-    tile('car', 44, 24, (g) => {
-      for (let y = 6; y < 18; y++) { const inset = Math.max(0, y - 12); R(g, 2 + inset, y, 40 - inset * 2, 1, y < 8 ? '#a9a2b8' : '#8a8499'); }
-      R(g, 2, 6, 40, 1, '#c4bdd2');
-      for (const [x, c] of [[7, '#e8862e'], [13, '#e8862e'], [19, '#7c9a3d'], [25, '#e8862e'], [31, '#ffd166']]) { R(g, x, 2, 5, 4, c); R(g, x + 2, 1, 1, 1, '#3d8a4b'); }
-      for (const x of [10, 20, 30]) R(g, x, 19, 4, 2, '#7fe3ff');
-    }, true);
-    tile('bigmush', 48, 64, (g, r) => {
-      for (let y = 28; y < 64; y++) { const w = 12 + Math.round(Math.sin((y - 28) / 12) * 2) + (y > 56 ? (y - 56) : 0); const sx = Math.round(24 - w / 2); R(g, sx, y, w, 1, '#e9dfc8'); R(g, sx, y, 2, 1, '#c9bda0'); }
-      R(g, 6, 26, 36, 5, '#bfae93'); for (let x = 7; x < 42; x += 2) R(g, x, 27, 1, 4, '#9a8a72');
-      blob(g, 24, 15, 23, 14, (x, y, k) => (y > 24 ? null : k > 0.9 ? '#52306f' : y < 8 ? '#a579cf' : '#7b4fa3'));
-      for (const [x, y, s] of [[12, 10, 3], [22, 5, 4], [33, 9, 3], [28, 16, 2], [17, 17, 2], [38, 16, 2], [8, 17, 2]]) blob(g, x, y, s, s * 0.8, () => '#f3e7ff');
-    }, true);
-    tile('toadstools', 16, 16, (g) => {
-      for (const [x, y] of [[2, 6], [9, 3], [7, 10]]) { R(g, x + 2, y + 3, 2, 3, '#e9dfc8'); R(g, x, y, 6, 3, '#d0527a'); R(g, x + 1, y - 1, 4, 1, '#d0527a'); R(g, x + 1, y, 1, 1, '#fff'); R(g, x + 4, y + 1, 1, 1, '#fff'); }
-    }, true);
+    // Wood, in one hand: a lit top edge, a dark foot, and grain.
+    const T = PAL.timber, wood = (g, x, y, w, hh) => { R(g, x, y, w, hh, T[2]); R(g, x, y, w, 1, T[3]); if (hh > 2) R(g, x, y + hh - 1, w, 1, T[1]); };
+    const post = (g, x, y, w, hh) => { R(g, x, y, w, hh, T[2]); R(g, x, y, 1, hh, T[3]); R(g, x + w - 1, y, 1, hh, T[1]); };
+    sprite('lamp', 18, 36, (g) => {
+      const I = ['#3d3560', '#5a5288', '#8179ae'];
+      R(g, 8, 14, 2, 18, I[1]); R(g, 8, 14, 1, 18, I[2]); R(g, 6, 32, 6, 2, I[1]); R(g, 7, 30, 4, 2, I[1]); R(g, 6, 32, 6, 1, I[2]); R(g, 7, 15, 4, 1, I[0]); R(g, 7, 23, 4, 1, I[0]);
+      R(g, 5, 5, 8, 9, '#ffe08a'); R(g, 6, 6, 3, 5, '#fffbe0'); R(g, 11, 5, 2, 9, '#f7b95c'); R(g, 5, 13, 8, 1, I[0]); R(g, 4, 3, 10, 2, I[1]); R(g, 4, 3, 10, 1, I[2]); R(g, 6, 1, 6, 2, I[1]); R(g, 6, 1, 3, 1, I[2]);
+    }, [10, 33, 7, 2]);
+    sprite('sign', 18, 20, (g) => {
+      post(g, 8, 11, 3, 8); wood(g, 2, 2, 14, 9); R(g, 3, 3, 12, 7, '#e8bf80'); R(g, 3, 3, 12, 1, '#fbe0a8'); R(g, 3, 9, 12, 1, '#c08c58');
+      for (const [x, y, w] of [[5, 5, 8], [5, 7, 5]]) R(g, x, y, w, 1, T[1]); R(g, 3, 4, 1, 1, T[0]); R(g, 14, 4, 1, 1, T[0]);
+    }, [10, 18, 6, 1.8]);
+    { // the Board: the best-loved bit of carpentry in the square
+      const c = sprite('board', 32, 40, (g) => {
+        post(g, 3, 12, 3, 27); post(g, 26, 12, 3, 27); wood(g, 2, 9, 28, 23); R(g, 4, 11, 24, 19, '#c99a6a'); R(g, 4, 11, 24, 1, T[1]); R(g, 4, 11, 1, 19, T[1]);
+        for (const [x, y] of [[8, 14], [18, 27], [25, 21], [12, 25]]) R(g, x, y, 1, 1, '#a97a52');
+        for (let y = 0; y < 7; y++) { const w = 18 + y * 2; R(g, 16 - w / 2, 2 + y, w, 1, y % 3 === 2 ? '#a8405e' : y % 3 ? '#d9607c' : '#f0899a'); } R(g, 7, 1, 18, 1, '#ffb3b8'); R(g, 1, 9, 30, 1, '#7c3358');
+        const paper = (x, y, w, hh, col, pin) => { R(g, x + 1, y + 1, w, hh, 'rgba(84,40,72,.4)'); R(g, x, y, w, hh, col); R(g, x, y + hh - 1, w, 1, mix(col, '#a06a80', 0.3)); for (let k = 3; k < hh - 1; k += 2) R(g, x + 1, y + k, w - 2 - (k % 3), 1, mix(col, '#5a4070', 0.5)); R(g, x + (w >> 1), y, 1, 1, pin); };
+        paper(6, 13, 6, 8, '#fff3cf', '#e0483e'); paper(13, 12, 6, 7, '#ffffff', '#3f8fd0'); paper(20, 13, 7, 9, '#ffc4d8', '#e0483e'); paper(12, 21, 7, 8, '#fff3cf', '#46a878'); paper(6, 23, 5, 6, '#ffe58a', '#e0483e'); paper(21, 24, 6, 5, '#cfeee0', '#8a5ac0');
+      });
+      pool(c, 17, 38, 15, 1.9);
+    }
+    sprite('barrel', 18, 20, (g) => {
+      for (let y = 3; y < 18; y++) { const w = y < 5 || y > 15 ? 10 : 12, x = 9 - w / 2; R(g, x, y, w, 1, T[2]); R(g, x, y, 3, 1, T[3]); R(g, x + w - 3, y, 3, 1, T[1]); }
+      for (const y of [6, 13]) { R(g, 3, y, 12, 2, '#7a7498'); R(g, 4, y, 3, 1, '#b5aec8'); R(g, 12, y, 3, 2, '#5a5278'); }
+      R(g, 5, 2, 8, 3, T[3]); R(g, 6, 3, 6, 1, T[2]); R(g, 7, 7, 1, 6, T[1]); R(g, 10, 8, 1, 5, T[1]);
+    }, [10.5, 18, 8, 1.9]);
+    sprite('crate', 18, 19, (g) => {
+      R(g, 2, 3, 14, 4, '#dba86c'); R(g, 2, 3, 14, 1, '#f0cb8f'); R(g, 6, 3, 1, 3, T[2]); R(g, 11, 3, 1, 3, T[2]);
+      R(g, 2, 7, 14, 10, T[2]); for (let x = 4; x < 15; x += 3) R(g, x, 9, 1, 6, T[1]); wood(g, 2, 7, 14, 2); wood(g, 2, 15, 14, 2); post(g, 2, 7, 2, 10); post(g, 14, 7, 2, 10);
+      for (let k = 0; k < 6; k++) R(g, 4 + k * 1.7 | 0, 14 - k, 2, 1, T[3]);
+    }, [10.5, 17, 9, 1.8]);
+    vary.fence = null; fences.length = 0;
+    for (let m = 0; m < 16; m++) fences.push(sprite('', 18, 22, (g) => { // rails run to whichever neighbours carry on the fence
+      const rail = (x, w) => { for (const y of [9, 14]) { R(g, x, y, w, 2, T[2]); R(g, x, y, w, 1, '#dba86c'); } }, stile = (x, y) => { R(g, x, y, 3, 16, T[2]); R(g, x, y, 1, 16, '#dba86c'); R(g, x + 2, y, 1, 16, T[1]); R(g, x, y, 3, 1, '#f0cb8f'); };
+      if (m & 1) R(g, 8, 0, 2, 6, T[1]);
+      const side = m & 10 || !(m & 5);
+      if (side) { rail(m & 8 || !(m & 2) ? 0 : 8, m & 8 && m & 2 ? 18 : !(m & 10) ? 18 : 10); }
+      if (m & 4) { R(g, 8, 18, 2, 4, T[2]); R(g, 8, 18, 1, 4, '#dba86c'); }
+      if (side && !(m & 5)) { stile(3, 5); stile(12, 5); } else stile(7, 5);
+    }, m & 10 || !(m & 5) ? [9, 20, 9, 1.4] : [10, 20, 4, 1.6]));
+    art.fence = fences[10];
+    sprite('hay', 22, 21, (g, r) => { // a round bale, end on
+      const S = PAL.thatch;
+      for (let y = 4; y < 19; y++) { const q = y < 7 ? 7 - y : y > 16 ? y - 16 : 0; for (let x = 8; x < 21 - q; x++) R(g, x, y, 1, 1, pick4(S, 3.1 - (y - 4) * 0.13 + (rnd2(x >> 1, y) - 0.5) * 1.4)); }
+      blob(g, 8, 11, 6.5, 7.6, (x, y, k) => { const a = Math.atan2(y - 11, x - 8), q = Math.sqrt(k) * 6.5 + a * 0.5; return pick4(S, k > 0.85 ? 1.6 : (q % 2.2 < 1 ? 2.2 : 3.6)); });
+      R(g, 13, 4, 1, 15, S[1]); R(g, 17, 4, 1, 15, S[1]);
+      for (const [x, y] of [[2, 18], [20, 18], [16, 19]]) R(g, x, y, 2, 1, S[3]);
+    }, [12, 18.6, 10.5, 1.9]);
+    // indoors
+    const topT = '#e2ad74', topL = '#f6cf98';
+    tile('counter', 16, 20, (g) => {
+      R(g, 0, 9, 16, 11, T[1]); for (const x of [0, 8]) { R(g, x + 1, 11, 6, 7, T[2]); R(g, x + 1, 11, 6, 1, T[0]); R(g, x + 6, 11, 1, 7, T[3]); } R(g, 0, 18, 16, 2, T[0]);
+      R(g, 0, 2, 16, 6, topT); R(g, 0, 2, 16, 1, topL); R(g, 3, 4, 7, 1, '#d09a62'); R(g, 11, 6, 4, 1, '#d09a62'); R(g, 0, 7, 16, 1, T[3]); R(g, 0, 8, 16, 1, T[0]); R(g, 0, 1, 16, 1, T[0]);
+    });
+    { const plain = art.counter, set = [[[4, -2, 'mug']], [[9, -1, 'jar']], [[3, -1, 'cloth']], []];
+      vary.counter = set.map((things) => { const c = cvs(16, 23), g = c.getContext('2d'); g.drawImage(plain, 0, 3); for (const [x, , k] of things) { if (k === 'mug') { R(g, x, 4, 5, 6, '#5b3844'); R(g, x + 1, 4, 3, 5, '#c9a0a0'); R(g, x + 1, 4, 3, 2, '#fff6e0'); R(g, x + 1, 6, 1, 3, '#ead0c0'); } if (k === 'jar') { R(g, x, 3, 5, 7, '#5b3844'); R(g, x + 1, 4, 3, 5, '#ff8ab4'); R(g, x + 1, 4, 1, 4, '#ffd0e0'); R(g, x + 1, 3, 3, 1, '#c5935c'); } if (k === 'cloth') { R(g, x, 7, 6, 3, '#f7f0e2'); R(g, x, 9, 6, 1, '#cfc0cc'); } } return [c]; }); }
+    sprite('table', 22, 21, (g) => {
+      R(g, 4, 13, 2, 6, T[1]); R(g, 16, 13, 2, 6, T[1]); R(g, 9, 14, 4, 5, T[1]); R(g, 9, 14, 1, 5, T[2]);
+      blob(g, 10.5, 10, 9.6, 5, () => T[1]); blob(g, 10.5, 8.6, 9.6, 5, (x, y, k) => (k > 0.8 && x + y < 19 ? topL : k > 0.8 ? T[3] : topT)); R(g, 5, 8, 6, 1, '#d09a62'); R(g, 11, 11, 5, 1, '#d09a62');
+      R(g, 12, 4, 4, 5, '#8d8aa8'); R(g, 12, 4, 4, 2, '#fff6e0'); R(g, 13, 6, 1, 3, '#d8d2da'); R(g, 16, 5, 1, 3, '#8d8aa8'); blob(g, 7, 8, 2.4, 1.4, () => '#fbf3df'); R(g, 6, 8, 2, 1, '#e0a05c');
+    }, [11.5, 19, 9, 1.8]);
+    sprite('stool', 16, 15, (g) => { R(g, 4, 7, 2, 7, T[1]); R(g, 10, 7, 2, 7, T[1]); R(g, 5, 11, 6, 1, T[1]); blob(g, 7.5, 6.5, 5.4, 3, () => T[1]); blob(g, 7.5, 5.4, 5.4, 2.8, (x, y, k) => (k > 0.7 && y < 6 ? '#f29aa4' : '#d2627c')); }, [8.5, 13.6, 6, 1.3]);
+    vary.shelf = [0, 1, 2].map((n) => { // full height, against the wall
+      const c = cvs(16, 28), g = c.getContext('2d'), r = rngFrom(hash('shelf' + n));
+      R(g, 0, 0, 16, 28, T[0]); R(g, 1, 0, 14, 27, '#5a3648'); R(g, 0, 0, 16, 3, T[2]); R(g, 0, 0, 16, 1, T[3]); R(g, 0, 3, 1, 25, T[2]); R(g, 15, 3, 1, 25, T[1]);
+      for (const y of [10, 17, 24]) {
+        if ((y + n) % 3 === 0) for (let x = 2; x < 14; x += 2) { const q = JARS[(r() * 8) | 0], h = 4 + ((r() * 2) | 0); R(g, x, y - h, 2, h, q); R(g, x + 1, y - h, 1, h, mix(q, '#4a3070', 0.4)); } // books
+        else for (const x of [2, 6, 10]) { const q = JARS[(r() * 8) | 0], h = 4 + ((r() * 2) | 0); R(g, x, y - h, 3, h, q); R(g, x + 2, y - h, 1, h, mix(q, '#4a3070', 0.35)); R(g, x, y - h, 1, h - 1, mix(q, '#ffffff', 0.5)); R(g, x, y - h, 3, 1, '#c5935c'); }
+        R(g, 1, y, 14, 2, T[2]); R(g, 1, y, 14, 1, T[3]);
+      }
+      R(g, 1, 26, 14, 2, T[1]);
+      return [c];
+    });
+    art.shelf = vary.shelf[0][0];
+    sprite('lectern', 18, 22, (g) => {
+      post(g, 7, 11, 4, 8); wood(g, 4, 18, 10, 2); for (let k = 0; k < 4; k++) R(g, 2 + (k >> 1), 8 + k, 14 - (k >> 1) * 2, 1, k ? T[2] : T[3]);
+      R(g, 2, 3, 14, 6, '#8a3f5e'); R(g, 3, 2, 6, 6, '#fff3cf'); R(g, 9, 2, 6, 6, '#f6e2b8'); R(g, 9, 2, 1, 6, '#c9a87e'); for (const [x, y, w] of [[4, 3, 4], [4, 5, 3], [10, 3, 4], [10, 5, 4]]) R(g, x, y, w, 1, '#8d7aa0'); R(g, 11, 7, 1, 4, '#e0483e');
+    }, [10, 20, 7, 1.7]);
+    { // market stalls: squash, sweets, and flowers
+      const wares = [
+        { a: '#f58aa8', b: '#fffaf0', put: (g) => { for (const [x, y, c, q] of [[5, 21, '#f0923c', 3], [11, 21, '#e8763a', 3], [17, 21, '#8fb04a', 3], [23, 21, '#ffd166', 2.6], [27, 22, '#d2574a', 2]]) { blob(g, x, y, q, q * 0.85, (i, j, k) => (i + j < x + y - 1.5 ? mix(c, '#fff4c8', 0.4) : k > 0.6 && i + j > x + y ? mix(c, '#6a2a60', 0.3) : c)); R(g, x, y - 3, 1, 1, PAL.leaf[2]); } } },
+        { a: '#8fdcc8', b: '#fffaf0', put: (g) => { for (const [x, c] of [[4, '#ff8ab4'], [9, '#7fc0ee'], [14, '#ffd166'], [19, '#b79cf0'], [24, '#ff8a72']]) { R(g, x, 18, 4, 6, '#e8f6f4'); R(g, x, 20, 4, 4, c); R(g, x, 20, 1, 4, mix(c, '#ffffff', 0.5)); R(g, x + 3, 20, 1, 4, mix(c, '#4a3070', 0.3)); R(g, x, 17, 4, 1, '#c5935c'); } } },
+        { a: '#ffd97a', b: '#fffaf0', put: (g) => { for (const [x, c] of [[4, '#ff8ab4'], [10, '#fff7ea'], [16, '#b79cf0'], [22, '#ff7f6e']]) { R(g, x + 1, 21, 4, 3, '#a26e48'); R(g, x, 18, 6, 3, PAL.leaf[2]); for (const [i, j] of [[0, 17], [2, 16], [4, 17], [1, 19], [4, 19]]) { R(g, x + i, j, 2, 2, c); R(g, x + i, j, 1, 1, mix(c, '#ffffff', 0.5)); } } } },
+      ];
+      vary.stall = wares.map(({ a, b, put: fill }) => [sprite('', 32, 38, (g) => {
+        post(g, 2, 12, 2, 24); post(g, 28, 12, 2, 24); R(g, 3, 14, 26, 10, '#7a4a5a'); fill(g);
+        wood(g, 1, 24, 30, 4); R(g, 2, 28, 28, 8, T[1]); for (let x = 4; x < 30; x += 5) R(g, x, 28, 1, 8, T[0]); R(g, 2, 28, 28, 1, T[0]);
+        for (let x = 1; x < 31; x++) { const k = ((x - 1) / 5 | 0) & 1, c = k ? b : a, i = (x - 1) % 5, n = i === 0 || i === 4 ? 13 : 14; R(g, x, 2, 1, n - 2, c); R(g, x, 2, 1, 2, mix(c, '#ffffff', 0.45)); R(g, x, 10, 1, n - 9, mix(c, '#5a3a80', 0.2)); R(g, x, 9, 1, 1, mix(c, '#5a3a80', 0.35)); }
+      })]);
+      vary.stallshut = [[sprite('', 32, 38, (g) => { // shut for the night, under a cloth
+        post(g, 2, 12, 2, 24); post(g, 28, 12, 2, 24); for (let x = 3; x < 29; x++) { const n = 20 + ((x >> 1) % 3); R(g, x, 12, 1, n, x % 6 < 2 ? '#8d86ac' : x % 6 < 4 ? '#a59ec0' : '#7a7299'); }
+        R(g, 2, 33, 28, 3, T[1]); R(g, 1, 9, 30, 4, '#a59ec0'); R(g, 1, 9, 30, 1, '#c6c0da'); R(g, 1, 12, 30, 1, '#6a628c'); R(g, 3, 22, 26, 1, T[3]); R(g, 3, 23, 26, 1, T[0]);
+      })]];
+      for (const [c] of vary.stall.concat(vary.stallshut)) pool(c, 17, 36, 15, 1.9);
+      art.stall = vary.stall[0][0];
+    }
+    // the floating freight line
+    const I = ['#4b466e', '#6f6a96', '#9791b8', '#c3bfd8'];
+    tile('rail', 16, 16, (g) => { R(g, 0, 3, 16, 8, I[1]); R(g, 0, 3, 16, 1, I[3]); R(g, 0, 4, 16, 2, I[2]); R(g, 0, 10, 16, 1, I[0]); R(g, 0, 11, 16, 1, '#3a3358'); R(g, 0, 2, 16, 1, '#4b466e'); for (const x of [2, 10]) { R(g, x, 7, 4, 2, '#8ff0f4'); R(g, x, 7, 2, 1, '#ffffff'); } R(g, 7, 6, 1, 4, I[0]); });
+    sprite('pylon', 18, 28, (g) => { R(g, 6, 0, 6, 26, I[1]); R(g, 6, 0, 2, 26, I[2]); R(g, 11, 0, 1, 26, I[0]); for (const y of [6, 14]) { R(g, 6, y, 6, 1, I[0]); R(g, 6, y + 1, 6, 1, I[2]); } R(g, 3, 22, 12, 4, I[1]); R(g, 3, 22, 12, 1, I[3]); R(g, 3, 25, 12, 1, I[0]); R(g, 8, 10, 2, 2, '#8ff0f4'); }, [10, 26, 8, 1.8]);
+    sprite('car', 48, 28, (g) => {
+      for (const [x, y, q, c] of [[9, 7, 4, '#f0923c'], [17, 6, 5, '#e8763a'], [26, 7, 4.4, '#8fb04a'], [33, 6, 4.6, '#f0923c'], [40, 8, 3.4, '#ffd166']]) { blob(g, x, y, q, q * 0.85, (i, j, k) => (i + j < x + y - 3 ? mix(c, '#fff4c8', 0.45) : k > 0.55 && i > x ? mix(c, '#6a2a60', 0.3) : (i - x) % 3 === 0 ? mix(c, '#6a2a60', 0.14) : c)); R(g, x, Math.round(y - q) - 1, 1, 2, PAL.leaf[1]); }
+      for (let y = 9; y < 22; y++) { const q = Math.max(0, y - 15); R(g, 3 + q, y, 42 - q * 2, 1, y < 11 ? '#f0cb8f' : y < 13 ? T[3] : y & 3 ? T[2] : T[1]); }
+      for (const x of [10, 20, 30, 38]) R(g, x, 11, 2, 10, I[1]); R(g, 3, 9, 42, 1, '#fbe0a8');
+      for (const x of [12, 22, 32]) { R(g, x, 23, 5, 2, '#8ff0f4'); R(g, x + 1, 23, 2, 1, '#ffffff'); }
+    });
+    sprite('bigmush', 58, 70, (g, r) => { // it has the floor, and it is not giving it back
+      const M = ['#4d2f78', '#6f479f', '#9465c2', '#b98be0', '#e0bdf6'], K = ['#a88a9c', '#d6bda8', '#f1e0c4', '#fff6e2'];
+      for (let y = 32; y < 67; y++) { const w = 14 + Math.round(Math.sin((y - 32) / 10) * -1.6) + (y > 58 ? (y - 58) * 1.3 : 0), x = Math.round(29 - w / 2); for (let i = 0; i < w; i++) R(g, x + i, y, 1, 1, pick4(K, 2.9 - (i / w) * 2.4 + (rnd2(x + i, y >> 2) - 0.5))); }
+      blob(g, 29, 31, 21, 5.5, (x, y, k) => (y < 30 ? null : (x & 1) ? '#c9a8b4' : k > 0.7 ? '#8d6a8a' : '#e6cdc4'));
+      blob(g, 29, 19, 27, 17, (x, y, k) => { if (y > 30 - Math.abs(x - 29) * 0.06) return null; const v = 2.3 - (x - 29) * 0.045 - (y - 17) * 0.1 - (k > 0.86 ? 0.9 : 0) + (rnd2(x, y) - 0.5) * 0.35; return pick4(M, v); });
+      for (const [x, y, q] of [[15, 12, 4], [27, 6, 4.4], [41, 11, 3.8], [33, 18, 3], [20, 21, 2.8], [47, 21, 2.6], [8, 22, 2.4]]) blob(g, x, y, q, q * 0.8, (i, j, k) => (i + j > x + y + q * 0.7 ? '#e3c8ec' : '#fff6fb'));
+      for (const [x, y] of [[24, 44], [33, 44]]) { R(g, x, y, 2, 3, '#4d2f58'); R(g, x, y, 1, 1, '#ffffff'); } R(g, 27, 49, 5, 1, '#8d5f72'); // it knows you are here
+      for (const [x, y, q] of [[17, 63, 4], [42, 64, 3.4]]) { R(g, x - 1, y, 3, 4, K[2]); blob(g, x, y - 1, q, q * 0.7, (i, j) => (j > y - 1 ? null : M[i < x ? 3 : 2])); }
+    }, [31, 66.5, 22, 3]);
+    vary.toadstools = [0, 1].map((n) => { // small, pink, and organised
+      const mk = (lean) => sprite('', 20, 20, (g) => {
+        for (const [x, y, q] of n ? [[13, 7, 4], [5, 8, 3.6], [9, 12, 4.6]] : [[6, 6, 4], [14, 8, 3.8], [8, 13, 4.4]]) {
+          R(g, x - 1, y + 1, 3, 4, '#fbeed6'); R(g, x + 1, y + 1, 1, 4, '#d6b6b4');
+          blob(g, x + lean, y, q, q * 0.78, (i, j, k) => (j > y + 1 ? null : i + j < x + lean + y - q * 0.7 ? '#ff9ab8' : k > 0.72 && i > x ? '#b03e74' : '#e85a8c'));
+          R(g, x + lean - 2, y - 2, 2, 1, '#fff6fb'); R(g, x + lean + 1, y - 1, 2, 2, '#fff6fb'); R(g, x - 1, y + 3, 1, 1, '#4a2a4c'); R(g, x + 1, y + 3, 1, 1, '#4a2a4c');
+        }
+      }, [10.5, 17.6, 8.5, 1.8]);
+      return [mk(0), mk(1)];
+    });
+    art.toadstools = vary.toadstools[0][0];
     { // the squirrel tree: an old one, wide as a house, and lived in
       const c = sprite('squirreltree', 58, 70, (g, r) => {
         const T = PAL.trunk;
@@ -497,33 +828,85 @@ window.QT_ART = (() => {
     }
 
     // the goose job
-    tile('reeds', 16, 24, (g) => { for (const [x, y] of [[2, 6], [5, 2], [8, 8], [11, 3], [14, 7]]) { R(g, x, y, 1, 24 - y, '#5d8a3a'); R(g, x, y, 1, 5, '#8a5a2c'); } }, false);
-    const goose = (g) => {
-      blob(g, 32, 34, 18, 12, (x, y, k) => (y > 41 ? '#cfd3de' : k > 0.88 ? '#dfe3ec' : '#f7f8fb'));
-      blob(g, 37, 33, 12, 7, (x, y, k) => (k > 0.8 ? '#b9bfd0' : '#e6e9f1'));
-      for (const x of [31, 36, 41]) R(g, x, 34, 5, 1, '#b9bfd0');
-      R(g, 48, 26, 6, 5, '#f7f8fb'); R(g, 51, 24, 4, 3, '#dfe3ec');
-      for (let y = 10; y < 32; y++) R(g, 15 + Math.round(Math.sin((y - 10) / 7) * 2) + (y > 24 ? (y - 24) >> 1 : 0), y, 7, 1, '#f7f8fb');
-      blob(g, 17, 8, 6, 5, () => '#f7f8fb');
-      R(g, 4, 8, 9, 2, '#e8862e'); R(g, 5, 10, 8, 2, '#c96a1c'); for (let x = 5; x < 12; x += 2) R(g, x, 10, 1, 1, '#fff4d8');
-      R(g, 14, 6, 3, 3, '#fff'); R(g, 14, 7, 2, 1, '#1d1420');
-      for (const x of [27, 36]) { R(g, x, 45, 2, 9, '#e8862e'); R(g, x - 3, 53, 6, 2, '#c96a1c'); }
+    vary.reeds = [0, 1].map((n) => {
+      const c = sprite('', 20, 30, (g, r) => {
+        for (const [x, y, b] of n ? [[3, 10, 0], [6, 4, 1], [10, 9, 0], [13, 5, 1], [16, 12, 0]] : [[3, 7, 1], [7, 11, 0], [9, 3, 1], [13, 9, 0], [16, 6, 1]]) {
+          for (let k = y; k < 29; k++) R(g, x + (k < y + 5 ? 1 : 0), k, k > 20 ? 2 : 1, 1, PAL.leaf[k < 14 ? 4 : k < 22 ? 3 : 2]);
+          if (b) { R(g, x, y, 2, 6, '#a2603e'); R(g, x, y, 1, 5, '#c98a56'); R(g, x + 1, y - 2, 1, 2, PAL.thatch[3]); }
+        }
+        for (let i = 0; i < 6; i++) R(g, 1 + i * 3, 25 - ((r() * 4) | 0), 1, 5, PAL.leaf[1 + (i % 3)]);
+      }, [11, 28, 9, 1.6]);
+      return [c, leaning(c, 14)];
+    });
+    art.reeds = vary.reeds[0][0];
+
+    // It is the size of a cart. It has been up there three days. It has teeth.
+    const F = ['#7f86b4', '#a9b0d2', '#d3d8ec', '#f3f3fa', '#fffdf6'], O = ['#a8482c', '#d96a2c', '#f5923c', '#ffc067'];
+    const neckAt = (pose, k) => (pose === 'lunge' ? [30 - k * 20, 33 - Math.sin(k * 2.6) * 10 - k * 3] : [27 - Math.sin(k * 3.1) * 5 - k * 6, 38 - k * 26]);
+    const goose = (g, pose) => {
+      const sit = pose === 'sit';
+      const feather = (cx, cy, rx, ry, base) => blob(g, cx, cy, rx, ry, (x, y, k) => pick4(F, base - ((x - cx) / rx) * 0.75 - ((y - cy) / ry) * 1.35 - (k > 0.86 && y > cy ? 0.5 : 0)));
+      // tail, up like a flag
+      for (let k = 0; k < 11; k++) { R(g, 55 + (k >> 1), 34 - k, 9 - (k >> 1), 2, F[k & 3 ? 3 : 2]); }
+      if (!sit) for (const x of [32, 45]) { // legs, and feet like dinner plates
+        R(g, x, 50, 4, 8, O[2]); R(g, x, 50, 1, 8, O[3]); R(g, x + 3, 50, 1, 8, O[1]);
+        for (let k = 0; k < 4; k++) R(g, x - 5 + (k < 2 ? 1 : 0), 57 + k, 11 - (k < 2 ? 2 : 0), 1, k === 0 ? O[3] : k === 3 ? O[0] : O[2]); for (const i of [-3, 0, 3]) R(g, x + i, 59, 1, 2, O[0]);
+      }
+      feather(41, 38, 20, 14, 2.9);
+      for (let i = 30; i < 55; i += 4) R(g, i, 49 + (i % 3), 3, 1, F[1]);
+      // the wing: three rows of feathers
+      blob(g, 45, 35, 14, 9, (x, y, k) => { const row = Math.floor((y - 24) / 5), u = Math.abs(((x + row * 4 + 700) % 7) - 3), v = (y - 24) % 5, lip = 4 - (u >> 1) * 2; return k > 0.86 ? F[y > 35 ? 1 : 3] : y < 29 ? F[4] : v === lip ? F[1] : v > lip ? F[2] : F[row > 2 ? 2 : 3]; });
+      for (const [x, y] of [[57, 36], [59, 33], [56, 39]]) { R(g, x, y, 5, 2, F[2]); R(g, x, y + 1, 5, 1, F[1]); }
+      // neck and head
+      for (let k = 0; k <= 1; k += 0.03) { const [x, y] = neckAt(pose, k), q = 6.6 - k * 2.2; blob(g, x, y, q, q, (i) => pick4(F, 3.4 - ((i - x) / q) * 1.1)); }
+      const [hx, hy] = neckAt(pose, 1), X = Math.round(hx), Y = Math.round(hy) - 1;
+      blob(g, X, Y, 7, 6, (x, y, k) => pick4(F, 3.6 - ((y - Y) / 6) * 0.9 - (k > 0.8 && x > X ? 0.8 : 0)));
+      const open = pose === 'lunge' ? 4 : 2;
+      for (let k = 0; k < 11; k++) { const w = k < 8 ? 3 : 2; R(g, X - 5 - k, Y - 1 + (k > 6 ? 1 : 0), 1, w, O[2]); R(g, X - 5 - k, Y - 1 + (k > 6 ? 1 : 0), 1, 1, O[3]); }
+      R(g, X - 8, Y - 1, 2, 1, O[0]); // a nostril, flared
+      for (let k = 0; k < 9; k++) { const y = Y + 2 + Math.round((k / 9) * open); R(g, X - 5 - k, y, 1, open - Math.round((k / 9) * open) + 1, '#7c2348'); R(g, X - 5 - k, Y + 2 + open - (k > 6 ? 1 : 0), 1, 2, O[1]); }
+      R(g, X - 11, Y + 1 + open, 5, 1, '#f58aa8'); // tongue
+      for (let k = 0; k < 9; k += 2) { R(g, X - 6 - k, Y + 2, 1, 1, '#fffdf6'); if (open > 2) R(g, X - 7 - k, Y + 1 + open, 1, 1, '#fffdf6'); }
+      R(g, X - 4, Y - 3, 4, 4, '#ffd95e'); R(g, X - 4, Y - 2, 2, 2, '#3a2040'); R(g, X - 4, Y - 2, 1, 1, '#ffffff'); // one eye, and an opinion
+      R(g, X - 5, Y - 4, 3, 1, F[0]); R(g, X - 3, Y - 5, 4, 1, F[0]); R(g, X - 2, Y - 4, 3, 1, F[1]);
+      R(g, X + 2, Y - 7, 2, 2, F[3]); R(g, X + 4, Y - 6, 2, 1, F[2]); R(g, X, Y - 7, 1, 1, F[3]); // it has not slept
     };
-    const rick = (g, r, y0) => {
-      for (let y = 0; y < 26; y++) { const w = 26 + Math.round(Math.min(1, y / 12) * 18); R(g, 32 - (w >> 1), y0 + y, w, 1, '#d9b95c'); }
-      speckOn(g, r, ['#c2a044', '#ead07c', '#b08d38'], 150);
+    sprite('goose', 68, 62, (g) => goose(g, 'stand'), [42, 59, 22, 2.4]);
+    sprite('gooselunge', 84, 62, (g) => { g.translate(12, 0); goose(g, 'lunge'); g.translate(-12, 0); }, [54, 59, 26, 2.4]);
+    const sitting = cvs(68, 62); goose(sitting.getContext('2d', { willReadFrequently: true }), 'sit');
+    const rick = (g, y0) => { // a loaf of hay, roped down
+      for (let y = 0; y < 29; y++) { const w = Math.round(30 + Math.min(1, Math.sqrt(y / 13)) * 24), x = 34 - (w >> 1); for (let i = 0; i < w; i++) R(g, x + i, y0 + y, 1, 1, pick4(PAL.thatch, 3.5 - (i / w) * 1.2 - (y / 29) * 1.1 + (rnd2((x + i) >> 1, (y + i) >> 2) - 0.5) * 1.8)); }
+      for (const x of [20, 47]) for (let y = 1; y < 27; y++) R(g, x + (x < 34 ? -1 : 1) * Math.round(Math.sqrt(y) * 1.1), y0 + y, 1, 1, PAL.thatch[0]);
+      for (const [x, y] of [[6, 27], [58, 28], [3, 28], [62, 27]]) R(g, x, y0 + y, 3, 1, PAL.thatch[3]);
     };
-    tile('goose', 58, 56, goose, true);
-    tile('rick', 64, 32, (g, r) => rick(g, r, 5), true);
-    tile('rickgoose', 64, 72, (g, r) => { rick(g, r, 45); const c = cvs(58, 46), k = c.getContext('2d'); k.drawImage(art.goose, 0, 0); g.drawImage(c, 2, 2); }, true);
-    const twigs = (g, r) => { blob(g, 23.5, 22, 22, 9, (x, y, k) => (k > 0.6 ? '#8a6a3c' : '#5a4224')); speckOn(g, r, ['#a98a52', '#6f5430', '#c2a86a'], 120); };
-    tile('nest', 48, 32, (g, r) => { twigs(g, r); blob(g, 23.5, 18, 6, 8, (x, y) => (x + y < 38 ? '#fbf6e6' : '#e6dcc0')); R(g, 21, 14, 2, 2, '#fff'); }, true);
-    tile('nestempty', 48, 32, twigs, true);
-    tile('nestgoose', 64, 64, (g, r) => { const n = art.nestempty; const c = cvs(58, 46), k = c.getContext('2d'); k.drawImage(art.goose, 0, 0); g.drawImage(c, 2, 4); g.drawImage(n, 8, 32); }, false);
-    tile('leafheap', 48, 24, (g, r) => { blob(g, 23.5, 15, 22, 9, () => '#a5682c'); speckOn(g, r, ['#c98a3a', '#8a4f22', '#d9a94c', '#7a8a3a', '#b5531f'], 260); }, true);
-    tile('leafflat', 48, 24, (g, r) => { blob(g, 23.5, 18, 22, 5.5, (x, y, k) => (k < 0.35 ? null : '#a5682c')); speckOn(g, r, ['#c98a3a', '#8a4f22', '#d9a94c', '#b5531f'], 130); });
-    tile('feathers', 48, 24, (g, r) => { blob(g, 23.5, 14, 20, 8, (x, y, k) => (k > 0.8 ? '#cfd3de' : '#f0f2f7')); speckOn(g, r, ['#dfe3ec', '#b9bfd0', '#ffffff'], 120); R(g, 6, 20, 5, 2, '#e8862e'); R(g, 38, 20, 5, 2, '#e8862e'); }, true);
-    tile('darkturf', 16, 16, (g, r) => { grass(g, r); blob(g, 7.5, 8, 7, 5, (x, y, k) => (k > 0.75 ? '#5a6a3a' : '#5b3a35')); });
+    sprite('rick', 68, 36, (g) => rick(g, 5), [36, 33.5, 31, 2.4]);
+    sprite('rickgoose', 68, 84, (g) => { g.drawImage(sitting, 0, 0, 68, 53, 0, 8, 68, 53); rick(g, 53); }, [36, 81.5, 31, 2.4]);
+    const twig = ['#5e3d42', '#8a5e48', '#b08654', '#d6b274'];
+    const nest = (g, r, front) => { // front: only the near rim, to go over whatever sits in it
+      if (!front) { blob(g, 27, 21, 25, 11, () => twig[1]); blob(g, 27, 18, 19, 6.5, (x, y, k) => (k > 0.6 ? twig[0] : '#4b2f40')); }
+      for (let i = 0; i < 190; i++) { const a = r() * 6.283, q = 0.8 + r() * 0.24, x = Math.round(27 + Math.cos(a) * 24 * q), y = Math.round(21 + Math.sin(a) * 10.5 * q - (r() * 3)), n = 3 + ((r() * 4) | 0); if (front && y < 22) continue; R(g, x - (n >> 1), y, n, 1, twig[1 + ((r() * 3) | 0)]); if (r() < 0.3) R(g, x, y + 1, 2, 1, twig[0]); }
+    };
+    const egg = (g) => { blob(g, 27, 14, 7.4, 10, (x, y, k) => (x + y < 33 ? '#fffdf6' : x + y > 48 || k > 0.85 && x > 27 ? '#d8c4d2' : '#f6ead8')); for (const [x, y] of [[24, 18], [30, 10], [29, 17], [25, 8]]) R(g, x, y, 2, 1, '#d6c0a8'); R(g, 23, 8, 2, 4, '#ffffff'); };
+    sprite('nest', 54, 34, (g, r) => { nest(g, r); egg(g); nest(g, r, true); }, [28, 31, 25, 2.4]);
+    sprite('nestempty', 54, 34, (g, r) => { nest(g, r); nest(g, r, true); for (const [x, y] of [[21, 19], [33, 17]]) { R(g, x, y, 4, 1, F[3]); R(g, x + 1, y + 1, 3, 1, F[2]); } }, [28, 31, 25, 2.4]);
+    sprite('nestgoose', 72, 74, (g, r) => { g.save(); g.translate(9, 40); nest(g, r); g.restore(); g.drawImage(sitting, 0, 0, 68, 54, 0, 6, 68, 54); g.save(); g.translate(9, 40); nest(g, r, true); g.restore(); }, [37, 71.4, 26, 2.2]);
+    const LEAVES = ['#8a4a3c', '#b5633a', '#d98a3e', '#efb254', '#c24f3e', '#9a9a48'];
+    const scatter = (g, r, n, place) => { for (let i = 0; i < n; i++) { const [x, y] = place(r), c = LEAVES[(r() * 6) | 0]; R(g, x, y, 2, 2, c); R(g, x, y, 1, 1, mix(c, '#fff0b0', 0.35)); if (r() < 0.5) R(g, x + 2, y, 1, 1, c); } };
+    sprite('leafheap', 54, 32, (g, r) => { // something under here is breathing
+      blob(g, 27, 20, 23, 12, (x, y) => (y > 29 ? null : x + y > 52 ? '#7c4238' : '#a55a38'));
+      scatter(g, r, 270, () => { const a = r() * 6.283, q = Math.sqrt(r()); return [Math.round(26 + Math.cos(a) * 21 * q), Math.min(28, Math.round(19 + Math.sin(a) * 10 * q))]; });
+      R(g, 45, 24, 5, 2, F[3]); R(g, 47, 26, 4, 1, F[1]); R(g, 6, 26, 5, 2, O[2]); R(g, 5, 28, 5, 1, O[1]);
+    }, [28, 29.4, 25, 2.2]);
+    sprite('leafflat', 54, 28, (g, r) => { // a goose-shaped place where a goose is not
+      scatter(g, r, 150, () => { const a = r() * 6.283, q = 0.68 + r() * 0.34; return [Math.round(26 + Math.cos(a) * 24 * q), Math.min(24, Math.round(17 + Math.sin(a) * 8.6 * q))]; });
+      R(g, 22, 17, 5, 1, F[3]); R(g, 30, 14, 4, 1, F[2]);
+    });
+    sprite('feathers', 54, 28, (g, r) => { // one that did not walk away
+      for (const [x, y, w] of [[9, 23, 1], [40, 24, 1]]) { R(g, x, y, 6, 2, O[2]); R(g, x - 1, y - 1, 2, 4, O[1]); }
+      blob(g, 27, 17, 19, 7.6, (x, y, k) => pick4(F, 3.5 - (y - 12) * 0.2 - (x - 27) * 0.03 - (k > 0.85 ? 0.5 : 0)));
+      for (let i = 0; i < 26; i++) { const x = 11 + ((r() * 30) | 0), y = 13 + ((r() * 9) | 0); R(g, x, y, 4, 1, F[1]); R(g, x + 1, y - 1, 3, 1, F[4]); }
+      for (const [x, y] of [[3, 14], [48, 11], [46, 21], [5, 20], [13, 7], [39, 6]]) { R(g, x, y, 4, 1, F[3]); R(g, x + 1, y + 1, 3, 1, F[1]); }
+    }, [28, 23, 22, 2.6]);
   }
 
   const KITS = ['#ff7ab8', '#7fe0b0', '#ffd166', '#7fc0ee', '#e8862e', '#b79cf0'];
@@ -672,24 +1055,139 @@ window.QT_ART = (() => {
     g.drawImage(c, (f + (blink ? 3 : 0)) * CW, dir * CH, CW, CH, Math.round(px - CX * scale), Math.round(py - (CY + 8) * scale), CW * scale, CH * scale);
   }
 
+  // A face for talking to, from the same fields as the figure, so everybody has
+  // one. Small things the fields do not say (eyes, nose, freckles) are picked
+  // from the look itself, so a person keeps their face.
+  const faces = new Map();
+  /** A 48 by 48 bust. mood: 'calm', 'pleased' or 'cross'. shut: eyes closed, for a blink. */
+  function portrait(sp, mood = 'calm', shut = false) {
+    const key = JSON.stringify(sp) + mood + shut;
+    if (faces.has(key)) return faces.get(key);
+    const one = cvs(48, 48), g = one.getContext('2d', { willReadFrequently: true }), seed = hash(sp.skin + sp.hair + sp.top + (sp.hat || '')), r = rngFrom(seed);
+    const cut = sp.cut || (sp.beard ? 'short' : sp.robe && sp.size === 'm' && !sp.ears ? 'bun' : sp.ears ? 'long' : 'short');
+    const K = tones(sp.skin), H = tones(sp.hair), T = tones(sp.top), small = sp.size === 's', broad = sp.size === 'd' || sp.size === 'l';
+    const [hr, hg, hb] = rgb(sp.hair), old = Math.max(hr, hg, hb) - Math.min(hr, hg, hb) < 16 && hr > 110;
+    const eye = ['#5a8a4a', '#4a7ab8', '#7a5030', '#6a5a9a', '#3f8a8a'][(r() * 5) | 0], nose = r(), freck = r() < 0.3 && !old;
+    const cy = small ? 26 : 23, rx = broad ? 13.4 : small ? 13 : 12.2, ry = small ? 12 : 13;
+    const lit = (ramp, x, y, k, base = 2.2) => pick4(ramp, base - (x - 24) * 0.05 - (y - cy) * 0.03 - (k > 0.86 && x > 24 ? 0.7 : 0));
+    if (sp.wings) for (const m of [-1, 1]) { blob(g, 24 + m * 17, 30, 7, 11, (x, y, k) => (k > 0.72 ? '#8fd0ea' : (x + y) % 5 === 0 ? '#ffd3ec' : '#d8f7ff')); }
+    if (cut === 'long') { blob(g, 24, cy + 6, rx + 3.4, 19, (x, y, k) => lit(H, x, y, k, 1.7)); }
+    if (cut === 'bun') blob(g, 24, cy - 14, 6, 5, (x, y, k) => lit(H, x, y, k, 2.4));
+    // shoulders and neck
+    const sw = broad ? 21 : small ? 14 : 17;
+    blob(g, 24, 51, sw, 13, (x, y, k) => (y > 47 ? null : pick4(T, 2.3 - (x - 24) * 0.055 - (k > 0.85 && x > 24 ? 0.6 : 0))));
+    R(g, 20, cy + 9, 8, 8, K[1]); R(g, 20, cy + 9, 3, 8, K[2]);
+    if (sp.robe) { for (let i = 0; i < 6; i++) { R(g, 17 + i, 40 + i, 3, 2, T[3]); R(g, 28 - i, 40 + i, 3, 2, T[1]); } }
+    else if (sp.apron) { R(g, 15, 42, 18, 6, '#fbf3df'); R(g, 31, 42, 2, 6, '#dccdc8'); R(g, 16, 38, 2, 5, '#fbf3df'); R(g, 30, 38, 2, 5, '#dccdc8'); }
+    else { R(g, 18, 39, 12, 2, T[3]); R(g, 19, 41, 10, 1, T[1]); }
+    // ears, then the head
+    for (const m of [-1, 1]) {
+      if (sp.ears) for (let i = 0; i < 9; i++) R(g, Math.round(24 + m * (rx - 1 + i * 0.95) - (m < 0 ? 1 : 0)), Math.round(cy + 1 - i * 0.85), 2, Math.max(1, 6 - (i * 0.6 | 0)), i < 4 && i > 0 ? mix(sp.skin, '#e0607a', 0.25) : K[m < 0 ? 2 : 1]);
+      else blob(g, 24 + m * rx, cy + 2, 2.6, 3.4, () => K[m < 0 ? 2 : 1]);
+    }
+    blob(g, 24, cy, rx, ry, (x, y, k) => lit(K, x, y, k, 2.15));
+    blob(g, 24, cy + 4, rx - 0.6, ry - 3.4, (x, y, k) => lit(K, x, y, k, 2.15)); // cheeks
+    for (const m of [-1, 1]) blob(g, 24 + m * 8, cy + 6, 2.8, 1.8, () => mix(sp.skin, '#ff6f7c', mood === 'pleased' ? 0.42 : 0.26));
+    if (freck) for (const [x, y] of [[15, 5], [17, 4], [18, 6], [30, 4], [32, 6], [31, 5]]) R(g, x, cy + y, 1, 1, K[1]);
+    if (old) { for (const m of [-1, 1]) { R(g, 24 + m * 9 - 1, cy + 4, 3, 1, K[1]); R(g, 24 + m * 5 - 1, cy + 8, 1, 2, K[1]); } R(g, 20, cy - 6, 8, 1, K[1]); }
+    // eyes
+    const ey = cy - 1, dark = '#3a2440', brow = mix(sp.hair, '#3a2440', old ? 0.25 : 0.45);
+    for (const m of [-1, 1]) {
+      const x = m < 0 ? 16 : 28;
+      if (shut) R(g, x, ey + 3, 4, 1, dark);
+      else if (mood === 'pleased') { R(g, x, ey + 1, 4, 1, dark); R(g, x - 1, ey + 2, 1, 2, dark); R(g, x + 4, ey + 2, 1, 2, dark); R(g, x, ey + 2, 4, 1, eye); R(g, x + 1, ey + 3, 2, 1, dark); }
+      else {
+        const top = mood === 'cross' ? 1 : 0;
+        R(g, x, ey + top, 4, 5 - top, '#fffdf8'); R(g, x + (m < 0 ? 1 : 0), ey + top, 3, 5 - top, eye); R(g, x + 1, ey + 1 + top, 2, 3 - top, dark); R(g, x + 1, ey + top, 1, 1, '#ffffff'); R(g, x, ey - 1 + top, 4, 1, dark); R(g, m < 0 ? x - 1 : x + 4, ey + top, 1, 1, dark);
+      }
+      for (let i = 0; i < 5; i++) R(g, x + i - (m < 0 ? 1 : 0), ey - 4 + (mood === 'cross' ? (m < 0 ? i >> 1 : (4 - i) >> 1) + 1 : mood === 'pleased' ? -(i > 0 && i < 4 ? 1 : 0) : i === (m < 0 ? 0 : 4) ? 1 : 0), 1, old || sp.beard ? 2 : 1, brow);
+    }
+    R(g, 23, cy + 4, nose > 0.6 ? 3 : 2, nose > 0.3 ? 2 : 1, K[1]); if (nose > 0.6) R(g, 23, cy + 3, 1, 1, K[3]);
+    const lip = mix(sp.skin, '#8a2a48', 0.6);
+    const mouth = () => { if (mood === 'pleased') { R(g, 20, cy + 8, 8, 1, lip); R(g, 21, cy + 9, 6, 1, '#fffaf0'); R(g, 22, cy + 10, 4, 1, lip); R(g, 19, cy + 7, 1, 1, lip); R(g, 28, cy + 7, 1, 1, lip); } else if (mood === 'cross') { R(g, 21, cy + 8, 6, 1, lip); R(g, 20, cy + 9, 1, 1, lip); R(g, 27, cy + 9, 1, 1, lip); } else { R(g, 21, cy + 8, 6, 1, lip); R(g, 20, cy + 7, 1, 1, lip); } };
+    if (sp.beard) {
+      const B = tones(sp.beard);
+      blob(g, 24, cy + 13, rx + (broad ? 1 : -1.5), broad ? 11 : 7.5, (x, y, k) => (y < cy + 5 + (Math.abs(x - 24) < 7 ? 2 : 0) || y > 47 ? null : (x * 3 + (y >> 2)) % 7 === 0 ? B[1] : lit(B, x, y, k, 2.3)));
+      R(g, 17, cy + 6, 14, 2, B[3]); R(g, 16, cy + 7, 3, 2, B[2]); R(g, 29, cy + 7, 3, 2, B[1]); R(g, 21, cy + 8, 6, 3, B[1]);
+    }
+    mouth();
+    // hair in front
+    const cap = (low, fn) => blob(g, 24, cy - 2, rx + 1.8, ry + 0.6, (x, y, k) => (y > low(x) ? null : fn ? fn(x, y, k) : (x + (y >> 1)) % 6 === 0 && y > cy - 11 ? H[1] : lit(H, x, y, k, 2.4)));
+    const edge = Math.abs, side = rx - 2.6;
+    if (cut === 'swept') cap((x) => (edge(x - 24) > side ? cy + 1 : cy - 9 + (x - 14) * 0.42));
+    else if (cut === 'long') cap((x) => (edge(x - 24) > side ? cy + 14 : cy - 10 + edge(x - 24) * 0.5));
+    else if (cut === 'bun') cap((x) => (edge(x - 24) > side ? cy + 2 : cy - 9 + edge(x - 24) * 0.3));
+    else if (cut === 'leafy') { cap((x) => (edge(x - 24) > side ? cy + 5 : cy - 6 + ((x * 5) % 7) * 0.5)); for (const [x, y, q] of [[14, -13, 4], [21, -16, 4.4], [29, -15, 4.4], [35, -11, 3.6]]) blob(g, x, cy + y, q * 0.6, q, (i, j, k) => (i < x ? H[3] : H[2])); }
+    else if (cut === 'tuft') { cap((x) => (edge(x - 24) > side ? cy + 2 : cy - 8 + ((x * 3) % 5) * 0.6)); for (const [x, y, q] of [[21, -15, 4], [26, -17, 5]]) blob(g, x, cy + y, q * 0.7, q, (i) => (i < x ? H[3] : H[2])); }
+    else cap((x) => (edge(x - 24) > side ? cy + 3 : cy - 7 + ((x * 3 + seed % 5) % 6) * 0.5 - (x > 27 ? 2 : 0)));
+    if (sp.shades) { R(g, 13, ey - 1, 22, 2, '#2b2140'); for (const x of [14, 26]) { R(g, x, ey - 1, 8, 6, '#2b2140'); R(g, x + 1, ey, 3, 1, '#8f86c8'); R(g, x + 1, ey + 1, 1, 2, '#6a5fa8'); } }
+    if (sp.hat === 'straw') { const B = PAL.thatch; blob(g, 24, cy - 10, 11, 9, (x, y) => (y > cy - 7 ? null : (x + y) % 3 === 0 ? B[2] : x < 21 ? B[4] : x > 30 ? B[2] : B[3])); R(g, 13, cy - 9, 22, 2, '#c8584a'); blob(g, 24, cy - 6, 22, 3.2, (x, y, k) => (y > cy - 5 ? B[1] : (x + y * 2) % 5 === 0 ? B[2] : x < 24 ? B[4] : B[3])); }
+    if (sp.hat === 'cap') { const B = tones(sp.hatCol || '#c2452f'); blob(g, 24, cy - 7, rx + 1.6, 10, (x, y, k) => (y > cy - 5 ? null : x === 24 || edge(x - 24) === 7 ? B[1] : lit(B, x, y, k, 2.4))); blob(g, 25, cy - 4, 14, 2.6, (x, y) => (y > cy - 4 ? B[0] : B[2])); R(g, 23, cy - 18, 3, 2, B[3]); }
+    selout(one);
+    // a plain warm ground behind, darker to one side
+    const c = cvs(48, 48), G = c.getContext('2d'), bg = mix('#f4dcae', sp.top, 0.22);
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x += 1) R(G, x, y, 1, 1, Math.hypot(x - 17, y - 15) < 21 + rnd2(x, y) * 3 ? mix(bg, '#fff6dc', 0.4) : x + y > 74 + rnd2(y, x) * 4 ? mix(bg, '#6a4a80', 0.2) : bg);
+    G.drawImage(one, 0, 0);
+    faces.set(key, c);
+    return c;
+  }
+
   // ================================================================ scenes
+  const WETS = { road: 1, cobble: 1, cobble2: 1, brick: 1 }, SNOWS = { ...TURF, road: 0.55, cobble: 0.7, cobble2: 0.55, brick: 0.6, crops: 0.5, wheat: 0.5, bridge: 0.7 };
+  for (const k in TURF) SNOWS[k] = 1;
+  const drifts = new Map(), pools = new Map();
+  /** What the weather leaves on the ground: puddles with rings in them, rings on open water, or snow. All of it runs on from cell to cell. */
+  function lying(ctx, kind, x, y, dx, dy, t, near) {
+    if (sky.kind === 'rain' || sky.kind === 'storm') {
+      const sea = kind === 'water';
+      if (!sea && !WETS[kind]) return;
+      let wet = sea;
+      if (!sea) {
+        const key = (x & 15) * 16 + (y & 15), side = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([i, j]) => !WETS[(near(i, j) || {}).g]), full = `${key}/${side}`;
+        if (!pools.has(full)) {
+          const c = cvs(16, 16), g = c.getContext('2d'); let n = 0;
+          const at = (i, j) => { const X = (x & 15) * 16 + i, Y = (y & 15) * 16 + j, rim = Math.min(side[3] ? i : 9, side[1] ? 15 - i : 9, side[0] ? j : 9, side[2] ? 15 - j : 9); return low(X, Y * 2 + wob[1][X & 127]) * 0.62 + patch(X / 2 + 30, Y / 2 + 50) * 0.38 - (rim < 5 ? (5 - rim) * 0.08 : 0); };
+          for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const v = at(i, j); if (v > 0.735) { n++; R(g, i, j, 1, 1, at(i, j - 1) <= 0.735 ? '#66749f' : at(i, j + 1) <= 0.735 ? '#cfe2f2' : (i + j * 3 + x * 16) % 23 < 4 && v > 0.77 ? '#bcd5ec' : '#93afd4'); } }
+          pools.set(full, { c, wet: n > 70 });
+        }
+        const p = pools.get(full); ctx.drawImage(p.c, dx, dy); wet = p.wet;
+      }
+      if (wet && !still) { const b = t / 900 + rnd2(x + 5, y + 9) * 5, n = Math.floor(b), life = b - n, q = 1 + life * 4, px = dx + 8 + Math.round((rnd2(n, x * 9 + y) - 0.5) * 6), py = dy + 8 + Math.round((rnd2(y * 7 + x, n) - 0.5) * 6); ctx.globalAlpha = (1 - life) * 0.8; R(ctx, Math.round(px - q), py, 1, 1, '#ffffff'); R(ctx, Math.round(px + q), py, 1, 1, '#ffffff'); R(ctx, Math.round(px - q / 2), Math.round(py - q / 2), Math.round(q), 1, '#ffffff'); R(ctx, Math.round(px - q / 2), Math.round(py + q / 2), Math.round(q), 1, '#e4f0fb'); ctx.globalAlpha = 1; }
+    } else if (sky.kind === 'snow' && SNOWS[kind]) {
+      const deep = Math.round(sky.amount * 4), own = SNOWS[kind], side = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([i, j]) => SNOWS[(near(i, j) || {}).g] || own), key = `${deep}/${own}/${side}/${x & 7}/${y & 7}`;
+      if (!drifts.has(key)) {
+        const c = cvs(16, 16), g = c.getContext('2d');
+        const at = (i, j) => { // how far above bare ground; two kinds of ground share the difference where they meet
+          const X = (x & 7) * 16 + i, Y = (y & 7) * 16 + j; let q = own;
+          for (const [k, d] of [[0, j], [1, 15 - i], [2, 15 - j], [3, i]]) if (d < 8) q += (side[k] - own) * 0.5 * (1 - d / 8);
+          const U = X + wob[2][Y & 127] * 2.4, V = Y + wob[3][X & 127] * 2.4; return patch(U + 64, V + 32) * 0.62 + low(U, V) * 0.38 - (1.0 - q * (0.3 + deep * 0.13));
+        };
+        for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const v = at(i, j); if (v > 0) R(g, i, j, 1, 1, at(i, j + 1) <= 0 ? '#9fb0d6' : at(i, j + 2) <= 0 ? '#ccd8ee' : at(i, j - 1) <= 0 ? '#ffffff' : v > 0.34 ? '#f8faff' : v > 0.16 ? '#eef3fb' : '#e3eaf7'); }
+        drifts.set(key, c);
+      }
+      ctx.drawImage(drifts.get(key), dx, dy);
+    }
+  }
   /** The ground of one cell. `near(i, j)` is the cell that far away, for edges and corners. */
   function drawGround(ctx, c, x, y, dx, dy, t, near) {
+    if (c.o === 'fence' && near) { fenceRun = 0; for (let i = 0; i < 4; i++) { const n = near(AROUND8[i][0], AROUND8[i][1]); if (n && (n.o === 'fence' || n.o === 'hay')) fenceRun |= 1 << i; } }
     if (near && (ROOFS[c.g] || WALLS[c.g])) {
       const h = houseAt(near, 0, 0);
       if (h) {
         houseCell(ctx, h, 0, 0, dx, dy);
-        const f = c.g === 'door' ? fits.door : c.g === 'wall_window' ? fits.window : null;
+        const f = c.g === 'door' ? fits.door : c.g === 'wall_window' ? (h.kind === 'roof_thatch' ? fits.window : fits.citywindow) : c.g === 'wall_boarded' && -h.x & 1 ? fits.boarded : null;
         if (f) ctx.drawImage(f, dx, dy);
         return;
       }
     }
-    if (GROUND[c.g]) ctx.drawImage(groundTile(c.g, x, y, near), dx, dy);
-    else if (c.g === 'water') {
-      const wf = Math.floor(t / 420) % 3, k = hash(`${x},${y},${Math.floor(t / 300)}`);
-      ctx.drawImage(art['water' + ((wf + x + y) % 3)], dx, dy);
-      if (k % 7 === 0) R(ctx, dx + (k >> 4) % 14, dy + (k >> 9) % 14, 2, 1, '#ffffff');
+    if (GROUND[c.g]) {
+      const T = still ? 0 : t;
+      const f = c.g === 'water' ? Math.floor(T / 420 + ((x * 3 + y * 5) & 7) * 0.12) & 3 : c.g === 'wheat' ? 1 + Math.round(Math.sin(T / 640 - x * 0.45 + y * 0.2) * 0.9 * (0.6 + 0.4 * Math.sin(T / 2900))) : 0;
+      ctx.drawImage(groundTile(c.g, x, y, near, f), dx, dy);
+      if (c.g === 'water' && !still) { const b = Math.floor(T / 260), k = rnd2(x * 7 + y * 131, b >> 2); if (k > 0.94) { const px = dx + 3 + ((k * 7919) % 10 | 0), py = dy + 4 + ((k * 104729) % 9 | 0), n = b & 3; R(ctx, px, py, 1, 1, '#ffffff'); if (n === 1 || n === 2) { R(ctx, px - 1, py, 3, 1, '#ffffff'); R(ctx, px, py - 1, 1, 3, '#ffffff'); } } }
     } else ctx.drawImage(art[c.g], dx, dy);
+    if (sky.amount > 0.25 && near) lying(ctx, c.g, x, y, dx, dy, still ? 0 : t, near);
+    if (c.over === 'rail') R(ctx, dx, dy + 11, 16, 5, SHADOW);
     if (!near) return;
     const done = []; // eaves and shade from the houses next door; there can be one each side
     for (let i = 0; i < 8; i++) {
@@ -700,55 +1198,275 @@ window.QT_ART = (() => {
     }
   }
 
-  /** Weather, light and anything overhead. v = { cx, cy, VW, VH, x0, x1, y0, y1, night }, in world pixels. */
+  // ------------------------------------------------------- weather and light
+  /** The colour of the light at an hour, laid over an outdoor map by multiplying. White is plain day. */
+  const HOURS = [[0, '#7480cc'], [4.5, '#7883cc'], [6, '#dcaac4'], [7, '#ffe0c8'], [8.5, '#fff6e6'], [10, '#ffffff'], [15.5, '#ffffff'], [17.5, '#ffecc4'], [18.8, '#ffcaa6'], [19.8, '#cda2c8'], [21, '#8088d0'], [24, '#7480cc']];
+  const lightAt = (hour) => { let i = 0; while (i < HOURS.length - 2 && HOURS[i + 1][0] <= hour) i++; const [a, p] = HOURS[i], [b, q] = HOURS[i + 1]; return mix(p, q, clamp((hour - a) / (b - a), 0, 1)); };
+  /** How far the lamps are up: 0 by day, 1 by night. */
+  const lampsAt = (hour) => clamp(hour > 12 ? (hour - 17.8) / 1.4 : (7 - hour) / 1.2, 0, 1);
+  // Some places have light of their own, on top of the hour.
+  const MOOD = { lastfarm: '#fbf3e4', lake: '#dfe9f2' };
+
+  const glows = new Map();
+  /** A soft round light in four steps, so it sits with the pixels. */
+  function glow(q, col) {
+    const key = q + col;
+    if (!glows.has(key)) {
+      const c = cvs(q * 2, q * 2), g = c.getContext('2d'), [r0, g0, b0] = rgb(col);
+      for (const [k, a] of [[1, 0.035], [0.86, 0.04], [0.7, 0.07], [0.52, 0.12], [0.3, 0.16]]) blob(g, q - 0.5, q - 0.5, q * k, q * k * 0.9, () => `rgba(${r0},${g0},${b0},${a})`);
+      glows.set(key, c);
+    }
+    return glows.get(key);
+  }
+  /** A tile of drifting stuff. `cut` is how much of it is clear; it comes in three thicknesses. */
+  function drift(w, hh, seed, cut, col, sx, sy, alphas) {
+    const c = cvs(w, hh), g = c.getContext('2d'), im = g.createImageData(w, hh), q = rgb(col), r = rngFrom(hash(seed)), nx = w / sx, ny = hh / sy;
+    const pts = Array.from({ length: nx * ny }, r), pt2 = Array.from({ length: nx * ny * 4 }, r);
+    const at = (P, X, Y, W, HH) => { const a = Math.floor(X), b = Math.floor(Y), u = (X - a) ** 2 * (3 - 2 * (X - a)), v = (Y - b) ** 2 * (3 - 2 * (Y - b)), p = (i, j) => P[(j % HH) * W + (i % W)]; return (p(a, b) * (1 - u) + p(a + 1, b) * u) * (1 - v) + (p(a, b + 1) * (1 - u) + p(a + 1, b + 1) * u) * v; };
+    for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) {
+      const v = (at(pts, x / sx, y / sy, nx, ny) * 0.68 + at(pt2, x / sx * 2, y / sy * 2, nx * 2, ny * 2) * 0.32 - cut) / (1 - cut), k = v <= 0 ? 0 : v < 0.22 ? 1 : v < 0.48 ? 2 : 3;
+      if (k) im.data.set([q[0], q[1], q[2], alphas[k - 1] * 255], (y * w + x) * 4);
+    }
+    g.putImageData(im, 0, 0);
+    return c;
+  }
+  let weather = null;
+  function makeWeather() {
+    weather = {
+      mist: drift(256, 128, 'mist', 0.42, '#f2fbff', 64, 16, [0.11, 0.19, 0.27]),
+      cloud: drift(512, 512, 'cloud', 0.56, '#2c3a78', 128, 128, [0.05, 0.09, 0.12]),
+      fog: drift(256, 256, 'fog', 0.3, '#ffb3d6', 64, 32, [0.3, 0.5, 0.68]),
+    };
+  }
+  const wrap = (v, n) => ((v % n) + n) % n;
+  function lay(ctx, c, ox, oy, VW, VH) { // tile a picture over the view
+    for (let y = -Math.round(wrap(oy, c.height)); y < VH; y += c.height) for (let x = -Math.round(wrap(ox, c.width)); x < VW; x += c.width) ctx.drawImage(c, x, y);
+  }
+  const known = new WeakMap();
+  /** What on a map smokes or shines, found once. */
+  function about(m) {
+    let a = known.get(m);
+    if (a) return a;
+    a = { smoke: [], panes: [], lamps: [], doors: [], spores: [] };
+    const g = (x, y) => (y >= 0 && y < m.h && x >= 0 && x < m.w ? m.cells[y][x].g : '');
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+      const c = m.cells[y][x];
+      if (ROOFS[c.g] && g(x - 1, y) !== c.g && g(x, y - 1) !== c.g) {
+        let w = 0; while (g(x + w, y) === c.g) w++;
+        const h = { kind: c.g, w };
+        if (hasChimney(h)) a.smoke.push([x * TS + chimneyAt(h) + 5, y * TS - 11]);
+        if (c.g === 'roof_drum') for (const k of [0.24, 0.62]) a.panes.push([x * TS + Math.round(w * 16 * k) + 4, y * TS + 23, 8, 7]);
+      }
+      if (c.g === 'wall_window') a.panes.push([x * TS + 4, y * TS + 2, 8, 8]);
+      if (c.o === 'lamp') a.lamps.push([x * TS + 8, y * TS - 11]);
+      if (c.o === 'bigmush') a.spores.push([x * TS + 8, y * TS - 30]);
+    }
+    known.set(m, a);
+    return a;
+  }
+  // What the wind carries over each map: [colours, how many, speed across, speed down].
+  const BLOWN = {
+    square: [['#ffb3d1', '#ffd6e6', '#fff4f8'], 14, 11, 9], road: [['#fffdf0', '#fff3b8'], 12, 16, 4],
+    lastfarm: [['#e6b04e', '#c98a3a', '#f3d27a'], 12, 26, 8], lake: [['#d98a3e', '#b5633a', '#e6b04e'], 16, 15, 11],
+  };
+  let edgeFog = null;
+  /** The pink fog past the Red Line, thickening away from it: two sheets the size of the map, that slide against each other. */
+  function redline(m) {
+    if (edgeFog && edgeFog.m === m) return edgeFog.sheets;
+    const W = m.w * TS + 48, H = m.h * TS + 48;
+    const sheets = [0, 1].map((n) => {
+      const c = cvs(W, H), g = c.getContext('2d');
+      lay(g, weather.fog, n * 97, n * 61, W, H);
+      g.globalCompositeOperation = 'destination-in';
+      const d = 1 / Math.SQRT2, from = ((24 + 14 + 1.5) * TS + 48) * d, to = from + 17 * TS * d, gr = g.createLinearGradient(from * d, from * d, to * d, to * d);
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, 'rgba(0,0,0,.42)'); gr.addColorStop(1, 'rgba(0,0,0,.95)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      return c;
+    });
+    edgeFog = { m, sheets };
+    return sheets;
+  }
+  const vig = new Map();
+  function vignette(VW, VH) { // indoors: the corners of the room are dim
+    const key = VW * 4096 + VH;
+    if (!vig.has(key)) {
+      if (vig.size > 4) vig.clear();
+      const c = cvs(VW, VH), g = c.getContext('2d'), k = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.42, VW / 2, VH / 2, Math.hypot(VW, VH) * 0.56);
+      k.addColorStop(0, 'rgba(22,10,30,0)'); k.addColorStop(1, 'rgba(22,10,30,.46)'); g.fillStyle = k; g.fillRect(0, 0, VW, VH);
+      vig.set(key, c);
+    }
+    return vig.get(key);
+  }
+
+  /** Rain, snow, or the streaks a wind makes. All of it hangs in the world, so it does not slide with the camera. */
+  function falling(ctx, T, v) {
+    const { cx, cy, VW, VH } = v, n = Math.round(((VW * VH) / 64000) * (40 + sky.amount * 130)), storm = sky.kind === 'storm', W = VW + 40, H = VH + 40;
+    if (still) return; // the wet ground, the snow and the grey light still tell it
+    if (sky.kind === 'rain' || storm) {
+      const lean = storm ? 0.55 : 0.22;
+      for (let i = 0; i < n; i++) {
+        const k = rnd2(i, 3), y = wrap(rnd2(i, 8) * 997 + (T / 1000) * (230 + k * 120) - cy, H) - 20, x = wrap(k * 1409 - (T / 1000) * (230 + k * 120) * lean - cx, W) - 20, len = 4 + Math.round(k * 4);
+        ctx.globalAlpha = 0.34 + k * 0.3; for (let j = 0; j < len; j += 2) R(ctx, Math.round(x - j * lean), Math.round(y + j), 1, 2, '#dcebfa');
+      }
+      for (let i = 0; i < n / 5; i++) { const b = T / 260 + rnd2(i, 12) * 40, q = Math.floor(b), f = b - q, x = Math.floor(wrap(rnd2(i, q) * 1301 - cx, VW)), y = Math.floor(wrap(rnd2(q, i) * 1103 - cy, VH)); ctx.globalAlpha = (1 - f) * 0.7; R(ctx, x - 1 - (f > 0.5 ? 1 : 0), y - (f > 0.5 ? 1 : 0), 1, 1, '#f2f8ff'); R(ctx, x + 1 + (f > 0.5 ? 1 : 0), y - (f > 0.5 ? 1 : 0), 1, 1, '#f2f8ff'); }
+      if (storm) { const b = Math.floor(T / 11000), k = T - b * 11000 - rnd2(b, 71) * 7000; if (k > 0 && k < 700) { ctx.globalAlpha = Math.sin((k / 700) * Math.PI) * 0.2; R(ctx, 0, 0, VW, VH, '#e8ecff'); } } // sheet lightning: one slow swell, never a flicker
+    } else if (sky.kind === 'snow') {
+      for (let i = 0; i < n; i++) { const k = rnd2(i, 3), y = wrap(rnd2(i, 8) * 997 + (T / 1000) * (16 + k * 22) - cy, H) - 20, x = wrap(k * 1409 + Math.sin(T / 1400 + i) * 9 + (T / 1000) * 6 - cx, W) - 20, q = k > 0.72 ? 2 : 1; ctx.globalAlpha = 0.65 + k * 0.35; R(ctx, Math.round(x), Math.round(y), q, q, '#ffffff'); }
+    } else for (let i = 0; i < 5 + sky.amount * 9; i++) { // a wind you can see
+      const b = T / 1500 + rnd2(i, 5) * 9, q = Math.floor(b), f = b - q, x0 = wrap(rnd2(i, q) * 1709 - cx, W) - 60 + f * 90, y0 = wrap(rnd2(q, i + 9) * 1201 - cy, VH);
+      ctx.globalAlpha = Math.sin(f * Math.PI) * 0.5; for (let j = 0; j < 26; j++) R(ctx, Math.round(x0 + j), Math.round(y0 + Math.sin((j + f * 40) / 7) * 1.6), 1, 1, '#ffffff');
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /**
+   * Weather, light and anything overhead. v = { cx, cy, VW, VH, x0, x1, y0, y1, night, hour, weather }, in world pixels; `hour` runs 0 to 24.
+   * `weather` is { kind: 'rain' | 'storm' | 'snow' | 'wind', amount: 0 to 1 }, or nothing for a clear day.
+   */
   function drawOver(ctx, m, t, v) {
-    const { cx, cy, VW, VH, x0, x1, y0, y1 } = v;
+    const { cx, cy, VW, VH } = v, a = about(m), T = still ? 0 : t;
+    const hour = v.hour == null ? (v.night ? 23 : 12) : v.hour, lamps = lampsAt(hour);
+    const wx = v.weather || null, wet = wx && (wx.kind === 'rain' || wx.kind === 'storm');
+    sky.hour = hour; sky.kind = wx && m.outdoor ? wx.kind : ''; sky.amount = wx && m.outdoor ? wx.amount == null ? 0.6 : wx.amount : 0;
+    const seen = (x, y, q) => x > cx - q && x < cx + VW + q && y > cy - q && y < cy + VH + q;
+
+    if (!m.outdoor) {
+      for (const [x, y] of still ? [] : a.spores) for (let i = 0; i < 22; i++) { // spores, going up
+        const k = rnd2(i, 5), life = wrap(T / (5200 + k * 3000) + k * 7, 1), sx = x + Math.sin(life * 5 + i) * (8 + k * 26) + (rnd2(i, 9) - 0.5) * 60, sy = y + 34 - life * 58;
+        ctx.globalAlpha = Math.min(1, (1 - life) * 2, life * 5) * 0.75; R(ctx, Math.round(sx - cx), Math.round(sy - cy), 1 + (i % 4 === 0), 1, i % 3 ? '#e0bdf6' : '#fff6fb');
+      }
+      ctx.globalAlpha = 1;
+      ctx.drawImage(vignette(VW, VH), 0, 0);
+      return;
+    }
+
     if (m.id === 'square') { // a freight car floats in from the Shire
-      const span = m.w * TS + 120, x = ((t / 38) % span) - 60, bob = Math.round(Math.sin(t / 500) * 1.5);
-      ctx.drawImage(art.car, Math.round(x - cx), TS - 13 - cy + bob);
+      const span = m.w * TS + 120, x = ((T / 38) % span) - 60, bob = Math.round(Math.sin(T / 500) * 1.5);
+      ctx.drawImage(art.car, Math.round(x - cx), TS - 17 - cy + bob);
+    }
+    for (const [x, y] of still ? [] : a.smoke) if (seen(x, y, 50)) for (let i = 0; i < 5; i++) { // chimney smoke, thinning as it climbs
+      const life = wrap(T / 4200 + i / 5 + x * 0.013, 1), q = 1.6 + life * 4, sx = x + life * 13 + Math.sin(life * 6 + x) * 2, sy = y - life * 27;
+      ctx.globalAlpha = (1 - life) * 0.62; blob(ctx, Math.round(sx - cx), Math.round(sy - cy), q, q * 0.85, (i2, j2) => (i2 + j2 < Math.round(sx - cx) + Math.round(sy - cy) ? '#fffaf6' : '#d9d3e4'));
+    }
+    ctx.globalAlpha = 1;
+    if (!m.mist && m.id !== 'square' && !sky.kind) { ctx.globalAlpha = 1 - lamps; if (lamps < 1) lay(ctx, weather.cloud, cx - T / 85, cy - T / 210, VW, VH); ctx.globalAlpha = 1; }
+
+    const blown = BLOWN[m.id];
+    if (blown && !still) {
+      const windy = sky.kind === 'wind' || sky.kind === 'storm' ? 1 + sky.amount * 3 : 1, [cols, n0, vx0, vy] = blown, n = Math.round(n0 * windy), vx = vx0 * windy, W = VW + 24, H = VH + 24;
+      for (let i = 0; i < n; i++) {
+        const k = rnd2(i, 77), x = wrap(k * 977 + (T / 1000) * vx * (0.7 + k * 0.6) - cx, W) - 12, y = wrap(rnd2(i, 31) * 733 + (T / 1000) * vy * (0.7 + k * 0.6) + Math.sin(T / 700 + i * 2) * 5 - cy, H) - 12, flat = Math.sin(T / 260 + i) > 0;
+        R(ctx, Math.round(x), Math.round(y), flat ? 2 : 1, flat ? 1 : 2, cols[i % cols.length]);
+      }
     }
     if (m.fog === 'redline') { // sweet fog off the Red Line
-      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-        const k = (x - 24) + (y - 14); if (k < 4) continue;
-        ctx.globalAlpha = Math.min(0.34, (k - 3) * 0.035) * (0.8 + 0.2 * Math.sin(t / 900 + x));
-        R(ctx, x * TS - cx, y * TS - cy, TS, TS, '#ff9ccb');
+      const [p, q] = redline(m), s = Math.sin(T / 5200) * 14, u = Math.cos(T / 6900) * 10;
+      ctx.drawImage(p, Math.round(-24 - cx + s), Math.round(-24 - cy + u)); ctx.globalAlpha = 0.75; ctx.drawImage(q, Math.round(-24 - cx - s), Math.round(-24 - cy - u)); ctx.globalAlpha = 1;
+    }
+
+    // the hour
+    const light = lightAt(hour), mood = MOOD[m.id];
+    ctx.globalCompositeOperation = 'multiply';
+    if (light !== '#ffffff') R(ctx, 0, 0, VW, VH, light);
+    if (mood) R(ctx, 0, 0, VW, VH, mood);
+    if (wet) R(ctx, 0, 0, VW, VH, mix('#ffffff', wx.kind === 'storm' ? '#8c96bc' : '#b4bfd8', 0.45 + sky.amount * 0.55));
+    if (sky.kind === 'snow') R(ctx, 0, 0, VW, VH, mix('#ffffff', '#dbe4f4', sky.amount));
+    ctx.globalCompositeOperation = 'source-over';
+    if (m.mist) { // Hamlet's shiny mist: two sheets, and things that glint in it
+      lay(ctx, weather.mist, cx - T / 95, cy, VW, VH); ctx.globalAlpha = 0.7; lay(ctx, weather.mist, cx + 90 + T / 140, cy * 1.0 + 58, VW, VH); ctx.globalAlpha = 1;
+      if (!still) for (let i = 0; i < 26; i++) {
+        const beat = T / 1500 + rnd2(i, 3) * 9, n = Math.floor(beat), k = beat - n, x = Math.floor(wrap(rnd2(i, n) * 1511 - cx, VW)), y = Math.floor(wrap(rnd2(n, i + 40) * 1213 - cy, VH)), big = i % 4 === 0 && k > 0.3 && k < 0.7;
+        ctx.globalAlpha = Math.sin(k * Math.PI); R(ctx, x, y, 1, 1, '#ffffff');
+        if (big) { R(ctx, x - 2, y, 5, 1, '#ffffff'); R(ctx, x, y - 2, 1, 5, '#ffffff'); }
       }
       ctx.globalAlpha = 1;
     }
-    if (m.mist) { // Hamlet's shiny mist
-      ctx.globalAlpha = 0.16; R(ctx, 0, 0, VW, VH, '#dff4ff'); ctx.globalAlpha = 1;
-      for (let i = 0; i < 46; i++) {
-        const k = hash(`mist${i},${Math.floor(t / 520 + i * 0.37)}`);
-        R(ctx, k % VW, (k >> 10) % VH, 1, 1, '#ffffff');
-        if (k % 5 === 0) R(ctx, (k % VW) - 1, (k >> 10) % VH, 3, 1, 'rgba(255,255,255,.6)');
+    if (sky.kind) falling(ctx, T, v);
+    if (lamps > 0) { // windows and street lamps come up as the light goes
+      ctx.globalAlpha = lamps;
+      for (const [x, y, w, hh] of a.panes) if (seen(x, y, 24) && !((hour >= 22.5 || hour < 5.5) && rnd2(x, y) < 0.55)) { // some have gone to bed
+        const px = x - cx, py = y - cy; ctx.globalAlpha = lamps * 0.8; R(ctx, px, py, 3, hh, '#ffd98a'); R(ctx, px + 4, py, 4, hh, '#ffd98a'); R(ctx, px, py, 3, 2, '#fff2bc'); R(ctx, px + 4, py, 4, 2, '#fff2bc'); ctx.globalAlpha = lamps;
+        ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glow(18, '#e89a4a'), px + 4 - 18, py + 5 - 18); ctx.globalCompositeOperation = 'source-over';
       }
+      ctx.globalCompositeOperation = 'lighter';
+      for (const [x, y] of a.lamps) if (seen(x, y, 60)) { ctx.drawImage(glow(46, '#d98a48'), x - cx - 46, y - cy - 34); ctx.drawImage(glow(12, '#ffe0a0'), x - cx - 12, y - cy - 12); }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      if (!still && !m.mist && m.id !== 'square') for (let i = 0; i < 16; i++) { // fireflies
+        const k = rnd2(i, 19), x = Math.round(wrap(k * 1777 + Math.sin(T / 2100 + i) * 14 - cx, VW)), y = Math.round(wrap(rnd2(i, 23) * 1319 + Math.cos(T / 1700 + i * 2) * 9 - cy, VH)), on = Math.sin(T / 520 + i * 1.7);
+        if (on > 0) { ctx.globalAlpha = on * lamps; R(ctx, x, y, 1, 1, '#f4ff9c'); ctx.globalAlpha = on * lamps * 0.3; R(ctx, x - 1, y - 1, 3, 3, '#d8f06a'); }
+      }
+      ctx.globalAlpha = 1;
     }
-    if (m.outdoor && v.night) { ctx.globalAlpha = 0.3; R(ctx, 0, 0, VW, VH, '#141a4a'); ctx.globalAlpha = 1; }
+  }
+
+  // ---------------------------------------------------------------- fights
+  let backdrop = { key: '' };
+  /** Everything behind a fight, painted once for a size of window. `far` is where the ground meets what is behind it. */
+  function setting(def, VW, VH, far, dusk) {
+    const key = `${def.name}/${VW}/${VH}/${far}/${dusk}`;
+    if (backdrop.key === key) return backdrop.c;
+    const c = cvs(VW, VH), g = c.getContext('2d'), sc = def.scene, n = def.zones.length, zw = VW / n, split = zw * (n - 1);
+    const ground = (kind, x, y) => (GROUND[kind] ? groundTile(kind, x, y, null) : art[kind]);
+    if (sc.wall === 'fence') { // out in the open: sky, hills, somebody's wheat, and the yard fence
+      const sky = sc.sky || '#8fd0ee';
+      for (let y = 0; y < far; y++) R(g, 0, y, VW, 1, mix(sky, '#fff3d4', clamp(Math.round((y / far) * 6) / 7, 0, 1)));
+      for (let i = 0; i < 5; i++) { const x = rnd2(i, 2) * VW, y = 4 + rnd2(i, 4) * far * 0.35, q = 6 + rnd2(i, 6) * 7; for (const [a, b, k] of [[-q, 2, 0.7], [0, 0, 1], [q, 2, 0.65]]) blob(g, x + a, y + b, q * k * 1.3, q * k * 0.6, (px, py) => (py > y + b + 1 ? '#e3e6f6' : '#fffdf8')); }
+      const hill = (base, amp, step, col, lit) => { for (let x = 0; x < VW; x++) { const y = Math.round(far - base - amp * Math.sin(x / step + base) - amp * 0.5 * Math.sin(x / (step * 0.43))); R(g, x, y, 1, far - y, col); R(g, x, y, 1, 1, lit); } };
+      hill(27, 5, 37, '#a6d4bc', '#cbe8c8'); hill(20, 3, 23, '#86c486', '#b0e090');
+      for (let x = 0; x < VW; x++) { const y = Math.round(far - 17 - 1.5 * Math.sin(x / 19)); if (Math.sin(x / 41) > -0.1) { R(g, x, y, 1, far - y, WHEAT[2]); R(g, x, y, 1, 1, WHEAT[4]); if (x & 1) R(g, x, y + 1, 1, far - y, WHEAT[1]); } else R(g, x, y, 1, far - y, PAL.grass[2]); }
+      const r = rngFrom(hash('hedge')); for (let x = -4; x < VW + 6;) { const q = 4 + r() * 4; if (r() < 0.55) foliage(g, r, [[x, far - 15, q], [x + q, far - 14, q * 0.8]]); x += q * 2.4; }
+      for (let y = far; y < VH + 16; y += 16) for (let x = 0; x < VW; x += 16) g.drawImage(ground((x + 8 > split && rnd2(x, y) > 0.66) ? sc.far : sc.near, x >> 4, (y - far) >> 4), x, y);
+      for (let x = -8; x < VW; x += 18) g.drawImage(fences[10], x, far - 16);
+    } else { // indoors: a papered wall, a shelf, a window on the hour
+      const H = far;
+      R(g, 0, 0, VW, H, ROOM[3]);
+      for (let y = 0; y < H; y++) for (let x = 0; x < VW; x++) if (((x >> 3) & 1) && y > 6) R(g, x, y, 1, 1, '#e4c79c'); else if (grain(x, y) > 0.66) R(g, x, y, 1, 1, ROOM[4]);
+      R(g, 0, 0, VW, 5, PAL.timber[1]); R(g, 0, 4, VW, 1, PAL.timber[2]); R(g, 0, 5, VW, 4, ROOM[2]);
+      R(g, 0, H - 15, VW, 15, ROOM[1]); R(g, 0, H - 15, VW, 2, PAL.timber[3]); for (let x = 5; x < VW; x += 9) { R(g, x, H - 12, 6, 9, PAL.timber[2]); R(g, x, H - 12, 6, 1, ROOM[0]); } R(g, 0, H - 2, VW, 2, ROOM[0]);
+      const r = rngFrom(hash('bar')), bar = Math.round(zw * 0.74);
+      R(g, 8, 8, bar - 16, Math.max(6, H - 26), '#6b4146'); for (let y = 17; y < H - 16; y += 10) { jars(g, r, 10, bar - 9, y); jars(g, r, 11, bar - 9, y); R(g, 8, y, bar - 16, 2, PAL.timber[3]); R(g, 8, y + 2, bar - 16, 1, PAL.timber[0]); }
+      const wx = Math.round(VW - zw * 0.3); if (H > 34) { R(g, wx - 13, 8, 26, 21, PAL.timber[1]); R(g, wx - 11, 10, 22, 17, dusk ? '#3b4a90' : '#a6dcee'); R(g, wx - 11, 10, 22, 5, dusk ? '#4f62ac' : '#7fc4e8'); if (dusk) for (const [x, y] of [[-7, 13], [4, 12], [8, 18], [-3, 20]]) R(g, wx + x, y, 1, 1, '#fff6d0'); else R(g, wx - 8, 21, 12, 3, '#8fce7c'); R(g, wx - 1, 10, 2, 17, PAL.timber[2]); R(g, wx - 11, 18, 22, 1, PAL.timber[2]); R(g, wx - 14, 29, 28, 2, PAL.timber[3]); }
+      for (let y = far; y < VH + 16; y += 16) for (let x = 0; x < VW; x += 16) g.drawImage(ground(x + 8 > split ? sc.far : sc.near, x >> 4, (y - far) >> 4), x, y);
+      R(g, 0, far, VW, 5, 'rgba(84,40,72,.3)');
+      const by = far + 6; for (let x = 0; x < bar; x += 16) g.drawImage(vary.counter[(x >> 4) % 4][0], x, by - 17); R(g, bar + (16 - bar % 16) % 16, by - 12, 2, 18, PAL.timber[0]); // the bar
+      g.drawImage(vignette(VW, VH), 0, 0);
+    }
+    for (let i = 1; i < n; i++) for (let y = far + 8; y < VH; y += 7) R(g, Math.round(zw * i) - ((y >> 2) & 1), y, 2, 3, 'rgba(255,250,225,.34)'); // where one zone stops
+    backdrop = { key, c };
+    return c;
   }
 
   /** The backdrop and figures of a fight. v = { VW, VH, floor, hero }: `floor` is how much of the height is clear of the panel. */
   function drawFight(ctx, f, t, v) {
-    const { VW, VH } = v;
-    const def = f.def, sc = def.scene, n = def.zones.length, zw = VW / n, share = Math.min(1, (f.shown || f.clicks) / f.end);
-    R(ctx, 0, 0, VW, VH, sc.sky || '#241828');
-    const split = n - 1; // the last zone has its own ground
-    for (let x = 0; x < VW; x += 16) { ctx.drawImage(art[sc.wall], x, 14); for (let y = 30; y < VH; y += 16) ctx.drawImage(art[x + 8 > zw * split ? sc.far : sc.near], x, y); }
-    for (let i = 1; i < n; i++) for (let y = 30; y < VH; y += 6) R(ctx, Math.round(zw * i), y, 1, 3, 'rgba(255,255,255,.25)');
-    const ground = Math.max(56, Math.round(v.floor * 0.84));
+    const { VW, VH } = v, T = still ? 0 : t, def = f.def, sc = def.scene, n = def.zones.length, zw = VW / n, share = Math.min(1, (f.shown || f.clicks) / f.end), near = f.near();
+    const ground = Math.max(56, Math.round(v.floor * 0.84)), far = clamp(ground - 22, 30, 74);
+    const hour = v.hour == null ? sky.hour : v.hour, lamps = lampsAt(hour), out = sc.wall === 'fence';
+    ctx.drawImage(setting(def, VW, VH, far, lamps > 0.5 ? 1 : 0), 0, 0);
     const ez = zw * f.ez + zw / 2, home = zw * def.zone + zw / 2, prop = art[sc.prop];
-    ctx.drawImage(prop, Math.round(home - prop.width / 2 + zw * 0.22), ground - prop.height + 6);
-    if (sc.body) {
-      const bodies = Math.max(0, Math.round(14 * (1 - share)));
-      for (let i = 0; i < bodies; i++) {
-        const k = hash('b' + i), bx = ez - zw * 0.36 + (k % Math.round(zw * 0.6)), by = ground - 8 + ((k >> 8) % 22);
-        ctx.drawImage(art[sc.body], Math.round(bx), Math.round(by + Math.sin(t / 260 + i) * 1.2));
-      }
+    ctx.drawImage(prop, Math.round(Math.min(VW - prop.width * 0.8, home - prop.width / 2 + zw * 0.22)), ground - prop.height + (sc.sprite ? -4 : 6));
+    if (sc.body) { // a crowd of them, the back row first
+      const bodies = Math.max(0, Math.round(14 * (1 - share))), row = [];
+      for (let i = 0; i < bodies; i++) { const k = hash('b' + i); row.push([ez - zw * 0.38 + (k % Math.round(zw * 0.62)), ground - 12 + ((k >> 8) % 24), i]); }
+      row.sort((a, b) => a[1] - b[1]);
+      for (const [bx, by, i] of row) { const k = vary[sc.body] && vary[sc.body][i % vary[sc.body].length], a = k ? k[!still && Math.sin(T / 300 + i * 1.3) > 0.2 ? 1 % k.length : 0] : art[sc.body]; ctx.drawImage(a, Math.round(bx), Math.round(by - Math.abs(Math.sin(T / 260 + i)) * (f.dazed ? 0 : 1.6))); }
     }
-    const px = zw * f.pz + zw / 2 - (f.near() ? zw * 0.3 : 0);
-    if (sc.sprite) { const a = art[sc.sprite], sway = f.dazed ? Math.sin(t / 200) * 4 : Math.sin(t / 420); ctx.drawImage(a, Math.round(Math.min(VW - a.width, ez - a.width / 2 + (f.near() ? zw * 0.12 : 0)) + sway), ground - a.height + 6); }
-    if (f.lit) { ctx.globalAlpha = 0.22; blob(ctx, px, ground, 34, 22, () => '#ffe9a6'); ctx.globalAlpha = 1; }
-    blitChar(ctx, v.hero, 1, Math.floor(t / 400) % 2 ? 0 : 1, px - 16, ground - 26, 2);
+    const px = zw * f.pz + zw / 2 - (near ? zw * 0.3 : 0);
+    if (sc.sprite) {
+      const a = near && !f.dazed && art[sc.sprite + 'lunge'] ? art[sc.sprite + 'lunge'] : art[sc.sprite], sway = f.dazed ? Math.sin(T / 200) * 4 : Math.sin(T / 420);
+      const x = Math.round(Math.max(near ? px + 13 : 0, Math.min(VW - a.width, ez - a.width / 2 + (near ? zw * 0.12 : 0))) + sway), y = ground - a.height + 8 + (near ? 0 : Math.round(Math.sin(T / 520)));
+      ctx.drawImage(a, x, y);
+      if (f.dazed) for (let i = 0; i < 4; i++) { const w = T / 320 + i * 1.571, sx = Math.round(x + 21 + Math.cos(w) * 13), sy = Math.round(y + 2 + Math.sin(w) * 4); R(ctx, sx - 1, sy, 3, 1, '#ffe58a'); R(ctx, sx, sy - 1, 1, 3, '#fffbe0'); }
+    }
+    blitChar(ctx, v.hero, 1, still || Math.floor(t / 400) % 2 ? 0 : 1, px - 16, ground - 26, 2);
+    if (out) { // the same light as outdoors
+      const light = lightAt(hour);
+      if (light !== '#ffffff') { ctx.globalCompositeOperation = 'multiply'; R(ctx, 0, 0, VW, VH, light); if (lamps > 0) { ctx.globalAlpha = lamps; R(ctx, 0, 0, VW, far - 16, '#8f94d8'); ctx.globalAlpha = 1; } ctx.globalCompositeOperation = 'source-over'; }
+      if (lamps > 0.4) for (let i = 0; i < 26; i++) { ctx.globalAlpha = lamps * (still ? 0.8 : 0.55 + 0.45 * Math.sin(T / 700 + i * 2)); R(ctx, Math.floor(rnd2(i, 61) * VW), Math.floor(rnd2(i, 62) * (far - 40)), 1, 1, '#fff6d0'); }
+      ctx.globalAlpha = 1;
+    }
+    if (f.lit) { ctx.globalCompositeOperation = 'lighter'; const q = 42 + (still ? 0 : Math.round(Math.sin(T / 170))); ctx.drawImage(glow(q, '#c98a3c'), Math.round(px - q), ground - 12 - q); ctx.globalCompositeOperation = 'source-over'; }
+    if (f.lit) { const x = Math.round(px + 10), y = ground - 12; R(ctx, x, y, 6, 8, '#4b2f58'); R(ctx, x + 1, y + 2, 4, 5, '#ffe08a'); R(ctx, x + 2, y + 3, 2, 3, '#fffbe0'); R(ctx, x + 1, y - 2, 4, 1, '#4b2f58'); }
   }
 
-  return { art, buildArt, propAt, blitChar, lookFor, drawGround, drawOver, drawFight, R, blob, hash, rngFrom };
+  return { art, buildArt, propAt, portrait, blitChar, lookFor, drawGround, drawOver, drawFight, R, blob, hash, rngFrom };
 })();
