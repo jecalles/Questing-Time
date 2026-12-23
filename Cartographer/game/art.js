@@ -483,9 +483,8 @@ window.QT_ART = (() => {
   }
   /** Laboratory tiles. Something has been spilled on them, several times, and it did not all come off. */
   function paintLabfloor(g, wx, wy, m) {
-    const L = ['#7d8aa4', '#a4b2c2', '#c0ccd4', '#d4dee0', '#eaf2ee'], r = rngFrom(hash(`lab${wx},${wy}`));
+    const L = ['#7d8aa4', '#a4b2c2', '#c0ccd4', '#d4dee0', '#eaf2ee'];
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const X = wx + x, Y = wy + y, i = X & 7, j = Y & 7, odd = ((X >> 3) + (Y >> 3)) & 1; R(g, x, y, 1, 1, i === 7 || j === 7 ? L[1] : i === 0 || j === 0 ? L[4] : odd ? (fine(X, Y) > 0.75 ? L[2] : L[3]) : fine(X, Y) > 0.75 ? '#b2c0ca' : L[2]); }
-    const k = r(); if (k > 0.72) { const c = ['#8fc4b0', '#c8a4c8', '#d4bc8a', '#6a6478'][(r() * 4) | 0], x = 5 + r() * 6, y = 5 + r() * 6, q = 2 + r() * 2.6; blob(g, x, y, q, q * 0.7, (i, j, d) => mix(L[2], c, d > 0.55 ? 0.6 : 0.36)); }
     shade(g, m);
   }
 
@@ -496,11 +495,29 @@ window.QT_ART = (() => {
       const X = wx + x, Y = wy + y, row = (Y >> 4) & 7, i = (X + (row & 1) * 16) & 31, j = Y & 15, v = patch(X, Y) * 0.6 + grain(X, Y) * 0.4;
       R(g, x, y, 1, 1, i === 31 || j === 15 ? DEEP[0] : i === 0 || j === 0 ? DEEP[3] : v > 0.62 ? mix(DEEP[2], DEEP[3], 0.4) : v < 0.34 ? mix(DEEP[1], DEEP[2], 0.5) : DEEP[2]);
     }
-    const r = rngFrom(hash(`arena${wx},${wy}`)), k = r();
-    if (k > 0.93) for (let i = 0; i < 6; i++) R(g, 4 + i, 9 - i, 2, 1, i ? DEEP[1] : DEEP[0]); // a scratch, from something with a grip
-    else if (k > 0.88) blob(g, 8, 8, 5.4, 3.2, (x, y, d) => (d > 0.6 ? mix(DEEP[1], DEEP[2], 0.5) : DEEP[1]));
-    else if (k < 0.05) { R(g, 6, 6, 4, 1, RUNE[1]); R(g, 6, 9, 4, 1, RUNE[0]); R(g, 7, 5, 1, 6, RUNE[0]); R(g, 9, 7, 1, 2, RUNE[2]); }
     shade(g, m);
+  }
+
+  // What has happened to a floor. The floor itself comes round again every eight
+  // cells, so these are put down by the cell and never line up.
+  const MARKS = {
+    arenafloor: { n: 14, odds: 0.15, paint(g, r, k) {
+      const x = 4 + r() * 8, y = 4 + r() * 8;
+      if (k < 5) { const a = r() * 3.1, n = 1 + (r() * 3 | 0), len = 4 + r() * 5; for (let q = 0; q < n; q++) for (let i = 0; i < len; i++) { const X = Math.round(x + Math.cos(a) * (i - len / 2) - Math.sin(a) * q * 3), Y = Math.round(y + Math.sin(a) * (i - len / 2) + Math.cos(a) * q * 3); R(g, X, Y, 1, 1, i ? DEEP[1] : DEEP[0]); R(g, X, Y + 1, 1, 1, 'rgba(151,145,184,.45)'); } } // scratches, from something with a grip
+      else if (k < 10) { const q = 2.4 + r() * 3.6, w = 1 + r() * 0.5; blob(g, 8, 8, q * w, q * 0.7, (i, j, d) => (d > 0.55 && rnd2(i + k * 9, j) > 0.55 ? null : d > 0.6 ? 'rgba(46,41,70,.4)' : 'rgba(46,41,70,.62)')); } // scorched
+      else if (k < 12) for (let i = 0; i < 5; i++) { const a = r() * 6.3, d = r() * 5; R(g, Math.round(8 + Math.cos(a) * d), Math.round(8 + Math.sin(a) * d * 0.7), 1 + (r() * 2 | 0), 1, DEEP[i & 1 ? 3 : 0]); } // chipped
+      else { const X = Math.round(x) - 2, Y = Math.round(y) - 2; R(g, X + 1, Y, 1, 5, RUNE[0]); R(g, X, Y + (k & 1), 4, 1, RUNE[1]); R(g, X + 3, Y + 1, 1, 3, RUNE[k & 1 ? 0 : 2]); if (k & 1) R(g, X, Y + 4, 3, 1, RUNE[1]); } // the wards that hold it all in
+    } },
+    labfloor: { n: 10, odds: 0.22, paint(g, r, k) { // it has been mopped
+      const c = ['#8fc4b0', '#c8a4c8', '#d4bc8a', '#6a6478'][k & 3], x = 5 + r() * 6, y = 5 + r() * 6, q = 1.4 + r() * 3.2; g.globalAlpha = 0.5; blob(g, x, y, q, q * 0.7, (i, j, d) => (d > 0.55 ? c : mix(c, '#d4dee0', 0.4))); if (k > 5) R(g, Math.round(x + q + 1), Math.round(y - 1), 1, 1, c); g.globalAlpha = 1;
+    } },
+  };
+  const marked = {};
+  function mark(ctx, kind, x, y, dx, dy) {
+    const M = MARKS[kind];
+    if (!M || rnd2(x * 13 + 5, y * 29 + 3) > M.odds) return;
+    const all = marked[kind] || (marked[kind] = Array.from({ length: M.n }, (_, k) => { const c = cvs(16, 16); M.paint(c.getContext('2d'), rngFrom(hash(kind + k)), k); return c; }));
+    ctx.drawImage(all[Math.floor(rnd2(y * 17 + 1, x * 23 + 9) * 0.999 * M.n)], dx, dy);
   }
 
   /**
@@ -1298,6 +1315,32 @@ window.QT_ART = (() => {
       R(g, 0, 4, 1, 42, T[2]); R(g, 15, 4, 1, 42, T[1]); return [c];
     });
     art.tallshelf = vary.tallshelf[0][0];
+    vary.notice = [['#fff8e2', '#d2574a'], ['#f3e6bd', '#4f86c0'], ['#fbeef2', '#d9a53a']].map(([paper, pin], n) => { // a card on the wall, pinned by somebody in a hurry
+      const c = cvs(16, 16), g = c.getContext('2d'), x = 4 + (n & 1), y = 3; R(g, x + 1, y + 1, 8, 8, 'rgba(70,34,52,.34)'); R(g, x, y, 8, 8, paper); R(g, x + 7, y, 1, 8, mix(paper, '#8a6a7c', 0.3)); R(g, x, y + 7, 8, 1, mix(paper, '#8a6a7c', 0.4)); R(g, x + 6, y + 7, 2, 1, mix(paper, '#8a6a7c', 0.65));
+      R(g, x + 1, y + 2, [5, 4, 5][n], 1, '#4a3a5c'); R(g, x + 1, y + 4, [4, 5, 5][n], 1, '#9a8494'); R(g, x + 1, y + 5, [5, 3, 4][n], 1, '#9a8494'); if (n === 1) R(g, x + 5, y + 5, 2, 2, '#c8503f'); R(g, x + 3, y - 1, 2, 2, pin); R(g, x + 3, y - 1, 1, 1, '#ffffff'); return [c];
+    });
+    art.notice = vary.notice[0][0];
+    sprite('crystalpile', 32, 46, (g, r) => { // soul crystals, heaped to the ceiling. Something in each of them is awake
+      const INK = [['#4a2f86', '#7a4fc8', '#ae84f0', '#e6d2ff'], ['#7a2c74', '#c0509e', '#f08cc8', '#ffd8f0'], ['#2c4a8e', '#4a86cc', '#86c4f4', '#dcf4ff'], ['#2a6a72', '#48aaa4', '#8ce4d0', '#e0fff4']];
+      const gem = (x, y, h, w, lean, k) => { const C = INK[k]; for (let j = 0; j < h; j++) { const q = j < w ? (j + 1) / w : j > h - 3 ? (h - j) / 3 : 1, a = w / 2 * q, cx = x + lean * (1 - j / h); for (let i = Math.round(cx - a); i < cx + a; i++) R(g, i, y - h + j, 1, 1, i < cx - a * 0.35 ? C[3] : i < cx + a * 0.15 ? C[2] : i < cx + a * 0.6 ? C[1] : C[0]); } };
+      for (let row = 0; row < 7; row++) for (let i = 0; i < 7; i++) { const half = 5 + row * 1.6, x = 16 + ((i + 0.5) / 7 * 2 - 1) * half + (r() - 0.5) * 3; gem(clamp(x, 4, 28), 15 + row * 4.8, 8 + r() * 6, 4 + r() * 2.4, (x - 16) * 0.32 + (r() - 0.5) * 3, r() < 0.55 ? 0 : 1 + ((r() * 3) | 0)); }
+      for (const [x, y] of [[9, 20], [19, 12], [24, 30], [13, 33], [20, 25]]) { R(g, x, y - 1, 1, 3, '#ffffff'); R(g, x - 1, y, 3, 1, '#ffffff'); }
+    });
+    sprite('couch', 32, 24, (g) => { // where Fillibus lounges. It has been set alight, and forgiven
+      const C = ['#5c2350', '#8a3a72', '#b8568e', '#e08ab0'];
+      R(g, 3, 4, 26, 11, C[2]); R(g, 4, 3, 24, 1, C[3]); R(g, 3, 5, 26, 1, C[3]); R(g, 15, 5, 2, 9, C[1]); for (const x of [9, 22]) for (const y of [8, 11]) { R(g, x, y, 1, 1, C[0]); R(g, x + 1, y - 1, 1, 1, C[3]); }
+      R(g, 4, 13, 24, 6, C[2]); R(g, 4, 13, 24, 2, C[3]); R(g, 15, 13, 2, 6, C[1]); R(g, 4, 18, 24, 2, C[1]); for (const x of [1, 26]) { R(g, x, 9, 5, 11, C[2]); R(g, x, 8, 5, 2, C[3]); R(g, x + 4, 10, 1, 10, C[1]); R(g, x + 1, 11, 2, 2, C[1]); } R(g, 2, 20, 28, 1, C[0]); for (const x of [3, 27]) R(g, x, 21, 2, 2, PAL.timber[1]);
+      R(g, 6, 9, 6, 5, '#e2b456'); R(g, 6, 9, 6, 1, '#ffe08a'); R(g, 11, 10, 1, 4, '#b8843c'); blob(g, 24, 15.5, 2, 1.4, () => '#3a2034'); // a cushion, and the hole that spell made
+    }, [16, 21.6, 14.4, 2]);
+    vary.bleachers = [0, 1, 2, 3].map((n) => { // benches up the wall, one above the other, no gap between them
+      const c = cvs(16, 46), g = c.getContext('2d'); R(g, 0, 0, 16, 46, DEEP[0]);
+      for (let k = 0; k < 5; k++) { const y = 4 + k * 8.4 | 0; R(g, 0, y, 16, 3, PAL.timber[2]); R(g, 0, y, 16, 1, PAL.timber[3]); R(g, 0, y + 2, 16, 1, PAL.timber[1]); R(g, 0, y + 3, 16, 1, '#1b1730'); R(g, 0, y + 4, 16, 4, DEEP[1]); R(g, 0, y + 4, 16, 1, DEEP[2]); R(g, 3, y + 3, 2, 5, PAL.timber[0]); R(g, 11, y + 3, 2, 5, PAL.timber[0]); if (rnd2(k, n + 3) > 0.55) R(g, 2 + Math.floor(rnd2(n, k) * 9), y, 4, 2, '#4a3440'); }
+      R(g, 0, 45, 16, 1, '#1b1730'); return [c];
+    });
+    art.bleachers = vary.bleachers[0][0];
+    sprite('bowl', 16, 12, (g) => { // water, and a crumb of shortbread, for nobody anybody has seen
+      blob(g, 7, 7, 5.6, 3.2, (x, y, k) => (y > 7 ? '#8fa4cc' : '#e8eefa')); blob(g, 7, 6, 4.2, 1.9, (x, y) => (x + y < 12 ? '#d2f4ff' : '#6cbce4')); R(g, 3, 8, 7, 1, '#5a78b8'); R(g, 5, 5, 2, 1, '#ffffff'); R(g, 12, 8, 3, 2, '#e8c078'); R(g, 12, 8, 2, 1, '#ffe4a4'); R(g, 14, 10, 1, 1, '#c8985a'); R(g, 11, 10, 1, 1, '#e8c078');
+    }, [7.5, 9.4, 7, 1.8]);
     sprite('ladder', 18, 46, (g) => { // on a rail, so it can be pushed along
       for (let y = 2; y < 44; y++) { const x = 4 + Math.round((44 - y) * 0.03); R(g, x, y, 2, 1, T[3]); R(g, x + 1, y, 1, 1, T[2]); R(g, x + 9 - Math.round((44 - y) * 0.03), y, 2, 1, T[2]); }
       for (let y = 7; y < 42; y += 6) { R(g, 6, y, 8, 2, T[3]); R(g, 6, y + 1, 8, 1, T[1]); } R(g, 2, 2, 14, 2, BRASS[1]); R(g, 2, 2, 14, 1, BRASS[3]); for (const x of [3, 12]) R(g, x, 42, 4, 3, BRASS[0]);
@@ -1588,8 +1631,34 @@ window.QT_ART = (() => {
     };
   }
 
+  /** A suit of armour that walks about. There is nobody in it: the visor is dark all the way back. */
+  function drawArmour(g, ox, oy, sp, dir, f) {
+    const M = ['#474c66', ...tones(sp.top).slice(1)], side = dir === 1 || dir === 2, flip = dir === 2, dip = f ? 1 : 0, by = oy + 9 + dip, hy = by - 11, P = (i, j, w, n, c) => R(g, flip ? ox + 16 - i - w : ox + i, j, w, n, c), RED = tones('#c2404a');
+    for (const [x, up, k] of side ? [[f === 1 ? 8 : 6, f === 2, 1], [f === 1 ? 5 : f ? 8 : 6, 0, 2]] : [[3, f === 1, 2], [9, f === 2, 1]]) { const n = up ? 1 : 0; P(x, oy + 17, 4, 5 - n, M[k]); P(x, oy + 17, 1, 5 - n, M[k + 1 > 3 ? 3 : k + 1]); P(x, oy + 19, 4, 1, M[0]); P(x - (side ? 0 : 0), oy + 21 - n, side ? 5 : 4, 2, M[k]); P(x, oy + 21 - n, 3, 1, M[3]); }
+    const x0 = side ? 4 : 3, w = side ? 8 : 10; P(x0, by, w, 6, M[2]); P(x0, by, w, 1, M[3]); P(x0, by + 1, 2, 4, M[3]); P(x0 + w - 2, by + 1, 2, 5, M[1]); P(x0 + 1, by + 6, w - 2, 2, M[1]); P(x0 + 1, by + 6, w - 2, 1, M[0]); if (dir === 0) { P(7, by + 1, 2, 5, M[3]); P(9, by + 1, 1, 5, M[0]); } if (dir === 3) for (const j of [2, 4]) P(5, by + j, 6, 1, M[1]);
+    const arm = (x, sw, k) => { P(x, by + 1, 3, 6 + sw, M[k]); P(x, by + 4, 3, 1, M[0]); P(x, by + 7 + sw, 3, 2, M[k + 1 > 3 ? 3 : k + 1]); }; if (side) arm(7 + (f === 1 ? -2 : f ? 2 : 0), 0, 2); else { arm(0, f === 1 ? 1 : 0, 2); arm(13, f === 2 ? 1 : 0, 1); }
+    for (const [x, k] of side ? [[6, 3]] : [[-1, 3], [12, 2]]) { P(x, by - 1, 5, 3, M[k]); P(x, by + 1, 5, 1, M[1]); }
+    P(3, hy + 1, 10, 9, M[2]); P(4, hy, 8, 1, M[3]); P(3, hy + 2, 2, 5, M[3]); P(11, hy + 1, 2, 9, M[1]); P(4, hy + 10, 8, 1, M[0]); // the helm
+    if (dir === 0) { P(4, hy + 4, 8, 2, '#120e1c'); P(7, hy + 3, 2, 7, M[3]); P(9, hy + 6, 1, 4, M[1]); for (const x of [5, 10]) for (const j of [7, 9]) P(x, hy + j, 1, 1, '#120e1c'); } else if (side) { P(7, hy + 4, 7, 2, '#120e1c'); P(12, hy + 6, 2, 3, M[2]); P(13, hy + 6, 1, 2, M[3]); for (const j of [7, 9]) P(10, hy + j, 1, 1, '#120e1c'); } else P(7, hy + 1, 1, 9, M[1]);
+    if (side) { P(3, hy - 3, 6, 3, RED[2]); P(3, hy - 3, 5, 1, RED[3]); P(1, hy - 2, 3, 5, RED[1]); } else { P(6, hy - 4, 4, 5, RED[2]); P(6, hy - 4, 2, 4, RED[3]); if (dir === 3) P(7, hy, 3, 6, RED[1]); }
+  }
+  /** A blob in a hat, smoking. No legs and no hurry: it leans, and the rest of it follows. */
+  function drawBlob(g, ox, oy, sp, dir, f, shut) {
+    const B = [mix(sp.skin, '#1f4a5a', 0.55), mix(sp.skin, '#2a6a5a', 0.28), sp.skin, mix(sp.skin, '#f4ffc8', 0.5)], side = dir === 1 || dir === 2, m = dir === 2 ? -1 : 1, wide = [0, 1.2, -0.6][f], tall = [0, -1.4, 0.8][f], cx = ox + 7.5, cy = oy + 13 - tall / 2;
+    blob(g, cx, oy + 20, 8.4 + wide, 3.2, (x, y, k) => (y > oy + 21 ? B[0] : x < cx - 3 ? B[2] : B[1])); blob(g, cx + (side ? m : 0), cy, 6.6 + wide / 2, 9.6 + tall / 2, (x, y, k) => (k > 0.8 && x > cx ? B[0] : x > cx + 2.5 ? B[1] : (x - cx + 3) ** 2 / 4 + (y - cy + 5) ** 2 / 6 < 1 ? B[3] : B[2]));
+    for (const [i, j] of [[-3, 6], [2, 3], [4, 8], [-5, 9]]) { R(g, Math.round(cx + i), Math.round(cy + j), 1, 1, B[3]); R(g, Math.round(cx + i) + 1, Math.round(cy + j) + 1, 1, 1, B[1]); } // things in suspension
+    const y0 = Math.round(cy - 3), eye = (x) => { if (shut) R(g, x, y0 + 1, 2, 1, B[0]); else { R(g, x, y0, 2, 3, '#fffdf0'); R(g, x + (side ? (m > 0 ? 1 : 0) : 0), y0 + 1, 1, 2, '#2a2438'); } };
+    if (dir === 0) { eye(ox + 4); eye(ox + 10); R(g, ox + 6, y0 + 5, 4, 1, B[0]); } else if (side) { eye(m > 0 ? ox + 11 : ox + 3); R(g, m > 0 ? ox + 10 : ox + 3, y0 + 5, 3, 1, B[0]); }
+    if (dir !== 3) { const x = side ? (m > 0 ? ox + 13 : ox - 1) : ox + 10; R(g, x, y0 + 5, 3, 1, '#fffaf0'); R(g, side && m < 0 ? x - 1 : x + 3, y0 + 5, 1, 1, '#ff8a3c'); const e = side && m < 0 ? x - 1 : x + 3; R(g, e, y0 + 2, 1, 2, '#c8c4d4'); R(g, e + 1, y0, 1, 2, '#d8d4e2'); R(g, e, y0 - 3, 1, 2, '#e4e0ea'); }
+    fedora(sp, (i, j, w, n, c) => R(g, ox + 3 + (side ? m : 0) + (dir === 2 ? 10 - i - w : i), Math.round(cy - 13) + j, w, n, c));
+  }
+  /** Pinched at the crown, down at the front, a band round it. P draws from the corner of a head ten across. */
+  function fedora(sp, P) { const B = tones(sp.hatCol || '#5a5060'); P(1, 0, 8, 4, B[2]); P(1, -1, 3, 1, B[3]); P(6, -1, 3, 1, B[2]); P(4, 0, 2, 1, B[0]); P(1, 0, 3, 2, B[3]); P(8, 0, 1, 4, B[1]); P(1, 3, 8, 1, '#2a2030'); P(-2, 4, 14, 1, B[3]); P(-1, 5, 13, 1, B[1]); }
+
   /** One frame of a person, feet on the bottom edge of a 16 by 24 cell. dir: 0 down, 1 right, 2 left, 3 up. f: 0 stand, 1 and 2 stride. */
   function drawChar(g, ox, oy, sp, dir, f, shut) {
+    if (sp.armour) return drawArmour(g, ox, oy, sp, dir, f);
+    if (sp.blob) return drawBlob(g, ox, oy, sp, dir, f, shut);
     const sizes = { s: { body: 4, leg: 2, w: 6 }, d: { body: 5, leg: 3, w: 10 }, m: { body: 6, leg: 4, w: 6 }, l: { body: 8, leg: 5, w: 10 }, xl: { body: 10, leg: 6, w: 12 } }, dm = { ...(sizes[sp.size || 'm'] || sizes.l) }; // a size it does not know is a large one
     if (sp.rig) { dm.body = 5; dm.leg = 3; } // small, but not a munchkin
     if (sp.glasses) dm.w = 8; // tall, not broad
@@ -1685,6 +1754,7 @@ window.QT_ART = (() => {
       rows.forEach(([i, w], j) => { const o = j < 2 ? bend * 2 : j < 4 ? bend : 0; hp(i + o, j - 6, w, 1, B[2]); hp(i + o, j - 6, Math.max(1, w >> 2), 1, B[3]); hp(i + o + w - 1, j - 6, 1, 1, B[1]); });
       hp(1, 1, 8, 1, '#e2b04a'); hp(-2, 2, 14, 2, B[2]); hp(-1, 2, 8, 1, B[3]); hp(-1, 4, 12, 1, B[0]);
     }
+    if (sp.hat === 'fedora') fedora(sp, (i, j, w, n, c) => hp(i, j - 1, w, n, c));
     if (sp.hat === 'straw') {
       const B = PAL.thatch;
       hp(1, -2, 8, 5, B[3]); hp(2, -3, 6, 1, B[4]); hp(1, -2, 2, 3, B[4]); hp(8, -1, 1, 3, B[2]); hp(1, 1, 8, 1, '#c8584a');
@@ -1732,15 +1802,40 @@ window.QT_ART = (() => {
   // one. Small things the fields do not say (eyes, nose, freckles) are picked
   // from the look itself, so a person keeps their face.
   const faces = new Map();
+  /** A plain warm ground behind a face, darker to one side. */
+  function backing(G, sp) {
+    const bg = mix('#f4dcae', sp.top, 0.22);
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x += 1) R(G, x, y, 1, 1, Math.hypot(x - 17, y - 15) < 21 + rnd2(x, y) * 3 ? mix(bg, '#fff6dc', 0.4) : x + y > 74 + rnd2(y, x) * 4 ? mix(bg, '#6a4a80', 0.2) : bg);
+  }
+  function armourFace(sp, mood) { // a tilt of the visor is all the expression there is
+    const one = cvs(48, 48), g = one.getContext('2d', { willReadFrequently: true }), M = ['#474c66', ...tones(sp.top).slice(1)], RED = tones('#c2404a'), v = mood === 'cross' ? 2 : mood === 'pleased' ? -1 : 0;
+    for (let i = 0; i < 16; i++) { const a = i / 15, x = 24 + Math.sin(a * 2.4) * 16, y = 9 - Math.sin(a * 2.2) * 7 + a * 16; blob(g, x, y, 4.4 - a, 4 - a, (p, q) => (p + q < x + y - 2 ? RED[3] : i % 4 === 3 ? RED[0] : RED[2])); }
+    blob(g, 24, 53, 23, 13, (x, y, k) => (y > 47 ? null : k > 0.82 ? M[3] : x < 20 ? M[2] : M[1])); for (const m of [-1, 1]) blob(g, 24 + m * 17, 44, 8, 6.4, (x, y, k) => (y > 47 ? null : k > 0.72 && y > 45 ? M[0] : x + y < 24 + m * 17 + 42 ? M[3] : M[m < 0 ? 2 : 1])); R(g, 15, 38, 18, 4, M[1]); R(g, 15, 38, 18, 1, M[3]); R(g, 15, 41, 18, 1, M[0]);
+    blob(g, 24, 22, 13, 16.5, (x, y, k) => pick4(M, 2.7 - ((x - 16) / 18) * 1.7 + (x < 20 && y < 16 ? 0.7 : 0) - (k > 0.85 && x > 24 ? 0.6 : 0))); R(g, 11, 27, 26, 1, M[0]); R(g, 23, 6, 2, 13, M[3]); R(g, 25, 6, 1, 13, M[0]);
+    for (let x = 13; x < 36; x++) { const y = 19 + Math.round(Math.abs(x - 24) * 0.14) + v; R(g, x, y, 1, 5, '#120e1c'); R(g, x, y - 1, 1, 1, M[3]); R(g, x, y + 5, 1, 1, x < 26 ? M[3] : M[2]); } R(g, 23, 25 + v, 2, 12, M[3]); R(g, 25, 25 + v, 1, 12, M[0]);
+    for (const m of [-1, 1]) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) R(g, 24 + m * (4 + i * 3) - (m > 0 ? 0 : 0), 29 + j * 3, 1, 2, '#1c1628'); for (const x of [12, 36]) { R(g, x - 1, 21, 3, 3, '#e2b456'); R(g, x - 1, 21, 2, 1, '#ffe6a0'); }
+    return selout(one);
+  }
+  function blobFace(sp, mood, shut) {
+    const one = cvs(48, 48), g = one.getContext('2d', { willReadFrequently: true }), B = [mix(sp.skin, '#1f4a5a', 0.55), mix(sp.skin, '#2a6a5a', 0.28), sp.skin, mix(sp.skin, '#f4ffc8', 0.5)], H = tones(sp.hatCol || '#5a5060');
+    blob(g, 24, 50, 22, 12, (x, y, k) => (y > 47 ? null : k > 0.86 ? B[3] : x < 24 ? B[2] : B[1])); blob(g, 24, 28, 15.5, 19, (x, y, k) => (y > 47 ? null : k > 0.84 && x > 22 ? B[0] : k > 0.6 && x > 27 ? B[1] : (x - 15) ** 2 / 9 + (y - 23) ** 2 / 26 < 1 ? B[3] : B[2]));
+    for (const [x, y, q] of [[14, 40, 1.8], [31, 41, 2.2], [34, 31, 1.4], [21, 44, 1.3]]) blob(g, x, y, q, q, (a, b) => (a + b < x + y ? B[3] : B[1]));
+    for (const [x, m] of [[15, -1], [27, 1]]) { if (shut) { R(g, x, 24, 6, 1, B[0]); continue; } const t = mood === 'cross' ? 2 : mood === 'pleased' ? 1 : 0; R(g, x, 20 + t, 6, 7 - t, '#fffdf0'); R(g, x + 2, 22 + (t >> 1), 3, 5 - (t >> 1), '#2a2438'); R(g, x + 2, 22 + (t >> 1), 1, 1, '#ffffff'); R(g, x - 1, 19 + t + (mood === 'cross' && m > 0 ? 0 : 0), 8, 1, B[0]); }
+    if (mood === 'pleased') { R(g, 18, 33, 11, 1, B[0]); R(g, 17, 32, 1, 1, B[0]); R(g, 19, 34, 8, 1, B[0]); } else R(g, 18, 33 + (mood === 'cross' ? 1 : 0), 10, 1, B[0]);
+    for (let i = 0; i < 9; i++) R(g, 27 + i, 33 + (i >> 2), 1, 2, i > 7 ? '#ff8a3c' : i > 6 ? '#d8d0d8' : '#fffaf0'); for (const [x, y, w] of [[37, 30, 1], [38, 27, 2], [37, 24, 2], [39, 20, 2], [38, 17, 3], [41, 14, 2]]) R(g, x, y, w, 2, '#e4e0ea');
+    blob(g, 24, 10, 13, 10, (x, y, k) => (y > 14 ? null : x > 22 && x < 26 && y < 4 ? null : pick4(H, 2.7 - ((x - 14) / 20) * 1.6))); R(g, 11, 12, 26, 3, '#2a2030'); R(g, 11, 12, 26, 1, '#4c3c54'); blob(g, 24, 16.5, 21, 2.8, (x, y) => (y > 17 ? H[0] : x < 22 ? H[3] : H[2])); // the hat
+    return selout(one);
+  }
   /** A 48 by 48 bust. mood: 'calm', 'pleased' or 'cross'. shut: eyes closed, for a blink. */
   function portrait(sp, mood = 'calm', shut = false) {
-    const key = JSON.stringify(sp) + mood + shut;
+    const turn = sp.eyes === 'changing' && !still ? Math.floor(performance.now() / 1300) % 6 : 0, key = JSON.stringify(sp) + mood + shut + turn;
     if (faces.has(key)) return faces.get(key);
+    if (sp.armour || sp.blob) { const c = cvs(48, 48); backing(c.getContext('2d'), sp); c.getContext('2d').drawImage((sp.armour ? armourFace : blobFace)(sp, mood, shut), 0, 0); faces.set(key, c); return c; }
     const one = cvs(48, 48), g = one.getContext('2d', { willReadFrequently: true }), seed = hash(sp.skin + sp.hair + sp.top + (sp.hat || '')), r = rngFrom(seed);
     const cut = sp.cut || (sp.beard ? 'short' : sp.robe && sp.size === 'm' && !sp.ears ? 'bun' : sp.ears ? 'long' : 'short');
     const K = tones(sp.skin), H = tones(sp.hair), T = tones(sp.top), small = sp.size === 's', broad = sp.size === 'd' || sp.size === 'l';
     const [hr, hg, hb] = rgb(sp.hair), old = Math.max(hr, hg, hb) - Math.min(hr, hg, hb) < 16 && hr > 110;
-    const eye = ['#5a8a4a', '#4a7ab8', '#7a5030', '#6a5a9a', '#3f8a8a'][(r() * 5) | 0], nose = r(), freck = r() < 0.3 && !old;
+    const eye0 = ['#5a8a4a', '#4a7ab8', '#7a5030', '#6a5a9a', '#3f8a8a'][(r() * 5) | 0], eye = sp.eyes === 'changing' ? ['#e0486a', '#f09a2c', '#d8c82c', '#3fb45e', '#3f8ee0', '#a04fe0'][turn] : eye0, nose = r(), freck = r() < 0.3 && !old;
     const cy = small ? 26 : 23, rx = broad ? 13.4 : small ? 13 : 12.2, ry = small ? 12 : 13;
     const lit = (ramp, x, y, k, base = 2.2) => pick4(ramp, base - 0.15 + Math.max(0, 1 - Math.hypot((x - 18) / 8, (y - cy + 7) / 7)) * 1.5 - Math.max(0, (x - 28) / 9) * 1.1 - (k > 0.84 && x > 24 ? 0.7 : 0));
     if (sp.parasol) { // the underside of it, behind her
@@ -1809,6 +1904,7 @@ window.QT_ART = (() => {
     if (sp.shades) { R(g, 13, ey - 1, 22, 2, '#2b2140'); for (const x of [14, 26]) { R(g, x, ey - 1, 8, 6, '#2b2140'); R(g, x + 1, ey, 3, 1, '#8f86c8'); R(g, x + 1, ey + 1, 1, 2, '#6a5fa8'); } }
     if (sp.specs) { const F = '#5a4668'; for (const x of [14, 26]) { R(g, x, ey - 2, 8, 1, F); R(g, x, ey + 6, 8, 1, F); R(g, x - 1, ey - 1, 1, 7, F); R(g, x + 8, ey - 1, 1, 7, F); R(g, x + 6, ey - 1, 1, 2, '#e4fbff'); } R(g, 23, ey, 2, 1, F); }
     if (sp.hat === 'pointed') { const B = tones(sp.hatCol || '#54469a'); for (let y = 0; y < cy - 7; y++) { const u = (y + 1) / (cy - 7), q = 2 + u * (rx - 2.4), x0 = 24 + (1 - u) ** 2 * 8; for (let x = Math.round(x0 - q); x <= x0 + q; x++) R(g, x, y, 1, 1, pick4(B, 2.5 - ((x - x0) / q) * 1.1 + ((y + (x >> 2)) % 9 === 0 ? -0.6 : 0))); } R(g, Math.round(24 - rx + 1), cy - 9, Math.round(rx * 2 - 2), 2, '#e2b04a'); R(g, 22, cy - 10, 4, 4, '#ffe08a'); blob(g, 24, cy - 6, 21, 3.2, (x, y) => (y > cy - 5 ? B[0] : x < 22 ? B[3] : B[2])); }
+    if (sp.hat === 'fedora') { const B = tones(sp.hatCol || '#5a5060'); blob(g, 24, cy - 10, 12.5, 9, (x, y) => (y > cy - 7 || (x > 22 && x < 26 && y < cy - 16) ? null : pick4(B, 2.7 - ((x - 14) / 20) * 1.6))); R(g, 12, cy - 9, 24, 3, '#2a2030'); blob(g, 24, cy - 6, 20, 2.8, (x, y) => (y > cy - 6 ? B[0] : x < 22 ? B[3] : B[2])); }
     if (sp.hat === 'straw') { const B = PAL.thatch; blob(g, 24, cy - 10, 11, 9, (x, y) => (y > cy - 7 ? null : (x + y) % 3 === 0 ? B[2] : x < 21 ? B[4] : x > 30 ? B[2] : B[3])); R(g, 13, cy - 9, 22, 2, '#c8584a'); blob(g, 24, cy - 6, 22, 3.2, (x, y, k) => (y > cy - 5 ? B[1] : (x + y * 2) % 5 === 0 ? B[2] : x < 24 ? B[4] : B[3])); }
     if (sp.hat === 'cap') { const B = tones(sp.hatCol || '#c2452f'); blob(g, 24, cy - 7, rx + 1.6, 10, (x, y, k) => (y > cy - 5 ? null : x === 24 || edge(x - 24) === 7 ? B[1] : lit(B, x, y, k, 2.4))); blob(g, 25, cy - 4, 14, 2.6, (x, y) => (y > cy - 4 ? B[0] : B[2])); R(g, 23, cy - 18, 3, 2, B[3]); }
     if (sp.glasses) { for (const x of [14, 27]) { R(g, x, ey - 2, 7, 1, GOLD); R(g, x, ey + 6, 7, 1, '#b98f3c'); R(g, x - 1, ey - 1, 1, 7, GOLD); R(g, x + 7, ey - 1, 1, 7, '#b98f3c'); R(g, x + 5, ey, 1, 2, '#e4fbff'); } R(g, 22, ey, 4, 1, GOLD); blob(g, 36, ey - 7, 4, 4, (x, y, k) => (k > 0.55 ? GOLD : x + y < 36 + ey - 7 ? '#d6f8ff' : '#6fd8f0')); R(g, 35, ey - 3, 1, 2, GOLD); } // and one of the spare lenses, slid up
@@ -1824,8 +1920,7 @@ window.QT_ART = (() => {
     }
     if (sp.moth) { for (const [x, y, w, hh, c] of [[6, 6, 1, 4, '#8a7660'], [2, 4, 4, 3, '#f2e6c4'], [7, 4, 4, 3, '#d8c79c'], [3, 7, 3, 2, '#d8c79c'], [7, 7, 3, 2, '#c0ab84'], [3, 5, 1, 1, '#8a7660'], [9, 5, 1, 1, '#8a7660'], [5, 3, 1, 1, '#8a7660'], [7, 3, 1, 1, '#8a7660']]) R(g, x, y, w, hh, c); }
     // a plain warm ground behind, darker to one side
-    const c = cvs(48, 48), G = c.getContext('2d'), bg = mix('#f4dcae', sp.top, 0.22);
-    for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x += 1) R(G, x, y, 1, 1, Math.hypot(x - 17, y - 15) < 21 + rnd2(x, y) * 3 ? mix(bg, '#fff6dc', 0.4) : x + y > 74 + rnd2(y, x) * 4 ? mix(bg, '#6a4a80', 0.2) : bg);
+    const c = cvs(48, 48), G = c.getContext('2d'); backing(G, sp);
     G.drawImage(one, 0, 0);
     faces.set(key, c);
     return c;
@@ -1884,7 +1979,7 @@ window.QT_ART = (() => {
     if (GROUND[c.g]) {
       const T = still ? 0 : t;
       const f = c.g === 'water' ? Math.floor(T / 420 + ((x * 3 + y * 5) & 7) * 0.12) & 3 : c.g === 'wheat' ? 1 + Math.round(Math.sin(T / 640 - x * 0.45 + y * 0.2) * 0.9 * (0.6 + 0.4 * Math.sin(T / 2900))) : 0;
-      ctx.drawImage(groundTile(c.g, x, y, near, f), dx, dy);
+      ctx.drawImage(groundTile(c.g, x, y, near, f), dx, dy); mark(ctx, c.g, x, y, dx, dy);
       if (c.g === 'water' && !still) { const b = Math.floor(T / 260), k = rnd2(x * 7 + y * 131, b >> 2); if (k > 0.94) { const px = dx + 3 + ((k * 7919) % 10 | 0), py = dy + 4 + ((k * 104729) % 9 | 0), n = b & 3; R(ctx, px, py, 1, 1, '#ffffff'); if (n === 1 || n === 2) { R(ctx, px - 1, py, 3, 1, '#ffffff'); R(ctx, px, py - 1, 1, 3, '#ffffff'); } } }
     } else ctx.drawImage(art[c.g], dx, dy);
     if (sky.amount > 0.25 && near) lying(ctx, c.g, x, y, dx, dy, still ? 0 : t, near);
@@ -2144,7 +2239,7 @@ window.QT_ART = (() => {
       }
       for (let i = 0; i <= bays; i++) { const x = Math.round(clamp(bw * i, 6, VW - 7)); R(g, x - 2, 12, 5, far - 12, DEEP[2]); R(g, x - 2, 12, 1, far - 12, DEEP[4]); R(g, x + 2, 12, 1, far - 12, DEEP[0]); g.globalCompositeOperation = 'lighter'; g.drawImage(glow(30, '#b0703c'), x - 30, 18 - 30); g.globalCompositeOperation = 'source-over'; R(g, x - 1, 20, 3, 6, PAL.timber[1]); R(g, x - 2, 19, 5, 2, '#8179ae'); blob(g, x, 16, 2.4, 3.6, (a, b) => (b > 16 ? '#ffe08a' : '#ff9a3c')); }
       R(g, 0, far - 13, VW, 5, DEEP[3]); R(g, 0, far - 13, VW, 1, DEEP[4]); R(g, 0, far - 8, VW, 8, DEEP[1]); R(g, 0, far - 8, VW, 1, DEEP[0]); R(g, 0, far - 1, VW, 1, DEEP[0]);
-      for (let y = far; y < VH + 16; y += 16) for (let x = 0; x < VW; x += 16) g.drawImage(ground(x + 8 > split ? sc.far : sc.near, x >> 4, (y - far) >> 4), x, y);
+      for (let y = far; y < VH + 16; y += 16) for (let x = 0; x < VW; x += 16) { const kind = x + 8 > split ? sc.far : sc.near; g.drawImage(ground(kind, x >> 4, (y - far) >> 4), x, y); mark(g, kind, x >> 4, (y - far) >> 4, x, y); }
       R(g, 0, far, VW, 4, 'rgba(20,12,44,.4)');
       { const cx = split + zw / 2, cy = far + Math.max(18, (VH - far) * 0.3), rx = zw * 0.46, ry = Math.min(15, (VH - far) * 0.3); for (let a = 0; a < 6.283; a += 0.012) for (const k of [1, 0.84]) if (k === 1 || Math.floor(a * 9) % 3) R(g, Math.round(cx + Math.cos(a) * rx * k), Math.round(cy + Math.sin(a) * ry * k), 1, 1, k === 1 ? '#e6def4' : '#a89ccc'); } // the chalk circle they come out of
       g.drawImage(vignette(VW, VH), 0, 0);
@@ -2258,5 +2353,10 @@ window.QT_ART = (() => {
     return c;
   }
 
-  return { art, buildArt, propAt, portrait, blitChar, lookFor, drawGround, drawOver, drawFight, icon, R, blob, hash, rngFrom };
+  /** Rain, snow or wind over a picture that is not a map. */
+  function fall(ctx, T, wx, VW, VH, cx) { sky.kind = wx ? wx.kind : ''; sky.amount = wx ? wx.amount == null ? 0.6 : wx.amount : 0; if (sky.kind) falling(ctx, T, { cx, cy: 0, VW, VH }); }
+  // The brushes, for landing.js, so that the hilltop is painted with the same hand.
+  const kit = { cvs, rgb, mix, tones, selout, foliage, glow, drift, lay, fall, lightAt, lampsAt, rnd2, PAL, SLATE, ASHLAR, BONE };
+
+  return { art, buildArt, propAt, portrait, blitChar, lookFor, drawGround, drawOver, drawFight, icon, R, blob, hash, rngFrom, kit };
 })();
