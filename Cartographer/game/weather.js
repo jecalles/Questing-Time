@@ -12,8 +12,6 @@
  */
 window.QT_WEATHER = (() => {
   'use strict';
-  // Whether it can snow this time of year is John's to say. Until he does, it does not.
-  const SNOW = false;
   const LEAST = 0.1;
 
   /** A number from 0 to 1 that is always the same for a day and a question. */
@@ -23,13 +21,13 @@ window.QT_WEATHER = (() => {
     return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
   }
 
-  /** The one spell of weather a day may have. A little under half have none, and neither does the first. */
+  /** The one spell of weather a day may have. About a third have none, and neither does the first. */
   function spell(day) {
     if (day < 1) return null;
-    const k = chance(day, 0), kind = k < 0.26 ? 'rain' : k < 0.44 ? 'wind' : k < 0.56 ? 'storm' : '';
+    const k = chance(day, 0), kind = k < 0.26 ? 'rain' : k < 0.44 ? 'wind' : k < 0.56 ? 'storm' : k > 0.88 ? 'snow' : '';
     if (!kind) return null;
     const from = day * 24 + 6 + chance(day, 1) * 10;
-    return { kind: SNOW && kind === 'rain' ? 'snow' : kind, from, to: from + 4 + chance(day, 2) * 8, peak: 0.45 + chance(day, 3) * 0.55 };
+    return { kind, from, to: from + 4 + chance(day, 2) * 8, peak: 0.45 + chance(day, 3) * 0.55 };
   }
 
   function sky(clock) {

@@ -1648,7 +1648,7 @@ window.QT_ART = (() => {
       for (let i = 0; i < n / 5; i++) { const b = T / 260 + rnd2(i, 12) * 40, q = Math.floor(b), f = b - q, x = Math.floor(wrap(rnd2(i, q) * 1301 - cx, VW)), y = Math.floor(wrap(rnd2(q, i) * 1103 - cy, VH)); ctx.globalAlpha = (1 - f) * 0.7; R(ctx, x - 1 - (f > 0.5 ? 1 : 0), y - (f > 0.5 ? 1 : 0), 1, 1, '#f2f8ff'); R(ctx, x + 1 + (f > 0.5 ? 1 : 0), y - (f > 0.5 ? 1 : 0), 1, 1, '#f2f8ff'); }
       if (storm) { const b = Math.floor(T / 11000), k = T - b * 11000 - rnd2(b, 71) * 7000; if (k > 0 && k < 700) { ctx.globalAlpha = Math.sin((k / 700) * Math.PI) * 0.2; R(ctx, 0, 0, VW, VH, '#e8ecff'); } } // sheet lightning: one slow swell, never a flicker
     } else if (sky.kind === 'snow') {
-      for (let i = 0; i < n; i++) { const k = rnd2(i, 3), y = wrap(rnd2(i, 8) * 997 + (T / 1000) * (16 + k * 22) - cy, H) - 20, x = wrap(k * 1409 + Math.sin(T / 1400 + i) * 9 + (T / 1000) * 6 - cx, W) - 20, q = k > 0.72 ? 2 : 1; ctx.globalAlpha = 0.65 + k * 0.35; R(ctx, Math.round(x), Math.round(y), q, q, '#ffffff'); }
+      for (let i = 0; i < n * 1.6; i++) { const k = rnd2(i, 3), y = wrap(rnd2(i, 8) * 997 + (T / 1000) * (16 + k * 22) - cy, H) - 20, x = wrap(k * 1409 + Math.sin(T / 1400 + i) * 9 + (T / 1000) * 6 - cx, W) - 20, q = k > 0.72 ? 2 : 1; ctx.globalAlpha = 0.65 + k * 0.35; R(ctx, Math.round(x), Math.round(y), q, q, '#ffffff'); }
     } else for (let i = 0; i < 5 + sky.amount * 9; i++) { // a wind you can see
       const b = T / 1500 + rnd2(i, 5) * 9, q = Math.floor(b), f = b - q, x0 = wrap(rnd2(i, q) * 1709 - cx, W) - 60 + f * 90, y0 = wrap(rnd2(q, i + 9) * 1201 - cy, VH);
       ctx.globalAlpha = Math.sin(f * Math.PI) * 0.5; for (let j = 0; j < 26; j++) R(ctx, Math.round(x0 + j), Math.round(y0 + Math.sin((j + f * 40) / 7) * 1.6), 1, 1, '#ffffff');
@@ -1747,20 +1747,20 @@ window.QT_ART = (() => {
   let backdrop = { key: '' };
   /** Everything behind a fight, painted once for a size of window. `far` is where the ground meets what is behind it. */
   function setting(def, VW, VH, far, dusk) {
-    const key = `${def.name}/${VW}/${VH}/${far}/${dusk}`;
+    const white = def.scene.wall === 'fence' && sky.kind === 'snow' && sky.amount > 0.25, key = `${def.name}/${VW}/${VH}/${far}/${dusk}/${white && Math.round(sky.amount * 4)}`;
     if (backdrop.key === key) return backdrop.c;
     const c = cvs(VW, VH), g = c.getContext('2d'), sc = def.scene, n = def.zones.length, zw = VW / n, split = zw * (n - 1);
     const ground = (kind, x, y) => (GROUND[kind] ? groundTile(kind, x, y, null) : art[kind]);
     if (sc.wall === 'fence') { // out in the open: sky, hills, somebody's wheat, and the yard fence
-      const sky = sc.sky || '#8fd0ee';
-      for (let y = 0; y < far; y++) R(g, 0, y, VW, 1, mix(sky, '#fff3d4', clamp(Math.round((y / far) * 6) / 7, 0, 1)));
+      const blue = white ? '#b9c6de' : sc.sky || '#8fd0ee';
+      for (let y = 0; y < far; y++) R(g, 0, y, VW, 1, mix(blue, '#fff3d4', clamp(Math.round((y / far) * 6) / 7, 0, 1)));
       for (let i = 0; i < 5; i++) { const x = rnd2(i, 2) * VW, y = 4 + rnd2(i, 4) * far * 0.35, q = 6 + rnd2(i, 6) * 7; for (const [a, b, k] of [[-q, 2, 0.7], [0, 0, 1], [q, 2, 0.65]]) blob(g, x + a, y + b, q * k * 1.3, q * k * 0.6, (px, py) => (py > y + b + 1 ? '#e3e6f6' : '#fffdf8')); }
       const hill = (base, amp, step, col, lit) => { for (let x = 0; x < VW; x++) { const y = Math.round(far - base - amp * Math.sin(x / step + base) - amp * 0.5 * Math.sin(x / (step * 0.43))); R(g, x, y, 1, far - y, col); R(g, x, y, 1, 1, lit); } };
       hill(27, 5, 37, '#a6d4bc', '#cbe8c8'); hill(20, 3, 23, '#86c486', '#b0e090');
       for (let x = 0; x < VW; x++) { const y = Math.round(far - 17 - 1.5 * Math.sin(x / 19)); if (Math.sin(x / 41) > -0.1) { R(g, x, y, 1, far - y, WHEAT[2]); R(g, x, y, 1, 1, WHEAT[4]); if (x & 1) R(g, x, y + 1, 1, far - y, WHEAT[1]); } else R(g, x, y, 1, far - y, PAL.grass[2]); }
       const r = rngFrom(hash('hedge')); for (let x = -4; x < VW + 6;) { const q = 4 + r() * 4; if (r() < 0.55) foliage(g, r, [[x, far - 15, q], [x + q, far - 14, q * 0.8]]); x += q * 2.4; }
-      for (let y = far; y < VH + 16; y += 16) for (let x = 0; x < VW; x += 16) g.drawImage(ground((x + 8 > split && rnd2(x, y) > 0.66) ? sc.far : sc.near, x >> 4, (y - far) >> 4), x, y);
-      for (let x = -8; x < VW; x += 18) g.drawImage(fences[10], x, far - 16);
+      for (let y = far; y < VH + 16; y += 16) for (let x = 0; x < VW; x += 16) { const kind = (x + 8 > split && rnd2(x, y) > 0.66) ? sc.far : sc.near; g.drawImage(ground(kind, x >> 4, (y - far) >> 4), x, y); if (white) lying(g, kind, x >> 4, (y - far) >> 4, x, y, 0, () => ({ g: kind })); }
+      for (let x = -8; x < VW; x += 18) { const f = white ? snowed(fences[10]) : fences[10]; g.drawImage(f, x, far - 16); }
     } else { // indoors: a papered wall, a shelf, a window on the hour
       const H = far;
       R(g, 0, 0, VW, H, ROOM[3]);
@@ -1785,8 +1785,9 @@ window.QT_ART = (() => {
     const { VW, VH } = v, T = still ? 0 : t, def = f.def, sc = def.scene, n = def.zones.length, zw = VW / n, share = Math.min(1, (f.shown || f.clicks) / f.end), near = f.near();
     const ground = Math.max(56, Math.round(v.floor * 0.84)), far = clamp(ground - 22, 30, 74);
     const hour = v.hour == null ? sky.hour : v.hour, lamps = lampsAt(hour), out = sc.wall === 'fence';
+    const wx = out && v.weather || null; sky.kind = wx ? wx.kind : ''; sky.amount = wx ? wx.amount : 0;
     ctx.drawImage(setting(def, VW, VH, far, lamps > 0.5 ? 1 : 0), 0, 0);
-    const ez = zw * f.ez + zw / 2, home = zw * def.zone + zw / 2, prop = art[sc.prop];
+    const ez = zw * f.ez + zw / 2, home = zw * def.zone + zw / 2, prop = sky.kind === 'snow' && sky.amount > 0.3 ? snowed(art[sc.prop]) : art[sc.prop];
     ctx.drawImage(prop, Math.round(Math.min(VW - prop.width * 0.8, home - prop.width / 2 + zw * 0.22)), ground - prop.height + (sc.sprite ? -4 : 6));
     if (sc.body) { // a crowd of them, the back row first
       const bodies = Math.max(0, Math.round(14 * (1 - share))), row = [];
@@ -1807,7 +1808,6 @@ window.QT_ART = (() => {
       if (light !== '#ffffff') { ctx.globalCompositeOperation = 'multiply'; R(ctx, 0, 0, VW, VH, light); if (lamps > 0) { ctx.globalAlpha = lamps; R(ctx, 0, 0, VW, far - 16, '#8f94d8'); ctx.globalAlpha = 1; } ctx.globalCompositeOperation = 'source-over'; }
       if (lamps > 0.4) for (let i = 0; i < 26; i++) { ctx.globalAlpha = lamps * (still ? 0.8 : 0.55 + 0.45 * Math.sin(T / 700 + i * 2)); R(ctx, Math.floor(rnd2(i, 61) * VW), Math.floor(rnd2(i, 62) * (far - 40)), 1, 1, '#fff6d0'); }
       ctx.globalAlpha = 1;
-      const wx = v.weather || null; sky.kind = wx ? wx.kind : ''; sky.amount = wx ? wx.amount : 0;
       if (sky.kind === 'rain' || sky.kind === 'storm') { ctx.globalCompositeOperation = 'multiply'; R(ctx, 0, 0, VW, VH, greyed()); ctx.globalCompositeOperation = 'source-over'; }
       if (sky.kind) falling(ctx, T, { cx: 0, cy: 0, VW, VH });
     }
