@@ -2298,78 +2298,78 @@ window.QT_WORLD = (() => {
     { id: 'oldmunchkin', map: 'square', x: 4, y: 13, dir: 2, name: 'Old Munchkin', faction: 'families', voice: { pace: 0.85, pitch: 0.84, breath: 1.8 },
       look: { size: 's', skin: '#e8b48a', hair: '#d9d9e0', top: '#7a4fa3', legs: '#3b2a4a', hat: 'cap', hatCol: '#c2452f' },
       talk: meet('oldmunchkin', [
-        { say: 'That is the Brightwater. They call it the Squish now.', src: 'Lore/Places/The River Squish.md' },
-        { say: 'It glistens. There is something in the water itself. Old maps and old people still say Brightwater.' },
-        { say: 'And past the red brick is Munchkinland. You will hear another name for that, too.', mark: ['redline'], src: 'Lore/New Squishnesta.md' },
-      ], { say: 'Still the Brightwater.' }),
-      shrug: 'I only know the river, and it has two names.',
+        { say: 'That river\'s the Brightwater. They call it the Squish now.', src: 'Lore/Places/The River Squish.md' },
+        { say: 'It glistens. There\'s something in the water itself. Old maps and old people still say Brightwater.' },
+        { say: 'And past the red brick is Munchkinland. You\'ll hear another name for that, too.', mark: ['redline'], src: 'Lore/New Squishnesta.md' },
+      ], { say: 'It\'s still the Brightwater, whatever they tell you.' }),
+      shrug: 'I only know about the river, and it\'s got two names.',
       about: {
-        redline: { src: 'Lore/Places/The Red Line.md', say: ['Munchkinland. My gran called it that, and hers did.', 'Then somebody laid a road of red brick round it, and named it after the road.'], learn: ['ceding'] },
-        ceding: { src: 'Lore/Factions.md#the-millbanks', say: (S) => (S.align.families >= 2 ? ['There used to be more of it. A third more. The Millbanks settled it, to keep the peace, and one day the line went down and that third was on the outside.', 'There is a street out there with their name on it. It is all they have left of it, and they gave it away.'] : ['There used to be more of it. A third more. One day the line went down and that third was on the outside.', 'It was done to keep the peace. Ask who kept what.']) },
-        bridge: { src: 'Sessions/Session Six.md', say: ['I heard it go. I thought it was the College again.', 'I have fished off this bank for sixty years, and now there is a bridge in it.'] },
-        maps: { made: true, say: ['Does yours say Brightwater? No? Then they have not finished it.'] },
-        bill: { src: 'Lore/Factions.md#the-butcher', say: ['Free meat on feast days. He forgets what you owe him.', 'You do not. That is how it works.'], learn: ['families'] },
-        families: { src: 'Player Materials/Player Primer.md#names-everyone-knows', say: ['There are five. You will not hear me say so near the Castle.'] },
-        candy: { src: 'Lore/Places/The Red Line.md', say: ['It was a treat, once. You had it at a harvest.', 'Look at the pavement and tell me it is a treat.'] },
+        redline: { src: 'Lore/Places/The Red Line.md', say: ['It\'s Munchkinland. My gran called it that, and hers did.', 'Then somebody laid a road of red brick round it, and named the whole place after the road.'], learn: ['ceding'] },
+        ceding: { src: 'Lore/Factions.md#the-millbanks', say: (S) => (S.align.families >= 2 ? ['There used to be a third more of Munchkinland. The Millbanks settled it, to keep the peace. One day the new border went down, and that third was on the outside.', 'There\'s a street out there with the Millbank name on it. That\'s all they\'ve got left of it, and they were the ones who gave it away.'] : ['There used to be a third more of Munchkinland. One day the new border went down, and that third was on the outside.', 'They said it was to keep the peace. Ask who got to keep what.']) },
+        bridge: { src: 'Sessions/Session Six.md', say: ['I heard the bridge come down. I thought it was the College blowing something up again.', 'I\'ve fished off this bank for sixty years, and now there\'s a bridge in it.'] },
+        maps: { made: true, say: ['Does your map say Brightwater? No? Then they haven\'t finished it.'] },
+        bill: { src: 'Lore/Factions.md#the-butcher', say: ['Bill gives out free meat on feast days. He forgets what you owe him.', 'You don\'t forget. That\'s how it works.'], learn: ['families'] },
+        families: { src: 'Player Materials/Player Primer.md#names-everyone-knows', say: ['There are five families. You won\'t hear me say so near the Castle.'] },
+        candy: { src: 'Lore/Places/The Red Line.md', say: ['Candy was a treat, once. You had it at harvest time.', 'Now look how much of it\'s on the pavement, and tell me it\'s a treat.'] },
       } },
     { id: 'student', map: 'square', x: 20, y: 9, dir: 0, name: 'College student', faction: 'college',
       look: { size: 'm', skin: '#f1d2b0', hair: '#e9e2a8', top: '#3b5fa8', legs: '#3b5fa8', robe: true, ears: true },
       talk: meet('student', [
-        { say: 'The trains do not cancel gravity, whatever you have heard.', learn: ['trains'], src: 'Lore/New Squishnesta.md#the-trains' },
-        { say: 'A word of advice. If a mage rips you to shreds for crossing him, that is held to be your own fault.', src: 'Lore/New Squishnesta.md' },
-        { say: 'I have exams. Divination is full and everywhere else has gone quiet.', mark: ['college'], src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
-      ], { say: 'I am revising. This is what it looks like.', made: true }),
-      shrug: 'That is not on the reading list.',
+        { say: 'The trains don\'t cancel gravity, whatever you\'ve heard.', learn: ['trains'], src: 'Lore/New Squishnesta.md#the-trains' },
+        { say: 'A word of advice. If you cross a mage and he rips you to shreds, they\'ll say it was your own fault.', src: 'Lore/New Squishnesta.md' },
+        { say: 'I\'ve got exams. The Divination school\'s packed, and all the others have gone quiet.', mark: ['college'], src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
+      ], { say: 'I\'m revising. This is what it looks like.', made: true }),
+      shrug: 'That\'s not on the reading list.',
       about: {
-        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['You write what you want, and it comes. If you write it badly, that comes as well.', 'Do not sign one you have not read. Do not sign one you have read, either, if it is long.'] },
-        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['The runes under the cars and the runes on the track repel each other. A gentle push of evocation moves them along.', 'People say "floating". It is falling, and being refused.'] },
-        college: { src: 'Lore/The College of Mages.md', say: ['Six schools, a spire each, and one quad in the middle. Nobody browses. You write a chit, and the book comes to you.', 'If you owe it a book, that comes to you as well.'] },
-        castle: { src: 'Lore/Places/The Castle.md', say: ['Next door. They have the crown and we have the stairs.'] },
-        sky: { src: 'Sessions/Session Five.md', say: ['There was a party in the quad. Then there was a great deal of light, and then there was a dome over the whole city.', 'We have been told it was a College matter. I live there and I have been told that.'] },
-        moon: { src: 'Sessions/Session Ten.md', say: ['She rolled over to full while I was looking at her. That is not a thing you revise for.'] },
-        maps: { src: 'Lore/Places/The Red Line.md', say: ['Our mapmakers did that. Complete and correct.', 'The bit in the corner? They say it is of no interest. I have not been either.'], mark: ['redline'] },
-        bridge: { src: 'Sessions/Session Six.md', say: ['It went the same night as the road. I have to walk round by the Tanners to get to a lecture.'] },
+        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['A chit\'s a slip of paper. You write what you want on it, and it comes. If you write it badly, that comes as well.', 'Don\'t sign a chit you haven\'t read. Don\'t sign one you have read, either, if it\'s long.'] },
+        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['The runes under the cars and the runes on the track repel each other. A gentle push of evocation moves the train along.', 'People say trains float. They\'re falling, and the track won\'t let them.'] },
+        college: { src: 'Lore/The College of Mages.md', say: ['The College is six schools, with a spire each and one quad in the middle. You don\'t browse in our library. You write a chit, and the book comes to you.', 'If you owe the library a book, somebody comes to you for that as well.'] },
+        castle: { src: 'Lore/Places/The Castle.md', say: ['The Castle\'s next door to the College. They\'ve got the crown, and we\'ve got the stairs.'] },
+        sky: { src: 'Sessions/Session Five.md', say: ['There was a party in the quad. Then there was a great deal of light, and then there was a dome over the whole city.', 'They told us it was a College matter. I live at the College, and that\'s all they told me.'] },
+        moon: { src: 'Sessions/Session Ten.md', say: ['The Moon rolled over to full while I was looking at her. You can\'t revise for that.'] },
+        maps: { src: 'Lore/Places/The Red Line.md', say: ['The College\'s mapmakers did that map. "Complete and correct", they say.', 'The bit in the corner that says "of no interest"? I haven\'t been there either.'], mark: ['redline'] },
+        bridge: { src: 'Sessions/Session Six.md', say: ['The bridge came down the same night as the road. I have to walk round by the Tanners to get to a lecture.'] },
       } },
     { id: 'farmer', map: 'square', x: 26, y: 12, dir: 2, name: 'Homesteader', faction: 'homesteaders',
       look: { size: 'm', skin: '#d9a273', hair: '#6b4423', top: '#7c9a3d', legs: '#5a4630', hat: 'straw' },
       talk: meet('farmer', [
-        { say: 'Up from the Shire with the squash. The cars load out there and float in here.', learn: ['trains'], src: 'Lore/Places/Squishnestashire.md' },
-        { say: 'You want to see your cousin two villages over, you walk. We mostly want to be left alone.', mark: ['station'] },
-      ], { say: 'Squash?' }),
-      shrug: 'I grow squash.',
+        { say: 'I\'m up from the Shire with the squash. They load the train cars out there, and they float in here.', learn: ['trains'], src: 'Lore/Places/Squishnestashire.md' },
+        { say: 'The trains don\'t stop for us, though. If you want to see your cousin two villages over, you walk. Mostly we want to be left alone.', mark: ['station'] },
+      ], { say: 'Want a squash?' }),
+      shrug: 'I don\'t know. I grow squash.',
       about: {
-        trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['The lines all run out from the City like spokes. Never village to village.', 'I asked once whether that was an accident. The man wrote my name down.'] },
-        seaside: { src: 'Sessions/Session Five.md', say: ['There is a beach. My sister has a picture of it. It is mostly picture.'] },
-        stops: { made: true, say: ['Mine is Second Stop, South-west. When people ask where I am from I say "south-west", and then I say "second", and then they have gone.'] },
-        station: { made: true, mark: ['seaside'], say: ['North end of town. Every squash in the City has been through it.', 'There is a line to Seaside, too. I have not been.'] },
-        hamlet: { src: 'Lore/Places/Hamlet.md', say: ['The only one of us they bothered to write a name on. It is not even a township now.'], learn: ['township'] },
-        township: { src: 'Lore/Places/Hamlet.md', say: ['Dissolved. Not twenty years back. Nobody came to do it, there was a letter.'] },
-        war: { src: 'Sessions/Session One.md', say: ['The war takes a third of the squash. I have never seen the war.', 'I have seen the forms.'] },
-        geese: { made: true, say: (S) => (S.quests.goose >= 5 ? ['That was you? I heard about it from a man who heard it from the squash.'] : ['Geese are fine. You mean the lake ones? No. Those are not geese, those are weather.']), mark: ['lake'] },
-        maps: { made: true, say: ['It has the railway on it, and the City. Then a lot of yellow. I am the yellow.'] },
+        trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['The train lines all run out from the City, like spokes. They never go from one village to another.', 'I asked once whether that was an accident. The man wrote my name down.'] },
+        seaside: { src: 'Sessions/Session Five.md', say: ['There\'s a beach at Seaside. My sister\'s got a picture of it. That\'s as near as any of us has been.'] },
+        stops: { made: true, say: ['My village hasn\'t got a name. It\'s Second Stop, South-west. When people ask where I\'m from I say "south-west", and by the time I\'ve said "second", they\'ve gone.'] },
+        station: { made: true, mark: ['seaside'], say: ['The station\'s at the north end of town. Every squash in the City\'s been through it.', 'There\'s a line to Seaside from there, too. I\'ve never been.'] },
+        hamlet: { src: 'Lore/Places/Hamlet.md', say: ['Hamlet\'s the only village of ours they bothered to give a name. It isn\'t even a township now.'], learn: ['township'] },
+        township: { src: 'Lore/Places/Hamlet.md', say: ['Hamlet was a township until they dissolved it, not twenty years back. Nobody came to tell them. There was a letter.'] },
+        war: { src: 'Sessions/Session One.md', say: ['The war takes a third of our squash. I\'ve never seen the war.', 'I\'ve seen the forms.'] },
+        geese: { made: true, say: (S) => (S.quests.goose >= 5 ? ['You\'re the one who sorted out that goose? I heard about it from a man who heard it on the squash train.'] : ['Ordinary geese are fine. You mean the ones at the lake? No. Those aren\'t geese, those are weather.']), mark: ['lake'] },
+        maps: { made: true, say: ['Your map\'s got the railway on it, and the City. The rest\'s just yellow. I live in the yellow.'] },
       } },
     { id: 'dwarf', map: 'square', x: 21, y: 15, dir: 3, name: 'Depot hand', faction: 'mechanics',
       look: { size: 'd', skin: '#d9a273', hair: '#a8562a', top: '#5a6b7c', legs: '#2f3640', beard: '#a8562a', hat: 'cap', hatCol: '#39424e' },
       talk: meet('dwarf', [
-        { say: 'A cargo car is an open stone basin. No roof, no doors. Freight goes in over the side and comes out the same way.', learn: ['trains'], src: 'Lore/New Squishnesta.md#the-trains' },
-        { say: 'We are short an engineer. Nobody has seen Bartholomew Groundshaker since the night of the shooting.', mark: ['depot'], learn: ['bartholomew'], src: 'NPC Sheets/Bartholomew Groundshaker.md' },
-      ], { say: 'Still short an engineer.' }),
-      shrug: 'Is it made of stone? Then I could not tell you.',
+        { say: 'A cargo car\'s an open stone basin. It\'s got no roof and no doors. Freight goes in over the side and comes out the same way.', learn: ['trains'], src: 'Lore/New Squishnesta.md#the-trains' },
+        { say: 'We\'re short an engineer at the depot. Nobody\'s seen Bartholomew Groundshaker since the night of the shooting.', mark: ['depot'], learn: ['bartholomew'], src: 'NPC Sheets/Bartholomew Groundshaker.md' },
+      ], { say: 'We still haven\'t found our engineer.' }),
+      shrug: 'You\'re asking the wrong dwarf. I lift things.',
       about: {
-        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['Runes underneath, runes on the track. They cannot stand each other. That is the whole railway.', 'We build the cars. The College does the hating.'] },
-        bartholomew: { src: "Player Materials/People You've Met.md#bartholomew-groundshaker", say: ['Best sigil man on the line. He would show anybody how they repel. Anybody. We told him about that.'] },
-        depot: { src: 'Lore/Places/The Red Line Depot.md', say: ['Far edge of the Red Line. Half of it is rust. There is a fence, ten foot, and you can hear somebody climb it from the river.', 'Phineas Smithson is foreman. He is having a bad year.'] },
-        bridge: { made: true, say: ['Fifteen foot of gap, they say. I have got cars longer than that.', 'I am only saying how long they are.'] },
-        station: { made: true, say: ['That one is the College\'s, and polished. Ours is the one with the holes in it.'] },
-        college: { src: 'Lore/Places/The Red Line Depot.md', say: ['A contractor. They will tell you it is the other way about.'] },
+        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['There are runes under the cars, and runes on the track, and they can\'t stand each other. That\'s the whole railway.', 'We build the cars. The College makes them hate each other.'] },
+        bartholomew: { src: "Player Materials/People You've Met.md#bartholomew-groundshaker", say: ['Bartholomew\'s the best sigil man on the line. He\'d show anybody how the runes work. Anybody at all. We\'d told him to be careful about that.'] },
+        depot: { src: 'Lore/Places/The Red Line Depot.md', say: ['The depot\'s on the far edge of the Red Line, and half of it\'s rust. The fence is ten foot high, and it rattles so much that you can hear somebody climb it from the river.', 'Phineas Smithson\'s the foreman. He\'s having a bad year.'] },
+        bridge: { made: true, say: ['They say the gap in the bridge is fifteen foot. We\'ve got cargo cars longer than that.', 'I\'m not suggesting anything. I\'m only saying how long they are.'] },
+        station: { made: true, say: ['The Train Station\'s the College\'s, and it\'s polished. Ours is the depot, with the holes in it.'] },
+        college: { src: 'Lore/Places/The Red Line Depot.md', say: ['The College is a contractor at our depot. They\'ll tell you it\'s the other way about.'] },
       } },
     { id: 'cornerkid', map: 'square', x: 29, y: 19, dir: 2, name: 'Corner kid', faction: 'families',
       look: { size: 's', skin: '#e8b48a', hair: '#2a1c24', top: '#ff7ab8', legs: '#2f3640', hat: 'cap', hatCol: '#ffd166' },
       talk: meet('cornerkid', [
-        { say: 'This is the Red Line. The bricks are a road, not a wall. Anyone can walk it.', mark: ['redline'], learn: ['candy'], src: 'Lore/Places/The Red Line.md' },
+        { say: 'This is the Red Line. The bricks are a road, not a wall. Anyone can walk in.', mark: ['redline'], learn: ['candy'], src: 'Lore/Places/The Red Line.md' },
       ], { say: 'You again.' }, [
         { label: 'What are you selling?', then: [
-          { say: 'Giggle Juice. Twenty copper. Starts as a sugary drink.', src: 'Mechanics/Items and Equipment.md#giggle-juice' },
+          { say: 'Giggle Juice. It\'s twenty copper. It starts out as just a sugary drink.', src: 'Mechanics/Items and Equipment.md#giggle-juice' },
           { menu: [
             { label: 'Buy one (20 copper)', leave: true, then: [(S, api) => api.buy('giggle', 20)] },
             { label: 'No.', leave: true },
@@ -2378,13 +2378,13 @@ window.QT_WORLD = (() => {
       ]),
       shrug: 'Who wants to know?',
       about: {
-        candy: { src: 'Lore/Places/The Red Line.md', say: ['Smells, doesn\'t it. Sugar rots in the street. You stop noticing.', 'You sold any today? Then do not tell me about it.'] },
-        redline: { src: 'Lore/Factions.md#the-corner-crew', say: ['This is my corner. That is somebody else\'s. It matters where the one stops.'] },
-        maps: { src: 'Lore/Places/The Red Line.md', say: ['Show. Ha! There is nothing on it.', 'That is where I live. Right there, in the nothing.'] },
-        families: { made: true, say: ['I have got a mum. Was there anything else?'] },
-        bill: { src: 'Lore/Factions.md#the-butcher', say: ['Bill\'s is the best. Everybody will tell you, and they are not being nice.'] },
-        don: { src: 'Lore/Factions.md#the-don', say: ['Never met him. Never want to be the sort of person who has.'] },
-        depot: { src: 'Sessions/Session Three.md', say: ['There was shooting. I was not there. Nobody was there. It was very loud for a place with nobody in it.'] },
+        candy: { src: 'Lore/Places/The Red Line.md', say: ['That smell\'s candy. The sugar rots in the street. You stop noticing.', 'You haven\'t been selling any, have you? If you have, don\'t tell me about it.'] },
+        redline: { src: 'Lore/Factions.md#the-corner-crew', say: ['This is my corner. The next one\'s somebody else\'s. It matters where mine stops.'] },
+        maps: { src: 'Lore/Places/The Red Line.md', say: ['Show me your map. Ha! There\'s nothing on it.', 'That\'s where I live. Right there, in the nothing.'] },
+        families: { made: true, say: ['My family? I\'ve got a mum. Was there anything else?'] },
+        bill: { src: 'Lore/Factions.md#the-butcher', say: ['Bill\'s candy\'s the best. Everybody\'ll tell you so, and they aren\'t just being nice.'] },
+        don: { src: 'Lore/Factions.md#the-don', say: ['I\'ve never met the Don. I never want to be the sort of person who has.'] },
+        depot: { src: 'Sessions/Session Three.md', say: ['There was shooting at the depot. I wasn\'t there. Nobody was there. It was very loud for a place with nobody in it.'] },
       } },
 
     // -------------------------------------------------- the Drum
@@ -2392,76 +2392,76 @@ window.QT_WORLD = (() => {
       look: { size: 'm', skin: '#d9a273', hair: '#4a3626', top: '#8a3d2e', legs: '#3b2a1e', apron: true, beard: '#4a3626' },
       talk: [
         { if: (S) => !S.flags.metRobert, then: [
-          { say: 'Welcome to the Tavern. The sign says the Battered Drum. It said the Broken Drum, then the Mended Drum.', src: 'Lore/Places/The Tavern.md' },
+          { say: 'Welcome to the Tavern. The sign says the Battered Drum. Before that it said the Broken Drum, and then the Mended Drum.', src: 'Lore/Places/The Tavern.md' },
           { say: 'We gave up on fixing it.' },
           { do: (S) => { S.flags.metRobert = true; } },
-        ], else: [{ say: 'Back again.' }] },
+        ], else: [{ say: 'You\'re back again. What\'ll it be?' }] },
         { menu: [
           { label: 'An ale. (5 copper)', then: [(S, api) => {
-            if (!api.pay(5)) return [{ say: 'Copper for an ale. You have less than that.' }];
+            if (!api.pay(5)) return [{ say: 'An ale\'s five copper. You\'ve got less than that.' }];
             const out = [];
-            if (S.race === 'munchkin') out.push({ who: '', say: 'It does nothing for you. Ordinary alcohol never does. It takes mad honey to get a Munchkin drunk.', src: 'Mechanics/Items and Equipment.md#the-bees-needs' });
+            if (S.race === 'munchkin') out.push({ who: '', say: 'The ale does nothing for you. Ordinary alcohol never does. It takes mad honey to get a Munchkin drunk.', src: 'Mechanics/Items and Equipment.md#the-bees-needs' });
             return out.concat(sayRumour(S, api));
           }] },
           { label: 'A bed for the night. (2 silver)', then: [(S, api) => {
-            if (S.health === 0 && !api.night()) return [{ say: 'You look fine to me, and it is not dark. Keep your silver.' }];
-            if (S.health >= 3) return [{ say: 'That wants mending, not a bed. The student by the wall does it for silver.' }];
-            if (!api.pay(200)) return [{ say: 'Silver for a bed. Come back with some.' }];
+            if (S.health === 0 && !api.night()) return [{ say: 'You look fine to me, and it isn\'t dark. Keep your silver.' }];
+            if (S.health >= 3) return [{ say: 'You\'re hurt too badly for a bed to fix. The student by the wall can mend you, for silver.' }];
+            if (!api.pay(200)) return [{ say: 'A bed\'s two silver. Come back when you\'ve got it.' }];
             api.rest();
-            return [{ who: '', say: 'A long rest. You wake mended.' }];
+            return [{ who: '', say: 'You sleep the whole night, and wake up mended.' }];
           }] },
           { label: 'Ask about...', then: [{ ask: true }] },
           { label: 'Any work?', then: [
-            { say: 'Jobs go on the Board, in the square. Anyone can pin a flyer. Take one and the job is yours.', src: 'Player Materials/Player Primer.md#the-board' },
-            { say: 'Then you come in here and say so. That is the custom.' },
-          { if: (S, api) => !api.has('map'), then: [{ say: 'If it is out of town, get a map. The store across the square has them. Whatever people tell you, pencil it in.' }] },
+            { say: 'Jobs go on the Questing Board, out in the square. Anyone can pin a flyer. Take one, and the job\'s yours.', src: 'Player Materials/Player Primer.md#the-board' },
+            { say: 'Then you come in here and tell people you\'ve taken it. That\'s the custom.' },
+          { if: (S, api) => !api.has('map'), then: [{ say: 'If the job\'s out of town, get a map first. The store across the square sells them. If you add anything to it, use pencil.' }] },
           ] },
           { label: 'Leave.', leave: true },
         ] },
       ],
-      shrug: 'I pour. I do not know everything. I only hear it.',
+      shrug: 'I just pour the drinks. I only know what I overhear, and I haven\'t overheard that.',
       about: {
-        drum: { src: 'Lore/Places/The Tavern.md', say: ['The Broken Drum, then the Mended Drum, now the Battered Drum.', 'If anybody asks what it is formally, they have come about the rates.'] },
-        finnegan: { src: 'Lore/Places/The Tavern.md', say: ['Finnegan Bramblebush. Worked out of that table by the wall, handing jobs to whoever answered.', 'He sent four strangers to Hamlet for an envelope a while back. I have not seen him since.', 'I have seen a good many people looking for him.'], learn: ['party'] },
-        party: { src: 'Sessions/Session Zero.md', say: ['They met in here. One of them sat for a day and a half first, waiting.', 'I hear about them more than I see them now. It is generally about something that needs mending.'] },
-        floor: { src: 'Sessions/Session Zero.md', say: (S) => (S.quests.floor >= 4 ? ['Matthew wrote. One line. It said "Floor." I think he is happy.'] : ['Matthew Barley\'s place. I sent him my regards and the name of a carpenter.']), mark: ['hamlet'] },
-        war: { src: 'Sessions/Session One.md', say: ['Everyone knows there is a war on. Ask anyone who it is against.', 'Go on. I have tried it with a full room.'] },
-        redline: { src: 'Lore/Places/The Red Line.md', say: ['It has a tavern of its own. I send nobody there and I stop nobody.'] },
-        college: { made: true, say: ['They do not come in to be thanked, and they do not come in to be blamed.'] },
-        sky: { src: 'Sessions/Session Five.md', say: ['It went bright enough to read by, and then a white mist went up and came down over the whole city, like a lid.', 'We had a very good night. Nobody wanted to be the first one out of the door.'] },
+        drum: { src: 'Lore/Places/The Tavern.md', say: ['This place was the Broken Drum, then the Mended Drum, and now it\'s the Battered Drum.', 'If anybody asks what the official name is, they\'ve come about the taxes.'] },
+        finnegan: { src: 'Lore/Places/The Tavern.md', say: ['Finnegan Bramblebush worked out of that table by the wall, handing jobs to whoever answered.', 'He sent four strangers to Hamlet for an envelope a while back. I haven\'t seen him since.', 'I\'ve seen a good many people looking for him.'], learn: ['party'] },
+        party: { src: 'Sessions/Session Zero.md', say: ['Finnegan\'s four strangers met in here. One of them sat waiting for a day and a half first.', 'I hear about them more than I see them now. It\'s generally about something that needs mending.'] },
+        floor: { src: 'Sessions/Session Zero.md', say: (S) => (S.quests.floor >= 4 ? ['Matthew Barley wrote to me about his floor. The whole letter said "Floor." I think he\'s happy.'] : ['That\'s the floor of Matthew Barley\'s tavern. I sent him my regards, and the name of a carpenter.']), mark: ['hamlet'] },
+        war: { src: 'Sessions/Session One.md', say: ['Everyone knows there\'s a war on. Ask anyone who it\'s against.', 'Go on. I\'ve tried it with a full room, and nobody could tell me.'] },
+        redline: { src: 'Lore/Places/The Red Line.md', say: ['The Red Line\'s got a tavern of its own. I don\'t send people there, and I don\'t stop them going.'] },
+        college: { made: true, say: ['People from the College don\'t come in here to be thanked, and they don\'t come in to be blamed.'] },
+        sky: { src: 'Sessions/Session Five.md', say: ['It went bright enough to read by, in the middle of the night. Then a white mist went up, and came down over the whole city like a lid.', 'We sold a lot of ale that night. Nobody wanted to be the first one out of the door.'] },
       } },
     { id: 'mender', map: 'drum', x: 11, y: 7, dir: 3, name: 'Restoration student', faction: 'college',
       look: { size: 'm', skin: '#c98d62', hair: '#2a1c24', top: '#e8e2d0', legs: '#e8e2d0', robe: true },
       talk: meet('mender', [
-        { say: 'Restoration, second year. I can Mend you a step for five silver. It is the first thing they teach.', mark: ['college'], src: 'Mechanics/Stat Blocks.md#wizard' },
-      ], { say: 'Five silver a step. You know the way.' }, [
+        { say: 'I\'m a second-year in Restoration. For five silver I can Mend you, one Health step at a time. It\'s the first thing they teach us.', mark: ['college'], src: 'Mechanics/Stat Blocks.md#wizard' },
+      ], { say: 'It\'s five silver a step. You know how it works.' }, [
         { label: 'Mend me. (5 silver)', then: [(S, api) => {
-          if (S.health === 0) return [{ say: 'There is nothing to mend.' }];
-          if (!api.pay(500)) return [{ say: 'Five silver. I have a tab to settle.' }];
+          if (S.health === 0) return [{ say: 'You aren\'t hurt.' }];
+          if (!api.pay(500)) return [{ say: 'It\'s five silver. I\'ve got a bar tab to settle.' }];
           api.heal(1);
-          return [{ who: '', say: 'One Health step comes off.' }];
+          return [{ who: '', say: 'You feel better by one Health step.' }];
         }] },
       ]),
-      shrug: 'That is a different school.',
+      shrug: 'That\'s not Restoration. You\'d have to ask one of the other schools.',
       about: {
-        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['We do bodies. Bumps and bruises downstairs, surgery upstairs.', 'If it is your karma, we practise none of it.'] },
-        sky: { made: true, say: ['We had a queue. Sunburn, mostly. At midnight.'] },
-        candy: { made: true, say: ['We see it. We are not supposed to ask which street.'] },
-        geese: { made: true, say: ['Is it a peck or a bite? If it is a bite, wash it and then come in. If you can still count your fingers, take your time.'] },
+        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['My school does bodies. It\'s bumps and bruises downstairs, and surgery upstairs.', 'If there\'s something wrong with your karma, we don\'t treat that.'] },
+        sky: { made: true, say: ['The night the sky went white, we had a queue. It was mostly sunburn. At midnight.'] },
+        candy: { made: true, say: ['We get people in who\'ve had too much candy. We\'re not supposed to ask which street it came from.'] },
+        geese: { made: true, say: ['Did a goose peck you, or bite you? If it\'s a bite, wash it and then come in. If you can still count to ten on your fingers, take your time.'] },
       } },
     { id: 'regular', map: 'drum', x: 4, y: 6, dir: 2, name: 'Regular', faction: 'homesteaders',
       look: { size: 'm', skin: '#e8b48a', hair: '#8c8c96', top: '#4f6d7a', legs: '#3b2a1e' },
       talk: meet('regular', [
-        { say: 'The Don runs things the old way and expects respect. Bill the Butcher is sweet as anything. I would not cross either.', learn: ['bill', 'don', 'families'], src: 'Player Materials/Player Primer.md#names-everyone-knows' },
-        { say: 'You did not hear the word family from me.' },
-      ], { say: 'You did not hear it from me.' }),
+        { say: 'The Don runs things the old way, and he expects respect. Bill the Butcher\'s sweet as anything. I wouldn\'t cross either of them.', learn: ['bill', 'don', 'families'], src: 'Player Materials/Player Primer.md#names-everyone-knows' },
+        { say: 'You didn\'t hear the word "family" from me.' },
+      ], { say: 'Whatever it was, you didn\'t hear it from me.' }),
       shrug: 'I just drink here.',
       about: {
-        families: { src: 'Player Materials/Player Primer.md#names-everyone-knows', say: ['Five of them. Everyone knows, and nobody says it where a City official can hear.', 'Are you a City official?'] },
-        don: { src: 'NPC Sheets/Don Aldo Zuccaro.md', say: ['White suit. Keeps a cat. If he calls you a friend, go home and think about it.'] },
-        bill: { src: 'Lore/Factions.md#the-butcher', say: ['The whole district would riot for him. He would tell them not to, and send round a pie.'] },
-        war: { made: true, say: ['It is going well. It must be. It has been going for years.'] },
-        party: { made: true, say: ['Four of them, that table. One is very large. I moved my stool, and nobody had asked me to.'] },
+        families: { src: 'Player Materials/Player Primer.md#names-everyone-knows', say: ['There are five families. Everyone knows, and nobody says it where a City official can hear.', 'Are you a City official?'] },
+        don: { src: 'NPC Sheets/Don Aldo Zuccaro.md', say: ['The Don wears a white suit and keeps a cat. If he calls you a friend, go home and think about it.'] },
+        bill: { src: 'Lore/Factions.md#the-butcher', say: ['The whole Red Line would riot for Bill. He\'d tell them not to, and send round a pie.'] },
+        war: { made: true, say: ['The war\'s going well. It must be. It\'s been going for years.'] },
+        party: { made: true, say: ['There were four of them, at that table over there. One\'s very large. I moved my stool, and nobody had asked me to.'] },
       } },
 
     // -------------------------------------------------- the store
@@ -2473,22 +2473,22 @@ window.QT_WORLD = (() => {
           { do: (S) => { S.flags.metShop = true; } },
         ], else: [{ say: 'Welcome back! Still at the start of something?' }] },
         { menu: [
-          { label: 'Show me what you have.', then: [{ shop: 'general' }] },
+          { label: 'Show me what you\'ve got.', then: [{ shop: 'general' }] },
           { label: 'Ask about...', then: [{ ask: true }] },
           { label: 'Is there a back room?', then: [
-            { say: 'A what? Ha! No. Everything we sell is out here, where you can see it.', src: 'Lore/Places/The General Store.md' },
+            { say: 'A what? Ha! No. Everything we sell\'s out here, where you can see it.', src: 'Lore/Places/The General Store.md' },
           ] },
           { label: 'Leave.', leave: true },
         ] },
       ],
-      shrug: 'We may have one out the back! That is an expression.',
+      shrug: 'We might have one out the back! That\'s just an expression.',
       about: {
-        maps: { made: true, say: ['Our best seller! It is complete and correct. It says so on the front.', 'Whatever is missing from it is not in stock.'] },
-        store: { src: 'Lore/Places/The General Store.md', say: ['A bit of everything! Everything you can see, at any rate.'] },
-        ellis: { made: true, say: ['If you want to look good, we do sunglasses! If you want to look, he is at the bottom of the square!'] },
-        candy: { made: true, say: ['We do a boiled sweet. It is a sweet. It has been boiled. That is the end of what it does.'] },
+        maps: { made: true, say: ['The map\'s our best seller! It\'s complete and correct. It says so on the front.', 'If it\'s missing from the map, we don\'t stock it.'] },
+        store: { src: 'Lore/Places/The General Store.md', say: ['We sell a bit of everything! Everything you can see, at any rate.'] },
+        ellis: { made: true, say: ['If you want to look good, we do sunglasses! If you want to see, try Ellis at the bottom of the square!'] },
+        candy: { made: true, say: ['We do a boiled sweet. It\'s a sweet, and it\'s been boiled. It won\'t do anything else to you.'] },
         party: { made: true, say: ['Adventurers? I love adventurers. They buy rope and never come back for the change.'] },
-        college: { made: true, say: ['Lovely customers. They pay in little pieces of paper and I have learned not to put them in a drawer together.'] },
+        college: { made: true, say: ['College people are lovely customers. They pay with little pieces of paper, and I\'ve learned not to keep two in the same drawer.'] },
       } },
 
     // ------------------------------------------------- the spectacles shop
@@ -2500,34 +2500,34 @@ window.QT_WORLD = (() => {
         const small = races[S.race].size === 's';
         if (q === 2) return [
           { say: 'Well? What did they say?' },
-          { who: '', say: 'You tell him. All three of them say that they pinch.' },
+          { who: '', say: 'You tell him. All three of them say their spectacles pinch.' },
           { say: 'They PINCH.' },
-          { who: '', say: 'He puts down his cloth. He has to sit down for a moment.' },
-          { say: 'Nobody says that about a pair that they are not wearing.', made: true },
-          { say: 'Four silver, for your legs. And this. It goes in one eye. After that you will notice things, and I am sorry.' },
+          { who: '', say: 'He puts down his cloth. He\'s so pleased that he has to sit down.' },
+          { say: 'Nobody says that about a pair they aren\'t wearing.', made: true },
+          { say: 'Here\'s four silver for your legs. And take this. It goes in one eye. After that you\'ll notice things, and I\'m sorry.' },
           { do: () => { api.earn(400); api.give('loupe'); api.setQuest('specs', 3); } },
         ];
         return [
-          ...(met ? [{ say: q === 1 ? 'Near, for counting. Far, for looking. Smoked, for flames. It is not hard. I told the lad that it was not hard.' : q === 3 ? 'Kathy was in here this morning, about the pinching. It was wonderful.' : 'Near, or far?' }] : [
-            small ? { say: 'Come in. Stand up straight. Go on. You can, in here.', made: true } : { say: 'Mind the beam. And that one. And the lamp. I am sorry. It was built for people.', made: true },
-            { say: 'Ellis. I do near, and I do far, and I do both in one pair, with a line across. The line is the clever part.', src: 'Lore/Places/Ellis\'s Shop.md' },
+          ...(met ? [{ say: q === 1 ? 'Near ones for the one who counts. Far ones for the one who looks. Smoked ones for the one who stares at flames. It isn\'t hard. I told the lad it wasn\'t hard.' : q === 3 ? 'Kathy was in here this morning, to complain that hers pinch. It was wonderful.' : 'What can\'t you see? Things that are near, or things that are far?' }] : [
+            small ? { say: 'Come in. You can stand up straight in here. Go on.', made: true } : { say: 'Mind the beam. And that one. And the lamp. I\'m sorry. This place was built for people.', made: true },
+            { say: 'I\'m Ellis. I make spectacles for near, and for far, and for both in one pair, with a line across. The line\'s the clever part.', src: 'Lore/Places/Ellis\'s Shop.md' },
           ]),
           { menu: [
             { label: 'Ask about...', then: [{ ask: true }] },
-            { label: 'You look like somebody with a problem.', if: (S2) => !S2.quests.specs, leave: true, then: [
-              { say: 'I made three pairs for Bill\'s block. Near, for somebody who counts all day. Far, for somebody who looks. Smoked, for somebody who stares at flames.', made: true, mark: ['bills'] },
-              { say: 'I sent them round with a lad. He got the right three people. He did not look to see who got what.' },
-              { say: 'And they have all sent word that they are lovely. That is how I knew.' },
-              { who: '', say: 'You say that lovely sounds all right.' },
-              { say: 'It is a first pair of spectacles! You get a headache, and you fall off a step! NOBODY says that they are lovely. They have not got them on.' },
+            { label: 'You look like you\'ve got a problem.', if: (S2) => !S2.quests.specs, leave: true, then: [
+              { say: 'I made three pairs for Bill\'s block. One\'s for seeing near, for somebody who counts all day. One\'s for seeing far, for a lookout. One\'s smoked glass, for somebody who stares at flames.', made: true, mark: ['bills'] },
+              { say: 'I sent a lad round with them. He found the right three people, but he didn\'t check who got which pair.' },
+              { say: 'And all three of them sent word that their spectacles are lovely. That\'s how I knew.' },
+              { who: '', say: 'You say that "lovely" sounds all right.' },
+              { say: 'It\'s their first pair of spectacles! You get a headache, and you fall off a step! NOBODY says they\'re lovely. They aren\'t wearing them!' },
               { menu: [
-                { label: 'I will go and swap them round.', leave: true, then: [{ do: () => { api.setQuest('specs', 1); } }, { say: 'Decimal, Blink and Kathy. Ask them how the spectacles are. They will lie to you. They are being kind.' }] },
-                { label: 'Not now.', leave: true, then: [{ say: 'No. Well. They are not in any danger. They are only being polite, in the dark.' }] },
+                { label: 'I\'ll go and swap them round.', leave: true, then: [{ do: () => { api.setQuest('specs', 1); } }, { say: 'It\'s Decimal, Blink and Kathy. Ask them how their spectacles are. They\'ll lie to you. They\'re being kind.' }] },
+                { label: 'Not now.', leave: true, then: [{ say: 'No. Well. They aren\'t in any danger. They\'re only being polite, and walking into things.' }] },
               ] },
             ] },
-            { label: 'Could you make me a pair?', if: (S2) => !S2.flags.fitted, then: [
-              { who: '', say: 'He looks at your left eye, and then your right eye, and then for some reason your ears. He writes down four numbers.', made: true },
-              { say: 'I can. A few weeks.', src: 'Lore/Places/Ellis\'s Shop.md' },
+            { label: 'Could you make me a pair of spectacles?', if: (S2) => !S2.flags.fitted, then: [
+              { who: '', say: 'He looks at your left eye, and then your right eye, and then, for some reason, your ears. He writes down four numbers.', made: true },
+              { say: 'I can. It\'ll take a few weeks.', src: 'Lore/Places/Ellis\'s Shop.md' },
               { who: '', say: 'You ask if he could do it any faster.' },
               { say: 'I\'m no magician.', src: 'Player Materials/People You\'ve Met.md#ellis' },
               { do: (S2) => { S2.flags.fitted = true; } },
@@ -2536,16 +2536,16 @@ window.QT_WORLD = (() => {
           ] },
         ];
       }],
-      shrug: 'I could not tell you. Now, if it were a bit closer.',
+      shrug: 'I couldn\'t tell you. Now, if you held it a bit closer...',
       about: {
-        ellis: { src: 'Lore/Places/Ellis\'s Shop.md', say: ['It is the south end of town, and the bricks are just there. People ask me which side I am on. I am on the ground floor.'] },
-        college: { src: 'NPC Sheets/Snarfa.md', say: ['I taught one of theirs to blow glass, once. Snarfa. It is all breathing, glass. He was the best I ever had at breathing out.'] },
-        party: { src: 'Sessions/Side Session - Alistrassa\'s Lenses.md', say: ['One of them came about some lenses, for the College. She had a drawing. I will do a great deal for somebody with a drawing.'] },
-        maps: { made: true, say: ['The writing on them gets smaller every year. I am not complaining. I sent the College a card.'] },
-        candy: { made: true, say: ['It gets on the lenses. I can tell you what anybody on this side of town has been eating, and with which hand.'] },
-        sky: { made: true, say: ['I was looking at it through a smoked pair. I recommend a smoked pair.', 'I sold nine the next day. It is a bit late, the next day.'] },
-        redline: { made: true, say: ['They come over the bricks with their collars up, and they come in as if they were looking for somewhere else.', 'Nobody minds being seen with a knife. It is the squinting.'] },
-        trains: { made: true, say: ['Have you seen the size they print the timetable? Lovely people. I would not change a thing.'] },
+        ellis: { src: 'Lore/Places/Ellis\'s Shop.md', say: ['My shop\'s at the south end of town, right by the red bricks. People ask me which side I\'m on. I\'m on the ground floor.'] },
+        college: { src: 'NPC Sheets/Snarfa.md', say: ['I taught one of the College\'s people to blow glass, once. That was Snarfa. Glass is all breathing, and he was the best I ever had at breathing out.'] },
+        party: { src: 'Sessions/Side Session - Alistrassa\'s Lenses.md', say: ['One of those four came to me about some lenses, for the College. She\'d brought a drawing. I\'ll do a great deal for somebody with a drawing.'] },
+        maps: { made: true, say: ['The writing on the maps gets smaller every year. I\'m not complaining. I sent the mapmakers a thank-you card.'] },
+        candy: { made: true, say: ['Candy gets on people\'s lenses. I can tell you what anybody on this side of town has been eating, and with which hand.'] },
+        sky: { made: true, say: ['I was looking through smoked glass when the sky went white. I recommend smoked glass.', 'I sold nine smoked pairs the next day. The next day\'s a bit late.'] },
+        redline: { made: true, say: ['People come over from the Red Line with their collars up, and pretend they were looking for some other shop.', 'They don\'t mind being seen with a knife. They mind being seen squinting.'] },
+        trains: { made: true, say: ['Have you seen how small they print the train timetable? Lovely people. I wouldn\'t change a thing.'] },
       } },
 
     // --------------------------------------------------- the road
