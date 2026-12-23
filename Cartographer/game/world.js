@@ -3650,49 +3650,49 @@ window.QT_WORLD = (() => {
     eastline: [{ who: '', say: 'It\'s an empty train car, going back for more squash. It smells of squash, and of something else underneath. Is that toffee?', made: true, mark: ['candywood'] },
       { menu: [fare('candywood', 18, 2, 0, 'It takes not quite an hour. You get down at the sixth stop, and walk the last mile towards the smell.'), { label: 'Stay here.', leave: true }] }],
     // the candy forest
-    syrup: [{ who: '', say: 'It is a stream. It is in no hurry. A leaf comes past, and you have time to get to know it.', made: true }],
-    pails: [{ who: '', say: 'A pail, with a tap over it. One drop falls every time you had decided there would not be another.', fx: 'drip', made: true }],
-    candyhedge: [(S) => [{ who: '', say: S.flags.patchOpen ? 'A barley-sugar hedge. The gap is further along.' : 'A hedge, all thorns, and every thorn is barley sugar. You cannot see over it, and you cannot see a way in.', made: true }]],
-    minttree: [{ do: (S) => { S.flags.tongue = 'mint'; } }, { who: '', say: 'You break off a bit. Mint. Your ears are cold. You cannot taste anything else for a while.', made: true }],
-    salttree: [{ do: (S) => { S.flags.tongue = 'salt'; } }, { who: '', say: 'Liquorice, and it is the salt sort. Your face does something private.', made: true }],
-    buttertree: [{ do: (S) => { S.flags.tongue = 'butter'; } }, { who: '', say: 'Butterscotch. It is lovely. It has got your teeth, and it would like to keep them.', made: true }],
-    sourtree: [{ do: (S) => { S.flags.tongue = 'sour'; } }, { who: '', say: 'Sour. Your whole head goes in one direction, and then comes back without you.', made: true }],
+    syrup: [{ who: '', say: 'It\'s a stream of syrup. It\'s in no hurry. A leaf floats past so slowly that you get to know it.', made: true }],
+    pails: [{ who: '', say: 'It\'s a pail, hung under a tap in the tree. A drop falls in every so often, just when you\'ve decided that there won\'t be another.', fx: 'drip', made: true }],
+    candyhedge: [(S) => [{ who: '', say: S.flags.patchOpen ? 'It\'s a barley-sugar hedge. The gap in it is further along.' : 'It\'s a thorn hedge, and every thorn\'s made of barley sugar. You can\'t see over it, and you can\'t see a way through.', made: true }]],
+    minttree: [{ do: (S) => { S.flags.tongue = 'mint'; } }, { who: '', say: 'You break off a bit of the tree and eat it. It\'s mint. Your ears go cold. You can\'t taste anything else for a while.', made: true }],
+    salttree: [{ do: (S) => { S.flags.tongue = 'salt'; } }, { who: '', say: 'You break off a bit of the tree and eat it. It\'s liquorice, the salty sort. You\'re glad that nobody can see your face.', made: true }],
+    buttertree: [{ do: (S) => { S.flags.tongue = 'butter'; } }, { who: '', say: 'You break off a bit of the tree and eat it. It\'s butterscotch, and it\'s lovely. It\'s stuck to your teeth, and it means to stay there.', made: true }],
+    sourtree: [{ do: (S) => { S.flags.tongue = 'sour'; } }, { who: '', say: 'You break off a bit of the tree and eat it. It\'s SOUR. It feels as if your whole head\'s been turned inside out.', made: true }],
     sweettree: [(S) => {
       const right = S.flags.tongue === 'sour'; S.flags.tongue = 'sweet';
-      if (!right) return [{ who: '', say: 'Sweet. That is all. It is only sweet. You feel that you have come in at the wrong end of it.', made: true }];
-      if (S.flags.patchOpen) return [{ who: '', say: 'Sweet, in behind the sour, like somebody holding a door.', made: true }];
-      if ((S.quests.pills || 0) < 3) return [{ who: '', say: 'Sweet, in behind the sour, like somebody holding a door. For a moment there was a gap in that hedge. It has thought better of it.', made: true }];
+      if (!right) return [{ who: '', say: 'You break off a bit of the tree and eat it. It\'s sweet, and that\'s all. You feel as if you should have tasted something else first.', made: true }];
+      if (S.flags.patchOpen) return [{ who: '', say: 'You break off a bit of the tree and eat it. The sweet comes in behind the sour, like somebody holding a door for you.', made: true }];
+      if ((S.quests.pills || 0) < 3) return [{ who: '', say: 'You break off a bit of the tree and eat it. The sweet comes in behind the sour, like somebody holding a door. For a moment there\'s a gap in the hedge. Then it closes again.', made: true }];
       S.flags.patchOpen = true;
-      return [{ who: '', say: 'Sweet. It comes in behind the sour, like somebody holding a door.', fx: 'shimmer', made: true }, { who: '', say: 'There is a gap in the hedge, down on the right. You would swear that it has always been there. You would swear that it was not.' }];
+      return [{ who: '', say: 'You break off a bit of the tree and eat it. The sweet comes in behind the sour, like somebody holding a door for you.', fx: 'shimmer', made: true }, { who: '', say: 'There\'s a gap in the hedge, down on the right. You\'d swear that it\'s always been there. You\'d also swear that it wasn\'t there a minute ago.' }];
     }],
-    stump: [(S) => (S.flags.tansyKnows ? [{ who: '', say: 'The stump. There is nothing on it. She has written on it, in chalk: NO MORE. I KNOW NOW. SHAME ON YOU.', made: true }] : [
-      { who: '', say: 'A stump, scrubbed clean, with a flat stone on top. There is a bag under the stone. Eleven silver.', made: true },
-      { who: '', say: 'There is a note as well. TEN, PLEASE, FOR THE POORLY. Nobody has signed it. You put it back the way it was.', learn: ['pills'] },
+    stump: [(S) => (S.flags.tansyKnows ? [{ who: '', say: 'There\'s nothing on the stump now. Tansy\'s written across it in chalk: NO MORE. I KNOW NOW. SHAME ON YOU.', made: true }] : [
+      { who: '', say: 'It\'s a tree stump, scrubbed clean, with a flat stone on top. There\'s a bag under the stone, with eleven silver in it.', made: true },
+      { who: '', say: 'There\'s a note as well. TEN, PLEASE, FOR THE POORLY. Nobody\'s signed it. You put it all back the way it was.', learn: ['pills'] },
     ])],
     patch: [(S, api) => {
-      if (S.flags.patchPulled) return [{ who: '', say: 'Turned moss. If you put your ear down, somebody very small is getting to the end of a story.', made: true }];
-      if (S.quests.pills !== 3) return [{ who: '', say: 'A ring of small mushrooms, all in sugar. They look as if they had just stopped talking.', made: true }];
+      if (S.flags.patchPulled) return [{ who: '', say: 'The mushrooms are gone, and the moss has been dug over. If you put your ear to it, you can hear somebody very small getting to the end of a story.', made: true }];
+      if (S.quests.pills !== 3) return [{ who: '', say: 'It\'s a ring of small mushrooms, all covered in sugar. They look as if they\'ve just stopped talking.', made: true }];
       return [
-        { who: '', say: 'A ring of mushrooms in the moss, and every one is in sugar, as if it had been out in a very kind frost.', src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom' },
-        { who: '', say: 'None of them is bigger than your thumb. They look as if they had just stopped talking.', made: true },
-        { look: { id: 'patch', label: 'Look over the patch', none: 'Mushrooms. You have a feeling that they are waiting for you to say something first.',
+        { who: '', say: 'There\'s a ring of mushrooms in the moss. Every one\'s covered in sugar, like a very kind sort of frost.', src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom' },
+        { who: '', say: 'None of them\'s bigger than your thumb. They look as if they\'ve just stopped talking.', made: true },
+        { look: { id: 'patch', label: 'Look over the mushroom patch', none: 'They\'re mushrooms. You feel as if they\'re waiting for you to say something first.',
           tiers: [
-            [5, 'Somebody has been picking here for years, and with care. She cuts, and she never takes two together.'],
-            [10, 'One set of footprints, and they are small. Whoever pays for these has never come to see them.'],
-            [15, 'There is a ring outside this ring, very faint, and one outside that. It is a great deal older than the wood.'],
+            [5, 'Somebody\'s been picking here for years, and carefully. She cuts the stalks, and she never takes two that grow together.'],
+            [10, 'There\'s only one person\'s footprints here, and they\'re small. They must be Tansy\'s. Whoever pays her has never come to see the mushrooms.'],
+            [15, 'There\'s another ring outside this one, very faint, and another outside that. The rings are a great deal older than the wood.'],
           ] } },
         { menu: [
-          { label: 'Taste one.', if: (S2) => !S2.flags.tasted, then: [
+          { label: 'Taste a mushroom. (You\'ll lose the rest of the day)', if: (S2) => !S2.flags.tasted, then: [
             { do: (S2) => { S2.flags.tasted = true; } },
-            { who: '', say: 'Sour. Then sweet. Then somebody who is not there says, "Well, you took your time."', fx: 'shimmer', src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom' },
+            { who: '', say: 'It\'s sour. Then it\'s sweet. Then somebody who isn\'t there says, "Well, you took your time."', fx: 'shimmer', src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom' },
             { do: (S2, api2) => api2.overnight() },
-            { who: '', say: 'It is morning. There is moss in your ear. You know a joke. You are not to repeat it until you get it.', made: true },
+            { who: '', say: 'It\'s morning. There\'s moss in your ear. You know a joke, but you can\'t tell it to anybody until you get it.', made: true },
           ] },
-          { label: 'Pull them all up.', leave: true, then: [
-            { do: (S2) => { S2.flags.patchPulled = true; } }, { who: '', say: 'It takes an hour. They come up easily. They are very quiet about it, and that is the worst part.' },
-            { do: () => api.setQuest('pills', 4) }, { who: '', say: 'You bury them under the hedge. You say something. It seemed rude not to.' },
+          { label: 'Pull them all up. (No more pills from here this year)', leave: true, then: [
+            { do: (S2) => { S2.flags.patchPulled = true; } }, { who: '', say: 'It takes an hour. The mushrooms come up easily. They\'re very quiet about it, and that\'s the worst part.' },
+            { do: () => api.setQuest('pills', 4) }, { who: '', say: 'You bury them under the hedge, and say a few words. It seemed rude not to.' },
           ] },
-          { label: 'Leave them be.', leave: true, then: [{ do: () => api.setQuest('pills', 4) }, { who: '', say: 'You leave them. Behind you, very quietly, the talking starts again.', made: true }] },
+          { label: 'Leave the mushrooms alone.', leave: true, then: [{ do: () => api.setQuest('pills', 4) }, { who: '', say: 'You leave the mushrooms where they are. Behind you, very quietly, the talking starts again.', made: true }] },
         ] },
         { survey: 'patch' },
       ];
@@ -3700,33 +3700,33 @@ window.QT_WORLD = (() => {
     // Seaside
     rowboat: [(S, api) => {
       const q = S.quests.nets || 0;
-      if (S.flags.netEnd) return [{ who: '', say: 'A rowing boat. Somebody has bailed it out, and put a cushion in it.', made: true }];
-      if (q < 2) return [{ who: '', say: 'A rowing boat, and two oars. One of them is bent.', made: true }];
-      if (q >= 3) return [{ who: '', say: 'You have seen it. It has seen you. There is nothing more to be done from here.', made: true }];
+      if (S.flags.netEnd) return [{ who: '', say: 'It\'s a rowing boat. Somebody\'s emptied the water out, and put a cushion in it.', made: true }];
+      if (q < 2) return [{ who: '', say: 'It\'s a rowing boat with two oars. One of them\'s bent.', made: true }];
+      if (q >= 3) return [{ who: '', say: 'You\'ve seen the whale, and she\'s seen you. There\'s nothing more you can do from the boat.', made: true }];
       return [
-        { check: { stat: 'con', dc: 6, label: 'Row out to it', planned: true },
-          pass: [{ who: '', say: 'Forty strokes. You did not know that you could row.' }],
-          fail: [{ who: '', say: 'You go round twice. Everybody on the quay is very nice about it. The third time, you go out.' }] },
-        { who: '', say: 'The net goes down green, and then it goes down black. You lift the oars in. It is very quiet.' },
-        { who: '', say: 'Then an eye opens. It is the size of a dinner plate, and it is not cross. It looks as if it had been hoping that you were somebody else.', fx: 'whale' },
-        { who: '', say: 'It is a whale. She is as long as the street, and she has nearly all of the net on.', learn: ['nets'] },
-        { look: { id: 'whale', label: 'Look her over', none: 'She is very big. You look at that for a while.',
+        { check: { stat: 'con', dc: 6, label: 'Row out to the net', planned: true },
+          pass: [{ who: '', say: 'It takes you forty strokes. You didn\'t know you could row.' }],
+          fail: [{ who: '', say: 'You row round in a circle, twice. Everybody on the quay\'s very nice about it. The third time, you get there.' }] },
+        { who: '', say: 'You look down. The net goes from green to black, a long way below you. You lift the oars in. It\'s very quiet.' },
+        { who: '', say: 'Then an eye opens. It\'s the size of a dinner plate, and it isn\'t angry. It looks as if it had been hoping you were somebody else.', fx: 'whale' },
+        { who: '', say: 'It\'s a whale. She\'s as long as the street, and she\'s tangled up in nearly all of the net.', learn: ['nets'] },
+        { look: { id: 'whale', label: 'Look over the whale', none: 'She\'s very big. You just look at that for a while.',
           tiers: [
-            [5, 'There are three turns of net round her tail, and she has stopped pulling. She is not so much stuck as tired.'],
-            [10, 'Something small is going up and down outside the harbour wall. It turns at the same place every time.'],
-            [15, 'When it turns, she turns. As far as she can.'],
+            [5, 'There are three turns of net round her tail, and she\'s stopped pulling. She isn\'t so much stuck as tired.'],
+            [10, 'Something small is swimming up and down outside the harbour wall. It turns at the same place every time.'],
+            [15, 'Whenever the small one turns, the big one turns toward it, as far as she can.'],
           ] } },
-        { who: '', say: 'There is an old iron in her back. It has been there so long that she has grown round it. There is a name cut in the shank, and it is BRACK.' },
+        { who: '', say: 'There\'s an old iron harpoon in her back. It\'s been there so long that she\'s grown round it. There\'s a name cut into the iron, and it\'s BRACK.' },
         { do: () => api.reach('nets', 3) },
       ];
     }],
-    beacon: [{ who: '', say: 'A light on a post, for boats. Underneath is written: IF YOU CAN READ THIS YOU ARE TOO CLOSE.', made: true }],
-    fishrack: [{ who: '', say: 'Fish, split and drying, all looking the same way. It is out to sea.', made: true }],
-    bollard: [(S) => [{ who: '', say: S.flags.netEnd ? 'A post, for tying boats to. It leans out towards the water, as if it missed something.' : 'A post, for tying boats to. The rope on it is as thick as your arm, and it is humming.', made: true }]],
-    sandbarrels: [{ who: '', say: 'Barrels, and every one has SAND on it. One lid is loose. It is only sand. It moves over a little, to let you see.', src: 'Sessions/Session Four.md', learn: ['sand'] }],
-    icecart: [{ who: '', say: 'ICES. Under that, smaller: ALSO HOT WATER.', made: true }],
-    deckchair: [{ who: '', say: 'A deckchair. You try it. You are in it for some time. It is not a matter of comfort. You cannot get out.', made: true }],
-    bathingcart: [{ who: '', say: 'A hut on wheels, so that you can go down to the sea without the sea seeing you.', made: true }],
+    beacon: [{ who: '', say: 'It\'s a light on a post, to warn boats. There\'s a sign underneath: IF YOU CAN READ THIS YOU ARE TOO CLOSE.', made: true }],
+    fishrack: [{ who: '', say: 'Split fish, hung up to dry. Every one of them is facing out to sea.', made: true }],
+    bollard: [(S) => [{ who: '', say: S.flags.netEnd ? 'It\'s a post for tying boats to. It still leans out toward the water, from when it held the whale.' : 'It\'s a post for tying boats to. The rope on it\'s as thick as your arm, and so tight that it hums.', made: true }]],
+    sandbarrels: [{ who: '', say: 'There\'s a row of barrels, and every one\'s marked SAND. One lid\'s loose. It\'s only sand. It shuffles over a little, to let you see.', src: 'Sessions/Session Four.md', learn: ['sand'] }],
+    icecart: [{ who: '', say: 'The sign on the cart says ICES. Under that, in smaller letters, it says ALSO HOT WATER.', made: true }],
+    deckchair: [{ who: '', say: 'You try the deckchair. You stay in it for some time. It isn\'t that it\'s comfortable. You just can\'t get out.', made: true }],
+    bathingcart: [{ who: '', say: 'It\'s a hut on wheels, for changing in. You can go right down to the sea without the sea seeing you.', made: true }],
     buffer: [(S) => [{ who: '', say: S.flags.netEnd ? 'This is the end of the line. There\'s a groove in the post, where the rope was. They\'ve painted round it.' : 'This is the end of the line. There\'s a rope tied to it. The other end goes across the street, and down the quay, and into the sea.', made: true }]],
     trolley: [(S) => (S.flags.wrenUp ? [{ who: '', say: 'It\'s Wren\'s trolley. It\'s a flat stone that floats above the track, with a handle at each end.', made: true },
       { menu: [{ label: 'Pump the handle. (Back to the City)', leave: true, then: [{ do: (S2, api) => api.ride('station', 9, 4, 0, 'Somehow it\'s uphill in both directions.') }] }, { label: 'Not yet.', leave: true }] }] : [{ who: '', say: 'It\'s a railway trolley, with a handle at each end. There\'s a card on it: "Property of the railway. So are you, if you touch it."', made: true }])],
@@ -4211,198 +4211,198 @@ window.QT_WORLD = (() => {
 
   // ------------------------------------ the candy forest, and Seaside
   // Everybody here is made up. Who buys the mushrooms is open at the table, so nobody in the game knows.
-  const netsEnd = (end, copper) => ({ do: (S, api) => { S.flags.netEnd = end; api.earn(copper); api.setQuest('nets', 4); if (end !== 'landed') api.shift('homesteaders', 1, 'They are telling it all down the coast.'); } });
+  const netsEnd = (end, copper) => ({ do: (S, api) => { S.flags.netEnd = end; api.earn(copper); api.setQuest('nets', 4); if (end !== 'landed') api.shift('homesteaders', 1, 'You got the whale out of the harbour alive.'); } });
   const trainIn = [
-    { who: '', say: 'Somebody unties a rope from the railway. A long way off, in the Station, a flap goes over.', fx: 'flaps' },
-    { who: '', say: 'At four o\'clock there is a train. One person gets off it. She has a hat.', fx: 'depart' },
+    { who: '', say: 'Somebody unties the net\'s rope from the railway. A long way off, in the City, a flap turns over on the departures board.', fx: 'flaps' },
+    { who: '', say: 'At four o\'clock the train from the City comes in. Only one person gets off. She\'s wearing a hat.', fx: 'depart' },
   ];
   const coast = [
     { id: 'tansy', map: 'candywood', x: 22, y: 9, dir: 0, name: 'Tansy Brittle', faction: 'homesteaders',
       look: { size: 's', skin: '#c98d62', hair: '#e6e2da', top: '#c05a7a', legs: '#5a4630', cut: 'bun', apron: true },
       talk: meet('tansy', [
-        { say: 'Mind the pails. That one is toffee, and it bears a grudge.', made: true },
-        { say: 'I tap. A pail a tree a day, and never the same tree twice running. They sulk.', learn: ['candy'] },
-      ], (S) => [{ say: S.quests.pills >= 5 ? 'I had a card, from the Red Line. It is only a drawing. It is a very big person, waving.' : S.flags.tansyKnows ? 'I keep going out to look at the stump.' : 'Mind the pails.', made: true }], [
+        { say: 'Mind the pails. That one\'s toffee, and you\'d be stuck to it till Tuesday.', made: true },
+        { say: 'I tap the candy trees for their sap. I take one pail a day, and I never use the same tree two days running. They sulk.', learn: ['candy'] },
+      ], (S) => [{ say: S.quests.pills >= 5 ? 'I got a card from the Red Line. There\'s no writing on it, just a drawing. It\'s a very big person, waving.' : S.flags.tansyKnows ? 'I keep going out to look at the stump, in case they\'ve left another note.' : 'Mind the pails.', made: true }], [
         { label: 'Do you know what this is?', if: (S) => S.quests.pills === 2, leave: true, then: [
-          { who: '', say: 'You show her the sweet. She smells it. Then she sits down, on a pail, with the lid off.' },
-          { say: 'That is mine. That is off my patch. What have they DONE to it?' },
-          { who: '', say: 'You tell her about Pim, and Thursday.' },
-          { say: 'They said that it was medicine. There is a note, on the stump, every new moon. TEN, PLEASE, FOR THE POORLY. And a bag with it.', made: true, learn: ['pills'] },
-          { who: '', say: 'You ask her who.' },
-          { say: 'I never saw. I thought, how nice. They are shy.' },
-          { say: 'Eleven silver, for ten little mushrooms. They are worth about four. I did think that it was generous. I never thought, what is the other seven for?' },
-          { say: 'I will not pick another one. But it is still there, is it not? Anybody could. You had better go and see it, and do what you think.' },
-          { say: 'You cannot look for it. My nan showed me. You have to eat your way in. Over the stream. Sour first, then sweet, and nothing in between.', src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom' },
+          { who: '', say: 'You show her the pill. She smells it. Then she sits down on a pail, without looking to see if it has a lid.' },
+          { say: 'That\'s one of my mushrooms. That\'s from my patch. What have they DONE to it?' },
+          { who: '', say: 'You tell her that a girl called Pim ate one, and couldn\'t stop laughing until Thursday.' },
+          { say: 'They told me it was for medicine. There\'s a note on the stump, every new moon. TEN, PLEASE, FOR THE POORLY. And there\'s a bag of money with it.', made: true, learn: ['pills'] },
+          { who: '', say: 'You ask her who leaves the note.' },
+          { say: 'I\'ve never seen them. I thought, how nice. They\'re shy.' },
+          { say: 'They pay me eleven silver for ten little mushrooms. They\'re worth about four. I did think that was generous. I never wondered what the other seven was for.' },
+          { say: 'I won\'t pick another one. But the mushrooms are still there, and anybody could find them. You\'d better go and see the patch, and do what you think\'s right.' },
+          { say: 'You can\'t find that patch by looking. You have to eat your way in. My nan showed me. Go over the stream, taste the sour tree, then taste the sweet tree, and don\'t taste anything in between.', src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom' },
           { do: (S, api) => { S.flags.tansyKnows = true; S.flags.tongue = ''; api.setQuest('pills', 3); } },
         ] },
       ]),
-      shrug: 'It does not come out of a tree, so I would not know.',
+      shrug: 'I only know trees. Does it come out of a tree?',
       about: {
-        candy: { made: true, say: ['The pink is the young ones. The amber is the old ones. You do not tap a mint in a frost, or you lose the pail.', 'City people ask me what is in it. Tree. It is tree.'] },
-        pills: { made: true, say: (S) => (S.flags.tansyKnows ? ['Four years I have done it. Every new moon. I used to pick the nice ones.'] : ['Pills? I had a pill once. It did not agree with me.']) },
-        candywood: { src: 'Lore/Places/Squishnestashire.md', say: ['There are three, and this is the best of them. The other two say that as well.'] },
-        patch: { made: true, say: (S) => (S.flags.patchPulled ? ['It will come back. It was here before my nan, and before the wood. You have only made it cross.'] : S.quests.pills >= 4 ? ['You left it. I am glad. I do not know if that is right. I am glad.'] : ['It has got its own ideas about who finds it.']) },
-        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['They only stop at the Sixth because somebody\'s uncle once left a squash on the line.'] },
-        stops: { made: true, say: ['The Sixth is not ours. We are just the smell that you get there.'] },
-        geese: { made: true, say: ['One came down here, once. It ate a toffee tree. It was here for a WEEK.'] },
+        candy: { made: true, say: ['The pink sap\'s from the young trees, and the amber\'s from the old ones. Never tap a mint tree in a frost, or you\'ll lose the pail.', 'City people ask me what\'s in candy. It\'s tree. It\'s just tree.'] },
+        pills: { made: true, say: (S) => (S.flags.tansyKnows ? ['I\'ve picked those mushrooms for four years, every new moon. I used to choose the nice ones.'] : ['Pills? I had a pill once. It didn\'t agree with me.']) },
+        candywood: { src: 'Lore/Places/Squishnestashire.md', say: ['There are three candy forests, and this is the best of them. They say that in the other two as well.'] },
+        patch: { made: true, say: (S) => (S.flags.patchPulled ? ['That mushroom patch will grow back. It was here before my nan, and before the trees. You\'ve only made it cross.'] : S.quests.pills >= 4 ? ['You left the mushrooms there. I\'m glad. I don\'t know if that\'s right, but I\'m glad.'] : ['You don\'t find that patch. It decides whether it wants to be found.']) },
+        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['The trains only stop at the Sixth because somebody\'s uncle once left a squash on the line.'] },
+        stops: { made: true, say: ['This isn\'t the Sixth. That\'s the next village. We\'re just what it smells of.'] },
+        geese: { made: true, say: ['One of the giant geese came down here once. It ate a toffee tree. It was stuck here for a WEEK.'] },
       } },
     { id: 'fitch', map: 'candywood', x: 12, y: 10, dir: 3, name: 'Fitch', faction: 'homesteaders',
       look: { size: 'm', skin: '#e8b48a', hair: '#a8562a', top: '#6fae9a', legs: '#5a4630', cut: 'tuft' },
       talk: meet('fitch', [
-        { say: 'I am quality control.', made: true },
-        { who: '', say: 'He has some quality on his chin.' },
-        { say: 'You have to check all of them. It is only fair on the trees.' },
-      ], { say: 'We have had a lot of quality today.' }),
+        { say: 'I\'m in charge of quality control. I taste things.', made: true },
+        { who: '', say: 'There\'s toffee all down his chin.' },
+        { say: 'I have to taste every tree. It wouldn\'t be fair to leave one out.' },
+      ], { say: 'We\'ve had a lot of quality today.' }),
       shrug: 'I could look into it. Is it a sort of nougat?',
       about: {
-        candy: { made: true, say: ['The amber ones are the best, and then the pink, and then the amber again.', 'The liquorice is an accident. Nobody planted it. We do not talk about it in front of it.'] },
-        pills: { made: true, say: (S) => (S.flags.tansyKnows ? ['She has not sat down since. She does not sit down when she is all right, either, but this is different.'] : ['Somebody leaves her a bag. On the stump. I have never seen them. I did wait up, once. I had some nougat with me, and I do not remember the end.']) },
-        patch: { made: true, say: ['I am not allowed. I did find it, once. It called me a name, and I have been trying to think of an answer ever since.'] },
-        candywood: { made: true, say: ['People think it would be nice to live in. You try getting it out of a jumper.'] },
+        candy: { made: true, say: ['The amber sweets are the best, and then the pink, and then the amber again.', 'The liquorice tree\'s an accident. Nobody planted it. We don\'t talk about it where it can hear.'] },
+        pills: { made: true, say: (S) => (S.flags.tansyKnows ? ['Tansy hasn\'t sat down since you showed her that pill. She never sits down anyway, but this is different.'] : ['Somebody leaves Tansy a bag of money, on the stump. I\'ve never seen them. I did wait up once. I had some nougat with me, and I don\'t remember how the night ended.']) },
+        patch: { made: true, say: ['I\'m not allowed near that mushroom patch. I did find it, once. A mushroom called me a name, and I\'m still trying to think of an answer.'] },
+        candywood: { made: true, say: ['People think a candy forest would be nice to live in. You try washing it out of a jumper.'] },
       } },
     // ------------------------------------ Seaside
     { id: 'hesper', map: 'seaside', x: 14, y: 9, dir: 0, name: 'Hesper Brack', faction: 'homesteaders',
       look: { size: 'm', skin: '#b9785a', hair: '#8c8c96', top: '#2f4f6a', legs: '#3a3a46', hat: 'cap', hatCol: '#d0a030', cut: 'long' },
       talk: [(S, api) => {
         const q = S.quests.nets || 0, met = S.flags['met:hesper']; S.flags['met:hesper'] = true;
-        const hello = met ? [] : [{ say: 'If you are the railway, you are late. If you are not the railway, have you got two hands?', made: true }];
+        const hello = met ? [] : [{ say: 'If you\'re from the railway, you\'re late. If you aren\'t, have you got two hands?', made: true }];
         if (S.flags.netEnd) return [{ say: ({
-          cut: 'We are knitting. All of us. It will be done by spring. I have never been in a room with so much wool and so much bad language.',
-          float: 'I keep going down to look at the water. A hand\'s width! I would not have believed it, and I was holding the rope.',
-          geese: 'They will be telling that one when we are all dead. I am going to be in it. I said "Mind the GEESE". That is my line.',
-          landed: 'The lamps are full. It is a good winter. ... It is a good winter.' })[S.flags.netEnd], made: true }, askOr([])];
+          cut: 'We\'re all knitting a new net. It\'ll be done by spring. I\'ve never been in a room with so much wool and so much bad language.',
+          float: 'I keep going down to look at the water, where that whale floated up. A hand\'s width! I\'d never have believed it, and I was holding the rope.',
+          geese: 'They\'ll still be telling that story about the geese and the whale when we\'re all dead. And I\'m in it. I said "Mind the GEESE". That\'s my line.',
+          landed: 'We\'ve got oil for all the lamps. It\'s a good winter. ... It\'s a good winter.' })[S.flags.netEnd], made: true }, askOr([])];
         if (q < 2) return [...hello,
-          { say: 'Tuesday night, we shot the net off the point. Wednesday morning, it had the harbour in it.', learn: ['nets'] },
-          { say: 'There is something in there. It does not swim off, and it does not come up. Dob put an oar down to it, and it pushed back. Politely.' },
-          { say: 'We ran out of things to tie it to. So it is tied to the railway. If the train goes, the net goes, and the quay goes with it. So the train does not go.' },
-          { say: 'We are a hand short, and nobody here will row out and look. They have all met the oar. The boat is on the end of the jetty.' },
+          { say: 'On Tuesday night we put the net out, off the point. On Wednesday morning something had dragged it into the harbour.', learn: ['nets'] },
+          { say: 'There\'s something big in the net. It won\'t swim off, and it won\'t come up. Dob poked it with an oar, and it pushed back. Politely.' },
+          { say: 'We ran out of things to tie the net to, so we tied it to the railway. If the train goes, it\'ll pull the net with it, and the quay as well. So the train can\'t go.' },
+          { say: 'We\'re a hand short, and nobody here will row out and look. They all saw what it did with Dob\'s oar. The boat\'s at the end of the jetty, if you want to try.' },
           { do: () => api.setQuest('nets', 2) }, askOr([])];
-        if (q === 2) return [{ say: 'The boat is by the jetty. Take the straight oar. Well. The straighter.' }, askOr([])];
+        if (q === 2) return [{ say: 'The boat\'s by the jetty. Row out and see what\'s in the net. Take the straight oar. Well. The straighter one.' }, askOr([])];
         return [
-          { who: '', say: 'You tell them. A whale. As long as the street. Nobody on the quay says anything.' },
-          { who: '', say: 'You tell her about the iron, and the name on it.' },
-          { say: 'That is my gran\'s.' },
-          { say: 'She always said that she had got one on, once, as long as the street. It took the boat round the point, and it took the iron, and it went. Nobody believed her. I did not believe her.' },
-          { say: 'We do hunt them. A small one, some years. That is what the lamps burn. One like that is three winters.', src: 'Lore/New Squishnesta.md' },
-          { say: 'And there is a little one outside the wall. I am not blind. Go on, then. You are the one who looked at her. What would you do?' },
+          { who: '', say: 'You tell them that it\'s a whale, as long as the street. Nobody on the quay says anything.' },
+          { who: '', say: 'You tell Hesper about the old harpoon in the whale\'s back, and the name on it.' },
+          { say: 'That\'s my gran\'s harpoon.' },
+          { say: 'She always said she\'d hit a whale once, as long as the street, and that it pulled the boat right round the point and got away with the harpoon. Nobody believed her. I didn\'t believe her.' },
+          { say: 'We do hunt whales. We get a small one, some years. We burn the oil in our lamps. One that size would last three winters.', src: 'Lore/New Squishnesta.md' },
+          { say: 'And there\'s a little one waiting outside the wall. I\'m not blind. Go on, then. You\'re the one who looked her in the eye. What would you do?' },
           { menu: [
-            { label: 'Cut the net.', leave: true, then: [
-              { say: 'That is the only net we have got. ... Yes. All right. Dob, the big knife.' },
-              { check: { stat: 'pro', dc: 6, label: 'Cut her out', planned: true },
-                pass: [{ who: '', say: 'Three turns, and three cuts. You feel each of them go, all the way up your arm.' }], fail: [{ who: '', say: 'You drop the knife. Dob, without a word, passes you another knife. He had thought that you might.' }] },
-              { who: '', say: 'For a moment she does not know. Then the whole harbour drops by a foot, and she is outside it.', fx: 'splash' }, { who: '', say: 'There are two of them out there, going away. The little one goes round and round her, all the way to the edge.', fx: 'whale' },
-              netsEnd('cut', 600), { say: 'Six silver. It is what is in the tin. We will want a new net, but we would have wanted a new quay.' }, ...trainIn,
+            { label: 'Cut the net, and let her go. (They lose the net)', leave: true, then: [
+              { say: 'That\'s the only net we\'ve got. ... Yes. All right. Dob, fetch the big knife.' },
+              { check: { stat: 'pro', dc: 6, label: 'Cut the whale free', planned: true },
+                pass: [{ who: '', say: 'There are three turns of net round her tail, and you cut through all three. You feel each one go, all the way up your arm.' }], fail: [{ who: '', say: 'You drop the knife in the sea. Dob, without a word, passes you another one. He\'d thought you might need it.' }] },
+              { who: '', say: 'For a moment the whale doesn\'t know she\'s free. Then the whole harbour drops by a foot, and she\'s outside it.', fx: 'splash' }, { who: '', say: 'There are two whales out there now, going away. The little one swims round and round the big one, all the way to the horizon.', fx: 'whale' },
+              netsEnd('cut', 600), { say: 'Here\'s six silver. It\'s everything in the tin. We\'ll need a new net. But if she\'d stayed, we\'d have needed a new quay.' }, ...trainIn,
             ] },
-            { label: 'Float her off, the way the trains do.', if: () => !!S.flags.wrenUp, leave: true, then: [
-              { who: 'Wren', say: 'You want to put a rune under a WHALE?' }, { who: '', say: 'Nobody says anything. Wren is already counting on their fingers.' },
-              { who: 'Wren', say: 'One lot on the net, and one lot on the harbour floor. They hate each other. She goes up a hand\'s width. Then somebody gives her a push.', src: 'Lore/New Squishnesta.md#the-trains' },
+            { label: 'Float her out on runes, like a train. (They keep the net, if it works)', if: () => !!S.flags.wrenUp, leave: true, then: [
+              { who: 'Wren', say: 'You want to put a rune under a WHALE?' }, { who: '', say: 'Nobody says anything. Wren\'s already counting on their fingers.' },
+              { who: 'Wren', say: 'We put one lot of runes on the net, and one lot on the harbour floor, and they hate each other. She goes up a hand\'s width. Then somebody gives her a push.', src: 'Lore/New Squishnesta.md#the-trains' },
               { check: { stat: 'int', dc: 8, label: 'Set the runes the right way up', planned: true },
-                pass: [{ who: '', say: 'It hums. The net comes up, and she comes up in it, and there is a hand\'s width of nothing between a whale and the sea.', fx: 'sigil' }, { who: '', say: 'Little Dob gives her a push. One finger. She goes out over the harbour wall like the evening train.' }, { who: '', say: 'The net opens, by itself, on the far side. There is a splash that they hear at the Fourth Stop.', fx: 'splash' },
-                  netsEnd('float', 1200), { say: 'A gold and two silver. We were going to spend it on a net, and we have still GOT a net.', mood: 'pleased' }],
-                fail: [{ who: '', say: 'One of them is upside down. It does not hate the floor, it hates the net. There is a noise like a sheet, and then there is a great deal of string.', fx: 'sigil' }, { who: '', say: 'She looks at it. She goes. Nobody had thought of that.', fx: 'whale' },
-                  { who: 'Wren', say: 'That is a result. I am writing that down as a result.' }, netsEnd('cut', 600), { say: 'Well, she is out. Six silver. Do not ask for the string.' }] }, ...trainIn,
+                pass: [{ who: '', say: 'The runes hum. The net rises out of the water with the whale in it, and there\'s a hand\'s width of air between her and the sea.', fx: 'sigil' }, { who: '', say: 'Little Dob gives the whale a push, with one finger. She glides out over the harbour wall like the evening train.' }, { who: '', say: 'On the far side, the net opens by itself. They can hear the splash in the next village.', fx: 'splash' },
+                  netsEnd('float', 1200), { say: 'Here\'s one gold and two silver. We were going to spend it on a new net, and we\'ve still GOT a net.', mood: 'pleased' }],
+                fail: [{ who: '', say: 'One of the runes is upside down. It doesn\'t push against the floor, it pushes against the net. There\'s a noise like a sheet tearing, and then there isn\'t a net. There\'s a great deal of string.', fx: 'sigil' }, { who: '', say: 'The whale looks at the string. Then she just swims away. Nobody had thought of that.', fx: 'whale' },
+                  { who: 'Wren', say: 'That\'s a result. I\'m writing that down as a result.' }, netsEnd('cut', 600), { say: 'Well, she\'s out. Here\'s six silver. Don\'t ask what we\'ll do with the string.' }] }, ...trainIn,
             ] },
-            { label: 'Blow the dinner horn.', if: () => api.has('horn') && !!S.flags.gooseUp, leave: true, then: [
-              { say: 'Is that a tune, or have you hurt yourself?' }, { who: '', say: 'You blow it again. It goes out along the coast, and nothing happens, and it goes on not happening for an hour.', fx: 'dinnerhorn' },
-              { who: '', say: 'Then somebody on the wall says a word that you do not put in a log.', fx: 'honk' },
-              { who: '', say: S.flags.eggSat ? 'One goose, twelve feet tall, comes in low over the water with its feet out. It has come for its squash.' : 'Two geese, twelve feet tall, come in low over the water with their feet out. They have come for their squash.', src: 'NPC Sheets/Untitled Goose Friend.md' },
-              { say: 'Mind the GEESE!' }, { who: '', say: 'You give them the end of the rope. You tell them that the squash is over there, past the wall. Little Dob throws one, to show them.' },
-              { who: '', say: 'The net goes. The whale goes. For a moment all of it is in the air at the same time. You will think about it when you are old.', fx: 'splash' },
-              netsEnd('geese', 1200), { say: 'A gold and two silver. And whatever they eat.', mood: 'pleased' }, ...trainIn,
+            { label: 'Blow the dinner horn. (It calls the giant geese)', if: () => api.has('horn') && !!S.flags.gooseUp, leave: true, then: [
+              { say: 'Is that a tune, or have you hurt yourself?' }, { who: '', say: 'You blow the horn again. The sound goes out along the coast, and nothing happens. Nothing goes on happening for an hour.', fx: 'dinnerhorn' },
+              { who: '', say: 'Then somebody on the wall looks up, and says a very rude word.', fx: 'honk' },
+              { who: '', say: S.flags.eggSat ? 'One goose, twelve feet tall, comes in low over the water with its feet out. It thinks that horn means squash.' : 'Two geese, twelve feet tall, come in low over the water with their feet out. They think that horn means squash.', src: 'NPC Sheets/Untitled Goose Friend.md' },
+              { say: 'Mind the GEESE!' }, { who: '', say: 'You give the geese the end of the rope, and tell them that the squash is out there, past the wall. Little Dob throws one, to show them.' },
+              { who: '', say: 'The geese pull. The net goes, and the whale goes with it. For a moment they\'re all in the air at the same time. You\'ll still be thinking about it when you\'re old.', fx: 'splash' },
+              netsEnd('geese', 1200), { say: 'Here\'s one gold and two silver. And the geese can have whatever they want to eat.', mood: 'pleased' }, ...trainIn,
             ] },
-            { label: 'Land her. It is three winters.', leave: true, then: [
-              { who: '', say: 'Nobody argues. It is their work, and they are good at it, and they are quick. Hesper does it herself.' },
-              { who: '', say: 'The little one goes up and down outside the wall until it is dark. In the morning it is not there.', fx: 'whale' }, { do: () => api.overnight() },
-              netsEnd('landed', 2000), { say: 'Two gold. That is your share, and it is fair.' }, { who: '', say: 'She has the iron. She is cleaning it. She does not look up.' }, ...trainIn,
+            { label: 'Kill the whale. (Lamp oil for three winters)', leave: true, then: [
+              { who: '', say: 'Nobody argues. It\'s their work, and they\'re good at it, and they\'re quick. Hesper does it herself.' },
+              { who: '', say: 'The little whale goes up and down outside the wall until it\'s dark. In the morning it isn\'t there.', fx: 'whale' }, { do: () => api.overnight() },
+              netsEnd('landed', 2000), { say: 'Here\'s two gold. That\'s your share, and it\'s fair.' }, { who: '', say: 'She\'s got her gran\'s harpoon back. She\'s cleaning it. She doesn\'t look up.' }, ...trainIn,
             ] },
-            { label: 'Let me think.', leave: true, then: [{ say: 'Think quick. She is tired, and so is the rope.' }] },
+            { label: 'Let me think.', leave: true, then: [{ say: 'Then think quickly. The whale\'s tired, and so\'s the rope.' }] },
           ] },
         ];
       }],
-      shrug: 'Does it float? Then ask me.',
+      shrug: 'I know the sea, and I know boats. That isn\'t either.',
       about: {
-        nets: { made: true, say: (S) => (S.flags.netEnd ? ['I have put the iron over the door. Gran\'s, and the date, and then the other date.'] : ['It has moved the quay by a yard. The quay has been there since the Station. I measured it twice.']) },
-        seaside: { made: true, say: ['It is only called that because the railway wanted something to put on the front of the train. We always called it "home".'] },
-        sand: { src: 'Sessions/Session Four.md', say: ['We do not touch it. It is on the quay when we get up, and Lugg sees it on to a train. It is not our sand. We have got sand.'] },
-        trains: { made: true, say: ['The fish goes up, and the visitors come down. It is about even, by weight.'] },
-        bramblebeard: { src: 'Sessions/Session Four.md', say: ['He runs his own trains, at night. He waves. He has never set foot in a boat in his life, and do not tell him that I said so.'] },
-        war: { made: true, say: ['They wanted the boat. I said, what for, are you going to war with the sea? They wrote it down.'] },
-        geese: { made: true, say: ['There is nothing off that lake that I want on my quay.'] },
+        nets: { made: true, say: (S) => (S.flags.netEnd ? ['I\'ve put Gran\'s harpoon over the door. I\'ve carved the date she lost it, and the date it came back.'] : ['Whatever\'s in that net has moved the quay by a yard. The quay\'s been there since they built the Station. I measured it twice.']) },
+        seaside: { made: true, say: ['It\'s only called Seaside because the railway needed something to write on the front of the train. We always called it "home".'] },
+        sand: { src: 'Sessions/Session Four.md', say: ['We don\'t touch the barrels of sand. They\'re on the quay when we get up, and Lugg sees them on to a train. It isn\'t our sand. We\'ve got plenty of our own.'] },
+        trains: { made: true, say: ['The trains take our fish up to the City, and they bring visitors down here. By weight, it\'s about even.'] },
+        bramblebeard: { src: 'Sessions/Session Four.md', say: ['Bramblebeard runs his own trains out here, at night. He waves. He\'s never set foot in a boat in his life, and don\'t tell him I told you.'] },
+        war: { made: true, say: ['They wanted to take our boat for the war. I said, what for? Are you going to war with the sea? They wrote it down.'] },
+        geese: { made: true, say: ['I don\'t want any of those giant geese on my quay.'] },
       } },
     { id: 'dob', map: 'seaside', x: 10, y: 9, dir: 1, name: 'Dob', faction: 'homesteaders',
       look: { size: 'xl', skin: '#d9a273', hair: '#5a3a2a', top: '#c9b48a', legs: '#4a4a56', beard: '#5a3a2a' },
       talk: meet('dob', [
-        { say: 'I put the oar down. It put the oar back.', made: true },
-        { who: '', say: 'You wait, but that is the whole story.' },
-      ], (S) => [{ say: S.flags.netEnd === 'landed' ? 'She is not talking to me. The little one. She will.' : S.flags.netEnd ? 'It said thank you. I was there.' : 'I am not scared of it. I am giving it room.', made: true }]),
+        { say: 'I pushed the oar down at it. It pushed the oar back up.', made: true },
+        { who: '', say: 'You wait for more, but that\'s the whole story.' },
+      ], (S) => [{ say: S.flags.netEnd === 'landed' ? 'My girl isn\'t talking to me, since the whale. She will.' : S.flags.netEnd ? 'That whale said thank you. I was there.' : 'I\'m not scared of whatever\'s in the net. I\'m giving it room.', made: true }]),
       shrug: 'Mm.',
       about: {
-        nets: { made: true, say: (S) => (S.flags.netEnd ? ['Big, was it not?'] : ['It is warm. The water. Just there. You put your hand in.']) },
-        seaside: { made: true, say: ['There is the front, and there is the back. This is the front.'] },
-        sand: { made: true, say: ['It is heavy for its size. And it is light for its size. I have carried it. It depends what you are thinking about.'] },
+        nets: { made: true, say: (S) => (S.flags.netEnd ? ['It was a big whale, wasn\'t it?'] : ['The water\'s warm, just over the net. You can feel it if you put your hand in.']) },
+        seaside: { made: true, say: ['Seaside\'s got a front and a back. This is the front.'] },
+        sand: { made: true, say: ['I\'ve carried barrels of that sand. Some days they\'re heavy, and some days they\'re light. It depends what I\'m thinking about.'] },
       } },
     { id: 'littledob', map: 'seaside', x: 12, y: 4, dir: 1, still: true, name: 'Little Dob', faction: 'homesteaders',
       look: { size: 's', skin: '#d9a273', hair: '#5a3a2a', top: '#d0a030', legs: '#4a4a56', cut: 'tuft' },
-      talk: [(S) => (S.flags.netEnd === 'landed' ? [{ who: '', say: 'She looks at you. Then she goes back to looking at the wall, and the bit of sea outside it.', made: true }] : [
-        { say: S.flags.netEnd ? 'She went THAT way. If I stand here, I will be the first one who sees her come back.' : 'It sings. Dad says that it is the chain. The chain does not know that many tunes.', made: true, learn: ['nets'] },
+      talk: [(S) => (S.flags.netEnd === 'landed' ? [{ who: '', say: 'She looks at you. Then she goes back to looking over the wall, at the bit of sea where the little whale was.', made: true }] : [
+        { say: S.flags.netEnd ? 'The whale went THAT way. If I stand here, I\'ll be the first one to see her come back.' : 'The thing in the net sings. Dad says it\'s only the chain. The chain doesn\'t know that many tunes.', made: true, learn: ['nets'] },
         { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }])],
-      shrug: 'Shh. I am listening.',
+      shrug: 'Shh. I\'m listening.',
       about: {
-        nets: { made: true, say: (S) => (S.flags.netEnd ? ['I gave her a name. It is a secret. It is "Brack".'] : ['There are two voices. One is in here, and one is out there. The one out there does not know any of the words yet.']) },
-        seaside: { made: true, say: ['When it is foggy I am in charge of the bell. I have only fallen in once. I rang it on the way down.'] },
-        geese: { made: true, say: (S) => (S.flags.netEnd === 'geese' ? ['BEST DAY.'] : ['Are they really that big? I bet that I could ride one.']) },
+        nets: { made: true, say: (S) => (S.flags.netEnd ? ['I gave the whale a name. It\'s a secret. It\'s "Brack".'] : ['There are two voices singing. One\'s in the net, and one\'s out past the wall. The one out there doesn\'t know any of the words yet.']) },
+        seaside: { made: true, say: ['When it\'s foggy, I\'m in charge of the bell. I\'ve only fallen in once. I rang it on the way down.'] },
+        geese: { made: true, say: (S) => (S.flags.netEnd === 'geese' ? ['The geese and the whale. BEST DAY.'] : ['Are the giant geese really that big? I bet I could ride one.']) },
       } },
     { id: 'lugg', map: 'seaside', x: 20, y: 9, dir: 0, name: 'Ivo Lugg', faction: 'mechanics',
       look: { size: 'd', skin: '#e8b48a', hair: '#3a2a3c', top: '#4a5a4a', legs: '#33333e', specs: true, hat: 'cap', hatCol: '#4a5a4a' },
       talk: meet('lugg', [
-        { say: 'Harbour clerk. In, out, and what is left. It is meant to come to nothing.', made: true },
-        { say: 'It does not, always. But that is only the sand.', learn: ['sand'] },
-      ], { say: 'In, out, and what is left.' }),
-      shrug: 'Is it in, or is it out? Then I have not got a column for it.',
+        { say: 'I\'m the harbour clerk. I write down what comes in and what goes out. If they match, I\'ve done it right.', made: true },
+        { say: 'They don\'t always match. But that\'s only ever the sand.', learn: ['sand'] },
+      ], { say: 'What comes in, and what goes out. I\'ve got it all down here.' }),
+      shrug: 'I haven\'t got a column for that.',
       about: {
-        sand: { src: 'Sessions/Session Four.md', say: ['It is for the College, bought and paid for. It is on the quay when I get here in the morning. I have never seen what brings it.', 'I count thirty-nine barrels. A Munchkin comes for it, with a long moustache and a goatee, and he counts forty. We have agreed on forty. Every week, for as long as I have been here.', 'So somebody pays for one that is not there. I did ask who would like to know. He said, "Well, exactly."'] },
-        nets: { made: true, say: (S) => (S.flags.netEnd === 'landed' ? ['In: one. I did not enjoy writing it.'] : S.flags.netEnd ? ['In: one. Out: one. It is the only thing this week that came to nothing, and it was beautiful.'] : ['I have put it under "In". I have left the space next to it blank.']) },
-        trains: { made: true, say: ['There is the train, and there are the other trains. I do the books for the train.'] },
-        college: { made: true, say: ['They pay on the day. You would think that I would like that.'] },
-        seaside: { made: true, say: ['A hundred and ninety people, forty boats, one hill. I do not know why they come. I do not know why I would leave.'] },
+        sand: { src: 'Sessions/Session Four.md', say: ['The sand belongs to the College, bought and paid for. The barrels are on the quay when I get here in the morning. I\'ve never seen what brings them.', 'I count thirty-nine barrels. Then a Munchkin comes for them, with a long moustache and a goatee, and he counts forty. So we write down forty. It\'s been like that every week since I started.', 'So somebody\'s paying for a barrel that isn\'t there. I did ask him who I should tell. He said, "Well, exactly."'] },
+        nets: { made: true, say: (S) => (S.flags.netEnd === 'landed' ? ['I had to put the whale under "In". There\'s nothing under "Out". I didn\'t enjoy writing it.'] : S.flags.netEnd ? ['I put down one whale in, and one whale out. It\'s the only thing this week that matched, and it was beautiful.'] : ['I\'ve written the thing in the net down under "In". I\'ve left "Out" blank for now.']) },
+        trains: { made: true, say: ['There\'s the proper train, and then there are the ones that come at night. I only do the books for the proper train.'] },
+        college: { made: true, say: ['The College always pays for its sand on the day. You\'d think I\'d like that.'] },
+        seaside: { made: true, say: ['Seaside\'s a hundred and ninety people, forty boats and one hill. I don\'t know why the visitors come. But I don\'t know why I\'d ever leave.'] },
       } },
     { id: 'pomfret', map: 'seaside', x: 35, y: 11, dir: 2, still: true, name: 'Mr Pomfret', faction: null,
       look: { size: 'l', skin: '#f0cfae', hair: '#8a8f98', top: '#f0e6e6', legs: '#c86a7a', apron: true, hat: 'straw', beard: '#8a8f98' },
       talk: meet('pomfret', [
-        { say: 'ICES! It is December. I know. I have sold two since October, and one of them was to me.', made: true },
+        { say: 'ICES! Yes, I know it\'s December. I\'ve sold two ices since October, and I bought one of them myself.', made: true },
       ], { say: 'ICES! ... No? No.' }, [
-        { label: 'Have an ice. (10 copper)', then: [(S, api) => (api.pay(10) ? [{ who: '', say: 'It is colder than the wind. It is vanilla. You eat the whole of it, looking at the sea, on purpose.', made: true }, { say: 'THREE!', mood: 'pleased' }] : [{ say: 'I cannot give them away. I have tried.' }])] },
+        { label: 'Buy an ice. (10 copper)', then: [(S, api) => (api.pay(10) ? [{ who: '', say: 'It\'s vanilla, and it\'s colder than the wind. You eat the whole thing, looking at the sea, to prove that you meant to.', made: true }, { say: 'That\'s THREE I\'ve sold!', mood: 'pleased' }] : [{ say: 'You haven\'t got ten copper. I\'d give you one, but I can\'t even give them away. I\'ve tried.' }])] },
       ]),
-      shrug: 'I could put it in a cone.',
+      shrug: 'I couldn\'t tell you. I could put it in a cone.',
       about: {
-        seaside: { src: 'Sessions/Session Five.md', say: ['They save up for years, and they get off that train, and do you know what they do? They stand there. They just stand there. I would not sell them an ice for the world, not for the first ten minutes.'] },
-        nets: { made: true, say: ['I offered it an ice. I threw it in. It was very well received, I thought.'] },
-        candy: { made: true, say: ['I get the butterscotch from a gentleman with a beard. It arrives at night, and so does he.'] },
-        sky: { made: true, say: ['The whole sea went white. All of it, out to the edge. I had the cart out. I sold NOTHING.'] },
+        seaside: { src: 'Sessions/Session Five.md', say: ['Visitors save up for years to come here. Then they get off that train, and they just stand and look at the sea. I wouldn\'t try to sell them an ice for the first ten minutes. Not for the world.'] },
+        nets: { made: true, say: ['I threw an ice in for whatever\'s in the net. I think it liked it.'] },
+        candy: { made: true, say: ['I get the butterscotch from a gentleman with a beard. It gets here at night, and so does he.'] },
+        sky: { made: true, say: ['The night the sky went white, the whole sea went white too, right out to the edge. I had my cart out. I sold NOTHING.'] },
       } },
     { id: 'wrensea', map: 'seaside', x: 29, y: 20, dir: 2, still: true, when: (S) => S.flags.wrenUp && !S.flags.wrenBack, name: 'Wren', faction: 'college',
       look: { size: 'm', skin: '#a9764f', hair: '#2a1c24', top: '#6a7a4a', legs: '#4a4a3a', cut: 'tuft', specs: true },
-      talk: [(S) => [{ say: S.flags.netEnd === 'float' ? 'I put a rune on a WHALE. I am going to be told off for a month, and I am going to have it framed.' : S.flags.netEnd ? 'That is my rope done. I am going to look at the sea for ten minutes, and then I will take the trolley back.' : 'They have tied the sea to a buffer. It is a good knot. That is what frightens me.', made: true }, { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }]],
-      shrug: 'If it does not glow, I have not met it.',
+      talk: [(S) => [{ say: S.flags.netEnd === 'float' ? 'I put a rune on a WHALE. The College is going to tell me off for a month, and I\'m going to have the letter framed.' : S.flags.netEnd ? 'That\'s my rope used up. I\'m going to look at the sea for ten minutes, and then I\'ll take the trolley back.' : 'They\'ve tied a net full of sea to the end of a railway. It\'s a good knot. That\'s what frightens me.', made: true }, { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }]],
+      shrug: 'I only do runes, sorry. Does it glow?',
       about: {
-        nets: { src: 'Lore/New Squishnesta.md#the-trains', say: (S) => (S.flags.netEnd ? ['Whatever was on the end of that, I hope that it is having a nice day.'] : ['How heavy is it? Because it does not matter. That is the thing about runes. A cabbage, or a house. You only need them to dislike each other.', 'I have got a box of spares. I am only saying.']) },
-        seaside: { made: true, say: ['I have kept this line bright for nine years, and I have never once got off at the end of it.'] },
-        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['It ends HERE. That buffer. After that it is only opinion.'] },
+        nets: { src: 'Lore/New Squishnesta.md#the-trains', say: (S) => (S.flags.netEnd ? ['Whatever was in that net, I hope it\'s having a nice day.'] : ['How heavy is that thing in the net? Not that it matters. A rune can lift a cabbage, or a house. You just need two that hate each other.', 'I\'ve got a whole box of spare runes. I\'m just mentioning it.']) },
+        seaside: { made: true, say: ['I\'ve kept the runes on this line bright for nine years, and I\'ve never once got off at the end of it.'] },
+        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['The line ends right HERE, at that buffer. Anything past that isn\'t my job.'] },
       } },
     { id: 'plumesea', map: 'seaside', x: 36, y: 8, dir: 3, still: true, away: true, when: (S) => !!S.flags.netEnd, name: 'Mrs Plume', faction: 'homesteaders',
       look: { size: 'm', skin: '#c98d62', hair: '#4a3626', top: '#5fb0a8', legs: '#3a6a78', robe: true, hat: 'straw', cut: 'bun' },
       talk: [(S) => {
         const met = S.flags['met:plumesea']; S.flags['met:plumesea'] = true;
-        return [...(met ? [{ say: 'I have not had my money\'s worth yet. I will let you know.', made: true }] : [
-          { who: '', say: 'She is standing where the sand goes dark. She does not turn round.', made: true }, { say: 'It does not stop. Nobody said. I thought that it would have another side.' },
-          { who: '', say: 'You stand there as well. It seems to be what you do.' }]), { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }];
+        return [...(met ? [{ say: 'I haven\'t had my money\'s worth of the sea yet. I\'ll let you know.', made: true }] : [
+          { who: '', say: 'She\'s standing where the sand goes dark, looking at the sea. She doesn\'t turn round.', made: true }, { say: 'It doesn\'t stop. Nobody told me. I thought the sea would have another side.' },
+          { who: '', say: 'You stand there and look as well. It seems to be what you do here.' }]), { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }];
       }],
-      shrug: 'I am on my holidays.',
+      shrug: 'I don\'t know, dear. I\'m on my holidays.',
       about: {
-        seaside: { src: 'Sessions/Session Five.md', say: ['Four years. I would have done eight.'] },
-        war: { made: true, say: ['I have found him a shell. It has got a bit missing. So has he, he says. He was joking. I think he was joking.'] },
-        trains: { made: true, say: ['I had the window.'] },
-        nets: { made: true, say: (S) => (S.flags.netEnd === 'landed' ? ['I came down by the other steps. I did not want to see it. I am not from here, it is not for me to say.'] : ['Something went by, a long way out, and blew. I waved. I had the hat on.']) },
+        seaside: { src: 'Sessions/Session Five.md', say: ['I saved up for four years to see this. I\'d have done eight.'] },
+        war: { made: true, say: ['I\'ve found a shell for my husband. There\'s a bit missing from it. He says there\'s a bit missing from him, too. He was joking. I think he was joking.'] },
+        trains: { made: true, say: ['I had a window seat, the whole way here.'] },
+        nets: { made: true, say: (S) => (S.flags.netEnd === 'landed' ? ['I came down by the other steps, so I didn\'t have to see what they did to that whale. I\'m not from here. It\'s not for me to say.'] : ['A whale went by, a long way out, and blew. I waved. I was wearing the hat.']) },
       } },
   ];
 
