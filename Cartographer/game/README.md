@@ -20,6 +20,7 @@ There is no build step and nothing to install. These files make the page:
 | `landing.js` | The view behind the title: the city from a hilltop, and the party | Whoever is working on the look |
 | `score.js` | Every tune, background and sound effect, as data | Whoever is adding a place |
 | `sound.js` | Plays the score | Rarely |
+| `voice.js` | People's voices, made from the letters of what they say. Checked by `tools/check-voice.mjs` | Rarely |
 | `atlas.js` | The Cartographer's map, small | Nobody. `tools/build-atlas.mjs` writes it |
 | `chart.js` | Distances, days, and painting the map | Rarely |
 | `life.js` | People turning round and strolling. Checked by `tools/check-life.mjs` | Rarely |
@@ -140,6 +141,7 @@ the Cartographer's map. Anything the Cartographer marks secret is left out.
 ```bash
 node game/tools/check-world.mjs   # exits, signs, people and vault citations
 node game/tools/check-sound.mjs   # every tune adds up, every sound exists
+node game/tools/check-voice.mjs   # every line can be spoken, in the time there is
 node game/tools/check-saves.mjs   # an old saved game still loads, and nothing in it is lost
 node game/tools/sim-fights.mjs    # plays every fight thousands of times, per race
 ```

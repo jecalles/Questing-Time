@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   /** The dark, until art.js has its own: flat, with plain round holes in it. */
@@ -451,10 +451,20 @@
     const shut = t % 3700 < 140;
     if (shut !== face.shut) { face.shut = shut; paintFace(); }
   }
+  /** Who is saying a line, if it is anybody in particular. */
+  function speaker(st, npc) {
+    if (!st.who || (npc && npc.name === st.who)) return npc;
+    const named = W.npcs.filter((p) => p.name === st.who); return named.length === 1 ? named[0] : null;
+  }
+  /** The voice for a line, or null: narration has none, and nor do the party, whose voices are their players'. */
+  function voiceOf(st, who, npc) {
+    if (!who || (npc && npc.party) || W.npcs.some((p) => p.party && p.name === who)) return null;
+    const n = speaker(st, npc);
+    return VOICE.who(hash(who), n && n.look ? n.look.size : 'm', n && n.voice);
+  }
   /** Whose face goes with a line, and how they look. Narration keeps the face of whoever you are talking to. */
   function faceOf(st, npc) {
-    let n = npc;
-    if (st.who && !(npc && npc.name === st.who)) { const named = W.npcs.filter((p) => p.name === st.who); n = named.length === 1 ? named[0] : null; }
+    const n = speaker(st, npc);
     if (!n || !n.look) return [null];
     const tier = n.faction && !n.party ? S.align[n.faction] : 2;
     return [n.look, st.mood || (tier === 0 ? 'cross' : tier === 4 ? 'pleased' : 'calm')];
@@ -468,9 +478,10 @@
       dlgMore.hidden = true;
       let i = 0;
       const finish = () => { clearInterval(tick); i = text.length; dlgText.textContent = text; dlgMore.hidden = false; };
-      let beat = 0;
-      const tick = setInterval(() => { i += 2; if (voice && beat++ % 3 === 0 && i < text.length) SND.murmur(voice[0], voice[1]); dlgText.textContent = text.slice(0, i); if (i >= text.length) finish(); }, reduced ? 1 : 22);
-      advance = () => { if (i < text.length) return finish(); advance = null; SND.fx('next'); res(); };
+      // Somebody you can hear talks a little slower than the words would come on their own, so that the two keep together.
+      const heard = voice && SND.speak(text, voice, { room: Math.min(4.5, 0.35 + text.length * 0.024), mood: whose[1] }), pace = heard ? 1.2 : 2;
+      const tick = setInterval(() => { i += pace; dlgText.textContent = text.slice(0, i); if (i >= text.length) finish(); }, reduced ? 1 : 22);
+      advance = () => { SND.hush(); if (i < text.length) return finish(); advance = null; SND.fx('next'); res(); };
     });
   }
   function choose(options) {
@@ -675,10 +686,8 @@
       if (st.say !== undefined) {
         const who = st.who !== undefined ? st.who : npc ? npc.name : '';
         const sense = npc && npc.faction && st.who === undefined && can('ancient') ? `you sense: ${TIERS[S.align[npc.faction]]}` : '';
-        const voice = !who || (npc && npc.party) ? null : // the party's voices are their players'
-          npc && st.who === undefined ? [hash(npc.id), npc.look.size] : [hash(who), 'm'];
         pencil(st.mark); learn(st.learn);
-        await say(who, typeof st.say === 'function' ? st.say(S) : st.say, st.quote || sense, voice, faceOf(st, npc));
+        await say(who, typeof st.say === 'function' ? st.say(S) : st.say, st.quote || sense, voiceOf(st, who, npc), faceOf(st, npc));
         continue;
       }
       if (st.menu) {
@@ -1116,12 +1125,13 @@
         const row = (k, label, text) => {
           const n = SND.levels()[k];
           const turn = (by) => h('button', { type: 'button', 'data-k': k + by, disabled: n + by < 0 || n + by > SND.MAX, 'aria-label': `${label} ${by > 0 ? 'louder' : 'quieter'}`, text: by > 0 ? '+' : '−', onclick: () => {
-            SND.level(k, n + by); SND.fx('pick'); draw();
+            SND.level(k, n + by); draw();
+            if (k === 'voice') { const s = W.npcs.filter((p) => !p.party && p.look), one = s[Math.floor(Math.random() * s.length)]; SND.speak('Is it louder now? It is a good deal louder.', VOICE.who(hash(one.name), one.look.size, one.voice), { room: 1.6 }); } else SND.fx('pick');
             const again = body.querySelector(`[data-k="${k + by}"]:not([disabled])`) || body.querySelector(`[data-k="${k - by}"]`); again.focus({ preventScroll: true });
           } });
           return h('div', { class: 'row' }, h('div', {}, h('strong', { text: label }), h('p', { text })), h('div', { class: 'level' }, turn(-1), h('span', { text: n ? '●'.repeat(n) + '○'.repeat(SND.MAX - n) : 'Off' }), turn(1)));
         };
-        return [h('h2', { text: 'Sound' }), h('div', { class: 'row' }, h('div', {}, h('strong', { text: 'All of it' }), h('p', { text: 'Nothing in the game is told by sound alone.' })), soundSwitch(again)), row('music', 'Music', 'The tune of the place you are in, or the fight.'), row('places', 'Background', 'Weather, water, birds, and other people\'s evenings.'), row('fx', 'Effects', 'Footsteps, dice, coins and geese.')];
+        return [h('h2', { text: 'Sound' }), h('div', { class: 'row' }, h('div', {}, h('strong', { text: 'All of it' }), h('p', { text: 'Nothing in the game is told by sound alone.' })), soundSwitch(again)), row('music', 'Music', 'The tune of the place you are in, or the fight.'), row('places', 'Background', 'Weather, water, birds, and other people\'s evenings.'), row('voice', 'Voices', 'People talking. You are not meant to make out the words. The party have none.'), row('fx', 'Effects', 'Footsteps, dice, coins and geese.')];
       };
       const help = () => [h('h2', { text: 'Help' }), ...howTo(), h('div', { class: 'acts' }, fullSwitch(again))];
       const jobs = () => {

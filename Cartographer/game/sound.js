@@ -2,7 +2,7 @@
  * Sound. Plays score.js through the browser's own synthesiser. It knows
  * waves, notes and timing, and nothing about the world.
  *
- * Three volumes: music, background and effects. Nothing plays until the
+ * Four volumes: music, background, voices and effects. voice.js makes the voices. Nothing plays until the
  * player first presses something, because browsers do not allow it, and
  * everything stops while the tab is hidden. Nothing in the game is told by
  * sound alone.
@@ -189,16 +189,16 @@ window.QT_SOUND = (() => {
         stop(t) { for (const s of stops) s.stop(t); },
       };
     }
-    return { note, parts, tune, place };
+    return { note, parts, tune, place, noise };
   }
 
   // ------------------------------------------------------------- the desk
   const KEY = 'qt-board-sound-v1', MAX = 5;
-  const set = { music: 3, places: 3, fx: 4, mute: false };
+  const set = { music: 3, places: 3, voice: 3, fx: 4, mute: false };
   try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k of Object.keys(set)) if (typeof s[k] === typeof set[k]) set[k] = s[k]; } catch (e) { /* no storage */ }
-  const LOUD = { music: 0.42, places: 0.6, fx: 0.75 };
+  const LOUD = { music: 0.42, places: 0.6, voice: 0.5, fx: 0.75 };
   const gainOf = (bus) => LOUD[bus] * (set[bus] / MAX) ** 1.5 * 1.6;
-  let ac = null, rg = null, master = null, bus = null, want = {}, tune = null, back = null, sky = null, falling = null;
+  let ac = null, rg = null, master = null, bus = null, want = {}, tune = null, back = null, sky = null, falling = null, talking = null;
 
   function wake() {
     if (set.mute || document.hidden) return;
@@ -269,12 +269,14 @@ window.QT_SOUND = (() => {
       rg.parts(bus.fx, ac.currentTime, step2, v, k);
       if (echo) for (const [n, q] of [[1, 0.3], [2.1, 0.12]]) rg.parts(bus.fx, ac.currentTime + echo * n, step2, v * q, k * 0.9, n > 2 ? 0.5 : -0.4);
     },
-    /** The murmur under somebody's words. Pitch comes from who they are. */
-    murmur(seed, size) {
-      if (!live()) return;
-      const base = { s: 430, d: 170, m: 260 }[size] || 260;
-      rg.parts(bus.fx, ac.currentTime, [{ w: seed % 2 ? 'triangle' : 'sine', f: base * (0.85 + (seed % 7) * 0.05) * (0.94 + Math.random() * 0.14), d: 0.045, v: 0.16, a: 0.006 }]);
+    /** Somebody talking. `who` comes from QT_VOICE.who, and `opts` has the `room` there is for it, in seconds, and their `mood`. True if there is anything to hear. */
+    speak(text, who, opts) {
+      this.hush();
+      if (!live() || !set.voice) return false;
+      const V = window.QT_VOICE; talking = V.play(ac, bus.voice, rg.noise, ac.currentTime + 0.02, V.plan(text, who, opts));
+      return true;
     },
+    hush() { if (talking) talking.stop(); talking = null; },
     level(k, n) { set[k] = Math.max(0, Math.min(MAX, n)); store(); if (bus) bus[k].gain.setTargetAtTime(gainOf(k), ac.currentTime, 0.03); },
     mute(on) { set.mute = on; store(); if (on) { if (ac) ac.suspend(); } else wake(); told(); },
     /** The switch. */

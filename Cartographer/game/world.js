@@ -2058,7 +2058,7 @@ window.QT_WORLD = (() => {
       } },
 
     // ---------------------------------------------------------- the depot
-    { id: 'phineas', map: 'depot', x: 17, y: 9, dir: 0, name: 'Phineas Smithson', faction: 'mechanics',
+    { id: 'phineas', map: 'depot', x: 17, y: 9, dir: 0, name: 'Phineas Smithson', faction: 'mechanics', voice: { loud: 1.35, pitch: 1.15 }, // he has worked beside trains for years
       look: { size: 'd', skin: '#d59d78', hair: '#8a4a2c', top: '#4d6a8a', legs: '#3b3a48', beard: '#8a4a2c', hat: 'cap', hatCol: '#d0a83c' },
       talk: [(S, api) => {
         const q = S.quests.bridge || 0, day = Math.floor(S.clock / 24);
@@ -2205,7 +2205,7 @@ window.QT_WORLD = (() => {
 
   const npcs = [
     // ------------------------------------------------ the square
-    { id: 'oldmunchkin', map: 'square', x: 4, y: 13, dir: 2, name: 'Old Munchkin', faction: 'families',
+    { id: 'oldmunchkin', map: 'square', x: 4, y: 13, dir: 2, name: 'Old Munchkin', faction: 'families', voice: { pace: 0.85, pitch: 0.84, breath: 1.8 },
       look: { size: 's', skin: '#e8b48a', hair: '#d9d9e0', top: '#7a4fa3', legs: '#3b2a4a', hat: 'cap', hatCol: '#c2452f' },
       talk: meet('oldmunchkin', [
         { say: 'That is the Brightwater. They call it the Squish now.', src: 'Lore/Places/The River Squish.md' },
@@ -2416,7 +2416,7 @@ window.QT_WORLD = (() => {
       } },
 
     // ---------------------------------------------------- Hamlet
-    { id: 'elder', map: 'hamlet', x: 16, y: 8, dir: 0, name: 'Old woman', faction: 'homesteaders',
+    { id: 'elder', map: 'hamlet', x: 16, y: 8, dir: 0, name: 'Old woman', faction: 'homesteaders', voice: { pace: 0.85, breath: 2 },
       look: { size: 'm', skin: '#e8b48a', hair: '#d9d9e0', top: '#6d597a', legs: '#6d597a', robe: true },
       talk: [(S, api) => {
         const letter = (S.items.oldletters ? [{ who: '', say: 'You give her the letter that was meant for her. She knows the hand on the other one. It is her own.' }, { do: () => { api.take('oldletters'); S.flags.elderLetter = true; } }] : []); // she gets it whoever has the petition
@@ -3067,7 +3067,7 @@ window.QT_WORLD = (() => {
         chits: { made: true, say: ['I got the best book I have ever read by mistake. I try not to think about what I would have got by asking.'] },
         college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['For the elves it is all writing down how magic they have always been. The humans have to find it out. That is why the shelves are full. It is mostly us, finding out.'] },
       } },
-    { id: 'oldelf', map: 'reading', x: 20, y: 6, dir: 2, name: 'Old elf at the long table', faction: 'college',
+    { id: 'oldelf', map: 'reading', x: 20, y: 6, dir: 2, name: 'Old elf at the long table', faction: 'college', voice: { pace: 0.72, breath: 2.2 },
       look: { size: 'm', skin: '#ead9e0', hair: '#f2f0ea', top: '#cfc6da', legs: '#cfc6da', robe: true, ears: true, cut: 'long' },
       talk: meet('oldelf', [
         { say: 'Chapter ninety. I have just been born.', made: true },
@@ -4416,7 +4416,7 @@ window.QT_WORLD = (() => {
         tea: { made: true, say: ['I do leaves as well. I have been asked not to do those ones.'] },
       } },
     // ------------------------------------ the Tanners
-    { id: 'tuck', map: 'tanners', x: 16, y: 9, dir: 1, when: (S) => !(S.flags.washEnd === 'down' && later(S, 'washDay')), name: 'Tuck Welt', faction: 'merchants', still: true,
+    { id: 'tuck', map: 'tanners', x: 16, y: 9, dir: 1, when: (S) => !(S.flags.washEnd === 'down' && later(S, 'washDay')), name: 'Tuck Welt', faction: 'merchants', still: true, voice: { pitch: 1.12, pace: 1.12, loud: 1.1 },
       look: { size: 's', skin: '#e8b48a', hair: '#7a4a2a', top: '#4f7fa8', legs: '#5a4630', cut: 'tuft' },
       talk: [(S, api) => {
         const q = S.quests.washed || 0;
@@ -4483,7 +4483,7 @@ window.QT_WORLD = (() => {
         caves: { made: true, say: ['There were two of them came up those steps, right past my window. She was leading him. He was GREY. I had the kettle on before I thought about it, and by the time I had got the door open, they had gone.'] },
         halfway: { made: true, say: (S) => (S.flags.washEnd === 'down' ? ['She has kept every single thing. There is a glove of mine down there, from when I was nine. She had it LABELLED.'] : ['I beg your pardon?']) },
       } },
-    { id: 'buckle', map: 'tanners', x: 27, y: 10, dir: 0, name: 'Mr Buckle', faction: 'merchants',
+    { id: 'buckle', map: 'tanners', x: 27, y: 10, dir: 0, name: 'Mr Buckle', faction: 'merchants', voice: { pace: 0.85, pitch: 0.9, breath: 1.8 },
       look: { size: 'm', skin: '#d8a888', hair: '#e2e2e6', top: '#6a5a4a', legs: '#4a4038', beard: '#e2e2e6', cut: 'bald', hunch: true },
       talk: [(S, api) => {
         const met = S.flags['met:buckle']; S.flags['met:buckle'] = true;
@@ -4584,7 +4584,7 @@ window.QT_WORLD = (() => {
         ] },
       ]] },
     // ------------------------------------ the sewer
-    { id: 'halfway', map: 'sewer', x: 28, y: 19, dir: 0, name: 'Halfway', faction: null, still: true,
+    { id: 'halfway', map: 'sewer', x: 28, y: 19, dir: 0, name: 'Halfway', faction: null, still: true, voice: { pace: 0.88, breath: 1.7 },
       look: { size: 'm', skin: '#7a7290', hair: '#e6e2f0', top: '#5a4a3c', legs: '#3f3830', ears: true, cut: 'long', apron: true },
       talk: [(S, api) => {
         const q = S.quests.washed || 0, met = S.flags['met:halfway']; S.flags['met:halfway'] = true;
@@ -4631,7 +4631,7 @@ window.QT_WORLD = (() => {
         party: { src: 'Sessions/Session Zero.md', say: ['Two of them went by, on the other side of that gate. It was a while ago. She was telling him where to put his feet. I nearly said something. I do not know what I would have said.'] },
         moon: { made: true, say: ['I have seen her in the water. She came down the ladder shaft, once, and sat in the gutter for an hour. Lovely manners.'] },
       } },
-    { id: 'tuckdown', map: 'sewer', x: 26, y: 19, dir: 1, when: (S) => S.flags.washEnd === 'down' && later(S, 'washDay'), name: 'Tuck Welt', faction: 'merchants', still: true,
+    { id: 'tuckdown', map: 'sewer', x: 26, y: 19, dir: 1, when: (S) => S.flags.washEnd === 'down' && later(S, 'washDay'), name: 'Tuck Welt', faction: 'merchants', still: true, voice: { pitch: 1.12, loud: 0.6, breath: 2.5 },
       look: { size: 's', skin: '#e8b48a', hair: '#7a4a2a', top: '#4f7fa8', legs: '#5a4630', cut: 'tuft' },
       talk: [{ say: 'Shh. ... Hear that? That is him SNORING.', made: true }, { who: '', say: 'You listen. It is very small. It is like somebody sawing a match.' }] },
   ];

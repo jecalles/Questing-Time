@@ -307,7 +307,7 @@ they own.
 | d | **Times of day** you can see | *Partly built.* Light changes by the hour: dawn, day, dusk, night. Windows and street lamps come on, and fireflies come out. Shadows are long early and late, market stalls are covered at night, some windows go dark after half past ten, and fights take the hour | Next: people indoors at night |
 | e | **Weather** | *Built.* `weather.js` decides rain, storm, wind or snow from the game's clock alone, so it is the same for everybody. A little over half of days have a spell, a few hours long; the first day never does. It is drawn on the maps and behind outdoor fights, and it changes the background sound. Rooms and the party's camp stay dry. It never blocks a job. Thirty-five people have a line for each kind, said once a day | |
 | f | **Keys for the Sheet** | *Built.* 1 to 7 open and turn to Sheet, Bag, Jobs, Codex, Notes, Sound and Help. Left and right turn the page. B, J, C and H open Bag, Jobs, Codex and Help. The numbers are shown on the tabs | |
-| h | **Animalese**: chattering speech | Each person has a murmur, with a pitch of their own, as their words appear | Grow the murmur into one short sound a letter, in time with the text, and make it sound like a voice and not a beep. Pitch and speed come from who they are: high and quick for a Munchkin, low and slow for a dwarf. See [More like a voice](#more-like-a-voice) below |
+| h | **Animalese**: chattering speech | *Built, and not yet listened to.* Vowels and consonants from the letters on the screen, about in time with them. | What was asked: sound like a voice and not a beep. Pitch and speed come from who they are: high and quick for a Munchkin, low and slow for a dwarf. See [More like a voice](#more-like-a-voice) below |
 | i | **People who move** | Everybody stands still, facing one way, and blinks | They turn round now and then, and sometimes walk a step or two and come back. Nobody goes far from their spot, stands in a doorway or blocks the only way through. They stop and face you when you come up to them. Shopkeepers stay behind the counter and only turn. The party mostly turn. Nobody moves under reduced motion |
 
 **On h: make our own.** The page has no libraries and no audio files, and
@@ -374,8 +374,9 @@ sharp.
 
 ### More like a voice
 
-Asked for by Ash, 23 December. The murmur now is one soft note every few
-letters. What makes a noise sound like somebody talking:
+Asked for by Ash, 23 December. **Built,** in `voice.js`, and waiting for Ash's
+ears: nobody has listened to it yet. It took the place of a murmur, one soft note
+every few letters. What makes a noise sound like somebody talking:
 
 1. **Vowels you can tell apart.** A buzz, like vocal cords, put through two or
    three narrow filters. Where those sit is what makes an "ah" not an "ee". The
@@ -397,14 +398,15 @@ Each person keeps one voice, worked out from who they are, with an override for
 anybody who should have one: Phineas shouts over trains, the old elf has all
 day. Mood shifts it, using the `pleased` and `cross` that portraits have already.
 
-- It is made in `sound.js`, with no recordings.
+- It is made in `voice.js`, with no recordings. A person's own `voice` in world.js
+  can change their pitch, throat, pace, loudness and breath.
 - It should sound like talking, and never like words.
 - Quiet, and on its own slider in the Sound tab, with off among the choices.
 - The party have none, as now. Their voices are their players'.
 - It needs a listening test with Ash before it goes to everybody, because a
   voice that is nearly right is worse than a beep.
 
-**Order.** What is left is names (b), animalese (h) and people indoors at night (d).
+**Order.** What is left is names (b), and people indoors at night (d).
 
 ## The save, the player and the public page
 
