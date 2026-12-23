@@ -34,8 +34,8 @@ const players = {
       if ((f.engulfed() || thrown > melee) && o.includes('back') && !f.moved && h.health < 2) return 'back';
       return 'hit';
     }
-    if (o.includes('throw')) return 'throw';
-    return 'guard';
+    if (o.includes('throw') && !f.def.through && !f.def.blows) return 'throw';
+    return o.includes('close') ? 'close' : 'guard';
   },
 };
 

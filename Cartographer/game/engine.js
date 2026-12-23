@@ -680,7 +680,7 @@
         refreshHud();
       };
       const T = fightTable(f, draw);
-      el.append(zones, foe, T.tray, T.logEl, T.acts);
+      el.append(zones, foe, def.rule ? h('p', { class: 'small', text: def.rule }) : '', T.tray, T.logEl, T.acts);
       const init = f.initiative();
       T.log(init.say); draw();
       let mine = init.first;

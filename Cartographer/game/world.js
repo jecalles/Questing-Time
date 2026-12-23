@@ -201,6 +201,118 @@ window.QT_WORLD = (() => {
       ],
       src: 'Mechanics/Stat Blocks.md#beast',
     },
+    // Fillibus's four, for the Conjuration arena. Mechanics/Stat Blocks.md, Conjured
+    // Thing: strong, quick, single-minded, and weak in Wisdom, with the Prowess taken
+    // down, because "a small caged creature is a weaker one". Each has one rule of
+    // its own (see rules.js), and those are the game's. They give up at three clicks.
+    // The mephit, by the block: "Swap Pro and Ins". It grows.
+    ember: {
+      name: 'A fire elemental, small', short: 'It', kind: 'conjured', fx: { start: 'farfire', turn: 'farfire' },
+      dice: { pro: 6, con: 8, int: 8, wis: 4, cha: 6, ins: 20 },
+      yield: 3, dead: 5,
+      zones: ['Your end', 'The middle', 'The circle'], zone: 2, start: 0,
+      scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'ember' },
+      rule: 'Leave it alone and it grows. Harm it and it shrinks back.',
+      grows: { up: 'Nobody has bothered it, and it is bigger.', down: 'It gutters, and shrinks back.' },
+      states: ['Crackling', 'Smoking', 'Low', 'Out'],
+      throw: { label: 'Throw a bucket' },
+      moves: 'It comes over the stone at you, in a hurry, leaving small black footprints.',
+      dazedLines: ['It has found a splinter, and is having it.', 'It is trying to burn a flagstone. It is very determined.'],
+      tricks: [
+        { stat: 'int', dc: 5, label: 'Take its air away', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'You drop the bucket over it. It goes very quiet in there.', fail: 'The bucket has a hole in it. You knew that.' },
+        { stat: 'con', dc: 6, label: 'Stand in the smoke', gain: 'It loses a turn, and you hit harder next.', effect: { dazed: 1, edge: true },
+          pass: 'You do not cough. It waits for you to cough. It is the only plan it had.', fail: 'You cough.' },
+        { stat: 'wis', dc: 5, label: 'Watch what it leans to', gain: 'Advantage when it rolls at you, all fight.', effect: { shield: true },
+          pass: 'It leans the way it is about to go. So does every fire.', fail: 'It leans at you.' },
+        { stat: 'cha', dc: 5, label: 'Tell it to go back', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
+          pass: 'You say it as if you had the right. It looks at the circle, and then at you, and is not sure.', fail: 'It has never been told anything in its life.' },
+        { stat: 'ins', dc: 6, label: 'Step in as it dips', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'Every flame ducks. You were there when it did.', fail: 'It was not ducking. It was breathing in.' },
+      ],
+      src: 'Mechanics/Stat Blocks.md#conjured-thing',
+    },
+    // The mephit again. You have to be next to it.
+    puddle: {
+      name: 'A water elemental, small', short: 'It', kind: 'conjured', fx: { start: 'splash', turn: 'splash' },
+      dice: { pro: 6, con: 8, int: 8, wis: 4, cha: 6, ins: 20 },
+      yield: 3, dead: 5,
+      zones: ['Your end', 'The middle', 'The circle'], zone: 2, start: 0,
+      scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'puddle' },
+      rule: 'Thrown things go straight through it. You will have to go and see it.',
+      through: 'It goes in one side and out of the other. The puddle watches it go.',
+      states: ['Standing up', 'Slopping', 'Leaning', 'A puddle'],
+      throw: { label: 'Throw something at it' },
+      moves: 'It comes across the floor without lifting anything up.',
+      dazedLines: ['It has found the drain, and is thinking about it.', 'It has caught sight of itself in itself.'],
+      tricks: [
+        { stat: 'int', dc: 5, label: 'Kick the drain open', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'There is a long, rude noise. There is less of it.', fail: 'That was not the drain. That was a rune, and now your boot tingles.' },
+        { stat: 'con', dc: 5, label: 'Wade straight in', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'You come out of the other side. It takes a moment to close up.', fail: 'It is colder than it looked. It looked cold.' },
+        { stat: 'wis', dc: 5, label: 'Find the still part', gain: 'Advantage when it rolls at you, all fight.', effect: { shield: true },
+          pass: 'There is a bit in the middle that never moves. You stand across from that.', fail: 'All of it is moving.' },
+        { stat: 'cha', dc: 5, label: 'Tell it to settle down', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
+          pass: 'It settles. It is what water wants, if you ask nicely.', fail: 'It does the other thing.' },
+        { stat: 'ins', dc: 6, label: 'Move with the slop', gain: 'It loses a turn, and you hit harder next.', effect: { dazed: 1, edge: true },
+          pass: 'It goes left, and then it all has to come back again. You wait for that.', fail: 'It does not all come back at once.' },
+      ],
+      src: 'Mechanics/Stat Blocks.md#conjured-thing',
+    },
+    // The ward-guard: "Swap Pro and Con. Slow and durable."
+    pebble: {
+      name: 'An earth elemental, small', short: 'It', kind: 'conjured', fx: { start: 'rumble', turn: 'rumble' },
+      dice: { pro: 8, con: 20, int: 8, wis: 4, cha: 6, ins: 12 },
+      yield: 3, dead: 5,
+      zones: ['Your end', 'The middle', 'The circle'], zone: 2, start: 0,
+      scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'pebble' },
+      rule: 'It is very hard, and very slow. Every time you harm it, it cracks, and it is easier after that.',
+      cracks: 'Something in it goes, like a plate.', slow: true,
+      states: ['Solid', 'Chipped', 'In two minds, and two pieces', 'Gravel'],
+      throw: { label: 'Throw a rock at it' },
+      moves: 'It takes a step. It takes the whole of its turn, and you feel it in your teeth.',
+      dazedLines: ['It has stopped, to be a rock for a while.', 'A bit has fallen off. It is looking for the bit.'],
+      tricks: [
+        { stat: 'int', dc: 5, label: 'Look for the seam', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'Everything that was ever in two halves has a line. You put something in it.', fail: 'It is one half.' },
+        { stat: 'con', dc: 6, label: 'Push back', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
+          pass: 'For a moment you are both a wall. Then only one of you is.', fail: 'You are not a wall.' },
+        { stat: 'wis', dc: 5, label: 'Wait for the foot', gain: 'Advantage when it rolls at you, all fight.', effect: { shield: true },
+          pass: 'It lifts the left one first. It has only got the two.', fail: 'You wait for the wrong foot.' },
+        { stat: 'cha', dc: 6, label: 'Tell it to stay', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
+          pass: 'It is a rock. Staying is what it is best at.', fail: 'It has been told that all its life.' },
+        { stat: 'ins', dc: 6, label: 'Be behind it', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'By the time it has turned round, you have been there for some time.', fail: 'It did not need to turn round. It has the same thing on the back.' },
+      ],
+      src: 'Mechanics/Stat Blocks.md#conjured-thing',
+    },
+    // The servant: "Pro D6, Ins D20". It will not have you near it.
+    draught: {
+      name: 'An air elemental, small', short: 'It', kind: 'conjured', fx: { start: 'gust', turn: 'gust' },
+      dice: { pro: 6, con: 8, int: 8, wis: 4, cha: 6, ins: 20 },
+      yield: 3, dead: 5,
+      zones: ['Your end', 'The circle'], zone: 1, start: 0,
+      scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'draught' },
+      rule: 'Every time it has a go at you, you end up somewhere else.',
+      blows: 'It puts you back where you started. Your hat takes a little longer.',
+      states: ['Blowing', 'Gusting', 'A draught', 'Shut'],
+      throw: { label: 'Throw a chair' },
+      moves: 'It is over there. It is over here.',
+      dazedLines: ['It has gone to rattle something.', 'It has got hold of a paper, and is reading it very fast.'],
+      tricks: [
+        { stat: 'int', dc: 5, label: 'Shut the far door', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'You had not noticed there was a door. It had.', fail: 'It opens it again.' },
+        { stat: 'con', dc: 5, label: 'Lean into it', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'You lean, and it leans, and you are heavier.', fail: 'It stops. You fall over.' },
+        { stat: 'wis', dc: 5, label: 'Watch the dust', gain: 'Advantage when it rolls at you, all fight.', effect: { shield: true },
+          pass: 'You cannot see it, but the dust can.', fail: 'You get the dust in your eye.' },
+        { stat: 'cha', dc: 6, label: 'Whistle for it', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
+          pass: 'It comes round behind you to hear where that came from.', fail: 'It whistles back. It is much better at it.' },
+        { stat: 'ins', dc: 6, label: 'Go in the lull', gain: 'It loses a turn, and you hit harder next.', effect: { dazed: 1, edge: true },
+          pass: 'There is always a lull. You are in it.', fail: 'That was not the lull.' },
+      ],
+      src: 'Mechanics/Stat Blocks.md#conjured-thing',
+    },
   };
 
   const start = { map: 'square', x: 15, y: 9, dir: 0, copper: 350, items: { stick: 1 } };
@@ -316,6 +428,13 @@ window.QT_WORLD = (() => {
     'ŏ': { g: 'woodhall', or: 'floor', o: 'readtable', solid: true }, 'ŭ': { g: 'woodhall', or: 'floor', solid: true }, 'ď': { g: 'woodhall', or: 'floor', o: 'stool', solid: true },
     'ħ': { g: 'woodhall', or: 'floor', o: 'counter', solid: true, counter: true }, 'ŀ': { g: 'woodhall', or: 'floor', o: 'crate', solid: true },
     'ę': { g: 'woodhall', or: 'floor', o: 'tubes', solid: true, use: 'tubes' }, 'į': { g: 'woodhall', or: 'floor', o: 'sortdesk', solid: true }, 'ų': { g: 'woodhall', or: 'floor', o: 'chitbasket', solid: true, use: 'chitbasket' },
+    'ļ': { g: 'labfloor', or: 'floor' }, 'ľ': { g: 'labfloor', or: 'floor', solid: true, use: 'furnace' }, 'ł': { g: 'labfloor', or: 'floor', o: 'furnace', solid: true, use: 'furnace' },
+    'ń': { g: 'labfloor', or: 'floor', o: 'cauldron', solid: true, use: 'cauldron' }, 'ň': { g: 'labfloor', or: 'floor', o: 'glassbox', solid: true, use: 'glassbox' }, 'ņ': { g: 'labfloor', or: 'floor', o: 'blackcurtain', solid: true, use: 'darkroom' },
+    'ő': { g: 'labfloor', or: 'floor', o: 'dragoncrate', solid: true, use: 'dragoncrate' }, 'ø': { g: 'labfloor', or: 'floor', solid: true, use: 'dragoncrate' }, 'œ': { g: 'labfloor', or: 'floor', o: 'bowl', solid: true, use: 'bowl' },
+    'ŕ': { g: 'labfloor', or: 'floor', o: 'crystalpile', solid: true, use: 'crystals' }, 'ř': { g: 'labfloor', or: 'floor', solid: true, use: 'crystals' },
+    'ś': { g: 'labfloor', or: 'floor', o: 'readtable', solid: true }, 'š': { g: 'labfloor', or: 'floor', solid: true },
+    'ş': { g: 'arenafloor', or: 'floor' }, 'ť': { g: 'arenafloor', or: 'floor', o: 'bleachers', solid: true }, 'ţ': { g: 'arenafloor', or: 'floor', o: 'couch', solid: true }, 'ŧ': { g: 'arenafloor', or: 'floor', solid: true }, 'ŝ': { g: 'arenafloor', or: 'floor', o: 'crate', solid: true },
+    'ž': { g: 'woodhall', or: 'floor', o: 'bed', solid: true }, 'ź': { g: 'woodhall', or: 'floor', o: 'bedcurtain', solid: true, use: 'bedcurtain' }, 'ż': { g: 'woodhall', or: 'floor', o: 'medshelf', solid: true, use: 'medshelf' },
     'ć': { g: 'woodhall', or: 'floor', o: 'messtable', solid: true }, 'ĉ': { g: 'woodhall', or: 'floor', o: 'teapot', solid: true, use: 'teapot' }, 'ċ': { g: 'woodhall', or: 'floor', o: 'shortbread', solid: true, use: 'shortbread' },
   };
 
@@ -742,17 +861,17 @@ window.QT_WORLD = (() => {
     place: ['college'], music: 'college', amb: 'quad',
     rows: mk(48, 34, '.')
       .fill(13, 7, 18, 1, 'ä').fill(11, 8, 22, 10, 'ä').fill(3, 14, 38, 2, 'ä').fill(17, 18, 10, 7, 'ä').fill(11, 24, 22, 2, 'ä')
-      .house(11, 1, 6, 4, 'à', { door: 3, doorCh: 'ì', windows: [1, 5], win: 'é', wall: 'è' })
-      .house(27, 1, 6, 4, 'à', { door: 3, doorCh: 'ì', windows: [1, 5], win: 'é', wall: 'è' })
+      .house(11, 1, 6, 4, 'à', { door: 3, doorCh: 'í', windows: [1, 5], win: 'é', wall: 'è' })
+      .house(27, 1, 6, 4, 'à', { door: 3, doorCh: 'í', windows: [1, 5], win: 'é', wall: 'è' })
       .house(3, 8, 6, 4, 'à', { door: 2, doorCh: 'í', windows: [0, 4], win: 'é', wall: 'è' })
       .house(35, 8, 6, 4, 'à', { door: 3, doorCh: 'ì', windows: [1, 5], win: 'é', wall: 'è' })
-      .house(11, 18, 6, 4, 'à', { door: 3, doorCh: 'ì', windows: [1, 5], win: 'é', wall: 'è' })
+      .house(11, 18, 6, 4, 'à', { door: 3, doorCh: 'í', windows: [1, 5], win: 'é', wall: 'è' })
       .house(27, 18, 6, 4, 'à', { door: 3, doorCh: 'ì', windows: [1, 5], win: 'é', wall: 'è' })
       .fill(23, 11, 4, 3, 'ö').put(28, 12, 'ê').many('ĺ', [[13, 9], [30, 9], [13, 16], [30, 16], [18, 21], [25, 21]])
       .fill(0, 26, 48, 1, 't').fill(20, 26, 5, 1, 'ü').fill(21, 26, 3, 1, 'ä').put(22, 26, 'ò')
       .fill(21, 27, 3, 2, '=').fill(0, 29, 48, 2, '=')
       .many('F', [[10, 27], [10, 28], [10, 31], [10, 32], [10, 33]])
-      .fill(5, 28, 5, 4, 'ï').put(7, 30, 'î').put(12, 28, 'ô').put(19, 24, 'ó')
+      .fill(5, 28, 5, 4, 'ï').put(7, 30, 'î').put(12, 28, 'ô').many('ó', [[19, 24], [16, 7], [28, 7], [12, 24]])
       .fill(45, 0, 3, 34, '~').fill(45, 29, 3, 2, 'b')
       .many('T', [[1, 2], [4, 1], [7, 4], [20, 1], [23, 2], [36, 2], [40, 4], [43, 1], [1, 9], [43, 11], [1, 17], [5, 20], [2, 23], [8, 24], [37, 19], [41, 22], [43, 17], [36, 24], [15, 33], [28, 33], [36, 32], [42, 33], [1, 32], [2, 28]])
       .many('t', [[9, 7], [34, 7], [9, 17], [34, 17], [18, 5], [25, 5], [38, 28], [30, 28]])
@@ -761,13 +880,14 @@ window.QT_WORLD = (() => {
     warps: {
       '47,29': { to: 'square', x: 2, y: 12, dir: 1, travel: 'Back over the river.' },
       '47,30': { to: 'square', x: 2, y: 12, dir: 1, travel: 'Back over the river.' },
-      '5,13': { to: 'hall', x: 3, y: 7, dir: 3 },
+      '5,13': { to: 'hall', x: 3, y: 7, dir: 3 }, '14,6': { to: 'arena', x: 12, y: 13, dir: 3 },
+      '30,6': { to: 'clinic', x: 6, y: 8, dir: 3 }, '14,23': { to: 'labs', x: 9, y: 10, dir: 3 },
     },
     signs: {
-      '14,6': 'CONJURATION. There is a second door behind this one, and a third behind that. All three are shut.',
-      '30,6': 'RESTORATION. "Bumps and bruises, ground floor." The door is on the latch. Somebody inside is being quiet for somebody else.',
+      '16,7': 'CONJURATION. There is a second door behind the first, and a third behind that. Please shut all three.',
+      '28,7': 'RESTORATION. "Bumps and bruises, ground floor. Surgery, up." Under it: "Karma, not here."',
       '38,13': 'ABJURATION. The door is shut, and the step is warm. You feel a good deal safer for standing on it.',
-      '14,23': 'TRANSMUTATION. "We helped build the train lines." Through the glass, something in a box is slowly becoming something else.',
+      '12,24': 'TRANSMUTATION. "We helped build the train lines." The rest of the sign has turned into a slightly different sign.',
       '30,23': 'DIVINATION. A card in the window says: WE KNOW. PLEASE COME BACK IN THE NEW YEAR.',
       '19,24': { say: 'THE COLLEGE OF MAGES. VISITORS: the public reading room is in the long hall. Go in at Evocation, on your left. Kindly do not go on the plug.', mark: ['college'] },
       '12,28': { say: 'ROAD CLOSED. The Castle is straight on. You cannot go straight on.', mark: ['castle'], src: 'Lore/The College of Mages.md' },
@@ -841,6 +961,40 @@ window.QT_WORLD = (() => {
       .put(9, 10, 'e').put(10, 10, 'e')
       .done(),
     warps: { '9,10': { to: 'hall', x: 20, y: 2, dir: 0 }, '10,10': { to: 'hall', x: 20, y: 2, dir: 0 } },
+  };
+
+  // "The clinic: bumps and bruises below, surgery above." Snarfa is behind the curtain, and stays there.
+  maps.clinic = {
+    name: 'The Restoration clinic', sub: 'Bumps and bruises', music: 'college', amb: 'clinic', place: ['college'],
+    rows: mk(14, 10, ' ').room(14, 10, 'ā')
+      .fill(1, 2, 5, 1, 'ż').many('ž', [[8, 3], [10, 3], [8, 7]]).put(12, 3, 'ź').put(2, 6, 'ŏ').put(3, 6, 'ŭ').put(3, 7, 'ď')
+      .put(6, 9, 'e').put(7, 9, 'e')
+      .done(),
+    warps: { '6,9': { to: 'quad', x: 30, y: 7, dir: 0 }, '7,9': { to: 'quad', x: 30, y: 7, dir: 0 } },
+  };
+  // "Reaction chambers, cauldrons, glass furnaces, glass boxes with something changing inside, a dark room behind black curtains."
+  maps.labs = {
+    name: 'Transmutation', sub: 'Do not lean on anything', music: 'college', amb: 'labs', place: ['college'],
+    rows: mk(20, 12, ' ').room(20, 12, 'ļ')
+      .put(2, 3, 'ł').put(3, 3, 'ľ').many('ń', [[6, 3], [8, 3]]).fill(11, 2, 4, 1, 'ņ').put(17, 2, 'ŕ').put(18, 2, 'ř')
+      .many('ň', [[2, 6], [2, 9], [17, 8]]).put(9, 6, 'ő').put(10, 6, 'ø').put(12, 7, 'œ')
+      .many('ś', [[5, 8], [14, 5]]).many('š', [[6, 8], [15, 5]])
+      .put(9, 11, 'e').put(10, 11, 'e')
+      .done(),
+    warps: { '9,11': { to: 'quad', x: 14, y: 24, dir: 0 }, '10,11': { to: 'quad', x: 14, y: 24, dir: 0 } },
+  };
+  // "An arena larger than the room that held it, a football field of pocked and singed stone under curling bleachers."
+  maps.arena = {
+    name: 'The Conjuration arena', sub: 'Larger than its room', music: 'college', amb: 'arena', place: ['college'],
+    rows: mk(26, 15, ' ').room(26, 15, 'ş')
+      .fill(1, 2, 9, 1, 'ť').fill(16, 2, 9, 1, 'ť').put(12, 3, 'ţ').put(13, 3, 'ŧ').many('ŝ', [[2, 11], [3, 12], [23, 10], [22, 12]])
+      .put(12, 14, 'e').put(13, 14, 'e')
+      .done(),
+    warps: { '12,14': { to: 'quad', x: 14, y: 7, dir: 0 }, '13,14': { to: 'quad', x: 14, y: 7, dir: 0 } },
+    enter: [{ if: (S) => !S.flags.sawArena, then: [
+      { do: (S) => { S.flags.sawArena = true; } },
+      { who: '', say: 'Three doors, one behind another, in a tower thirty feet across. And then this. You go back and look at the tower. You come in again.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
+    ] }],
   };
 
   // --------------------------------------------------------------- places
@@ -934,6 +1088,8 @@ window.QT_WORLD = (() => {
     moon: { name: 'The Moon', kind: 'things' },
     chits: { name: 'Chits', kind: 'things' },
     tea: { name: 'The pot of tea', kind: 'things' },
+    elementals: { name: 'Elementals', kind: 'things' },
+    dragon: { name: 'The invisible dragon', kind: 'things' },
   };
 
   /** Somebody you can ask. `first` is said once, `again` after that. `extra` goes in the menu above "Leave". */
@@ -2044,6 +2200,7 @@ window.QT_WORLD = (() => {
       ])],
       shrug: 'Orsa might know. Orsa did the reading.',
       about: {
+        dragon: { made: true, say: ['It is real. I went and stood next to it. I did not see it at all!'] },
         chits: { made: true, say: ['I wrote one for "something good". I got a pear. It was a really good pear.'] },
         tea: { src: 'Lore/The College of Mages.md', say: ['Somebody poisoned a whole pot, and somebody drank it. Enough for an elephant. We do not know who. We just have squash now.'] },
         sky: { src: 'Sessions/Session Five.md', say: ['That was a really good party, right up to it.'] },
@@ -2057,6 +2214,7 @@ window.QT_WORLD = (() => {
       ])],
       shrug: 'I did that module. It did not come up.',
       about: {
+        elementals: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['They hum. If you know the note, you know the kind. I am not supposed to like Conjuration, and I like that.'] },
         sky: { src: 'Lore/The College of Mages.md', say: ['The beam went straight down through the lawn and into Conjuration\'s dungeons. Transmutation put the plug in. It is one piece, all the way.', 'You can hear it is hollow under there if you jump. We are not allowed to jump.'] },
         chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['It is an IOU. Everybody pays into a pot of books coming and books going, and then you ask for one and it comes.', 'It works because nobody has ever looked at the pot.'] },
         college: { src: 'Lore/The College of Mages.md', say: ['Elves founded it, as a charity, to teach humans. I am one of the elves. I am failing Evocation, which is feelings, and passing the rest, which is not.'] },
@@ -2215,6 +2373,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I have not got that down, darling. If I have not got it down, I do not say it.',
       about: {
+        dragon: { made: true, say: ['One crate, darling. No sender. I have it down as "crate". They have both been to see me, separately, to have it changed.'] },
         chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['A chit for a book. A quarto for something serious. A folio, if you are giving away a country. I keep the folios on the high shelf, and I am not tall.', 'It is all the same promise. It is only the size of the paper that changes.'] },
         college: { src: 'Lore/The College of Mages.md', say: ['The wizards do the wizarding. We do the rest. There is a good deal of rest.'] },
         redline: { made: true, say: ['I am a Munchkin, darling. I know where it is.', 'I send up what they ask for and I put down what I sent. You would be surprised what a tidy ledger remembers.'] },
@@ -2341,14 +2500,254 @@ window.QT_WORLD = (() => {
       ], { say: 'You are thinner than you were at the door.' }),
       shrug: 'Not my kitchen, not my business. And this is my kitchen.',
       about: {
+        dragon: { made: true, say: ['Somebody from Transmutation comes for one piece of shortbread, every evening, for a friend. She does not say which friend. I give her the corner.'] },
         tea: { made: true, say: ['I do the shortbread. The shortbread was fine. I have said that to four people with notebooks.', 'Alby cries in the pantry. He thinks I think it is onions.'] },
         college: { src: 'Lore/The College of Mages.md', say: ['Six deans, and not one of them has ever brought a plate back.'] },
         bill: { made: true, say: ['The meat for the high table used to come from over the river. The bridge went, and we had parsnips. Nobody up there has worked out why.'] },
       } },
   ];
 
+  const crateSeen = (key) => ({ do: (S, api) => { S.flags['crate:' + key] = true; if (S.flags['crate:lid'] && S.flags['crate:bowl']) api.reach('dragon', 2); if (S.flags['crate:his'] && S.flags['crate:hers']) api.reach('dragon', 3); } });
+  const BOUTS = [
+    ['ember', 'Something hot.', 'Hot. Lovely. It is only small. Do not leave it alone, darling, they grow if you leave them alone.', 'It goes out, crossly. There is a smell of toast.'],
+    ['puddle', 'Something wet.', 'Wet. It is no use throwing things. It will only say thank you.', 'It lies down, and is a puddle, and stays one.'],
+    ['pebble', 'Something heavy.', 'Heavy. You have all the time in the world with this one. It is the only thing you do have.', 'It sits down in several places at once.'],
+    ['draught', 'Something draughty.', 'Draughty. Tie your hat on. Tie yourself on, if you have something to tie.', 'A door shuts, a long way off, and the air is only air.'],
+  ];
+  const boutsWon = (S) => BOUTS.filter(([id]) => S.flags['bout:' + id]).length;
+  const boutMenu = () => ({ menu: [
+    ...BOUTS.map(([id, label, warn, after]) => ({ label, leave: true, then: [
+      { say: warn, made: true },
+      { who: '', say: 'He draws a circle without looking at it. Something stands up inside.' },
+      { battle: id, win: [
+        { who: '', say: after, made: true },
+        { do: (S, api) => { const first = !S.flags['bout:' + id]; S.flags['bout:' + id] = true; api.earn(first ? 200 : 50); } },
+        (S) => (S.quests.bouts === 1 && boutsWon(S) === 4 ? [
+          { say: 'All four! And you are still the same shape! I had a second-year who was not.', made: true, mood: 'pleased' },
+          { say: 'Here. That is out of the examination budget. You have been an examination.' },
+          { do: (S2, api) => { api.earn(400); api.setQuest('bouts', 2); api.shift('college', 1, 'Conjuration has somebody to stand there.'); } },
+        ] : [{ say: S.quests.bouts > 1 ? 'Oh, it does enjoy you. Fifty copper, for old times.' : ['', 'One. It did not even mind. They are not people, darling, they do not hold it against you.', 'Two. Look at you. You are hardly singed.', 'Three. There is one you are avoiding, darling, and it knows.', ''][boutsWon(S)] || 'Again whenever you like.', made: true }]),
+      ], lose: [
+        { do: (S, api) => { api.carriedOut('clinic', 5, 6, 3); api.heal(4); } },
+        { who: 'Tim Aboul', say: 'Conjuration, I take it. He always sends a note. It says "sorry, darling", and he has drawn a face on it.', made: true },
+        { who: '', say: 'He waves a hand over you, and you are more or less as you were. There is one bandage. It is mostly for him.' },
+      ] },
+    ] })),
+    { label: 'Not just now.', leave: true },
+  ] });
+  college.push(
+    { id: 'tim', map: 'clinic', x: 5, y: 5, dir: 0, name: 'Tim Aboul', faction: 'college',
+      look: { size: 'm', skin: '#e8b896', hair: '#e8b896', top: '#5f8a80', legs: '#4c5a66', coat: true, specs: true, beard: '#f4f2ee', cut: 'bald' },
+      talk: [(S, api) => {
+        const met = S.flags['met:tim'], today = Math.floor(S.clock / 24);
+        const mend = S.health > 0 ? [{ label: 'Can you do anything about this?', leave: true, then: S.flags.timDay === today ? [{ say: 'Twice in a day? No. That is not a treatment, that is a habit. Sleep on it.', made: true }] : [
+          { who: '', say: 'He looks at it, and waves a hand over it, the way you would wave to somebody across a street.', src: 'Lore/The College of Mages.md#places-inside' },
+          { do: () => { S.flags.timDay = today; api.heal(4); } },
+          { say: 'There. If it comes back, so should you.', made: true },
+        ] }] : [];
+        return [
+          { do: () => { S.flags['met:tim'] = true; } },
+          ...(met ? [{ say: 'Keep your voice down, if you would. And sit, if you are going to fall.', made: true }] : [
+            { say: 'Bumps and bruises, this floor. Surgery is up the stairs, which I have always thought was unkind.', src: 'Lore/Places/Restoration.md' },
+            { say: 'Quietly, please. I have somebody asleep.', src: 'NPC Sheets/Tim Aboul.md' },
+          ]),
+          askOr(mend),
+        ];
+      }],
+      shrug: 'I only know what is wrong with people. It is quite enough.',
+      about: {
+        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['We do bodies here. If it is your karma, we practise none of it. We are humans, you see.', 'People are very disappointed. You can see it in their shoulders. I can do something about shoulders.'] },
+        tea: { src: 'Sessions/Session Eleven.md', say: ['Sleeping willow. It is the bark. It would have dropped an elephant, and it dropped a man for a morning. I should like to write that up. I have been asked not to.'] },
+        sky: { made: true, say: ['I had forty of them in here with sunburn. In December. At night.'] },
+        moon: { src: 'NPC Sheets/Tim Aboul.md', say: ['I have had one patient in with that. Whatever did it was not a thing you could walk up to. That is as much as I can say, and it is as much as I know.'] },
+        party: { src: 'NPC Sheets/Tim Aboul.md', say: ['I gave one of them something to sleep on. I hope they are sleeping on it. I do not think they are.'] },
+        elementals: { made: true, say: ['Burns, chills, bruises, and one young man who was only very, very windswept. We put him in the corner till it stopped.'] },
+      } },
+    { id: 'brow', map: 'clinic', x: 9, y: 7, dir: 2, name: 'Student with no eyebrows', faction: 'college',
+      look: { size: 'm', skin: '#e09a80', hair: '#4a3a30', top: '#b8543a', legs: '#b8543a', robe: true, cut: 'tuft' },
+      talk: meet('brow', [
+        { say: 'I am fine. This is my normal face now.', made: true },
+        { say: 'It was a very small fire elemental. I left it for a minute. I went to get a sandwich.' },
+      ], { say: 'I am drawing them on tomorrow. I have not decided how I feel yet.' }),
+      shrug: 'I look surprised. I am not. I just do not know.',
+      about: {
+        elementals: { made: true, say: ['The hot one gets bigger if you do not keep at it. The wet one, you have to go right up to. The heavy one cracks. And I do not remember the other one. I remember being at the far end of the room.'] },
+        college: { made: true, say: ['Evocation is all feeling, they say. I felt all of it.'] },
+      } },
+    { id: 'eustace', map: 'labs', x: 8, y: 7, dir: 1, name: 'Eustace', faction: 'college',
+      look: { size: 's', skin: '#e8b08a', hair: '#d8743a', top: '#7a5a3a', legs: '#4a4038', coat: true, beard: '#d8743a', cut: 'tuft' },
+      talk: [(S, api) => {
+        const q = S.quests.dragon || 0, met = S.flags['met:eustace'];
+        const hello = met ? [] : [{ who: '', say: 'A gnome takes hold of your face by both cheeks, turns it to the light, and lets it go again, satisfied.', src: 'NPC Sheets/Eustace.md' }];
+        const seen = { do: () => { S.flags['met:eustace'] = true; } };
+        if (!q) return [seen, ...hello,
+          { say: 'You have eyes! Good! They will not help! There is a dragon in that crate, and it is invisible.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md', learn: ['dragon'] },
+          { who: 'Muriel', say: 'It is empty.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
+          { say: 'It LOOKS empty! What did I just say it was?', made: true },
+          { menu: [
+            { label: 'I will look at your crate.', leave: true, then: [{ do: () => api.setQuest('dragon', 1) }, { say: 'All the way round! And do not lean on it! It does not like to be leaned on!' }, { who: 'Muriel', say: 'It does not mind. It is a crate.' }] },
+            { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true },
+          ] }];
+        if (q === 1) return [seen, ...hello, { say: 'Well? Have you been all the way round? What is it doing?', made: true }, askOr([])];
+        if (q === 2 && !S.flags['crate:his']) return [seen, ...hello,
+          { say: 'The lid? What about the lid?', made: true },
+          { who: '', say: 'You say that the seal has dust on it. You say nobody has ever opened it.' },
+          { who: '', say: 'He looks over at Muriel, and then he pulls you down by the sleeve till you are his height.' },
+          { say: 'Twenty years I have wanted to make one. You cannot make one. You can only be sent one. And there it was, on the step, with my name on.' },
+          { say: 'If I open it and it is empty, then it is empty, and I had a dragon till I looked.' },
+          crateSeen('his'), { say: 'Do not tell her.' }];
+        if (q === 3) return [
+          { who: '', say: 'They are both looking at you. So, for all you know, is the crate.' },
+          { menu: [
+            { label: '"It is full."', leave: true, then: [
+              { do: () => { S.flags.dragonIs = 'full'; } },
+              { say: 'HA!', mood: 'pleased' }, { who: 'Muriel', say: 'Well. If it is full, then somebody ought to be feeding it.', made: true },
+              { who: '', say: 'She says it a little too fast. She has a saucer out of her pocket before he has finished dancing.' },
+            ] },
+            { label: '"It is empty."', leave: true, then: [
+              { do: () => { S.flags.dragonIs = 'empty'; } },
+              { who: 'Muriel', say: 'Thank you.', made: true }, { who: '', say: 'Nobody says anything for a while. Then all three of you look at the bowl. The water has gone down.' },
+              { who: 'Muriel', say: 'That is evaporation.' }, { say: 'It is a very THIRSTY evaporation!', mood: 'pleased' },
+              { who: '', say: 'She fills it up again. Neither of them says a word about it.' },
+            ] },
+            { label: '"Ask each other what you told me."', leave: true, then: [
+              { do: () => { S.flags.dragonIs = 'told'; } },
+              { who: '', say: 'It takes a minute. Then he says about the lid, to the floor. Then she says about the bowl, to the ceiling.' },
+              { say: 'You FED it?', mood: 'pleased' }, { who: 'Muriel', say: 'Only in case.', made: true },
+              { who: '', say: 'He takes hold of both her cheeks. She lets him.' },
+            ] },
+          ] },
+          { do: () => { api.earn(400); api.setQuest('dragon', 4); api.shift('college', 1, 'The bench has stopped arguing, and started again.'); } },
+          { who: '', say: 'You get two silver from each of them, for opposite reasons. As you go, something in the straw settles. It is probably the straw.' },
+        ];
+        return [seen, ...hello, { say: q === 2 ? 'I have said what I have said! Talk to her! Do not tell her what I said!' : ({ full: 'It has had shortbread! It has had TWO!', empty: 'We are not talking about it! It is going very well!', told: 'She does mornings. I do nights. It has never been so quiet in there. That is how you know it is happy!' })[S.flags.dragonIs], made: true }, askOr([])];
+      }],
+      shrug: 'I could build you something that knows! Give me a week!',
+      about: {
+        dragon: { made: true, say: (S) => (S.quests.dragon > 3 ? ['It is doing very well! Look at it! No, you cannot! That is how well!'] : ['You put your hand flat on the side, first thing in the morning. It is warm. Muriel says that is the furnace. It is on the OTHER side from the furnace!']) },
+        trains: { src: 'Lore/Places/Transmutation.md', say: ['We helped build the lines! Us! In here! There is a bend in one of them where I sneezed!'] },
+        college: { made: true, say: ['The other schools think about things. We have got a tool shop.'] },
+        elementals: { made: true, say: ['Conjuration gets them in. We make things for them to get into. Nobody asks which is harder.'] },
+        sky: { src: 'Lore/The College of Mages.md', say: ['There was a hole in the lawn all the way to the dungeons! We poured in sand, and it was stone before it got to the bottom! Nobody has even said it is a nice plug!'] },
+      } },
+    { id: 'muriel', map: 'labs', x: 11, y: 7, dir: 2, name: 'Muriel', faction: 'college',
+      look: { size: 'm', skin: '#dcc4b8', hair: '#4a5a7a', top: '#5a4a7a', legs: '#4a4060', coat: true, ears: true, specs: true, cut: 'bun' },
+      talk: [(S) => {
+        const q = S.quests.dragon || 0;
+        if (q === 2 && !S.flags['crate:hers']) return [
+          { say: 'What bowl?', made: true },
+          { who: '', say: 'You both look at the bowl.' },
+          { say: 'It is for a cat.' }, { who: '', say: 'You ask if there is a cat.' }, { say: 'No.' },
+          { say: 'It is empty. I have thought it through, and it is certainly empty. And I go home, and I lie there, and I think: but it has not had any water.' },
+          { say: 'It is a piece of shortbread and a saucer. It costs nothing to be wrong.' },
+          crateSeen('hers'), { say: 'Please do not tell him. He would be unbearable.' },
+        ];
+        if (q > 3) return [{ say: ({ full: 'Somebody had to take responsibility for it. For the crate.', empty: 'It is empty. It is thirsty, and it is empty.', told: 'Mornings. A saucer, and one piece. I have started saying good morning to it. In a purely general way.' })[S.flags.dragonIs], made: true }, askOr([])];
+        if (S.flags['met:muriel']) return [{ say: q === 1 ? 'Go round it as often as you like. It will be just as empty from the back.' : q === 2 ? 'Have you asked him about the lid? He goes a very odd colour.' : q === 3 ? 'Well, tell him. Tell us both. He is holding his breath.' : 'He is not wrong very often. It is only that he is wrong so loudly.', made: true }, askOr([])];
+        return [
+          { do: (S2) => { S2.flags['met:muriel'] = true; } },
+          { say: 'He will tell you there is a dragon in that. There is not. Otherwise he is quite the best transmuter here, and I check his sums.', src: 'NPC Sheets/Muriel.md', learn: ['dragon'] }, askOr([]),
+        ];
+      }],
+      shrug: 'I would want to measure it first.',
+      about: {
+        dragon: { made: true, say: (S) => (S.quests.dragon > 3 ? ['We have agreed on the feeding times. We have not agreed on anything else.'] : ['An invisible dragon and no dragon weigh the same, if the dragon is flying. He was so pleased when he thought of that.']) },
+        college: { src: 'Lore/The College of Mages.md', say: ['It is quiet at the end of the semester. You can hear which of the cauldrons is out of tune.'] },
+        trains: { src: 'Lore/Places/Transmutation.md', say: ['We did the metal. Evocation did the push. If you ask Evocation, they did the trains.'] },
+        maps: { src: 'NPC Sheets/Muriel.md', say: ['I made an ink once that lets the light through the paper. The mapmakers wanted it. I asked what for. They said, for the parts they were not sure about.'] },
+      } },
+    { id: 'fillibus', map: 'arena', x: 11, y: 4, dir: 0, name: 'Fillibus', faction: 'college',
+      look: { size: 'm', skin: '#d8b0a0', hair: '#c86a9a', top: '#e07a4a', legs: '#7a4a9a', robe: true, eyes: 'changing', cut: 'swept' },
+      talk: [(S, api) => {
+        const q = S.quests.bouts || 0, met = S.flags['met:fillibus'];
+        return [
+          { do: () => { S.flags['met:fillibus'] = true; } },
+          ...(met ? [{ say: q ? 'Darling! Which is it to be?' : 'Darling. You came back. People so often mean to.', made: true, mood: 'pleased' }] : [
+            { who: '', say: 'His head turns to look at you. It goes on turning. It comes round the other side, and his eyes are a different colour.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
+            { say: 'A visitor. And in such sensible shoes. I conjure things, darling, and then somebody has to stand in front of them, and everybody has gone home.', made: true, learn: ['elementals'] },
+            { say: 'Most important thing to remember: they\'re not people, darling.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
+          ]),
+          ...(q ? [{ menu: [{ label: 'A bout, please.', then: [boutMenu()], leave: true }, { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }]
+            : [{ menu: [
+              { label: 'I will stand there.', leave: true, then: [
+                { do: () => api.setQuest('bouts', 1) },
+                { say: 'Two silver each, and there are four. Every one of them has a little rule, and I shall tell you what it is, because I am not a monster. That is the other end of the room.', made: true },
+                boutMenu(),
+              ] },
+              { label: 'Ask about...', then: [{ ask: true }] }, { label: 'I would rather not.', leave: true },
+            ] }]),
+        ];
+      }],
+      shrug: 'I have simply no idea, darling. Isn\'t it restful?',
+      about: {
+        elementals: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['Keep the fire ones dry, keep the water ones away from trees, and never let either of them see you are bored.', 'A small one in a small cage is a weaker one. People hear that and feel sorry for it. Do not. It has never felt sorry for you.'] },
+        sky: { src: 'Player Materials/People You\'ve Met.md#fillibus', say: ['I had drunk something with a rainbow in it, darling, and I had no clothes on, and I talked the sun into stopping. One does not get many evenings like it.'] },
+        dragon: { made: true, say: ['Everybody asks me. I conjure, so I would know. I went and I looked, and I shall tell you exactly what I told them. It is a lovely crate.'] },
+        college: { src: 'Lore/The College of Mages.md', say: ['The room is bigger than the tower. The dungeons are bigger than the room. After that it is a matter for whoever is on duty.'] },
+        tea: { made: true, say: ['I never touch it. You have seen what I drink.'] },
+      } },
+    { id: 'jasper', map: 'arena', x: 15, y: 4, dir: 2, name: 'Sir Jasper Montgomery', faction: 'college',
+      look: { size: 'l', skin: '#8d95a8', hair: '#8d95a8', top: '#aab2c4', legs: '#7d8498', armour: true, cut: 'bald' },
+      talk: meet('jasper', [
+        { say: 'I was once alive.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
+        { who: '', say: 'He lets that settle. There is nobody in the armour. It has excellent manners all the same.' },
+        { say: 'I am now inventory.', src: 'NPC Sheets/Sir Jasper Montgomery.md' },
+      ], { say: 'They count me every spring. I hold up a hand.' }),
+      shrug: 'That was after my time. A good deal is.',
+      about: {
+        war: { made: true, say: ['I was in one. I could not tell you if it is the same one.'] },
+        college: { src: 'NPC Sheets/Sir Jasper Montgomery.md', say: ['I am down between "jars, assorted" and "ladder". I have asked to be moved. They are looking for the form.'] },
+        elementals: { made: true, say: ['The small windy one gets in at the visor, and hums. I have grown fond of it. Kindly do not tell it so.'] },
+        castle: { made: true, say: ['I had the honour of standing in its hall for ninety years. Nobody noticed when I began doing it on purpose.'] },
+      } },
+    { id: 'gloop', map: 'arena', x: 9, y: 5, dir: 1, name: 'Gloop Glorp McNulty', faction: null,
+      look: { size: 'm', skin: '#7ac46a', hair: '#7ac46a', top: '#5fa858', legs: '#5fa858', blob: true, hat: 'fedora', hatCol: '#4a4252', cut: 'bald' },
+      talk: meet('gloop', [
+        { who: '', say: 'A green blob in a fedora is smoking. A part of it takes the cigarette out, taps it, and puts it back.', src: 'NPC Sheets/Gloop Glorp McNulty.md' },
+        { say: 'McNulty. I find things out. I am between things.', made: true },
+      ], { say: 'You again. That is two sightings. Three is a pattern.' }),
+      shrug: 'If I knew that, somebody would owe me money.',
+      about: {
+        tea: { made: true, say: ['Not my case. Nobody has hired me. You want to know what bothers me? Nobody has hired me.'] },
+        party: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['I had a talk with the tall one. An elf with an interest in souls, on the way to a forest that is full of them. I told her what to watch out for. The bats. The pumas. The trees.', 'I told her the fairies are nice. They are nice.'] },
+        dragon: { made: true, say: ['Two witnesses. One says it is there, one says it is not. The one who says it is not has crumbs on her sleeve. I am only passing through.'] },
+        elementals: { made: true, say: ['The wet one and I do not get on. It is a texture thing.'] },
+      } },
+    { id: 'jeff', map: 'hall', x: 2, y: 3, dir: 1, name: 'Jeff', faction: 'college',
+      look: { size: 'm', skin: '#c98a5e', hair: '#e0762a', top: '#d8483a', legs: '#33425a', cut: 'swept' },
+      talk: meet('jeff', [
+        { who: '', say: 'He is jogging on the spot. Small wisps of fire come off him when he talks, and go out before they land.', src: 'NPC Sheets/Jeff.md' },
+        { say: 'Hey! Are you here for the cold plunge? You do not have to be on fire first. It helps!', src: 'Lore/The College of Mages.md' },
+      ], { say: 'Keep moving! That is basically the whole subject!' }),
+      shrug: 'Whoa. No idea! But I feel strongly about it!',
+      about: {
+        college: { src: 'Lore/The College of Mages.md', say: ['Evocation is not really a sitting-down school. You feel it, and it comes out, and then you say sorry to the curtains.'] },
+        elementals: { made: true, say: ['Fillibus lets me spot for the hot one! It is a great little guy! I know, I know. Not a guy.'] },
+        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['That is us, under there! A really gentle push! It is the hardest thing we do. The gentle part.'] },
+        sky: { made: true, say: ['I do fire. I am pretty good at fire. And then the SUN turned up, and I thought, okay. Okay. I will do some more reps.'] },
+        chits: { made: true, say: ['I am not allowed to hold them any more!'] },
+      } },
+  );
+
   const uses = {
     // the College
+    bedcurtain: [{ who: '', say: 'A curtain, drawn all the way round. Under it there is a pair of flip-flops, side by side, very neatly. He did not leave them like that. Somebody else did.', src: 'NPC Sheets/Snarfa.md' }],
+    medshelf: [{ who: '', say: 'Everything is labelled, in the same hand. "For bruises." "For worse bruises." "For people who say it is only a bruise."', made: true }],
+    furnace: [{ who: '', say: 'It has not been let go out since they were making parts for the railway. Somebody has put a pie on top of it.', made: true }],
+    cauldron: [{ who: '', say: 'It is green. As you look, it goes a slightly different green, to be polite.', made: true }],
+    glassbox: [{ who: '', say: 'Something in a glass box is halfway to being something else. It has nearly got wings, and then it has nearly got legs. It does not seem to mind.', src: 'Lore/Places/Transmutation.md' }],
+    darkroom: [{ who: '', say: 'A black curtain. There is a card on it. "DARK. If you open this, it is not dark, and it is your fault."', src: 'Lore/The College of Mages.md' }],
+    crystals: [{ who: '', say: 'Empty soul crystals, heaped up to the ceiling. One of them is a little brighter than the rest when you are near it. Then it is not.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' }],
+    dragoncrate: [(S) => (S.quests.dragon === 1 && !S.flags['crate:lid'] ? [
+      { who: '', say: 'A big crate, with straw at the foot of it. Between the slats it is dark. It is an ordinary sort of dark.' },
+      { who: '', say: 'The label has Eustace\'s name on it, and no other. There is a wax seal across the lid. It is whole, and there is dust on it.' },
+      { who: '', say: 'Nobody has ever opened it.' }, crateSeen('lid'),
+      { look: { id: 'dragoncrate', label: 'Listen at the slats', src: null, none: 'You hear a crate.', tiers: [[4, 'You hear breathing. You hold your breath. It stops.'], [8, 'You let your breath go. It does not start again straight away.']] } },
+    ] : [{ who: '', say: S.quests.dragon > 3 ? 'It is still shut. Somebody has put a small cushion next to it, on the outside.' : 'Between the slats it is dark. If there is anything in there, it is being very good.', made: true }])],
+    bowl: [(S) => [
+      { who: '', say: 'A saucer of water, and a corner of shortbread. It has been put where you would not see it from Eustace\'s side.', made: true },
+      ...(S.quests.dragon === 1 && !S.flags['crate:bowl'] ? [{ who: '', say: 'The water is fresh. There is a ring on the floor where it has stood, every night, for a good while.' }, crateSeen('bowl')] : []),
+    ]],
     crater: [
       { who: '', say: 'The road goes in on this side and comes out on that one. In between there is a hole, with a beam in it. Nobody has said who.', src: 'Lore/The College of Mages.md', mark: ['castle'] },
       { who: '', say: 'Somebody has put a chair at the edge, facing the hole. There is nobody in it.', made: true },
@@ -2617,6 +3016,12 @@ window.QT_WORLD = (() => {
     { id: 'chit', quest: 'chit', when: (S) => S.flags.bridged, mark: ['college'], learn: ['chits'], title: 'VISITORS WELCOME', from: 'The visitor desk, the public reading room, the College',
       body: 'The reading room is open to the public. We believe the public may not have heard. Come and ask for a book. Bring your own reason.',
       tag: 'New for the game', note: 'The reading room, its visitor desk and how chits work are canon. The mix-up, and everybody in it but Martha, are made up.' },
+    { id: 'dragon', quest: 'dragon', when: (S) => S.flags.bridged, mark: ['college'], learn: ['dragon'], title: 'SECOND OPINION WANTED', from: 'The bench, Transmutation, the College',
+      body: 'On a crate, containing an invisible dragon. (It does not. M.) It does. Fair pay from both of us. (It is empty. Bring a coat, it is cold in here at night. M.)',
+      tag: 'New for the game', note: 'The crate, and what each of them thinks is in it, are from Alistrassa\'s side session. The lid, the bowl and how it is settled are made up. The game does not say what is in it, because it does not know.' },
+    { id: 'bouts', quest: 'bouts', when: (S) => S.flags.bridged, mark: ['college'], learn: ['elementals'], title: 'SOMEBODY TO STAND THERE', from: 'Fillibus, Conjuration, the College',
+      body: 'My students have all gone home, and the things have not, and they get bored, darling. Two silver a bout. Wear something you do not love.',
+      tag: 'New for the game', note: 'Fillibus, his arena and his elementals are canon. The bouts, and what each of the four can do, are made up. Their dice are the vault\'s Conjured Thing.' },
     { id: 'pin', title: 'YOUR FLYER HERE', from: 'The custom',
       body: 'Anyone can pin a flyer. You do not need an introduction. Take one and the job is yours.',
       tag: 'How the game grows', note: 'New jobs arrive as flyers. This one is waiting for the next.' },
@@ -2632,6 +3037,18 @@ window.QT_WORLD = (() => {
       'An old standing chit sends drains to anyone who asks about the Red Line. Somebody called Sedge has had your book since autumn. Look for them in the reading room.',
       'Nobody can cancel a standing chit. You can write another on top of it. Get a clean quarto from Martha Woolsworth in Procurement, and take it to Crisp in the tube room.',
       'Done. Anyone who asks about the Red Line will get an answer.',
+    ] },
+    dragon: { name: 'The invisible dragon', stages: [
+      '',
+      'Eustace and Muriel, in Transmutation, have a crate. He says there is an invisible dragon in it. She says it is empty. Look at the crate, and all round it.',
+      'The crate has never been opened, and somebody has been leaving water out. Ask Muriel about the bowl, and Eustace about the lid.',
+      'He has never opened it, in case it is empty. She feeds it every night, in case it is not. Neither of them knows about the other. Settle it.',
+      'Done. The crate is still shut.',
+    ] },
+    bouts: { name: 'Bouts', stages: [
+      '',
+      'Fillibus, in the Conjuration arena, needs somebody to stand in front of things. There are four, and each has a rule of its own. Beat one of each.',
+      'Done. You can go back for a bout whenever you like.',
     ] },
     pot: { name: 'The pot', stages: [
       '',
@@ -2714,6 +3131,8 @@ window.QT_WORLD = (() => {
       'Drinking against somebody: each side adds up Constitution, and the first to 24 falls over last. You may use Charisma and Wisdom once each.',
       'At the College: everybody but Martha Woolsworth, the standing chit about the Red Line, the books, the porters\' book, Mr Crome\'s form, and how the rooms are laid out. Which spire stands where, apart from Evocation and Abjuration.',
       'That the poisoned pot was washed by a porter. Who poured it, and for whom, is the table\'s to find out, and the game does not know.',
+      'What Tim Aboul, Fillibus, Eustace, Muriel, Jeff, Sir Jasper and Gloop Glorp say, past the few lines the log has. The bowl by the crate.',
+      'The four rules the elementals fight by: one grows, one cannot be thrown at, one cracks, and one puts you somewhere else.',
       'Every tune and every sound.',
       'That any Drau hears the lute. The vault has only one who did.',
       'The walking stick, the lantern, and every price except an ale being copper.',
@@ -2744,6 +3163,14 @@ window.QT_WORLD = (() => {
   // their lines are their players'. Snow never outlasts the fall, so nobody
   // talks about yesterday's.
   const smalltalk = { made: true, lines: {
+    tim: { rain: 'Slips. There will be slips. I have put out four chairs.', storm: 'If anyone asks you to hold a rod up in this, for their studies, say no, and send them to me.', wind: 'Grit in the eye. All day. It is always the same bit of grit, I sometimes think.', snow: 'Wrists. You wait. Everybody puts a hand out.' },
+    brow: { rain: 'I never knew what they were for. They were for this. It goes straight in.', storm: 'It would be nice to look worried about it.', wind: 'My whole forehead can feel it.', snow: 'It lands on me, and I look delighted. I cannot help it.' },
+    eustace: { rain: 'It is getting in! It is getting in through the roof I fixed!', storm: 'Four of these, and a big enough jar! That is all I am asking!', wind: 'It blows down the furnace and the furnace likes it! Look at it! Stand back!', snow: 'Every one is different! Every one! And nobody is even checking the work!' },
+    muriel: { rain: 'It is not getting in through the roof. It is getting in through what he did to the roof.', storm: 'He has a jar on the windowsill. I have taken the lid away twice.', wind: 'I have weighted down everything that matters, and him.', snow: 'I put a blanket over the crate. It is a cold corner. For a crate.' },
+    fillibus: { rain: 'I hear it is raining, darling. We have not had weather in here since the accident.', storm: 'That one is not mine. I should be so proud if it were.', wind: 'A cousin of my little draughty one, I expect. They do visit.', snow: 'Is it? How chic. I shall have my eyes done to match.' },
+    jasper: { rain: 'I shall remain indoors. One has seams.', storm: 'I was struck, once, in the courtyard. I have pointed north ever since.', wind: 'I believe I am whistling. I do apologise.', snow: 'I stood guard in it, in my day. In the morning they had to dig out four of us, and one was a statue.' },
+    gloop: { rain: 'It rained. It always does, where I work. I brought it with me.', storm: 'Bad night to be out. Good night to be asking who was.', wind: 'It keeps putting my cigarette out. I am starting to take it personally.', snow: 'Snow is good for my trade. Everybody signs it.' },
+    jeff: { rain: 'It just hisses! I am like a kettle! It is honestly great!', storm: 'Do NOT race it. I raced it.', wind: 'Wind day! Nobody stands behind me on a wind day!', snow: 'I went for a run, and there is a path now! Everybody is using my path!' },
     carver: { rain: 'It finds every mistake you ever made, rain. It runs down it and points.', storm: 'I am up a ladder, holding a chisel, under an arch. Go on. Say something.', wind: 'I cut the R, and the dust went in my eye, and that is why it is a B.', snow: 'It has filled in all my letters. It says nothing now. It looks better.' },
     tibb: { rain: 'It is heavier when it is wet. It is more of a hacky puddle.', storm: 'Orsa says we should go in. We have a streak!', wind: 'I kick it and it comes back. I do not need Orsa at all.', snow: 'We lost it. It is white. I do not know why it is white.' },
     orsa: { rain: 'I could keep it off us. It is on the syllabus. It is on the second syllabus.', storm: 'We are the tallest thing on a lawn. I have told Tibb. Tibb says we have a streak.', wind: 'It is not cheating if it is weather.', snow: 'No two are the same. I have checked nine. I was told to stop.' },

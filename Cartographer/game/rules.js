@@ -39,6 +39,8 @@ window.QT_RULES = (() => {
   const band = (c) => ['No harm done.', 'A glancing hit.', 'A solid hit.', 'A bad one.', 'Near enough to fatal.'][Math.min(c, 4)];
   const stepUp = (n) => LADDER[Math.min(LADDER.length - 1, LADDER.indexOf(n) + 1)];
 
+  const stepDown = (n) => LADDER[Math.max(0, LADDER.indexOf(n) - 1)];
+
   /** The die that answers a physical attack: Constitution, or the better of two for Faerie's Grace. */
   function defence(hero) {
     if (hero.grace) return hero.dice.pro >= hero.dice.ins ? 'pro' : 'ins';
@@ -56,8 +58,13 @@ window.QT_RULES = (() => {
     const f = {
       def, hero, dice: { ...def.dice }, clicks: 0, dropped: false,
       ez: def.zone, pz: def.start, used: {}, guard: false, edge: false, footing: false, shield: false, dazed: 0, lit: false,
-      moved: false, handled: false,
+      moved: false, handled: false, stung: true,
     };
+    // Four rules a thing can bring with it, each one line in world.js:
+    //   grows    its Prowess steps up for every turn nobody harms it, and drops back when somebody does
+    //   through  thrown things go straight through it
+    //   cracks   its Constitution steps down each time it is harmed
+    //   blows    when it has had its turn at you, you are a zone away
     const end = def.yield || def.dead;
     f.end = end;
     f.near = () => f.pz === f.ez;
@@ -66,7 +73,9 @@ window.QT_RULES = (() => {
     f.pro = () => (hero.giggle ? stepUp(hero.dice.pro) : hero.dice.pro);
 
     const hurtFoe = (n, out) => {
-      f.clicks += n;
+      f.clicks += n; f.stung = true;
+      if (def.grows && f.dice.pro > def.dice.pro) { f.dice.pro = def.dice.pro; if (f.clicks < end) out.push({ say: def.grows.down }); }
+      if (def.cracks && f.dice.con > 4 && f.clicks < end) { f.dice.con = stepDown(f.dice.con); out.push({ say: `${def.cracks} Its Constitution is a d${f.dice.con} now.` }); }
       if (def.drop && !f.dropped && f.clicks >= def.drop.at && f.clicks < end) { f.dropped = true; f.dice = { ...def.drop.dice }; out.push({ say: def.drop.text }); }
     };
     /** Injury and the state of the ground, for a proactive roll. */
@@ -85,7 +94,7 @@ window.QT_RULES = (() => {
       if (f.near()) o.push({ id: 'hit', label: 'Attack', hint: `Prowess d${f.pro()} against Constitution d${f.dice.con}${f.engulfed() ? ', engulfed' : ''}${edge}` });
       else {
         const s = throwStat();
-        o.push({ id: 'throw', label: def.throw.label, hint: `${STAT[s]} d${s === 'pro' ? f.pro() : hero.dice.int} against Constitution d${f.dice.con}${edge}` });
+        o.push({ id: 'throw', label: def.throw.label, hint: def.through ? 'It would go straight through' : `${STAT[s]} d${s === 'pro' ? f.pro() : hero.dice.int} against Constitution d${f.dice.con}${edge}` });
       }
       if (f.tricks().length) o.push({ id: 'try', label: 'Try something', hint: 'One idea for each stat. Each works once.' });
       o.push({ id: 'guard', label: 'Defend', hint: 'Advantage on your next resistance roll this round' });
@@ -117,6 +126,7 @@ window.QT_RULES = (() => {
         if (hero.health < 4) f.pz = to;
         return { events: out, done: hero.health >= 4 };
       }
+      if (id === 'throw' && def.through) { out.push({ say: def.through }); return { events: out, done: true }; }
       if (id === 'hit' || id === 'throw') {
         const stat = id === 'hit' ? 'pro' : throwStat(), die = stat === 'pro' ? f.pro() : hero.dice[stat];
         const mode = netMode([f.edge ? 1 : 0, id === 'hit' && f.engulfed() ? -1 : 0, id === 'hit' && !hero.armed ? -1 : 0, hinder(stat)]);
@@ -163,6 +173,10 @@ window.QT_RULES = (() => {
 
     f.enemyTurn = () => {
       const out = [];
+      if (def.grows) {
+        if (!f.stung && f.dice.pro < 20) { f.dice.pro = stepUp(f.dice.pro); out.push({ say: `${def.grows.up} Its Prowess is a d${f.dice.pro} now.` }); }
+        f.stung = false;
+      }
       if (f.dazed > 0) { f.dazed -= 1; out.push({ say: pick(def.dazedLines) }); f.guard = false; return out; }
       if (!seesStraight()) { out.push({ say: pick(def.trip.lines) }); f.guard = false; return out; }
       if (!f.near()) {
@@ -171,10 +185,11 @@ window.QT_RULES = (() => {
         if (def.slow || !f.near()) { f.guard = false; return out; }
       }
       swing(out);
+      if (def.blows && hero.health < 4) { f.pz = f.ez > 0 ? f.ez - 1 : f.ez + 1; out.push({ say: def.blows }); }
       return out;
     };
     return f;
   }
 
-  return { STAT, PROACTIVE, LADDER, d, explode, roll, netMode, adjustDC, clicksFor, band, stepUp, defence, fight };
+  return { STAT, PROACTIVE, LADDER, d, explode, roll, netMode, adjustDC, clicksFor, band, stepUp, stepDown, defence, fight };
 })();

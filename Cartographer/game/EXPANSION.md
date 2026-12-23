@@ -553,11 +553,12 @@ Each step can be played when it is done.
 5. **The Red Line, second half.** *Built.* The depot, the oldest street, the
    library and the manor, with the bridge job (three ways to get a car) and "The
    blank on the map" (four endings). Ellis's shop is not built.
-6. **The College, first half.** *Built.* The bridge can be crossed. The gate, the
-   quad, the long hall, the reading room, Procurement, the tube room and the mess
-   hall, with "A visitor's chit" (three endings) and "The pot".
-   **Second half:** the clinic, the labs and the arena, with "The invisible
-   dragon" and "Bouts".
+6. **The College.** *Built.* The bridge can be crossed. The gate, the quad, the
+   long hall, the reading room, Procurement, the tube room, the mess hall, the
+   clinic, the labs and the arena. The jobs are "A visitor's chit" (three
+   endings), "The pot", "The invisible dragon" (three endings) and "Bouts" (four
+   fights, each with a rule of its own). Abjuration, Divination and the way on to
+   the Castle are shut.
 7. **The Shire by rail.**
 8. **Under the City.**
 

@@ -72,6 +72,9 @@ step in its map's `enter`. `S.marks` then holds `'ink'` or `'off'`.
   or `winnie`. `S.flags.bridged` says the gap in the bridge is filled.
   `S.flags.chitTo` is where the College sends anybody who asks about the Red
   Line: `book`, `sedge` or `people`.
+- An enemy can bring one rule of its own: `grows`, `through`, `cracks` or
+  `blows`. They are explained in `rules.js`, and `rule` is the line that tells
+  the player.
 - `{ drink: { foe, die, target, label }, win, lose }` is a drinking match.
 
 ## After each session

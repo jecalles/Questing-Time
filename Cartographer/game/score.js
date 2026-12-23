@@ -137,6 +137,9 @@ window.QT_SCORE = (() => {
     reading: [{ n: 'brown', lp: 200, v: 0.08, sway: [0.1, 0.3] }, { fx: 'page', every: [3, 11], v: 0.5 }, { fx: 'tick', every: [1, 1], v: 0.3 }, { fx: 'tube', every: [14, 34], v: 0.25 }],
     tubes: [{ n: 'pink', bp: 300, q: 1.2, v: 0.14, sway: [0.21, 0.5] }, { fx: 'tube', every: [1.5, 5], v: 0.6 }, { fx: 'thunk', every: [3, 9], v: 0.5 }, { fx: 'stamp', every: [5, 16], v: 0.4 }],
     mess: [{ n: 'brown', lp: 240, v: 0.1, sway: [0.1, 0.3] }, { fx: 'kettle', every: [12, 28], v: 0.5 }, { fx: 'clink', every: [4, 12], v: 0.4 }, { fx: 'crackle', every: [0.2, 1.1], v: 0.4 }],
+    clinic: [{ n: 'brown', lp: 200, v: 0.07, sway: [0.1, 0.3] }, { fx: 'tick', every: [1, 1], v: 0.3 }, { fx: 'clink', every: [6, 16], v: 0.3 }, { fx: 'page', every: [9, 22], v: 0.3 }],
+    labs: [{ n: 'brown', lp: 280, v: 0.16, sway: [0.13, 0.4] }, { fx: 'crackle', every: [0.1, 0.5], v: 0.5 }, { fx: 'bubble', every: [0.4, 1.8], v: 0.5 }, { fx: 'hammer', every: [8, 20], v: 0.25 }, { fx: 'tone', every: [6, 15], v: 0.35 }],
+    arena: [{ n: 'brown', lp: 180, v: 0.18, sway: [0.05, 0.6] }, { fx: 'tone', every: [2.5, 7], v: 0.5 }, { fx: 'drip', every: [5, 14], v: 0.4 }, { fx: 'farfire', every: [9, 26], v: 0.5 }],
     paper: [{ n: 'brown', lp: 200, v: 0.06, sway: [0.1, 0.3] }],
   };
 
@@ -160,7 +163,11 @@ window.QT_SCORE = (() => {
     bump: [{ w: 'sine', f: [130, 80], d: 0.09, v: 0.4 }],
     door: [{ n: 'pink', bp: [500, 900], q: 3, d: 0.16, v: 0.3 }, { w: 'sine', f: [120, 70], t: 0.15, d: 0.1, v: 0.45 }],
     road: [0, 0.28, 0.56, 0.84].map((t, k) => ({ n: 'pink', bp: 850, q: 0.8, t, d: 0.07, v: 0.8 - k * 0.15 })),
-    // the College
+    // the College. "They hummed at a natural frequency."
+    tone: [{ w: 'sine', f: 440, a: 0.3, d: 1.6, v: 0.1 }, { w: 'sine', f: 660, t: 0.12, a: 0.4, d: 1.5, v: 0.06 }, { w: 'sine', f: 1100, t: 0.2, a: 0.4, d: 1.1, v: 0.025 }],
+    bubble: [{ w: 'sine', f: [220, 520], d: 0.09, v: 0.25 }],
+    splash: [{ n: 'white', bp: [900, 2600], q: 0.8, a: 0.02, d: 0.35, v: 0.35 }, { w: 'sine', f: [320, 140], d: 0.18, v: 0.25 }],
+    rumble: [{ n: 'brown', lp: 160, a: 0.05, d: 0.8, v: 0.7 }, { w: 'sine', f: [70, 45], d: 0.5, v: 0.4 }],
     tube: [{ n: 'pink', bp: [300, 1500], q: 2.5, a: 0.08, d: 0.45, v: 0.4 }, { n: 'brown', lp: 300, t: 0.4, d: 0.08, v: 0.4 }],
     thunk: [{ w: 'sine', f: [140, 70], d: 0.12, v: 0.55 }, { n: 'pink', bp: 700, q: 0.8, d: 0.05, v: 0.3 }],
     stamp: [{ w: 'sine', f: [110, 60], d: 0.08, v: 0.55 }, { n: 'white', bp: 1800, q: 1, d: 0.03, v: 0.2 }],
@@ -228,7 +235,7 @@ window.QT_SCORE = (() => {
   };
 
   // What the ground sounds like underfoot, by the art it is drawn with.
-  const ground = { cobble: 'step-stone', cobble2: 'step-stone', rlstreet: 'step-stone', yard: 'step-stone', brick: 'step-stone', bridge: 'step-wood', floor: 'step-wood', floor_broken: 'step-wood', door: 'step-wood', quadstone: 'step-stone', plug: 'step-stone', woodhall: 'step-wood' };
+  const ground = { cobble: 'step-stone', cobble2: 'step-stone', rlstreet: 'step-stone', yard: 'step-stone', brick: 'step-stone', bridge: 'step-wood', floor: 'step-wood', floor_broken: 'step-wood', door: 'step-wood', quadstone: 'step-stone', plug: 'step-stone', woodhall: 'step-wood', labfloor: 'step-stone', arenafloor: 'step-stone' };
 
   return { instruments, tunes, places, weather, fx, ground };
 })();
