@@ -370,9 +370,9 @@ sharp.
 
 ## The save, the player and the public page
 
-Asked for by Ash, 23 December. None of these waits for a chapter, but the first
-two should come before the third: once strangers are playing, a change to the
-save or to how people look has to carry their games with it.
+Asked for by Ash, 23 December. None of these waits for a chapter, but the public
+page comes last: once strangers are playing, a change to the save or to how
+people look has to carry their games with it.
 
 ### One save
 
@@ -418,6 +418,50 @@ people in code, so each choice is a few numbers handed to `art.js`.
 The art is the larger half: every choice has to be drawn facing four ways,
 walking, and as a portrait.
 
+### The landing screen
+
+Now the title sits over a still view of the square. In its place: the whole city,
+seen from a hilltop a long way off, with the party in the foreground looking out
+over it.
+
+**The view**, back to front, each layer sliding a little against the next as the
+picture drifts slowly from side to side:
+
+1. Sky, with the hour's light, the moon of the night, and the game's own weather.
+2. Far hills, and the coast.
+3. The city as the Cartographer has it: the river, the Castle, the College's six
+   spires, the hill with the Tanners and the money on it, and the Red Line, small
+   and lit. The broken bridge has a gap in it, unless your save has mended it.
+4. Things that move: a train on its line, smoke, birds, lamps and windows coming
+   on at dusk.
+5. The hilltop: grass, one tree, the party.
+
+It follows your clock. With no save it is evening, because that is when the
+windows come on.
+
+**The party**, each doing something that is already theirs. The person's player
+says yes to it, or changes it:
+
+| Who | What they might be doing | From |
+| --- | --- | --- |
+| Alistrassa | Cutting a rune, with her lens to it. Looks up at the College | Her sheet |
+| Bob | Sitting hunched in the robe, dropping ash. Once in a long while he stands up straight, and is enormous | His sheet: they have seen him do it once |
+| Ember | Out at the edge, taking something to pieces | Her sheet: tools and reagents |
+| Iter | Under the parasol, sunglasses on, facing away from the light | Her sheet |
+| Lark | Counting squirrels. There are five. One is on Pudge | Her sheet |
+| Pudge | Standing very still with the club on his shoulder | His sheet |
+| Winkel | Writing a note on the golem's leg | His sheet |
+
+Nobody speaks. All seven are here even though they are not together in the
+story: this is a picture of the party, not a place in the world.
+
+- The menu sits clear of the faces, and works on a phone held upright, where the
+  picture crops to the city and whoever is nearest.
+- It holds still for anybody who has asked for less motion.
+- It draws in code like everything else. Most of it is the art agent's, with the
+  hour, the weather and the save handed over by `engine.js`.
+- One frame of it makes the picture for when the link is shared.
+
 ### The public page
 
 When it is ready, put the game on Vercel, at `qt.aeldritch.com`, where anybody
@@ -440,7 +484,7 @@ Before it goes up:
 1. John is happy for the game to be public, not only playable by the table.
 2. Each player is happy for their character, and their quotes from the logs, to
    be on a public page. Their permission so far is for how they look in the game.
-3. The one-save and creator work above is done.
+3. The save, the creator and the landing screen above are done.
 4. It has been played through on a real phone, and in Safari and Firefox.
 
 ## What the game leaves alone
@@ -486,8 +530,8 @@ Each new place brings its own music and background with it. The ideas under
 [Faces, names, light and comforts](#faces-names-light-and-comforts) have no step
 of their own yet.
 
-Then, when it is ready: **one save**, **the character creator** and **the public
-page**, in that order. See
+Then, when it is ready: **one save**, **the character creator**, **the landing
+screen** and **the public page**, in that order. See
 [The save, the player and the public page](#the-save-the-player-and-the-public-page).
 
 ## Decisions
