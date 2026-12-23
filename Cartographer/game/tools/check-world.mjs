@@ -93,8 +93,37 @@ for (const [id, m] of Object.entries(W.maps)) {
 }
 for (const k of text.matchAll(/mark: \[([^\]]*)\]/g)) for (const id of k[1].match(/\w+/g) || []) if (!W.places[id]) no('a mark names no place:', id);
 
-const cited = new Set([...text.matchAll(/src: '((?:[^'\\]|\\.)*)'/g)].map((k) => k[1].replace(/\\'/g, "'").split('#')[0]));
+// Asking: every subject and every answer is real, and somebody can teach you each one.
+const taught = new Set();
+for (const k of text.matchAll(/learn: \[([^\]]*)\]/g)) for (const id of k[1].match(/\w+/g) || []) { taught.add(id); if (!W.topics[id]) no('nothing to learn called', id); }
+for (const id of Object.keys(W.topics)) {
+  if (W.places[id]) no('subject', id, 'has the same name as a place');
+  if (!taught.has(id)) no('subject', id, 'is never learned');
+  if (!W.npcs.some((n) => n.about && n.about[id])) no('subject', id, 'is known to nobody');
+}
+let answers = 0;
+for (const n of W.npcs) {
+  if (n.about && !n.shrug) no(n.id, 'has no shrug');
+  for (const [id, a] of Object.entries(n.about || {})) {
+    answers++;
+    if (!W.topics[id] && !W.places[id]) no(n.id, 'is asked about something that does not exist:', id);
+    if (!a.src && !a.made) no(n.id, 'on', id, 'says neither src nor made');
+    if (typeof a.say === 'function') for (const n2 of [0, 99]) {
+      // a new game, and one where everything is finished and everybody likes you
+      const S = { flags: {}, items: {}, marks: {}, known: {}, quests: Object.fromEntries(Object.keys(W.quests).map((q) => [q, n2])), align: Object.fromEntries(Object.keys(W.factions).map((f) => [f, Math.min(n2, 4)])) };
+      const got = a.say(S, { has: () => !!n2 });
+      if (!Array.isArray(got) || !got.length || got.some((s) => typeof s !== 'string')) no(n.id, 'on', id, 'has nothing to say in some games');
+    }
+    if (!a.then && typeof a.say !== 'function' && !(Array.isArray(a.say) && a.say.length)) no(n.id, 'on', id, 'has nothing to say');
+  }
+}
+
+// Conditions in scripts name real factions and real jobs.
+for (const k of text.matchAll(/\.align\.(\w+)/g)) if (!W.factions[k[1]]) no('a condition names a faction that does not exist:', k[1]);
+for (const k of text.matchAll(/\.quests\.(\w+)/g)) if (!W.quests[k[1]]) no('a condition names a job that does not exist:', k[1]);
+
+const cited = new Set([...text.matchAll(/src: (?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/g)].map((k) => (k[1] || k[2]).replace(/\\'/g, "'").split('#')[0]));
 for (const f of cited) if (!existsSync(join(vault, f))) no('cited but not in the vault:', f);
 
-console.log(`${Object.keys(W.maps).length} maps, ${W.npcs.length} people, ${cited.size} vault pages cited, ${bad} problem${bad === 1 ? '' : 's'}`);
+console.log(`${Object.keys(W.maps).length} maps, ${W.npcs.length} people, ${answers} answers, ${cited.size} vault pages cited, ${bad} problem${bad === 1 ? '' : 's'}`);
 process.exit(bad ? 1 : 0);

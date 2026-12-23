@@ -305,8 +305,9 @@ Each step can be played when it is done.
 1. **The map and the sound.** *Built.* The map screen, pencil and ink, travel by
    the hour, a clock with nights, and the score. The road, Hamlet and the lake
    are on it.
-2. **Ask about.** The new conversation list, tried first on the people who are
-   already in the game.
+2. **Ask about.** *Built*, for the fifteen people who are already in the game.
+   Places on your map can be asked about, and so can people and things you have
+   heard of. Some answers change when a job is done or a faction warms to you.
 3. **The party's camp.** The map, the characters, and logged quotes only.
    Approved lines are added as players send them.
 4. **The Red Line, first half.** Bill's block, the Well and the corners, with

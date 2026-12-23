@@ -56,7 +56,7 @@
       copper: W.start.copper, items: { ...W.start.items }, flags: {}, quests: {}, align,
       map: W.start.map, x: W.start.x, y: W.start.y, dir: W.start.dir,
       ale: 0, kit: Math.floor(Math.random() * 6), lit: false, giggle: false,
-      clock: 8, seed: Math.floor(Math.random() * 1e9), marks: {}, walked: [],
+      clock: 8, seed: Math.floor(Math.random() * 1e9), marks: {}, walked: [], known: {}, heard: {},
     };
   }
   function save() { if (!S) return; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { /* private window */ } }
@@ -66,6 +66,7 @@
       if (s && s.v === 1 && W.races[s.race] && W.maps[s.map]) {
         // saves from before there was a map or a clock
         if (!s.marks) { s.marks = {}; s.walked = []; s.clock = 8; s.seed = Math.floor(Math.random() * 1e9); for (const f of W.flyers) if (f.quest && s.quests[f.quest]) for (const id of f.mark || []) s.marks[id] = 'pencil'; }
+        if (!s.known) { s.known = {}; s.heard = {}; for (const f of W.flyers) if (f.quest && s.quests[f.quest]) for (const id of f.learn || []) s.known[id] = 1; for (const i of Object.keys(s.items)) for (const id of (W.items[i] || {}).learn || []) s.known[id] = 1; }
         return s;
       }
     } catch (e) { /* no storage */ }
@@ -105,6 +106,12 @@
     const fresh = (ids || []).filter((id) => !S.marks[id]);
     for (const id of fresh) S.marks[id] = 'pencil';
     if (fresh.length && has('map')) { SND.fx('pencil'); toast(`You pencil in ${listed(fresh.map(named))}.`); }
+  }
+  /** You have heard of these, and can ask people about them from now on. */
+  function learn(ids) {
+    const fresh = (ids || []).filter((id) => !S.known[id]);
+    for (const id of fresh) S.known[id] = 1;
+    if (fresh.length) toast(`Something to ask about: ${listed(fresh.map((id) => W.topics[id].name.replace(/^The /, 'the ')))}.`);
   }
   /** You are standing in these. They go on in ink. */
   function ink(ids) {
@@ -181,7 +188,7 @@
     P.dir = dir;
     const nx = P.x + DIRS[dir][0], ny = P.y + DIRS[dir][1], c = cell(cur, nx, ny);
     if (solid(c) || npcAt(cur, nx, ny)) {
-      if (c && c.bump && !gone(c) && performance.now() - lastBump > 1800) { lastBump = performance.now(); SND.fx('bump'); const b = (cur.bumps || {})[c.bump] || 'Not this way.'; toast(b.say || b); pencil(b.mark); }
+      if (c && c.bump && !gone(c) && performance.now() - lastBump > 1800) { lastBump = performance.now(); SND.fx('bump'); const b = (cur.bumps || {})[c.bump] || 'Not this way.'; toast(b.say || b); pencil(b.mark); learn(b.learn); }
       return;
     }
     P.moving = true; P.tx = nx; P.ty = ny;
@@ -206,7 +213,7 @@
     if (!n && c && c.counter) n = npcAt(cur, fx + DIRS[P.dir][0], fy + DIRS[P.dir][1]);
     if (n) { n.dir = 3 - P.dir; return script(n.def.talk, n.def); }
     if (c && c.use && !gone(c)) {
-      if (c.use === 'sign') { const t = (cur.signs || {})[`${fx},${fy}`]; if (t) script([{ who: '', say: t.say || t, mark: t.mark }]); return; }
+      if (c.use === 'sign') { const t = (cur.signs || {})[`${fx},${fy}`]; if (t) script([{ who: '', say: t.say || t, mark: t.mark, learn: t.learn }]); return; }
       if (W.uses[c.use]) script(W.uses[c.use]);
     }
   }
@@ -250,8 +257,9 @@
   let advance = null, closer = null, focusBox = null;
 
   function toast(text) {
-    const tEl = $('#toast');
-    tEl.textContent = text; tEl.hidden = false;
+    const tEl = $('#toast'), now = performance.now();
+    // several things said in the same moment share one toast
+    tEl.textContent = !tEl.hidden && now - toast.at < 80 ? `${tEl.textContent} ${text}` : text; tEl.hidden = false; toast.at = now;
     clearTimeout(toast.t); toast.t = setTimeout(() => { tEl.hidden = true; }, 3400);
   }
   function refreshHud() {
@@ -423,6 +431,7 @@
     give(id) {
       S.items[id] = (S.items[id] || 0) + 1; SND.fx('take'); refreshHud();
       if (id === 'map') toast('You sit down and ink in where you have been. Press M, or the Map button, to open it.');
+      learn(W.items[id].learn);
     },
     buy(id, price) {
       if (!api.pay(price)) return [{ who: '', say: 'You are short.' }];
@@ -468,7 +477,7 @@
         const who = st.who !== undefined ? st.who : npc ? npc.name : '';
         const sense = npc && npc.faction && st.who === undefined && can('ancient') ? TIERS[S.align[npc.faction]] : '';
         const voice = !who ? null : npc && st.who === undefined ? [hash(npc.id), npc.look.size] : [hash(who), 'm'];
-        pencil(st.mark);
+        pencil(st.mark); learn(st.learn);
         await say(who, typeof st.say === 'function' ? st.say(S) : st.say, sense, voice);
         continue;
       }
@@ -485,6 +494,7 @@
       if (st.look) { dlg.hidden = true; await run((await look(st.look)).map((text) => ({ who: '', say: text, src: st.look.src })), npc); continue; }
       if (st.battle) { dlg.hidden = true; const r = await battle(st.battle); await run(r === 'win' ? st.win : st.lose, npc); continue; }
       if (st.sum) { dlg.hidden = true; const r = await wearDown(st.sum); await run(r === 'win' ? st.win : st.lose, npc); continue; }
+      if (st.ask) { dlg.hidden = true; await askAbout(npc); dlg.hidden = false; continue; }
       if (st.shop) { dlg.hidden = true; await shop(st.shop); continue; }
       if (st.open === 'board') { dlg.hidden = true; await board(); continue; }
       if (st.open && st.open.startsWith('codex')) { dlg.hidden = true; await menu('codex'); continue; }
@@ -616,6 +626,34 @@
     drawFight(ctx, f, t, { VW, VH, floor, hero: lookFor(S.race, S.kit, has('sunglasses')) });
   }
 
+  // --------------------------------------------------------------- asking
+  const subject = (id) => (W.topics[id] || W.places[id]).name;
+  /** Everything you know enough to ask about, and what this person makes of it. */
+  async function askAbout(npc) {
+    const about = npc.about || {};
+    let all = false, last = null;
+    for (;;) {
+      const known = [...Object.keys(W.topics).filter((id) => S.known[id]), ...Object.keys(W.places).filter((id) => S.marks[id])];
+      const yes = known.filter((id) => about[id]), no = known.filter((id) => !about[id]);
+      const id = await openPanel('ask', (el, done, onClose) => {
+        onClose(() => done());
+        const chip = (k) => { const heard = S.heard[`${npc.id}:${k}`]; return h('button', { type: 'button', class: heard ? 'heard' : '', 'data-first': k === last, text: subject(k), onclick: () => done(k), 'aria-label': subject(k) + (heard ? ', asked already' : '') }); };
+        el.append(h('h2', { text: 'Ask about' }), h('p', { class: 'kicker', text: npc.name }),
+          yes.length ? h('div', { class: 'chips' }, yes.map(chip)) : h('p', { class: 'kicker', text: known.length ? 'Nothing you know of seems to interest them.' : 'You have not heard about anything yet. Read signs, take flyers, buy an ale.' }),
+          no.length && all ? h('div', {}, h('h3', { text: 'They may not know' }), h('div', { class: 'chips' }, no.map(chip))) : '',
+          h('div', { class: 'acts' }, no.length && !all ? h('button', { type: 'button', class: 'quiet', text: 'Something else', onclick: () => { all = true; done('more'); } }) : '', h('button', { type: 'button', class: 'quiet', text: 'That is all', onclick: () => done() })));
+      });
+      if (!id) return;
+      if (id === 'more') continue;
+      SND.fx('pick'); last = id; S.heard[`${npc.id}:${id}`] = 1;
+      const a = about[id], lines = a && a.say && (typeof a.say === 'function' ? a.say(S, api) : a.say);
+      if (!a) await run([{ say: npc.shrug }], npc);
+      else if (a.then) await run(a.then, npc);
+      else await run(lines.map((text, i) => ({ say: text, ...(i === lines.length - 1 ? { mark: a.mark, learn: a.learn } : {}) })), npc);
+      dlg.hidden = true; save();
+    }
+  }
+
   // -------------------------------------------------------------- the map
   // The sheet is drawn on the stage, and a panel beside it lists what is on
   // it. `chart` is what is on screen; null when the map is folded away.
@@ -742,7 +780,7 @@
           h('h3', { text: f.title }), h('p', { class: 'body', text: f.body }), h('p', { class: 'from', text: f.from }),
           h('p', { class: 'tag', text: f.tag }), h('p', { class: 'note', text: f.note }));
         if (f.quest) card.append(stage === 0
-          ? h('button', { type: 'button', text: 'Take this flyer', onclick: () => { api.setQuest(f.quest, 1); pencil(f.mark); save(); done(); } })
+          ? h('button', { type: 'button', text: 'Take this flyer', onclick: () => { api.setQuest(f.quest, 1); pencil(f.mark); learn(f.learn); save(); done(); } })
           : h('p', { class: 'stamp', text: stage >= W.quests[f.quest].stages.length - 1 ? 'DONE' : 'YOURS' }));
         wall.append(card);
       }

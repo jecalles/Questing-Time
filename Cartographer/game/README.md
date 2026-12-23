@@ -32,6 +32,11 @@ table's) or `made: true` (it was invented for the game, and is the GM's to
 keep, rewrite or strike). NPC wording is always a draft; the facts under it
 are cited. The same split is shown in the game, under Sheet, then Notes.
 
+You can ask most people about things. A subject is a place on your map, or one
+of the `topics` in world.js that a line, sign, flyer or rumour has taught you
+(`learn: ['id']`). Each person's answers are in their `about` list, and `shrug`
+is what they say to everything else.
+
 For now the party's characters never speak in the game. They show up as what
 they left behind and what other people saw, taken from the session logs.
 EXPANSION.md plans for them to appear, with their players' approval.
