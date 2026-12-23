@@ -511,10 +511,14 @@ windows come on.
 | --- | --- | --- |
 | Alistrassa | Cutting a rune, with her lens to it. Looks up at the College | Her sheet |
 | Bob | Sitting hunched in the robe, in wet grass, dropping ash. Once in a long while he stands up straight, and is enormous | His sheet: they have seen him do it once |
-| Iter | Under the parasol, sunglasses on, facing away from the light | Her sheet |
+| Iter | Under the parasol, sunglasses on, facing away from the light. Now and then she turns a hand over, her head glows, and mushrooms come up round her hem, let out spores and go back | Her sheet |
 | Lark | Counting squirrels. There are five. One is on Pudge | Her sheet |
-| Pudge | On guard, facing us, with both hands on the club. Now and then he puts it over his shoulder, and looks about him | His sheet |
-| Winkel | At the left end, writing a note. His golem is behind the fire | His sheet |
+| Pudge | Sitting on a log by the fire, facing us, with the bone over his knees. Now and then he puts another log on | His sheet |
+| Winkel | Beside his golem, behind the fire, writing down what it does | His sheet |
+
+From left to right on a wide screen: a leather pack, Alistrassa, the tree, Lark,
+Lark's rucksack, Pudge, the fire, the golem and Winkel, two squirrels, Bob, Iter.
+The rucksack is from Lark's sheet; the leather pack is made up, and nobody's.
 
 Nobody speaks. All six are here even though they are not together in the story:
 this is a picture of the party, not a place in the world. Ember was in it until
