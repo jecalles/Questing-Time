@@ -1595,7 +1595,7 @@ window.QT_ART = (() => {
     if (sp.glasses) dm.w = 8; // tall, not broad
     const side = dir === 1 || dir === 2, flip = dir === 2;
     const K = tones(sp.skin), H = tones(sp.hair), T = tones(sp.top), bare = sp.tattoo ? mix(sp.skin, '#1c1420', 0.5) : null, L = tones(bare || (sp.hooves ? mix(sp.hair, '#c08a5c', 0.25) : sp.legs)), boot = bare ? '#9a9aa8' : sp.hooves ? '#3a2834' : mix(sp.legs, '#5b2f2a', 0.62);
-    const SL = sp.club ? K : bare ? tones(mix(sp.skin, '#1c1420', 0.25)) : T; // what the arms are in: sleeves, or nothing
+    const SL = sp.club ? K : sp.coat ? ['#a7b0c8', '#ccd4e2', '#e9edf4', '#ffffff'] : bare ? tones(mix(sp.skin, '#1c1420', 0.25)) : T; // what the arms are in: sleeves, or nothing
     const pal = { S: K[2], s: K[1], c: mix(sp.skin, '#ff6f7c', 0.42), H: H[2], h: H[1], i: H[3], E: '#3a2440' };
     if (shut) pal.E = K[1];
     const foot = oy + 23, dip = f ? 1 : 0;                      // the body drops a pixel into each stride
@@ -1640,6 +1640,11 @@ window.QT_ART = (() => {
     }
     if (sp.apron && dir === 3) R(g, bx, by + dm.body - 2, bw, 1, '#fbf3df');
     if (!sp.robe && !sp.apron) R(g, bx, by + dm.body - 1, bw, 1, L[0]); // a belt
+    if (sp.coat) { // a white coat, open down the front, over whatever they came in
+      const C = ['#a7b0c8', '#d3dae6', '#f1f4f8', '#ffffff'], hh = dm.body + Math.min(3, dm.leg - 1);
+      if (dir === 0) { const gap = Math.max(2, bw - 6), a = (bw - gap) >> 1; R(g, bx, by, a, hh, C[2]); R(g, bx, by, 1, hh, C[3]); R(g, bx + bw - a, by, a, hh, C[2]); R(g, bx + bw - 1, by, 1, hh, C[1]); R(g, bx + a - 1, by + 1, 1, hh - 1, C[1]); R(g, bx + bw - a, by + dm.body - 2, a, 1, C[1]); }
+      else { R(g, bx, by, bw, hh, C[2]); R(g, bx, by, bw, 1, C[3]); R(g, bx + bw - 1, by + 1, 1, hh - 1, C[1]); if (dir === 3) R(g, bx + (bw >> 1), by + dm.body - 1, 1, hh - dm.body + 1, C[0]); else bp(bw - 1, 1, 1, dm.body - 1, T[2]); }
+    }
     // arms swing against the legs
     const an = dm.body - 1;
     if (!side) {
@@ -1674,6 +1679,12 @@ window.QT_ART = (() => {
       else { hp(4, 8, 6, 2, B[2]); hp(5, 10, 5, 2, B[2]); hp(6, 12, 3, 1, B[1]); hp(7, 8, 3, 1, B[3]); hp(4, 9, 1, 2, B[1]); }
     }
     if (sp.shades && dir !== 3) { if (dir === 0) { R(g, hx + 1, hy + 6, 8, 1, '#2b2140'); R(g, hx + 1, hy + 6, 3, 2, '#2b2140'); R(g, hx + 6, hy + 6, 3, 2, '#2b2140'); R(g, hx + 2, hy + 6, 1, 1, '#8f86c8'); R(g, hx + 7, hy + 6, 1, 1, '#8f86c8'); } else { hp(3, 6, 7, 1, '#2b2140'); hp(6, 6, 4, 2, '#2b2140'); hp(7, 6, 1, 1, '#8f86c8'); } }
+    if (sp.specs && dir !== 3) { const at = dir === 0 ? [[1, 4], [6, 4]] : [[6, 4]], F = '#5a4668'; for (const [i, w] of at) { hp(i, 5, w - 1, 1, F); hp(i, 8, w - 1, 1, F); hp(i - 1, 6, 1, 2, F); hp(i + w - 1, 6, 1, 2, F); } if (dir === 0) R(g, hx + 5, hy + 6, 1, 1, F); }
+    if (sp.hat === 'pointed') { // it has been sat on, and put right, more than once
+      const B = tones(sp.hatCol || '#54469a'), rows = [[4, 2], [4, 3], [3, 4], [3, 4], [2, 6], [2, 6], [1, 8], [1, 8]], bend = side ? -1 : 1;
+      rows.forEach(([i, w], j) => { const o = j < 2 ? bend * 2 : j < 4 ? bend : 0; hp(i + o, j - 6, w, 1, B[2]); hp(i + o, j - 6, Math.max(1, w >> 2), 1, B[3]); hp(i + o + w - 1, j - 6, 1, 1, B[1]); });
+      hp(1, 1, 8, 1, '#e2b04a'); hp(-2, 2, 14, 2, B[2]); hp(-1, 2, 8, 1, B[3]); hp(-1, 4, 12, 1, B[0]);
+    }
     if (sp.hat === 'straw') {
       const B = PAL.thatch;
       hp(1, -2, 8, 5, B[3]); hp(2, -3, 6, 1, B[4]); hp(1, -2, 2, 3, B[4]); hp(8, -1, 1, 3, B[2]); hp(1, 1, 8, 1, '#c8584a');
@@ -1747,6 +1758,7 @@ window.QT_ART = (() => {
     if (sp.robe) { for (let i = 0; i < 6; i++) { R(g, 17 + i, 40 + i, 3, 2, T[3]); R(g, 28 - i, 40 + i, 3, 2, T[1]); } }
     else if (sp.apron) { R(g, 15, 42, 18, 6, '#fbf3df'); R(g, 31, 42, 2, 6, '#dccdc8'); R(g, 16, 38, 2, 5, '#fbf3df'); R(g, 30, 38, 2, 5, '#dccdc8'); }
     else { R(g, 18, 39, 12, 2, T[3]); R(g, 19, 41, 10, 1, T[1]); }
+    if (sp.coat) for (const m of [-1, 1]) for (let y = 38; y < 48; y++) { const a = 5 + Math.max(0, 44 - y) * 0.25, b = Math.min(sw - 1, 6 + (y - 37) * 2.6); for (let i = Math.round(a); i <= b; i++) R(g, 24 + m * i, y, 1, 1, i < a + 2 ? '#d3dae6' : m < 0 ? (i > b - 2 ? '#ffffff' : '#f1f4f8') : i > b - 3 ? '#b9c2d6' : '#e3e8f0'); }
     if (sp.club) { for (const [x, m] of [[6, 1], [36, -1]]) { R(g, x, 41, 7, 7, T[m > 0 ? 3 : 1]); R(g, x, 44, 7, 1, T[0]); } for (let i = 0; i < 8; i++) R(g, 16 + i * 2, 41 + i, 3, 2, T[0]); R(g, 21, 44, 2, 2, GOLD); for (const [x, y] of [[28, 44], [30, 45], [32, 44], [31, 46]]) R(g, x, y, 1, 1, '#6fb4e8'); }
     if (sp.mould) { R(g, 17, 37, 14, 3, '#fffdf6'); for (let x = 17; x < 31; x += 2) R(g, x, 40, 1, 1, '#fffdf6'); for (const [x, y, c] of [[12, 43, 1], [13, 44, 0], [34, 42, 1], [28, 45, 0], [20, 44, 1]]) R(g, x, y, 1, 1, c ? '#8f8690' : '#4a4350'); }
     if (sp.cloak) { const C = tones(sp.cloak); for (let i = 0; i < 8; i++) { R(g, 9 + i, 39 - (i >> 1), 5, 9 + (i >> 1), C[i < 4 ? 2 : 3]); R(g, 34 - i, 39 - (i >> 1), 5, 9 + (i >> 1), C[i < 4 ? 1 : 2]); } for (let y = 38; y < 48; y += 2) { R(g, 20, y, 1, 1, C[3]); R(g, 27, y, 1, 1, C[1]); } }
@@ -1795,6 +1807,8 @@ window.QT_ART = (() => {
     else if (cut === 'tuft') { cap((x) => (edge(x - 24) > side ? cy + 2 : cy - 8 + ((x * 3) % 5) * 0.6)); for (const [x, y, q] of [[21, -15, 4], [26, -17, 5]]) blob(g, x, cy + y, q * 0.7, q, (i) => (i < x ? H[3] : H[2])); }
     else cap((x) => (edge(x - 24) > side ? cy + 3 : cy - 7 + ((x * 3 + seed % 5) % 6) * 0.5 - (x > 27 ? 2 : 0)));
     if (sp.shades) { R(g, 13, ey - 1, 22, 2, '#2b2140'); for (const x of [14, 26]) { R(g, x, ey - 1, 8, 6, '#2b2140'); R(g, x + 1, ey, 3, 1, '#8f86c8'); R(g, x + 1, ey + 1, 1, 2, '#6a5fa8'); } }
+    if (sp.specs) { const F = '#5a4668'; for (const x of [14, 26]) { R(g, x, ey - 2, 8, 1, F); R(g, x, ey + 6, 8, 1, F); R(g, x - 1, ey - 1, 1, 7, F); R(g, x + 8, ey - 1, 1, 7, F); R(g, x + 6, ey - 1, 1, 2, '#e4fbff'); } R(g, 23, ey, 2, 1, F); }
+    if (sp.hat === 'pointed') { const B = tones(sp.hatCol || '#54469a'); for (let y = 0; y < cy - 7; y++) { const u = (y + 1) / (cy - 7), q = 2 + u * (rx - 2.4), x0 = 24 + (1 - u) ** 2 * 8; for (let x = Math.round(x0 - q); x <= x0 + q; x++) R(g, x, y, 1, 1, pick4(B, 2.5 - ((x - x0) / q) * 1.1 + ((y + (x >> 2)) % 9 === 0 ? -0.6 : 0))); } R(g, Math.round(24 - rx + 1), cy - 9, Math.round(rx * 2 - 2), 2, '#e2b04a'); R(g, 22, cy - 10, 4, 4, '#ffe08a'); blob(g, 24, cy - 6, 21, 3.2, (x, y) => (y > cy - 5 ? B[0] : x < 22 ? B[3] : B[2])); }
     if (sp.hat === 'straw') { const B = PAL.thatch; blob(g, 24, cy - 10, 11, 9, (x, y) => (y > cy - 7 ? null : (x + y) % 3 === 0 ? B[2] : x < 21 ? B[4] : x > 30 ? B[2] : B[3])); R(g, 13, cy - 9, 22, 2, '#c8584a'); blob(g, 24, cy - 6, 22, 3.2, (x, y, k) => (y > cy - 5 ? B[1] : (x + y * 2) % 5 === 0 ? B[2] : x < 24 ? B[4] : B[3])); }
     if (sp.hat === 'cap') { const B = tones(sp.hatCol || '#c2452f'); blob(g, 24, cy - 7, rx + 1.6, 10, (x, y, k) => (y > cy - 5 ? null : x === 24 || edge(x - 24) === 7 ? B[1] : lit(B, x, y, k, 2.4))); blob(g, 25, cy - 4, 14, 2.6, (x, y) => (y > cy - 4 ? B[0] : B[2])); R(g, 23, cy - 18, 3, 2, B[3]); }
     if (sp.glasses) { for (const x of [14, 27]) { R(g, x, ey - 2, 7, 1, GOLD); R(g, x, ey + 6, 7, 1, '#b98f3c'); R(g, x - 1, ey - 1, 1, 7, GOLD); R(g, x + 7, ey - 1, 1, 7, '#b98f3c'); R(g, x + 5, ey, 1, 2, '#e4fbff'); } R(g, 22, ey, 4, 1, GOLD); blob(g, 36, ey - 7, 4, 4, (x, y, k) => (k > 0.55 ? GOLD : x + y < 36 + ey - 7 ? '#d6f8ff' : '#6fd8f0')); R(g, 35, ey - 3, 1, 2, GOLD); } // and one of the spare lenses, slid up
