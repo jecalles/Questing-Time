@@ -414,14 +414,16 @@ people look has to carry their games with it.
 
 ### One save
 
-There is one autosave, and no list of slots.
+**Built.** `save.js` has it, and `tools/check-saves.mjs` loads one save of every
+older kind. There is one autosave, and no list of slots.
 
-| | Now | Then |
+| | Before | Now |
 | --- | --- | --- |
 | Saving | The game saves itself in the browser, in one slot, as you play | The same, with a small sign on the Sheet that says when it last saved |
 | Coming back | "Continue as..." on the title screen | The same, with the day, the place and the look of the character |
 | Starting again | "New adventurer" replaces the save without a word, and so does "Start over" in the Notes | Both ask first, and name who will be lost. The old save goes only when the new character walks into the square |
-| Old saves | Filled in when they are missing something newer | The same, tested against a kept copy from each public version |
+| Old saves | Filled in when they are missing something newer | The same, tested against a kept copy of each shape a save has had |
+| Two tabs | The last one to save wins | If one of them starts somebody new, the other says so and stops saving |
 | No storage (a private window) | The game plays, and forgets | The same, and the title screen says so |
 
 A save belongs to one browser on one device. Carrying it to another would need
@@ -429,8 +431,11 @@ accounts, which are not planned.
 
 ### Making your character
 
-Now you give a name and choose a race, and your clothes are picked at random.
-The new creator shows your character as you change them: the figure from the
+**The screen is built;** the art session is drawing the choices, and each appears
+on the screen once `art.js` has it (`BODY`, `bodyFor` and `heroLook`). Until then
+only your clothes change.
+
+The creator shows your character as you change them: the figure from the
 world, turning round, beside the talking portrait.
 
 It borrows its shape from the one in `trip-planner` (`docs/PORTRAITS.md` there),

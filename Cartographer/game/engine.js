@@ -54,32 +54,22 @@
   }
 
   // ================================================================= state
-  const SAVE = 'qt-board-save-v1';
-  let S = null;
-  function newState(name, race) {
-    const align = {};
-    for (const [id, f] of Object.entries(W.factions)) align[id] = 1 + (f.kin.includes(race) ? 1 : 0);
-    return {
-      v: 1, name, race, dice: { ...W.races[race].dice }, health: 0, tokens: 0,
-      copper: W.start.copper, items: { ...W.start.items }, flags: {}, quests: {}, align,
-      map: W.start.map, x: W.start.x, y: W.start.y, dir: W.start.dir,
-      ale: 0, kit: Math.floor(Math.random() * 6), lit: false, giggle: false,
-      clock: 8, seed: Math.floor(Math.random() * 1e9), marks: {}, walked: [], known: {}, heard: {},
-    };
-  }
-  function save() { if (!S) return; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { /* private window */ } }
-  function load(raw) {
-    try {
-      const s = raw || JSON.parse(localStorage.getItem(SAVE) || 'null');
-      if (s && s.v === 1 && W.races[s.race] && W.maps[s.map]) {
-        // saves from before there was a map or a clock
-        if (!s.marks) { s.marks = {}; s.walked = []; s.clock = 8; s.seed = Math.floor(Math.random() * 1e9); for (const f of W.flyers) if (f.quest && s.quests[f.quest]) for (const id of f.mark || []) s.marks[id] = 'pencil'; }
-        if (!s.known) { s.known = {}; s.heard = {}; for (const f of W.flyers) if (f.quest && s.quests[f.quest]) for (const id of f.learn || []) s.known[id] = 1; for (const i of Object.keys(s.items)) for (const id of (W.items[i] || {}).learn || []) s.known[id] = 1; }
-        return s;
-      }
-    } catch (e) { /* no storage */ }
-    return null;
-  }
+  // save.js has the shape of a saved game, and where it is kept.
+  const KEEP = window.QT_SAVE;
+  // How you look: a few whole numbers, each a place in one of art.js's lists. Until it has them, only your clothes change.
+  const BODY = window.QT_ART.BODY || { cloth: ['Pink', 'Green', 'Yellow', 'Blue', 'Orange', 'Purple'].map((name) => ({ name })) };
+  const bodyFor = window.QT_ART.bodyFor || ((race, kit) => ({ cloth: kit % 6 }));
+  const heroLook = window.QT_ART.heroLook || ((race, body, shades) => lookFor(race, body.cloth || 0, shades));
+  const myLook = () => heroLook(S.race, S.body, has('sunglasses'));
+  let S = null, elsewhere = false; // `elsewhere`: another tab has started somebody new, and this one must not write over them
+  function save() { if (S && !elsewhere) KEEP.write(S); }
+  const load = (raw) => { try { return KEEP.fill(W, raw || KEEP.read(), bodyFor); } catch (e) { return null; } };
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEEP.KEY || !S || elsewhere || !e.newValue) return;
+    try { if (JSON.parse(e.newValue).seed === S.seed) return; } catch (x) { return; }
+    elsewhere = true; toast(`Somebody new has started in another tab. ${S.name} is no longer being saved here.`);
+  });
+  for (const [on, ev] of [[window, 'pagehide'], [document, 'visibilitychange']]) on.addEventListener(ev, () => { if (mode === 'world' && !busy && (ev === 'pagehide' || document.hidden)) save(); });
   const has = (id) => (S.items[id] || 0) > 0;
   const holdsPlan = () => !!(cur && cur.plan && has(W.plans[cur.id].item));
   const race = () => W.races[S.race];
@@ -391,11 +381,11 @@
     for (const n of m.npcs) if (here(n)) { const px = n.px == null ? n.x * TS : n.px, py = n.py == null ? n.y * TS : n.py; things.push({ y: py + 14, draw: () => figure(n, Math.round(px) - cx, Math.round(py) - cy) }); }
     for (const p of peers.values()) if (p.m === m.id) {
       p.px += (p.x * TS - p.px) * 0.2; p.py += (p.y * TS - p.py) * 0.2;
-      things.push({ y: p.py + 13, draw: () => { ctx.globalAlpha = 0.92; blitChar(ctx, lookFor(p.r, p.k, false), p.d, 0, p.px - cx, p.py - cy); ctx.globalAlpha = 1; } });
+      things.push({ y: p.py + 13, draw: () => { ctx.globalAlpha = 0.92; blitChar(ctx, heroLook(p.r, p.o, false), p.d, 0, p.px - cx, p.py - cy); ctx.globalAlpha = 1; } });
     }
     {
       const f = P.moving ? [1, 0, 2, 0][Math.floor(P.step) % 4] : 0;
-      things.push({ y: P.py + 14, draw: () => blitChar(ctx, lookFor(S.race, S.kit, has('sunglasses')), P.dir, f, P.px - cx, P.py - cy) });
+      things.push({ y: P.py + 14, draw: () => blitChar(ctx, myLook(), P.dir, f, P.px - cx, P.py - cy) });
     }
     things.sort((a, b) => a.y - b.y);
     for (const th of things) th.draw();
@@ -835,7 +825,7 @@
 
   function drawBattle(t) {
     const f = bat.f, floor = VH - (panel.hidden ? 0 : panel.getBoundingClientRect().height / SC);
-    drawFight(ctx, f, t, { VW, VH, floor, hour: S.clock % 24, weather: weatherNow(), hero: lookFor(S.race, S.kit, has('sunglasses')) });
+    drawFight(ctx, f, t, { VW, VH, floor, hour: S.clock % 24, weather: weatherNow(), hero: myLook() });
   }
 
   // ------------------------------------------------------------- drinking
@@ -1098,7 +1088,7 @@
         body.scrollTop = 0;
       };
       const sheet = () => [
-        h('h2', { text: S.name }), h('p', { class: 'kicker', text: `${race().name}. ${race().blurb}` }),
+        h('div', { class: 'who' }, headshot(S), h('div', {}, h('h2', { text: S.name }), h('p', { class: 'kicker', text: `${race().name}. ${race().blurb}` }))),
         h('div', { class: 'stats' }, STATS.map((s) => h('div', { class: 'stat' }, h('span', { text: STAT[s] }), h('b', { text: 'd' + S.dice[s] })))),
         h('p', { text: `Health: ${HEALTH[S.health]}. Determination Tokens: ${S.tokens}. Purse: ${coin(S.copper)}.` }),
         h('h3', { text: 'Abilities' }),
@@ -1106,6 +1096,7 @@
         h('h3', { text: 'Alignment' }),
         ...Object.entries(W.factions).map(([id, f]) => h('p', {}, h('strong', { text: `${f.name}: ${TIERS[S.align[id]]}. ` }), f.text)),
         h('h3', { text: 'Tonight' }), h('p', { text: `${today()}. ${moonNow().text}. ${moonNow().gives}` }),
+        h('p', { class: 'small', text: elsewhere ? 'Not being saved: somebody new has started in another tab.' : KEEP.said() }),
       ];
       const bag = () => {
         const ids = Object.keys(S.items).filter(has);
@@ -1152,55 +1143,94 @@
         h('h3', { text: 'From the vault' }), h('ul', {}, W.notes.canon.map((t) => h('li', { text: t }))),
         h('h3', { text: 'Made up for the game' }), h('ul', {}, W.notes.made.map((t) => h('li', { text: t }))),
         h('h3', { text: 'Rulings the game had to make' }), h('ul', {}, W.notes.open.map((t) => h('li', { text: t }))),
-        h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet danger', text: 'Start over with a new adventurer', onclick: () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } S = null; done('restart'); } })),
+        h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet danger', text: 'Start over with a new adventurer', onclick: () => { save(); done('restart'); } })),
       ];
       draw();
       pager = { show, turn: (by) => show(TABS[(TABS.findIndex(([id]) => id === tab) + by + TABS.length) % TABS.length][0]) };
-    }).then((v) => { if (v === 'restart') title(); });
+    }).then((v) => { if (v === 'restart') title(true); });
   }
 
   // --------------------------------------------------------------- title
   let view = {}; // what the hilltop looks out on: the day you left it, or an evening
-  function title() {
-    mode = 'title'; cur = maps.square; $('#hud').hidden = true;
+  /** A 48 by 48 face for a save or for somebody not started yet. */
+  function headshot(who) {
+    const c = h('canvas', { class: 'face', width: 48, height: 48, 'aria-hidden': 'true' });
+    c.getContext('2d').drawImage(portrait(heroLook(who.race, who.body, !!(who.items && who.items.sunglasses)), 'calm'), 0, 0);
+    return c;
+  }
+  const whereabouts = (s) => `Day ${CHART.dayOf(s.clock)}. ${W.maps[s.map].name}.`;
+  const LABELS = { build: 'Build', skin: 'Skin', hair: 'Hair', beard: 'Beard', tint: 'Hair colour', cloth: 'Clothes', worn: 'Wearing' };
+  /** How many there are to choose from, and what one of them is called. */
+  const choices = (k, r) => (typeof BODY[k] === 'number' ? BODY[k] : (Array.isArray(BODY[k]) ? BODY[k] : BODY[k][r] || []).length);
+  /** The screen where you say who you are. `back` is what to do instead. */
+  function creator(el, done, back) {
+    const roll = (n) => Math.floor(Math.random() * n), any = (r) => Object.fromEntries(Object.keys(BODY).map((k) => [k, roll(choices(k, r))]));
+    const races = Object.keys(W.races); let chosen = races[roll(races.length)], body = any(chosen), turned = 0;
+    const figure = h('canvas', { class: 'figure', width: 128, height: 160, role: 'img', 'aria-label': 'Your character, turning round' }), bust = h('div', { class: 'bust' });
+    const info = h('div', { class: 'raceinfo' }), rows = h('div', { class: 'looks' });
+    const grid = h('div', { class: 'races' }, Object.entries(W.races).map(([id, r]) => h('button', { type: 'button', 'data-r': id, text: r.name, onclick: () => { chosen = id; for (const k of Object.keys(body)) body[k] = Math.min(body[k], choices(k, id) - 1); draw(); } })));
+    const paint = () => {
+      const g = figure.getContext('2d'), n = reduced ? 0 : Math.floor(turned / 6) % 4, step = reduced ? 0 : [0, 1, 0, 2][turned % 4];
+      g.imageSmoothingEnabled = false; g.clearRect(0, 0, 128, 160); blitChar(g, heroLook(chosen, body, false), [0, 1, 3, 2][n], step, 32, 88, 4);
+    };
+    const change = (k, by) => { const n = choices(k, chosen); body[k] = (body[k] + by + n) % n; SND.fx('next'); draw(); };
+    for (const k of Object.keys(BODY)) rows.append(h('button', { type: 'button', class: 'pick', 'data-pick': k, onclick: (e) => change(k, e.target.closest('.less') ? -1 : 1) }));
+    const draw = () => {
+      for (const b of grid.children) b.setAttribute('aria-pressed', b.dataset.r === chosen);
+      for (const b of rows.children) {
+        const k = b.dataset.pick, n = choices(k, chosen), at = body[k], list = BODY[k], one = Array.isArray(list) ? list[at] : null, hex = one ? one.hex : k === 'skin' ? list[chosen][at] : null;
+        const word = one ? one.name : '';
+        b.setAttribute('aria-label', `${LABELS[k]}: ${word || `${at + 1} of ${n}`}. Left and right change it.`);
+        b.replaceChildren(h('span', { class: 'what', text: LABELS[k] }), h('span', { class: 'less', text: '\u2039' }),
+          h('span', { class: 'is' }, hex ? h('i', { class: 'swatch', style: `background:${hex}` }) : null, word ? h('b', { text: word }) : h('span', { class: 'pips' }, Array.from({ length: n }, (_, i) => h('i', { class: i === at ? 'on' : '' })))), h('span', { class: 'more-of', text: '\u203a' }));
+      }
+      const r = W.races[chosen];
+      info.replaceChildren(h('p', { text: r.blurb }),
+        h('div', { class: 'stats' }, STATS.map((s) => h('div', { class: 'stat' }, h('span', { text: STAT[s] }), h('b', { text: 'd' + r.dice[s] })))),
+        h('p', { class: 'small', text: r.abilities.length ? r.abilities.map((a) => W.abilities[a].name).join(', ') : 'No racial abilities.' }));
+      bust.replaceChildren(headshot({ race: chosen, body })); paint();
+    };
+    const nameIn = h('input', { id: 'hero-name', type: 'text', maxlength: 16, autocomplete: 'off', placeholder: 'Stranger', 'aria-label': 'Your name' });
+    el.classList.remove('front'); el.classList.add('creator');
+    el.replaceChildren(h('h2', { text: 'Who reads the Board?' }),
+      h('div', { class: 'mirror' }, figure, bust, h('button', { type: 'button', text: 'Surprise me', onclick: () => { chosen = races[roll(races.length)]; body = any(chosen); SND.fx('rattle'); draw(); } })),
+      h('div', { class: 'choices' }, h('label', { for: 'hero-name', text: 'Name' }), nameIn, grid, info, rows, h('p', { class: 'small', text: 'Your race sets your dice. How you look changes nothing but how you look.' })),
+      h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Walk into the square', onclick: () => {
+        elsewhere = false; S = KEEP.fresh(W, (nameIn.value || 'Stranger').trim().slice(0, 16) || 'Stranger', chosen, body); done();
+      } }), h('button', { type: 'button', class: 'quiet', text: 'Back', onclick: back })));
+    closer = back; el.scrollTop = 0;
+    pager = { show() {}, turn: (by) => { const b = document.activeElement.closest('.pick'); if (b) change(b.dataset.pick, by); else moveFocus(by); } };
+    draw(); el.querySelector('[data-pick]').focus({ preventScroll: true });
+    const tick = setInterval(() => { if (!figure.isConnected) return clearInterval(tick); turned++; paint(); }, 170);
+  }
+  function title(again) {
+    mode = 'title'; S = null; cur = maps.square; $('#hud').hidden = true;
     const saved = load();
     view = saved ? { hour: saved.clock % 24, weather: WX.at(saved.clock, maps.square), moon: moonNow(saved), bridged: !!saved.flags.bridged } : { moon: moonNow() };
     SND.wake();
     openPanel('title', (el, done) => {
-      const pickRace = (name) => {
-        let chosen = 'human';
-        const info = h('div', { class: 'raceinfo' });
-        const grid = h('div', { class: 'races' }, Object.entries(W.races).map(([id, r]) => h('button', { type: 'button', 'data-r': id, text: r.name, onclick: () => { chosen = id; draw(); } })));
-        const draw = () => {
-          for (const b of grid.children) b.setAttribute('aria-pressed', b.dataset.r === chosen);
-          const r = W.races[chosen];
-          info.replaceChildren(h('p', { text: r.blurb }),
-            h('div', { class: 'stats' }, STATS.map((s) => h('div', { class: 'stat' }, h('span', { text: STAT[s] }), h('b', { text: 'd' + r.dice[s] })))),
-            h('p', { class: 'small', text: r.abilities.length ? r.abilities.map((a) => W.abilities[a].name).join(', ') : 'No racial abilities.' }));
-        };
-        const nameIn = h('input', { id: 'hero-name', type: 'text', maxlength: 16, autocomplete: 'off', value: name, 'aria-label': 'Your name' });
-        el.classList.remove('front');
-        el.replaceChildren(h('h2', { text: 'Who reads the Board?' }),
-          h('label', { for: 'hero-name', text: 'Name' }), nameIn,
-          h('p', { class: 'kicker', text: 'Six stats, six dice, one of each. Your race sets the pattern.' }), grid, info,
-          h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Walk into the square', onclick: () => {
-            S = newState((nameIn.value || 'Stranger').trim().slice(0, 16) || 'Stranger', chosen);
-            done();
-          } })));
-        draw();
+      const start = () => creator(el, done, () => front('new'));
+      /** There is one save, so say who goes before anybody does. */
+      const sure = () => {
+        el.classList.remove('front', 'creator');
+        el.replaceChildren(h('h2', { text: `And ${saved.name}?` }), h('div', { class: 'who' }, headshot(saved), h('p', { text: `${saved.name} the ${W.races[saved.race].name.replace(/ \(.*/, '')}. ${whereabouts(saved)} ${coin(saved.copper)}.` })),
+          h('p', { text: `There is room here for one. When somebody new walks into the square, ${saved.name} is gone, and cannot be got back.` }),
+          h('div', { class: 'acts' }, h('button', { type: 'button', 'data-first': true, text: `Keep ${saved.name}`, onclick: () => front('new') }), h('button', { type: 'button', class: 'quiet danger', text: 'Make somebody new', onclick: start })));
+        closer = () => front('new'); el.querySelector('[data-first]').focus({ preventScroll: true });
       };
       const front = (focus) => {
-        el.classList.add('front');
+        el.classList.remove('creator'); el.classList.add('front'); closer = null; pager = null;
         el.replaceChildren(h('h1', { class: 'logo', text: 'Questing Time!' }),
         h('p', { class: 'kicker', text: 'A city that runs on magic, money and candy. Somebody has to clean up after the party.' }),
         h('div', { class: 'acts' },
-          saved ? h('button', { type: 'button', text: `Continue as ${saved.name}`, onclick: () => { S = saved; done(); } }) : null,
-          h('button', { type: 'button', class: saved ? 'quiet' : '', text: 'New adventurer', onclick: () => pickRace('') })),
+          saved ? h('button', { type: 'button', class: 'go-on', onclick: () => { elsewhere = false; S = saved; done(); } }, headshot(saved), h('span', {}, `Continue as ${saved.name}`, h('small', { text: whereabouts(saved) }))) : null,
+          h('button', { type: 'button', class: saved ? 'quiet' : '', 'data-k': 'new', text: 'New adventurer', onclick: () => (saved ? sure() : start()) })),
+          KEEP.keeps() ? '' : h('p', { class: 'kicker', text: 'This browser is not keeping games. Yours will be gone when you close the page.' }),
           h('div', { class: 'acts more' }, h('button', { type: 'button', class: 'quiet', 'data-k': 'help', text: 'How to play', onclick: help }), soundSwitch(front), fullSwitch(front)));
         if (focus) el.querySelector(`[data-k="${focus}"]`).focus({ preventScroll: true });
       };
       const help = () => { el.classList.remove('front'); el.replaceChildren(h('h2', { text: 'How to play' }), ...howTo(), h('p', { class: 'small', text: `Current to ${W.asOf.label}.` }), h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Back', onclick: () => front('help') }))); refocus(); };
-      front();
+      if (again && saved) sure(); else front();
     }).then(begin);
   }
   function begin() {
@@ -1257,11 +1287,17 @@
   let room = null, lastSent = '';
   function announce() {
     if (!room || !S || mode === 'title') return;
-    const p = { m: S.map, x: P.x, y: P.y, d: P.dir, n: S.name, r: S.race, k: S.kit, b: mode === 'battle' ? 1 : 0 };
+    const p = { m: S.map, x: P.x, y: P.y, d: P.dir, n: S.name, r: S.race, k: S.kit, o: S.body, b: mode === 'battle' ? 1 : 0 };
     const key = JSON.stringify(p);
     if (key === lastSent) return;
     lastSent = key;
     room.presence(p).catch(() => {});
+  }
+  /** Somebody else's look, taken to be numbers and nothing more. An older version sends only the colour of their clothes. */
+  function bodyOf(q) {
+    const plain = bodyFor(q.r, Math.abs(q.k | 0) % 6);
+    if (!q.o || typeof q.o !== 'object') return plain;
+    return Object.fromEntries(Object.keys(BODY).map((k) => [k, Number.isInteger(q.o[k]) && q.o[k] >= 0 && q.o[k] < 99 ? q.o[k] : plain[k] || 0]));
   }
   function hearPeers(list) {
     const seen = new Set();
@@ -1271,7 +1307,7 @@
       if (typeof q.m !== 'string' || !W.maps[q.m] || !W.races[q.r] || !Number.isFinite(q.x) || !Number.isFinite(q.y)) continue;
       seen.add(pr.peer);
       const old = peers.get(pr.peer);
-      const next = { m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, k: (q.k | 0) % 6, b: q.b ? 1 : 0 };
+      const next = { m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0 };
       if (old && old.m === next.m) { next.px = old.px; next.py = old.py; } else { next.px = next.x * TS; next.py = next.y * TS; }
       peers.set(pr.peer, next);
     }

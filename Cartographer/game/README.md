@@ -24,6 +24,7 @@ There is no build step and nothing to install. These files make the page:
 | `chart.js` | Distances, days, and painting the map | Rarely |
 | `life.js` | People turning round and strolling. Checked by `tools/check-life.mjs` | Rarely |
 | `weather.js` | What the sky is doing, from the game's clock. Checked by `tools/check-weather.mjs` | Rarely |
+| `save.js` | The one saved game, and filling in old ones. Checked by `tools/check-saves.mjs` | When a save gains something |
 | `engine.js` | Movement, dialogue, the map screen, and running a fight | Only when the game needs a new verb |
 | `index.html` | The page and its styles | Rarely |
 
@@ -139,6 +140,7 @@ the Cartographer's map. Anything the Cartographer marks secret is left out.
 ```bash
 node game/tools/check-world.mjs   # exits, signs, people and vault citations
 node game/tools/check-sound.mjs   # every tune adds up, every sound exists
+node game/tools/check-saves.mjs   # an old saved game still loads, and nothing in it is lost
 node game/tools/sim-fights.mjs    # plays every fight thousands of times, per race
 ```
 

@@ -119,6 +119,32 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
 .races button { text-align: center; padding: 6px 4px; }
 .races button[aria-pressed="true"] { background: var(--gum); border-color: var(--gum); color: #2a0f20; }
 .raceinfo { display: grid; gap: 8px; width: 100%; text-align: left; }
+.panel.title.creator > * { max-width: none; }
+.panel.creator { grid-template-columns: minmax(150px, 220px) minmax(0, 480px); justify-content: center; align-content: start; gap: 12px 22px; }
+.creator > h2, .creator > .acts { grid-column: 1 / -1; }
+.mirror { display: grid; gap: 10px; justify-items: center; align-content: start; }
+.mirror canvas, .who canvas, .go-on canvas { position: static; image-rendering: pixelated; }
+.figure { width: 160px; height: 200px; background: radial-gradient(ellipse 46% 9% at 50% 84%, rgba(0, 0, 0, .35), transparent), #3b2c4c; border: 2px solid var(--plum-3); border-radius: 4px; }
+.bust .face { display: block; width: 96px; height: 96px; border: 2px solid var(--plum-3); border-radius: 4px; }
+.choices { display: grid; gap: 9px; justify-items: stretch; text-align: left; width: 100%; }
+.looks { display: grid; gap: 5px; }
+.pick { display: grid; grid-template-columns: 7em 34px minmax(0, 1fr) 34px; align-items: center; text-align: center; padding: 4px 6px; }
+.pick .what { text-align: left; font: 15px var(--small); }
+.pick .less, .pick .more-of { font-size: 22px; line-height: 1; color: var(--butter); }
+.pick .is { display: flex; gap: 8px; align-items: center; justify-content: center; min-width: 0; }
+.pick b { font-weight: normal; }
+.pips { display: flex; gap: 6px; }
+.pips i { width: 9px; height: 9px; border: 2px solid var(--butter); }
+.pips i.on { background: var(--butter); }
+.swatch { width: 16px; height: 16px; border: 2px solid #120d16; flex: none; }
+.who { display: flex; gap: 14px; align-items: center; text-align: left; }
+.who canvas { width: 72px; height: 72px; flex: none; border: 2px solid var(--plum-3); border-radius: 4px; }
+.go-on { display: flex; gap: 10px; align-items: center; }
+.front .go-on { text-align: left; }
+.go-on canvas { width: 40px; height: 40px; flex: none; border-radius: 3px; }
+.go-on small { display: block; font: 15px var(--small); color: var(--butter); }
+@container (max-height: 290px) { .go-on canvas, .go-on small { display: none; } }
+@container (max-width: 240px) { .go-on canvas { display: none; } }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
 .stat { display: flex; justify-content: space-between; gap: 6px; padding: 3px 8px; background: #120d16; border-radius: 4px; }
 .stat b { color: var(--butter); font-variant-numeric: tabular-nums; }
@@ -231,6 +257,10 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 @media (max-width: 620px), (pointer: coarse) { .pad { display: flex; } kbd { display: none; } }
 @media (max-width: 620px), (pointer: coarse) and (max-height: 620px) { .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; border: 0; border-radius: 0; } }
 @media (max-width: 620px) {
+  .panel.creator { grid-template-columns: minmax(0, 1fr); }
+  .mirror { grid-template-columns: auto auto; align-items: center; justify-content: center; }
+  .mirror .figure { width: 96px; height: 120px; grid-row: span 2; }
+  .mirror .bust .face { width: 64px; height: 64px; }
   .dlg.faced { padding-left: 12px; min-height: 72px; }
   #dlg-face { left: -2px; top: auto; bottom: calc(100% + 4px); border-color: var(--gum); }
   .hud .where span { display: none; }
@@ -302,4 +332,5 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 <script src="codex.js"></script>
 <script src="life.js"></script>
 <script src="weather.js"></script>
+<script src="save.js"></script>
 <script src="engine.js"></script>

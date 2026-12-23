@@ -1,0 +1,62 @@
+/*
+ * The one saved game. It is kept in this browser and nowhere else, under one
+ * key, and there is no list of slots. Nothing here draws or asks anything:
+ * engine.js says when to write, and asks before anybody is replaced.
+ *
+ * A save from an older version is filled in by fill(). Whenever a save gains
+ * something new, fill() has to supply it, and tools/check-saves.mjs has to be
+ * given a copy of a save from before (tools/saves/).
+ */
+window.QT_SAVE = (() => {
+  const KEY = 'qt-board-save-v1';
+  const some = (n) => Math.floor(Math.random() * n);
+
+  /** Somebody new, standing in the square on the first morning. */
+  function fresh(W, name, race, body) {
+    const align = {};
+    for (const [id, f] of Object.entries(W.factions)) align[id] = 1 + (f.kin.includes(race) ? 1 : 0);
+    return {
+      v: 1, name, race, body, kit: body.cloth % 6 || 0, dice: { ...W.races[race].dice }, health: 0, tokens: 0,
+      copper: W.start.copper, items: { ...W.start.items }, flags: {}, quests: {}, align,
+      map: W.start.map, x: W.start.x, y: W.start.y, dir: W.start.dir, ale: 0, lit: false, giggle: false,
+      clock: 8, seed: some(1e9), marks: {}, walked: [], known: {}, heard: {},
+    };
+  }
+  /** Bring a save of any age up to now. `bodyFor(race, kit)` is the look it always had. Null if it is not a save. */
+  function fill(W, s, bodyFor) {
+    if (!s || s.v !== 1 || !W.races[s.race]) return null;
+    const taken = W.flyers.filter((f) => f.quest && s.quests[f.quest]);
+    // from before there was a map or a clock
+    if (!s.marks) { s.marks = {}; s.walked = []; s.clock = 8; s.seed = some(1e9); for (const f of taken) for (const id of f.mark || []) s.marks[id] = 'pencil'; }
+    // from before you could ask about things
+    if (!s.known) {
+      s.known = {}; s.heard = {};
+      for (const f of taken) for (const id of f.learn || []) s.known[id] = 1;
+      for (const i of Object.keys(s.items)) for (const id of (W.items[i] || {}).learn || []) s.known[id] = 1;
+    }
+    // from before you could choose how you look
+    if (!s.body) s.body = bodyFor(s.race, s.kit || 0);
+    for (const [id, f] of Object.entries(W.factions)) if (s.align[id] === undefined) s.align[id] = 1 + (f.kin.includes(s.race) ? 1 : 0);
+    // the ground may have changed under somebody since
+    const row = W.maps[s.map] && W.maps[s.map].rows[s.y], c = row && W.legend[row[s.x]];
+    if (!c || (c.solid && !c.unless && !(c.alt || []).some((a) => s.flags[a.flag] && !a.solid))) Object.assign(s, { map: W.start.map, x: W.start.x, y: W.start.y, dir: W.start.dir });
+    return s;
+  }
+
+  let works = null, last = 0;
+  /** Does this browser keep anything? A private window may not. */
+  function keeps() {
+    if (works === null) try { localStorage.setItem(KEY + '-try', '1'); localStorage.removeItem(KEY + '-try'); works = true; } catch (e) { works = false; }
+    return works;
+  }
+  function read() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function write(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); works = true; last = Date.now(); } catch (e) { works = false; } }
+
+  /** When it last saved, in words, for the Sheet. */
+  function said() {
+    if (!keeps()) return 'This browser is not keeping your game. It will be gone when you close the page.';
+    const m = Math.floor((Date.now() - last) / 60000);
+    return `Saved ${!last || m < 1 ? 'just now' : m === 1 ? 'a minute ago' : `${m} minutes ago`}, in this browser. It saves by itself.`;
+  }
+  return { KEY, fresh, fill, read, write, keeps, said };
+})();
