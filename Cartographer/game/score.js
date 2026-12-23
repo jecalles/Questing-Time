@@ -54,6 +54,11 @@ window.QT_SCORE = (() => {
         A4 - C5 - E5 - | G5 - - - E5 - | D5 - B4 - G4 - | A4 - - - - . |
         F5 - E5 - C5 - | E5 - - - G4 - | F4 - A4 - D5 - | B4 - G#4 - E4 - |
         A4 - C5 - E5 - | D5 - G5 - D5 - | C5 - A4 - C5 - | A4 - - - - .` } },
+    camp: { level: 0.75, name: 'Farthest from the Shire', per: 6, speed: 2.1, rest: 90, chords: 'D G D A Bm G Em A G D Bm A G D A D', comp: 'roll', compWith: 'pluck', compV: 0.2,
+      lead: { with: 'flute', v: 0.36, notes: `F#5 - - D5 - A4 | B4 - - D5 - - | F#5 - E5 D5 - - | E5 - - - . . |
+        D5 - - B4 - F#4 | G4 - B4 D5 - - | E5 - G5 F#5 - E5 | A4 - - - . . |
+        B4 - D5 G5 - - | F#5 - - D5 - - | D5 - C#5 B4 - - | A4 - - - . . |
+        B4 - - G4 - B4 | A4 - D5 F#5 - - | E5 - - C#5 - A4 | D5 - - - . .` } },
     fight: { level: 0.85, name: 'Planned Actions Only', per: 8, speed: 5.1, rest: 0, chords: 'Dm Dm Bb C Dm Dm Gm A7 Bb C Dm F Gm Bb A7 A7', comp: 'drive', compWith: 'pluck', compV: 0.26, drums: 'drive',
       lead: { with: 'reed', v: 0.36, notes: `D5 . D5 F5 . E5 D5 . | A4 . A4 D5 . E5 F5 . | F5 . F5 D5 . F5 Bb5 . | G5 . E5 C5 . E5 G5 . |
         A5 . A5 F5 . E5 D5 . | F5 . D5 A4 . D5 F5 . | G5 . Bb5 A5 . G5 D5 . | E5 - C#5 - A4 - C#5 E5 |
@@ -82,6 +87,7 @@ window.QT_SCORE = (() => {
       { fx: 'puff', every: [2, 6], v: 0.4, when: (s) => !s.flags.swarmCleared }],
     farm: [...fields, { fx: 'honkfar', every: [8, 20], v: 0.5, when: (s) => !s.flags.gooseGone }],
     lake: [wind, { n: 'brown', lp: 520, v: 0.2, sway: [0.28, 0.8] }, { fx: 'lap', every: [1.8, 4.5], v: 0.5 }, { fx: 'honkfar', every: [12, 32], v: 0.4 }, { fx: 'cricket', every: [1, 3], v: 0.4, when: night }],
+    camp: [wind, { fx: 'crackle', every: [0.12, 0.7], v: 0.7 }, { fx: 'cricket', every: [1.2, 3], v: 0.4 }, { fx: 'goosesnore', every: [5, 8], v: 0.4 }, { fx: 'whicker', every: [18, 45], v: 0.3 }, { fx: 'owl', every: [20, 50], v: 0.5 }],
     paper: [{ n: 'brown', lp: 200, v: 0.06, sway: [0.1, 0.3] }],
   };
 
@@ -123,6 +129,8 @@ window.QT_SCORE = (() => {
     // things that live here
     honk: [{ w: 'sawtooth', f: [310, 235], bp: 900, q: 2.2, d: 0.2, v: 0.75, a: 0.02 }, { w: 'sawtooth', f: [340, 210], bp: 800, q: 2.2, t: 0.24, d: 0.3, v: 0.8, a: 0.02 }],
     honkfar: [{ w: 'sawtooth', f: [330, 250], bp: 700, q: 3, d: 0.2, v: 0.14, a: 0.04 }, { w: 'sawtooth', f: [350, 230], bp: 650, q: 3, t: 0.3, d: 0.25, v: 0.12, a: 0.04 }],
+    goosesnore: [{ n: 'pink', bp: [240, 420], q: 2, d: 1.3, v: 0.5, a: 0.6 }, { w: 'sawtooth', f: [150, 128], bp: 420, q: 3, t: 1.5, d: 0.7, v: 0.12, a: 0.2 }],
+    whicker: [0, 0.09, 0.18, 0.27, 0.36].map((t, k) => ({ w: 'sawtooth', f: [430 - k * 34, 380 - k * 34], bp: 820, q: 1.8, t, d: 0.08, v: 0.22 - k * 0.03, a: 0.015 })),
     puff: [{ n: 'pink', bp: [500, 1500], q: 1.2, d: 0.22, v: 0.24, a: 0.04 }, { w: 'sine', f: [180, 330], d: 0.12, v: 0.12 }],
     bird: [{ w: 'sine', f: [2700, 3300], d: 0.07, v: 0.07, a: 0.01 }, { w: 'sine', f: [3200, 2600], t: 0.1, d: 0.08, v: 0.07, a: 0.01 }, { w: 'sine', f: [2900, 3500], t: 0.24, d: 0.09, v: 0.06, a: 0.01 }],
     cricket: [0, 0.055, 0.11].map((t) => ({ w: 'sine', f: 4300, t, d: 0.035, v: 0.045, a: 0.008 })),

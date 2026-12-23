@@ -107,15 +107,33 @@ for (const n of W.npcs) {
   for (const [id, a] of Object.entries(n.about || {})) {
     answers++;
     if (!W.topics[id] && !W.places[id]) no(n.id, 'is asked about something that does not exist:', id);
-    if (!a.src && !a.made) no(n.id, 'on', id, 'says neither src nor made');
+    if (!a.src && !a.made && !(a.steps || []).some((s) => s.quote)) no(n.id, 'on', id, 'says neither src nor made');
     if (typeof a.say === 'function') for (const n2 of [0, 99]) {
       // a new game, and one where everything is finished and everybody likes you
       const S = { flags: {}, items: {}, marks: {}, known: {}, quests: Object.fromEntries(Object.keys(W.quests).map((q) => [q, n2])), align: Object.fromEntries(Object.keys(W.factions).map((f) => [f, Math.min(n2, 4)])) };
       const got = a.say(S, { has: () => !!n2 });
       if (!Array.isArray(got) || !got.length || got.some((s) => typeof s !== 'string')) no(n.id, 'on', id, 'has nothing to say in some games');
     }
-    if (!a.then && typeof a.say !== 'function' && !(Array.isArray(a.say) && a.say.length)) no(n.id, 'on', id, 'has nothing to say');
+    if (!a.steps && typeof a.say !== 'function' && !(Array.isArray(a.say) && a.say.length)) no(n.id, 'on', id, 'has nothing to say');
   }
+}
+
+// The party: only narration, words their player has passed, or words that are in the log they cite.
+const plain = (s) => s.replace(/\]\([^)]*\)/g, ']').replace(/[[\]*]/g, '').replace(/\s+/g, ' ');
+let quotes = 0;
+for (const n of W.npcs.filter((p) => p.party)) {
+  const walkSteps = (list) => {
+    for (const s of [].concat(list)) {
+      if (typeof s === 'function') for (const met of [false, true]) walkSteps(s({ flags: { ['met:' + n.id]: met } }, {}));
+      else if (s.say !== undefined) {
+        if (s.quote) { quotes++; if (!existsSync(join(vault, s.src)) || !plain(readFileSync(join(vault, s.src), 'utf8')).includes(s.say.replace(/\.$/, ''))) no(n.id, 'is quoted, but it is not in', s.src + ':', s.say); } else if (s.who !== '' && !s.approved) no(n.id, 'says something nobody has passed:', s.say);
+      }
+      for (const o of s.menu || []) walkSteps(o.then || []);
+      walkSteps(s.then || []); walkSteps(s.else || []);
+    }
+  };
+  walkSteps(n.talk); if (n.shrug) walkSteps(n.shrug);
+  for (const a of Object.values(n.about || {})) { if (!a.steps) no(n.id, 'needs steps, not say, in about'); else walkSteps(a.steps); }
 }
 
 // Conditions in scripts name real factions and real jobs.
@@ -125,5 +143,5 @@ for (const k of text.matchAll(/\.quests\.(\w+)/g)) if (!W.quests[k[1]]) no('a co
 const cited = new Set([...text.matchAll(/src: (?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/g)].map((k) => (k[1] || k[2]).replace(/\\'/g, "'").split('#')[0]));
 for (const f of cited) if (!existsSync(join(vault, f))) no('cited but not in the vault:', f);
 
-console.log(`${Object.keys(W.maps).length} maps, ${W.npcs.length} people, ${answers} answers, ${cited.size} vault pages cited, ${bad} problem${bad === 1 ? '' : 's'}`);
+console.log(`${Object.keys(W.maps).length} maps, ${W.npcs.length} people, ${answers} answers, ${quotes} quotes checked, ${cited.size} vault pages cited, ${bad} problem${bad === 1 ? '' : 's'}`);
 process.exit(bad ? 1 : 0);

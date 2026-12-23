@@ -125,16 +125,24 @@
   const named = (id) => W.places[id].name.replace(/^The /, 'the ');
   const listed = (a) => (a.length < 2 ? a[0] : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
   /** Let the time a journey takes go by. Returns what to say about it. */
-  function journey(from, to) {
+  function journey(from, to, map) {
     if (from === to) return '';
     const km = CHART.km(at(from), at(to));
     if (km < 1) return '';
     const w = CHART.walk(S.clock, CHART.hours(km));
     S.clock = w.clock;
+    const dusk = nightfall(map);
     const pair = [from, to].sort().join('-');
     if (!S.walked.includes(pair)) S.walked.push(pair);
     drawMoonChip();
-    return (w.nights ? (w.nights > 1 ? ` You sleep ${w.nights} nights on the way.` : ' You sleep under a hedge on the way.') : '') + ` ${today()}.`;
+    return (w.nights ? (w.nights > 1 ? ` You sleep ${w.nights} nights on the way.` : ' You sleep under a hedge on the way.') : '') + dusk + ` ${today()}.`;
+  }
+
+  /** Some places you only ever come to after dark. */
+  function nightfall(m) {
+    if (!m.dark || CHART.isNight(S.clock)) return '';
+    S.clock = Math.floor(S.clock / 24) * 24 + 20;
+    return ` ${m.dark}`;
   }
 
   // ================================================================ stage
@@ -162,7 +170,7 @@
     S.map = mapId; S.x = x; S.y = y; S.dir = dir;
     $('#place').textContent = cur.name;
     $('#place-sub').textContent = cur.sub || '';
-    ink(cur.place);
+    ink(cur.place); drawMoonChip();
     refreshHud(); announce();
   }
 
@@ -196,7 +204,7 @@
   }
   async function warp(wp) { busy = true; await cross(wp); save(); busy = false; if (cur.enter) script(cur.enter); }
   async function cross(wp) {
-    const veil = $('#veil'), note = journey(placeOf(S.map), placeOf(wp.to)), words = (wp.travel || '') + note;
+    const veil = $('#veil'), note = journey(placeOf(S.map), placeOf(wp.to), W.maps[wp.to]), words = (wp.travel || '') + note;
     SND.fx(words ? 'road' : 'door');
     veil.classList.add('on');
     await wait(220);
@@ -219,6 +227,19 @@
   }
 
   // ---------------------------------------------------------------- draw
+  /** Stands in for a prop that art.js does not have yet. */
+  let box = null;
+  function unpainted() {
+    if (!box) { box = document.createElement('canvas'); box.width = 16; box.height = 16; const g = box.getContext('2d'); R(g, 2, 4, 12, 11, '#7a6f8c'); R(g, 3, 5, 10, 9, '#a79bb8'); }
+    return box;
+  }
+  /** One of the people. If art.js does not know their size yet, they are drawn large. */
+  function figure(n, x, y) {
+    try { blitChar(ctx, n.def.look, n.dir, 0, x, y); } catch (e) {
+      if (n.def.look.size === 'l') throw e;
+      n.def.look = { ...n.def.look, size: 'l' };
+    }
+  }
   function drawWorld(t) {
     const m = cur;
     const fx = mode === 'title' ? 17.5 * TS : P.px + 8, fy = mode === 'title' ? 10 * TS : P.py + 4;
@@ -232,10 +253,10 @@
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const c = now(m.cells[y][x]), dx = x * TS - cx, dy = y * TS - cy;
       drawGround(ctx, c, x, y, dx, dy, t, (i, j) => cell(m, x + i, y + j));
-      if (c.o && !gone(c)) { const a = propAt ? propAt(c.o, x, y, t) : art[c.o]; things.push({ y: y * TS + 15, draw: () => ctx.drawImage(a, x * TS - cx - (a.width === 32 ? 0 : (a.width - 16) / 2), y * TS - cy + 16 - a.height) }); }
+      if (c.o && !gone(c)) { const a = propAt(c.o, x, y, t) || unpainted(); things.push({ y: y * TS + 15, draw: () => ctx.drawImage(a, x * TS - cx - (a.width === 32 ? 0 : (a.width - 16) / 2), y * TS - cy + 16 - a.height) }); }
       if (c.over) over.push([dx, dy, c.over]);
     }
-    for (const n of m.npcs) things.push({ y: n.y * TS + 14, draw: () => blitChar(ctx, n.def.look, n.dir, 0, n.x * TS - cx, n.y * TS - cy) });
+    for (const n of m.npcs) things.push({ y: n.y * TS + 14, draw: () => figure(n, n.x * TS - cx, n.y * TS - cy) });
     for (const p of peers.values()) if (p.m === m.id) {
       p.px += (p.x * TS - p.px) * 0.2; p.py += (p.y * TS - p.py) * 0.2;
       things.push({ y: p.py + 13, draw: () => { ctx.globalAlpha = 0.92; blitChar(ctx, lookFor(p.r, p.k, false), p.d, 0, p.px - cx, p.py - cy); ctx.globalAlpha = 1; } });
@@ -275,10 +296,10 @@
     $('#btn-map').hidden = !has('map') || mode === 'battle';
   }
 
-  function say(who, text, sense, voice) {
+  function say(who, text, note, voice) {
     return new Promise((res) => {
       dlg.hidden = false; dlgOpts.replaceChildren(); focusBox = null;
-      dlgWho.textContent = (who || '') + (who && sense ? `  ·  you sense: ${sense}` : ''); dlgWho.hidden = !who;
+      dlgWho.textContent = (who || '') + (who && note ? `  ·  ${note}` : ''); dlgWho.hidden = !who;
       dlgMore.hidden = true;
       let i = 0;
       const finish = () => { clearInterval(tick); i = text.length; dlgText.textContent = text; dlgMore.hidden = false; };
@@ -475,10 +496,11 @@
       if (st.do) { const more = await st.do(S, api); if (Array.isArray(more)) await run(more, npc); continue; }
       if (st.say !== undefined) {
         const who = st.who !== undefined ? st.who : npc ? npc.name : '';
-        const sense = npc && npc.faction && st.who === undefined && can('ancient') ? TIERS[S.align[npc.faction]] : '';
-        const voice = !who ? null : npc && st.who === undefined ? [hash(npc.id), npc.look.size] : [hash(who), 'm'];
+        const sense = npc && npc.faction && st.who === undefined && can('ancient') ? `you sense: ${TIERS[S.align[npc.faction]]}` : '';
+        const voice = !who || (npc && npc.party) ? null : // the party's voices are their players'
+          npc && st.who === undefined ? [hash(npc.id), npc.look.size] : [hash(who), 'm'];
         pencil(st.mark); learn(st.learn);
-        await say(who, typeof st.say === 'function' ? st.say(S) : st.say, sense, voice);
+        await say(who, typeof st.say === 'function' ? st.say(S) : st.say, st.quote || sense, voice);
         continue;
       }
       if (st.menu) {
@@ -647,8 +669,8 @@
       if (id === 'more') continue;
       SND.fx('pick'); last = id; S.heard[`${npc.id}:${id}`] = 1;
       const a = about[id], lines = a && a.say && (typeof a.say === 'function' ? a.say(S, api) : a.say);
-      if (!a) await run([{ say: npc.shrug }], npc);
-      else if (a.then) await run(a.then, npc);
+      if (!a) await run([typeof npc.shrug === 'string' ? { say: npc.shrug } : npc.shrug], npc);
+      else if (a.steps) await run(a.steps, npc);
       else await run(lines.map((text, i) => ({ say: text, ...(i === lines.length - 1 ? { mark: a.mark, learn: a.learn } : {}) })), npc);
       dlg.hidden = true; save();
     }
@@ -950,7 +972,7 @@
   /** Tonight's moon: one roll for each night of your own journey, or for each real night on the title page. */
   function moonNow() {
     const r = rngFrom(hash(S ? `moon-${S.seed}-${Math.floor((S.clock - 6) / 24)}` : `moon-${new Date().toDateString()}`));
-    const sign = Math.floor(r() * 12), phase = Math.floor(r() * 4);
+    const sign = Math.floor(r() * 12), rolled = Math.floor(r() * 4), here = S && W.maps[S.map].moon, phase = here != null ? here : rolled;
     return { phase, text: `${PHASES[phase]} moon in ${SIGNS[sign]}`, gives: `The moon gives: ${GIVES[sign]}` };
   }
   function drawMoonChip() {

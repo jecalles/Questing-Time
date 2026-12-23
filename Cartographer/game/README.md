@@ -37,9 +37,20 @@ of the `topics` in world.js that a line, sign, flyer or rumour has taught you
 (`learn: ['id']`). Each person's answers are in their `about` list, and `shrug`
 is what they say to everything else.
 
-For now the party's characters never speak in the game. They show up as what
-they left behind and what other people saw, taken from the session logs.
-EXPANSION.md plans for them to appear, with their players' approval.
+## The party
+
+The party's characters are in the world where the last session left them. For
+now that is a camp past the goose lake. They belong to their players, so:
+
+- They say only what the logs say they said. Each quote shows its session, and
+  `check-world.mjs` looks every one up in the file it cites.
+- A line that a player writes or passes goes in as
+  `{ say: '...', approved: 'the player, the date' }`.
+- Everything else is narration (`who: ''`) of what the logs show. Nothing gives
+  away what the table kept private, and nothing you do changes them.
+
+**After a session,** open world.js, change where people are in `stands`, and
+bring `maps.camp` (or a new map) and the `party` list up to date.
 
 ## After each session
 

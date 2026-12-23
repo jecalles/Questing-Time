@@ -283,6 +283,45 @@ Three drafts, for tone:
 Nothing in the game changes where a canon person is, what they know or what
 they own.
 
+## Faces, names, light and comforts
+
+*Asked for by Ash, 23 December. Not built, except where it says so.*
+
+| | What | What is there now | What to do |
+|---|---|---|---|
+| a | **Portraits** when you talk to somebody | Small figures on the map, drawn in `art.js` from a few fields (skin, hair, hat, clothes) | A larger face beside the words, drawn in code from the same fields, so every person has one from the start and it matches their figure. A neutral, a pleased and a cross version, plus a blink. Named people get details of their own. On a phone it sits above the words, not beside them |
+| b | **Real names** from the lore | Two of the fifteen people have a canon name: Robert and Matthew Barley | See [Names](#names) below |
+| c | **Full screen** | Nothing | A button by the sound switch, and the F key. Hidden where the browser does not allow it, which may include the shared page. The picture scales by whole pixels, so it stays sharp |
+| d | **Times of day** you can see | *Partly built.* Light changes by the hour: dawn, day, dusk, night. Windows and street lamps come on, and fireflies come out | Next: longer shadows early and late, people indoors at night, shutters and market stalls closed. The backdrop of a fight should take the hour too. It is always day there now |
+| e | **Weather** | *Partly built.* Places have their own air: Hamlet's mist, the Red Line's fog, cloud shadows, blown leaves and petals. It never changes | Rain, with puddles and ripples; wind; a storm; snow, if John says the season allows it. Drawn from the date on the game's clock, so it is the same for everybody. It changes the background sound and can be mentioned by people. It never blocks a job |
+| f | **Keys for the Sheet** | X or Esc opens and closes it. M opens the map. The arrows move between buttons | 1 to 6 for Sheet, Bag, Jobs, Codex, Notes and Sound, opening the Sheet at that page if it is shut. Left and right change page. Letters for the ones used most: B for Bag, J for Jobs, C for Codex. The keys are shown on the tabs |
+| h | **Animalese**: chattering speech | Each person has a murmur, with a pitch of their own, as their words appear | Grow the murmur into one short sound a letter, in time with the text. Pitch and speed come from who they are: high and quick for a Munchkin, low and slow for a dwarf |
+
+**On h: make our own.** The page has no libraries and no audio files, and
+`animalese.js` needs a recording of the alphabet. `sound.js` can already make a
+voice, and vowels can be shaped in the browser. It needs a volume of its own
+under Sheet, then Sound, and an off switch. The party's characters stay silent
+unless their own player agrees to a voice, even a chattering one.
+
+### Names
+
+- **Canon already:** Robert, Matthew Barley.
+- **The shopkeep** is in the vault (cheerful, helpful, unassuming) with no name.
+  That may be on purpose, so ask John before giving one.
+- **The other twelve** were invented for the game. No canon name belongs to
+  them, and a canon name must not be put on an invented person. Two ways on:
+  - *Swap in a canon person* where one fits the spot. Penny, a first-year in
+    Abjuration, could take the College student's place in the square. She is not
+    on the lists above, so that is John's to allow.
+  - *Give the rest made-up names*, marked `made: true` like everything else
+    invented, for John to keep or strike.
+- Until you have met somebody, the game can go on calling them "Old woman". The
+  name shows once they have told you it.
+
+**Order.** f and c are small and can go in at any time. Portraits come before
+the party's camp, which needs them most. Then speech, then weather and the rest
+of the light. Names can go in as John answers.
+
 ## What the game leaves alone
 
 A player can brush against these and collect what the public would know. The
@@ -308,8 +347,9 @@ Each step can be played when it is done.
 2. **Ask about.** *Built*, for the fifteen people who are already in the game.
    Places on your map can be asked about, and so can people and things you have
    heard of. Some answers change when a job is done or a faction warms to you.
-3. **The party's camp.** The map, the characters, and logged quotes only.
-   Approved lines are added as players send them.
+3. **The party's camp.** *Built.* The map, the characters, and logged quotes
+   only. Approved lines are added as players send them. No player has been
+   asked yet.
 4. **The Red Line, first half.** Bill's block, the Well and the corners, with
    "Open doors" and "The count".
 5. **The Red Line, second half.** The depot, the oldest street, the library and
@@ -318,7 +358,9 @@ Each step can be played when it is done.
 7. **The Shire by rail.**
 8. **Under the City.**
 
-Each new place brings its own music and background with it.
+Each new place brings its own music and background with it. The ideas under
+[Faces, names, light and comforts](#faces-names-light-and-comforts) have no step
+of their own yet.
 
 ## Decisions
 

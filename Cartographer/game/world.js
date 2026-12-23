@@ -243,6 +243,13 @@ window.QT_WORLD = (() => {
     'i': { g: 'grass', solid: true, use: 'heaps' },
     'P': { g: 'darkturf', solid: true, use: 'darkturf' }, 'z': { g: 'grass', o: 'reeds', solid: true },
     'U': { g: 'road', solid: true, bump: 'coast' },
+    // the party's camp. Out of letters, so Greek from here on.
+    'λ': { g: 'grass', o: 'campfire', solid: true, use: 'campfire' }, 'ι': { g: 'grass', o: 'log', solid: true },
+    'Λ': { g: 'grass', o: 'tent', solid: true, use: 'tents' }, 'δ': { g: 'grass', solid: true, use: 'tents' },
+    'π': { g: 'grass', o: 'packs', solid: true, use: 'packs' }, 'σ': { g: 'grass', o: 'squirrels', solid: true, use: 'squirrels' },
+    'η': { g: 'grass', o: 'horse', solid: true, use: 'horse' }, 'θ': { g: 'grass', solid: true, use: 'horse' },
+    'Η': { g: 'grass', o: 'horsescar', solid: true, use: 'horsescar' }, 'Θ': { g: 'grass', solid: true, use: 'horsescar' },
+    'γ': { g: 'grass', o: 'goosesleep', solid: true, use: 'goosefriend' }, 'Γ': { g: 'grass', solid: true, use: 'goosefriend' },
   };
 
   const maps = {};
@@ -440,7 +447,7 @@ window.QT_WORLD = (() => {
     place: ['lake'], music: 'edge', amb: 'lake',
     rows: mk(36, 22, '.')
       .fill(11, 1, 17, 7, '~').fill(9, 2, 21, 5, '~').fill(13, 0, 12, 1, '~')
-      .fill(2, 12, 34, 2, '=').fill(0, 12, 2, 2, 'U')
+      .fill(0, 12, 36, 2, '=')
       .many('z', [[9, 7], [10, 7], [10, 8], [11, 8], [12, 8], [27, 8], [28, 7], [29, 7], [30, 6], [24, 8]])
       .put(18, 9, 'N').put(17, 9, 'n').put(19, 9, 'n')
       .put(26, 10, 'p').put(25, 10, 'v').put(27, 10, 'v').put(29, 16, 'p').put(28, 16, 'v').put(30, 16, 'v')
@@ -454,6 +461,33 @@ window.QT_WORLD = (() => {
     warps: {
       '35,12': { to: 'lastfarm', x: 1, y: 9, dir: 1, travel: 'Back to the last farm.' },
       '35,13': { to: 'lastfarm', x: 1, y: 10, dir: 1, travel: 'Back to the last farm.' },
+      '0,12': { to: 'camp', x: 28, y: 12, dir: 2, travel: 'On along the road.' },
+      '0,13': { to: 'camp', x: 28, y: 13, dir: 2, travel: 'On along the road.' },
+    },
+  };
+
+  // Where the last session left the party. After each session, change this,
+  // the names in `stands` below, and what the camp has lying about in it.
+  // `dark` means you always get there after nightfall, and `moon` is the one
+  // that was up: "a new moon, dark, and the stars looked brighter for it".
+  maps.camp = {
+    name: 'A Camp', sub: 'On the road to the Sharp Forest', outdoor: true, dark: 'You see a fire after dark.', moon: 0,
+    place: ['camp'], music: 'camp', amb: 'camp',
+    rows: mk(30, 19, '.')
+      .fill(2, 12, 28, 2, '=').fill(0, 12, 2, 2, 'U')
+      .put(15, 8, 'λ').put(13, 7, 'ι').put(17, 9, 'ι').put(13, 9, 'ι')
+      .put(10, 4, 'Λ').put(11, 4, 'δ').put(14, 3, 'Λ').put(15, 3, 'δ').put(18, 4, 'Λ').put(19, 4, 'δ')
+      .put(12, 5, 'π').put(21, 5, 'π')
+      .put(5, 7, 'η').put(4, 7, 'θ').put(6, 7, 'θ').put(7, 10, 'Η').put(6, 10, 'Θ').put(8, 10, 'Θ')
+      .put(24, 9, 'γ').put(23, 9, 'Γ').put(25, 9, 'Γ').put(20, 9, 'σ')
+      .many('T', [[0, 1], [2, 0], [4, 2], [7, 1], [10, 1], [13, 0], [17, 1], [21, 1], [24, 2], [27, 1], [29, 3], [28, 6], [1, 4], [0, 7], [2, 10], [29, 9],
+        [1, 16], [4, 17], [7, 16], [10, 18], [14, 17], [18, 18], [21, 16], [25, 17], [28, 16]])
+      .many('t', [[3, 5], [7, 4], [25, 5], [27, 10], [12, 16], [23, 15], [5, 15]])
+      .many(',', [[9, 8], [11, 11], [19, 11], [22, 7], [16, 5], [8, 14], [17, 15]])
+      .done(),
+    warps: {
+      '29,12': { to: 'lake', x: 1, y: 12, dir: 1, travel: 'Back to the lake.' },
+      '29,13': { to: 'lake', x: 1, y: 13, dir: 1, travel: 'Back to the lake.' },
     },
     bumps: { coast: { say: 'The road goes on, to the coast and the mountains and the Sharp Forest. It is a long way, and it is not built yet.', mark: ['sharp'] } },
   };
@@ -474,6 +508,9 @@ window.QT_WORLD = (() => {
       text: 'It is called that because it is.', way: 'Go through Hamlet and out the far side.' },
     lake: { sheet: 'shire', name: 'The goose lake', at: 'Giant Geese', go: { map: 'lake', x: 32, y: 12, dir: 2 }, src: 'Sessions/Session Eleven.md',
       text: 'Giant geese nest by the water.', way: 'It is a few hours past the last farm.' },
+    // Session Eleven gives "at camp", on the road past the lake. The exact spot is made up.
+    camp: { sheet: 'shire', name: 'The party\'s camp', at: [-21050, -26300], go: { map: 'camp', x: 27, y: 12, dir: 2 }, src: 'Sessions/Session Eleven.md',
+      text: 'A fire by the road, two horses and a goose.', way: 'Go on past the goose lake.' },
     sharp: { sheet: 'shire', name: 'To the Sharp Forest', at: 'To the Sharp Forest', src: 'Lore/Sharp Forest.md',
       text: 'By the coast, and over the mountains.', way: 'It is a long way, and it is not built yet.' },
     seaside: { sheet: 'shire', name: 'Seaside', at: 'Seaside', src: 'Sessions/Session Five.md',
@@ -531,6 +568,114 @@ window.QT_WORLD = (() => {
     (S) => { const met = S.flags['met:' + id]; S.flags['met:' + id] = true; return met ? [].concat(again) : first; },
     { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, ...extra, { label: 'Leave.', leave: true }] },
   ];
+
+  // ------------------------------------------------------------- the party
+  // They belong to their players. Three rules, and check-world.mjs holds the
+  // game to the first two:
+  //   1. They say only what the logs say they said: `quote(words, session)`.
+  //      A line their player has written or passed goes in as
+  //      `{ say: '...', approved: 'the player, the date' }`.
+  //   2. Everything else is narration, with who: '', of what the log shows.
+  //   3. Nothing here tells what the table kept private, and nothing you do
+  //      changes them.
+  const quote = (say, session, file) => ({ say, quote: session, src: file || `Sessions/${session}.md` });
+  const tell = (say, more) => ({ who: '', say, ...more });
+  const s11 = 'Session Eleven';
+
+  // Where everybody is: map, x, y, and which way they face. Winkel is far down
+  // the coast and nobody knows where Ember is, so neither is here yet.
+  const stands = {
+    pudge: ['camp', 12, 8, 1],
+    patsy: ['camp', 12, 9, 1],
+    iter: ['camp', 15, 6, 0],
+    alistrassa: ['camp', 18, 8, 2],
+    lark: ['camp', 23, 10, 3],
+    bob: ['camp', 20, 6, 3],
+  };
+
+  const party = [
+    { id: 'pudge', name: 'Pudge', sheet: 'Player Sheets/Pudge.md',
+      look: { size: 'xl', skin: '#c99a78', hair: '#4a3428', top: '#8a5f3c', legs: '#5b4436', club: true, bandage: true },
+      talk: meet('pudge', [
+        tell('A half-giant sits by the fire with a bone as long as you are across his knees. There are leaves bound over a bite.'),
+        quote('I promise I\'m not scary.', 'Session Six'),
+      ], quote('This is the farthest I\'ve stepped from the Shire.', s11)),
+      shrug: tell('Pudge thinks about it for longer than you expected, and shakes his head.'),
+      about: {
+        party: { steps: [quote('Bob is a strategic resource.', 'Session Seven')] },
+        geese: { steps: [tell('He puts a hand over the leaves on his bite. It is not a no.')], src: 'Sessions/Session Eleven.md' },
+        sharp: { steps: [quote('This is the farthest I\'ve stepped from the Shire.', s11), tell('He looks down the road, where there is more of it.')] },
+        college: { steps: [tell('It is their armour he is wearing. He does not add to that.')], src: 'Player Sheets/Pudge.md' },
+      } },
+    { id: 'alistrassa', name: 'Alistrassa', sheet: 'Player Sheets/Alistrassa.md',
+      look: { size: 'l', skin: '#f0d9c4', hair: '#e8dcb8', top: '#5a6fb0', legs: '#46568a', robe: true, ears: true, glasses: true, cut: 'long' },
+      talk: meet('alistrassa', [
+        tell('A six-foot high elf in College robes holds a lens up to the fire, and then a second lens behind it.'),
+        quote('Alice for short.', 'Session Two'),
+      ], [tell('She is looking round the fire, and not at you.'), quote('I\'m glad I have all of you.', s11)], [
+        { label: 'Could you help me with something?', then: [
+          quote('I will help you with this if you will help me with that.', 'Session Two'),
+          tell('Neither of you has a this, or a that. It is late.'),
+        ] },
+      ]),
+      shrug: tell('She slides a different lens across, looks at the question through it, and slides it back.'),
+      about: {
+        geese: { steps: [tell('There is a blunderbuss on the grass beside her. She has worked out which end is which.'), quote('I cast Gun.', s11)] },
+        college: { steps: [tell('Restoration, by the robes. She looks as if she has left something on a desk there.')], src: 'Player Sheets/Alistrassa.md' },
+        party: { steps: [quote('I\'m glad I have all of you.', s11)] },
+        city: { steps: [tell('This is her first night outside it since she came. She keeps looking up.')], src: 'Sessions/Session Eleven.md' },
+      } },
+    { id: 'iter', name: 'Iter', sheet: 'Player Sheets/Iter Bravus.md',
+      look: { size: 'm', skin: '#6f6a8c', hair: '#1d1a24', top: '#f2ece0', legs: '#e3dacb', robe: true, ears: true, cut: 'long', shades: true, parasol: true, mould: true },
+      talk: meet('iter', [
+        tell('A dark elf in a long white dress, with sunglasses on, at night. Her parasol is dripping. It has not rained.'),
+        { if: (S) => S.health > 0, then: [quote('Are you okay? Are you hurt?', 'Session Six'), tell('There is room by the fire, if you want to sleep.')],
+          else: [quote('Oh, darling, that\'s ridiculous. Can\'t you give us a moment of your time to explain?', 'Her sheet', 'Player Sheets/Iter Bravus.md')] },
+      ], [quote('We were attacked by basically nothing this whole time.', s11), quote('After that one time in the library. And the munchkins.', s11)]),
+      shrug: quote('Oh, darling, that\'s ridiculous. Can\'t you give us a moment of your time to explain?', 'Her sheet', 'Player Sheets/Iter Bravus.md'),
+      about: {
+        party: { steps: [quote('We were attacked by basically nothing this whole time.', s11), quote('After that one time in the library. And the munchkins.', s11)] },
+        mist: { steps: [
+          tell('She winces, as if somebody a long way off had played a wrong note.', { src: 'Sessions/Session Zero.md' }),
+          { if: (S) => S.race === 'drau', then: [tell('You know the one.')] },
+        ], src: 'Sessions/Session Zero.md' },
+        geese: { steps: [tell('She looks over at the horse with the scar. It is standing up. She seems content to leave it at that.')], src: 'Sessions/Session Eleven.md' },
+      } },
+    { id: 'lark', name: 'Lark', sheet: 'Player Sheets/Lark Myca Roux.md',
+      look: { size: 's', skin: '#5a3328', hair: '#2b1c22', top: '#4b3a5c', legs: '#3a2c48', wings: true, cut: 'leafy', tattoo: '#a06be0', rig: true, cloak: '#8c6a5a' },
+      talk: meet('lark', [
+        tell('A small fae with purple markings is leaning on a giant goose. The goose is asleep. She is talking to it anyway.'),
+        quote('Have you ever heard of the Sharp Forest, huh, buddy?', s11),
+        tell('That was to the goose.'),
+      ], quote('Karma\'s bent, because karma\'s mushrooms.', 'Session Six')),
+      shrug: tell('She tells the goose what you said. The goose has no view.'),
+      about: {
+        geese: { src: 'Sessions/Session Eleven.md', steps: [
+          tell('She has promised this one a meal a day and an adventure.'),
+          { if: (S) => S.flags.gooseHome, then: [tell('You tell her about the one on the hayrick, and the egg. She listens to all of it.')] },
+        ] },
+        sharp: { steps: [tell('She looks down the road to where the mountains must be. It is where she is from.')], src: 'Player Sheets/Lark Myca Roux.md' },
+        lake: { steps: [tell('There were three more, laid down in a clearing under leaves. She had put the leaves on herself.')], src: 'Sessions/Session Eleven.md' },
+      } },
+    { id: 'bob', name: 'Bob', sheet: 'Player Sheets/Baeon "Bob" Oberoni.md',
+      look: { size: 'l', skin: '#d8b196', hair: '#6a5a50', top: '#7a7268', legs: '#5f584f', robe: true, hunch: true, moth: true },
+      talk: meet('bob', [
+        tell('A very tall man in a ragged robe is standing outside the light, looking up. There is no moon tonight. A moth is going round his head.'),
+        quote('What the fuck am I doing here?', 'Session Zero', 'Character Logs/Baeon Bob Oberoni.md'),
+      ], tell('He is still looking up.')),
+      shrug: tell('He gives it some thought. You can see it not arriving.'),
+      about: {
+        moon: { steps: [tell('He looks at the place where it would be, and goes on looking.')], src: 'Sessions/Session Eleven.md' },
+        geese: { steps: [tell('He is cleaning a dagger on the grass. There were three geese, and then there were not.')], src: 'Sessions/Session Eleven.md' },
+      } },
+    // Not a player's character, but John's, and with things to be careful of. He says nothing.
+    { id: 'patsy', name: 'Faun', sheet: 'Sessions/Session Eleven.md',
+      look: { size: 'm', skin: '#c79a72', hair: '#6b4a30', top: '#5f7a4a', legs: '#7a5a3c', horns: true, hooves: true, cut: 'tuft' },
+      talk: [
+        tell('A faun is folding leaves for the big man\'s bite. He smells of evergreen and pine.', { src: 'Sessions/Session Eight.md' }),
+        tell('He looks at you, and at your hands, and goes back to the leaves.'),
+      ] },
+  ].map((p) => ({ ...p, party: true, map: stands[p.id][0], x: stands[p.id][1], y: stands[p.id][2], dir: stands[p.id][3] }));
 
   // --------------------------------------------------------------- people
   // Robert tells one of these per ale, newest first. `s` is the session that
@@ -932,6 +1077,28 @@ window.QT_WORLD = (() => {
 
   // ------------------------------------------------------- things you use
   const uses = {
+    // the party's camp
+    campfire: [
+      { who: '', say: 'Somebody has built this fire to last. Somebody moves over, and there is room.', fx: 'crackle', made: true },
+      { menu: [
+        { label: 'Sleep here.', leave: true, then: [
+          { do: (S, api) => { api.rest(); return api.travel('lake', 2, 12, 1, 'You sleep warm, and wake mended. In the morning you go back up the road, with the smoke still rising behind you.'); } },
+        ] },
+        { label: 'Just sit a while.', leave: true, then: [{ who: '', say: 'The fire crackles. The stars are very bright.', src: 'Sessions/Session Eleven.md' }] },
+      ] },
+    ],
+    tents: [{ who: '', say: 'A tent. It is somebody else\'s tent.', made: true }],
+    packs: [
+      { who: '', say: 'Rope, salt, a great deal of goose, and a parachute.', src: 'Sessions/Session Eleven.md' },
+      { who: '', say: 'The parachute has been sewn by two people. One of them has gone back over the other one\'s stitches.', src: 'Sessions/Session Eleven.md' },
+    ],
+    squirrels: [{ who: '', say: 'Five squirrels, asleep in a heap. One of them is bald.', src: 'Player Sheets/Lark Myca Roux.md' }],
+    horse: [{ who: '', say: 'A horse. It keeps one ear on the goose.', fx: 'whicker', made: true }],
+    horsescar: [
+      { who: '', say: 'This one has a scar the length of its belly, and the scar is writing.', fx: 'whicker', src: 'Sessions/Session Eleven.md' },
+      { who: '', say: 'It is alive, and it has opinions about being ridden.', src: 'Sessions/Session Eleven.md' },
+    ],
+    goosefriend: [{ who: '', say: 'Twelve feet of goose, more or less, with its head under its wing. The part of the bill you can see has teeth.', fx: 'goosesnore', src: 'NPC Sheets/Untitled Goose Friend.md' }],
     rick: [(S, api) => {
       if (S.flags.gooseGone) return [{ who: '', say: 'A hayrick with a dent in the top the size of a cart. It is still warm.' }];
       const q = S.quests.goose || 0;
@@ -1008,6 +1175,7 @@ window.QT_WORLD = (() => {
           [15, 'Two trails lead out. One goes west beside a person\'s footprints, keeping pace with them. The other goes round in circles, and then east, toward the last farm.'],
         ] } },
       { if: (S) => !S.flags.heapsSeen, then: [{ who: '', say: 'The third one is still asleep. That is a job for another day, and possibly for someone else.' }, { do: (S) => { S.flags.heapsSeen = true; } }] },
+      { who: '', say: 'On the road there are hoof prints. Two horses, going on west.', mark: ['camp'], src: 'Sessions/Session Eleven.md' },
     ],
     darkturf: [
       { who: '', say: 'A patch of dark turf the size of a table. Something was cut open here.', src: 'Sessions/Session Eleven.md' },
@@ -1142,6 +1310,7 @@ window.QT_WORLD = (() => {
       'What people answer when you ask them about something, where the line has no vault page of its own.',
       'The official map, its price, and that what people tell you goes on it a little wrong.',
       'The exact spot of the last farm.',
+      'Where exactly the party\'s camp is, how it is laid out, and what the party do with their hands while you talk to them. What they say is quoted from the logs.',
       'Every tune and every sound.',
       'That any Drau hears the lute. The vault has only one who did.',
       'The walking stick, the lantern, and every price except an ale being copper.',
@@ -1162,6 +1331,8 @@ window.QT_WORLD = (() => {
       'The slice stops at Incapacitated. Nobody dies.',
     ],
   };
+
+  npcs.push(...party);
 
   return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, topics, npcs, uses, flyers, shops, quests, rumours, notes };
 })();
