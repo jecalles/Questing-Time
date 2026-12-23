@@ -26,6 +26,9 @@ const warps = Object.values(W.maps).flatMap((m) => Object.values(m.warps || {}))
 // The trains put you down as well: fare('map', x, y) and api.ride('map', x, y).
 for (const k of text.matchAll(/(?:fare|api\.ride)\('(\w+)', (\d+), (\d+)/g)) warps.push({ to: k[1], x: +k[2], y: +k[3] });
 
+const ids = W.npcs.map((n) => n.id);
+for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) no('two people have the id', id);
+
 for (const [id, m] of Object.entries(W.maps)) {
   const h = m.rows.length, w = m.rows[0].length;
   const at = (x, y) => W.legend[(m.rows[y] || '')[x]];

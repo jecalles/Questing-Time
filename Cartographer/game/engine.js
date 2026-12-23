@@ -94,8 +94,8 @@
       for (const r of m.rows) if (r.length !== w) console.warn(`map ${id}: ragged row`);
       const cells = m.rows.map((r) => [...r.padEnd(w, ' ')].map((ch) => {
         if (!W.legend[ch]) { console.warn(`map ${id}: unknown tile "${ch}"`); return W.legend[' ']; }
-        const c = W.legend[ch];
-        return c.or && !art[c.g] ? { ...c, g: c.or } : c; // art.js does not have this one yet
+        const drawn = (k) => (k.or && !art[k.g] ? { ...k, g: k.or } : k), c = drawn(W.legend[ch]); // art.js may not have this one yet
+        return c.alt ? { ...c, alt: c.alt.map(drawn) } : c;
       }));
       maps[id] = { ...m, id, w, h: m.rows.length, cells, npcs: W.npcs.filter((n) => n.map === id).map((n) => ({ def: n, x: n.x, y: n.y, dir: n.dir || 0 })) };
     }
@@ -275,7 +275,7 @@
     let n = npcAt(cur, fx, fy);
     const c = cell(cur, fx, fy);
     if (!n && c && c.counter) n = npcAt(cur, fx + DIRS[P.dir][0], fy + DIRS[P.dir][1]);
-    if (n) { n.dir = 3 - P.dir; return script([...weatherTalk(n.def), ...[].concat(n.def.talk)], n.def); }
+    if (n) { if (!n.def.away) n.dir = 3 - P.dir; return script([...weatherTalk(n.def), ...[].concat(n.def.talk)], n.def); }
     if (c && c.use && !gone(c)) {
       if (c.use === 'sign') { const t = (cur.signs || {})[`${fx},${fy}`]; if (t) { S.heard[`sign:${S.map}:${fx},${fy}`] = 1; script([{ who: '', say: t.say || t, mark: t.mark, learn: t.learn }]); } return; }
       if (W.uses[c.use]) script(W.uses[c.use]);
@@ -309,7 +309,7 @@
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const c = now(m.cells[y][x]), dx = x * TS - cx, dy = y * TS - cy;
       drawGround(ctx, c, x, y, dx, dy, t, (i, j) => cell(m, x + i, y + j));
-      if (c.o && !gone(c)) { const a = propAt(c.o, x, y, t) || unpainted(); things.push({ y: y * TS + 15, draw: () => ctx.drawImage(a, x * TS - cx - (a.width === 32 ? 0 : (a.width - 16) / 2), y * TS - cy + 16 - a.height) }); }
+      if (c.o && !gone(c)) { const a = propAt(c.o, x, y, t) || (c.os && propAt(c.os, x, y, t)) || unpainted(); things.push({ y: y * TS + 15, draw: () => ctx.drawImage(a, x * TS - cx - (a.width === 32 ? 0 : (a.width - 16) / 2), y * TS - cy + 16 - a.height) }); }
       if (c.over) over.push([dx, dy, c.over]);
     }
     for (const n of m.npcs) if (here(n)) { const px = n.px == null ? n.x * TS : n.px, py = n.py == null ? n.y * TS : n.py; things.push({ y: py + 14, draw: () => figure(n, Math.round(px) - cx, Math.round(py) - cy) }); }

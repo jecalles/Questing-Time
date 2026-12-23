@@ -93,6 +93,17 @@ window.QT_SCORE = (() => {
         D5 - B4 - G4 - B4 D5 | G5 - - - E5 - - - | C5 - E5 - A5 - G5 E5 | F#5 - - - D5 - . . |
         E5 - G5 - E5 - C5 - | D5 - - - B4 - - - | C5 - B4 - A4 - C5 - | B4 - - - G4 - - - |
         E5 - G5 - C5 - E5 - | F#5 - A5 - D5 - F#5 - | G5 - D5 - B4 - D5 - | G4 - - - - - . .` } },
+    // Minor, and then major. That is the joke.
+    candywood: { level: 0.9, name: 'Sour First', per: 6, speed: 2.9, rest: 60, chords: 'Dm A7 Dm Gm D G A7 D Dm A7 Dm Gm D G A7 D', comp: 'roll', compWith: 'pluck', compV: 0.2,
+      lead: { with: 'bell', v: 0.32, notes: `D5 - F5 - A5 - | G5 - E5 - C#5 - | D5 - A4 - F4 - | G4 - Bb4 - - . |
+        A4 - D5 - F#5 - | G5 - D5 - B4 - | E5 - G5 - C#5 - | D5 - - - - . |
+        F5 - E5 D5 A4 - | E5 - - - C#5 - | D5 - F5 - A5 - | Bb5 - A5 G5 - . |
+        F#5 - A5 - D5 - | B4 - D5 - G5 - | E5 - C#5 - A4 - | D5 - - - - .` } },
+    seaside: { level: 0.75, name: 'Nobody Will Own Up to It', per: 6, speed: 3.6, rest: 60, chords: 'G G F G C G D7 G G G F C G D7 G G', comp: 'roll', compWith: 'pluck', compV: 0.24,
+      lead: { with: 'reed', v: 0.33, notes: `D5 - D5 B4 - G4 | B4 - D5 G5 - - | F5 - F5 C5 - A4 | B4 - - G4 - . |
+        E5 - E5 G5 - E5 | D5 - B4 G4 - B4 | A4 - D5 C5 - A4 | G4 - - - . . |
+        G5 - G5 D5 - B4 | D5 - G5 B5 - - | A5 - F5 C5 - F5 | E5 - - C5 - . |
+        D5 - B4 D5 - G5 | F#5 - D5 A4 - C5 | B4 - - G4 - - | G4 - - - . .` } },
     depot: { level: 0.75, name: 'Two Stones Having an Argument', per: 8, speed: 3.7, rest: 32, chords: 'Dm Dm C Dm F C Dm A7 Dm Dm C Dm Bb C Dm Dm', comp: 'drive', compWith: 'bass', compV: 0.3, drums: 'drive',
       lead: { with: 'reed', v: 0.3, notes: `D4 - F4 - A4 - F4 - | D4 - - - . . A4 G4 | E4 - G4 - C5 - G4 - | D4 - - - - - . . |
         A4 - C5 - F5 - C5 - | G4 - - - . . E4 G4 | F4 - A4 - D5 - A4 - | C#4 - E4 - A4 - . . |
@@ -139,6 +150,9 @@ window.QT_SCORE = (() => {
     camp: [wind, { fx: 'crackle', every: [0.12, 0.7], v: 0.7 }, { fx: 'cricket', every: [1.2, 3], v: 0.4 }, { fx: 'goosesnore', every: [5, 8], v: 0.4 }, { fx: 'whicker', every: [18, 45], v: 0.3 }, { fx: 'owl', every: [20, 50], v: 0.5 }],
     station: [{ n: 'brown', lp: 420, v: 0.15, sway: [0.09, 0.4] }, { fx: 'carhum', every: [6, 15], v: 0.7 }, { fx: 'flaps', every: [14, 34], v: 0.45 }, { fx: 'sigil', every: [7, 18], v: 0.3 }, { fx: 'tick', every: [1, 1], v: 0.25 }],
     stop: [...fields, { fx: 'carhum', every: [16, 40], v: 0.5 }],
+    candywood: [wind, { fx: 'drip', every: [0.8, 3], v: 0.5 }, { fx: 'sugar', every: [2, 6], v: 0.35 }, { fx: 'bird', every: [5, 14], v: 0.5, when: dryday }, { fx: 'owl', every: [12, 34], v: 0.5, when: night }, { fx: 'shimmer', every: [9, 24], v: 0.25 }],
+    seaside: [{ n: 'brown', lp: 620, v: 0.24, sway: [0.11, 0.85] }, { n: 'pink', hp: 1200, v: 0.05, sway: [0.11, 0.9] }, { fx: 'surf', every: [5, 9], v: 0.6 }, { fx: 'gull', every: [4, 14], v: 0.5, when: dryday },
+      { fx: 'creak', every: [6, 16], v: 0.35 }, { fx: 'whale', every: [13, 28], v: 0.45, when: (s) => !s.flags.netEnd }],
     quad: [wind, { fx: 'farfire', every: [6, 18], v: 0.5 }, { fx: 'sack', every: [1.2, 3.5], v: 0.35, when: dryday }, { fx: 'bird', every: [9, 24], v: 0.35, when: dryday }, { fx: 'owl', every: [12, 34], v: 0.5, when: night }, { fx: 'townbell', every: [60, 120], v: 0.25 }],
     hall: [{ n: 'brown', lp: 220, v: 0.1, sway: [0.07, 0.5] }, { fx: 'farfire', every: [5, 15], v: 0.7 }, { fx: 'tube', every: [8, 22], v: 0.3 }, { fx: 'creak', every: [10, 26], v: 0.4 }],
     reading: [{ n: 'brown', lp: 200, v: 0.08, sway: [0.1, 0.3] }, { fx: 'page', every: [3, 11], v: 0.5 }, { fx: 'tick', every: [1, 1], v: 0.3 }, { fx: 'tube', every: [14, 34], v: 0.25 }],
@@ -207,6 +221,10 @@ window.QT_SCORE = (() => {
     win: [{ i: 'reed', f: 'D5', d: 0.1, v: 0.3 }, { i: 'reed', f: 'F#5', t: 0.11, d: 0.1, v: 0.3 }, { i: 'reed', f: 'A5', t: 0.22, d: 0.1, v: 0.3 }, { i: 'reed', f: 'D6', t: 0.33, d: 0.5, v: 0.32 }],
     lose: [{ i: 'reed', f: 'D4', d: 0.2, v: 0.3 }, { i: 'reed', f: 'C#4', t: 0.22, d: 0.2, v: 0.3 }, { i: 'reed', f: 'C4', t: 0.44, d: 0.7, v: 0.3 }],
     // things that live here
+    surf: [{ n: 'white', bp: [500, 1500], q: 0.5, a: 1.1, d: 2.6, v: 0.2 }, { n: 'pink', hp: 1800, t: 1.5, a: 0.4, d: 1.6, v: 0.09 }],
+    gull: [{ w: 'sawtooth', f: [1250, 820], bp: 1500, q: 3, d: 0.22, v: 0.16, a: 0.03 }, { w: 'sawtooth', f: [1200, 780], bp: 1400, q: 3, t: 0.3, d: 0.2, v: 0.13, a: 0.03 }, { w: 'sawtooth', f: [1120, 700], bp: 1300, q: 3, t: 0.58, d: 0.3, v: 0.1, a: 0.03 }],
+    whale: [{ w: 'sine', f: [150, 245], a: 0.5, d: 1.6, v: 0.24 }, { w: 'sine', f: [245, 118], t: 1.5, a: 0.3, d: 2.1, v: 0.22 }, { w: 'sine', f: [302, 487], t: 0.2, a: 0.6, d: 1.4, v: 0.05 }],
+    dinnerhorn: [{ w: 'sawtooth', f: 196, lp: 900, a: 0.08, d: 0.5, v: 0.22 }, { w: 'sawtooth', f: [294, 288], lp: 1000, t: 0.55, a: 0.06, d: 1.2, v: 0.24 }],
     honk: [{ w: 'sawtooth', f: [310, 235], bp: 900, q: 2.2, d: 0.2, v: 0.75, a: 0.02 }, { w: 'sawtooth', f: [340, 210], bp: 800, q: 2.2, t: 0.24, d: 0.3, v: 0.8, a: 0.02 }],
     honkfar: [{ w: 'sawtooth', f: [330, 250], bp: 700, q: 3, d: 0.2, v: 0.14, a: 0.04 }, { w: 'sawtooth', f: [350, 230], bp: 650, q: 3, t: 0.3, d: 0.25, v: 0.12, a: 0.04 }],
     sigil: [{ w: 'sine', f: [220, 226], d: 1.8, v: 0.12, a: 0.6 }, { w: 'sine', f: [331, 329], d: 1.8, v: 0.07, a: 0.7 }, { i: 'bell', f: 'A5', t: 0.5, d: 0.9, v: 0.05 }],

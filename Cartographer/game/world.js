@@ -110,6 +110,10 @@ window.QT_WORLD = (() => {
       text: 'One sheet. Sixty-one names, eleven crosses and a paw. There is room at the bottom.' },
     oldletters: { name: 'Two old letters', kind: 'job', made: true,
       text: 'Both stamped NO SUCH LINE. They were in the same pigeonhole for twenty years.' },
+    pill: { name: 'A sweet in a twist of paper', kind: 'job', made: true,
+      text: 'It is pressed, not boiled. Lil Mikey says do not. He said it twice.' },
+    horn: { name: 'The farmer\'s dinner horn', kind: 'keep', made: true,
+      text: 'It carries a long way. Two geese believe that it means squash.' },
     receipt: { name: 'A receipt', kind: 'job', made: true,
       text: 'RECEIVED. It has a number on it, and a very good stamp. It does not say what was received.' },
     squash: { name: 'Sack of squash', kind: 'job', made: true,
@@ -385,11 +389,11 @@ window.QT_WORLD = (() => {
     'Q': { g: 'grass', o: 'rickgoose', solid: true, use: 'rick', alt: [{ flag: 'gooseGone', g: 'grass', o: 'rick', solid: true, use: 'rick' }] },
     'j': { g: 'grass', solid: true, use: 'rick' },
     'N': { g: 'grass', o: 'nest', solid: true, use: 'nest', alt: [
-      { flag: 'gooseHome', g: 'grass', o: 'nestgoose', solid: true, use: 'nest' },
+      { flag: 'gooseHome', g: 'grass', o: 'nestgoose', solid: true, use: 'nest' }, { flag: 'eggSat', g: 'grass', o: 'nestgoose', solid: true, use: 'nest' },
       { flag: 'eggTaken', g: 'grass', o: 'nestempty', solid: true, use: 'nest' }] },
     'n': { g: 'grass', solid: true, use: 'nest' },
     'p': { g: 'grass', o: 'feathers', solid: true, use: 'carcass' }, 'v': { g: 'grass', solid: true, use: 'carcass' },
-    'l': { g: 'grass', o: 'leafheap', solid: true, use: 'heaps' }, 'I': { g: 'grass', o: 'leafflat', solid: true, use: 'heaps' },
+    'l': { g: 'grass', o: 'leafheap', solid: true, use: 'heaps', alt: [{ flag: 'gooseUp', g: 'grass', o: 'leafflat', solid: true, use: 'heaps' }] }, 'I': { g: 'grass', o: 'leafflat', solid: true, use: 'heaps' },
     'i': { g: 'grass', solid: true, use: 'heaps' },
     'P': { g: 'darkturf', solid: true, use: 'darkturf' }, 'z': { g: 'grass', o: 'reeds', solid: true },
     'U': { g: 'road', solid: true, bump: 'coast' },
@@ -443,13 +447,31 @@ window.QT_WORLD = (() => {
     // the railway. Capital accented letters from here on.
     'Á': { g: 'stationfloor', or: 'cobble' }, 'Í': { g: 'platform', or: 'cobble2' }, 'É': { g: 'track', or: 'road', solid: true, use: 'rails' },
     'Ü': { g: 'wall_station', or: 'spirewall', solid: true }, 'Ö': { g: 'stationglass', or: 'spirewin', solid: true },
-    'Ó': { g: 'stationfloor', or: 'cobble', o: 'departures', solid: true, use: 'departures' }, 'Ú': { g: 'stationfloor', or: 'cobble', solid: true, use: 'departures' },
+    'Ó': { g: 'stationfloor', or: 'cobble', o: 'departures', solid: true, use: 'departures', alt: [{ flag: 'netEnd', g: 'stationfloor', or: 'cobble', o: 'departuresall', os: 'departures', solid: true, use: 'departures' }] }, 'Ú': { g: 'stationfloor', or: 'cobble', solid: true, use: 'departures' },
     'È': { g: 'stationfloor', or: 'cobble', o: 'pigeonholes', solid: true, use: 'deadletters' }, 'Ë': { g: 'stationfloor', or: 'cobble', solid: true, use: 'deadletters' },
     'Ì': { g: 'stationfloor', or: 'cobble', o: 'counter', solid: true, counter: true }, 'À': { g: 'stationfloor', or: 'cobble', o: 'bench', solid: true },
     'Ù': { g: 'stationfloor', or: 'cobble', o: 'lamp', solid: true }, 'Û': { g: 'platform', or: 'cobble2', o: 'crate', solid: true }, 'Ò': { g: 'platform', or: 'cobble2', o: 'luggage', solid: true },
     'Ô': { g: 'platform', or: 'cobble2', o: 'sign', solid: true, use: 'sign' }, 'Ç': { g: 'stationfloor', or: 'cobble', o: 'sign', solid: true, use: 'sign' },
     'Â': { g: 'track', or: 'road', o: 'cargocar', solid: true, use: 'westline' }, 'Ê': { g: 'track', or: 'road', o: 'cargocar', solid: true, use: 'northline' }, 'Î': { g: 'track', or: 'road', o: 'coach', solid: true, use: 'seasideline' },
     'Ą': { g: 'track', or: 'road', o: 'cabbagecar', solid: true, use: 'westhome' }, 'Ę': { g: 'track', or: 'road', o: 'onioncar', solid: true, use: 'northhome' },
+    // the candy forest, and Seaside. Capital Cyrillic from here on. `os` stands in for an object that art.js does not have yet, as `or` does for ground.
+    'А': { g: 'candymoss', or: 'grass' }, 'Б': { g: 'candymoss2', or: 'grass2' }, 'В': { g: 'syrup', or: 'water', solid: true, use: 'syrup' },
+    'Г': { g: 'candymoss', or: 'grass', o: 'candytree', os: 'tree', solid: true }, 'Д': { g: 'candymoss', or: 'grass', o: 'candytree2', os: 'tree', solid: true }, 'Е': { g: 'candymoss', or: 'grass', o: 'candybush', os: 'bush', solid: true },
+    'Ж': { g: 'candymoss', or: 'grass', o: 'candyhedge', os: 'bush', solid: true, use: 'candyhedge' }, 'З': { g: 'candymoss', or: 'grass', o: 'candyhedge', os: 'bush', solid: true, use: 'candyhedge', alt: [{ flag: 'patchOpen', g: 'candymoss', or: 'grass' }] },
+    'И': { g: 'candymoss', or: 'grass', o: 'sourtree', os: 'tree', solid: true, use: 'sourtree' }, 'Й': { g: 'candymoss', or: 'grass', o: 'sweettree', os: 'tree', solid: true, use: 'sweettree' }, 'К': { g: 'candymoss', or: 'grass', o: 'minttree', os: 'tree', solid: true, use: 'minttree' },
+    'Л': { g: 'candymoss', or: 'grass', o: 'salttree', os: 'tree', solid: true, use: 'salttree' }, 'М': { g: 'candymoss', or: 'grass', o: 'buttertree', os: 'tree', solid: true, use: 'buttertree' },
+    'Н': { g: 'candymoss', or: 'grass', o: 'pails', os: 'barrel', solid: true, use: 'pails' }, 'О': { g: 'candymoss', or: 'grass', o: 'stump', os: 'log', solid: true, use: 'stump' },
+    'П': { g: 'candymoss', or: 'grass', o: 'sourpatch', os: 'toadstools', solid: true, use: 'patch', alt: [{ flag: 'patchPulled', g: 'candymoss', or: 'grass', o: 'patchbare', os: 'leafflat', solid: true, use: 'patch' }] },
+    'Р': { g: 'candymoss', or: 'grass', o: 'sign', solid: true, use: 'sign' },
+    'С': { g: 'sea', or: 'water', solid: true }, 'Т': { g: 'sand', or: 'road' }, 'У': { g: 'quay', or: 'cobble2' }, 'Ф': { g: 'jetty', or: 'bridge' },
+    'Х': { g: 'sea', or: 'water', o: 'whaleback', solid: true, alt: [{ flag: 'netEnd', g: 'sea', or: 'water', solid: true }] }, 'Ц': { g: 'sea', or: 'water', o: 'rowboat', os: 'crate', solid: true, use: 'rowboat' },
+    'Ч': { g: 'quay', or: 'cobble2', o: 'beacon', os: 'lamp', solid: true, use: 'beacon' }, 'Ш': { g: 'quay', or: 'cobble2', o: 'lobsterpots', os: 'crate', solid: true }, 'Щ': { g: 'quay', or: 'cobble2', o: 'sandbarrels', os: 'barrel', solid: true, use: 'sandbarrels' },
+    'Ъ': { g: 'sand', or: 'road', o: 'icecart', os: 'handcart', solid: true, use: 'icecart' }, 'Ы': { g: 'sand', or: 'road', o: 'deckchair', os: 'stool', solid: true, use: 'deckchair' }, 'Ь': { g: 'sand', or: 'road', o: 'bathingcart', os: 'crate', solid: true, use: 'bathingcart' },
+    'Э': { g: 'track', or: 'road', o: 'trolley', os: 'cargocar', solid: true, use: 'trolley', alt: [{ flag: 'netEnd', g: 'track', or: 'road', o: 'coach', os: 'cargocar', solid: true, use: 'seasidehome' }] },
+    'Ю': { g: 'track', or: 'road', o: 'bufferrope', os: 'crate', solid: true, use: 'buffer', alt: [{ flag: 'netEnd', g: 'track', or: 'road', o: 'buffer', os: 'crate', solid: true, use: 'buffer' }] },
+    'Я': { g: 'quay', or: 'cobble2', o: 'fishrack', os: 'bread', solid: true, use: 'fishrack' }, 'в': { g: 'quay', or: 'cobble2', o: 'bollard', os: 'barrel', solid: true, use: 'bollard' }, 'г': { g: 'quay', or: 'cobble2', o: 'sign', solid: true, use: 'sign' }, 'з': { g: 'sand', or: 'road', o: 'sign', solid: true, use: 'sign' },
+    'к': { g: 'track', or: 'road', o: 'cargocar', solid: true, use: 'eastline' },
+    'м': { g: 'water', solid: true, alt: [{ flag: 'eggSat', g: 'water', solid: true }, { flag: 'gooseUp', g: 'water', o: 'gooseswim', os: 'goosesleep', solid: true }] },
     'Ć': { g: 'cabbages', or: 'crops', solid: true }, 'Č': { g: 'onions', or: 'crops', solid: true },
     'Ň': { g: 'grass', o: 'meetingbell', solid: true, use: 'meetingbell' }, 'Ś': { g: 'platform', or: 'cobble2', o: 'scales', solid: true, use: 'scales' },
     'Ř': { g: 'grass', o: 'onionrack', solid: true, use: 'onionrack' }, 'Š': { g: 'grass', o: 'postbox', solid: true, use: 'postbox' }, 'Ď': { g: 'grass', o: 'cabbageheap', solid: true },
@@ -663,7 +685,7 @@ window.QT_WORLD = (() => {
       .fill(11, 1, 17, 7, '~').fill(9, 2, 21, 5, '~').fill(13, 0, 12, 1, '~')
       .fill(0, 12, 36, 2, '=')
       .many('z', [[9, 7], [10, 7], [10, 8], [11, 8], [12, 8], [27, 8], [28, 7], [29, 7], [30, 6], [24, 8]])
-      .put(18, 9, 'N').put(17, 9, 'n').put(19, 9, 'n')
+      .put(18, 9, 'N').put(17, 9, 'n').put(19, 9, 'n').put(21, 6, 'м')
       .put(26, 10, 'p').put(25, 10, 'v').put(27, 10, 'v').put(29, 16, 'p').put(28, 16, 'v').put(30, 16, 'v')
       .put(23, 16, 'P').put(24, 16, 'P')
       .put(6, 18, 'l').put(5, 18, 'i').put(7, 18, 'i').put(11, 17, 'I').put(10, 17, 'i').put(12, 17, 'i').put(12, 20, 'I').put(11, 20, 'i').put(13, 20, 'i')
@@ -691,14 +713,14 @@ window.QT_WORLD = (() => {
       .fill(0, 0, 44, 2, 'Ü').fill(0, 1, 44, 1, 'Ö').many('Ü', [[0, 1], [7, 1], [14, 1], [21, 1], [22, 1], [29, 1], [36, 1], [43, 1]])
       .fill(0, 2, 44, 2, 'É').put(9, 3, 'Î').put(13, 3, 'Î')
       .fill(0, 4, 44, 3, 'Í').fill(0, 7, 44, 2, 'É').fill(21, 7, 2, 2, 'Í').fill(0, 9, 44, 2, 'Í')
-      .put(8, 8, 'Â').put(35, 8, 'Ê')
+      .put(8, 8, 'Â').put(28, 8, 'к').put(35, 8, 'Ê')
       .fill(0, 11, 44, 8, 'Á').fill(0, 19, 44, 1, 'Ü').fill(20, 19, 4, 1, 'Á').many('Ö', [[4, 19], [5, 19], [10, 19], [11, 19], [32, 19], [33, 19], [38, 19], [39, 19]])
       .fill(20, 20, 4, 3, '=')
       .fill(2, 12, 11, 1, 'Ü').fill(2, 13, 1, 2, 'Ü').fill(12, 13, 1, 2, 'Ü').fill(3, 14, 9, 1, 'Ì')
       .put(21, 13, 'Ú').put(22, 13, 'Ó').put(23, 13, 'Ú')
       .put(33, 12, 'Ë').put(34, 12, 'È').put(35, 12, 'Ë')
       .many('À', [[16, 17], [18, 17], [27, 17], [29, 17], [17, 5], [27, 5]]).many('Ù', [[14, 12], [30, 12], [2, 17], [41, 17]])
-      .put(11, 10, 'Ô').put(38, 10, 'Ô').put(6, 5, 'Ô').put(36, 13, 'Ç').put(13, 16, 'Ç')
+      .put(11, 10, 'Ô').put(25, 10, 'Ô').put(38, 10, 'Ô').put(6, 5, 'Ô').put(36, 13, 'Ç').put(13, 16, 'Ç')
       .many('Û', [[32, 9], [40, 10], [4, 9]]).put(11, 5, 'Ò')
       .many('T', [[1, 21], [6, 22], [12, 21], [30, 22], [36, 21], [42, 22]]).many('t', [[17, 21], [26, 21], [9, 21], [33, 21]])
       .done(),
@@ -706,11 +728,12 @@ window.QT_WORLD = (() => {
     signs: {
       '11,10': { say: 'WEST LINE. Cabbages in. Empties out.', mark: ['weststop'] },
       '38,10': { say: 'NORTH LINE. Onions in. Empties out.', mark: ['northstop'] },
+      '25,10': { say: 'EAST LINE. Squash in. Empties out. The Sixth Stop is for the candy forest. Please wipe your feet before you come back.', mark: ['candywood'] },
       '6,5': { say: 'SEASIDE. Passengers. Please have your ticket, and your hat.', mark: ['seaside'] },
       '36,13': 'UNDELIVERED. Do not feed.',
       '13,16': 'SEVEN LINES. ONE STATION. Under it, in pencil: "Why?" Under that, in ink: "Efficiency."',
     },
-    enter: [{ if: (S) => !S.flags.sawStation, then: [
+    enter: [{ do: (S) => { if (S.flags.netEnd && S.flags.wrenUp) S.flags.wrenBack = true; } }, { if: (S) => !S.flags.sawStation, then: [
       { do: (S) => { S.flags.sawStation = true; } },
       { who: '', say: 'Everything here is polished, and most of it is polished stone. It smells of cabbage.', made: true },
     ] }],
@@ -763,6 +786,53 @@ window.QT_WORLD = (() => {
       '15,9': { say: 'HAMLET, over the fields. WEST LINE: no.', mark: ['hamlet'] },
     },
     bumps: { locked: 'Nobody in. There is a note: "Onions."' },
+  };
+
+  // "The munchkin candy forests grow here. The Sour Patch mushroom is local to them." How one is laid out is made up.
+  maps.candywood = {
+    name: 'The Candy Forest', sub: 'A mile from the Sixth Stop, East', outdoor: true,
+    place: ['candywood', 'patch'], music: 'candywood', amb: 'candywood',
+    rows: mk(38, 24, 'А')
+      .fill(18, 0, 2, 9, '=').fill(6, 9, 26, 2, '=').fill(18, 11, 2, 1, '=')
+      .fill(0, 12, 38, 2, 'В').fill(18, 12, 2, 2, 'b').fill(18, 14, 2, 3, '=')
+      .house(23, 5, 6, 2, '5', { door: 2, doorCh: 'd', windows: [0, 4] })
+      .put(8, 8, 'О').put(20, 4, 'Р').many('Н', [[21, 8], [30, 8], [12, 7], [15, 8]])
+      .put(10, 16, 'И').put(14, 18, 'К').put(18, 18, 'М').put(23, 18, 'Л').put(27, 16, 'Й')
+      .fill(0, 20, 38, 1, 'Ж').put(30, 20, 'З').put(20, 22, 'П')
+      .many('Г', [[1, 1], [5, 2], [9, 1], [13, 2], [16, 4], [22, 2], [27, 1], [31, 3], [35, 1], [3, 5], [11, 5], [34, 6], [1, 9], [36, 9], [2, 16], [6, 18], [32, 17], [36, 15], [2, 22], [12, 22], [35, 22]])
+      .many('Д', [[3, 3], [7, 4], [11, 0], [15, 1], [24, 3], [29, 2], [33, 1], [36, 4], [1, 6], [6, 6], [13, 4], [32, 7], [4, 11], [34, 11], [4, 15], [1, 18], [34, 18], [7, 22], [16, 22], [27, 22]])
+      .many('Е', [[8, 2], [18, 11], [26, 11], [30, 5], [9, 11], [21, 15], [16, 15], [30, 15], [8, 19], [36, 19], [24, 22], [33, 22]].filter(([x]) => x !== 18))
+      .many('Б', [[10, 3], [21, 6], [14, 9], [12, 15], [25, 15], [20, 17], [12, 19], [26, 19], [22, 21], [30, 22], [3, 8], [33, 9]].filter(([, y]) => y !== 9))
+      .done(),
+    warps: Object.fromEntries([18, 19].map((x) => [`${x},0`, { to: 'station', x: 28, y: 9, dir: 0, rail: true, travel: 'Up the lane to the Sixth, and home on top of the squash.' }])),
+    signs: { '20,4': 'CANDY FOREST. Working trees. Do not lick. If you must lick, lick one, and stand by it.' },
+    bumps: { locked: 'It is not locked. It is stuck. It is toffee.' },
+    enter: [{ if: (S) => !S.flags.sawCandy, then: [{ do: (S) => { S.flags.sawCandy = true; } }, { who: '', say: 'It smells like being six, and being told that you can have one, and having two.', made: true }] }],
+  };
+  // "The sea, catching the late light, with a long train running out beside it." The rest of the place is made up.
+  maps.seaside = {
+    name: 'Seaside', sub: 'The end of the line', outdoor: true,
+    place: ['seaside'], music: 'seaside', amb: 'seaside',
+    rows: mk(44, 25, '.')
+      .fill(0, 0, 44, 8, 'С').fill(0, 8, 24, 3, 'У').fill(24, 7, 20, 8, 'Т').fill(28, 6, 12, 1, 'Т')
+      .fill(2, 3, 2, 5, 'У').put(2, 3, 'Ч').fill(11, 3, 3, 5, 'Ф').put(14, 5, 'Ц').put(19, 4, 'Х')
+      .fill(0, 11, 24, 4, 'У').house(1, 11, 6, 2, '6', { door: 2, doorCh: 'd', windows: [0, 4] }).house(10, 11, 7, 2, '5', { door: 3, doorCh: 'd', windows: [1, 5] })
+      .fill(0, 15, 44, 2, '=').fill(14, 17, 3, 2, '=').fill(4, 19, 26, 2, 'Í').fill(0, 21, 28, 2, 'É').put(20, 21, 'Э').put(28, 21, 'Ю')
+      .put(16, 8, 'в').put(8, 8, 'Ш').put(5, 8, 'Ш').many('Я', [[1, 9], [19, 12], [21, 12]]).many('Щ', [[21, 8], [22, 8], [22, 9]])
+      .put(34, 11, 'Ъ').many('Ы', [[30, 9], [32, 8], [39, 12]]).put(40, 9, 'Ь').put(27, 13, 'з').put(18, 18, '$').put(8, 10, 'г')
+      .many('T', [[1, 18], [36, 18], [41, 20], [33, 21], [38, 23], [31, 24]]).many('t', [[8, 18], [22, 18], [30, 18], [35, 22], [42, 23]]).many(',', [[11, 17], [27, 17], [39, 18], [33, 19], [36, 21], [10, 23], [20, 24], [3, 24]])
+      .done(),
+    warps: {
+      '43,15': { to: 'square', x: 6, y: 1, dir: 0, travel: 'The long road back to the City, with the sea behind you.' },
+      '43,16': { to: 'square', x: 7, y: 1, dir: 0, travel: 'The long road back to the City, with the sea behind you.' },
+    },
+    signs: {
+      '27,13': 'BEACH. Open all year. The sea is not included.',
+      '18,18': 'SEASIDE. Under it, scratched with a key: "All right, it IS nice."',
+      '8,10': 'HARBOUR RULES. One: mind the edge. There is no two. There was somebody who was going to write a two.',
+    },
+    bumps: { locked: 'They are all down on the quay.' },
+    enter: [{ if: (S) => !S.flags.netEnd && !S.flags.sawSea, then: [{ do: (S) => { S.flags.sawSea = true; } }, { who: '', say: 'There is a rope tied to the end of the railway. It goes over the road, and down the quay, and into the sea. It is tight.', made: true }] }],
   };
 
   // ------------------------------------------------------- the Red Line
@@ -927,7 +997,7 @@ window.QT_WORLD = (() => {
       .house(2, 7, 11, 2, 'й', { wall: 'и', door: 5, doorCh: 'd' })
       .house(27, 6, 10, 2, 'й', { wall: 'и' })
       .put(18, 8, 'ы').many('щ', [[14, 9], [25, 9], [6, 18]]).many('б', [[27, 18], [28, 18], [33, 18], [12, 19]])
-      .many('л', [[16, 7], [24, 12], [30, 19], [10, 12]]).put(22, 6, 'д').put(25, 18, 'д')
+      .many('л', [[16, 7], [24, 12], [32, 19], [10, 12]]).put(22, 6, 'д').put(25, 18, 'д')
       .done(),
     warps: Object.fromEntries([18, 19, 20].map((x) => [`${x},0`, { to: 'block', x, y: 22, dir: 3 }])),
     signs: { '22,6': 'NO ENTRY. NO CLIMBING. WE CAN HEAR YOU.', '25,18': 'THE DOCKS. There is no water. Do not mention it.' },
@@ -1126,8 +1196,13 @@ window.QT_WORLD = (() => {
       text: 'A fire by the road, two horses and a goose.', way: 'Go on past the goose lake.' },
     sharp: { sheet: 'shire', name: 'To the Sharp Forest', at: 'To the Sharp Forest', src: 'Lore/Sharp Forest.md',
       text: 'By the coast, and over the mountains.', way: 'It is a long way, and it is not built yet.' },
-    seaside: { sheet: 'shire', name: 'Seaside', at: 'Seaside', src: 'Sessions/Session Five.md',
-      text: 'There is a beach. People save up for the ticket.', way: 'The train goes there, when it goes. It is not built yet.' },
+    seaside: { sheet: 'shire', name: 'Seaside', at: 'Seaside', go: { map: 'seaside', x: 15, y: 19, dir: 3 }, src: 'Sessions/Session Five.md',
+      text: 'There is a beach. People save up for the ticket.', way: 'The train goes there, when it goes. Ask at the Station.' },
+    // The Cartographer has three candy forests, all guesses. This is the edge of the one the East Line goes by.
+    candywood: { sheet: 'shire', name: 'The candy forest', at: [20300, 2400], go: { map: 'candywood', x: 18, y: 2, dir: 0 }, src: 'Lore/Places/Squishnestashire.md',
+      text: 'You smell it before you see it.', way: 'Ride out East on an empty, and get down at the Sixth.' },
+    patch: { sheet: 'shire', survey: true, name: 'The sour patch', at: [20450, 3300], go: { map: 'candywood', x: 30, y: 19, dir: 0 }, made: true,
+      text: 'You do not look for it. Sour first, then sweet.' },
 
     board: { sheet: 'city', name: 'The Questing Board', at: 'Questing Board', go: { map: 'square', x: 17, y: 12, dir: 3 }, src: 'Lore/Places/The Questing Board.md',
       text: 'The town square. Jobs are pinned here.' },
@@ -1198,6 +1273,9 @@ window.QT_WORLD = (() => {
     petition: { name: 'The petition', kind: 'things' },
     stops: { name: 'Stops with no names', kind: 'things' },
     deadpost: { name: 'Letters that never came', kind: 'things' },
+    pills: { name: 'The bad pills', kind: 'things' },
+    nets: { name: 'What is in the nets', kind: 'things' },
+    sand: { name: 'The sand trade', kind: 'things' },
     mist: { name: 'The shiny mist', kind: 'things' },
     war: { name: 'The war', kind: 'things' },
     sky: { name: 'The night the sky went white', kind: 'things' },
@@ -1303,7 +1381,7 @@ window.QT_WORLD = (() => {
         lake: { steps: [tell('There were three more, laid down in a clearing under leaves. She had put the leaves on herself.')], src: 'Sessions/Session Eleven.md' },
       } },
     { id: 'bob', name: 'Bob', sheet: 'Player Sheets/Baeon "Bob" Oberoni.md',
-      look: { size: 'l', skin: '#d8b196', hair: '#6a5a50', top: '#7a7268', legs: '#5f584f', robe: true, hunch: true, moth: true },
+      look: { size: 'l', skin: '#d0a184', hair: '#e8e4e2', beard: '#efebea', cut: 'bald', top: '#e4dcd8', legs: '#c4b8c0', robe: true, hunch: true, moth: true },
       talk: meet('bob', [
         tell('A very tall man in a ragged robe is standing outside the light, looking up. There is no moon tonight. A moth is going round his head.'),
         quote('What the fuck am I doing here?', 'Session Zero', 'Character Logs/Baeon Bob Oberoni.md'),
@@ -1397,6 +1475,14 @@ window.QT_WORLD = (() => {
         { say: 'Bambi the Baker. Money away, please. It is the week.', src: 'Lore/Factions.md#feast-week', learn: ['feast'] },
         { say: 'That one is plain. That one is plain with a hole in. That one is for Bill, and if you touch it he will be nice about it, and you will never forget it.', made: true },
       ], { say: 'Plain, or plain with a hole in?' }, [
+        { label: 'What is in this sweet?', if: (S) => S.quests.pills === 1, leave: true, then: [
+          { who: '', say: 'She does not take it. She smells it, from a good way off, and then from less.', made: true },
+          { say: 'That is not boiled, that is pressed. Chalk. Peppermint, to hide the chalk. Sugar that has been some other sugar first.' },
+          { say: 'And under that, there is sap. Real sap. You cannot make that, you have to go and stand next to a tree. That is candy forest.', src: 'Lore/Places/Squishnestashire.md', mark: ['candywood'] },
+          { say: 'The squash comes in from out that way, on the East Line. I always know when it is in. The whole street smells of a birthday.', mark: ['station'] },
+          { do: (S, api) => api.setQuest('pills', 2) },
+          { say: 'Whoever pressed this has never baked a thing in their life. You would not DO that to a peppermint.', mood: 'cross' },
+        ] },
         { label: 'Take a plain one.', then: [{ who: '', say: 'It is bread. It is the first thing on this street that is not sweet. You had not known how much you wanted that.', made: true }] },
       ]),
       shrug: 'I am up at three. I do not hear about things, I hear about things yesterday.',
@@ -1528,13 +1614,45 @@ window.QT_WORLD = (() => {
       talk: meet('mikey', [
         { say: 'Lil Mikey. Yeah. You can laugh at it once.', src: 'Lore/Factions.md#the-corner-crew' },
         { say: 'I look after this lot. They think they look after me.', made: true },
-      ], { say: 'All right?' }),
+      ], (S) => [{ say: 'All right?' }], [
+        { label: 'You look cross.', if: (S) => !S.quests.pills, leave: true, then: [
+          { say: 'I am not cross. This is what it looks like when I am being careful.', made: true, mood: 'cross' },
+          { say: 'Pim ate a sweet that somebody gave her. She thought it was sherbet. Sour, and then sweet, and then she laughed until Thursday.', learn: ['pills'] },
+          { say: 'She is all right. She says that it told her a joke, and she is not to repeat it until she gets it.' },
+          { say: 'Everybody wants to know WHO. I do not. I would find him, and there would be another him. I want to know WHERE. Where does a thing like that grow?', learn: ['candy'] },
+          { say: 'Here is the other one. Do not. Bambi will know what is in it. She can tell you what the wheat was standing next to. Do NOT.', mark: ['bills'] },
+          { do: (S, api) => { api.give('pill'); api.setQuest('pills', 1); } },
+        ] },
+        { label: 'I found where it grows.', if: (S) => S.quests.pills === 4, leave: true, then: [(S, api) => [
+          { who: '', say: 'You tell him. The wood, and the stump, and the eleven silver, and the note.' },
+          { say: 'For the poorly.', made: true, mood: 'cross' },
+          { who: '', say: 'He does not say anything for a bit. He is very big, when he does not say anything.' },
+          { say: S.flags.patchPulled ? 'And you had it all up. It will come back. Things do. But that is this year, and a year is a lot of Thursdays.' : 'And you left it. ... No. Fair enough. It is only telling jokes. It is not to blame for who is selling the tickets.' },
+          S.marks.patch === 'ink' ? { say: 'You drew it on? Then whoever reads your map has got it too. I would scrape that off. I am not telling you. I am standing here, being this size, and saying it.' }
+            : S.marks.patch === 'off' ? { say: 'And you kept it off the map. Good. Some things are not on there because somebody was careful.' } : { say: 'Do not go putting it on a map.' },
+          { say: 'So they have lost their picker. They will find another one. So I am going to tell every corner what one looks like, and every corner is going to tell me. I have got a lot of corners.' },
+          { say: 'This is from all of them. It is mostly coppers. Pim put in the button.', mood: 'pleased' },
+          { do: () => { api.take('pill'); api.earn(600); api.setQuest('pills', 5); if (S.marks.patch !== 'ink') api.shift('families', 1, 'The corners hear that you were careful.'); } },
+        ]] },
+      ]),
       shrug: 'You would have to ask someone shorter.',
       about: {
         redline: { made: true, say: ['The doors are small. The people are not.'] },
         feast: { made: true, say: ['Best week. I get a chair. Nobody says anything about the chair.'] },
-        candy: { src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom', say: ['There are bad pills about. Sour, and then sweet. Not from here. If one of these kids gets hold of one, I will be cross.'] },
+        candy: { src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom', say: ['There are bad pills about. Sour, and then sweet. Not from here. This lot sell taffy. You can see what is in taffy. It is taffy.'] },
+        pills: { src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom', say: (S) => (S.quests.pills >= 5 ? ['There was one on Tuesday, over by the bakery. Four of mine sat on it till I got there. I mean that they sat on the pill.'] : ['It is not ours. It has never been ours. It comes in already pressed, and nobody ever saw it come.']) },
+        candywood: { made: true, say: ['I would like to go. I would be the right size for it.'] },
         depot: { src: 'Lore/Places/The Red Line Depot.md', say: ['That fence is ten foot. I can see over it if I stand on something. It is mostly rust.'] },
+      } },
+    { id: 'pim', map: 'well', x: 15, y: 13, dir: 2, when: (S) => S.quests.pills >= 1, name: 'Pim', faction: 'families',
+      look: { size: 's', skin: '#8a5a3c', hair: '#2a1c24', top: '#e0a030', legs: '#4a4152', cut: 'tuft' },
+      talk: [(S) => [{ say: S.quests.pills >= 5 ? 'I GOT it. Last night. No, I cannot tell you. You had to be a mushroom.' : 'Do not make me laugh. I have got a stitch.', made: true }, { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }]],
+      shrug: 'Is that the joke? Is that part of it?',
+      about: {
+        pills: { made: true, say: (S) => (S.quests.pills >= 5 ? ['I had a job on a corner. Now I have got a job telling people what NOT to buy. It is the same corner.'] : ['It was only little. He said, go on. I do not know what he looked like. He looked like somebody saying, go on.', 'It is a good joke. I know that it is. I have got all of it except the end.']) },
+        candy: { made: true, say: ['I do taffy. I am good at it. You do not have to say anything, you just pull it.'] },
+        candywood: { made: true, say: ['Is it true you can lick it?'] },
+        redline: { made: true, say: ['This is my corner. That is his corner. He is on my corner because I am poorly.'] },
       } },
     { id: 'feywell', map: 'well', x: 19, y: 9, dir: 2, name: 'Somebody by the Well', faction: null,
       look: { size: 's', skin: '#a8c8b0', hair: '#5a7a5c', top: '#c9b0d8', legs: '#7a6a90', wings: true, ears: true, cut: 'leafy' },
@@ -2292,7 +2410,24 @@ window.QT_WORLD = (() => {
           { label: 'I will manage.', leave: true },
         ] }] };
         const chat = { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] };
-        if (q >= 5) return [{ say: S.flags.gooseHome ? 'Quiet, isn\'t it. I keep looking at the hay.' : 'It has not come back. I still look up a lot.' }, bed, chat];
+        if (q >= 5) {
+          const g = S.quests.goose2 || 0;
+          if (g === 2) return [
+            ...(S.flags.goose2End === 'woken' ? [{ say: 'I heard it wake up. Everybody heard it wake up. There is a man in Hamlet who has gone to stay with his sister.', made: true }] : [{ say: 'There are two of them out there now. They went over, just now, low, round and round. They were not doing anything. They were doing it together.', made: true, mood: 'pleased' }]),
+            { say: 'I blew the dinner horn just now, for the lads. Both of them came. It is hours to that lake, and they were here before the lads were.' },
+            { say: 'You had better have it. I will use a bell. Four silver, and mind where you blow that.' },
+            { do: () => { api.earn(400); api.give('horn'); api.setQuest('goose2', 3); } },
+          ];
+          return [{ say: g === 3 ? 'I put squash out for them. I do not know why. Yes, I do.' : S.flags.gooseHome ? 'Quiet, isn\'t it. I keep looking at the hay.' : 'It has not come back. I still look up a lot.' }, bed,
+            { menu: [{ label: 'Ask about...', then: [{ ask: true }] },
+              { label: 'What about the other one?', if: () => !g && S.flags.heapsSeen, leave: true, then: [
+                { say: 'What other one?' }, { who: '', say: 'You tell the farmer about the heap that goes up and down.' },
+                { say: 'It is still ASLEEP? It has been out there for days. In this?' },
+                { say: 'I am not saying I am fond of them. I am saying that you do not leave a thing out in the cold because you do not like its face. Will you go and wake it up? Gently. From the end without the teeth.', made: true },
+                { do: () => api.setQuest('goose2', 1) },
+              ] },
+              { label: 'Leave.', leave: true }] }];
+        }
         if (q === 4) return S.flags.gooseHome ? [
           { say: 'It just got up and went? And there was an egg?' },
           { say: 'Well. I would have been in a state too.' },
@@ -2353,7 +2488,7 @@ window.QT_WORLD = (() => {
         return [...(met ? [{ say: 'Passenger. I remember. I had to find the form.', made: true }] : [
           { say: 'Cabbages, onions, squash or sand?', made: true, learn: ['trains'] },
           { who: '', say: 'You say that you are a person.' },
-          { say: 'Oh, dear. All right. One train here is for people. It goes to Seaside, and today it does not.', mark: ['seaside'] },
+          { say: S.flags.netEnd ? 'Oh! Then you want Seaside. Platform at the top. It goes. I cannot get over it.' : 'Oh, dear. All right. One train here is for people. It goes to Seaside, and today it does not.', mark: ['seaside'] },
           { say: 'The rest are for vegetables. You can ride out in an empty. Twenty copper, and mind the leaf.', src: 'Lore/New Squishnesta.md#the-trains', mark: ['weststop', 'northstop'] },
         ]), askOr([
           { label: 'This is for the Council.', if: () => S.quests.petition === 3, leave: true, then: [
@@ -2373,7 +2508,7 @@ window.QT_WORLD = (() => {
       shrug: 'There is a form for that. There is not a window for that.',
       about: {
         trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['Set up for goods. I have a rate for sand, and a rate for wet sand. I have not got a rate for "aunt".'] },
-        seaside: { made: true, say: ['Held. There is something at the other end. They have not said what. They have said how big.'] },
+        seaside: { made: true, say: (S) => (S.flags.netEnd ? ['Running. I sold a ticket this morning. To a person! I had to look up what to say.'] : ['Held. There is something at the other end. They have not said what. They have said how big.', 'Wren is meant to be going up to see. Out on the platform, lying down.']) },
         stops: { src: 'Lore/Questing Time! Geography.md#trains', say: ['Every line starts here, and none of them meets another. You want to go from West to North, you come in, and you go out again, and I sell you two tickets.', 'I did think that was the reason, for a while. I do not think it is the reason.'] },
         deadpost: { made: true, say: ['By the wall, over there. If a letter is to somewhere on the same line, it goes. If it is to somewhere on another line, there is no such line. So it goes in there.', 'It is not anybody\'s job. I would like that noted. It is nobody\'s job at all.'] },
         township: { made: true, say: ['They were going to have a stop. I have still got the ticket roll. HAMLET, it says, two thousand times.'] },
@@ -2395,9 +2530,9 @@ window.QT_WORLD = (() => {
         college: { src: 'Lore/New Squishnesta.md#the-trains', say: ['It does very well out of us. It does not come here. They have their own way of getting about, and one hears a sort of pop.'] },
         maps: { made: true, say: ['We are on it! All seven. The one thing on that map that is exactly where it says.'] },
         township: { made: true, say: ['Hamlet asked for a stop. It was all drawn up. Then there was no Hamlet to stop at, on paper, and one cannot stop at a hamlet with a small H.'] },
-        seaside: { made: true, say: ['A delay. We have had a telegram about it. It says "OH", and then it says "STOP", and we are not certain that is the end of the sentence.'] },
+        seaside: { made: true, say: (S) => (S.flags.netEnd ? ['On time. I should like to say that it was always going to be on time.'] : ['A delay. We have had a telegram about it. It says "OH", and then it says "STOP", and we are not certain that is the end of the sentence.']) },
       } },
-    { id: 'plume', map: 'station', x: 15, y: 5, dir: 1, name: 'Mrs Plume', faction: 'homesteaders',
+    { id: 'plume', map: 'station', x: 15, y: 5, dir: 1, when: (S) => !S.flags.netEnd, name: 'Mrs Plume', faction: 'homesteaders',
       look: { size: 'm', skin: '#c98d62', hair: '#4a3626', top: '#5fb0a8', legs: '#3a6a78', robe: true, hat: 'straw', cut: 'bun' },
       talk: meet('plume', [
         { say: 'I am going to Seaside. Four years I saved up. I have a hat.', made: true, mark: ['seaside'] },
@@ -2411,19 +2546,25 @@ window.QT_WORLD = (() => {
         war: { made: true, say: ['My husband went. He writes. It is mostly about the food. I am going to send him a shell.'] },
         stops: { made: true, say: ['I am Sixth Stop, East. We say "The Sixth". It sounds like a regiment.'] },
       } },
-    { id: 'wren', map: 'station', x: 30, y: 9, dir: 3, still: true, name: 'Wren', faction: 'college',
+    { id: 'wren', map: 'station', x: 30, y: 9, dir: 3, still: true, when: (S) => !S.flags.wrenUp || !!S.flags.wrenBack, name: 'Wren', faction: 'college',
       look: { size: 'm', skin: '#a9764f', hair: '#2a1c24', top: '#6a7a4a', legs: '#4a4a3a', cut: 'tuft', specs: true },
       talk: meet('wren', [
         { who: '', say: 'Somebody is lying flat on the platform with an arm down the side, polishing a rune by feel.' },
         { say: 'It costs next to nothing to keep one bright, and a fortune to send me out to one that has gone. So they do not. Then they send me.', made: true, src: 'Lore/New Squishnesta.md#the-trains', learn: ['trains'] },
-      ], { say: 'Do not step on the edge. It is not dangerous. I have just done it.' }),
+      ], { say: 'Do not step on the edge. It is not dangerous. I have just done it.' }, [
+        { label: 'I can carry rope. (Ride to Seaside)', if: (S) => !S.flags.netEnd, leave: true, then: [
+          { say: 'Can you? They said to bring all of it. I have got all of it. It is a lot more than I thought we had.', made: true },
+          { who: '', say: 'There is a trolley behind the Seaside train. It is a flat stone with a handle at each end. You take one, and Wren takes the other.' },
+          { do: (S, api) => { S.flags.wrenUp = true; if (!S.quests.nets) api.setQuest('nets', 1); return api.ride('seaside', 24, 20, 3, 'Two hours, and you now know what a railway weighs.'); } },
+        ] },
+      ]),
       shrug: 'If it does not glow, I have not met it.',
       about: {
         trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['This one hates that one. You keep them both clean, and you let them get on with it. Then somebody gives it a push.', 'It is like running a family.'] },
         stops: { src: 'Lore/Questing Time! Geography.md#trains', say: ['I asked if I could lay a short one. Between two of the stops. I would have done it in my own time.', 'They were very nice about it. They gave me different time.'] },
         college: { src: 'Lore/New Squishnesta.md#the-trains', say: ['Field technician. It means they have a chair for me, and I have never sat in it.'] },
         sky: { made: true, say: ['Every rune on seven lines came on at once. You could have read by them, all the way to the sea. I did not get home for nine days.'] },
-        seaside: { made: true, say: ['I am meant to go up and look. They said to bring a rope. Then they wrote again, and said to bring all the rope.'] },
+        seaside: { made: true, say: (S) => (S.flags.netEnd ? ['I have still got sand in the trolley. I am leaving it in.'] : ['I am meant to go up and look. They said to bring a rope. Then they wrote again, and said to bring all the rope.']) },
         depot: { made: true, say: ['They do their own down there. It is not regulation. It is better.'] },
       } },
     // ------------------------------------ the end of the West Line
@@ -3150,19 +3291,116 @@ window.QT_WORLD = (() => {
       } },
   );
 
+  const heapsLook = [
+      { who: '', say: 'Three heaps of leaves in a clearing, each as long as a cart. Two are flat. One goes up and down.', src: 'Sessions/Session Eleven.md' },
+      { look: { id: 'heaps', label: 'Look over the clearing', none: 'Leaves. You leave the one that is breathing alone.',
+        tiers: [
+          [5, 'Something very large lay down under each of these, or was laid. Somebody covered them up. It looks almost kind.'],
+          [10, 'The air here smells sweet and wrong. Whatever slept here was gassed, and not to kill it.'],
+          [15, 'Two trails lead out. One goes west beside a person\'s footprints, keeping pace with them. The other goes round in circles, and then east, toward the last farm.'],
+        ] } },
+      { if: (S) => !S.flags.heapsSeen, then: [{ who: '', say: 'The third one is still asleep. That is a job for another day, and possibly for someone else.' }, { do: (S) => { S.flags.heapsSeen = true; } }] },
+      { who: '', say: 'On the road there are hoof prints. Two horses, going on west.', mark: ['camp'], src: 'Sessions/Session Eleven.md' },
+  ];
   const uses = {
     // the railway
     rails: [{ who: '', say: 'Runes in the rail, and runes under the car, and a hand\'s width of nothing in between. If you put a coin in the nothing, it goes somewhere else.', src: 'Lore/New Squishnesta.md#the-trains', fx: 'sigil' }],
     departures: [(S) => [
       { who: '', say: 'The board thinks about it. Then every flap on it goes over at once.', fx: 'flaps', made: true },
-      { who: '', say: 'WEST: CABBAGES, ON TIME. NORTH: ONIONS, ON TIME. EAST: SQUASH, ON TIME. SEASIDE: OH.', mark: ['weststop', 'northstop', 'seaside'] },
+      { who: '', say: 'WEST: CABBAGES, ON TIME. NORTH: ONIONS, ON TIME. EAST: SQUASH, ON TIME. SEASIDE: ' + (S.flags.netEnd ? 'ON TIME.' : 'OH.'), mark: ['weststop', 'northstop', 'seaside'] },
       ...(S.flags.boardRead ? [] : [{ who: '', say: 'There are seven lines, and seven ends, and they all begin with THE CITY.', src: 'Lore/Questing Time! Geography.md#trains' }, { do: () => { S.flags.boardRead = true; } }]),
     ]],
     westline: [{ who: '', say: 'An empty, going back for cabbages. There is one leaf in the bottom of it. Somebody has chalked WEST, LAST STOP on the side.', made: true, mark: ['weststop'] },
       { menu: [fare('weststop', 18, 7, 0, 'About an hour, on your back, watching the sky go by. Now and then a bird looks in.'), { label: 'Leave it.', leave: true }] }],
     northline: [{ who: '', say: 'An empty, going back for onions. It has been scrubbed. You can tell that it has been scrubbed for years, and that it has not helped.', made: true, mark: ['northstop'] },
       { menu: [fare('northstop', 17, 13, 3, 'Most of an hour. You stand up once, to look. It is all one field, and then it is all one other field.'), { label: 'Leave it.', leave: true }] }],
-    seasideline: [{ who: '', say: 'A car with a roof on it, and windows, and two rows of seats. On the front it says SEASIDE. A card in the window says NOT YET.', src: 'Sessions/Session Four.md', mark: ['seaside'] }],
+    seasideline: [(S) => [{ who: '', say: 'A car with a roof on it, and windows, and two rows of seats. On the front it says SEASIDE. ' + (S.flags.netEnd ? 'Somebody has turned the card in the window round. It says NOW.' : 'A card in the window says NOT YET.'), src: 'Sessions/Session Four.md', mark: ['seaside'] },
+      ...(S.flags.netEnd ? [{ menu: [{ label: 'Take a seat. (2 silver)', leave: true, then: [(S2, api) => (api.pay(200) ? [{ do: () => api.ride('seaside', 15, 19, 3, 'An hour and a half, sitting down. All along the last bit you can see it, with the light on it.') }] : [{ who: '', say: 'You are short. People save up for this.' }])] }, { label: 'Not today.', leave: true }] }] : [])]],
+    eastline: [{ who: '', say: 'An empty, going back for squash. It smells of squash, and of something behind the squash. Toffee?', made: true, mark: ['candywood'] },
+      { menu: [fare('candywood', 18, 2, 0, 'Not quite an hour. You get down at the Sixth, and walk the last mile towards the smell.'), { label: 'Leave it.', leave: true }] }],
+    // the candy forest
+    syrup: [{ who: '', say: 'It is a stream. It is in no hurry. A leaf comes past, and you have time to get to know it.', made: true }],
+    pails: [{ who: '', say: 'A pail, with a tap over it. One drop falls every time you had decided there would not be another.', fx: 'drip', made: true }],
+    candyhedge: [(S) => [{ who: '', say: S.flags.patchOpen ? 'A barley-sugar hedge. The gap is further along.' : 'A hedge, all thorns, and every thorn is barley sugar. You cannot see over it, and you cannot see a way in.', made: true }]],
+    minttree: [{ do: (S) => { S.flags.tongue = 'mint'; } }, { who: '', say: 'You break off a bit. Mint. Your ears are cold. You cannot taste anything else for a while.', made: true }],
+    salttree: [{ do: (S) => { S.flags.tongue = 'salt'; } }, { who: '', say: 'Liquorice, and it is the salt sort. Your face does something private.', made: true }],
+    buttertree: [{ do: (S) => { S.flags.tongue = 'butter'; } }, { who: '', say: 'Butterscotch. It is lovely. It has got your teeth, and it would like to keep them.', made: true }],
+    sourtree: [{ do: (S) => { S.flags.tongue = 'sour'; } }, { who: '', say: 'Sour. Your whole head goes in one direction, and then comes back without you.', made: true }],
+    sweettree: [(S) => {
+      const right = S.flags.tongue === 'sour'; S.flags.tongue = 'sweet';
+      if (!right) return [{ who: '', say: 'Sweet. That is all. It is only sweet. You feel that you have come in at the wrong end of it.', made: true }];
+      if (S.flags.patchOpen) return [{ who: '', say: 'Sweet, in behind the sour, like somebody holding a door.', made: true }];
+      if ((S.quests.pills || 0) < 3) return [{ who: '', say: 'Sweet, in behind the sour, like somebody holding a door. For a moment there was a gap in that hedge. It has thought better of it.', made: true }];
+      S.flags.patchOpen = true;
+      return [{ who: '', say: 'Sweet. It comes in behind the sour, like somebody holding a door.', fx: 'shimmer', made: true }, { who: '', say: 'There is a gap in the hedge, down on the right. You would swear that it has always been there. You would swear that it was not.' }];
+    }],
+    stump: [(S) => (S.flags.tansyKnows ? [{ who: '', say: 'The stump. There is nothing on it. She has written on it, in chalk: NO MORE. I KNOW NOW. SHAME ON YOU.', made: true }] : [
+      { who: '', say: 'A stump, scrubbed clean, with a flat stone on top. There is a bag under the stone. Eleven silver.', made: true },
+      { who: '', say: 'There is a note as well. TEN, PLEASE, FOR THE POORLY. Nobody has signed it. You put it back the way it was.', learn: ['pills'] },
+    ])],
+    patch: [(S, api) => {
+      if (S.flags.patchPulled) return [{ who: '', say: 'Turned moss. If you put your ear down, somebody very small is getting to the end of a story.', made: true }];
+      if (S.quests.pills !== 3) return [{ who: '', say: 'A ring of small mushrooms, all in sugar. They look as if they had just stopped talking.', made: true }];
+      return [
+        { who: '', say: 'A ring of mushrooms in the moss, and every one is in sugar, as if it had been out in a very kind frost.', src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom' },
+        { who: '', say: 'None of them is bigger than your thumb. They look as if they had just stopped talking.', made: true },
+        { look: { id: 'patch', label: 'Look over the patch', none: 'Mushrooms. You have a feeling that they are waiting for you to say something first.',
+          tiers: [
+            [5, 'Somebody has been picking here for years, and with care. She cuts, and she never takes two together.'],
+            [10, 'One set of footprints, and they are small. Whoever pays for these has never come to see them.'],
+            [15, 'There is a ring outside this ring, very faint, and one outside that. It is a great deal older than the wood.'],
+          ] } },
+        { menu: [
+          { label: 'Taste one.', if: (S2) => !S2.flags.tasted, then: [
+            { do: (S2) => { S2.flags.tasted = true; } },
+            { who: '', say: 'Sour. Then sweet. Then somebody who is not there says, "Well, you took your time."', fx: 'shimmer', src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom' },
+            { do: (S2, api2) => api2.overnight() },
+            { who: '', say: 'It is morning. There is moss in your ear. You know a joke. You are not to repeat it until you get it.', made: true },
+          ] },
+          { label: 'Pull them all up.', leave: true, then: [
+            { do: (S2) => { S2.flags.patchPulled = true; } }, { who: '', say: 'It takes an hour. They come up easily. They are very quiet about it, and that is the worst part.' },
+            { do: () => api.setQuest('pills', 4) }, { who: '', say: 'You bury them under the hedge. You say something. It seemed rude not to.' },
+          ] },
+          { label: 'Leave them be.', leave: true, then: [{ do: () => api.setQuest('pills', 4) }, { who: '', say: 'You leave them. Behind you, very quietly, the talking starts again.', made: true }] },
+        ] },
+        { survey: 'patch' },
+      ];
+    }],
+    // Seaside
+    rowboat: [(S, api) => {
+      const q = S.quests.nets || 0;
+      if (S.flags.netEnd) return [{ who: '', say: 'A rowing boat. Somebody has bailed it out, and put a cushion in it.', made: true }];
+      if (q < 2) return [{ who: '', say: 'A rowing boat, and two oars. One of them is bent.', made: true }];
+      if (q >= 3) return [{ who: '', say: 'You have seen it. It has seen you. There is nothing more to be done from here.', made: true }];
+      return [
+        { check: { stat: 'con', dc: 6, label: 'Row out to it', planned: true },
+          pass: [{ who: '', say: 'Forty strokes. You did not know that you could row.' }],
+          fail: [{ who: '', say: 'You go round twice. Everybody on the quay is very nice about it. The third time, you go out.' }] },
+        { who: '', say: 'The net goes down green, and then it goes down black. You lift the oars in. It is very quiet.' },
+        { who: '', say: 'Then an eye opens. It is the size of a dinner plate, and it is not cross. It looks as if it had been hoping that you were somebody else.', fx: 'whale' },
+        { who: '', say: 'It is a whale. She is as long as the street, and she has nearly all of the net on.', learn: ['nets'] },
+        { look: { id: 'whale', label: 'Look her over', none: 'She is very big. You look at that for a while.',
+          tiers: [
+            [5, 'There are three turns of net round her tail, and she has stopped pulling. She is not so much stuck as tired.'],
+            [10, 'Something small is going up and down outside the harbour wall. It turns at the same place every time.'],
+            [15, 'When it turns, she turns. As far as she can.'],
+          ] } },
+        { who: '', say: 'There is an old iron in her back. It has been there so long that she has grown round it. There is a name cut in the shank, and it is BRACK.' },
+        { do: () => api.reach('nets', 3) },
+      ];
+    }],
+    beacon: [{ who: '', say: 'A light on a post, for boats. Underneath is written: IF YOU CAN READ THIS YOU ARE TOO CLOSE.', made: true }],
+    fishrack: [{ who: '', say: 'Fish, split and drying, all looking the same way. It is out to sea.', made: true }],
+    bollard: [(S) => [{ who: '', say: S.flags.netEnd ? 'A post, for tying boats to. It leans out towards the water, as if it missed something.' : 'A post, for tying boats to. The rope on it is as thick as your arm, and it is humming.', made: true }]],
+    sandbarrels: [{ who: '', say: 'Barrels, and every one has SAND on it. One lid is loose. It is only sand. It moves over a little, to let you see.', src: 'Sessions/Session Four.md', learn: ['sand'] }],
+    icecart: [{ who: '', say: 'ICES. Under that, smaller: ALSO HOT WATER.', made: true }],
+    deckchair: [{ who: '', say: 'A deckchair. You try it. You are in it for some time. It is not a matter of comfort. You cannot get out.', made: true }],
+    bathingcart: [{ who: '', say: 'A hut on wheels, so that you can go down to the sea without the sea seeing you.', made: true }],
+    buffer: [(S) => [{ who: '', say: S.flags.netEnd ? 'The end of the line. There is a groove in the post, from the rope. They have painted round it.' : 'The end of the line. There is a rope tied to it, and the other end goes over the street, and down the quay, and into the sea.', made: true }]],
+    trolley: [(S) => (S.flags.wrenUp ? [{ who: '', say: 'Wren\'s trolley. It is a flat stone, with a handle at each end, and it hates the ground.', made: true },
+      { menu: [{ label: 'Pump. (Back to the City)', leave: true, then: [{ do: (S2, api) => api.ride('station', 9, 4, 0, 'It is uphill, somehow, both ways.') }] }, { label: 'Not yet.', leave: true }] }] : [{ who: '', say: 'A railway trolley, with a handle at each end. It has a card on it. "Property of the railway. So are you, if you touch it."', made: true }])],
+    seasidehome: [{ who: '', say: 'The train. It is the only one there is with seats. There is sand on all of them already.', src: 'Sessions/Session Four.md' },
+      { menu: [{ label: 'Go home. (You have a return)', leave: true, then: [{ do: (S, api) => api.ride('station', 9, 4, 0, 'You mean to look out of the window all the way. You wake up at the Station.') }] }, { label: 'Not yet.', leave: true }] }],
     westhome: [(S) => [{ who: '', say: 'It is full to the top. If you were a cabbage, there would be just about room.', made: true },
       { menu: [{ label: 'Be a cabbage. (Back to the City)', leave: true, then: [{ do: (S2, api) => api.ride('station', 9, 9, 0, 'You are weighed at the far end, and entered under Sundries.') }] }, { label: 'Not yet.', leave: true }] }]],
     northhome: [(S) => [{ who: '', say: 'Onions, up to the lip. They creak a little when the car shifts.', made: true },
@@ -3335,7 +3573,7 @@ window.QT_WORLD = (() => {
       ] }];
     }],
     nest: [(S, api) => {
-      if (S.flags.gooseHome) return [{ who: '', say: 'The goose is on the nest. It hisses at you, but only to be correct.', fx: 'honk' }];
+      if (S.flags.gooseHome || S.flags.eggSat) return [{ who: '', say: S.flags.gooseUp && !S.flags.eggSat ? 'The goose is on the nest. The other one is out on the water, going round and round, and not in circles.' : 'The goose is on the nest. It hisses at you, but only to be correct.', fx: 'honk' }];
       if (S.flags.eggTaken) return api.has('egg') ? [
         { who: '', say: 'The nest is empty. You have the egg.' },
         { menu: [
@@ -3366,17 +3604,46 @@ window.QT_WORLD = (() => {
           [15, 'Every skull has been opened with care, and one small thing taken out of each. Somebody knew just where to cut.'],
         ] } },
     ],
-    heaps: [
-      { who: '', say: 'Three heaps of leaves in a clearing, each as long as a cart. Two are flat. One goes up and down.', src: 'Sessions/Session Eleven.md' },
-      { look: { id: 'heaps', label: 'Look over the clearing', none: 'Leaves. You leave the one that is breathing alone.',
-        tiers: [
-          [5, 'Something very large lay down under each of these, or was laid. Somebody covered them up. It looks almost kind.'],
-          [10, 'The air here smells sweet and wrong. Whatever slept here was gassed, and not to kill it.'],
-          [15, 'Two trails lead out. One goes west beside a person\'s footprints, keeping pace with them. The other goes round in circles, and then east, toward the last farm.'],
-        ] } },
-      { if: (S) => !S.flags.heapsSeen, then: [{ who: '', say: 'The third one is still asleep. That is a job for another day, and possibly for someone else.' }, { do: (S) => { S.flags.heapsSeen = true; } }] },
-      { who: '', say: 'On the road there are hoof prints. Two horses, going on west.', mark: ['camp'], src: 'Sessions/Session Eleven.md' },
-    ],
+    heaps: [(S, api) => {
+      if (S.flags.gooseUp) return [{ who: '', say: 'Three heaps of leaves, and all of them are flat.', made: true }];
+      if (S.quests.goose2 !== 1) return heapsLook;
+      const up = (end, tail) => [
+        { do: () => { S.flags.gooseUp = true; S.flags.goose2End = end; api.setQuest('goose2', 2); } }, ...tail,
+        ...(S.flags.gooseHome ? [{ who: '', say: 'It goes down to the water in a wavering line, and gets in. The other one looks over from the nest, and makes a noise that you have not heard from a goose before. It is not a honk. It is about a third of one.', fx: 'honkfar' }]
+          : [{ who: '', say: S.flags.eggTaken ? 'It goes to the nest. It looks in, and it is empty. Then it looks at you. You undo your coat, and give it back the egg.' : 'It goes down to the water, and it finds the nest, and the egg that nobody is sitting on. It looks round, in case it is anybody\'s.' },
+            { who: '', say: 'It sits down. It shuffles. That is that settled.', fx: 'honkfar' }, { do: () => { if (S.flags.eggTaken) api.take('egg'); S.flags.eggTaken = false; S.flags.eggSat = true; } }]),
+      ];
+      return [
+        { who: '', say: 'The third heap goes up and down. There is frost on the leaves. The end of a bill sticks out, and there is frost on that too.', fx: 'goosesnore' },
+        { menu: [
+          { label: 'Go and ask the goose on the nest.', if: () => !!S.flags.gooseHome, leave: true, then: [
+            { who: '', say: 'You walk up to a nest, and tell a goose, out loud, that you could do with a hand.' },
+            { who: '', say: 'It looks at you. It looks at the egg. It looks at you. Then it gets up, and waits, and you understand.' },
+            { check: { stat: 'cha', dc: 5, label: 'Sit on an egg, convincingly', planned: true },
+              pass: [{ who: '', say: 'You sit on the egg. You shuffle. The goose watches you do it, and nods, once, and goes.' }],
+              fail: [{ who: '', say: 'You sit on the egg. The goose comes back twice, and moves you. Then it goes.' }] },
+            { who: '', say: 'You are there for two hours. It is surprisingly restful. At some point you notice that you have hissed at a duck.', made: true },
+            { do: () => up('friend', [{ who: '', say: 'Over in the clearing, one goose is standing by a heap of leaves, and saying the same small thing over and over. Then there are two geese.', fx: 'honkfar' }]) },
+          ] },
+          { label: 'Sit with it until it wakes.', leave: true, then: [
+            { who: '', say: 'You sit down against it. It is like leaning on a warm hill. You pull some of the leaves over.' },
+            { check: { stat: 'con', dc: 6, label: 'Stay awake', planned: true },
+              pass: [{ who: '', say: 'You see the whole night go by. About four, it starts to run in its sleep, and you put a hand on it, and it stops.' }],
+              fail: [{ who: '', say: 'You are asleep before it is dark. You wake once. Somebody has moved the leaves so that they cover you as well.' }] },
+            { do: () => api.overnight() },
+            { do: () => up('friend', [{ who: '', say: 'In the morning there is an eye. It looks at you for a long time, the way you look at a ceiling in a strange house. Then it gets up, very carefully, so as not to wake you.' }]) },
+          ] },
+          { label: 'Hold a squash under its nose.', if: () => api.has('squash'), leave: true, then: [
+            { do: () => api.take('squash') }, { who: '', say: 'For a while, nothing. Then the bill twitches. Then there is no squash, and there is a goose, and it does not know where it is, and it has found out who is nearest.', fx: 'honk' },
+            { sum: { stat: 'cha', target: 20, enemy: 'goose', label: 'Talk to the other goose',
+              lines: ['You tell it that it has been asleep. It takes this badly.', 'You tell it what day it is. It did not ask.', 'You say that there is a lake. It turns its head, and there is.', 'You say that you are going to stop talking now, and you do. That was all it wanted.'] },
+              win: [{ do: () => up('woken', [{ who: '', say: 'It stands there and steams for a bit.' }]) }],
+              lose: [{ do: () => up('woken', [{ do: () => api.carriedOut('lake', 12, 13, 2) }, { who: '', say: 'When you come to, you are on the road. It has put you there. It has also put leaves on you.' }]) }] },
+          ] },
+          { label: 'Let it sleep a bit longer.', leave: true },
+        ] },
+      ];
+    }],
     darkturf: [
       { who: '', say: 'A patch of dark turf the size of a table. Something was cut open here.', src: 'Sessions/Session Eleven.md' },
       { who: '', say: 'Hoofprints lead away from it. Whatever it was, somebody mended it, and it got up and walked.' },
@@ -3476,6 +3743,9 @@ window.QT_WORLD = (() => {
     { id: 'petition', quest: 'petition', mark: ['hamlet', 'station'], learn: ['township'], title: 'NAMES WANTED', from: 'An old woman, Hamlet',
       body: 'Not for the war. I have a sheet of paper, and it has to go a long way round. Must be polite, and not mind sitting on cabbages.',
       tag: 'New for the game', note: 'That Hamlet was a township and was dissolved, that it is the only village with a name, and that the lines were laid so villages cannot meet, are canon. The petition, the two stops and everybody in them are made up. However it ends, Hamlet is not a township again: that would be John\'s to say.' },
+    { id: 'nets', quest: 'nets', mark: ['seaside', 'station'], learn: ['nets'], title: 'A HAND SHORT', from: 'H. Brack, the quay, Seaside',
+      body: 'For a day. Must not mind the wet. Must not mind being looked at. The train is not running, and that is what it is about. Ask the railway if they are sending anybody.',
+      tag: 'New for the game', note: 'Seaside, its beach, its one passenger train and the sand are canon. So is "minor fishing and whaling off the northern coast". Everybody there, and what is in the nets, are made up. Lugg\'s missing barrel is one of the game\'s sums that do not add up, and the game does not know the answer.' },
     { id: 'pin', title: 'YOUR FLYER HERE', from: 'The custom',
       body: 'Anyone can pin a flyer. You do not need an introduction. Take one and the job is yours.',
       tag: 'How the game grows', note: 'New jobs arrive as flyers. This one is waiting for the next.' },
@@ -3548,6 +3818,27 @@ window.QT_WORLD = (() => {
       'It is out of your hands. Tell the old woman in Hamlet. If it went out in the crates, give it a night first.',
       'Done. Hamlet is not a town again. It has met the neighbours.',
     ] },
+    pills: { name: 'Sour first, then sweet', stages: [
+      '',
+      'Something bad is going round the corners, and Lil Mikey wants to know where it grows. He says that Bambi the Baker can tell you what is in it. She is on Bill\'s block.',
+      'There is candy forest in it. Take an empty East from the Train Station, get down at the Sixth, and ask whoever works there.',
+      'Tansy Brittle had been told that it was medicine. The patch is over the stream, and you cannot look for it. Sour first, then sweet, and nothing in between.',
+      'You have been to the patch. Tell Lil Mikey, by the Well.',
+      'Done. Every corner knows what one looks like now. Nobody knows who was paying.',
+    ] },
+    goose2: { name: 'The other goose', stages: [
+      '',
+      'One goose is still asleep under the leaves, in the clearing by the lake. Wake it up. Gently.',
+      'It is up. Tell the farmer at the last farm.',
+      'Done. There is a dinner horn in your pack, and it is not dinner that comes.',
+    ] },
+    nets: { name: 'A day at Seaside', stages: [
+      '',
+      'The train to Seaside is held, and something large is in the nets. Wren, on the platform at the Station, is going up with a great deal of rope. Then find Hesper Brack, on the quay.',
+      'Somebody has to row out and look. The boat is by the jetty.',
+      'It is a whale. Tell Hesper Brack, and decide what is to be done.',
+      'Done. The train is running, and Mrs Plume has seen the sea.',
+    ] },
     goose: { name: 'A goose on the hay', stages: [
       '',
       'A farmer at the last farm wants a goose taken away. Take the road on past Hamlet.',
@@ -3596,6 +3887,9 @@ window.QT_WORLD = (() => {
       'What Tim Aboul, Fillibus, Eustace, Muriel, Jeff, Sir Jasper and Gloop Glorp say, past the few lines the log has. The bowl by the crate.',
       'The four rules the elementals fight by: one grows, one cannot be thrown at, one cracks, and one puts you somewhere else.',
       'The Station past the fact of it, the stops on the West and North Lines, and everybody at all three. That you can ride in an empty, for twenty copper, at 24 kilometres an hour. The petition, the rule behind it, and the pigeonholes.',
+      'The candy forest\'s trees, stream and hedge, Tansy Brittle, Fitch and Pim, and how you find the patch. The mushroom, and that nobody knows who supplies the pills, are the table\'s. The game does not know either.',
+      'That the other goose slept on, and how it was woken. The dinner horn.',
+      'Seaside past the beach, the train and the sand: the quay, everybody on it, the whale, and all four ways that it can go.',
       'Every tune and every sound.',
       'That any Drau hears the lute. The vault has only one who did.',
       'The walking stick, the lantern, and every price except an ale being copper.',
@@ -3619,7 +3913,204 @@ window.QT_WORLD = (() => {
     ],
   };
 
-  npcs.push(...redline, ...redline2, ...party, ...college, ...railway);
+  // ------------------------------------ the candy forest, and Seaside
+  // Everybody here is made up. Who buys the mushrooms is open at the table, so nobody in the game knows.
+  const netsEnd = (end, copper) => ({ do: (S, api) => { S.flags.netEnd = end; api.earn(copper); api.setQuest('nets', 4); if (end !== 'landed') api.shift('homesteaders', 1, 'They are telling it all down the coast.'); } });
+  const trainIn = [
+    { who: '', say: 'Somebody unties a rope from the railway. A long way off, in the Station, a flap goes over.', fx: 'flaps' },
+    { who: '', say: 'At four o\'clock there is a train. One person gets off it. She has a hat.', fx: 'depart' },
+  ];
+  const coast = [
+    { id: 'tansy', map: 'candywood', x: 22, y: 9, dir: 0, name: 'Tansy Brittle', faction: 'homesteaders',
+      look: { size: 's', skin: '#c98d62', hair: '#e6e2da', top: '#c05a7a', legs: '#5a4630', cut: 'bun', apron: true },
+      talk: meet('tansy', [
+        { say: 'Mind the pails. That one is toffee, and it bears a grudge.', made: true },
+        { say: 'I tap. A pail a tree a day, and never the same tree twice running. They sulk.', learn: ['candy'] },
+      ], (S) => [{ say: S.quests.pills >= 5 ? 'I had a card, from the Red Line. It is only a drawing. It is a very big person, waving.' : S.flags.tansyKnows ? 'I keep going out to look at the stump.' : 'Mind the pails.', made: true }], [
+        { label: 'Do you know what this is?', if: (S) => S.quests.pills === 2, leave: true, then: [
+          { who: '', say: 'You show her the sweet. She smells it. Then she sits down, on a pail, with the lid off.' },
+          { say: 'That is mine. That is off my patch. What have they DONE to it?' },
+          { who: '', say: 'You tell her about Pim, and Thursday.' },
+          { say: 'They said that it was medicine. There is a note, on the stump, every new moon. TEN, PLEASE, FOR THE POORLY. And a bag with it.', made: true, learn: ['pills'] },
+          { who: '', say: 'You ask her who.' },
+          { say: 'I never saw. I thought, how nice. They are shy.' },
+          { say: 'Eleven silver, for ten little mushrooms. They are worth about four. I did think that it was generous. I never thought, what is the other seven for?' },
+          { say: 'I will not pick another one. But it is still there, is it not? Anybody could. You had better go and see it, and do what you think.' },
+          { say: 'You cannot look for it. My nan showed me. You have to eat your way in. Over the stream. Sour first, then sweet, and nothing in between.', src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom' },
+          { do: (S, api) => { S.flags.tansyKnows = true; S.flags.tongue = ''; api.setQuest('pills', 3); } },
+        ] },
+      ]),
+      shrug: 'It does not come out of a tree, so I would not know.',
+      about: {
+        candy: { made: true, say: ['The pink is the young ones. The amber is the old ones. You do not tap a mint in a frost, or you lose the pail.', 'City people ask me what is in it. Tree. It is tree.'] },
+        pills: { made: true, say: (S) => (S.flags.tansyKnows ? ['Four years I have done it. Every new moon. I used to pick the nice ones.'] : ['Pills? I had a pill once. It did not agree with me.']) },
+        candywood: { src: 'Lore/Places/Squishnestashire.md', say: ['There are three, and this is the best of them. The other two say that as well.'] },
+        patch: { made: true, say: (S) => (S.flags.patchPulled ? ['It will come back. It was here before my nan, and before the wood. You have only made it cross.'] : S.quests.pills >= 4 ? ['You left it. I am glad. I do not know if that is right. I am glad.'] : ['It has got its own ideas about who finds it.']) },
+        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['They only stop at the Sixth because somebody\'s uncle once left a squash on the line.'] },
+        stops: { made: true, say: ['The Sixth is not ours. We are just the smell that you get there.'] },
+        geese: { made: true, say: ['One came down here, once. It ate a toffee tree. It was here for a WEEK.'] },
+      } },
+    { id: 'fitch', map: 'candywood', x: 12, y: 10, dir: 3, name: 'Fitch', faction: 'homesteaders',
+      look: { size: 'm', skin: '#e8b48a', hair: '#a8562a', top: '#6fae9a', legs: '#5a4630', cut: 'tuft' },
+      talk: meet('fitch', [
+        { say: 'I am quality control.', made: true },
+        { who: '', say: 'He has some quality on his chin.' },
+        { say: 'You have to check all of them. It is only fair on the trees.' },
+      ], { say: 'We have had a lot of quality today.' }),
+      shrug: 'I could look into it. Is it a sort of nougat?',
+      about: {
+        candy: { made: true, say: ['The amber ones are the best, and then the pink, and then the amber again.', 'The liquorice is an accident. Nobody planted it. We do not talk about it in front of it.'] },
+        pills: { made: true, say: (S) => (S.flags.tansyKnows ? ['She has not sat down since. She does not sit down when she is all right, either, but this is different.'] : ['Somebody leaves her a bag. On the stump. I have never seen them. I did wait up, once. I had some nougat with me, and I do not remember the end.']) },
+        patch: { made: true, say: ['I am not allowed. I did find it, once. It called me a name, and I have been trying to think of an answer ever since.'] },
+        candywood: { made: true, say: ['People think it would be nice to live in. You try getting it out of a jumper.'] },
+      } },
+    // ------------------------------------ Seaside
+    { id: 'hesper', map: 'seaside', x: 14, y: 9, dir: 0, name: 'Hesper Brack', faction: 'homesteaders',
+      look: { size: 'm', skin: '#b9785a', hair: '#8c8c96', top: '#2f4f6a', legs: '#3a3a46', hat: 'cap', hatCol: '#d0a030', cut: 'long' },
+      talk: [(S, api) => {
+        const q = S.quests.nets || 0, met = S.flags['met:hesper']; S.flags['met:hesper'] = true;
+        const hello = met ? [] : [{ say: 'If you are the railway, you are late. If you are not the railway, have you got two hands?', made: true }];
+        if (S.flags.netEnd) return [{ say: ({
+          cut: 'We are knitting. All of us. It will be done by spring. I have never been in a room with so much wool and so much bad language.',
+          float: 'I keep going down to look at the water. A hand\'s width! I would not have believed it, and I was holding the rope.',
+          geese: 'They will be telling that one when we are all dead. I am going to be in it. I said "Mind the GEESE". That is my line.',
+          landed: 'The lamps are full. It is a good winter. ... It is a good winter.' })[S.flags.netEnd], made: true }, askOr([])];
+        if (q < 2) return [...hello,
+          { say: 'Tuesday night, we shot the net off the point. Wednesday morning, it had the harbour in it.', learn: ['nets'] },
+          { say: 'There is something in there. It does not swim off, and it does not come up. Dob put an oar down to it, and it pushed back. Politely.' },
+          { say: 'We ran out of things to tie it to. So it is tied to the railway. If the train goes, the net goes, and the quay goes with it. So the train does not go.' },
+          { say: 'We are a hand short, and nobody here will row out and look. They have all met the oar. The boat is on the end of the jetty.' },
+          { do: () => api.setQuest('nets', 2) }, askOr([])];
+        if (q === 2) return [{ say: 'The boat is by the jetty. Take the straight oar. Well. The straighter.' }, askOr([])];
+        return [
+          { who: '', say: 'You tell them. A whale. As long as the street. Nobody on the quay says anything.' },
+          { who: '', say: 'You tell her about the iron, and the name on it.' },
+          { say: 'That is my gran\'s.' },
+          { say: 'She always said that she had got one on, once, as long as the street. It took the boat round the point, and it took the iron, and it went. Nobody believed her. I did not believe her.' },
+          { say: 'We do hunt them. A small one, some years. That is what the lamps burn. One like that is three winters.', src: 'Lore/New Squishnesta.md' },
+          { say: 'And there is a little one outside the wall. I am not blind. Go on, then. You are the one who looked at her. What would you do?' },
+          { menu: [
+            { label: 'Cut the net.', leave: true, then: [
+              { say: 'That is the only net we have got. ... Yes. All right. Dob, the big knife.' },
+              { check: { stat: 'pro', dc: 6, label: 'Cut her out', planned: true },
+                pass: [{ who: '', say: 'Three turns, and three cuts. You feel each of them go, all the way up your arm.' }], fail: [{ who: '', say: 'You drop the knife. Dob, without a word, passes you another knife. He had thought that you might.' }] },
+              { who: '', say: 'For a moment she does not know. Then the whole harbour drops by a foot, and she is outside it.', fx: 'splash' }, { who: '', say: 'There are two of them out there, going away. The little one goes round and round her, all the way to the edge.', fx: 'whale' },
+              netsEnd('cut', 600), { say: 'Six silver. It is what is in the tin. We will want a new net, but we would have wanted a new quay.' }, ...trainIn,
+            ] },
+            { label: 'Float her off, the way the trains do.', if: () => !!S.flags.wrenUp, leave: true, then: [
+              { who: 'Wren', say: 'You want to put a rune under a WHALE?' }, { who: '', say: 'Nobody says anything. Wren is already counting on their fingers.' },
+              { who: 'Wren', say: 'One lot on the net, and one lot on the harbour floor. They hate each other. She goes up a hand\'s width. Then somebody gives her a push.', src: 'Lore/New Squishnesta.md#the-trains' },
+              { check: { stat: 'int', dc: 8, label: 'Set the runes the right way up', planned: true },
+                pass: [{ who: '', say: 'It hums. The net comes up, and she comes up in it, and there is a hand\'s width of nothing between a whale and the sea.', fx: 'sigil' }, { who: '', say: 'Little Dob gives her a push. One finger. She goes out over the harbour wall like the evening train.' }, { who: '', say: 'The net opens, by itself, on the far side. There is a splash that they hear at the Fourth Stop.', fx: 'splash' },
+                  netsEnd('float', 1200), { say: 'A gold and two silver. We were going to spend it on a net, and we have still GOT a net.', mood: 'pleased' }],
+                fail: [{ who: '', say: 'One of them is upside down. It does not hate the floor, it hates the net. There is a noise like a sheet, and then there is a great deal of string.', fx: 'sigil' }, { who: '', say: 'She looks at it. She goes. Nobody had thought of that.', fx: 'whale' },
+                  { who: 'Wren', say: 'That is a result. I am writing that down as a result.' }, netsEnd('cut', 600), { say: 'Well, she is out. Six silver. Do not ask for the string.' }] }, ...trainIn,
+            ] },
+            { label: 'Blow the dinner horn.', if: () => api.has('horn') && !!S.flags.gooseUp, leave: true, then: [
+              { say: 'Is that a tune, or have you hurt yourself?' }, { who: '', say: 'You blow it again. It goes out along the coast, and nothing happens, and it goes on not happening for an hour.', fx: 'dinnerhorn' },
+              { who: '', say: 'Then somebody on the wall says a word that you do not put in a log.', fx: 'honk' },
+              { who: '', say: S.flags.eggSat ? 'One goose, twelve feet tall, comes in low over the water with its feet out. It has come for its squash.' : 'Two geese, twelve feet tall, come in low over the water with their feet out. They have come for their squash.', src: 'NPC Sheets/Untitled Goose Friend.md' },
+              { say: 'Mind the GEESE!' }, { who: '', say: 'You give them the end of the rope. You tell them that the squash is over there, past the wall. Little Dob throws one, to show them.' },
+              { who: '', say: 'The net goes. The whale goes. For a moment all of it is in the air at the same time. You will think about it when you are old.', fx: 'splash' },
+              netsEnd('geese', 1200), { say: 'A gold and two silver. And whatever they eat.', mood: 'pleased' }, ...trainIn,
+            ] },
+            { label: 'Land her. It is three winters.', leave: true, then: [
+              { who: '', say: 'Nobody argues. It is their work, and they are good at it, and they are quick. Hesper does it herself.' },
+              { who: '', say: 'The little one goes up and down outside the wall until it is dark. In the morning it is not there.', fx: 'whale' }, { do: () => api.overnight() },
+              netsEnd('landed', 2000), { say: 'Two gold. That is your share, and it is fair.' }, { who: '', say: 'She has the iron. She is cleaning it. She does not look up.' }, ...trainIn,
+            ] },
+            { label: 'Let me think.', leave: true, then: [{ say: 'Think quick. She is tired, and so is the rope.' }] },
+          ] },
+        ];
+      }],
+      shrug: 'Does it float? Then ask me.',
+      about: {
+        nets: { made: true, say: (S) => (S.flags.netEnd ? ['I have put the iron over the door. Gran\'s, and the date, and then the other date.'] : ['It has moved the quay by a yard. The quay has been there since the Station. I measured it twice.']) },
+        seaside: { made: true, say: ['It is only called that because the railway wanted something to put on the front of the train. We always called it "home".'] },
+        sand: { src: 'Sessions/Session Four.md', say: ['We do not touch it. It is on the quay when we get up, and Lugg sees it on to a train. It is not our sand. We have got sand.'] },
+        trains: { made: true, say: ['The fish goes up, and the visitors come down. It is about even, by weight.'] },
+        bramblebeard: { src: 'Sessions/Session Four.md', say: ['He runs his own trains, at night. He waves. He has never set foot in a boat in his life, and do not tell him that I said so.'] },
+        war: { made: true, say: ['They wanted the boat. I said, what for, are you going to war with the sea? They wrote it down.'] },
+        geese: { made: true, say: ['There is nothing off that lake that I want on my quay.'] },
+      } },
+    { id: 'dob', map: 'seaside', x: 10, y: 9, dir: 1, name: 'Dob', faction: 'homesteaders',
+      look: { size: 'xl', skin: '#d9a273', hair: '#5a3a2a', top: '#c9b48a', legs: '#4a4a56', beard: '#5a3a2a' },
+      talk: meet('dob', [
+        { say: 'I put the oar down. It put the oar back.', made: true },
+        { who: '', say: 'You wait, but that is the whole story.' },
+      ], (S) => [{ say: S.flags.netEnd === 'landed' ? 'She is not talking to me. The little one. She will.' : S.flags.netEnd ? 'It said thank you. I was there.' : 'I am not scared of it. I am giving it room.', made: true }]),
+      shrug: 'Mm.',
+      about: {
+        nets: { made: true, say: (S) => (S.flags.netEnd ? ['Big, was it not?'] : ['It is warm. The water. Just there. You put your hand in.']) },
+        seaside: { made: true, say: ['There is the front, and there is the back. This is the front.'] },
+        sand: { made: true, say: ['It is heavy for its size. And it is light for its size. I have carried it. It depends what you are thinking about.'] },
+      } },
+    { id: 'littledob', map: 'seaside', x: 12, y: 4, dir: 1, still: true, name: 'Little Dob', faction: 'homesteaders',
+      look: { size: 's', skin: '#d9a273', hair: '#5a3a2a', top: '#d0a030', legs: '#4a4a56', cut: 'tuft' },
+      talk: [(S) => (S.flags.netEnd === 'landed' ? [{ who: '', say: 'She looks at you. Then she goes back to looking at the wall, and the bit of sea outside it.', made: true }] : [
+        { say: S.flags.netEnd ? 'She went THAT way. If I stand here, I will be the first one who sees her come back.' : 'It sings. Dad says that it is the chain. The chain does not know that many tunes.', made: true, learn: ['nets'] },
+        { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }])],
+      shrug: 'Shh. I am listening.',
+      about: {
+        nets: { made: true, say: (S) => (S.flags.netEnd ? ['I gave her a name. It is a secret. It is "Brack".'] : ['There are two voices. One is in here, and one is out there. The one out there does not know any of the words yet.']) },
+        seaside: { made: true, say: ['When it is foggy I am in charge of the bell. I have only fallen in once. I rang it on the way down.'] },
+        geese: { made: true, say: (S) => (S.flags.netEnd === 'geese' ? ['BEST DAY.'] : ['Are they really that big? I bet that I could ride one.']) },
+      } },
+    { id: 'lugg', map: 'seaside', x: 20, y: 9, dir: 0, name: 'Ivo Lugg', faction: 'mechanics',
+      look: { size: 'd', skin: '#e8b48a', hair: '#3a2a3c', top: '#4a5a4a', legs: '#33333e', specs: true, hat: 'cap', hatCol: '#4a5a4a' },
+      talk: meet('lugg', [
+        { say: 'Harbour clerk. In, out, and what is left. It is meant to come to nothing.', made: true },
+        { say: 'It does not, always. But that is only the sand.', learn: ['sand'] },
+      ], { say: 'In, out, and what is left.' }),
+      shrug: 'Is it in, or is it out? Then I have not got a column for it.',
+      about: {
+        sand: { src: 'Sessions/Session Four.md', say: ['It is for the College, bought and paid for. It is on the quay when I get here in the morning. I have never seen what brings it.', 'I count thirty-nine barrels. A Munchkin comes for it, with a long moustache and a goatee, and he counts forty. We have agreed on forty. Every week, for as long as I have been here.', 'So somebody pays for one that is not there. I did ask who would like to know. He said, "Well, exactly."'] },
+        nets: { made: true, say: (S) => (S.flags.netEnd === 'landed' ? ['In: one. I did not enjoy writing it.'] : S.flags.netEnd ? ['In: one. Out: one. It is the only thing this week that came to nothing, and it was beautiful.'] : ['I have put it under "In". I have left the space next to it blank.']) },
+        trains: { made: true, say: ['There is the train, and there are the other trains. I do the books for the train.'] },
+        college: { made: true, say: ['They pay on the day. You would think that I would like that.'] },
+        seaside: { made: true, say: ['A hundred and ninety people, forty boats, one hill. I do not know why they come. I do not know why I would leave.'] },
+      } },
+    { id: 'pomfret', map: 'seaside', x: 35, y: 11, dir: 2, still: true, name: 'Mr Pomfret', faction: null,
+      look: { size: 'l', skin: '#f0cfae', hair: '#8a8f98', top: '#f0e6e6', legs: '#c86a7a', apron: true, hat: 'straw', beard: '#8a8f98' },
+      talk: meet('pomfret', [
+        { say: 'ICES! It is December. I know. I have sold two since October, and one of them was to me.', made: true },
+      ], { say: 'ICES! ... No? No.' }, [
+        { label: 'Have an ice. (10 copper)', then: [(S, api) => (api.pay(10) ? [{ who: '', say: 'It is colder than the wind. It is vanilla. You eat the whole of it, looking at the sea, on purpose.', made: true }, { say: 'THREE!', mood: 'pleased' }] : [{ say: 'I cannot give them away. I have tried.' }])] },
+      ]),
+      shrug: 'I could put it in a cone.',
+      about: {
+        seaside: { src: 'Sessions/Session Five.md', say: ['They save up for years, and they get off that train, and do you know what they do? They stand there. They just stand there. I would not sell them an ice for the world, not for the first ten minutes.'] },
+        nets: { made: true, say: ['I offered it an ice. I threw it in. It was very well received, I thought.'] },
+        candy: { made: true, say: ['I get the butterscotch from a gentleman with a beard. It arrives at night, and so does he.'] },
+        sky: { made: true, say: ['The whole sea went white. All of it, out to the edge. I had the cart out. I sold NOTHING.'] },
+      } },
+    { id: 'wrensea', map: 'seaside', x: 29, y: 20, dir: 2, still: true, when: (S) => S.flags.wrenUp && !S.flags.wrenBack, name: 'Wren', faction: 'college',
+      look: { size: 'm', skin: '#a9764f', hair: '#2a1c24', top: '#6a7a4a', legs: '#4a4a3a', cut: 'tuft', specs: true },
+      talk: [(S) => [{ say: S.flags.netEnd === 'float' ? 'I put a rune on a WHALE. I am going to be told off for a month, and I am going to have it framed.' : S.flags.netEnd ? 'That is my rope done. I am going to look at the sea for ten minutes, and then I will take the trolley back.' : 'They have tied the sea to a buffer. It is a good knot. That is what frightens me.', made: true }, { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }]],
+      shrug: 'If it does not glow, I have not met it.',
+      about: {
+        nets: { src: 'Lore/New Squishnesta.md#the-trains', say: (S) => (S.flags.netEnd ? ['Whatever was on the end of that, I hope that it is having a nice day.'] : ['How heavy is it? Because it does not matter. That is the thing about runes. A cabbage, or a house. You only need them to dislike each other.', 'I have got a box of spares. I am only saying.']) },
+        seaside: { made: true, say: ['I have kept this line bright for nine years, and I have never once got off at the end of it.'] },
+        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['It ends HERE. That buffer. After that it is only opinion.'] },
+      } },
+    { id: 'plumesea', map: 'seaside', x: 36, y: 8, dir: 3, still: true, away: true, when: (S) => !!S.flags.netEnd, name: 'Mrs Plume', faction: 'homesteaders',
+      look: { size: 'm', skin: '#c98d62', hair: '#4a3626', top: '#5fb0a8', legs: '#3a6a78', robe: true, hat: 'straw', cut: 'bun' },
+      talk: [(S) => {
+        const met = S.flags['met:plumesea']; S.flags['met:plumesea'] = true;
+        return [...(met ? [{ say: 'I have not had my money\'s worth yet. I will let you know.', made: true }] : [
+          { who: '', say: 'She is standing where the sand goes dark. She does not turn round.', made: true }, { say: 'It does not stop. Nobody said. I thought that it would have another side.' },
+          { who: '', say: 'You stand there as well. It seems to be what you do.' }]), { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }];
+      }],
+      shrug: 'I am on my holidays.',
+      about: {
+        seaside: { src: 'Sessions/Session Five.md', say: ['Four years. I would have done eight.'] },
+        war: { made: true, say: ['I have found him a shell. It has got a bit missing. So has he, he says. He was joking. I think he was joking.'] },
+        trains: { made: true, say: ['I had the window.'] },
+        nets: { made: true, say: (S) => (S.flags.netEnd === 'landed' ? ['I came down by the other steps. I did not want to see it. I am not from here, it is not for me to say.'] : ['Something went by, a long way out, and blew. I waved. I had the hat on.']) },
+      } },
+  ];
+
+  npcs.push(...redline, ...redline2, ...party, ...college, ...railway, ...coast);
 
   // What people say about the weather, before anything else and once a day.
   // All of it is made up, and none of it matters to a job. The party has none:
@@ -3677,6 +4168,16 @@ window.QT_WORLD = (() => {
     blink: { rain: 'I can see everything. It is all rain.', storm: 'I saw that one. I saw where it went. I am not telling you where it went.', wind: 'Wind is bad for the job. Everything moves, and none of it is anybody.', snow: 'Footprints. Everybody leaves footprints. This is the best day I have ever had.' },
     later: { rain: 'I was going to go in. Later.', storm: 'I will run in a minute.', wind: 'It keeps pushing me. I am going. I said I am going.', snow: 'I said I would go in when it stopped. It is not going to stop, is it.' },
     deuce: { rain: 'Wet money counts the same. It only takes longer.', storm: 'Nobody is buying. Nobody is selling. It is almost peaceful.', wind: 'Keep your hand on your pocket. For once it is not us.', snow: 'It is very clean, for here. Give it an hour.' },
+    pim: { rain: 'It is laughing. No, that is me.', storm: 'That was NOT the end of the joke.', wind: 'My hat went. I have not got a hat. Whose was it?', snow: 'If you lie in it, you are there twice.' },
+    tansy: { rain: 'It gets in the pails. It is thin stuff, after rain. We sell it to the College.', storm: 'I have moved the pails in. Mint in a storm, you do not want to be near that.', wind: 'Listen to it. The whole wood is clinking.', snow: 'Icing. I know. Everybody says it.' },
+    fitch: { rain: 'I am stuck to my own coat.', storm: 'If a big one comes down, I am having the first bit.', wind: 'It is raining humbugs, over by the stream. I have been over there a lot.', snow: 'You cannot tell what is snow. I have been finding out.' },
+    hesper: { rain: 'That is not rain. That is only the sea, being thorough.', storm: 'Nobody goes out. Nobody asks me if they can go out.', wind: 'Hold on to something that is holding on to something.', snow: 'It goes in the sea, and it is gone. All that work.' },
+    dob: { rain: 'Wet.', storm: 'Loud.', wind: 'Mm.', snow: 'Pretty.' },
+    littledob: { rain: 'The fish cannot tell. I asked.', storm: 'I am tied on. Dad tied me on. It is a good knot.', wind: 'If I open my coat, I can lean on it.', snow: 'I caught one from each side of the harbour.' },
+    lugg: { rain: 'In: a great deal.', storm: 'I have put the ledger inside my shirt, and I am keeping it there.', wind: 'Out: one hat.', snow: 'I tried to count it. It is not that sort of thing.' },
+    pomfret: { rain: 'It dilutes the vanilla.', storm: 'ICES! ... I will put the brake on.', wind: 'The cart went down the beach by itself. It did more trade than I do.', snow: 'I am standing here selling ICE. In THIS. I do see it.' },
+    wrensea: { rain: 'It beads on the runes. Look at that. That is good work, that is mine.', storm: 'I am a person in a wet coat, holding on to a railway.', wind: 'You can hear the whole line hum. That is a B flat. It should be an A.', snow: 'It will not settle on the rail. It gets a hand\'s width off, and it changes its mind.' },
+    plumesea: { rain: 'It is raining on the SEA. It does not even need it.', storm: 'I am not going in. I paid to see it do that.', wind: 'I am holding my hat, and I am having a lovely time.', snow: 'Nobody told me that it did this as well.' },
     mikey: { rain: 'I am going to get bigger. That is how it works with plants.', storm: 'I am not little. It is just a very big storm.', wind: 'I weigh enough. I weigh enough!', snow: 'If I stand still I get taller.' },
     feywell: { rain: 'It has come such a long way, and it has gone straight down the Well.', storm: 'Oh, somebody up there is having a feeling.', wind: 'It asked me my name. I did not give it.', snow: 'Every one of them is different. I know. I asked them, and it took all day.' },
     surveyor: { rain: 'The street is a finger longer when it is wet. I have written that down.', storm: 'I am holding a tall metal stick. Yes. I had noticed.', wind: 'It was straight when I started.', snow: 'I have measured the snow. It is not going to be the same snow tomorrow. I have written that down as well.' },
