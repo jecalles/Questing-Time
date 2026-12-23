@@ -196,6 +196,7 @@ window.QT_SOUND = (() => {
     try {
       if (!ac) {
         ac = new (window.AudioContext || window.webkitAudioContext)();
+        ac.onstatechange = () => told();
         rg = rig(ac);
         master = ac.createDynamicsCompressor(); master.threshold.value = -10; master.ratio.value = 6; master.connect(ac.destination);
         bus = {};
@@ -233,7 +234,10 @@ window.QT_SOUND = (() => {
   const live = () => ac && ac.state === 'running' && !set.mute;
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch (e) { /* no storage */ } };
 
-  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (!ac || ac.state !== 'running') wake(); }, true);
+  // The browser holds the sound until the first press, so the press that starts it may well be on the switch itself.
+  // `before` is whether there was sound when the press began: only then does the switch turn it off.
+  let before = null, told = () => {};
+  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { before = { on: !!live(), at: performance.now() }; if (!ac || ac.state !== 'running') wake(); }, true);
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else wake(); });
 
   return {
@@ -256,7 +260,13 @@ window.QT_SOUND = (() => {
       rg.parts(bus.fx, ac.currentTime, [{ w: seed % 2 ? 'triangle' : 'sine', f: base * (0.85 + (seed % 7) * 0.05) * (0.94 + Math.random() * 0.14), d: 0.045, v: 0.16, a: 0.006 }]);
     },
     level(k, n) { set[k] = Math.max(0, Math.min(MAX, n)); store(); if (bus) bus[k].gain.setTargetAtTime(gainOf(k), ac.currentTime, 0.03); },
-    mute(on) { set.mute = on; store(); if (on) { if (ac) ac.suspend(); } else wake(); },
+    mute(on) { set.mute = on; store(); if (on) { if (ac) ac.suspend(); } else wake(); told(); },
+    /** The switch. */
+    toggle() { const on = before && performance.now() - before.at < 5000 ? before.on : !!live(); before = null; this.mute(on); },
+    /** Start now, where the browser allows it before a press. Most do not. */
+    wake,
+    /** Call this when the sound starts or stops. */
+    watch(fn) { told = fn; },
     // for tools/check-sound.mjs and for listening from the console
     rig, compile, midi, chord,
   };

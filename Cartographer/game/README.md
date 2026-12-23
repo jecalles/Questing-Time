@@ -78,6 +78,13 @@ step in its map's `enter`. `S.marks` then holds `'ink'` or `'off'`.
   the player.
 - `{ drink: { foe, die, target, label }, win, lose }` is a drinking match.
 
+## The railway
+
+`fare(map, x, y, dir, text)` in world.js is a menu option that sells a ride.
+`api.ride(...)` is the journey itself. Trips by rail are kept in `S.rode`, apart
+from `S.walked`, so the map can show both. `S.flags.petEnd` says who has
+Hamlet's petition: `home`, `council` or `press`.
+
 ## After each session
 
 ```bash

@@ -106,6 +106,12 @@ window.QT_WORLD = (() => {
       text: 'Volume two. Not what you asked for. A chit in the front says it is out to F. Sedge.' },
     quarto: { name: 'A clean quarto', kind: 'job', made: true,
       text: 'One sheet of good paper, stamped by Procurement. Whatever is written on it will happen, so mind the wording.' },
+    petition: { name: 'Hamlet\'s petition', kind: 'job', made: true,
+      text: 'One sheet. Sixty-one names, eleven crosses and a paw. There is room at the bottom.' },
+    oldletters: { name: 'Two old letters', kind: 'job', made: true,
+      text: 'Both stamped NO SUCH LINE. They were in the same pigeonhole for twenty years.' },
+    receipt: { name: 'A receipt', kind: 'job', made: true,
+      text: 'RECEIVED. It has a number on it, and a very good stamp. It does not say what was received.' },
     squash: { name: 'Sack of squash', kind: 'job', made: true,
       text: 'The one crop the last farm grows. A goose could eat a sack of it, and would like to.' },
   };
@@ -434,6 +440,19 @@ window.QT_WORLD = (() => {
     'ŕ': { g: 'labfloor', or: 'floor', o: 'crystalpile', solid: true, use: 'crystals' }, 'ř': { g: 'labfloor', or: 'floor', solid: true, use: 'crystals' },
     'ś': { g: 'labfloor', or: 'floor', o: 'readtable', solid: true }, 'š': { g: 'labfloor', or: 'floor', solid: true },
     'ş': { g: 'arenafloor', or: 'floor' }, 'ť': { g: 'arenafloor', or: 'floor', o: 'bleachers', solid: true }, 'ţ': { g: 'arenafloor', or: 'floor', o: 'couch', solid: true }, 'ŧ': { g: 'arenafloor', or: 'floor', solid: true }, 'ŝ': { g: 'arenafloor', or: 'floor', o: 'crate', solid: true },
+    // the railway. Capital accented letters from here on.
+    'Á': { g: 'stationfloor', or: 'cobble' }, 'Í': { g: 'platform', or: 'cobble2' }, 'É': { g: 'track', or: 'road', solid: true, use: 'rails' },
+    'Ü': { g: 'wall_station', or: 'spirewall', solid: true }, 'Ö': { g: 'stationglass', or: 'spirewin', solid: true },
+    'Ó': { g: 'stationfloor', or: 'cobble', o: 'departures', solid: true, use: 'departures' }, 'Ú': { g: 'stationfloor', or: 'cobble', solid: true, use: 'departures' },
+    'È': { g: 'stationfloor', or: 'cobble', o: 'pigeonholes', solid: true, use: 'deadletters' }, 'Ë': { g: 'stationfloor', or: 'cobble', solid: true, use: 'deadletters' },
+    'Ì': { g: 'stationfloor', or: 'cobble', o: 'counter', solid: true, counter: true }, 'À': { g: 'stationfloor', or: 'cobble', o: 'bench', solid: true },
+    'Ù': { g: 'stationfloor', or: 'cobble', o: 'lamp', solid: true }, 'Û': { g: 'platform', or: 'cobble2', o: 'crate', solid: true }, 'Ò': { g: 'platform', or: 'cobble2', o: 'luggage', solid: true },
+    'Ô': { g: 'platform', or: 'cobble2', o: 'sign', solid: true, use: 'sign' }, 'Ç': { g: 'stationfloor', or: 'cobble', o: 'sign', solid: true, use: 'sign' },
+    'Â': { g: 'track', or: 'road', o: 'cargocar', solid: true, use: 'westline' }, 'Ê': { g: 'track', or: 'road', o: 'cargocar', solid: true, use: 'northline' }, 'Î': { g: 'track', or: 'road', o: 'coach', solid: true, use: 'seasideline' },
+    'Ą': { g: 'track', or: 'road', o: 'cabbagecar', solid: true, use: 'westhome' }, 'Ę': { g: 'track', or: 'road', o: 'onioncar', solid: true, use: 'northhome' },
+    'Ć': { g: 'cabbages', or: 'crops', solid: true }, 'Č': { g: 'onions', or: 'crops', solid: true },
+    'Ň': { g: 'grass', o: 'meetingbell', solid: true, use: 'meetingbell' }, 'Ś': { g: 'platform', or: 'cobble2', o: 'scales', solid: true, use: 'scales' },
+    'Ř': { g: 'grass', o: 'onionrack', solid: true, use: 'onionrack' }, 'Š': { g: 'grass', o: 'postbox', solid: true, use: 'postbox' }, 'Ď': { g: 'grass', o: 'cabbageheap', solid: true },
     'ž': { g: 'woodhall', or: 'floor', o: 'bed', solid: true }, 'ź': { g: 'woodhall', or: 'floor', o: 'bedcurtain', solid: true, use: 'bedcurtain' }, 'ż': { g: 'woodhall', or: 'floor', o: 'medshelf', solid: true, use: 'medshelf' },
     'ć': { g: 'woodhall', or: 'floor', o: 'messtable', solid: true }, 'ĉ': { g: 'woodhall', or: 'floor', o: 'teapot', solid: true, use: 'teapot' }, 'ċ': { g: 'woodhall', or: 'floor', o: 'shortbread', solid: true, use: 'shortbread' },
   };
@@ -457,6 +476,7 @@ window.QT_WORLD = (() => {
       .fill(0, 1, 3, 1, 'Z').fill(3, 1, 33, 1, 'X')
       .many('Y', [[10, 1], [18, 1], [26, 1], [34, 1]])
       .fill(6, 0, 2, 13, '=').put(6, 1, 'x').put(7, 1, 'x')
+      .fill(29, 8, 7, 2, '=').put(31, 10, '$')
       .fill(3, 12, 3, 1, '=').fill(0, 12, 3, 1, 'b').put(0, 12, 'u')
       .house(12, 2, 8, 3, '1', { door: 3, windows: [1, 5, 6] })
       .house(22, 3, 7, 2, '2', { door: 3, windows: [1, 5] })
@@ -481,6 +501,8 @@ window.QT_WORLD = (() => {
       '6,0': { to: 'road', x: 42, y: 12, dir: 2, travel: 'Out along the Hamlet road.' },
       '7,0': { to: 'road', x: 42, y: 13, dir: 2, travel: 'Out along the Hamlet road.' },
       '0,12': { to: 'quad', x: 44, y: 29, dir: 2, travel: 'Into the basin, across, and out the other side.' },
+      '35,8': { to: 'station', x: 21, y: 21, dir: 3, travel: 'Round the back of the store, and up Station Road.' },
+      '35,9': { to: 'station', x: 22, y: 21, dir: 3, travel: 'Round the back of the store, and up Station Road.' },
       '15,6': { to: 'drum', x: 7, y: 8, dir: 3 },
       '25,6': { to: 'store', x: 5, y: 6, dir: 3 },
       // "The bricks are a road, not a wall, and anyone may walk it."
@@ -490,6 +512,7 @@ window.QT_WORLD = (() => {
       '25,18': { say: 'MILLBANK STREET. It is on this side of the red brick. Somebody has cleaned the sign.', learn: ['millbank'], src: 'Lore/Factions.md#the-millbanks' },
       '13,7': 'THE BATTERED DRUM. Formerly the Broken Drum. Formerly the Mended Drum.',
       '27,7': 'GENERAL STORE. A bit of everything.',
+      '31,10': { say: 'STATION ROAD. Vegetables keep left.', mark: ['station'] },
       '5,5': { say: "HAMLET. A long day's walk, north-west. Well past the squirrel tree.", mark: ['hamlet', 'squirreltree'] },
       '4,11': { say: 'BRIDGE STREET. The Castle. The College of Mages.', mark: ['castle', 'college'] },
     },
@@ -655,6 +678,91 @@ window.QT_WORLD = (() => {
       '0,12': { to: 'camp', x: 28, y: 12, dir: 2, travel: 'On along the road.' },
       '0,13': { to: 'camp', x: 28, y: 13, dir: 2, travel: 'On along the road.' },
     },
+  };
+
+  // ---------------------------------------------------------- the railway
+  // "The lines run radially out from the City, with little or no connection between villages. That is a design, not an accident."
+  // And: "The trains are set up for agriculture and goods, not people." There is a passenger train (Session Four).
+  // The vault calls Hamlet the only named village in the Shire, so the two stops here have no names, and the people in them mind.
+  maps.station = {
+    name: 'The Train Station', sub: 'Where the lines meet', outdoor: true, weather: false,
+    place: ['station'], music: 'rails', amb: 'station',
+    rows: mk(44, 23, '.')
+      .fill(0, 0, 44, 2, 'Ü').fill(0, 1, 44, 1, 'Ö').many('Ü', [[0, 1], [7, 1], [14, 1], [21, 1], [22, 1], [29, 1], [36, 1], [43, 1]])
+      .fill(0, 2, 44, 2, 'É').put(9, 3, 'Î').put(13, 3, 'Î')
+      .fill(0, 4, 44, 3, 'Í').fill(0, 7, 44, 2, 'É').fill(21, 7, 2, 2, 'Í').fill(0, 9, 44, 2, 'Í')
+      .put(8, 8, 'Â').put(35, 8, 'Ê')
+      .fill(0, 11, 44, 8, 'Á').fill(0, 19, 44, 1, 'Ü').fill(20, 19, 4, 1, 'Á').many('Ö', [[4, 19], [5, 19], [10, 19], [11, 19], [32, 19], [33, 19], [38, 19], [39, 19]])
+      .fill(20, 20, 4, 3, '=')
+      .fill(2, 12, 11, 1, 'Ü').fill(2, 13, 1, 2, 'Ü').fill(12, 13, 1, 2, 'Ü').fill(3, 14, 9, 1, 'Ì')
+      .put(21, 13, 'Ú').put(22, 13, 'Ó').put(23, 13, 'Ú')
+      .put(33, 12, 'Ë').put(34, 12, 'È').put(35, 12, 'Ë')
+      .many('À', [[16, 17], [18, 17], [27, 17], [29, 17], [17, 5], [27, 5]]).many('Ù', [[14, 12], [30, 12], [2, 17], [41, 17]])
+      .put(11, 10, 'Ô').put(38, 10, 'Ô').put(6, 5, 'Ô').put(36, 13, 'Ç').put(13, 16, 'Ç')
+      .many('Û', [[32, 9], [40, 10], [4, 9]]).put(11, 5, 'Ò')
+      .many('T', [[1, 21], [6, 22], [12, 21], [30, 22], [36, 21], [42, 22]]).many('t', [[17, 21], [26, 21], [9, 21], [33, 21]])
+      .done(),
+    warps: Object.fromEntries([20, 21, 22, 23].map((x) => [`${x},22`, { to: 'square', x: 34, y: 8, dir: 2, travel: 'Back down Station Road.' }])),
+    signs: {
+      '11,10': { say: 'WEST LINE. Cabbages in. Empties out.', mark: ['weststop'] },
+      '38,10': { say: 'NORTH LINE. Onions in. Empties out.', mark: ['northstop'] },
+      '6,5': { say: 'SEASIDE. Passengers. Please have your ticket, and your hat.', mark: ['seaside'] },
+      '36,13': 'UNDELIVERED. Do not feed.',
+      '13,16': 'SEVEN LINES. ONE STATION. Under it, in pencil: "Why?" Under that, in ink: "Efficiency."',
+    },
+    enter: [{ if: (S) => !S.flags.sawStation, then: [
+      { do: (S) => { S.flags.sawStation = true; } },
+      { who: '', say: 'Everything here is polished, and most of it is polished stone. It smells of cabbage.', made: true },
+    ] }],
+  };
+  maps.weststop = {
+    name: 'West Line, Last Stop', sub: 'It has no name', outdoor: true,
+    place: ['weststop'], music: 'shire', amb: 'stop',
+    rows: mk(34, 22, '.')
+      .fill(11, 3, 23, 2, 'É').fill(9, 5, 20, 2, 'Í').put(17, 4, 'Ą').put(23, 4, 'Ą').put(27, 5, 'Ś').many('Ď', [[10, 7], [12, 7], [28, 7]]).put(13, 5, 'Ô')
+      .fill(17, 7, 2, 8, '=').fill(0, 13, 34, 2, '=')
+      .house(3, 8, 6, 2, '5', { door: 3, doorCh: 'd', windows: [1, 4] }).house(25, 8, 6, 2, '5', { door: 2, doorCh: 'd', windows: [0, 4] })
+      .house(9, 8, 1, 1, '.', { wall: '.' })
+      .put(15, 10, 'Ň')
+      .fill(1, 16, 14, 5, 'Ć').fill(20, 16, 13, 5, 'Ć').put(16, 15, '$')
+      .many('T', [[0, 0], [4, 1], [7, 3], [1, 5], [9, 1], [32, 11], [33, 7], [0, 11], [21, 11], [16, 21], [19, 21]])
+      .many('t', [[11, 11], [23, 11], [2, 12], [31, 12], [6, 5], [17, 16]]).many(',', [[13, 9], [20, 8], [12, 12], [5, 6], [30, 6], [22, 9], [18, 18], [3, 3]])
+      .done(),
+    warps: {
+      '0,13': { to: 'hamlet', x: 27, y: 9, dir: 2, travel: 'Over the fields to Hamlet. There is no road. You go round a great many cabbages.' },
+      '0,14': { to: 'hamlet', x: 27, y: 9, dir: 2, travel: 'Over the fields to Hamlet. There is no road. You go round a great many cabbages.' },
+      '33,13': { to: 'square', x: 6, y: 1, dir: 0, travel: 'The long way back to the City, on foot.' },
+      '33,14': { to: 'square', x: 7, y: 1, dir: 0, travel: 'The long way back to the City, on foot.' },
+    },
+    signs: {
+      '13,5': 'LAST STOP. The space above it is where a name would go. Somebody has dusted it.',
+      '16,15': { say: 'HAMLET, over the fields. NORTH LINE: no.', mark: ['hamlet'] },
+    },
+    bumps: { locked: 'Out in the cabbages.' },
+  };
+  maps.northstop = {
+    name: 'North Line, Fourth Stop', sub: 'It has no name either', outdoor: true,
+    place: ['northstop'], music: 'shire', amb: 'stop',
+    rows: mk(34, 22, '.')
+      .fill(0, 16, 34, 2, 'É').fill(8, 14, 18, 2, 'Í').put(14, 16, 'Ę').put(21, 16, 'Ę').put(11, 15, 'Ô').many('Û', [[24, 14], [25, 14]])
+      .fill(16, 8, 2, 6, '=').fill(0, 7, 34, 2, '=')
+      .house(5, 2, 7, 2, '5', { door: 3, doorCh: 'd', windows: [1, 5] }).house(21, 2, 6, 2, '5', { door: 2, doorCh: 'd', windows: [0, 4] })
+      .many('Ř', [[13, 5], [15, 5], [28, 5]]).put(19, 10, 'Š').put(15, 9, '$')
+      .fill(1, 10, 12, 4, 'Č').fill(22, 10, 11, 4, 'Č').fill(1, 19, 32, 3, 'Č')
+      .many('T', [[0, 1], [3, 0], [14, 0], [18, 1], [30, 0], [32, 3], [29, 2], [0, 4], [14, 12]])
+      .many('t', [[2, 5], [19, 4], [31, 5], [20, 13], [14, 2]]).many(',', [[4, 6], [18, 5], [26, 6], [20, 9], [14, 10], [3, 15], [29, 15], [30, 6]])
+      .done(),
+    warps: {
+      '0,7': { to: 'hamlet', x: 27, y: 8, dir: 2, travel: 'Over the fields to Hamlet. There is no road. Your eyes stop watering about noon.' },
+      '0,8': { to: 'hamlet', x: 27, y: 9, dir: 2, travel: 'Over the fields to Hamlet. There is no road. Your eyes stop watering about noon.' },
+      '33,7': { to: 'square', x: 6, y: 1, dir: 0, travel: 'The long way back to the City, on foot.' },
+      '33,8': { to: 'square', x: 7, y: 1, dir: 0, travel: 'The long way back to the City, on foot.' },
+    },
+    signs: {
+      '11,15': 'FOURTH STOP. Somebody has tried to scratch in a name. They got as far as THE.',
+      '15,9': { say: 'HAMLET, over the fields. WEST LINE: no.', mark: ['hamlet'] },
+    },
+    bumps: { locked: 'Nobody in. There is a note: "Onions."' },
   };
 
   // ------------------------------------------------------- the Red Line
@@ -1019,7 +1127,7 @@ window.QT_WORLD = (() => {
     sharp: { sheet: 'shire', name: 'To the Sharp Forest', at: 'To the Sharp Forest', src: 'Lore/Sharp Forest.md',
       text: 'By the coast, and over the mountains.', way: 'It is a long way, and it is not built yet.' },
     seaside: { sheet: 'shire', name: 'Seaside', at: 'Seaside', src: 'Sessions/Session Five.md',
-      text: 'There is a beach. People save up for the ticket.', way: 'The train goes there. The station is not built yet.' },
+      text: 'There is a beach. People save up for the ticket.', way: 'The train goes there, when it goes. It is not built yet.' },
 
     board: { sheet: 'city', name: 'The Questing Board', at: 'Questing Board', go: { map: 'square', x: 17, y: 12, dir: 3 }, src: 'Lore/Places/The Questing Board.md',
       text: 'The town square. Jobs are pinned here.' },
@@ -1048,12 +1156,17 @@ window.QT_WORLD = (() => {
     bridge: { sheet: 'city', name: 'The broken bridge', at: 'Broken Bridge', src: 'Sessions/Session Six.md',
       text: 'There is a gap of fifteen feet in the middle of it.', way: 'Down Bridge Street, on the west side of the square.' },
     station: { sheet: 'city', name: 'The Train Station', at: 'Train Station', src: 'Lore/Questing Time! Geography.md',
-      text: 'Where the lines meet.', way: 'It is at the north end of the City, and it is not built yet.' },
+      text: 'Where the lines meet.', go: { map: 'station', x: 21, y: 21, dir: 3 }, way: 'Up Station Road, on the east side of the square.' },
+    // The Cartographer has a village at each of these, on its line, and no name on either. How the stops are counted is made up.
+    weststop: { sheet: 'shire', name: 'West Line, last stop', at: 'Miller Fold', go: { map: 'weststop', x: 18, y: 7, dir: 0 }, made: true,
+      text: 'One crop, and it is cabbages. It has no name.', way: 'Ride out on an empty from the Train Station.' },
+    northstop: { sheet: 'shire', name: 'North Line, fourth stop', at: 'Tallythorpe', go: { map: 'northstop', x: 17, y: 13, dir: 3 }, made: true,
+      text: 'One crop, and it is onions. It has no name either.', way: 'Ride out on an empty from the Train Station.' },
     redline: { sheet: 'city', name: 'The Red Line', at: [1130, 1100], src: 'Lore/Places/The Red Line.md',
       go: { map: 'well', x: 2, y: 11, dir: 1 },
       text: 'The official map has nothing here but three words. What goes in is up to you.', way: 'Go over the red brick, at the corner of the square.' },
     depot: { sheet: 'city', name: 'The Red Line Depot', at: 'Red Line Depot', src: 'Lore/Places/The Red Line Depot.md',
-      text: 'Rusted, and half disused.', way: 'It is on the far edge of the Red Line, and it is not built yet.' },
+      text: 'Rusted, and half disused.', go: { map: 'depot', x: 19, y: 1, dir: 0 }, way: 'It is on the far edge of the Red Line. Go on through Bill\'s block.' },
   };
   // What the official sheet has printed where the Red Line should be: "to the College's mapmakers it's just a ghetto of no interest".
   const blanks = [{ sheet: 'city', at: [1130, 1240], text: 'of no interest', src: 'Lore/Places/The Red Line.md' }];
@@ -1082,6 +1195,9 @@ window.QT_WORLD = (() => {
     geese: { name: 'Giant geese', kind: 'things' },
     floor: { name: 'The floor in Hamlet', kind: 'things' },
     township: { name: 'Hamlet, the township', kind: 'things' },
+    petition: { name: 'The petition', kind: 'things' },
+    stops: { name: 'Stops with no names', kind: 'things' },
+    deadpost: { name: 'Letters that never came', kind: 'things' },
     mist: { name: 'The shiny mist', kind: 'things' },
     war: { name: 'The war', kind: 'things' },
     sky: { name: 'The night the sky went white', kind: 'things' },
@@ -1212,6 +1328,19 @@ window.QT_WORLD = (() => {
   const hands = ['decimal', 'blink', 'later'];
   const counted = (S) => hands.filter((id) => S.flags['hand:' + id]).length;
   const askOr = (extra) => ({ menu: [{ label: 'Ask about...', then: [{ ask: true }] }, ...extra, { label: 'Leave.', leave: true }] });
+  const petitionEnd = (end) => ({ do: (S) => { S.flags.petEnd = end; S.flags.petDay = Math.floor(S.clock / 24); } });
+  const printIt = { label: 'Could you print this?', if: (S) => S.quests.petition === 3, leave: true, then: [
+    { who: '', say: 'Errata reads the petition. Errata reads all of the names.' },
+    { say: 'Two villages we have never heard of. And a cat.', made: true },
+    { say: 'People here think the Shire is one farmer with a bad attitude. People there think we are a sugar-heap with knives. How many do you want? Do not answer. It is a lot.' },
+    { menu: [
+      { label: 'Print it.', leave: true, then: [
+        { who: '', say: 'They go out under the sacking, in the bottom of every empty going back. Nobody ever looks in an empty.', fx: 'press' },
+        petitionEnd('press'), { do: (S, api) => { api.take('petition'); api.setQuest('petition', 4); api.shift('families', 1, 'Somebody asked the Red Line for its name.'); api.shift('homesteaders', 1, 'It is in every crate in the Shire.'); } },
+      ] },
+      { label: 'Let me think about it.', leave: true, then: [{ say: 'Good. That is what the chairs are for.' }] },
+    ] },
+  ] };
   const redline = [
     { id: 'bill', map: 'butchers', x: 7, y: 2, dir: 0, name: 'Bill', faction: 'families',
       look: { size: 'd', skin: '#efb793', hair: '#c9c2bb', top: '#d8574f', legs: '#4a3a3a', apron: true, beard: '#c9c2bb' },
@@ -1553,7 +1682,7 @@ window.QT_WORLD = (() => {
           { say: 'It is a library. Do not tell anyone. Tell everyone.', src: 'Lore/Places/The Red Line.md' },
           { say: 'You can take what you like. We do not ask for it back. We ask who you gave it to.', made: true },
         ];
-        if (S.flags.mapEnd === 'library') return [{ say: 'Forty copies. A woman on the next street found out there was a next street.' }, askOr([])];
+        if (S.flags.mapEnd === 'library') return [{ say: 'Forty copies. A woman on the next street found out there was a next street.' }, askOr([printIt])];
         return [...open,
           { if: () => S.quests.blank === 1 && !S.flags.errataAsked, then: [
             { say: 'Is that a map with us on it? With US on it?', made: true },
@@ -1561,6 +1690,7 @@ window.QT_WORLD = (() => {
             { do: (S2) => { S2.flags.errataAsked = true; } },
           ] },
           askOr([
+            printIt,
             { label: 'About the map.', if: () => ready(S), leave: true, then: [
               { say: 'We cannot pay you. We can print it. Everybody who is on it gets one, and anybody can cross themselves out.' },
               { menu: [
@@ -1831,6 +1961,7 @@ window.QT_WORLD = (() => {
       about: {
         trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['The lines all run out from the City like spokes. Never village to village.', 'I asked once whether that was an accident. The man wrote my name down.'] },
         seaside: { src: 'Sessions/Session Five.md', say: ['There is a beach. My sister has a picture of it. It is mostly picture.'] },
+        stops: { made: true, say: ['Mine is Second Stop, South-west. When people ask where I am from I say "south-west", and then I say "second", and then they have gone.'] },
         station: { made: true, mark: ['seaside'], say: ['North end of town. Every squash in the City has been through it.', 'There is a line to Seaside, too. I have not been.'] },
         hamlet: { src: 'Lore/Places/Hamlet.md', say: ['The only one of us they bothered to write a name on. It is not even a township now.'], learn: ['township'] },
         township: { src: 'Lore/Places/Hamlet.md', say: ['Dissolved. Not twenty years back. Nobody came to do it, there was a letter.'] },
@@ -1998,12 +2129,66 @@ window.QT_WORLD = (() => {
     // ---------------------------------------------------- Hamlet
     { id: 'elder', map: 'hamlet', x: 16, y: 8, dir: 0, name: 'Old woman', faction: 'homesteaders',
       look: { size: 'm', skin: '#e8b48a', hair: '#d9d9e0', top: '#6d597a', legs: '#6d597a', robe: true },
-      talk: meet('elder', [
-        { say: 'Hamlet. Fewer than a hundred of us. We were a township until they dissolved it, not twenty years back.', learn: ['township'], src: 'Lore/Places/Hamlet.md' },
-        { say: 'Nobody polices us. About three deaths in three years, and all of them natural.' },
-      ], { say: 'Still fewer than a hundred.' }),
+      talk: [(S, api) => {
+        const letter = (S.items.oldletters ? [{ who: '', say: 'You give her the letter that was meant for her. She knows the hand on the other one. It is her own.' }, { do: () => { api.take('oldletters'); S.flags.elderLetter = true; } }] : []); // she gets it whoever has the petition
+        const q = S.quests.petition || 0, met = S.flags['met:elder']; S.flags['met:elder'] = true;
+        const hello = met ? [] : [
+          { say: 'Hamlet. Fewer than a hundred of us. We were a township until they dissolved it, not twenty years back.', learn: ['township'], src: 'Lore/Places/Hamlet.md' },
+          { say: 'Nobody polices us. About three deaths in three years, and all of them natural.' },
+        ];
+        const pitch = [
+          { say: 'You can read? Then read that.', made: true },
+          { who: '', say: 'It is one sheet. It asks for the township of Hamlet to be put back where it was. There are sixty-one names on it, and eleven crosses, and a paw.' },
+          { say: 'A village cannot ask for itself. That is the rule. Two others have to put their hands to it.', learn: ['petition'] },
+          { say: 'And there is no line from here to any other. There is no line from any of us to any other. They made the rule, and then they made the railway.', src: 'Lore/Questing Time! Geography.md#trains' },
+          { say: 'There is a stop at the end of the West Line, and one on the North. They have not even got names. I have lived between them for seventy years, and I have not met either.', learn: ['stops'], mark: ['station', 'weststop', 'northstop'] },
+          { say: 'You will want to know mine. I will give you it when there is a town for it to be from.' },
+          { menu: [
+            { label: 'I will take it round.', leave: true, then: [{ do: () => { api.give('petition'); api.setQuest('petition', 2); } }, { say: 'The Station, in the City. You go in to come out. Do not fold it.' }] },
+            { label: 'Not now.', leave: true, then: [{ say: 'It has kept twenty years.' }] },
+          ] },
+        ];
+        if (q === 1) return [...hello, ...pitch];
+        if (q === 2) return [
+          { say: S.flags['pet:west'] || S.flags['pet:north'] ? 'One of them? You have MET one of them? What are they like?' : 'Have you been? Is there anybody there?', made: true },
+          { if: (S2) => S2.flags['pet:west'] || S2.flags['pet:north'], then: [{ who: '', say: S.flags['pet:west'] ? 'You tell her about the bell. She laughs until she has to hold on to the wall.' : 'You tell her about the pigeonhole. She does not say anything for a bit.' }] }, askOr([])];
+        if (q === 3) return [
+          { who: '', say: 'She reads the new names out loud, one at a time. It takes a while. She reads the crosses, too.' },
+          { say: 'This lot are from HERE. And this lot are from ALSO HERE.', made: true, mood: 'pleased' },
+          ...letter,
+          { say: 'Well. Somebody has to have it. Who?' },
+          { menu: [
+            { label: 'You keep it. All three of you.', leave: true, then: [
+              { say: 'And who decides?' }, { who: '', say: 'You say that ninety people have decided. It is written down.' },
+              { who: '', say: 'She thinks about that. Then she goes in, and comes out with a box. There is no seal in it. She has kept it very clean.' },
+              { say: 'We shall want three copies. One for here, one for HERE, and one for ALSO HERE. The wagon can go on Thursday. There is not a wagon. There will have to be a wagon.', mood: 'pleased' },
+              petitionEnd('home'), { do: () => { api.take('petition'); api.earn(800); api.setQuest('petition', 5); api.shift('homesteaders', 1, 'Three villages have been seen talking.'); } },
+              { say: 'We had a collection. It is eight silver, and a button. I have kept the button.' },
+            ] },
+            { label: 'I will take it to the Council.', leave: true, then: [{ say: 'They had the last one, and they had the seal. The Castle road is shut. There is a slot for them, at the Station. Get a receipt.', mark: ['station'] }] },
+            { label: 'I know somebody with a press.', if: (S2) => S2.flags['met:errata'], leave: true, then: [{ say: 'In the Red Line? We do not agree on much with the Red Line.', src: 'Lore/Factions.md#the-five-families' }, { say: 'Mind you, nobody has ever told me what it was we did not agree on.' }] },
+            { label: 'I am still thinking.', leave: true, then: [{ say: 'Think, then. It is a lot of names.' }] },
+          ] }];
+        if (q === 4 && S.flags.petEnd === 'press' && Math.floor(S.clock / 24) <= S.flags.petDay) return [{ say: 'Two hundred of them? In the crates? Then we shall know in the morning. Everything comes back on the morning empties.', made: true }, ...letter, askOr([])];
+        if (q === 4) return [
+          ...letter,
+          ...(S.flags.petEnd === 'council' ? [
+            { who: '', say: 'She holds the receipt a long way off, and then close to.' },
+            { say: 'It has a number. We are a number. That is one more thing than we were on Monday.', made: true },
+            { say: 'Twenty years I have written to them, and that is the first time anything has come back. I am going to put it in the box.' },
+          ] : [
+            { say: 'There was one in the bottom of a squash crate. Then there was one in every squash crate.', made: true },
+            { say: 'They come back signed. There are four hundred names on it already, and I do not know these people. Some of them are from the Red Line. One of them has put "good luck, farmer".' },
+          ]),
+          { say: 'We had a collection. It is eight silver, and a button. I have kept the button.' },
+          { do: () => { if (api.has('receipt')) api.take('receipt'); api.earn(800); api.setQuest('petition', 5); } }];
+        return [...hello, ...(met ? [{ say: ({ home: 'We are still not a township. But we know what we are not, now, and so do two other places.', council: 'It is under consideration. So am I, at my age.', press: 'There are more every morning. I have stopped counting the names. I have started on the crosses.' })[S.flags.petEnd] || 'Still fewer than a hundred.', made: true }] : []),
+          askOr([{ label: 'You kept the box. What for?', if: () => q === 0, leave: true, then: pitch }])];
+      }],
       shrug: 'That will be a City thing.',
       about: {
+        petition: { made: true, say: (S) => (S.quests.petition >= 5 ? ['It was never for them. I see that now. It was so that I could find out who would sign it.'] : ['The cat signed it because the cat was there. I am not having it said that anybody was left out.']) },
+        deadpost: { made: true, say: (S) => (S.flags.elderLetter ? ['I wrote to them the week we were dissolved, and they wrote to us. We were side by side in a cupboard for twenty years. We could have been friends.'] : ['I wrote to both of them, once. You put it in the box, and it goes to the City. After that I do not know what it does.']) },
         township: { src: 'Lore/Places/Hamlet.md', say: ['We had a seal, and a man to look after it. They wrote and asked for the seal back.', 'I have the box it came in.'] },
         hamlet: { src: 'Lore/Places/Hamlet.md', say: ['A store, a tavern, and each other. You can see all of it from here.'] },
         mist: { src: 'Sessions/Session Zero.md', say: ['It has been shiny a while. My knees have not been any worse.'] },
@@ -2020,7 +2205,8 @@ window.QT_WORLD = (() => {
       about: {
         mist: { made: true, say: ['It does not wet the leaves. That is not how mist goes.', 'The squash like it. I do not ask the squash.'] },
         redline: { src: 'Lore/Factions.md#the-five-families', say: ['I have cousins there. We do not agree on much. They think I am a farmer, and I think they are not.'] },
-        township: { made: true, say: ['I would sign something. If there was something to sign.'] },
+        township: { made: true, say: (S) => (S.quests.petition ? ['I signed something! There was something to sign!'] : ['I would sign something. If there was something to sign.']) },
+        petition: { made: true, say: ['I am third from the top. I pressed quite hard. You can feel me on the back.'] },
       } },
     { id: 'child', map: 'hamlet', x: 19, y: 9, dir: 2, name: 'Child', faction: 'homesteaders',
       look: { size: 's', skin: '#f1d2b0', hair: '#c99a2e', top: '#7fe0b0', legs: '#355070' },
@@ -2034,6 +2220,7 @@ window.QT_WORLD = (() => {
         party: { made: true, say: ['One of them is a GIANT. I had not seen one before. I am going to be one.'] },
         geese: { made: true, say: (S) => (S.quests.goose >= 5 ? ['Did you see the teeth? Did it see YOU?'] : ['You have to be very big, or very quiet. I am practising quiet.']) },
         mist: { made: true, say: ['You can write your name in it if you are quick.'] },
+        petition: { made: true, say: ['I did the paw. I mean the cat did it. I held the cat.'] },
       } },
 
     // --------------------------------------------- Barley's tavern
@@ -2091,6 +2278,7 @@ window.QT_WORLD = (() => {
         party: { src: 'Sessions/Session Zero.md', say: ['Four of them. I would know them again. I would like them to know that.'] },
         armour: { src: 'Sessions/Session Zero.md', say: ['He listened to the Munchkin brag, and he left early.', 'I have thought about it since. He is the only one in the room that night who got it right.'] },
         township: { made: true, say: ['If we were a township there would be a fund for this sort of thing.'] },
+        petition: { made: true, say: ['I put my name down. I wrote "tavern" after it. Then I looked at the floor, and I put a question mark.'] },
         mist: { made: true, say: ['It stops at the door. I am grateful for that. Not much stops at the door.'] },
       } },
 
@@ -2149,6 +2337,239 @@ window.QT_WORLD = (() => {
       else: [{ who: '', say: 'There is a nest at the edge of the water, and one egg in it. The goose stops.' }] },
     { do: (S, api) => { S.flags.eggTaken = false; S.flags.gooseHome = true; api.take('egg'); S.quests.goose = 4; } },
     { who: '', say: 'It sits down. It shuffles. It looks at you as if you had been the one making a fuss.', made: true },
+  ];
+
+  // ---------------------------------------------------------- the railway
+  // All of these people are made up. What they say about the lines is the vault's.
+  const signed = (key) => ({ do: (S, api) => { S.flags['pet:' + key] = true; if (S.flags['pet:west'] && S.flags['pet:north']) api.setQuest('petition', 3); } });
+  const fare = (map, x, y, dir, text) => ({ label: 'Climb in. (20 copper)', leave: true, then: [(S, api) => (api.pay(20)
+    ? [...(S.flags.rodeEmpty ? [] : [{ who: '', say: 'There are no doors. You go in over the side, and find that you are at the bottom of a very large bowl.', src: 'Lore/New Squishnesta.md#the-trains' }, { do: () => { S.flags.rodeEmpty = true; } }]), { do: () => api.ride(map, x, y, dir, text) }]
+    : [{ who: '', say: 'You are short. You could walk. People do.' }])] });
+  const railway = [
+    { id: 'odda', map: 'station', x: 7, y: 13, dir: 0, name: 'Odda Quill', faction: 'mechanics',
+      look: { size: 'd', skin: '#d9a273', hair: '#c9b48a', top: '#33425a', legs: '#2f3640', hat: 'cap', hatCol: '#8a2f3a', cut: 'bun', specs: true },
+      talk: [(S, api) => {
+        const met = S.flags['met:odda']; S.flags['met:odda'] = true;
+        return [...(met ? [{ say: 'Passenger. I remember. I had to find the form.', made: true }] : [
+          { say: 'Cabbages, onions, squash or sand?', made: true, learn: ['trains'] },
+          { who: '', say: 'You say that you are a person.' },
+          { say: 'Oh, dear. All right. One train here is for people. It goes to Seaside, and today it does not.', mark: ['seaside'] },
+          { say: 'The rest are for vegetables. You can ride out in an empty. Twenty copper, and mind the leaf.', src: 'Lore/New Squishnesta.md#the-trains', mark: ['weststop', 'northstop'] },
+        ]), askOr([
+          { label: 'This is for the Council.', if: () => S.quests.petition === 3, leave: true, then: [
+            { who: '', say: 'There is a brass slot in the wall, marked THE COUNCIL. She looks at the petition, and at the slot, and at you.' },
+            { say: 'That goes to the Castle. I have put a good deal in there. I have never seen anything come out.', made: true },
+            { menu: [
+              { label: 'Put it in the slot.', leave: true, then: [
+                { who: '', say: 'It goes. A bell rings, a long way off. Something shoots out of the bottom, and it is a receipt.', fx: 'tube' }, { who: '', say: 'RECEIVED.', fx: 'stamp' },
+                petitionEnd('council'), { do: () => { api.take('petition'); api.give('receipt'); api.setQuest('petition', 4); } },
+                { say: 'Well, I never. I did not know it did that.', mood: 'pleased' },
+              ] },
+              { label: 'Keep hold of it.', leave: true, then: [{ say: 'I did not see a thing. I am a ticket office.' }] },
+            ] },
+          ] },
+        ])];
+      }],
+      shrug: 'There is a form for that. There is not a window for that.',
+      about: {
+        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['Set up for goods. I have a rate for sand, and a rate for wet sand. I have not got a rate for "aunt".'] },
+        seaside: { made: true, say: ['Held. There is something at the other end. They have not said what. They have said how big.'] },
+        stops: { src: 'Lore/Questing Time! Geography.md#trains', say: ['Every line starts here, and none of them meets another. You want to go from West to North, you come in, and you go out again, and I sell you two tickets.', 'I did think that was the reason, for a while. I do not think it is the reason.'] },
+        deadpost: { made: true, say: ['By the wall, over there. If a letter is to somewhere on the same line, it goes. If it is to somewhere on another line, there is no such line. So it goes in there.', 'It is not anybody\'s job. I would like that noted. It is nobody\'s job at all.'] },
+        township: { made: true, say: ['They were going to have a stop. I have still got the ticket roll. HAMLET, it says, two thousand times.'] },
+        petition: { made: true, say: (S) => (S.flags.petEnd === 'council' ? ['It is in the Castle now. I think about it when it rains.'] : ['I could not possibly sign that. Not with this pen. This is the Station\'s pen.']) },
+        bartholomew: { made: true, say: ['Do not. I have six letters from the depot asking if he is here. If he is, he has not bought a ticket.'] },
+      } },
+    { id: 'punt', map: 'station', x: 25, y: 14, dir: 0, name: 'Mr Punt', faction: 'college',
+      look: { size: 'm', skin: '#f0cfae', hair: '#8a8f98', top: '#2f3f6a', legs: '#26304a', hat: 'cap', hatCol: '#2f3f6a', beard: '#8a8f98' },
+      talk: meet('punt', [
+        { say: 'Stationmaster. You are standing in the finest railway station in the City.', made: true },
+        { who: '', say: 'You ask if there is another one.' },
+        { say: 'There is a depot. We do not say there is a depot.', mark: ['depot'] },
+      ], { say: 'You will find that everything is on time. We tell the time by it.' }),
+      shrug: 'That is not a railway matter. I am so sorry for you.',
+      about: {
+        station: { src: 'Lore/Questing Time! Geography.md', say: ['Every line in the country runs to this spot. If you stand on that tile, there, you are in the way of everything.'] },
+        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['They do not float. Gravity is in perfect working order. They are repelled. It is a much more dignified word.'] },
+        stops: { made: true, say: ['The stops have numbers. A number is a fine thing. You cannot misspell it, and it does not get ideas.'] },
+        college: { src: 'Lore/New Squishnesta.md#the-trains', say: ['It does very well out of us. It does not come here. They have their own way of getting about, and one hears a sort of pop.'] },
+        maps: { made: true, say: ['We are on it! All seven. The one thing on that map that is exactly where it says.'] },
+        township: { made: true, say: ['Hamlet asked for a stop. It was all drawn up. Then there was no Hamlet to stop at, on paper, and one cannot stop at a hamlet with a small H.'] },
+        seaside: { made: true, say: ['A delay. We have had a telegram about it. It says "OH", and then it says "STOP", and we are not certain that is the end of the sentence.'] },
+      } },
+    { id: 'plume', map: 'station', x: 15, y: 5, dir: 1, name: 'Mrs Plume', faction: 'homesteaders',
+      look: { size: 'm', skin: '#c98d62', hair: '#4a3626', top: '#5fb0a8', legs: '#3a6a78', robe: true, hat: 'straw', cut: 'bun' },
+      talk: meet('plume', [
+        { say: 'I am going to Seaside. Four years I saved up. I have a hat.', made: true, mark: ['seaside'] },
+        { say: 'It has not gone yet. I got here on Tuesday, to be sure of a seat.' },
+      ], { say: 'It has not gone yet. I have a very good seat for it.' }),
+      shrug: 'I am on my holidays.',
+      about: {
+        seaside: { src: 'Sessions/Session Five.md', say: ['There is a beach. You can see it from the train, he said, all along the last bit, with the light on it.', 'I am not going to go in the water. I am going to look at it. I am going to look at it until I have had my money\'s worth.'] },
+        trains: { made: true, say: ['It has SEATS. You go and look. Somebody thought, they will want to sit down. For a person!'] },
+        station: { made: true, say: ['I have been all over it, since Tuesday. I like the clicky board best. I have learned to sleep through it.'] },
+        war: { made: true, say: ['My husband went. He writes. It is mostly about the food. I am going to send him a shell.'] },
+        stops: { made: true, say: ['I am Sixth Stop, East. We say "The Sixth". It sounds like a regiment.'] },
+      } },
+    { id: 'wren', map: 'station', x: 30, y: 9, dir: 3, still: true, name: 'Wren', faction: 'college',
+      look: { size: 'm', skin: '#a9764f', hair: '#2a1c24', top: '#6a7a4a', legs: '#4a4a3a', cut: 'tuft', specs: true },
+      talk: meet('wren', [
+        { who: '', say: 'Somebody is lying flat on the platform with an arm down the side, polishing a rune by feel.' },
+        { say: 'It costs next to nothing to keep one bright, and a fortune to send me out to one that has gone. So they do not. Then they send me.', made: true, src: 'Lore/New Squishnesta.md#the-trains', learn: ['trains'] },
+      ], { say: 'Do not step on the edge. It is not dangerous. I have just done it.' }),
+      shrug: 'If it does not glow, I have not met it.',
+      about: {
+        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['This one hates that one. You keep them both clean, and you let them get on with it. Then somebody gives it a push.', 'It is like running a family.'] },
+        stops: { src: 'Lore/Questing Time! Geography.md#trains', say: ['I asked if I could lay a short one. Between two of the stops. I would have done it in my own time.', 'They were very nice about it. They gave me different time.'] },
+        college: { src: 'Lore/New Squishnesta.md#the-trains', say: ['Field technician. It means they have a chair for me, and I have never sat in it.'] },
+        sky: { made: true, say: ['Every rune on seven lines came on at once. You could have read by them, all the way to the sea. I did not get home for nine days.'] },
+        seaside: { made: true, say: ['I am meant to go up and look. They said to bring a rope. Then they wrote again, and said to bring all the rope.'] },
+        depot: { made: true, say: ['They do their own down there. It is not regulation. It is better.'] },
+      } },
+    // ------------------------------------ the end of the West Line
+    { id: 'thrupp', map: 'weststop', x: 16, y: 11, dir: 0, name: 'Gammer Thrupp', faction: 'homesteaders',
+      look: { size: 'm', skin: '#e8b48a', hair: '#e6e2da', top: '#7a8f4a', legs: '#5a4630', hat: 'straw', cut: 'bun', apron: true },
+      talk: [(S, api) => {
+        const met = S.flags['met:thrupp']; S.flags['met:thrupp'] = true;
+        const hello = met ? [] : [
+          { say: 'You came in the EMPTY? There is nobody in the empties. That is what makes them empties.', made: true },
+          { say: 'This is the last stop. I cannot tell you what it is called. We have been voting on that, too.', learn: ['stops'] },
+        ];
+        if (S.flags['pet:west']) return [{ say: S.flags.westVote === 'dawn' ? 'Dawn it is. I ring it, and they groan, and they get up. It is lovely.' : 'Breakfast it is. They were all up already. They were lying there, waiting to be cross.', made: true }, askOr([])];
+        if (S.quests.petition !== 2) return [...hello, { say: 'Fourteen houses, and it is seven and seven on everything. It has been, since old Hob died. He was the odd one.', made: true }, askOr([])];
+        if (!S.flags.westWork) return [...hello,
+          { say: 'Hamlet? Is that a real place? It is on the map, but so is the sea.', made: true },
+          { say: 'It will have to go to a vote. Everything goes to a vote, and it will come out seven and seven. It has, for eleven years, since old Hob died. He was the odd one.', learn: ['petition'] },
+          { say: 'You could be the odd one. You have to live here, or have done a day\'s work here. That is the rule. Wat has a car wants filling.' }, askOr([])];
+        return [
+          { say: 'Let me see your hands. That is a blister. You live here, for tonight.', made: true },
+          { who: '', say: 'She rings the bell, and they come in out of the cabbages. There are fourteen of them. They stand in two lines, without being asked.', fx: 'handbell' },
+          { say: 'Old business comes before new business. The bell. Do I ring it at dawn, or do I ring it at breakfast? Seven say dawn. Seven say breakfast. It has been eleven years.' },
+          { menu: [
+            { label: '"Dawn."', leave: true, then: [{ do: () => { S.flags.westVote = 'dawn'; } }, { who: '', say: 'Seven people cheer. The other seven say that they knew it, and one of them says that he will be glad to have it settled, and then he looks surprised.' }] },
+            { label: '"Breakfast."', leave: true, then: [{ do: () => { S.flags.westVote = 'breakfast'; } }, { who: '', say: 'Seven people cheer. The other seven say that the cabbages will not like it. The cabbages do not say.' }] },
+          ] },
+          { say: 'Then there is this from Hamlet. Hands up.' },
+          { who: '', say: 'You put yours up. Then you count. It is not eight. It is all of them.', mood: 'pleased' },
+          { say: 'Well, we did not want to do it seven and seven. It would have looked rude. They have come all this way.' },
+          { who: '', say: 'They sign. After each name there is a space, for where you are from. Nobody writes in it. They all look at her.' },
+          { who: '', say: 'She takes the pen, and thinks, and writes: HERE.' }, signed('west'),
+          { do: () => { if (S.quests.petition === 3) return [{ who: '', say: 'That is both. Now somebody has to have it.' }]; return null; } },
+        ];
+      }],
+      shrug: 'I should have to put that to a vote.',
+      about: {
+        stops: { src: 'Lore/Places/Hamlet.md', say: ['Hamlet has a name. We have got a number. It is not even a good number, it is just "last".', 'It is seven for Cabbageton and seven for anything else.'] },
+        trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['It comes, it goes. It goes there, and it comes from there. I asked the man what was along the other way, and he said there was no other way.'] },
+        petition: { made: true, say: (S) => (S.flags['pet:west'] ? ['That is our HERE on it. You can tell. It has got a bit of cabbage on it.'] : ['It is nice writing. Is that a paw?']) },
+        township: { made: true, say: ['They took it off them with a letter? We have never had a letter. I should be quite flattered.'] },
+        deadpost: { made: true, say: ['We do write. We write every year. To whoever is out there. We thought they were shy.'] },
+        war: { src: 'Sessions/Session One.md', say: ['They came for a third of the cabbages. It was seven and seven whether to ask what for, and by then they had gone.'] },
+      } },
+    { id: 'wat', map: 'weststop', x: 21, y: 6, dir: 0, name: 'Wat', faction: 'homesteaders',
+      look: { size: 'l', skin: '#d9a273', hair: '#a8562a', top: '#c99a2e', legs: '#4a3626', cut: 'tuft' },
+      talk: [(S, api) => {
+        const want = S.quests.petition === 2 && !S.flags.westWork, met = S.flags['met:wat']; S.flags['met:wat'] = true;
+        return [
+          ...(met ? [{ say: S.flags.westWork ? 'You have got the arms for it now. Come back any time.' : 'Up, and over. Up, and over.', made: true }] : [
+            { say: 'You fill it from the bottom. I have tried it the other way.', made: true },
+            { say: 'Every cabbage I have ever picked has gone in one of these. I have never seen where. I hope it is nice.', src: 'Lore/Places/Squishnestashire.md' },
+          ]),
+          askOr([{ label: want ? 'Thrupp says you have a car to fill.' : 'Can I help you fill that? (A day\'s work)', leave: true, then: [
+            { say: 'It has got to be full by dark. It is six hundred. I generally count them, and then they go by quicker.', made: true },
+            { check: { stat: 'con', dc: 8, label: 'Load six hundred cabbages', planned: true },
+              pass: [{ who: '', say: 'Up, and over. Somewhere past four hundred you stop being a person with a cabbage, and are only a place that cabbages go through. It is oddly restful.' }, { do: () => api.earn(150) }, { say: 'That is a silver and a half, and you can have the last one.', mood: 'pleased' }],
+              fail: [{ who: '', say: 'You are doing well until about ninety. Wat does the rest round you. He does not mention it.' }, { do: () => api.earn(80) }, { say: 'Eighty copper, for the ninety. I rounded down. You did drop some.' }] },
+            { do: () => { api.untilDark(); if (want || S.quests.petition === 2) S.flags.westWork = true; } },
+            { if: () => S.quests.petition === 2 && !S.flags['pet:west'], then: [{ who: '', say: 'You have a blister. It is a good one.' }] },
+          ] }]),
+        ];
+      }],
+      shrug: 'I am more of an up and over man.',
+      about: {
+        trains: { made: true, say: ['When it is full it does not go down, even a bit. Six hundred cabbages! You put your hand under, and there is just a sort of a no.'] },
+        stops: { made: true, say: ['I voted for "Watton". It was me and six others. I did not know I had six others.'] },
+        candy: { made: true, say: ['Somebody left one in the bottom of an empty, once. It was pink. We cut it into fourteen.'] },
+        seaside: { made: true, say: ['Is it bigger than a cabbage field? I bet it is not greener.'] },
+        geese: { made: true, say: ['One came over last week. I said hello. I said it from under the car.'] },
+      } },
+    { id: 'nell', map: 'weststop', x: 12, y: 13, dir: 2, name: 'Nell', faction: 'homesteaders',
+      look: { size: 's', skin: '#f1d2b0', hair: '#a8562a', top: '#e07a4a', legs: '#355070' },
+      talk: meet('nell', [
+        { say: 'Have you ever had an ONION?', made: true },
+        { say: 'I have seen one. It was in a book. It was shut, and then on the next page it was open.' },
+      ], { say: 'What is it like? Is it like a cabbage?' }),
+      shrug: 'We only do cabbages.',
+      about: {
+        stops: { made: true, say: ['There is another village. Nobody believes me. I saw the smoke. It is THAT way, and it is a day, and they have onions.'], mark: ['northstop'] },
+        hamlet: { made: true, say: (S) => (S.flags['pet:west'] ? ['It has a MIST? And a hole? And we have been HERE?'] : ['Gammer says it is only on the map to fill in the corner.']) },
+        trains: { made: true, say: ['I am going to get in one. I am going to lie flat, and be a cabbage, and see where they go.'] },
+        party: { made: true, say: ['Is it true that one of them comes with squirrels? How many? Do they TALK?'] },
+      } },
+    // ---------------------------- the fourth stop on the North Line
+    { id: 'onley', map: 'northstop', x: 8, y: 7, dir: 0, name: 'Josper Onley', faction: 'homesteaders',
+      look: { size: 's', skin: '#c98d62', hair: '#8c8c96', top: '#8a5a6a', legs: '#4a3626', hat: 'straw', beard: '#8c8c96' },
+      talk: [(S, api) => {
+        const met = S.flags['met:onley']; S.flags['met:onley'] = true;
+        const hello = met ? [] : [{ say: 'If you are crying, it is the onions. If you are not crying, give it a minute.', made: true, learn: ['stops'] }];
+        if (S.flags['pet:north']) return [{ say: 'I have written to them. Sib has gone to hand it over herself. On foot. She has been wanting to do that for thirty years.', made: true }, askOr([])];
+        if (S.quests.petition === 2 && api.has('oldletters')) return [
+          { who: '', say: 'You give him the two letters. He looks at the stamp for a long time. NO SUCH LINE.' },
+          { who: '', say: 'He reads the one from Hamlet. His lips move.' },
+          { say: 'They were being dissolved. They wanted to know, would we put our hands to a letter, to stop it.', made: true },
+          { say: 'It is the same week. We were writing to them, to ask would they stand up with us, and they were writing to us.' },
+          { say: 'We would have signed it. Twenty years, I have been cutting them dead, and they did not even know they were being cut.' },
+          { who: '', say: 'He blows his nose. He says that it is the onions. Then he goes along the row and knocks on every door.' },
+          { who: '', say: 'They all sign. He gets to the space for where you are from, and looks at what the last lot wrote.' },
+          { who: '', say: S.flags['pet:west'] ? 'It says HERE. He thinks about it. He writes: ALSO HERE.' : 'Nobody has written in it yet. So he writes: ALSO HERE. "Somebody is bound to put HERE," he says.' },
+          signed('north'), { do: () => (S.quests.petition === 3 ? [{ who: '', say: 'That is both. Now somebody has to have it. You should ask her who.' }] : null) },
+        ];
+        if (S.quests.petition === 2) return [...hello,
+          { say: S.flags.northAsked ? 'You bring me Hamlet\'s answer, and I will bring you a pen.' : 'Hamlet? No.', made: true },
+          { if: () => !S.flags.northAsked, then: [
+            { say: 'We wrote to them. Twenty years ago, when they were a township, and had a seal to put on things. We wanted somebody to stand up with us. We had never asked anybody for anything.' },
+            { say: 'We never had a word back. Not a yes, and not a no. So you can tell Hamlet that we are waiting for the post.', learn: ['deadpost'] },
+            { do: () => { S.flags.northAsked = true; } },
+          ] }, askOr([])];
+        return [...hello, { say: met ? 'Still onions.' : 'One crop. I could not tell you what a carrot looks like from the top.', src: 'Lore/Places/Squishnestashire.md' }, askOr([])];
+      }],
+      shrug: 'It is not an onion, then.',
+      about: {
+        stops: { made: true, say: ['Fourth. So there is a third, and there is a fifth. I have waved at the third.', 'We did start on a name. We had THE, and then there was a falling-out.'] },
+        hamlet: { made: true, say: (S) => (S.flags['pet:north'] ? ['Good people. I have always said so. Well. I have said so since Tuesday.'] : ['Stuck up. They got a name, and that was the last anybody heard of them.']) },
+        township: { made: true, say: (S) => (S.flags['pet:north'] ? ['They were taken to bits by a letter, and we never got ours. Somebody\'s post works very well.'] : ['I did hear that they are not one now. I was not sorry. I was a bit sorry.']) },
+        deadpost: { made: true, say: (S) => (S.flags['pet:north'] ? ['In a hole. In a wall. With a NUMBER on it.'] : ['I know we sent it. Sib put it on the train herself.']) },
+        trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['I can be in the City in an hour. I can be in the next village in a day, if it does not rain. You tell me who that is for.'] },
+        seaside: { made: true, say: ['It is up this line. The people one goes straight through. They look at us. I hold up an onion.'] },
+      } },
+    { id: 'sib', map: 'northstop', x: 20, y: 10, dir: 0, name: 'Sib Carrow', faction: 'homesteaders',
+      look: { size: 'm', skin: '#e4b892', hair: '#5a5560', top: '#a8433a', legs: '#3a3444', hat: 'cap', hatCol: '#a8433a', cut: 'bun' },
+      talk: meet('sib', [
+        { say: 'I do the post. I take it out of that box, and I put it on that train.', made: true },
+        { say: 'Thirty years. I have never had to do it the other way round.', learn: ['deadpost'] },
+      ], { say: 'Nothing today. I always look.' }),
+      shrug: 'I could write to somebody and ask.',
+      about: {
+        deadpost: { made: true, say: (S) => (S.flags['pet:north'] ? ['Side by side? In the same hole?', 'Then I did deliver it. I got it to within half an inch.'] : ['It goes to the City. Everything goes to the City. Then I suppose it comes out again, on whichever line it wants.', 'I have never asked at the Station. I did not like to seem to be checking.']), mark: ['station'] },
+        stops: { made: true, say: ['I put "Fourth Stop, North" on the back. One year I put "Dear Sir". One year I put "Please".'] },
+        hamlet: { made: true, say: ['It would be a day and a bit, over the fields. I have thought about it. I have the boots.'] },
+        trains: { made: true, say: ['It is very quick. I do say that for it. Whatever it does with them, it does it very quickly.'] },
+        college: { made: true, say: ['They never write either, but they do it on much better paper.'] },
+      } },
+    { id: 'tam', map: 'northstop', x: 14, y: 6, dir: 3, name: 'Tam Reddle', faction: 'homesteaders',
+      look: { size: 's', skin: '#e8b48a', hair: '#d8a04a', top: '#5f7fa8', legs: '#4a4252', apron: true, cut: 'swept' },
+      talk: meet('tam', [
+        { who: '', say: 'A Munchkin is plaiting onions into a rope, very fast, with tears running down to the chin and off the end of it.' },
+        { say: 'It stops after a year or so. The crying. I have done nine. I think I have just got into the way of it.', made: true },
+      ], { say: 'I am fine! It is only my face.' }),
+      shrug: 'Sorry, I cannot see who you are pointing at.',
+      about: {
+        stops: { made: true, say: ['The name? I wanted THE BROOK. We have not got a brook. I thought it might bring one.'] },
+        redline: { src: 'Lore/Factions.md#the-five-families', say: ['My brother went. He says it is all sugar. He sent a sweet home, and I plaited it in by mistake, and it went back.'] },
+        candy: { src: 'Lore/Places/Squishnestashire.md', say: ['There are forests of it, you know. Not on this line. They say you can smell them. I would not know. I can smell one thing.'] },
+        geese: { made: true, say: ['It would not like it here. Nobody\'s nose likes it here.'] },
+        sky: { made: true, say: ['It went white in the middle of the night, and everybody came out and stood there with their eyes streaming. We could not have told you if it was sad.'] },
+      } },
   ];
 
   // ------------------------------------------------------- things you use
@@ -2730,6 +3151,36 @@ window.QT_WORLD = (() => {
   );
 
   const uses = {
+    // the railway
+    rails: [{ who: '', say: 'Runes in the rail, and runes under the car, and a hand\'s width of nothing in between. If you put a coin in the nothing, it goes somewhere else.', src: 'Lore/New Squishnesta.md#the-trains', fx: 'sigil' }],
+    departures: [(S) => [
+      { who: '', say: 'The board thinks about it. Then every flap on it goes over at once.', fx: 'flaps', made: true },
+      { who: '', say: 'WEST: CABBAGES, ON TIME. NORTH: ONIONS, ON TIME. EAST: SQUASH, ON TIME. SEASIDE: OH.', mark: ['weststop', 'northstop', 'seaside'] },
+      ...(S.flags.boardRead ? [] : [{ who: '', say: 'There are seven lines, and seven ends, and they all begin with THE CITY.', src: 'Lore/Questing Time! Geography.md#trains' }, { do: () => { S.flags.boardRead = true; } }]),
+    ]],
+    westline: [{ who: '', say: 'An empty, going back for cabbages. There is one leaf in the bottom of it. Somebody has chalked WEST, LAST STOP on the side.', made: true, mark: ['weststop'] },
+      { menu: [fare('weststop', 18, 7, 0, 'About an hour, on your back, watching the sky go by. Now and then a bird looks in.'), { label: 'Leave it.', leave: true }] }],
+    northline: [{ who: '', say: 'An empty, going back for onions. It has been scrubbed. You can tell that it has been scrubbed for years, and that it has not helped.', made: true, mark: ['northstop'] },
+      { menu: [fare('northstop', 17, 13, 3, 'Most of an hour. You stand up once, to look. It is all one field, and then it is all one other field.'), { label: 'Leave it.', leave: true }] }],
+    seasideline: [{ who: '', say: 'A car with a roof on it, and windows, and two rows of seats. On the front it says SEASIDE. A card in the window says NOT YET.', src: 'Sessions/Session Four.md', mark: ['seaside'] }],
+    westhome: [(S) => [{ who: '', say: 'It is full to the top. If you were a cabbage, there would be just about room.', made: true },
+      { menu: [{ label: 'Be a cabbage. (Back to the City)', leave: true, then: [{ do: (S2, api) => api.ride('station', 9, 9, 0, 'You are weighed at the far end, and entered under Sundries.') }] }, { label: 'Not yet.', leave: true }] }]],
+    northhome: [(S) => [{ who: '', say: 'Onions, up to the lip. They creak a little when the car shifts.', made: true },
+      { menu: [{ label: 'Climb on top. (Back to the City)', leave: true, then: [{ do: (S2, api) => api.ride('station', 34, 9, 0, 'By the time you can see the City, you cannot see the City.') }] }, { label: 'Not yet.', leave: true }] }]],
+    deadletters: [(S, api) => (S.quests.petition === 2 && S.flags.northAsked && !api.has('oldletters') && !S.flags['pet:north'] ? [
+      { who: '', say: 'Pigeonholes, floor to ceiling, and every one of them is full. They have been filed. That is the awful thing. Somebody has filed them beautifully.' },
+      { check: { stat: 'int', dc: 8, label: 'Find a letter from twenty years ago', planned: true },
+        pass: [{ who: '', say: 'It is by line, then by stop, then by year. You have it in ten minutes.' }],
+        fail: [{ who: '', say: 'It is by line, then by stop, then by year. You work that out at dusk, after you have done it by hand.' }, { do: () => api.untilDark() }] },
+      { who: '', say: '"To the Township of HAMLET. From the FOURTH STOP, NORTH." It has never been opened. Across the front there is a stamp: NO SUCH LINE.', fx: 'paper' },
+      { who: '', say: 'There is another one behind it. "To the FOURTH STOP, NORTH. From HAMLET." It has the same stamp. It has the same week.' },
+      { who: '', say: 'They were in the same hole. They have been leaning on each other for twenty years.' },
+      { do: () => api.give('oldletters') }, { who: '', say: 'You take them both. Nobody stops you. It is nobody\'s job.' },
+    ] : [{ who: '', say: api.has('oldletters') || S.flags['pet:north'] ? 'There is one empty hole now. All the rest are from somebody, too.' : 'Pigeonholes, floor to ceiling, stuffed with letters. Every one has the same stamp on it: NO SUCH LINE.', made: true, learn: ['deadpost'] }])],
+    meetingbell: [{ who: '', say: 'A handbell on a post. There are two notches in the post, for two different times of day. Both have been cut very deep.', made: true }],
+    scales: [{ who: '', say: 'For cars, not for people. You step on it. It says that you are none of a ton.', made: true }],
+    onionrack: [{ who: '', say: 'Onions, on strings, on a rack, in the sun. They look like somebody\'s washing.', made: true }],
+    postbox: [(S) => [{ who: '', say: S.flags['pet:north'] ? 'A post box. Somebody has painted over ALL PLACES, and put HAMLET, BY HAND.' : 'A post box. COLLECTED DAILY. ALL PLACES. It has been painted so often that the slot is getting narrow.', made: true }]],
     // the College
     bedcurtain: [{ who: '', say: 'A curtain, drawn all the way round. Under it there is a pair of flip-flops, side by side, very neatly. He did not leave them like that. Somebody else did.', src: 'NPC Sheets/Snarfa.md' }],
     medshelf: [{ who: '', say: 'Everything is labelled, in the same hand. "For bruises." "For worse bruises." "For people who say it is only a bruise."', made: true }],
@@ -3022,6 +3473,9 @@ window.QT_WORLD = (() => {
     { id: 'bouts', quest: 'bouts', when: (S) => S.flags.bridged, mark: ['college'], learn: ['elementals'], title: 'SOMEBODY TO STAND THERE', from: 'Fillibus, Conjuration, the College',
       body: 'My students have all gone home, and the things have not, and they get bored, darling. Two silver a bout. Wear something you do not love.',
       tag: 'New for the game', note: 'Fillibus, his arena and his elementals are canon. The bouts, and what each of the four can do, are made up. Their dice are the vault\'s Conjured Thing.' },
+    { id: 'petition', quest: 'petition', mark: ['hamlet', 'station'], learn: ['township'], title: 'NAMES WANTED', from: 'An old woman, Hamlet',
+      body: 'Not for the war. I have a sheet of paper, and it has to go a long way round. Must be polite, and not mind sitting on cabbages.',
+      tag: 'New for the game', note: 'That Hamlet was a township and was dissolved, that it is the only village with a name, and that the lines were laid so villages cannot meet, are canon. The petition, the two stops and everybody in them are made up. However it ends, Hamlet is not a township again: that would be John\'s to say.' },
     { id: 'pin', title: 'YOUR FLYER HERE', from: 'The custom',
       body: 'Anyone can pin a flyer. You do not need an introduction. Take one and the job is yours.',
       tag: 'How the game grows', note: 'New jobs arrive as flyers. This one is waiting for the next.' },
@@ -3086,6 +3540,14 @@ window.QT_WORLD = (() => {
       'Deuce\'s corner comes up short. Follow the bag: Decimal and Blink on Bill\'s block, and Later by the Well. Then tell Deuce.',
       'Done. Every hand is honest, and it is still short at the top.',
     ] },
+    petition: { name: 'Hamlet wants to be a town again', stages: [
+      '',
+      'An old woman in Hamlet has a sheet of paper that needs to go a long way round. Take the Hamlet road out of the top of the square.',
+      'Two other villages have to sign for Hamlet, and no line joins them. Ride out from the Train Station, up Station Road: to the end of the West Line, and to the fourth stop on the North.',
+      'Both have signed. Decide who gets the petition. The villages could keep it: tell the old woman. The Council has a slot, at the ticket office in the Station. Or find somebody with a press.',
+      'It is out of your hands. Tell the old woman in Hamlet. If it went out in the crates, give it a night first.',
+      'Done. Hamlet is not a town again. It has met the neighbours.',
+    ] },
     goose: { name: 'A goose on the hay', stages: [
       '',
       'A farmer at the last farm wants a goose taken away. Take the road on past Hamlet.',
@@ -3133,6 +3595,7 @@ window.QT_WORLD = (() => {
       'That the poisoned pot was washed by a porter. Who poured it, and for whom, is the table\'s to find out, and the game does not know.',
       'What Tim Aboul, Fillibus, Eustace, Muriel, Jeff, Sir Jasper and Gloop Glorp say, past the few lines the log has. The bowl by the crate.',
       'The four rules the elementals fight by: one grows, one cannot be thrown at, one cracks, and one puts you somewhere else.',
+      'The Station past the fact of it, the stops on the West and North Lines, and everybody at all three. That you can ride in an empty, for twenty copper, at 24 kilometres an hour. The petition, the rule behind it, and the pigeonholes.',
       'Every tune and every sound.',
       'That any Drau hears the lute. The vault has only one who did.',
       'The walking stick, the lantern, and every price except an ale being copper.',
@@ -3156,13 +3619,23 @@ window.QT_WORLD = (() => {
     ],
   };
 
-  npcs.push(...redline, ...redline2, ...party, ...college);
+  npcs.push(...redline, ...redline2, ...party, ...college, ...railway);
 
   // What people say about the weather, before anything else and once a day.
   // All of it is made up, and none of it matters to a job. The party has none:
   // their lines are their players'. Snow never outlasts the fall, so nobody
   // talks about yesterday's.
   const smalltalk = { made: true, lines: {
+    odda: { rain: 'Wet cabbages weigh more. Everybody thinks I do not know that.', storm: 'It makes the runes jumpy. I have told the squash to hold on.', wind: 'Somebody opened both ends, and I lost a whole roll of singles.', snow: 'It is on time. Whatever it is, we are saying that it is on time.' },
+    punt: { rain: 'It is raining outside the station. We do not have it in here.', storm: 'We shall be running normally. Do not touch anything metal, or anything normal.', wind: 'A following wind makes no difference whatever. We put it on the board, all the same.', snow: 'The right kind. I went out and had a word with it.' },
+    plume: { rain: 'It will be nice there. It is always nice there. It is in the picture.', storm: 'I expect it is worse at home. I expect they are thinking of me.', wind: 'I have pinned the hat. I have pinned it to me.', snow: 'I have brought the wrong shoes, and I do not care.' },
+    wren: { rain: 'They fizz a bit in the wet. It is not a fault. It is a noise.', storm: 'There is a line down somewhere, and it is going to be at the far end. It is always at the far end.', wind: 'I found my hat at Third Stop, once. I live at the other end.', snow: 'It does not settle on the rail. It gets that far, and thinks better of it.' },
+    thrupp: { rain: 'Good for the cabbages. That was unanimous. I had it framed.', storm: 'I rang the bell, and it rang the bell back.', wind: 'It is seven for the wind being from the west. You can guess about the rest.', snow: 'It makes them sweeter. You would not think there was any more a cabbage could do.' },
+    wat: { rain: 'They are slippy. I have thrown one clean over the car. Twice.', storm: 'I am the tallest thing for eleven miles. I load sitting down.', wind: 'You have to aim a bit left.', snow: 'I threw a snowball in by mistake. It has gone to the City. I hope it is nice there.' },
+    nell: { rain: 'If you stand in the middle of a cabbage, it rains UP.', storm: 'I counted, and it was nine, and I counted again, and it was at the end of the FIELD.', wind: 'If I had a really big leaf I could go.', snow: 'There are fourteen snowmen. Seven of them are not speaking.' },
+    onley: { rain: 'It washes your eyes out. It is the best day of the month.', storm: 'There goes the third stop. No. That was behind it. I hope that was behind it.', wind: 'It blows the smell off us, and on to somebody. We have had complaints from cows.', snow: 'White, on brown, with a white thing under. I went out to pick, and I came back with a stone.' },
+    sib: { rain: 'It gets in at the slot. I have put up a little roof. It has got its own little gutter.', storm: 'The post still goes. I walk it to the train. It is eleven steps, and I run nine of them.', wind: 'I had one get away. It went toward Hamlet. I did wonder.', snow: 'You can see where everybody has been. Nobody has been to the post box.' },
+    tam: { rain: 'Is it? I thought that was me.', storm: 'You cannot see it for the crying, but it is a good loud one.', wind: 'It is all going that way, today. I am sorry for that way.', snow: 'They keep for ever in this. So do I, Mum says.' },
     tim: { rain: 'Slips. There will be slips. I have put out four chairs.', storm: 'If anyone asks you to hold a rod up in this, for their studies, say no, and send them to me.', wind: 'Grit in the eye. All day. It is always the same bit of grit, I sometimes think.', snow: 'Wrists. You wait. Everybody puts a hand out.' },
     brow: { rain: 'I never knew what they were for. They were for this. It goes straight in.', storm: 'It would be nice to look worried about it.', wind: 'My whole forehead can feel it.', snow: 'It lands on me, and I look delighted. I cannot help it.' },
     eustace: { rain: 'It is getting in! It is getting in through the roof I fixed!', storm: 'Four of these, and a big enough jar! That is all I am asking!', wind: 'It blows down the furnace and the furnace likes it! Look at it! Stand back!', snow: 'Every one is different! Every one! And nobody is even checking the work!' },

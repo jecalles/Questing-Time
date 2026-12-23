@@ -23,6 +23,8 @@ const no = (...a) => { bad++; console.log('  ' + a.join(' ')); };
 const AROUND = [[0, 1], [1, 0], [0, -1], [-1, 0]];
 const xy = (k) => k.split(',').map(Number);
 const warps = Object.values(W.maps).flatMap((m) => Object.values(m.warps || {}));
+// The trains put you down as well: fare('map', x, y) and api.ride('map', x, y).
+for (const k of text.matchAll(/(?:fare|api\.ride)\('(\w+)', (\d+), (\d+)/g)) warps.push({ to: k[1], x: +k[2], y: +k[3] });
 
 for (const [id, m] of Object.entries(W.maps)) {
   const h = m.rows.length, w = m.rows[0].length;
@@ -48,6 +50,7 @@ for (const [id, m] of Object.entries(W.maps)) {
     if (!to || !W.legend[to.rows[wp.y][wp.x]] || W.legend[to.rows[wp.y][wp.x]].solid) no(id, 'exit at', k, 'lands somewhere solid');
     else if ((to.warps || {})[`${wp.x},${wp.y}`]) no(id, 'exit at', k, 'lands on another exit');
   }
+  for (const wp of warps) if (wp.to === id && solid(wp.x, wp.y)) no(id, 'somebody arrives on something solid at', wp.x, wp.y);
   for (const n of people) if (solid(n.x, n.y)) no(id, n.id, 'stands on something solid');
 
   // Walk the map from every way in.

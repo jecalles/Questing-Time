@@ -137,17 +137,18 @@ then Sound. Nothing in the game is told by sound alone.
 
 **Built:**
 
-- **Thirteen tunes:** a waltz for the City, a music-box version for the title, a
+- **Fifteen tunes:** a waltz for the City, a music-box version for the title, a
   jig for the taverns, and one each for the Shire, Hamlet's mist, the last farm
   and lake, and fights. The camp has a quiet one, and the Red Line has five: the
   City's waltz with a wrong note in it, Bill's block, the oldest street, the
-  manor and the depot. Each leaves a stretch of quiet before it returns.
-- **Eighteen backgrounds,** which change with the hour and with what you have done.
+  manor and the depot. The College is thin and echoing, and the Station has a
+  travelling tune that goes the long way round. Each leaves a stretch of quiet before it returns.
+- **Twenty-eight backgrounds,** which change with the hour and with what you have done.
   Birds by day, crickets and an owl by night; hearths and glasses in the
   taverns; a goose honking far off, until you take it home.
 - **Four kinds of weather,** rain, storm, wind and snow, laid over the
   background. Birds and crickets go quiet in the wet.
-- **Fifty-seven effects:** footsteps by surface, dice that rattle and land, coins,
+- **Seventy-one effects:** footsteps by surface, dice that rattle and land, coins,
   paper, pencil and ink, doors, wins and losses, the goose. Each speaker has
   their own murmur.
 - **One from canon:** the lute in Hamlet's mist, "a bad cover of itself". At the
@@ -157,9 +158,7 @@ then Sound. Nothing in the game is told by sound alone.
 
 | Place | Music | Background and effects |
 |---|---|---|
-| The College | Thin and echoing: the semester is over | Chits in the tubes, a kettle, fire wizards a long way off |
-| Transmutation and Conjuration | None | Clear tones at set pitches, since canon has runes that sound them |
-| Trains and Seaside | A travelling tune that picks up each region as you pass | The hum of the cars, gulls, surf |
+| Seaside | A shanty that nobody will own up to | Gulls, surf, nets |
 | Under the City | None, on purpose | Drips, your own footsteps coming back. Deeper, a trace of jazz from the Top End |
 
 **Ideas not built yet for places that are:** each of the Five Families gets its
@@ -229,11 +228,17 @@ The semester is over and the halls are quiet.
 
 **Places.** The train station, two villages on different lines, a candy forest,
 and Seaside with its harbour and beach. *Canon:* the station, the forests, and
-Seaside. *Made up:* the villages, using the Cartographer's names.
+Seaside. *Made up:* the villages. They have no names in the game, only a line and
+a stop, because canon calls Hamlet the only named village in the Shire. That
+turned out to be the better joke, and it gives them something to want.
+
+**Riding.** The lines carry vegetables. A stranger can go out in an empty car
+for twenty copper and come back on top of the load, at 24 kilometres an hour, at
+any time of day. Only Seaside has a car with seats, and it is not running yet.
 
 | Job | Who asks | What you do |
 |---|---|---|
-| **Hamlet wants its name back** | Matthew Barley | Hamlet was a township until it was dissolved. Carry a petition between villages the trains keep apart, then decide who should receive it |
+| **Hamlet wants its name back** *(built)* | The old woman in Hamlet | Hamlet was a township until it was dissolved. Carry a petition between villages the trains keep apart, then decide who should receive it: the villages, the Council, or everybody |
 | **Sour first, then sweet** | Lil Mikey | Bad pills are going round, cut with Sour Patch mushroom. Follow them to the candy forest. If you find the patch, do you map it? |
 | **The other goose** | The last farmer | One goose is still asleep under the leaves at the lake. If the first one likes you, it will help |
 | **A day at Seaside** | A fishing crew | They are short a hand. Something large is in the nets |
@@ -569,7 +574,10 @@ Each step can be played when it is done.
    endings), "The pot", "The invisible dragon" (three endings) and "Bouts" (four
    fights, each with a rule of its own). Abjuration, Divination and the way on to
    the Castle are shut.
-7. **The Shire by rail.**
+7. **The Shire by rail, first half.** *Built.* The Train Station, a stop at the
+   end of the West Line and one on the North, riding in the empties, and
+   "Hamlet wants its name back" (three endings). Still to come: the candy
+   forest, the other goose, and Seaside.
 8. **Under the City.**
 
 Each new place brings its own music and background with it. The ideas under

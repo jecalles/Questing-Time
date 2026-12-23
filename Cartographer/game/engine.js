@@ -149,15 +149,15 @@
   const named = (id) => W.places[id].name.replace(/^The /, 'the ');
   const listed = (a) => (a.length < 2 ? a[0] : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
   /** Let the time a journey takes go by. Returns what to say about it. */
-  function journey(from, to, map) {
+  function journey(from, to, map, rail) {
     if (from === to) return '';
     const km = CHART.km(at(from), at(to));
     if (km < 1) return '';
-    const w = CHART.walk(S.clock, CHART.hours(km));
+    const w = rail ? { clock: S.clock + CHART.byRail(km), nights: 0 } : CHART.walk(S.clock, CHART.hours(km));
     S.clock = w.clock;
     const dusk = nightfall(map);
-    const pair = [from, to].sort().join('-');
-    if (!S.walked.includes(pair)) S.walked.push(pair);
+    const pair = [from, to].sort().join('-'), been = rail ? (S.rode = S.rode || []) : S.walked;
+    if (!been.includes(pair)) been.push(pair);
     drawMoonChip();
     return (w.nights ? (w.nights > 1 ? ` You sleep ${w.nights} nights on the way.` : ' You sleep under a hedge on the way.') : '') + dusk + ` ${today()}.`;
   }
@@ -253,8 +253,8 @@
   }
   async function warp(wp) { busy = true; await cross(wp); save(); busy = false; if (cur.enter) script(cur.enter); }
   async function cross(wp) {
-    const veil = $('#veil'), note = journey(placeOf(S.map), placeOf(wp.to), W.maps[wp.to]), words = (wp.travel || '') + note;
-    SND.fx(words ? 'road' : 'door');
+    const veil = $('#veil'), note = journey(placeOf(S.map), placeOf(wp.to), W.maps[wp.to], wp.rail), words = (wp.travel || '') + note;
+    SND.fx(wp.rail ? 'depart' : words ? 'road' : 'door');
     veil.classList.add('on');
     await wait(220);
     if (words) { $('#veil-text').textContent = words.trim(); await wait(note ? 1900 : 1100); $('#veil-text').textContent = ''; }
@@ -583,6 +583,8 @@
     door: () => (cur.doors || {})[`${P.x + DIRS[P.dir][0]},${P.y + DIRS[P.dir][1]}`],
     carriedOut(map, x, y, dir) { S.health = 2; placePlayer(map, x, y, dir); refreshHud(); },
     async travel(map, x, y, dir, text) { dlg.hidden = true; await cross({ to: map, x, y, dir, travel: text }); },
+    /** The same, by train: quicker, and at any hour. */
+    async ride(map, x, y, dir, text) { dlg.hidden = true; await cross({ to: map, x, y, dir, travel: text, rail: true }); },
   };
 
   async function script(steps, npc) {
@@ -836,7 +838,7 @@
     // Only the Shire fills in as you walk it. What the City sheet leaves out, the Red Line, has to be drawn by hand.
     CHART.paint(sheet, img.data, {
       near: Object.keys(S.marks).filter((id) => S.marks[id] === 'ink' && W.places[id].sheet === sheet && (sheet === 'shire' || W.places[id].survey)).map((id) => [at(id), sheet === 'shire' ? NEAR : BLOCK]),
-      along: S.walked.map((k) => k.split('-')).filter(([a, b]) => W.places[a] && W.places[b] && W.places[a].sheet === sheet).map(([a, b]) => [at(a), at(b), BESIDE]),
+      along: S.walked.concat(S.rode || []).map((k) => k.split('-')).filter(([a, b]) => W.places[a] && W.places[b] && (W.places[a].sheet === sheet || W.places[b].sheet === sheet && sheet === 'shire')).map(([a, b]) => [at(a), at(b), BESIDE]),
     });
     g.putImageData(img, 0, 0);
     const ids = Object.keys(W.places).filter((id) => W.places[id].sheet === sheet && S.marks[id] && S.marks[id] !== 'off');
@@ -988,15 +990,16 @@
   // ---------------------------------------------------------------- menu
   const TABS = [['sheet', 'Sheet'], ['bag', 'Bag'], ['jobs', 'Jobs'], ['codex', 'Codex'], ['notes', 'Notes'], ['sound', 'Sound'], ['help', 'Help']];
   /** One switch, with its state in its name. `after` redraws whatever it sits in. */
-  const soundSwitch = (after) => h('button', { type: 'button', 'data-k': 'mute', 'aria-pressed': String(!SND.levels().mute), text: SND.levels().mute ? 'Sound off' : 'Sound on', onclick: () => { SND.mute(!SND.levels().mute); after('mute'); } });
+  const soundSwitch = (after) => h('button', { type: 'button', 'data-k': 'mute', 'aria-pressed': String(SND.playing().on), text: SND.playing().on ? 'Sound on' : 'Sound off', onclick: () => { SND.toggle(); after('mute'); } });
+  SND.watch(() => { const { on } = SND.playing(); for (const b of document.querySelectorAll('[data-k="mute"]')) { b.textContent = on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(on)); } });
   const fullSwitch = (after) => h('button', { type: 'button', 'data-k': 'full', 'aria-pressed': String(isFull()), text: isFull() ? 'Leave full screen' : 'Full screen', onclick: async () => { await setFull(!isFull()); after('full'); } });
   const howTo = () => [
     h('dl', { class: 'keys' }, [
-      ['Arrows or WASD', 'Walk. In a list, move up and down it.'], ['Z or Enter', 'Talk, read, and say yes.'], ['X or Esc', 'Open the Sheet, or go back.'],
+      ['Arrows or WASD', 'Walk. In a list, move up and down it.'], ['Space or Enter', 'Talk, read, and say yes.'], ['X or Esc', 'Open the Sheet, or go back.'],
       ['M', 'Your map, once you have bought one.'], ['1 to 7', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'],
     ].flatMap(([k, t]) => [h('dt', { text: k }), h('dd', { text: t })])),
     h('p', { text: 'On a phone, the arrows walk, A is yes and B is the Sheet.' }),
-    h('p', { text: 'Walk up to people and things, and press Z. Jobs are pinned to the Board in the square. Anyone else who has this page open shows up in the world with you.' }),
+    h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who has this page open shows up in the world with you.' }),
   ];
   function menu(startTab) {
     let tab = startTab || 'sheet';
@@ -1081,6 +1084,7 @@
     mode = 'title'; cur = maps.square; $('#hud').hidden = true;
     const saved = load();
     view = saved ? { hour: saved.clock % 24, weather: WX.at(saved.clock, maps.square), moon: moonNow(saved), bridged: !!saved.flags.bridged } : { moon: moonNow() };
+    SND.wake();
     openPanel('title', (el, done) => {
       const pickRace = (name) => {
         let chosen = 'human';
@@ -1106,7 +1110,7 @@
       };
       const front = (focus) => {
         el.classList.add('front');
-        el.replaceChildren(h('p', { class: 'eyebrow', text: 'A playable slice of' }), h('h1', { class: 'logo', text: 'Questing Time!' }),
+        el.replaceChildren(h('h1', { class: 'logo', text: 'Questing Time!' }),
         h('p', { class: 'kicker', text: 'A city that runs on magic, money and candy. Somebody has to clean up after the party.' }),
         h('div', { class: 'acts' },
           saved ? h('button', { type: 'button', text: `Continue as ${saved.name}`, onclick: () => { S = saved; done(); } }) : null,
@@ -1260,15 +1264,17 @@
       if (focusBox) { if (!e.repeat) moveFocus(KEYDIR[k] === 0 || KEYDIR[k] === 1 ? 1 : -1); return; }
       held[KEYDIR[k]] = true; return;
     }
-    if (k === 'z') { e.preventDefault(); if (!e.repeat) pressA(); return; }
     if (k === 'Enter' || k === ' ') {
       const a = document.activeElement;
-      if (a && (a.tagName === 'BUTTON' || a.tagName === 'A')) return; // the browser clicks it
-      e.preventDefault(); if (!e.repeat) pressA(); return;
+      if (a && a.tagName === 'A' && k === 'Enter') return; // the browser follows it
+      e.preventDefault();
+      if (!e.repeat) { if (a && a.tagName === 'BUTTON') a.click(); else pressA(); } // held down, it does not run on into the next list
+      return;
     }
     if (k === 'm') { e.preventDefault(); if (!e.repeat) pressMap(); return; }
     if (k === 'x' || k === 'Escape') { e.preventDefault(); if (!e.repeat) pressB(); }
   });
+  window.addEventListener('keyup', (e) => { if (e.key === ' ' && e.target && e.target.tagName === 'BUTTON') e.preventDefault(); });
   window.addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (k in KEYDIR) held[KEYDIR[k]] = false; });
   window.addEventListener('blur', () => { for (const k of [0, 1, 2, 3]) held[k] = false; });
   for (const b of document.querySelectorAll('[data-dir]')) {

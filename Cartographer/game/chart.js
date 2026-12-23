@@ -16,6 +16,7 @@ window.QT_CHART = (() => {
   const where = (place) => (Array.isArray(place.at) ? place.at : A.points[place.at]);
   const km = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) / 1000;
   const hours = (kilometres) => (kilometres * WINDING) / PACE;
+  const byRail = (kilometres) => kilometres / 24; // the vault gives no speed. A gentle push
 
   /** Walk for so many hours from a time on the clock. You walk by day; a short way can be done in the dark. */
   function walk(clock, need) {
@@ -93,5 +94,5 @@ window.QT_CHART = (() => {
       data[o] = c[0] + grain; data[o + 1] = c[1] + grain; data[o + 2] = c[2] + grain; data[o + 3] = 255;
     }
   }
-  return { where, km, hours, walk, morning, isNight, dayOf, partOf, spell, pencilled, open, toSheet, paint, size: (id) => A[id] };
+  return { where, km, hours, byRail, walk, morning, isNight, dayOf, partOf, spell, pencilled, open, toSheet, paint, size: (id) => A[id] };
 })();

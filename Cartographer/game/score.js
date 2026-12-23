@@ -88,6 +88,11 @@ window.QT_SCORE = (() => {
         F5 - - D5 - - | E5 - C5 A4 - - | D5 - F5 B4 - - | G#4 - - - - . |
         A4 - C5 E5 - - | D5 - B4 G4 - - | A4 - C5 F5 - - | E5 - - - - . |
         D5 - F5 A5 - - | G#5 - E5 B4 - - | C5 - B4 A4 - - | A4 - - - - .` } },
+    rails: { level: 0.7, name: 'The Long Way Round', per: 8, speed: 4.4, rest: 56, chords: 'G Em C D G Em Am D C G Am Em C D G G', comp: 'arp', compWith: 'pluck', compV: 0.26,
+      lead: { with: 'reed', v: 0.34, notes: `D5 - B4 - G4 - B4 D5 | E5 - - - B4 - - - | C5 - E5 - G5 - E5 C5 | D5 - - - A4 - . . |
+        D5 - B4 - G4 - B4 D5 | G5 - - - E5 - - - | C5 - E5 - A5 - G5 E5 | F#5 - - - D5 - . . |
+        E5 - G5 - E5 - C5 - | D5 - - - B4 - - - | C5 - B4 - A4 - C5 - | B4 - - - G4 - - - |
+        E5 - G5 - C5 - E5 - | F#5 - A5 - D5 - F#5 - | G5 - D5 - B4 - D5 - | G4 - - - - - . .` } },
     depot: { level: 0.75, name: 'Two Stones Having an Argument', per: 8, speed: 3.7, rest: 32, chords: 'Dm Dm C Dm F C Dm A7 Dm Dm C Dm Bb C Dm Dm', comp: 'drive', compWith: 'bass', compV: 0.3, drums: 'drive',
       lead: { with: 'reed', v: 0.3, notes: `D4 - F4 - A4 - F4 - | D4 - - - . . A4 G4 | E4 - G4 - C5 - G4 - | D4 - - - - - . . |
         A4 - C5 - F5 - C5 - | G4 - - - . . E4 G4 | F4 - A4 - D5 - A4 - | C#4 - E4 - A4 - . . |
@@ -132,6 +137,8 @@ window.QT_SCORE = (() => {
     garden: [{ n: 'pink', bp: 420, q: 0.6, v: 0.1, sway: [0.09, 0.6] }, { fx: 'bird', every: [4, 12], v: 0.6, when: dryday }, { fx: 'snip', every: [3, 9], v: 0.5, when: day }, { fx: 'cricket', every: [1, 3], v: 0.4, when: drynight }],
     depot: [{ n: 'brown', lp: 300, v: 0.2, sway: [0.07, 0.4] }, { fx: 'sigil', every: [3, 8], v: 0.6 }, { fx: 'chain', every: [4, 12], v: 0.5 }, { fx: 'hammer', every: [2, 9], v: 0.4, when: day }, { fx: 'carhum', every: [10, 24], v: 0.8 }],
     camp: [wind, { fx: 'crackle', every: [0.12, 0.7], v: 0.7 }, { fx: 'cricket', every: [1.2, 3], v: 0.4 }, { fx: 'goosesnore', every: [5, 8], v: 0.4 }, { fx: 'whicker', every: [18, 45], v: 0.3 }, { fx: 'owl', every: [20, 50], v: 0.5 }],
+    station: [{ n: 'brown', lp: 420, v: 0.15, sway: [0.09, 0.4] }, { fx: 'carhum', every: [6, 15], v: 0.7 }, { fx: 'flaps', every: [14, 34], v: 0.45 }, { fx: 'sigil', every: [7, 18], v: 0.3 }, { fx: 'tick', every: [1, 1], v: 0.25 }],
+    stop: [...fields, { fx: 'carhum', every: [16, 40], v: 0.5 }],
     quad: [wind, { fx: 'farfire', every: [6, 18], v: 0.5 }, { fx: 'sack', every: [1.2, 3.5], v: 0.35, when: dryday }, { fx: 'bird', every: [9, 24], v: 0.35, when: dryday }, { fx: 'owl', every: [12, 34], v: 0.5, when: night }, { fx: 'townbell', every: [60, 120], v: 0.25 }],
     hall: [{ n: 'brown', lp: 220, v: 0.1, sway: [0.07, 0.5] }, { fx: 'farfire', every: [5, 15], v: 0.7 }, { fx: 'tube', every: [8, 22], v: 0.3 }, { fx: 'creak', every: [10, 26], v: 0.4 }],
     reading: [{ n: 'brown', lp: 200, v: 0.08, sway: [0.1, 0.3] }, { fx: 'page', every: [3, 11], v: 0.5 }, { fx: 'tick', every: [1, 1], v: 0.3 }, { fx: 'tube', every: [14, 34], v: 0.25 }],
@@ -227,6 +234,10 @@ window.QT_SCORE = (() => {
     tick: [{ n: 'white', bp: 3600, q: 4, d: 0.014, v: 0.22 }],
     creak: [{ w: 'sawtooth', f: [92, 128], bp: 700, q: 5, d: 0.4, v: 0.3, a: 0.12 }],
     lap: [{ n: 'pink', lp: [900, 350], d: 0.7, v: 0.28, a: 0.25 }],
+    // the railway
+    depart: [{ w: 'sine', f: [70, 150], a: 0.5, d: 2.2, v: 0.24 }, { w: 'sine', f: [105, 225], t: 0.1, a: 0.6, d: 2.1, v: 0.12 }, { n: 'pink', bp: [260, 900], q: 0.7, t: 0.6, a: 0.7, d: 1.7, v: 0.2 }],
+    flaps: Array.from({ length: 11 }, (_, i) => ({ n: 'white', bp: 1700 + (i % 3) * 260, q: 2, t: i * 0.06, d: 0.025, v: 0.22 })),
+    handbell: [{ i: 'bell', f: 'D5', d: 1.4, v: 0.34 }, { i: 'bell', f: 'D5', t: 0.35, d: 1.4, v: 0.3 }, { i: 'bell', f: 'D5', t: 0.7, d: 1.6, v: 0.26 }],
     carhum: [{ w: 'sine', f: [110, 116], d: 3.4, v: 0.16, a: 1.4 }, { w: 'sine', f: [165, 174], d: 3.4, v: 0.08, a: 1.6 }],
     townbell: [{ i: 'bell', f: 'G4', d: 2.4, v: 0.3 }, { i: 'bell', f: 'G4', t: 1.5, d: 2.4, v: 0.24 }],
     shimmer: [{ i: 'bell', f: 'B6', d: 0.9, v: 0.07 }, { i: 'bell', f: 'E7', t: 0.12, d: 0.9, v: 0.05 }, { i: 'bell', f: 'F#6', t: 0.3, d: 1, v: 0.06 }],
