@@ -117,6 +117,10 @@ Talking to them needs a rule that respects that:
 2. **Their player writes or approves the rest.** Each player gets a short sheet:
    a greeting, five subjects, one thing their character would ask a stranger,
    and one thing they would never discuss. Nothing goes in without a yes.
+   *Drafts are in, 23 December.* The players asked Ash to put them in as written,
+   so that they can talk to their own characters in the game and send back what
+   they want changed. In `world.js` those lines are `said(words, player)`. Bob
+   keeps his first line from the log, by Ash's choice.
 3. **Until then, they stay in character by saying little.** A character with no
    approved lines gets the logged quotes, and narration of what they are doing.
 4. **They know what the log says they know**, and keep private what the table
@@ -556,10 +560,8 @@ small sound, and if it was meant for somebody, they are told, and turn round.
 
 Ash has tried it, 23 December: it works well.
 
-**Still to do:** the public page has no memory for it yet. On Vercel the service
-needs a small Redis to remember with (Storage, then Upstash; the free size is
-plenty), because two copies of a function there do not share memory. Without
-one, the game is quietly for one.
+On Vercel the service remembers with a small Redis, because two copies of a
+function there do not share memory. Without one, the game is quietly for one.
 
 **Decided by Ash, 23 December:** no filter on names. A character's name is typed by
 its player, and what they type is what everybody sees.
@@ -570,26 +572,27 @@ one map can be there on different days. That is fine for waving.
 
 ### The public page
 
-**It is up:** <https://questing-time.vercel.app>, since 23 December, on Ash's word.
-Anybody can play it. It is the Vercel project `questing-time`.
+**It is up:** <https://qt.aeldritch.com>, since 23 December, on Ash's word.
+Anybody can play it. It is the Vercel project `questing-time`, and also answers at
+<https://questing-time.vercel.app>.
 
 - **To put up a new version:** `node game/tools/build-site.mjs <folder>
-  https://questing-time.vercel.app`, and then `npx vercel deploy --prod` in that
+  https://qt.aeldritch.com`, and then `npx vercel deploy --prod` in that
   folder. The first time in a new folder, `npx vercel link` ties it to the project.
   The script copies only what the page loads, without `tools/` and the plans, and
   writes in what the artifact page adds by itself: doctype, character set, and the
   line that stops a phone showing the whole thing tiny.
-- **The better address**, `qt.aeldritch.com`, waits for a DNS record. When it
-  works, give the script that address instead, so that shared links say it.
-- **To see other players there**, add a small Redis in Vercel's Storage tab. See
-  [Playing together](#playing-together). Without it, it is a game for one.
+- **The address** is a CNAME record for `qt` in Cloudflare, not proxied.
+- **To see other players there**, it has a small Redis, `questing-time-players`,
+  from Upstash on the free plan, made and connected through Vercel. See
+  [Playing together](#playing-together).
 - The title, the description, the picture for when the link is shared and the
   icon are written in by the same script. The description says that this is the
   world of the Questing Time campaign. The credits are under Sheet, then Help:
   John as Dungeon Master, and Ash.
 - Saves do not move over from the artifact page or a local copy, because a
-  browser keeps them by address. For the same reason they will not move from
-  this address to the better one, so it is best to move early.
+  browser keeps them by address. For the same reason a game started at the
+  vercel.app address is not there at the other one, so share only one of them.
 
 Still to do:
 
@@ -664,21 +667,17 @@ and the chapters are added while they do.
 
 **Before the chapters:**
 
-1. **[Playing together](#playing-together).** Built, and tried by Ash. The public
-   page needs its Redis.
+1. **[Playing together](#playing-together).** Built, and tried by Ash.
 2. **Trickster.** Built. A lie is a Planned Action with advantage, for a Fey, in
    talk and in fights. Anybody can tell one.
 3. **Small ideas for places that are built.** Done: Ellis's shop, at the bottom
    of the square, with a job, "They are lovely", and an instrument for each of the
    Five Families in the City's waltz.
-4. **The party's own lines.** A page for the players to fill in is drafted, with
-   what each character says now, a suggestion, and a box for their own words. Ash
-   is sharing it. Nothing from it goes in without that player's yes. See
-   [The party](#the-party). A phrase for each of them in the camp's tune goes
+4. **The party's own lines.** Drafts are in, for the players to try in the game.
+   What they want changed comes back through Ash. See [The party](#the-party). A phrase for each of them in the camp's tune goes
    with this, if they like the idea.
 5. **Other machines.** A real phone, Safari and Firefox.
-6. **[The public page](#the-public-page).** Up, at questing-time.vercel.app. The
-   DNS record for the better address is still to do.
+6. **[The public page](#the-public-page).** Up, at qt.aeldritch.com.
 
 **After it, one at a time, as the table gets there:** the Sharp Forest, and
 further down the caves. From then on people have saved games that matter, so a

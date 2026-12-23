@@ -1503,10 +1503,17 @@ window.QT_WORLD = (() => {
   //      changes them.
   const quote = (say, session, file) => ({ say, quote: session, src: file || `Sessions/${session}.md` });
   const tell = (say, more) => ({ who: '', say, ...more });
+  // Drafts that the players asked to have put in as they were written, so that they
+  // can try them in the game. Any of them can still be changed by the player.
+  const said = (say, player) => ({ say, approved: `${player}, through Ash, 23 December 2026, to try in the game` });
+  /** The one thing somebody asks a stranger. Two answers, and what each does. */
+  const asks = (line, ...answers) => ({ label: 'Do you want to ask me anything?', then: [
+    line, { menu: answers.map(([label, then]) => ({ label, leave: true, then: [then] })) },
+  ] });
   const s11 = 'Session Eleven';
 
   // Where everybody is: map, x, y, and which way they face. Winkel is far down
-  // the coast and nobody knows where Ember is, so neither is here yet.
+  // the coast, so he is not here yet. Ember's player has left the campaign.
   const stands = {
     pudge: ['camp', 12, 8, 1],
     patsy: ['camp', 12, 9, 1],
@@ -1521,63 +1528,75 @@ window.QT_WORLD = (() => {
       look: { size: 'xl', skin: '#c99a78', hair: '#4a3428', top: '#8a5f3c', legs: '#5b4436', club: true, bandage: true },
       talk: meet('pudge', [
         tell('A half-giant sits by the fire with a bone as long as you are across his knees. There are leaves bound over a bite.'),
-        quote('I promise I\'m not scary.', 'Session Six'),
-      ], quote('This is the farthest I\'ve stepped from the Shire.', s11)),
-      shrug: tell('Pudge thinks about it for longer than you expected, and shakes his head.'),
+        said('You can sit. There is room. I checked.', 'Alyssa'),
+      ], said('You are still in one piece. Good.', 'Alyssa'), [
+        asks(said('Did you eat today?', 'Alyssa'), ['Yes.', tell('Pudge nods.')], ['Not yet.', tell('Pudge frowns. He clearly thinks you should.')]),
+      ]),
+      shrug: [tell('Pudge thinks about it for longer than you expected, and shakes his head.'), said('That is a question for the College.', 'Alyssa')],
       about: {
-        party: { steps: [quote('Bob is a strategic resource.', 'Session Seven')] },
-        geese: { steps: [tell('He puts a hand over the leaves on his bite. It is not a no.')], src: 'Sessions/Session Eleven.md' },
+        party: { steps: [said('I was told to watch them. Now I would do it anyway.', 'Alyssa')], src: 'Player Sheets/Pudge.md' },
+        geese: { steps: [tell('He puts a hand over the leaves on his bite.'), said('They were very big. I do not say that often.', 'Alyssa')], src: 'Sessions/Session Eleven.md' },
         sharp: { steps: [quote('This is the farthest I\'ve stepped from the Shire.', s11), tell('He looks down the road, where there is more of it.')] },
-        college: { steps: [tell('It is their armour he is wearing. He does not add to that.')], src: 'Player Sheets/Pudge.md' },
+        college: { steps: [said('They gave me the armour. It is good armour.', 'Alyssa')], src: 'Player Sheets/Pudge.md' },
       } },
     { id: 'alistrassa', name: 'Alistrassa', sheet: 'Player Sheets/Alistrassa.md',
       look: { size: 'l', skin: '#f0d9c4', hair: '#e8dcb8', top: '#5a6fb0', legs: '#46568a', robe: true, ears: true, glasses: true, cut: 'long' },
       talk: meet('alistrassa', [
         tell('A six-foot high elf in College robes holds a lens up to the fire, and then a second lens behind it.'),
-        quote('Alice for short.', 'Session Two'),
-      ], [tell('She is looking round the fire, and not at you.'), quote('I\'m glad I have all of you.', s11)], [
-        { label: 'Could you help me with something?', then: [
-          quote('I will help you with this if you will help me with that.', 'Session Two'),
-          tell('Neither of you has a this, or a that. It is late.'),
-        ] },
+        said('Hello. Sorry. Hold this lens. By the edge. Thank you. Who are you?', 'Athena'),
+      ], said('You again. Good. You held it properly.', 'Athena'), [
+        asks(said('How do you do that? Just sit down, and then be sitting?', 'Athena'),
+          ['It takes practice.', tell('She nods, and does not look any more relaxed.')], ['I have never thought about it.', tell('She looks at you with open envy.')]),
       ]),
-      shrug: tell('She slides a different lens across, looks at the question through it, and slides it back.'),
+      shrug: [tell('She slides a different lens across, looks at you through it, and slides it back.'), said('That one is out of focus. Ask me another.', 'Athena')],
       about: {
-        geese: { steps: [tell('There is a blunderbuss on the grass beside her. She has worked out which end is which.'), quote('I cast Gun.', s11)] },
-        college: { steps: [tell('Restoration, by the robes. She looks as if she has left something on a desk there.')], src: 'Player Sheets/Alistrassa.md' },
+        geese: { steps: [tell('There is a blunderbuss on the grass beside her. She has worked out which end is which.'), said('I had it backwards. The gun, not the goose. I would like that written down correctly.', 'Athena')], src: 'Sessions/Session Eleven.md' },
+        college: { steps: [said('I have a desk. I had just got it how I like it.', 'Athena')], src: 'Player Sheets/Alistrassa.md' },
         party: { steps: [quote('I\'m glad I have all of you.', s11)] },
-        city: { steps: [tell('This is her first night outside it since she came. She keeps looking up.')], src: 'Sessions/Session Eleven.md' },
+        city: { steps: [tell('This is her first night outside the City since she moved there. She is looking up at the stars.'), said('There are more of them out here. I keep counting, and losing my place.', 'Athena')], src: 'Sessions/Session Eleven.md' },
       } },
     { id: 'iter', name: 'Iter', sheet: 'Player Sheets/Iter Bravus.md',
       look: { size: 'm', skin: '#6f6a8c', hair: '#1d1a24', top: '#f2ece0', legs: '#e3dacb', robe: true, ears: true, cut: 'long', shades: true, parasol: true, mould: true },
       talk: meet('iter', [
         tell('A dark elf in a long white dress, with sunglasses on, at night. Her parasol is dripping. It has not rained.'),
-        { if: (S) => S.health > 0, then: [quote('Are you okay? Are you hurt?', 'Session Six'), tell('There is room by the fire, if you want to sleep.')],
-          else: [quote('Oh, darling, that\'s ridiculous. Can\'t you give us a moment of your time to explain?', 'Her sheet', 'Player Sheets/Iter Bravus.md')] },
-      ], [quote('We were attacked by basically nothing this whole time.', s11), quote('After that one time in the library. And the munchkins.', s11)]),
-      shrug: quote('Oh, darling, that\'s ridiculous. Can\'t you give us a moment of your time to explain?', 'Her sheet', 'Player Sheets/Iter Bravus.md'),
+        { if: (S) => S.health > 0, then: [
+          said('Hold still. This will smell of cellars, and then you will feel better.', 'Aera'),
+          tell('She breathes a cloud of spores over you. It does smell of cellars, and you do feel better.', { src: 'Player Sheets/Iter Bravus.md' }),
+          { do: (S, api) => { api.heal(1); } },
+          tell('There is room by the fire, if you want to sleep.'),
+        ], else: [said('Darling, you look dreadful. Sit. Mind the dress, it is alive in places.', 'Aera')] },
+      ], [quote('We were attacked by basically nothing this whole time.', s11), quote('After that one time in the library. And the munchkins.', s11)], [
+        asks(said('And who have you been disobeying lately?', 'Aera'),
+          ['Nobody.', tell('She looks disappointed in you, as far as you can tell through the sunglasses.')], ['Nearly everybody.', tell('She smiles, and makes room for you by the fire.')]),
+      ]),
+      shrug: said('No, darling. Ask me something dull.', 'Aera'),
       about: {
-        party: { steps: [quote('We were attacked by basically nothing this whole time.', s11), quote('After that one time in the library. And the munchkins.', s11)] },
+        party: { steps: [said('I would not call it a party, darling. Nobody was invited.', 'Aera')], src: 'Player Sheets/Iter Bravus.md' },
+        city: { steps: [said('They leave the lights on all night. I take it personally.', 'Aera')], src: 'Player Sheets/Iter Bravus.md' },
         mist: { steps: [
           tell('She winces, as if somebody a long way off had played a wrong note.', { src: 'Sessions/Session Zero.md' }),
           { if: (S) => S.race === 'drau', then: [tell('You know the one.')] },
         ], src: 'Sessions/Session Zero.md' },
-        geese: { steps: [tell('She looks over at the horse with the scar. It is standing up. She seems content to leave it at that.')], src: 'Sessions/Session Eleven.md' },
+        geese: { steps: [tell('She looks over at the horse with the scar. It is standing up.'), said('One of them got into the horse. I put back what I could.', 'Aera')], src: 'Sessions/Session Eleven.md' },
       } },
     { id: 'lark', name: 'Lark', sheet: 'Player Sheets/Lark Myca Roux.md',
       look: { size: 's', skin: '#5a3328', hair: '#2b1c22', top: '#4b3a5c', legs: '#3a2c48', wings: true, cut: 'leafy', tattoo: '#a06be0', rig: true, cloak: '#8c6a5a' },
       talk: meet('lark', [
         tell('A small fae with purple markings is leaning on a giant goose. The goose is asleep. She is talking to it anyway.'),
-        quote('Have you ever heard of the Sharp Forest, huh, buddy?', s11),
-        tell('That was to the goose.'),
-      ], quote('Karma\'s bent, because karma\'s mushrooms.', 'Session Six')),
-      shrug: tell('She tells the goose what you said. The goose has no view.'),
+        said('Oh, hello! This is my goose. We met today. We are taking it slowly.', 'Robyn'),
+      ], said('The goose remembers you. I can tell. It did not wake up.', 'Robyn'), [
+        { label: 'How many squirrels do you have?', then: [said('There are five. Count them for me? I keep getting a different number.', 'Robyn')] },
+        asks(said('Have you got any mushrooms on you? Any kind. I am not fussy.', 'Robyn'),
+          ['No, sorry.', tell('She does not seem to mind. She tells the goose.')], ['I am not sure.', tell('She looks at you with a great deal more interest.')]),
+      ]),
+      shrug: said('Ooh. No. Do you want to hold a squirrel?', 'Robyn'),
       about: {
         geese: { src: 'Sessions/Session Eleven.md', steps: [
-          tell('She has promised this one a meal a day and an adventure.'),
+          said('A meal a day and an adventure. I would have taken that deal.', 'Robyn'),
+          tell('That is what she has promised the goose.'),
           { if: (S) => S.flags.gooseHome, then: [tell('You tell her about the one on the hayrick, and the egg. She listens to all of it.')] },
         ] },
-        sharp: { steps: [tell('She looks down the road to where the mountains must be. It is where she is from.')], src: 'Player Sheets/Lark Myca Roux.md' },
+        sharp: { steps: [quote('Have you ever heard of the Sharp Forest, huh, buddy?', s11), tell('That was to the goose. Then she turns to you.'), said('My family are from there. No, I am not calling them. I know what they would say.', 'Robyn')], src: 'Player Sheets/Lark Myca Roux.md' },
         lake: { steps: [tell('There were three more, laid down in a clearing under leaves. She had put the leaves on herself.')], src: 'Sessions/Session Eleven.md' },
       } },
     { id: 'bob', name: 'Bob', sheet: 'Player Sheets/Baeon "Bob" Oberoni.md',
@@ -1585,11 +1604,14 @@ window.QT_WORLD = (() => {
       talk: meet('bob', [
         tell('A very tall man in a ragged robe is standing outside the light, looking up. There is no moon tonight. A moth is going round his head.'),
         quote('What the fuck am I doing here?', 'Session Zero', 'Character Logs/Baeon Bob Oberoni.md'),
-      ], tell('He is still looking up.')),
-      shrug: tell('He gives it some thought. You can see it not arriving.'),
+      ], [tell('He is still looking up.'), said('You came back. I do that.', 'Ash')], [
+        asks(said('Do you play the cowbell?', 'Ash'), ['Yes.', tell('He nods slowly. He looks pleased.')], ['No.', tell('He nods slowly, as if there is still time.')]),
+      ]),
+      shrug: [tell('He thinks hard about it.'), said('I would have to know that first.', 'Ash')],
       about: {
-        moon: { steps: [tell('He looks at the place where it would be, and goes on looking.')], src: 'Sessions/Session Eleven.md' },
-        geese: { steps: [tell('He is cleaning a dagger on the grass. There were three geese, and then there were not.')], src: 'Sessions/Session Eleven.md' },
+        moon: { steps: [tell('He looks at the place in the sky where the moon would be.'), said('She is up there. You cannot see her tonight. That is not the same as not being there.', 'Ash')], src: 'Sessions/Session Eleven.md' },
+        geese: { steps: [tell('He is cleaning a dagger on the grass.'), said('Three of them. I do not know how. I never know how.', 'Ash')], src: 'Sessions/Session Eleven.md' },
+        party: { steps: [said('They keep coming back for me. I keep coming back too.', 'Ash')], src: 'Player Sheets/Baeon "Bob" Oberoni.md' },
       } },
     // Not a player's character, but John's, and with things to be careful of. He says nothing.
     { id: 'patsy', name: 'Faun', sheet: 'Sessions/Session Eleven.md',

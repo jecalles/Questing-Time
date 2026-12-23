@@ -1001,7 +1001,7 @@
       }
       S.heard[`${npc.id}:${id}`] = 1;
       const a = about[id], lines = a && a.say && (typeof a.say === 'function' ? a.say(S, api) : a.say);
-      if (!a) await run([typeof npc.shrug === 'string' ? { say: npc.shrug } : npc.shrug], npc);
+      if (!a) await run([].concat(typeof npc.shrug === 'string' ? { say: npc.shrug } : npc.shrug), npc);
       else if (a.steps) await run(a.steps, npc);
       else await run(lines.map((text, i) => ({ say: text, ...(i === lines.length - 1 ? { mark: a.mark, learn: a.learn } : {}) })), npc);
       dlg.hidden = true; save();
