@@ -562,13 +562,13 @@ window.QT_LANDING = (() => {
 
   // ============================================================= the frame
   const made = new Map(), once = (key, fn) => { if (!made.has(key)) made.set(key, fn()); return made.get(key); };
-  let baked = null;
+  let baked = [], madeFor = '';   // the last two, because the picture is always on its way from one to the next
   /** Everything that only changes with the hour, the weather, the save or the size of the screen. */
   function bake(VW, VH, hour, wx, bridged) {
     const h = Math.round(hour * 6) / 6, kind = wx && wx.kind || '', amt = wx ? Math.round((wx.amount == null ? 0.6 : wx.amount) * 5) / 5 : 0, key = [VW, VH, h, kind, amt, bridged].join('/');
-    if (baked && baked.key === key) return baked;
+    const had = baked.find((b) => b.key === key); if (had) return had;
     const w = kind ? { kind, amount: amt } : null, snow = kind === 'snow' && amt > 0.25, L = layout(VW, VH), wide = Math.max(560, 2 * Math.max(L.city, VW - L.city) + 60), deep = Math.max(116, L.brow - L.hy + HOR + 16), hv = heavy(w);
-    if (made.size > 40) made.clear();
+    if (made.size > 40 && madeFor !== `${VW}/${VH}`) made.clear(); madeFor = `${VW}/${VH}`; // only for a new size: painting the city again takes a fifth of a second
     const far = once(`far${wide}${snow}`, () => paintFar(wide, snow)), city = once(`city${wide}/${deep}${bridged}${snow}`, () => paintCity(wide, deep, bridged, snow)), hill = once(`hill${VW}/${VH}${snow}`, () => paintHill(VW, VH, L, snow));
     const mul = mix(between(LIT, h)[0], h > 6 && h < 19.5 ? '#a4aec8' : '#454c8c', hv * (kind === 'storm' ? 0.85 : 0.62)), ink = skyInks(h, w), low = clamp(1 - Math.abs(h - 18.5) / 1.7, 0, 1) * (1 - hv), lamps = clamp(Math.max(lampsAt(h), hv * 0.4 - 0.1), 0, 1);
     const near = mix(mul, '#5a4a8c', low * 0.42);
@@ -576,9 +576,10 @@ window.QT_LANDING = (() => {
     for (const l of city.live.lit) if (lamps > 0.05 + l.when * 0.85) { const late = h > 23 || h < 5 ? rnd2(l.x, l.y) < 0.42 : false; if (late) continue; R(g, l.x, l.y, l.w, l.h, l.col); if (rnd2(l.y, l.x) < 0.5 || l.w > 1) { sg.globalAlpha = 0.16; R(sg, l.x - 1, l.y - 1, l.w + 2, l.h + 2, l.col); } }
     const night = lamps * (1 - 0.4 * hv);
     if (night > 0.1) { sg.globalAlpha = night; for (const [name, q, col, a] of [['The Well', 58, '#e0508c', 0.3], ['General Market', 40, '#d08838', 0.26], ['Castle', 44, '#d09050', 0.2], ['College of Mages', 46, '#7a70e0', 0.28], ['Train Station', 34, '#c09048', 0.26]]) { const [x, y] = spot(...at(name)); sg.globalCompositeOperation = 'lighter'; sg.drawImage(bloom(q, col, a), Math.round(city.mid + x - q), Math.round(y - 8 - q)); } }
-    baked = { key, h, L, w, snow, low, lamps, night, ink, mul, near, city, lit, soft, sky: paintSky(VW, L.hy, h, w), far: bathe(far, mul, ink[2], 0.3 + low * 0.18 + hv * 0.4), town: bathe(city.c, mul, ink[2], 0.03 + low * 0.05 + hv * 0.18, null, [HOR, 46, 0.34 + low * 0.18 + hv * 0.3]), hill: bathe(hill, near, ink[1], hv * 0.06, { k: low * 0.5, col: '#ffb878' }), figs: new Map(), rim: { k: low * 0.75, col: '#ffbe80' } };
-    baked.clouds = Array.from({ length: 6 }, (_, i) => dye(clouds[i] || (clouds[i] = cloud(i)), mix(mix('#ffffff', ink[2], 0.25 + low * 0.45 + (1 - clamp(Math.min(h - 5, 20.5 - h), 0, 1)) * 0.5), ink[1], hv * 0.55), mix(mix('#e4eaf6', ink[1], 0.35 + (1 - clamp(Math.min(h - 5, 20.5 - h), 0, 1)) * 0.45), ink[0], hv * 0.4), mix(mix('#b8c6e4', ink[1], 0.6), ink[0], 0.25 + hv * 0.3)));
-    return baked;
+    const B = { key, h, L, w, snow, low, lamps, night, ink, mul, near, city, lit, soft, sky: paintSky(VW, L.hy, h, w), far: bathe(far, mul, ink[2], 0.3 + low * 0.18 + hv * 0.4), town: bathe(city.c, mul, ink[2], 0.03 + low * 0.05 + hv * 0.18, null, [HOR, 46, 0.34 + low * 0.18 + hv * 0.3]), hill: bathe(hill, near, ink[1], hv * 0.06, { k: low * 0.5, col: '#ffb878' }), figs: new Map(), rim: { k: low * 0.75, col: '#ffbe80' } };
+    B.clouds = Array.from({ length: 6 }, (_, i) => dye(clouds[i] || (clouds[i] = cloud(i)), mix(mix('#ffffff', ink[2], 0.25 + low * 0.45 + (1 - clamp(Math.min(h - 5, 20.5 - h), 0, 1)) * 0.5), ink[1], hv * 0.55), mix(mix('#e4eaf6', ink[1], 0.35 + (1 - clamp(Math.min(h - 5, 20.5 - h), 0, 1)) * 0.45), ink[0], hv * 0.4), mix(mix('#b8c6e4', ink[1], 0.6), ink[0], 0.25 + hv * 0.3)));
+    baked = [B, ...baked].slice(0, 2);
+    return B;
   }
 
   function paintMoon(ctx, x, y, phase, k) {
@@ -592,9 +593,29 @@ window.QT_LANDING = (() => {
     ctx.globalAlpha = 1;
   }
 
-  /** The whole picture. t in milliseconds. */
+  // While somebody looks at it, the day goes on: from the hour it is given, an hour every twelve seconds, round and round.
+  const PACE = 12000, day = { from: null, last: 0, gone: 0 };
+  function later(hour, t) {
+    const dt = t - day.last; if (day.from !== hour || dt < 0 || dt > 3000) { day.from = hour; day.gone = 0; } else day.gone += dt; // a different save, or somebody has been away
+    day.last = t; return wrap(hour + day.gone / PACE, 24);
+  }
+  let over = null;
+  /**
+   * The whole picture. t in milliseconds. The colours are baked every ten minutes of the hill's own time, and it is
+   * always part of the way from one of those to the next; what moves across the sky goes by the exact hour.
+   */
   function draw(ctx, t, v) {
-    const { VW, VH, moon, bridged, still } = v, hour = v.hour == null ? 19.4 : wrap(v.hour, 24), B = bake(VW, VH, hour, v.weather || null, !!bridged), { L, h, low, city } = B, T = still ? 4000 : t;
+    const { VW, VH, still } = v, set = v.hour == null ? 19.4 : wrap(v.hour, 24), wx = v.weather || null, at = (h) => bake(VW, VH, h, wx, !!v.bridged);
+    if (still) return paint(ctx, t, v, at(set), set);
+    const hour = later(set, t), step = Math.floor(hour * 6), k = hour * 6 - step;
+    paint(ctx, t, v, at(step / 6), hour);
+    if (k < 0.02) return;
+    if (!over || over.width !== VW || over.height !== VH) over = cvs(VW, VH);
+    paint(over.getContext('2d'), t, v, at(((step + 1) % 144) / 6), hour);
+    ctx.globalAlpha = k; ctx.drawImage(over, 0, 0); ctx.globalAlpha = 1;
+  }
+  function paint(ctx, t, v, B, h) {
+    const { VW, VH, moon, still } = v, { L, low, city } = B, T = still ? 4000 : t;
     const hv = heavy(B.w), dark = clamp(Math.max((h - 19.2) / 1.6, (5.6 - h) / 1.2), 0, 1);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 
@@ -604,7 +625,7 @@ window.QT_LANDING = (() => {
     ctx.globalAlpha = 1;
     const sx = Math.round(L.city + 30); // the sun comes down over the mountains
     if (h > 14.5 && h < 19.6 && hv < 0.75) {
-      const y = Math.round(L.hy - (19 - h) * L.hy * 0.3 - 5), a = 1 - hv / 0.75;
+      const y = Math.round(L.hy - (19 - h) * L.hy * 0.3 - 5), a = (1 - hv / 0.75) * clamp(Math.min((h - 14.5) / 0.8, (19.6 - h) / 0.5), 0, 1);
       ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter'; const halo = once('halo' + (low > 0.3), () => bloom(96, low > 0.3 ? '#ff8a48' : '#ffe0a0', 0.62)); ctx.drawImage(halo, sx - 96, y - 96); ctx.globalCompositeOperation = 'source-over';
       blob(ctx, sx, y, 8.5, 8.5, (i, j) => (low > 0.35 ? (j > y + 3 ? '#ff9a50' : j > y - 3 ? '#ffb85c' : '#ffd87c') : '#fff6c8')); ctx.globalAlpha = 1;
     }
@@ -637,10 +658,11 @@ window.QT_LANDING = (() => {
 
     // a train of stone basins, floating a little off its line, from the Station to the Depot
     const rail = live.rail, len = rail.length; if (len > 60) for (let i = 0; i < 7; i++) { const p = still ? len * 0.42 + i * 10 : wrap(T / 62, len + 260) - 90 + i * 10, r0 = rail[Math.round(len - 1 - p)]; if (!r0 || p < 0 || p > len - 1) continue; const x = cx + city.mid + r0[0], y = cy + r0[1] - 5 - (Math.floor(T / 600 + i * 0.7) & 1); const C = ['#6b6f8c', '#9a9fb8', '#cfd2de'].map((k) => mix(k, mix(k, B.mul, 0.55), 1)); R(ctx, x - 4, y, 9, 4, C[1]); R(ctx, x - 4, y, 9, 1, C[2]); R(ctx, x - 3, y + 3, 7, 1, C[0]); R(ctx, x - 3, y - 1, 7, 1, ['#e8c65c', '#7cb858', '#d8784c', '#e8d8b0'][i % 4]); ctx.globalAlpha = 0.5 + 0.5 * B.lamps; R(ctx, x - 3, y + 4, 7, 1, '#6fb4ff'); ctx.globalAlpha = 1; }
+    ctx.globalAlpha = clamp(Math.min((h - 5.5) * 2, (20 - h) * 2), 0, 1);
     if (h > 5.5 && h < 20 && hv < 0.7) for (let i = 0; i < 7; i++) { const a = T / 1000, x = Math.round(wrap(a * 5 + (i < 4 ? i * 9 : 170 + i * 11), VW + 160) - 80), y = Math.round(L.hy * 0.55 + (i < 4 ? Math.abs(i - 1.5) * 5 : i * 3) + Math.sin(a / 2 + i) * 3), up = !still && Math.floor(a * 5 + i * 1.7) % 4 < 2, c = mix('#3b3560', B.ink[1], 0.25); R(ctx, x, y, 1, 1, c); R(ctx, x - 2, y + (up ? -1 : 0), 2, 1, c); R(ctx, x + 1, y + (up ? -1 : 0), 2, 1, c); }
 
     // the hilltop
-    ctx.drawImage(B.hill, -20, L.brow - 26);
+    ctx.globalAlpha = 1; ctx.drawImage(B.hill, -20, L.brow - 26);
     party(ctx, T, v, B, still);
     if (!still && B.w) fall(ctx, T, B.w, VW, VH, 0);
   }
