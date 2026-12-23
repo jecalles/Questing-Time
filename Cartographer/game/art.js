@@ -208,7 +208,8 @@ window.QT_ART = (() => {
   // Which kinds a kind has an edge against.
   const NAMES = ['grass', 'grass2', 'darkturf', 'road', 'cobble', 'cobble2', 'brick', 'water', 'bridge', 'crops', 'wheat', 'floor', 'floor_broken', 'hole', 'rug', 'mat', 'void', 'wallcap', 'wallface', 'wallshelf',
     'wall', 'wall_window', 'wall_boarded', 'door', 'roof_thatch', 'roof_drum', 'roof_store', 'roof_pink', 'roof_mustard', 'roof_faded',
-    'rlstreet', 'yard', 'track', 'wall_shop', 'wall_ware', 'roof_rl1', 'roof_rl2', 'roof_ware'];
+    'rlstreet', 'yard', 'track', 'wall_shop', 'wall_ware', 'roof_rl1', 'roof_rl2', 'roof_ware',
+    'crater', 'quadstone', 'plug', 'carpet', 'woodhall', 'labfloor', 'arenafloor', 'roof_spire', 'spirewall', 'spiredoor', 'spirewin'];
   const only = (...n) => Object.fromEntries(n.map((k) => [k, 1]));
   const allBut = (...n) => Object.fromEntries(NAMES.filter((k) => !n.includes(k)).map((k) => [k, 1]));
   const SAND = only('road'), BRIDGE = only('bridge'), WATER = only('water'), INWALL = only('wallface', 'wallshelf'), CAPS = only('wallcap', 'void');
@@ -425,6 +426,38 @@ window.QT_ART = (() => {
     }
   }
 
+  // the College
+  const ASHLAR = ['#80769a', '#a096b6', '#bfb6cc', '#d3ccda', '#ebe5ea'], SLATE = ['#3b2f6b', '#544690', '#7262b2', '#9484d0', '#beb2ea'], SET = ['#a87e58', '#c79c6a', '#dcb780', '#ecd09c', '#fae6bc'];
+  /** Square-cut paving, swept. Every fourth slab or so has worn paler. */
+  function paintQuadstone(g, wx, wy, m) {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const X = wx + x, Y = wy + y, row = Y >> 3, a = (X + (row & 1) * 8) & 127, i = a & 15, j = Y & 7, t = rnd2(a >> 4, row), v = fine(X, Y);
+      R(g, x, y, 1, 1, i === 15 || j === 7 ? ASHLAR[1] : i === 0 || j === 0 ? ASHLAR[4] : t > 0.74 ? mix(ASHLAR[3], ASHLAR[4], 0.5) : v > 0.7 ? mix(ASHLAR[3], ASHLAR[2], 0.4) : v < 0.2 && t < 0.4 ? mix(ASHLAR[3], ASHLAR[2], 0.7) : ASHLAR[3]);
+    }
+    creep(g, m, wx, wy, ASHLAR[0], null);
+  }
+  /** Sand, poured down a hole and set on the way: a round of stone the wrong colour. */
+  function paintPlug(g, wx, wy, m) {
+    paintQuadstone(g, wx, wy, 0);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const d = depth(m, x, y, wx, wy, 12), X = wx + x, Y = wy + y; if (d <= 0) continue;
+      const run = (patch(X, Y) * 5 + low(X + 20, Y) * 3 + Y * 0.12) % 1, lit = depth(m, x, y - 1, wx, wy, 12) <= 0;
+      R(g, x, y, 1, 1, d < 1.4 ? (lit ? '#6f5560' : SET[0]) : d < 2.6 ? SET[4] : run < 0.14 ? SET[1] : run < 0.26 ? SET[3] : fine(X, Y) > 0.66 ? SET[3] : SET[2]);
+    }
+  }
+  /** Where somebody blew the road up. */
+  function paintCrater(g, wx, wy, m, m2) {
+    paintPath(g, wx, wy, 0);
+    const r = rngFrom(hash(`crater${wx},${wy}`));
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const d = depth(m, x, y, wx, wy, 12) + (fine(wx + x, wy + y) - 0.5) * 2.4, up = depth(m, x, y - 3, wx, wy, 12);
+      const c = d < -1 ? null : d < 1.2 ? PAL.path[4] : d < 3 ? PAL.path[1] : d < 6 ? (up < 3 ? '#4a3148' : '#7a5550') : d < 9 ? '#5a3f4e' : grain(wx + x, wy + y) > 0.6 ? '#4d374c' : '#412e46';
+      if (c) R(g, x, y, 1, 1, c); else if (rnd2(wx + x, wy + y) > 0.55) R(g, x, y, 1, 1, PAL.path[1]);
+    }
+    for (let i = 0; i < 4; i++) { const x = 1 + ((r() * 12) | 0), y = 1 + ((r() * 12) | 0); if (depth(m, x, y, wx, wy, 12) < 4) continue; const c = r() > 0.5 ? ASHLAR : PAL.path; R(g, x, y, 3, 2, c[1]); R(g, x, y, 2, 1, c[3]); R(g, x, y + 2, 3, 1, '#2f2138'); }
+    creep(g, m2, wx, wy, PAL.path[0], null);
+  }
+
   /**
    * How each kind of ground is painted: paint(g, wx, wy, m, m2, frame). `m`
    * is which neighbours are in `joins`, `m2` which are in `also`.
@@ -452,6 +485,9 @@ window.QT_ART = (() => {
     rlstreet: { id: 20, joins: TURF, paint: paintSticky },
     yard: { id: 21, joins: TURF, paint: paintYard },
     track: { id: 22, joins: TURF, paint: paintTrack },
+    quadstone: { id: 23, joins: TURF, paint: paintQuadstone },
+    plug: { id: 24, joins: allBut('plug'), paint: paintPlug },
+    crater: { id: 25, joins: allBut('crater'), also: TURF, paint: paintCrater },
   };
   const kept = new Map();
   function groundTile(kind, x, y, near, frame = 0) {
@@ -479,8 +515,9 @@ window.QT_ART = (() => {
     roof_rl1: { tile: ['#6b4468', '#8e5f82', '#ac7a98', '#c69aae', '#dcbcc4'], wall: ['#8a7084', '#bca3a4', '#d6c0b4', '#e8d8c6'], beam: ['#5a3f5c', '#7d5a74', '#a07c8c', '#c2a2a6'], icing: '#ddd0cc', holes: true },
     roof_rl2: { tile: ['#3f5a68', '#567c80', '#729a94', '#94b5a8', '#bcd2c0'], wall: ['#847684', '#b8a898', '#d2c4aa', '#e6dabe'], beam: ['#5c3f4c', '#805a58', '#a47c6a', '#c6a288'], icing: '#d9d2bc', holes: true },
     roof_ware: { tile: ['#573440', '#83473f', '#a86044', '#c48256', '#dba97a'], wall: ['#5a4a58', '#7d6664', '#967b70', '#ae9484'], beam: ['#46323f', '#65474a', '#83605a', '#a37e70'], sheet: true },
+    roof_spire: { spire: true, tile: SLATE, wall: ASHLAR, beam: ASHLAR },
   };
-  const WALLS = { wall: 1, wall_window: 1, wall_boarded: 1, wall_shop: 1, wall_ware: 1, door: 1 };
+  const WALLS = { wall: 1, wall_window: 1, wall_boarded: 1, wall_shop: 1, wall_ware: 1, door: 1, spirewall: 1, spiredoor: 1, spirewin: 1 };
   const MAX = 14;
   /** The house that the cell at (i, j) from here belongs to, or null. */
   function houseAt(near, i, j) {
@@ -505,8 +542,47 @@ window.QT_ART = (() => {
     return c;
   }
   const chimneyAt = (h) => (h.kind === 'roof_thatch' ? h.w * 16 - 28 : 10);
-  const hasChimney = (h) => h.w > 4 && h.kind !== 'roof_faded' && h.kind !== 'roof_ware';
+  const hasChimney = (h) => h.w > 4 && h.kind !== 'roof_faded' && h.kind !== 'roof_ware' && h.kind !== 'roof_spire';
+  /** One of the College's: a long hall in pale stone, and out of the middle of it a spire. */
+  function paintSpire(c, h) {
+    const g = c.getContext('2d', { willReadFrequently: true }), S = ASHLAR, H = SLATE, G = ['#a8742c', '#e2b04a', '#ffe08a'];
+    const W = h.w * 16, x0 = 16, y0 = 16, wy = y0 + h.rh * 16, base = wy + h.wh * 16, mid = x0 + W / 2, big = h.w > 5;
+    const blocks = (x, y, w, hh, k = 0) => { for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) { const row = Math.floor(j / 5), a = i + (row & 1) * 5, b = a % 10, t = rnd2(Math.floor(a / 10) + row * 7, row + k); R(g, x + i, y + j, 1, 1, j % 5 === 4 || b === 9 ? S[1] : j % 5 === 0 ? S[3] : t > 0.8 ? S[3] : t < 0.14 ? mix(S[2], S[1], 0.5) : S[2]); } };
+    const band = (x, y, w) => { R(g, x, y, w, 3, S[3]); R(g, x, y, w, 1, S[4]); R(g, x, y + 3, w, 1, S[0]); };
+    // the walls: courses, a string of small arches under the eaves, a buttress at each end
+    blocks(x0, wy - 6, W, base - wy + 6);
+    for (let x = x0 + 8; x < x0 + W - 10; x += 8) { R(g, x + 1, wy + 7, 5, 5, S[1]); R(g, x + 2, wy + 6, 3, 1, S[1]); R(g, x + 2, wy + 8, 3, 4, S[0]); }
+    band(x0, wy + 12, W);
+    for (const x of [x0 - 1, x0 + W - 6]) { blocks(x, wy + 2, 7, base - wy - 2, 3); R(g, x, wy + 2, 1, base - wy - 2, S[4]); R(g, x + 6, wy + 2, 1, base - wy - 2, S[0]); R(g, x, wy + 13, 7, 3, S[4]); R(g, x, wy + 16, 7, 1, S[0]); }
+    R(g, x0 - 2, base - 4, W + 4, 4, S[1]); R(g, x0 - 2, base - 4, W + 4, 1, S[4]); R(g, x0 - 2, base - 1, W + 4, 1, S[0]);
+    // slates: a run of them between two rows, `half` wide either side at a height
+    const slates = (cx, top, end, half) => {
+      for (let y = top; y <= end; y++) { const q = Math.round(half(y)); for (let x = -q; x <= q; x++) {
+        const row = Math.floor((end - y) / 4), k = (end - y) % 4, a = x + 400 + (row & 1) * 3, t = rnd2(Math.floor(a / 6), row + cx);
+        let v = 2.2 - (x / (q + 1)) * 1.25 + (t > 0.8 ? 0.6 : t < 0.15 ? -0.5 : 0) + (k === 0 ? -1.1 : k === 3 ? 0.5 : 0) - (a % 6 === 0 ? 0.5 : 0); if (y === end) v = 0;
+        R(g, Math.round(cx) + x, y, 1, 1, pick4(H, v)); } }
+    };
+    const cone = (cx, top, end, q) => {
+      slates(cx, top, end, (y) => q * ((y - top) / (end - top)) ** 1.22 + 0.6);
+      const y1 = Math.round(top + (end - top) * 0.55), n = Math.round(q * 0.55 ** 1.22); R(g, cx - n, y1, n * 2 + 1, 1, G[1]); R(g, cx - n, y1, n, 1, G[2]);
+      R(g, cx, top - 5, 1, 6, G[0]); R(g, cx - 1, top - 5, 3, 3, G[1]); R(g, cx - 1, top - 5, 1, 1, G[2]); R(g, cx, top - 7, 1, 2, G[2]);
+    };
+    const lancet = (x, y, w, hh) => { blob(g, x + (w - 1) / 2, y + 2, w / 2 + 0.8, 3.4, () => S[0]); R(g, x - 1, y + 2, w + 2, hh, S[0]); blob(g, x + (w - 1) / 2, y + 2, w / 2, 2.4, () => '#5a78c8'); R(g, x, y + 2, w, hh - 1, '#5a78c8'); R(g, x, y + 2, 1, hh - 2, '#a8d0f4'); R(g, x + w - 1, y + 3, 1, hh - 3, '#e8b45c'); R(g, x - 1, y + hh + 2, w + 2, 1, S[4]); };
+    // the tower first, then the hall roof across its foot
+    const eave = wy + 3, ridge = Math.round(wy - Math.min(h.rh * 16 * 0.46, 34)), q = clamp(Math.round(W * 0.17), 9, 17), foot = Math.max(30, Math.round(y0 + (ridge - y0) * 0.68));
+    blocks(mid - q, foot, q * 2, ridge - foot + 12, 5); R(g, mid - q, foot, 2, ridge - foot + 12, S[4]); for (let k = 0; k < 4; k++) R(g, mid + q - 4 + k, foot, 1, ridge - foot + 12, mix(S[2], S[0], 0.25 + k * 0.2));
+    if (ridge - foot > 12) for (const x of q > 12 ? [mid - 8, mid + 4] : [mid - 2]) lancet(x, foot + 6, 4, Math.min(11, ridge - foot - 7));
+    slates(mid, ridge, eave, (y) => W / 2 + 4 - Math.max(0, 9 - (y - ridge) * 0.9));
+    R(g, x0 + 5, ridge, W - 10, 2, G[1]); R(g, x0 + 5, ridge, W - 10, 1, G[2]); R(g, mid - q, ridge - 1, q * 2, 3, S[1]);
+    R(g, x0 - 4, eave, W + 8, 1, H[0]); R(g, x0 - 4, eave - 1, W + 8, 1, H[3]);
+    cone(mid, 9, foot + 1, q + 4); R(g, mid - q - 4, foot + 1, q * 2 + 9, 1, H[0]);
+    if (big) for (const x of [x0 + 7, x0 + W - 8]) { blocks(x - 5, ridge + 4, 11, eave - ridge - 2, 9); R(g, x - 5, ridge + 4, 1, eave - ridge - 2, S[4]); R(g, x + 5, ridge + 4, 1, eave - ridge - 2, S[0]); R(g, x - 1, ridge + 9, 3, 6, '#3f4a8c'); R(g, x - 1, ridge + 9, 1, 4, '#8fb4ea'); R(g, x - 6, eave - 1, 13, 3, S[3]); R(g, x - 6, eave + 2, 13, 1, S[0]); cone(x, ridge - 14, ridge + 5, 8); }
+    selout(c);
+    for (let x = x0; x < x0 + W; x++) if (Math.abs(x - x0 - 3) > 4) { g.fillStyle = 'rgba(64,44,110,.34)'; g.fillRect(x, eave + 2, 1, 3); }
+    g.globalCompositeOperation = 'destination-over'; R(g, x0 - 2, base, W + 8, 3, SHADOW); R(g, x0 + W, wy + 14, 6, base - wy - 14, SHADOW); g.globalCompositeOperation = 'source-over';
+  }
   function paintHouse(c, h) {
+    if (ROOFS[h.kind].spire) return paintSpire(c, h);
     const g = c.getContext('2d', { willReadFrequently: true }), r = rngFrom(hash(`house${h.kind}${h.w},${h.rh}`)), K = ROOFS[h.kind];
     const W = h.w * 16, x0 = 16, y0 = 16, wy = y0 + h.rh * 16, base = wy + h.wh * 16, T = K.beam, P = K.wall, S = PAL.stone, H = K.thatch ? PAL.thatch : K.tile;
     // walls: plaster between timbers, on a footing of stones
@@ -587,7 +663,9 @@ window.QT_ART = (() => {
     if (!snowHouses.has(from)) {
       const c = cvs(from.width, from.height), g = c.getContext('2d'), a = from.getContext('2d').getImageData(0, 0, from.width, from.height).data; g.drawImage(from, 0, 0);
       const cx = hasChimney(h) ? 16 + chimneyAt(h) : -99, end = 16 + h.rh * 16 * 0.62;
-      for (let x = 12; x < from.width - 11; x++) { const low = end + wob[1][(x * 2) & 127] * 3 + blade[x & 127] * 2; for (let y = 12; y < low; y++) if (!(x >= cx - 2 && x < cx + 13 && y < 28) && a[(y * from.width + x) * 4 + 3] > 200) R(g, x, y, 1, 1, y > low - 2 ? '#b4c3e2' : y > low - 4 ? '#dfe7f6' : grain(x, y) > 0.62 ? '#ffffff' : '#f1f5fc'); }
+      if (ROOFS[h.kind].spire) { // it slides off a spire, and stays on whatever is left
+        for (let x = 0; x < from.width; x++) for (let y = 0, run = 0; y < 16 + h.rh * 16; y++) { const on = a[(y * from.width + x) * 4 + 3] > 200; run = on ? run + 1 : 0; const n = 4 + wob[0][(x * 3) & 127] * 1.3; if (run > 1 && run < n) R(g, x, y, 1, 1, run > n - 2 ? '#a9b9de' : run > n - 4 ? '#dfe7f6' : '#ffffff'); }
+      } else for (let x = 12; x < from.width - 11; x++) { const low = end + wob[1][(x * 2) & 127] * 3 + blade[x & 127] * 2; for (let y = 12; y < low; y++) if (!(x >= cx - 2 && x < cx + 13 && y < 28) && a[(y * from.width + x) * 4 + 3] > 200) R(g, x, y, 1, 1, y > low - 2 ? '#b4c3e2' : y > low - 4 ? '#dfe7f6' : grain(x, y) > 0.62 ? '#ffffff' : '#f1f5fc'); }
       snowHouses.set(from, c);
     }
     return snowHouses.get(from);
@@ -649,8 +727,8 @@ window.QT_ART = (() => {
     const n = LONG[name] ? slant() : 0;
     return n && c.width !== 32 ? withShadow(c, n) : c;
   }
-  const MOVES = { campfire: 130, candles: 240, cargocar: 620, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700 }; // the ones that move, and how long each picture is up
-  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1 };
+  const MOVES = { campfire: 130, candles: 240, cargocar: 620, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420 }; // the ones that move, and how long each picture is up
+  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1 };
   function pose(name, x, y, t) {
     if (name === 'fence') return fences[fenceRun] || art.fence;
     if (name === 'stall' && vary.stallshut && (sky.hour >= 20.5 || sky.hour < 6.5)) return vary.stallshut[0][0];
@@ -688,6 +766,20 @@ window.QT_ART = (() => {
       for (const x of [6, 9]) R(g, x, 2, 1, 12, T[1]); R(g, 4, 6, 1, 8, T[3]); R(g, 4, 5, 8, 1, T[0]); R(g, 4, 11, 8, 1, T[0]);
       R(g, 10, 8, 1, 2, '#ffe08a'); R(g, 1, 14, 14, 2, S[2]); R(g, 1, 14, 14, 1, S[3]);
     });
+
+    fit('spirewin', (g) => { // tall and pointed, in coloured glass
+      const S = ASHLAR; blob(g, 7.5, 4, 4.6, 4.6, () => S[0]); R(g, 3, 4, 10, 9, S[0]); R(g, 3, 4, 1, 9, S[1]);
+      blob(g, 7.5, 4.4, 3.2, 3.6, () => '#5a78c8'); R(g, 5, 4, 6, 8, '#5a78c8');
+      for (const [x, y, w, hh, col] of [[5, 5, 2, 3, '#8fc4f0'], [9, 5, 2, 3, '#e8b45c'], [5, 9, 2, 3, '#e07a98'], [9, 9, 2, 3, '#7cc8a8'], [6, 2, 3, 2, '#f6e0a0']]) R(g, x, y, w, hh, col);
+      R(g, 7, 1, 1, 11, S[0]); R(g, 5, 8, 6, 1, S[0]); R(g, 2, 13, 12, 1, S[4]); R(g, 2, 14, 12, 1, S[1]);
+    });
+    fit('spiredoor', (g) => { // two leaves, iron straps, and a step worn in the middle
+      const S = ASHLAR, D = ['#4a2f4a', '#6d4456', '#8e5c5c', '#b07c68'];
+      blob(g, 7.5, 5.5, 7, 6.4, () => S[4]); R(g, 1, 5, 14, 9, S[4]); R(g, 14, 5, 1, 9, S[1]); blob(g, 7.5, 6, 5.6, 5.4, () => D[0]); R(g, 2, 6, 12, 8, D[0]);
+      blob(g, 7.5, 6.4, 4.6, 4.6, () => D[1]); R(g, 3, 6, 10, 8, D[1]); for (const x of [4, 6, 9, 11]) R(g, x, 4, 1, 10, D[2]); R(g, 7, 2, 1, 12, D[0]); for (const y of [6, 11]) { R(g, 3, y, 4, 1, '#e2b04a'); R(g, 8, y, 5, 1, '#e2b04a'); }
+      R(g, 6, 9, 1, 1, '#ffe08a'); R(g, 8, 9, 1, 1, '#ffe08a'); R(g, 0, 14, 16, 2, S[3]); R(g, 0, 14, 16, 1, S[4]); R(g, 5, 15, 6, 1, S[2]);
+    });
+    { const plain = (g) => g.drawImage(houseArt({ kind: 'roof_spire', w: 6, rh: 3, wh: 2 }), 40, 80, 16, 16, 0, 0, 16, 16); tile('spirewall', 16, 16, plain); for (const k of ['spiredoor', 'spirewin']) tile(k, 16, 16, (g) => { plain(g); g.drawImage(fits[k], 0, 0); }); }
 
     // standing things
     const leaf = (x, y, k, cx, cy) => (k > 0.86 ? '#28603a' : (x - cx) + (y - cy) > 3 ? '#2f7a3d' : (x - cx) + (y - cy) < -6 ? '#62b064' : '#3f8f4a');
@@ -1096,6 +1188,54 @@ window.QT_ART = (() => {
       R(g, 4, 1, 2, 3, C[2]); R(g, 10, 1, 2, 3, C[1]); R(g, 5, 3, 1, 1, '#e8a0a0'); R(g, 6, 6, 1, 2, '#ffe06a'); R(g, 10, 6, 1, 2, '#ffe06a'); R(g, 8, 8, 1, 1, '#e8a0a0'); R(g, 6, 15, 2, 2, C[3]); R(g, 9, 15, 2, 2, C[3]);
       for (const y of [10, 12]) R(g, 11, y, 2, 1, C[0]); for (let i = 0; i < 6; i++) R(g, 13 + (i > 3 ? 1 : 0), 16 - i, 2, 2, C[i > 4 ? 3 : 1]);
     }, [10, 16, 7, 1.6]);
+
+    // -------------------------------------------------- the College, outside
+    { const S = ASHLAR, cut = ['#b8aec4', '#d8d0dc', '#f0eaee', '#ffffff'], G = ['#a8742c', '#e2b04a', '#ffe08a'];
+      sprite('archway', 82, 80, (g, r) => { // three cells of way through, a pier each side
+        const cx = 40.5, spring = 40, inner = 25, outer = 38;
+        for (let y = 2; y < 77; y++) for (let x = 0; x < 82; x++) {
+          const dx = x - cx, side = Math.abs(dx); let on;
+          if (y >= spring) on = side > inner && side < outer; else { const d = Math.hypot(dx, (y - spring) * 0.94); on = d > inner && d < outer || (y > 14 && side > 29 && side < outer); }
+          if (!on) continue;
+          const row = Math.floor(y / 6), a = x + (row & 1) * 5, j = y % 6, t = rnd2(Math.floor(a / 10), row + (x > 40 ? 9 : 0));
+          let c = j === 5 || a % 10 === 9 ? S[1] : j === 0 ? S[3] : t > 0.78 ? S[3] : t < 0.15 ? mix(S[2], S[1], 0.5) : S[2];
+          if (y < spring && Math.hypot(dx, (y - spring) * 0.94) <= outer) { const an = Math.floor((Math.atan2(spring - y, dx) / Math.PI) * 15), d = Math.hypot(dx, (y - spring) * 0.94), f = (Math.atan2(spring - y, dx) / Math.PI) * 15 - an; if (d < outer - 3) c = f < 0.09 || d < inner + 1 ? S[1] : an & 1 ? S[3] : S[2]; else c = d > outer - 1.4 ? S[4] : S[3]; }
+          if (x > cx && (side > outer - 2 || (y >= spring && side < inner + 2))) c = S[1];
+          R(g, x, y, 1, 1, c);
+        }
+        for (const x of [1, 65]) { for (const [y, hh] of [[38, 4], [70, 7]]) { R(g, x, y, 16, hh, S[3]); R(g, x, y, 16, 1, S[4]); R(g, x, y + hh - 1, 16, 1, S[0]); } }
+        // the seal, cut again not long ago: paler than everything round it, and not a chip on it
+        blob(g, 40.5, 13, 12.4, 12, (x, y, k) => (k > 0.84 ? (x + y < 53 ? cut[3] : cut[0]) : k > 0.7 ? cut[1] : cut[2]));
+        for (let i = 0; i < 6; i++) { const a0 = -Math.PI / 2 + (i * Math.PI) / 3, a1 = a0 + Math.PI / 3; for (let k = 0; k <= 8; k++) { const u = k / 8, x = 40.5 + (Math.cos(a0) * (1 - u) + Math.cos(a1) * u) * 8, y = 13 + (Math.sin(a0) * (1 - u) + Math.sin(a1) * u) * 8; R(g, Math.round(x), Math.round(y), 1, 1, '#7d6f98'); } R(g, Math.round(40.5 + Math.cos(a0) * 8) - 1, Math.round(13 + Math.sin(a0) * 8) - 1, 2, 2, G[1]); }
+        R(g, 36, 11, 4, 5, '#8f80ac'); R(g, 41, 11, 4, 5, '#8f80ac'); R(g, 36, 10, 4, 5, '#ffffff'); R(g, 41, 10, 4, 5, '#ffffff'); R(g, 37, 12, 2, 1, '#b8aec4'); R(g, 42, 12, 2, 1, '#b8aec4'); // an open book
+        for (let i = 0; i < 9; i++) R(g, (r() * 14 + (i & 1 ? 1 : 66)) | 0, 75 + (i % 3 ? 1 : 0), 2, 1, cut[2 + (i & 1)]); // the dust from it, not all swept up
+      }, [42, 76, 1, 1]);
+      { const g = art.archway.getContext('2d'); g.globalCompositeOperation = 'destination-over'; for (const x of [12, 76]) blob(g, x - 2, 76, 10, 2.6, () => SHADOW); g.globalCompositeOperation = 'source-over'; }
+    }
+    sprite('fallenbeam', 52, 30, (g, r) => { // it was holding something up
+      const B = ['#2c2036', '#4a3440', '#75503f', '#9c7048', '#c49460'];
+      for (let i = 0; i < 46; i++) { const y = Math.round(20 - i * 0.24 + (i > 41 ? (i - 41) * 0.8 : 0)), burnt = clamp((i - 26) / 14, 0, 1); for (let j = 0; j < 9; j++) { if (i < 3 && (j + i) % 3 === 0 || i > 40 && rnd2(i, j) < (i - 40) / 6) continue; const c = j === 0 ? B[4] : j < 3 ? B[3] : j < 7 ? (rnd2(i >> 2, j) > 0.7 ? B[1] : B[2]) : B[1]; R(g, 3 + i, y + j, 1, 1, mix(c, B[0], burnt * (0.55 + rnd2(i, j) * 0.45))); } }
+      for (const x of [12, 27]) { const y = Math.round(20 - (x - 3) * 0.24); R(g, x, y - 1, 3, 11, '#6b6480'); R(g, x, y - 1, 1, 11, '#b5aec0'); R(g, x + 1, y + 2, 1, 1, '#d8d2da'); }
+      for (const [x, y, w] of [[2, 25, 5], [17, 26, 6], [31, 23, 5], [42, 20, 4]]) { R(g, x, y, w, 3, ASHLAR[2]); R(g, x, y, w, 1, ASHLAR[4]); R(g, x, y + 2, w, 1, ASHLAR[0]); }
+      for (const [x, y] of [[44, 11], [40, 13]]) R(g, x, y, 1, 1, '#ff8a4a');
+    }, [27, 27, 24, 2.4]);
+    moving('floatstone', 4, 18, 26, (g, f) => { // step on when it is your turn
+      const y = 9 + [0, -1, -2, -1][f], S = ASHLAR;
+      for (let j = 0; j < 11; j++) { const q = [7, 7, 7, 6, 6, 5, 4, 4, 3, 2, 1][j]; for (let i = -q; i <= q; i++) R(g, 8 + i, y + 2 + j, 1, 1, rnd2(i + 9, j >> 1) > 0.8 ? S[2] : i < -q + 2 ? S[2] : i > q * 0.3 ? S[0] : S[1]); } blob(g, 8.5, y + 1.4, 7.4, 3.4, (i, j, k) => (k > 0.72 && i + j < 9 + y ? S[4] : S[3])); R(g, 5, y + 1, 4, 1, S[2]); R(g, 10, y + 2, 3, 1, S[2]);
+      R(g, 4, y + 6, 2, 1, RUNE[1]); R(g, 7, y + 7, 1, 2, RUNE[2]); R(g, 8, y + 7, 2, 1, RUNE[1]); R(g, 11, y + 6, 1, 2, RUNE[1]);
+    }, null);
+    for (const [f, c] of vary.floatstone.entries()) pool(c, 9, 23.4, 6 - [0, 0.6, 1.2, 0.6][f], 1.6);
+    sprite('bobsbones', 22, 44, (g) => { // still on its feet. A robe from the belt down, and nobody from the belt up
+      const C = ['#4a4248', '#5f584f', '#7a7268', '#968d7e'], B = BONE;
+      for (let y = 0; y < 15; y++) { const q = 5 + (y >> 2); for (let x = -q; x < q; x++) { if (y > 11 && (x * 3 + 40) % 5 < y - 11) continue; R(g, 10 + x, 24 + y, 1, 1, x < -q + 2 ? C[3] : (x + 20) % 4 === 0 ? C[0] : x > q - 3 ? C[0] : x > 1 ? C[1] : C[2]); } }
+      R(g, 6, 37, 3, 4, '#c79c84'); R(g, 11, 37, 3, 4, '#b48a78'); R(g, 5, 40, 4, 2, '#d8b196'); R(g, 11, 40, 4, 2, '#c79c84'); R(g, 5, 23, 10, 2, '#8a6a4c'); R(g, 5, 23, 10, 1, '#b08a5c');
+      R(g, 9, 11, 2, 12, B[2]); for (let y = 12; y < 23; y += 2) R(g, 9, y, 2, 1, B[0]); // a spine
+      for (const [y, q] of [[12, 5], [14, 6], [16, 5], [18, 4]]) { R(g, 10 - q, y, q * 2, 1, B[3]); R(g, 10 - q, y + 1, 1, 1, B[1]); R(g, 9 + q, y + 1, 1, 1, B[0]); } R(g, 4, 11, 12, 1, B[2]); R(g, 6, 21, 8, 2, B[2]); R(g, 7, 22, 2, 1, B[0]); R(g, 11, 22, 2, 1, B[0]);
+      for (const x of [2, 16]) { R(g, x, 12, 2, 6, B[2]); R(g, x + (x < 9 ? 0 : 0), 18, 2, 1, B[0]); R(g, x + (x < 9 ? -1 : 1), 19, 2, 6, B[1]); for (const k of [0, 1, 2]) R(g, x + (x < 9 ? -1 : 0) + k, 25, 1, 2, B[2]); }
+      blob(g, 9.5, 5.6, 5, 4.8, (x, y, k) => (x + y < 13 ? B[3] : k > 0.72 && x > 10 ? B[1] : B[2])); R(g, 7, 9, 6, 2, B[1]); for (const x of [7, 9, 11]) R(g, x, 9, 1, 2, B[3]);
+      R(g, 6, 5, 3, 3, '#3d2f42'); R(g, 11, 5, 3, 3, '#3d2f42'); R(g, 9, 8, 1, 1, '#6b5560');
+      for (const [x, y] of [[1, 41], [17, 40], [3, 42], [15, 42]]) R(g, x, y, 3, 1, SET[3]); // sand
+    }, [11, 41.6, 8.5, 1.9]);
   }
 
   const KITS = ['#ff7ab8', '#7fe0b0', '#ffd166', '#7fc0ee', '#e8862e', '#b79cf0'];
@@ -1463,7 +1603,7 @@ window.QT_ART = (() => {
   }
 
   // ================================================================ scenes
-  const WETS = { road: 1, cobble: 1, cobble2: 1, brick: 1, rlstreet: 1, yard: 1 }, SNOWS = { ...TURF, road: 0.55, cobble: 0.7, cobble2: 0.55, brick: 0.6, rlstreet: 0.6, yard: 0.8, track: 0.45, crops: 0.5, wheat: 0.5, bridge: 0.7 };
+  const WETS = { road: 1, cobble: 1, cobble2: 1, brick: 1, rlstreet: 1, yard: 1, quadstone: 1, plug: 1, crater: 1 }, SNOWS = { ...TURF, road: 0.55, cobble: 0.7, cobble2: 0.55, brick: 0.6, rlstreet: 0.6, yard: 0.8, quadstone: 0.65, plug: 0.5, crater: 0.5, track: 0.45, crops: 0.5, wheat: 0.5, bridge: 0.7 };
   for (const k in TURF) SNOWS[k] = 1;
   const drifts = new Map(), pools = new Map();
   /** What the weather leaves on the ground: puddles with rings in them, rings on open water, or snow. All of it runs on from cell to cell. */
@@ -1504,8 +1644,9 @@ window.QT_ART = (() => {
     if (near && (ROOFS[c.g] || WALLS[c.g])) {
       const h = houseAt(near, 0, 0);
       if (h) {
+        if (ROOFS[h.kind].spire) { const n = [near(h.x - 1, 0), near(h.x + h.w, 0), near(0, h.y - 1)].find((q) => q && GROUND[q.g]); const under = n ? n.g : 'quadstone'; ctx.drawImage(groundTile(under, x, y, null), dx, dy); if (sky.amount > 0.25) lying(ctx, under, x, y, dx, dy, still ? 0 : t, near); } // there is sky round a spire, so there has to be ground behind it
         houseCell(ctx, h, 0, 0, dx, dy);
-        const f = c.g === 'door' ? fits.door : c.g === 'wall_window' ? (h.kind === 'roof_thatch' ? fits.window : fits.citywindow) : c.g === 'wall_boarded' && -h.x & 1 ? fits.boarded : c.g === 'wall_shop' ? fits.shop : null;
+        const f = c.g === 'door' ? fits.door : c.g === 'spiredoor' ? fits.spiredoor : c.g === 'spirewin' ? fits.spirewin : c.g === 'wall_window' ? (h.kind === 'roof_thatch' ? fits.window : fits.citywindow) : c.g === 'wall_boarded' && -h.x & 1 ? fits.boarded : c.g === 'wall_shop' ? fits.shop : null;
         if (c.g === 'wall_ware') { const k = rnd2(h.x + 40, h.y + h.w), f = fits['ware' + (k > 0.72 ? 1 : k > 0.4 ? 2 : 0)], cut = h.y + h.rh === 0 ? 10 : 0; ctx.drawImage(f, 0, cut, 16, 16 - cut, dx, dy + cut, 16, 16 - cut); return; }
         if (f) ctx.drawImage(f, dx, dy);
         return;
@@ -1591,6 +1732,7 @@ window.QT_ART = (() => {
         if (c.g === 'roof_drum') for (const k of [0.24, 0.62]) a.panes.push([x * TS + Math.round(w * 16 * k) + 4, y * TS + 23, 8, 7]);
       }
       if (c.g === 'wall_window') a.panes.push([x * TS + 4, y * TS + 2, 8, 8]);
+      if (c.g === 'spirewin') a.panes.push([x * TS + 5, y * TS + 2, 6, 10]);
       if (c.g === 'wall_shop') a.panes.push([x * TS + 1, y * TS + 3, 14, 8]);
       if (/^wall_[ws][ih]/.test(c.g) && y + 1 < m.h) { const o = m.cells[y + 1][x].o, l = x && m.cells[y + 1][x - 1].o; if (o === 'awning_butcher' || l === 'awning_butcher' || o === 'stall' || l === 'stall') a.panes.pop(); } // something stands in front of it
       if (LIGHTS[c.o]) a.lights.push([x * TS + LIGHTS[c.o][0], y * TS + LIGHTS[c.o][1], ...LIGHTS[c.o].slice(2)]);
@@ -1790,10 +1932,12 @@ window.QT_ART = (() => {
     const ez = zw * f.ez + zw / 2, home = zw * def.zone + zw / 2, prop = sky.kind === 'snow' && sky.amount > 0.3 ? snowed(art[sc.prop]) : art[sc.prop];
     ctx.drawImage(prop, Math.round(Math.min(VW - prop.width * 0.8, home - prop.width / 2 + zw * 0.22)), ground - prop.height + (sc.sprite ? -4 : 6));
     if (sc.body) { // a crowd of them, the back row first
-      const bodies = Math.max(0, Math.round(14 * (1 - share))), row = [];
-      for (let i = 0; i < bodies; i++) { const k = hash('b' + i); row.push([ez - zw * 0.38 + (k % Math.round(zw * 0.62)), ground - 12 + ((k >> 8) % 24), i]); }
+      const few = sc.count, bodies = Math.max(0, few ? Math.ceil(few * (1 - share)) : Math.round(14 * (1 - share))), row = [], big = few ? 2 : 1; // a few are drawn as large as you are
+      for (let i = 0; i < bodies; i++) {
+        if (few) { row.push([ez + (i - (few - 1) / 2) * Math.min(26, (zw * 0.8) / few) - 24, ground - 60 + (i % 2) * 9, i]); continue; }
+        const k = hash('b' + i); row.push([ez - zw * 0.38 + (k % Math.round(zw * 0.62)), ground - 12 + ((k >> 8) % 24), i]); }
       row.sort((a, b) => a[1] - b[1]);
-      for (const [bx, by, i] of row) { const k = vary[sc.body] && vary[sc.body][i % vary[sc.body].length], a = k ? k[!still && Math.sin(T / 300 + i * 1.3) > 0.2 ? 1 % k.length : 0] : art[sc.body]; ctx.drawImage(a, Math.round(bx), Math.round(by - Math.abs(Math.sin(T / 260 + i)) * (f.dazed ? 0 : 1.6))); }
+      for (const [bx, by, i] of row) { const k = vary[sc.body] && vary[sc.body][i % vary[sc.body].length], a = k ? k[!still && Math.sin(T / 300 + i * 1.3) > 0.2 ? 1 % k.length : 0] : art[sc.body]; ctx.drawImage(a, Math.round(bx), Math.round(by - Math.abs(Math.sin(T / 260 + i)) * (f.dazed ? 0 : 1.6)), a.width * big, a.height * big); }
     }
     const px = zw * f.pz + zw / 2 - (near ? zw * 0.3 : 0);
     if (sc.sprite) {
