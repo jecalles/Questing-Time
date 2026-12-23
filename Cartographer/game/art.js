@@ -211,7 +211,8 @@ window.QT_ART = (() => {
     'rlstreet', 'yard', 'track', 'wall_shop', 'wall_ware', 'roof_rl1', 'roof_rl2', 'roof_ware',
     'crater', 'quadstone', 'plug', 'carpet', 'woodhall', 'labfloor', 'arenafloor', 'roof_spire', 'spirewall', 'spiredoor', 'spirewin',
     'stationfloor', 'platform', 'wall_station', 'stationglass', 'cabbages', 'onions',
-    'candymoss', 'candymoss2', 'syrup', 'sea', 'sand', 'quay', 'jetty'];
+    'candymoss', 'candymoss2', 'syrup', 'sea', 'sand', 'quay', 'jetty',
+    'cavefloor', 'caverock', 'caveface', 'cavepool', 'sewerfloor', 'sewercap', 'sewerface', 'sewerwater', 'sewerbed', 'cliffface'];
   const only = (...n) => Object.fromEntries(n.map((k) => [k, 1]));
   const allBut = (...n) => Object.fromEntries(NAMES.filter((k) => !n.includes(k)).map((k) => [k, 1]));
   const SAND = only('road'), BRIDGE = only('bridge'), WATER = only('water', 'syrup'), MOSSY = only('candymoss', 'candymoss2'), INWALL = only('wallface', 'wallshelf'), CAPS = only('wallcap', 'void'), STATION = only('wall_station', 'stationglass');
@@ -647,6 +648,78 @@ window.QT_ART = (() => {
     if (m & 1) { R(g, 0, 0, 16, 3, DECK[3]); R(g, 0, 0, 16, 1, DECK[4]); R(g, 0, 3, 16, 1, DECK[0]); }
   }
 
+  // Under the City. Painted in full light: the dark is laid over it afterwards, by darkness().
+  const CAVE = ['#241f3a', '#38324f', '#524b69', '#6c6583', '#8e88a2', '#b9b4c6'], TROD = ['#443e5a', '#5b546f', '#6e6781', '#7f7890', '#a19bae'], trodAt = (X, Y) => TROD[patch(X, Y + 30) * 0.45 + grain(X, Y) * 0.35 + fine(X, Y) * 0.2 > 0.57 ? 3 : 2];
+  const OLD = ['#35283f', '#54404f', '#6f535c', '#876868', '#b39a94'], PALE = ['#756d88', '#9b93a6', '#bdb5bd', '#d6cfd0', '#efeae4'], TAR = ['#8a2f6a', '#c4568f', '#ee82b4', '#ffb0d0', '#ffe6f1'];
+  const STILL = { SEA: ['#1b2148', '#232c5a', '#34457c', '#5d75ac', '#b4c6e6'], EARTH: ['#1d1930', '#38324f', '#524b69', '#6c6583'], turf: TROD, at: trodAt };
+  const under = (g, m) => { if (m & 1) { R(g, 0, 0, 16, 3, 'rgba(18,12,40,.42)'); R(g, 0, 3, 16, 2, 'rgba(18,12,40,.22)'); } };
+  function paintCavefloor(g, wx, wy, m) {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) R(g, x, y, 1, 1, trodAt(wx + x, wy + y));
+    const r = rngFrom(hash(`cave${wx},${wy}`));
+    for (let i = (r() * 3) | 0; i > 0; i--) { const x = 1 + ((r() * 11) | 0), y = 2 + ((r() * 11) | 0), w = 2 + ((r() * 2) | 0); R(g, x, y, w, 1, TROD[4]); R(g, x, y + 1, w, 1, TROD[1]); R(g, x + w, y + 1, 1, 1, TROD[0]); }
+    if (r() < 0.12) { const x = 3 + ((r() * 7) | 0), y = 4 + ((r() * 7) | 0); blob(g, x + 2, y + 1, 4, 1.8, (i, j) => (j < y + 1 ? '#4c4f78' : '#8f9cc4')); R(g, x + 1, y, 2, 1, '#d6e0f2'); } // damp
+    under(g, m);
+  }
+  /** Rock from above: dark, with the light catching it where it stops. */
+  function paintCaverock(g, wx, wy, m) {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const X = wx + x, Y = wy + y, d = m ? depth(m, x, y, wx, wy) + 1.5 : 99, v = patch(X, Y) * 0.6 + grain(X, Y) * 0.4;
+      R(g, x, y, 1, 1, d < 1.6 ? CAVE[3] : d < 2.8 ? CAVE[2] : d < 5 + fine(X, Y) * 2 ? CAVE[1] : v > 0.6 ? '#2a2542' : v < 0.34 ? '#1e1a31' : CAVE[0]);
+    }
+  }
+  function paintCaveface(g, wx, wy, m) {
+    for (let x = 0; x < 16; x++) { const X = wx + x, a = Math.floor((X + wob[0][X & 127] * 2) / 7), i = ((X + Math.round(wob[0][X & 127] * 2)) % 7 + 7) % 7, tone = rnd2(a & 31, 3);
+      for (let y = 0; y < 16; y++) { const v = 2.5 + (tone - 0.5) * 1.3 - (i > 4 ? 0.9 : i < 1 ? -0.8 : 0) - (y / 15) * 1.3 + (fine(X, y * 3 + a) - 0.5) * 0.8; R(g, x, y, 1, 1, y < 1 ? CAVE[4] : y < 2 ? CAVE[3] : y > 14 ? CAVE[0] : pick4(CAVE, clamp(v, 0, 4))); } }
+    for (let k = 0; k < 2; k++) { const x = Math.floor(rnd2(wx + k, wy + 5) * 14), h = 3 + Math.floor(rnd2(wx, k + 7) * 6); R(g, x, 2, 1, h, CAVE[5]); R(g, x + 1, 2, 1, h + 1, CAVE[1]); } // wet
+    if (m & 8) R(g, 0, 0, 2, 16, CAVE[0]); if (m & 2) { R(g, 14, 0, 2, 16, CAVE[0]); }
+  }
+  const oldBrick = (g, wx, wy, y0, y1, dim, at = 0) => { for (let y = y0; y < y1; y++) for (let x = 0; x < 16; x++) { const Y = wy + y + at, X = wx + x, row = Y >> 2, a = X + (row & 1) * 4, i = a & 7, j = Y & 3, t = rnd2((a >> 3) & 15, row & 31), w = grain(X, Y); R(g, x, y, 1, 1, i === 7 || j === 3 ? OLD[0] : pick4(OLD, clamp((j === 0 ? 3 : 2) + (t > 0.7 ? 0.7 : t < 0.2 ? -0.8 : 0) - dim, 0, 4))); if (w < 0.2 && (j === 3 || i > 5)) R(g, x, y, 1, 1, '#47685e'); } };
+  function paintSewerfloor(g, wx, wy, m, edge) {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { // laid flat, end on, and always wet
+      const X = wx + x, Y = wy + y, wide = ((X >> 4) + (Y >> 4)) & 1, i = X & 15, j = Y & 15, n = wide ? j >> 2 : i >> 2, end = wide ? (i + (n & 1) * 8) & 15 : (j + (n & 1) * 8) & 15, joint = (wide ? j & 3 : i & 3) === 3 || end === 15, t = rnd2((X >> 4) * 4 + n, (Y >> 4) * 4 + (end >> 3) + 40), wet = low(X, Y * 2);
+      R(g, x, y, 1, 1, wet > 0.75 ? (joint ? '#8e86a0' : '#b4aec4') : joint ? '#6d5c6c' : t > 0.6 ? '#97858f' : t < 0.2 ? '#836f7d' : '#8d7a87'); // in fours, turned about, and always wet
+    }
+    under(g, m);
+    const kerb = (x, y, w, h) => { R(g, x, y, w, h, '#8b8198'); if (w > h) { R(g, x, y, w, 1, '#bdb4c4'); R(g, x, y + h - 1, w, 1, '#4c435c'); R(g, 7, y, 1, h, '#4c435c'); } else { R(g, x, y, 1, h, '#bdb4c4'); R(g, x + w - 1, y, 1, h, '#4c435c'); R(g, x, y + 7, w, 1, '#4c435c'); } };
+    if (edge & 8) kerb(0, 0, 4, 16); if (edge & 2) kerb(12, 0, 4, 16); if (edge & 1) kerb(0, 0, 16, 4); if (edge & 4) kerb(0, 12, 16, 4);
+  }
+  function paintSewercap(g, wx, wy, m) {
+    R(g, 0, 0, 16, 16, '#231b30'); for (let y = 0; y < 16; y += 4) for (let x = ((wy + y) >> 2) & 1 ? 0 : 4; x < 16; x += 8) R(g, x, y, 7, 3, '#2b2139');
+    const cope = (x, y, w, h) => { R(g, x, y, w, h, OLD[2]); if (w > h) { R(g, x, y, w, 1, OLD[4]); for (let i = 7; i < x + w; i += 8) R(g, i, y, 1, h, OLD[0]); R(g, x, y + h, w, y ? 0 : 1, '#17111f'); } else { R(g, x, y, 1, h, OLD[4]); for (let j = 7; j < 16; j += 8) R(g, x, j, w, 1, OLD[0]); R(g, x ? x - 1 : x + w, y, 1, h, '#17111f'); } };
+    if (m & 8) cope(0, 0, 4, 16); if (m & 2) cope(12, 0, 4, 16); if (m & 1) cope(0, 0, 16, 4); if (m & 4) cope(0, 12, 16, 4);
+    for (const [bit, no, x, y] of [[32, 6, 12, 12], [64, 12, 0, 12], [16, 3, 12, 0], [128, 9, 0, 0]]) if (m & bit && !(m & no)) { R(g, x, y, 4, 4, OLD[2]); R(g, x, y, 4, 1, OLD[4]); R(g, x, y, 1, 4, OLD[4]); }
+  }
+  function paintSewerface(g, wx, wy) {
+    oldBrick(g, wx, wy, 0, 16, 0); R(g, 0, 0, 16, 2, OLD[4]); R(g, 0, 2, 16, 1, OLD[0]); R(g, 0, 13, 16, 3, 'rgba(26,16,44,.5)');
+    const k = rnd2(wx + 9, wy + 4), x = 2 + Math.floor(k * 11); if (k > 0.35) { R(g, x, 3, 2, 5 + Math.floor(k * 7), '#4f7a68'); R(g, x, 3, 1, 3 + Math.floor(k * 7), '#7fae8c'); R(g, x + 2, 3, 1, 3, '#4f7a68'); } // green, where it runs
+    if (k < 0.18) { R(g, x, 6, 6, 3, OLD[0]); R(g, x + 1, 5, 3, 1, OLD[1]); } // a brick or two gone
+  }
+  /** What the walkways stand over: the far bank of the channel shows, the near one does not. */
+  const bank = (g, wx, m) => { if (m & 1) { oldBrick(g, wx, 0, 0, 6, 0.8); R(g, 0, 0, 16, 1, OLD[3]); R(g, 0, 6, 16, 1, '#1d1530'); } for (const [bit, x] of [[8, 0], [2, 14]]) if (m & bit) { R(g, x, 0, 2, 16, OLD[1]); R(g, x ? x - 1 : 2, 0, 1, 16, '#1d1530'); } };
+  function paintSewerwater(g, wx, wy, m, _, f) {
+    const C = ['#4a4674', '#5b5284', '#8c6ba6', '#d88fbc', '#ffd9e8'];
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const X = wx + x, Y = wy + y, v = patch(X + 9, Y) * 0.55 + grain(X, Y) * 0.45; R(g, x, y, 1, 1, C[v > 0.68 ? 2 : v > 0.45 ? 1 : 0]); }
+    const r = rngFrom(hash(`sew${wx},${wy}`)); // sugar, on its way somewhere
+    for (let i = 0; i < 4; i++) { const n = 3 + ((r() * 5) | 0), y = 2 + i * 4 + ((r() * 2) | 0), x0 = (r() * 16) | 0; for (let k = 0; k < n; k++) R(g, (x0 + k + f * 4) & 15, y, 1, 1, i === 1 && k < 2 ? C[4] : i & 1 ? C[3] : C[2]); }
+    if (m & 1) for (let x = 0; x < 16; x++) R(g, x, 7, 1, 1, (x + f * 2 + wx) % 6 < 3 ? C[4] : C[3]); bank(g, wx, m); if (m & 4) R(g, 0, 15, 16, 1, C[3]);
+  }
+  function paintSewerbed(g, wx, wy, m) {
+    oldBrick(g, wx, wy, 0, 16, 1);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const v = low(wx + x, (wy + y) * 2) * 0.6 + patch(wx + x, wy + y) * 0.4; if (v > 0.64) R(g, x, y, 1, 1, v > 0.72 ? '#c98cb4' : '#8a5f8e'); else if (v < 0.33) R(g, x, y, 1, 1, OLD[0]); }
+    const r = rngFrom(hash(`bed${wx},${wy}`)); if (r() < 0.25) { const x = 3 + ((r() * 8) | 0), y = 9 + ((r() * 4) | 0); if (r() < 0.5) { R(g, x, y, 4, 1, '#d8d2da'); R(g, x + 4, y - 1, 2, 3, '#d8d2da'); } else blob(g, x + 1, y, 2, 2, (i, j, k) => (k > 0.4 ? '#e2b04a' : null)); } // a spoon, or a ring
+    bank(g, wx, m);
+  }
+  function paintCliff(g, wx, wy, m) {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const X = wx + x, Y = wy + y, V = Y + wob[1][X & 127] * 1.4, a = Math.floor((X + wob[2][Y & 127] * 3 + Math.floor(V / 11) * 5) / 13), i = (((X + Math.round(wob[2][Y & 127] * 3) + Math.floor(V / 11) * 5) % 13) + 13) % 13, j = ((V % 11) + 11) % 11, t = rnd2(a & 15, Math.floor(V / 11) & 15);
+      R(g, x, y, 1, 1, pick4(PALE, clamp(2.6 + (t - 0.5) * 0.9 - (j > 9.4 ? 1.7 : j < 1.3 ? -1.2 : 0) - (i > 11 ? 1.4 : i < 1 ? -0.6 : 0) + (fine(X, Y) - 0.5) * 0.7, 0, 4)));
+    }
+    const r = rngFrom(hash(`clf${wx},${wy}`)); if (r() < 0.22) { const x = 3 + ((r() * 8) | 0), y = 6 + ((r() * 5) | 0); R(g, x - 1, y + 2, 5, 1, PALE[0]); R(g, x, y, 3, 2, PAL.leaf[2]); R(g, x - 1, y + 1, 1, 1, PAL.leaf[1]); R(g, x, y, 2, 1, PAL.leaf[4]); if (r() < 0.5) R(g, x + 2, y - 1, 1, 1, '#ff9cc2'); } // something has got a grip
+    if (m & 1) for (let x = 0; x < 16; x++) { const X = wx + x, n = 4 + Math.round(wob[0][X & 127] + blade[X & 127]); for (let y = 0; y < n; y++) R(g, x, y, 1, 1, turfAt(X, wy + y)); R(g, x, n, 1, 1, PAL.grass[0]); R(g, x, n + 1, 1, 1, PALE[0]); if (X % 5 === 2) R(g, x, n, 1, 2, PAL.grass[1]); }
+    if (m & 4) { for (let x = 0; x < 16; x++) { const h = 2 + Math.round((wob[3][(wx + x) & 127] - 1.4) * 0.5 + rnd2((wx + x) >> 2, 8) * 2); R(g, x, 16 - h, 1, h, PALE[1]); R(g, x, 16 - h, 1, 1, PALE[3]); } R(g, 0, 15, 16, 1, PALE[0]); }
+    if (m & 8) R(g, 0, m & 1 ? 5 : 0, 1, 16, PALE[4]); if (m & 2) R(g, 14, m & 1 ? 5 : 0, 2, 16, PALE[0]);
+  }
+
   // What has happened to a floor. The floor itself comes round again every eight
   // cells, so these are put down by the cell and never line up.
   const MARKS = {
@@ -723,6 +796,16 @@ window.QT_ART = (() => {
     sand: { id: 40, joins: SAND, also: only('sea'), corners: true, paint: paintBeach },
     quay: { id: 41, joins: only('sea'), also: only('sand', 'road'), paint: paintQuay },
     jetty: { id: 42, joins: only('sea'), paint: paintJetty },
+    cavefloor: { id: 43, joins: only('caveface'), paint: paintCavefloor },
+    caverock: { id: 44, joins: allBut('caverock', 'void'), paint: paintCaverock },
+    caveface: { id: 45, joins: allBut('caveface', 'caverock', 'void'), paint: paintCaveface },
+    cavepool: { id: 46, joins: allBut('cavepool'), paint: (g, wx, wy, m) => paintWater(g, wx, wy, m, 0, 0, STILL) },
+    sewerfloor: { id: 47, joins: only('sewerface'), also: only('sewerwater', 'sewerbed'), paint: paintSewerfloor },
+    sewercap: { id: 48, joins: allBut('sewercap', 'void'), paint: paintSewercap },
+    sewerface: { id: 49, paint: paintSewerface },
+    sewerwater: { id: 50, joins: allBut('sewerwater', 'sewerbed'), frames: 4, paint: paintSewerwater },
+    sewerbed: { id: 51, joins: allBut('sewerbed', 'sewerwater'), paint: paintSewerbed },
+    cliffface: { id: 52, joins: allBut('cliffface'), paint: paintCliff },
     crater: { id: 25, joins: allBut('crater'), also: TURF, paint: paintCrater },
   };
   const kept = new Map();
@@ -959,7 +1042,7 @@ window.QT_ART = (() => {
     if (h >= 15 && h < 19.2) return h > 17.8 ? 3 : h > 16.4 ? 2 : 1;
     return 0;
   }
-  const LONG = { tree: 1, squirreltree: 1, bush: 1, lamp: 1, sign: 1, pylon: 1, hay: 1, barrel: 1, crate: 1, reeds: 1, rick: 1, rickgoose: 1, meetingbell: 1, postbox: 1, onionrack: 1, candytree: 1, candytree2: 1, candybush: 1, sourtree: 1, sweettree: 1, minttree: 1, salttree: 1, buttertree: 1, pails: 1, beacon: 1, bathingcart: 1, icecart: 1, fishrack: 1 };
+  const LONG = { tree: 1, squirreltree: 1, bush: 1, lamp: 1, sign: 1, pylon: 1, hay: 1, barrel: 1, crate: 1, reeds: 1, rick: 1, rickgoose: 1, meetingbell: 1, postbox: 1, onionrack: 1, candytree: 1, candytree2: 1, candybush: 1, sourtree: 1, sweettree: 1, minttree: 1, salttree: 1, buttertree: 1, pails: 1, potplant: 1, beacon: 1, bathingcart: 1, icecart: 1, fishrack: 1 };
   const cast = new WeakMap(), white = new WeakMap();
   /** The same picture with its long shadow on the ground beside it. Wider by the same on both sides, so it stands where it did. */
   function withShadow(c, n) {
@@ -999,8 +1082,8 @@ window.QT_ART = (() => {
     const n = LONG[name] ? slant() : 0;
     return n && c.width !== 32 ? withShadow(c, n) : c;
   }
-  const MOVES = { campfire: 130, candles: 240, cargocar: 620, cabbagecar: 620, onioncar: 620, coach: 700, departures: 850, departuresall: 850, gooseswim: 900, whaleback: 1500, rowboat: 900, trolley: 700, pails: 520, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110 }; // the ones that move, and how long each picture is up
-  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1, cabbageheap: 1, luggage: 1, scales: 1, candyhedge: 1, stump: 1, bollard: 1, lobsterpots: 1, sandbarrels: 1, deckchair: 1, buffer: 1, bufferrope: 1, rowboat: 1 };
+  const MOVES = { campfire: 130, candles: 240, cargocar: 620, cabbagecar: 620, onioncar: 620, coach: 700, departures: 850, departuresall: 850, gooseswim: 900, whaleback: 1500, rowboat: 900, trolley: 700, pails: 520, ropelamp: 1300, glowshrooms: 1100, floorcrack: 640, drainpipe: 420, stove: 240, tortoisebox: 1900, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110 }; // the ones that move, and how long each picture is up
+  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1, cabbageheap: 1, luggage: 1, scales: 1, candyhedge: 1, stump: 1, bollard: 1, lobsterpots: 1, sandbarrels: 1, cavemouth: 1, spoil: 1, mugstall: 1, deckchair: 1, buffer: 1, bufferrope: 1, rowboat: 1 };
   function pose(name, x, y, t) {
     if (name === 'fence') return fences[fenceRun] || art.fence;
     if (name === 'stall' && vary.stallshut && (sky.hour >= 20.5 || sky.hour < 6.5)) return vary.stallshut[0][0];
@@ -1920,6 +2003,95 @@ window.QT_ART = (() => {
       sprite('bufferrope', 34, 31, (g) => stop(g, true), [19, 28.6, 14, 1.8]);
     }
 
+    // -------------------------------------------------- under the City
+    {
+      const GOLD = ['#8a5a24', '#c98a34', '#f0c050', '#fff0b0'], ROPE3 = ['#8a6650', '#cfae7c', '#f6e6bc'], LETTERS = { E: [7, 4, 6, 4, 7], H: [5, 5, 7, 5, 5], K: [5, 5, 6, 5, 5], T: [7, 2, 2, 2, 2], U: [5, 5, 5, 5, 7] };
+      const write = (g, s, x, y, c) => [...s].forEach((ch, n) => (LETTERS[ch] || []).forEach((row, j) => { for (let b = 0; b < 3; b++) if (row & (4 >> b)) R(g, x + n * 4 + b, y + j, 1, 1, c); }));
+      const twist2 = (g, x, y, n) => { for (let k = 0; k < n; k++) R(g, x, y + k, 1, 1, ROPE3[k % 3 ? 1 : 2]); };
+      const lampAt = (g, x, y, q = 0) => { R(g, x - 1, y, 3, 1, IRON[1]); R(g, x - 3, y + 1, 7, 1, IRON[2]); R(g, x - 3, y + 2, 7, 7 + q, '#ffd070'); R(g, x - 2, y + 3, 3, 5 + q, '#fffbe0'); R(g, x + 3, y + 2, 1, 7 + q, '#f0a048'); R(g, x - 3, y + 2, 1, 7 + q, IRON[1]); R(g, x - 3, y + 9 + q, 7, 1, IRON[1]); R(g, x - 1, y + 10 + q, 3, 1, IRON[0]); };
+      sprite('cavemouth', 48, 52, (g) => { // it goes in a good deal further than you would like
+        for (let y = 2; y < 52; y++) for (let x = 0; x < 48; x++) {
+          const u = (x - 23.5) / 24, top = 3 + Math.pow(Math.abs(u), 2.2) * 24 + wob[0][(x * 3) & 127] * 0.8; if (y < top) continue;
+          const v = (x - 23.5) / 14.5, in0 = 14 + Math.pow(Math.abs(v), 2.4) * 22 + wob[1][(x * 4) & 127] * 1.1;
+          if (Math.abs(v) < 1 && y > in0) { const d = y - in0, e = (1 - Math.abs(v)) * 14; R(g, x, y, 1, 1, d < 2 || e < 1.6 ? CAVE[1] : d < 5 || e < 3.4 ? CAVE[0] : '#120e1e'); continue; }
+          const t = rnd2((x + (y >> 3) * 5) >> 3, y >> 3); R(g, x, y, 1, 1, pick4(PALE, clamp(3 - (u + 1) * 0.7 + (t - 0.5) * 1.3 - ((y & 7) === 7 ? 1.2 : 0) + (y < top + 2 ? 1 : 0) - (Math.abs(v) < 1.14 && y > in0 - 3 ? 1.1 : 0), 0, 4)));
+        }
+        for (const [x, y, n] of [[8, 13, 7], [14, 8, 6], [30, 7, 9], [36, 11, 6], [20, 5, 5]]) { for (let k = 0; k < n; k++) R(g, x + (k & 1), y + k, 1, 1, PAL.leaf[k & 1 ? 2 : 3]); R(g, x - 1, y, 3, 2, PAL.leaf[3]); R(g, x - 1, y, 2, 1, PAL.leaf[4]); }
+      });
+      moving('ropelamp', 2, 20, 40, (g, f) => { twist2(g, 9, 0, 14); twist2(g, 9 + f, 14, 12); lampAt(g, 9 + f, 26); });
+      for (const c of vary.ropelamp) { const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-over'; blob(g, 9.5, 37.5, 8, 1.8, () => 'rgba(255,208,112,.34)'); g.globalCompositeOperation = 'source-over'; }
+      sprite('ropecoil', 22, 17, (g) => { for (const [y, q] of [[11, 8.4], [8.4, 7.6], [6, 6.6]]) { blob(g, 10, y, q, 3.6, (x, yy, k) => (k > 0.86 && yy > y ? ROPE3[0] : (x + yy * 2) % 4 < 2 ? ROPE3[1] : ROPE3[2])); } blob(g, 10, 5.4, 3.6, 1.6, () => '#4a3450'); for (let k = 0; k < 6; k++) R(g, 16 + (k >> 1), 11 + (k >> 1), 2, 1, ROPE3[k & 1 ? 1 : 2]); }, [12, 14.4, 9.5, 1.8]);
+      sprite('trestle', 32, 27, (g) => { // everything they have found so far, and a card for each
+        for (const x of [3, 25]) { for (let k = 0; k < 12; k++) { R(g, x + 2 - (k >> 2), 13 + k, 2, 1, T[2]); R(g, x + 2 + (k >> 2), 13 + k, 2, 1, T[1]); } } R(g, 0, 9, 32, 4, topT); R(g, 0, 9, 32, 1, topL); R(g, 0, 13, 32, 2, T[1]); R(g, 0, 14, 32, 1, T[0]);
+        R(g, 2, 4, 5, 6, '#b8643c'); R(g, 3, 3, 3, 1, '#b8643c'); R(g, 2, 4, 1, 6, '#e89a68'); R(g, 6, 5, 1, 2, '#5b3844'); blob(g, 11.5, 8, 2.6, 2, (x, y) => (y < 8 ? GOLD[2] : GOLD[1])); R(g, 16, 6, 6, 3, PALE[2]); R(g, 16, 6, 6, 1, PALE[4]); R(g, 18, 7, 2, 1, PALE[0]); R(g, 25, 3, 2, 7, '#5fa8a8'); R(g, 24, 3, 4, 1, '#b4e4d4'); R(g, 28, 7, 3, 3, '#8a7ac0');
+        for (const x of [3, 10, 17, 25]) { R(g, x, 11, 4, 2, '#fffaf0'); R(g, x + 1, 12, 2, 1, '#8a6a80'); }
+      });
+      sprite('spoil', 36, 28, (g) => { // what comes out has to go somewhere
+        for (let y = 7; y < 26; y++) { const w = Math.round(15.5 * Math.pow((y - 5) / 20, 0.75)); for (let x = -w; x < w; x++) { const t = rnd2((x + 40) >> 1, y >> 1); R(g, 16 + x, y, 1, 1, pick4(CAVE, 3.4 - (x / w) * 0.9 - (y - 7) * 0.05 + (t - 0.5) * 1.7)); } } for (const [x, y] of [[9, 20], [19, 14], [23, 22], [13, 16]]) { R(g, x, y, 3, 2, CAVE[5]); R(g, x, y + 2, 3, 1, CAVE[1]); }
+        for (let k = 0; k < 17; k++) { R(g, 30 - Math.round(k * 0.45), 1 + k, 2, 1, k & 7 ? T[3] : T[2]); R(g, 32 - Math.round(k * 0.45), 1 + k, 1, 1, T[1]); } R(g, 28, 0, 6, 2, T[2]); R(g, 20, 17, 6, 5, IRON[2]); R(g, 20, 17, 1, 5, IRON[3]); R(g, 21, 22, 4, 1, IRON[1]);
+      }, [18, 25.4, 16, 2]);
+      vary.stalagmite = [[[6, 22, 5], [13, 14, 4]], [[11, 25, 5.5], [4, 11, 3]], [[5, 13, 4], [13, 18, 4.6], [9, 8, 4]]].map((all, n) => [sprite('', 20, 31, (g) => { for (const [cx, h, q] of all) for (let k = 0; k < h; k++) { const w = Math.max(0.6, q * Math.pow(k / h, 0.8)), y = 28 - h + k; for (let x = Math.round(cx - w); x <= cx + w; x++) R(g, x, y, 1, 1, pick4(CAVE, 3.6 - ((x - cx) / w) * 1.2 - (k % 5 === 4 ? 0.8 : 0) + (k < 2 ? 1.4 : 0))); } }, [11, 28, 8 + (n & 1), 1.8])]);
+      art.stalagmite = vary.stalagmite[0][0];
+      moving('glowshrooms', 3, 24, 22, (g, f) => { // the only thing down here that is pleased to see you
+        const C = ['#2f6a9c', '#5fb0dc', '#a8e4fa', '#f0ffff']; for (const [x, y, q] of [[15, 7, 5], [6, 11, 4], [20, 15, 2.6], [11, 16, 2]]) { R(g, x - 1, y, 2, 19 - y, '#d8eef6'); R(g, x, y, 1, 19 - y, '#8ab4d0'); blob(g, x, y, q, q * 0.72, (i, j) => (j > y + q * 0.25 ? C[f === 1 ? 2 : 1] : i + j < x + y - q * 0.5 ? C[3] : C[f ? 2 : 2 - (i > x + 1 ? 1 : 0)])); R(g, Math.round(x - q + 1), Math.round(y + q * 0.6), Math.round(q * 2 - 2), 1, C[f === 1 ? 3 : 2]); }
+      }, [12, 19.4, 9, 1.6]);
+      for (const [f, c] of vary.glowshrooms.entries()) { const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-over'; blob(g, 11.5, 12, 11.4, 9.6, (x, y, k) => ((x + y) & 1 && k > 0.55 ? null : `rgba(130,215,255,${f === 1 ? 0.24 : 0.17})`)); g.globalCompositeOperation = 'source-over'; }
+      sprite('wetstair', 32, 42, (g) => { // cut for somebody with a great deal more leg
+        R(g, 0, 6, 32, 36, PALE[1]); R(g, 0, 6, 32, 1, PALE[3]); R(g, 0, 6, 2, 36, PALE[2]); R(g, 30, 6, 2, 36, PALE[0]); R(g, 6, 2, 20, 4, PALE[1]); R(g, 6, 2, 20, 1, PALE[3]); R(g, 11, 0, 10, 2, PALE[2]); R(g, 11, 0, 10, 1, PALE[4]); // square-cut, in steps, as they like it
+        R(g, 4, 10, 24, 32, '#0f0b1a'); const S = [[10, 5, 0.86], [15, 6, 0.66], [21, 8, 0.42], [29, 13, 0.12]];
+        for (const [y, h, dim] of S) { const a = Math.round((41 - y) / 11), tr = Math.max(2, Math.round(h * 0.42)); for (let x = 4 + a; x < 28 - a; x++) for (let j = 0; j < h; j++) { const base = j < tr ? PALE[3] : PALE[1], shine = j < tr && low(x * 3, y * 7) > 0.56; R(g, x, y + j, 1, 1, mix(shine ? '#cfe2f6' : j === 0 ? PALE[4] : base, '#0f0b1a', dim)); } R(g, 4 + a, y + h - 1, 24 - a * 2, 1, mix(PALE[0], '#0f0b1a', Math.min(1, dim + 0.2))); }
+        for (const x of [1, 29]) for (const y of [14, 24, 34]) { R(g, x, y, 2, 1, GOLD[2]); R(g, x, y + 2, 2, 1, GOLD[1]); }
+      });
+      sprite('waypost', 20, 40, (g) => { // square, exact, and much too good to be down here
+        R(g, 2, 34, 15, 4, PALE[1]); R(g, 2, 34, 15, 1, PALE[3]); R(g, 2, 37, 15, 1, PALE[0]); R(g, 4, 6, 11, 28, PALE[2]); R(g, 4, 6, 1, 28, PALE[4]); R(g, 13, 6, 2, 28, PALE[1]); R(g, 14, 6, 1, 28, PALE[0]); R(g, 5, 3, 9, 3, PALE[2]); R(g, 5, 3, 9, 1, PALE[4]); R(g, 7, 0, 5, 3, PALE[3]); R(g, 7, 0, 5, 1, PALE[4]);
+        for (let k = 0; k < 5; k++) { R(g, 9, 7, 1, 7, GOLD[2]); for (const m of [-1, 1]) for (const a of [0.4, 0.85]) R(g, Math.round(9 + m * k * a), 13 - k, 1, 1, GOLD[a < 0.5 ? 2 : 1]); } R(g, 6, 14, 7, 1, GOLD[2]); R(g, 6, 15, 7, 1, GOLD[0]); // a fan, in gold
+        for (const [y, s] of [[18, '1011011'], [20, '1101101'], [22, '0111010'], [26, '1110111'], [28, '1011010']]) [...s].forEach((b, i) => { if (b === '1') R(g, 6 + i, y, 1, 1, '#4c4468'); }); R(g, 6, 31, 7, 1, GOLD[1]);
+      }, [11, 37.6, 9, 1.8]);
+      moving('floorcrack', 4, 32, 30, (g, f) => { // warm, and there is a tune in it
+        const pts = [[0, 26], [4, 23], [10, 25], [13, 20], [19, 23], [23, 19], [31, 21]]; for (let n = 0; n < 6; n++) { const [a, b] = pts[n], [c, d] = pts[n + 1]; for (let x = a; x <= c; x++) { const y = Math.round(b + (d - b) * (x - a) / (c - a)), w = Math.round(1.7 * Math.sin((x + 1) / 33 * 3.14)); R(g, x, y - (w >> 1) - 1, 1, 1, CAVE[1]); R(g, x, y - (w >> 1), 1, w + 1, w > 1 && f & 1 ? '#fff6cc' : '#ffd870'); } } R(g, 14, 25, 1, 3, CAVE[1]); R(g, 9, 26, 1, 2, CAVE[1]); R(g, 23, 18, 1, 2, CAVE[1]);
+        const y = 11 - f * 4, x = 14 + (f & 1) * 2; if (f < 3) { R(g, x, y, 1, 5, '#ffe9a0'); R(g, x - 2, y + 4, 3, 2, '#ffe9a0'); R(g, x + 1, y, 2, 1, '#ffe9a0'); R(g, x + 2, y + 1, 1, 1, '#ffe9a0'); }
+      });
+      for (const c of vary.floorcrack) { const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-over'; blob(g, 15.5, 22.5, 15, 6, (x, y, k) => ((x + y) & 1 && k > 0.5 ? null : 'rgba(255,196,90,.3)')); g.globalCompositeOperation = 'source-over'; }
+      const ladder = (g, x, y0, y1) => { for (let y = y0 + 3; y < y1; y += 5) { R(g, x, y, 12, 2, '#8d88a8'); R(g, x, y, 12, 1, '#d6d2e4'); } for (const i of [0, 10]) { R(g, x + i, y0, 2, y1 - y0, '#6c6788'); R(g, x + i, y0, 1, y1 - y0, '#bab5cc'); } };
+      sprite('ladderup', 34, 66, (g) => ladder(g, 11, 0, 62), null);
+      { const g = art.ladderup.getContext('2d'); g.globalCompositeOperation = 'source-over'; for (let y = 0; y < 64; y++) { const w = 7 + y * 0.12; for (let x = Math.round(17 - w); x < 17 + w; x++) if (Math.abs(x - 17) < w - 1.5 || (x + y) & 1) R(g, x, y, 1, 1, `rgba(255,246,205,${(0.42 - y * 0.0035).toFixed(3)})`); } blob(g, 17, 62, 15.5, 3.4, (x, y, k) => (k > 0.75 && (x + y) & 1 ? null : 'rgba(255,246,205,.4)')); for (const [x, y] of [[12, 18], [22, 30], [15, 43], [20, 9], [24, 50]]) R(g, x, y, 1, 1, '#fffbe4'); } // and dust in it
+      const wheel = (g) => { R(g, 13, 14, 6, 17, IRON[1]); R(g, 13, 14, 1, 17, IRON[2]); R(g, 9, 29, 14, 3, IRON[0]); R(g, 9, 29, 14, 1, IRON[2]); const C = ['#7c2440', '#b8344c', '#dc5a5c', '#f8a090']; for (let a = 0; a < 6.283; a += 0.02) for (const q of [12, 11, 10]) { const x = Math.round(15.5 + Math.cos(a) * q), y = Math.round(13 + Math.sin(a) * q); R(g, x, y, 1, 1, x + y < 22 ? C[3] : q > 11 && a > 0 && a < 2.4 ? C[0] : C[q < 11 ? 1 : 2]); } for (let k = 0; k < 6; k++) { const a = k * 1.047 + 0.3; for (let q = 0; q < 10; q++) { const x = Math.round(15.5 + Math.cos(a) * q), y = Math.round(13 + Math.sin(a) * q); R(g, x, y, 2, 1, C[1]); R(g, x, y - 1, 1, 1, C[2]); } } blob(g, 15.5, 13, 3, 3, (x, y) => (x + y < 28 ? GOLD[3] : GOLD[1])); };
+      sprite('sluicewheel', 32 + 2, 34, (g) => wheel(g), [17, 31.6, 11, 1.8]);
+      const strand = (g, x0, y0, x1, y1, sag, w) => { for (let k = 0; k <= 30; k++) { const u = k / 30, x = Math.round(x0 + (x1 - x0) * u), y = Math.round(y0 + (y1 - y0) * u + Math.sin(u * 3.14) * sag), q = Math.max(1, Math.round(w * (1 - Math.sin(u * 3.14) * 0.6))); R(g, x, y, 2, q, TAR[2]); R(g, x, y, 2, 1, TAR[4]); R(g, x, y + q, 2, 1, TAR[1]); } };
+      sprite('sluicewheelstuck', 34, 36, (g) => { wheel(g); strand(g, 3, 9, 26, 5, 5, 4); strand(g, 5, 20, 28, 14, 4, 4); strand(g, 8, 3, 24, 24, 3, 3); for (const [x, y, q] of [[15, 12, 5], [6, 14, 3], [25, 19, 3.6], [15, 30, 7]]) blob(g, x, y, q, q * 0.7, (i, j, k) => (k > 0.8 && j > y ? TAR[0] : i + j < x + y - q * 0.5 ? TAR[4] : i + j < x + y + 1 ? TAR[3] : TAR[2])); for (const [x, y, n] of [[5, 16, 7], [26, 21, 8], [12, 22, 5]]) { R(g, x, y, 2, n, TAR[2]); R(g, x, y, 1, n, TAR[3]); R(g, x, y + n, 2, 1, TAR[1]); } }, [17, 33.6, 12, 1.8]);
+      moving('drainpipe', 4, 18, 24, (g, f) => { blob(g, 8.5, 8, 7.4, 7.2, (x, y, k) => (k > 0.55 ? (x + y < 14 ? IRON[3] : x + y < 19 ? IRON[2] : IRON[0]) : y > 10 ? '#5b5284' : '#120e1e')); R(g, 6, 13, 5, 4, '#4f7a68'); R(g, 7, 17, 2, 3, '#4f7a68'); R(g, 7, 13, 1, 5, '#7fae8c'); if (f) R(g, 9, 11 + f * 3, 1, 2, '#ffb0d0'); else { R(g, 9, 13, 2, 1, '#ffb0d0'); R(g, 6, 22, 2, 1, '#ffd9e8'); R(g, 11, 22, 2, 1, '#ffd9e8'); } });
+      sprite('sewergate', 20, 36, (g) => { blob(g, 9.5, 11, 9.6, 10, (x, y) => (y > 11 ? null : OLD[2])); R(g, 0, 11, 20, 24, OLD[2]); R(g, 0, 11, 1, 24, OLD[4]); blob(g, 9.5, 11, 7.6, 8, (x, y) => (y > 11 ? null : '#120e1e')); R(g, 2, 11, 16, 24, '#120e1e'); for (let x = 3; x < 18; x += 3) { const t = Math.round(11 - Math.sqrt(Math.max(0, 1 - ((x - 9.5) / 7.6) ** 2)) * 8); R(g, x, t, 1, 35 - t, '#a8a3bc'); R(g, x + 1, t, 1, 35 - t, '#565070'); } for (const y of [15, 28]) { R(g, 2, y, 16, 2, '#8d88a8'); R(g, 2, y, 16, 1, '#c8c4d6'); R(g, 2, y + 2, 16, 1, '#3a3550'); } R(g, 8, 20, 5, 5, GOLD[1]); R(g, 8, 20, 5, 1, GOLD[3]); R(g, 10, 22, 1, 2, '#3a2440'); });
+      sprite('lostshelf', 32, 42, (g) => { // nothing in the City is lost. It is all here, and he knows whose it is
+        R(g, 0, 0, 32, 41, T[1]); R(g, 0, 0, 32, 2, topL); R(g, 0, 0, 1, 41, T[3]); R(g, 31, 2, 1, 39, T[0]); for (const y of [3, 16, 29]) { R(g, 2, y, 28, 10, '#3f2740'); R(g, 2, y, 28, 1, '#2c1a30'); R(g, 1, y + 10, 30, 2, topT); R(g, 1, y + 10, 30, 1, topL); R(g, 1, y + 12, 30, 1, T[0]); }
+        const tag = (x, y) => { R(g, x, y, 3, 2, '#fffaf0'); R(g, x + 1, y - 1, 1, 1, '#d9566a'); };
+        for (const x of [3, 8]) { R(g, x, 6, 3, 6, '#8a4a34'); R(g, x, 11, 5, 2, '#5b3040'); R(g, x, 6, 1, 5, '#c07850'); } tag(5, 13); R(g, 16, 10, 11, 2, '#3f8a90'); R(g, 17, 12, 9, 1, '#2c5560'); R(g, 21, 4, 1, 6, T[3]); R(g, 22, 5, 3, 4, '#fffaf2'); R(g, 18, 6, 3, 3, '#f3b6c8'); tag(19, 13); // boots, and a boat
+        R(g, 4, 21, 7, 2, '#f58aa8'); for (let x = 4; x < 11; x += 2) { R(g, x, 23, 1, 1, '#fffdf6'); if (x < 10) R(g, x + 1, 23, 1, 1, '#d8c8d0'); } R(g, 4, 24, 7, 2, '#d9668c'); tag(6, 26); R(g, 17, 20, 4, 6, 'rgba(150,220,200,1)'); R(g, 18, 18, 2, 2, '#c08c58'); R(g, 18, 21, 2, 4, '#fff6e0'); R(g, 17, 20, 1, 6, '#e0fff4'); tag(18, 26); blob(g, 26, 23.4, 2.6, 2.6, (x, y, k) => (k > 0.5 ? GOLD[2] : '#fff8e4')); tag(25, 26); // teeth, a letter, a watch
+        blob(g, 7, 35, 3.6, 3.4, (x, y) => (x + y < 41 ? '#e8b8a0' : '#b87860')); R(g, 5, 32, 1, 1, '#3a2040'); R(g, 8, 32, 1, 1, '#3a2040'); tag(5, 39); R(g, 14, 32, 7, 7, '#5a72c0'); R(g, 14, 32, 7, 1, '#a0b4f0'); R(g, 16, 34, 3, 3, '#ffd95e'); tag(16, 39); R(g, 24, 34, 5, 5, '#c0566e'); R(g, 25, 31, 1, 3, '#c0566e'); R(g, 27, 32, 1, 2, '#c0566e'); tag(25, 39);
+      });
+      moving('stove', 2, 24, 50, (g, f) => { R(g, 14, 0, 4, 24, IRON[1]); R(g, 14, 0, 1, 24, IRON[3]); R(g, 13, 8, 6, 2, IRON[0]); R(g, 3, 22, 18, 3, IRON[2]); R(g, 3, 22, 18, 1, IRON[3]); R(g, 4, 25, 16, 19, IRON[1]); R(g, 4, 25, 1, 19, IRON[2]); R(g, 18, 25, 2, 19, IRON[0]); for (const x of [4, 17]) R(g, x, 44, 3, 4, IRON[0]); R(g, 7, 29, 10, 9, IRON[0]); R(g, 8, 30, 8, 7, f ? '#ff9a3c' : '#f0803c'); R(g, 9, 32 + f, 3, 5 - f, '#ffd870'); R(g, 13, 33 - f, 2, 4 + f, '#ffd870'); for (const x of [10, 13]) R(g, x, 29, 1, 9, IRON[0]); R(g, 6, 17, 8, 5, '#c0566e'); R(g, 6, 17, 8, 1, '#f0a0ac'); R(g, 4, 18, 2, 2, '#c0566e'); R(g, 8, 15, 4, 2, '#8e3a54'); }, [13, 47.4, 10, 1.8]);
+      sprite('armchair', 28, 30, (g) => { // sat in every night for a very long time
+        const C = ['#4a5a3a', '#6d8250', '#93a868', '#bccc8c']; blob(g, 13.5, 9, 10, 8.4, (x, y) => (x + y < 18 ? C[3] : C[2])); R(g, 4, 9, 20, 14, C[1]); R(g, 6, 8, 15, 10, C[2]); for (const [x, y] of [[9, 8], [14, 7], [18, 9], [11, 12], [16, 12]]) R(g, x, y, 1, 1, C[0]); R(g, 6, 17, 15, 5, C[3]); R(g, 6, 21, 15, 2, C[1]); R(g, 15, 17, 6, 4, '#c0566e'); R(g, 15, 17, 6, 1, '#f0a0ac'); // a patch
+        for (const x of [1, 21]) { blob(g, x + 2.5, 14, 3.4, 3, () => C[3]); R(g, x, 14, 6, 11, C[1]); R(g, x, 14, 1, 11, C[2]); R(g, x + 5, 14, 1, 11, C[0]); } R(g, 1, 24, 26, 2, C[0]); R(g, 3, 26, 2, 2, T[1]); R(g, 22, 26, 2, 2, T[0]);
+      }, [15, 27.6, 12.5, 1.8]);
+      moving('tortoisebox', 2, 28, 22, (g, f) => { // do not wake it. It has only just gone off
+        R(g, 1, 9, 25, 11, T[2]); blob(g, 13.5, 9, 12.4, 3, (x, y) => (rnd2(x, y) > 0.5 ? '#f0cb63' : '#dcae4a')); blob(g, 14, 7 - f, 7.4, 5.4, (x, y, k) => (k > 0.86 ? '#4a5a34' : (x + 60) % 5 === 0 || (y + 60) % 4 === 0 ? '#5f7440' : x + y < 17 - f ? '#b4c06c' : '#8c9c50')); blob(g, 5, 9, 2.8, 2, () => '#a8a868'); R(g, 4, 9, 2, 1, '#4a4a34');
+        R(g, 1, 11, 25, 9, T[2]); R(g, 1, 11, 25, 1, topL); R(g, 1, 15, 25, 1, T[0]); R(g, 1, 19, 25, 1, T[0]); for (const x of [1, 24]) { R(g, x, 10, 2, 10, T[3]); } for (const [x, y] of [[4, 10], [20, 9], [23, 12], [9, 11]]) R(g, x, y, 3, 1, '#f0cb63'); R(g, 10, 13, 8, 5, '#fffaf0'); R(g, 11, 14, 6, 1, '#8a6a80'); R(g, 11, 16, 4, 1, '#8a6a80');
+      }, [15, 19.6, 13, 1.8]);
+
+      // up top
+      tile('grate', 16, 16, (g) => { R(g, 1, 3, 14, 11, IRON[0]); R(g, 1, 3, 14, 1, IRON[2]); R(g, 1, 3, 1, 11, IRON[2]); for (let x = 3; x < 14; x += 2) { R(g, x, 5, 1, 7, '#100c1a'); } R(g, 2, 8, 12, 1, IRON[1]); R(g, 1, 14, 14, 1, 'rgba(40,38,92,.3)'); });
+      sprite('mugstall', 32, 42, (g) => { // candles, and mugs that say so
+        for (const x of [1, 29]) { R(g, x, 6, 2, 34, T[2]); R(g, x, 6, 1, 34, T[3]); } for (let x = 0; x < 32; x++) { const st = (x >> 2) & 1, h = 9 + ((x & 3) === 0 || (x & 3) === 3 ? 0 : 1); R(g, x, 1, 1, h, st ? '#fffaf2' : '#3f62b4'); R(g, x, h, 1, 1, st ? '#d2bcc4' : '#2c4488'); } R(g, 0, 0, 32, 1, '#8aa4e4');
+        R(g, 3, 12, 26, 9, '#fffaf2'); R(g, 3, 20, 26, 1, '#c8b8c8'); write(g, 'THE UK', 5, 14, '#c03048');
+        R(g, 0, 28, 32, 12, T[2]); R(g, 0, 26, 32, 3, topT); R(g, 0, 26, 32, 1, topL); R(g, 0, 29, 32, 1, T[0]); for (let x = 3; x < 32; x += 7) R(g, x, 30, 1, 10, T[1]); R(g, 0, 39, 32, 1, T[0]);
+        for (const [x, c] of [[2, '#fffaf2'], [8, '#d9485a'], [14, '#fffaf2']]) { R(g, x, 22, 4, 5, c); R(g, x + 4, 23, 1, 3, c); R(g, x, 26, 4, 1, mix(c, '#4a2a5a', 0.4)); R(g, x + 1, 24, 2, 1, c === '#fffaf2' ? '#3f62b4' : '#fffaf2'); } for (const [x, h, c] of [[21, 5, '#f3b6c8'], [24, 7, '#fff0c8'], [28, 4, '#b8d6ee']]) { R(g, x, 27 - h, 2, h, c); R(g, x, 25 - h, 1, 1, '#ffb050'); R(g, x, 26 - h, 1, 1, '#5b3844'); }
+      });
+      tile('hanglamps', 16, 34, (g) => { twist2(g, 4, 0, 9); twist2(g, 12, 0, 17); lampAt(g, 4, 9, -1); const P = ['#8a3a7a', '#d870a8', '#ffc4dc']; blob(g, 12, 22, 3.4, 4.6, (x, y) => (x + y < 33 ? P[2] : x < 13 ? P[1] : P[0])); R(g, 11, 17, 3, 1, GOLD[1]); R(g, 11, 27, 3, 1, GOLD[1]); R(g, 12, 28, 1, 3, GOLD[2]); }); selout(art.hanglamps);
+      vary.potplant = [['#c4685a', '#e89a80', '#8e3e48'], ['#3f8a90', '#8fd4d0', '#2c5560'], ['#e2b04a', '#fbe08a', '#a06a34']].map((C, n) => [sprite('', 24, 34, (g, r) => { R(g, 6, 21, 12, 3, C[1]); R(g, 7, 24, 10, 7, C[0]); R(g, 7, 24, 1, 7, C[1]); R(g, 15, 24, 2, 7, C[2]); R(g, 7, 31, 10, 1, C[2]);
+        if (n === 0) foliage(g, r, [[7, 16, 4.5], [16, 16, 4.5], [11.5, 10, 6]]); else if (n === 1) for (const [dx, h] of [[-8, 13], [-4, 18], [0, 20], [4, 17], [8, 12]]) for (let k = 0; k < h; k++) { const x = Math.round(11 + dx * Math.pow(k / h, 1.4)), y = 21 - k + Math.round(Math.pow(k / h, 3) * Math.abs(dx) * 0.7); R(g, x, y, k > h - 4 ? 1 : 2, 1, PAL.leaf[k % 5 === 4 ? 4 : dx > 0 ? 2 : 3]); } else { for (const [x, y] of [[6, 12], [11, 6], [16, 11]]) { R(g, x, y, 1, 22 - y, PAL.leaf[1]); blob(g, x, y, 3.4, 3.4, (i, j, k) => (k < 0.2 ? '#8a5a24' : i + j < x + y ? '#fff0f6' : '#f0a4c8')); } blob(g, 8, 18, 3, 2, () => PAL.leaf[3]); blob(g, 15, 18, 3, 2, () => PAL.leaf[2]); } }, [13, 31.4, 8, 1.6])]);
+      art.potplant = vary.potplant[0][0];
+    }
+
     // Conjuration's four. Small, bad-tempered and not people. Each looks left, and a second picture is for close to.
     {
       const eyes = (g, x, y, cross) => { for (const i of [0, 7]) { R(g, x + i, y, 4, 4, '#ffffff'); R(g, x + i, y + 1, 2, 3, '#2a1838'); R(g, x + i, y + 1, 1, 1, '#ffffff'); } R(g, x - 1, y - (cross ? 0 : 1), 4, 1, '#2a1838'); R(g, x + 8, y - (cross ? 0 : 1), 4, 1, '#2a1838'); if (cross) { R(g, x + 2, y + 1, 2, 1, '#2a1838'); R(g, x + 7, y + 1, 2, 1, '#2a1838'); } };
@@ -1949,7 +2121,16 @@ window.QT_ART = (() => {
         for (const [x, y, c] of [[5, 38, '#d98a3e'], [42, 30, '#b5633a'], [38, 46, '#e6b04e'], [9, 50, '#9a9a48']]) { R(g, x, y, 3, 2, c); R(g, x + 2, y - 1, 1, 1, c); } R(g, 43, 14, 5, 6, PAPER[2]); R(g, 44, 16, 3, 1, '#8a6ac0'); R(g, 44, 18, 2, 1, '#8a6ac0'); // somebody's chit
         eyes(g, 15 + dx, 17, near); mouth(g, 21 + dx, 27, near, '#5a7098', AI[2]);
       };
-      for (const [name, fn, wide] of [['ember', ember, 15], ['puddle', puddle, 21], ['pebble', pebble, 19], ['draught', draught, 9]]) { sprite(name, 50, 58, (g) => fn(g, false), [26, 55, wide, 2.2]); sprite(name + 'lunge', 58, 58, (g) => { g.translate(8, 0); fn(g, true); g.translate(-8, 0); }, [34, 55, wide, 2.2]); }
+      const clog = (g, near) => { // it was only ever sugar, until it had company
+        const dx = near ? -6 : 0, lump = (cx, cy, rx, ry) => blob(g, cx, cy, rx, ry, (x, y, k) => (k > 0.9 && y > cy ? TAR[0] : pick4(TAR, 2.5 - ((x - cx) / rx) * 0.9 - ((y - cy) / ry) * 1.2 + ((x * 2 + y * 3) % 17 === 0 ? 0.9 : 0))));
+        lump(25, 50, 22, 6); lump(12, 42, 9, 9); lump(38, 42, 9, 9); lump(25 + dx * 0.4, 36, 16, 15); lump(24 + dx, 21, 13, 11);
+        for (const [x, y, n] of [[7, 46, 6], [41, 45, 7], [15 + dx, 28, 6], [33 + dx, 27, 8]]) { R(g, x, y, 3, n, TAR[2]); R(g, x, y, 1, n, TAR[3]); R(g, x, y + n, 3, 1, TAR[1]); }
+        const boot = (x, y, m) => { R(g, x, y, 5, 7, '#6e4034'); R(g, x, y, 1, 7, '#a87050'); R(g, m > 0 ? x : x - 4, y + 5, 9, 4, '#6e4034'); R(g, m > 0 ? x : x - 4, y + 8, 9, 1, '#3a2034'); R(g, x, y, 5, 1, '#d29a5c'); }; if (near) { boot(1, 24, -1 + 2); boot(41, 28, 1); } else { boot(4, 33, 1); boot(41, 31, 1); }
+        for (const [x, y] of [[33, 46], [16, 49]]) { R(g, x, y - 7, 1, 7, '#d8d2da'); R(g, x + 1, y - 7, 1, 7, '#8f88a0'); blob(g, x + 0.5, y - 9, 2, 2.6, (i) => (i < x + 1 ? '#fbf8fc' : '#b5aec0')); } // spoons
+        { const X = 24 + dx, H = ['#3a3464', '#57508c', '#8a82c0']; blob(g, X + 1, 12, 11, 2.6, () => H[0]); blob(g, X + 1, 11, 11, 2.2, () => H[1]); R(g, X - 5, 1, 12, 10, H[1]); R(g, X - 5, 1, 2, 10, H[2]); R(g, X + 5, 1, 2, 10, H[0]); R(g, X - 5, 8, 12, 2, '#e2b04a'); R(g, X - 5, 0, 12, 1, H[2]); } // somebody's good hat
+        eyes(g, 15 + dx, 18, near); mouth(g, 21 + dx, 29, near, TAR[0], TAR[3]);
+      };
+      for (const [name, fn, wide] of [['clog', clog, 21], ['ember', ember, 15], ['puddle', puddle, 21], ['pebble', pebble, 19], ['draught', draught, 9]]) { sprite(name, 50, 58, (g) => fn(g, false), [26, 55, wide, 2.2]); sprite(name + 'lunge', 58, 58, (g) => { g.translate(8, 0); fn(g, true); g.translate(-8, 0); }, [34, 55, wide, 2.2]); }
     }
   }
 
@@ -2438,7 +2619,7 @@ window.QT_ART = (() => {
     }
     if (GROUND[c.g]) {
       const T = still ? 0 : t;
-      const f = c.g === 'water' ? Math.floor(T / 420 + ((x * 3 + y * 5) & 7) * 0.12) & 3 : c.g === 'syrup' ? Math.floor(T / 1300 + ((x * 3 + y * 5) & 7) * 0.12) & 3 : c.g === 'sea' ? Math.floor(T / 760) & 3 : c.g === 'wheat' ? 1 + Math.round(Math.sin(T / 640 - x * 0.45 + y * 0.2) * 0.9 * (0.6 + 0.4 * Math.sin(T / 2900))) : 0;
+      const f = c.g === 'water' ? Math.floor(T / 420 + ((x * 3 + y * 5) & 7) * 0.12) & 3 : c.g === 'syrup' ? Math.floor(T / 1300 + ((x * 3 + y * 5) & 7) * 0.12) & 3 : c.g === 'sea' ? Math.floor(T / 760) & 3 : c.g === 'sewerwater' ? Math.floor(T / 380) & 3 : c.g === 'wheat' ? 1 + Math.round(Math.sin(T / 640 - x * 0.45 + y * 0.2) * 0.9 * (0.6 + 0.4 * Math.sin(T / 2900))) : 0;
       ctx.drawImage(groundTile(c.g, x, y, near, f), dx, dy); mark(ctx, c.g, x, y, dx, dy);
       if ((c.g === 'water' || c.g === 'sea') && !still) { const b = Math.floor(T / 260), k = rnd2(x * 7 + y * 131, b >> 2); if (k > 0.94) { const px = dx + 3 + ((k * 7919) % 10 | 0), py = dy + 4 + ((k * 104729) % 9 | 0), n = b & 3; R(ctx, px, py, 1, 1, '#ffffff'); if (n === 1 || n === 2) { R(ctx, px - 1, py, 3, 1, '#ffffff'); R(ctx, px, py - 1, 1, 3, '#ffffff'); } } }
     } else ctx.drawImage(art[c.g], dx, dy);
@@ -2672,6 +2853,31 @@ window.QT_ART = (() => {
     }
   }
 
+  // -------------------------------------------------------------- the dark
+  const stamps = new Map(), GRID4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  let pitch = null;
+  /** What one light takes out of the dark: all of it near to, then less in five steps, each worn into the next. */
+  function stamp(q) {
+    if (!stamps.has(q)) {
+      const c = cvs(q * 2, q * 2), g = c.getContext('2d'), im = g.createImageData(q * 2, q * 2);
+      for (let y = 0; y < q * 2; y++) for (let x = 0; x < q * 2; x++) { const d = Math.hypot(x + 0.5 - q, (y + 0.5 - q) * 1.12) / q, v = clamp((1 - d) / 0.42, 0, 1) * 5, n = Math.min(5, Math.floor(v + GRID4[(y & 3) * 4 + (x & 3)] / 16 * 0.7)); im.data[(y * q * 2 + x) * 4 + 3] = [0, 58, 116, 172, 220, 255][n]; }
+      g.putImageData(im, 0, 0); if (stamps.size > 60) stamps.clear(); stamps.set(q, c);
+    }
+    return stamps.get(q);
+  }
+  /**
+   * The dark, over everything, with a hole in it for each light: [x, y, radius, colour] in the pixels of the view. The first is what you carry. Colour may be left out; what you carry is warm.
+   * Which maps are dark, who can see in it and how far a light goes is for engine.js to say.
+   */
+  function darkness(ctx, lights, t, { VW, VH }) {
+    if (!pitch || pitch.width !== VW || pitch.height !== VH) pitch = cvs(VW, VH);
+    const g = pitch.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, VW, VH); R(g, 0, 0, VW, VH, 'rgba(9,6,20,.955)'); g.globalCompositeOperation = 'destination-out';
+    const on = lights.map(([x, y, q, col], i) => [Math.round(x), Math.round(y), Math.max(4, Math.round(q + (still ? 0 : Math.sin(t / 210 + i * 2.1) * 0.7 + Math.sin(t / 83 + i) * 0.5))), col || (i ? '' : '#9a6030')]).filter(([x, y, q]) => x > -q && y > -q && x < VW + q && y < VH + q);
+    for (const [x, y, q] of on) g.drawImage(stamp(q), x - q, y - q);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter'; for (const [x, y, q, col] of on) if (col) ctx.drawImage(glow(q, col), x - q, y - q);
+    ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(pitch, 0, 0);
+  }
+
   // ---------------------------------------------------------------- fights
   let backdrop = { key: '' };
   /** Everything behind a fight, painted once for a size of window. `far` is where the ground meets what is behind it. */
@@ -2705,6 +2911,16 @@ window.QT_ART = (() => {
       for (let y = far; y < VH + 16; y += 16) for (let x = 0; x < VW; x += 16) { const kind = x + 8 > split ? sc.far : sc.near; g.drawImage(ground(kind, x >> 4, (y - far) >> 4), x, y); mark(g, kind, x >> 4, (y - far) >> 4, x, y); }
       R(g, 0, far, VW, 4, 'rgba(20,12,44,.4)');
       { const cx = split + zw / 2, cy = far + Math.max(18, (VH - far) * 0.3), rx = zw * 0.46, ry = Math.min(15, (VH - far) * 0.3); for (let a = 0; a < 6.283; a += 0.012) for (const k of [1, 0.84]) if (k === 1 || Math.floor(a * 9) % 3) R(g, Math.round(cx + Math.cos(a) * rx * k), Math.round(cy + Math.sin(a) * ry * k), 1, 1, k === 1 ? '#e6def4' : '#a89ccc'); } // the chalk circle they come out of
+      g.drawImage(vignette(VW, VH), 0, 0);
+    } else if (sc.wall === 'sewerface') { // a long brick tunnel, and where the others come into it
+      for (let y = -16; y < far; y += 16) for (let x = 0; x < VW; x += 16) { const c2 = cvs(16, 16); oldBrick(c2.getContext('2d'), x & 127, (y + 16) & 127, 0, 16, y < far * 0.3 ? 1 : 0.4); g.drawImage(c2, x, y + (far & 15)); }
+      const bays = Math.max(2, Math.round(VW / 110)), bw = VW / bays; for (let i = 0; i < bays; i++) { const cx = Math.round(bw * (i + 0.5)), q = Math.min(25, bw * 0.3), top = Math.max(9, far - 44), hh = Math.round(top + q * 0.85);
+        for (const [d, col] of [[4, OLD[4]], [3, OLD[2]], [1, OLD[0]], [0, '#120e1e']]) { blob(g, cx, hh, q + d, q * 0.85 + d, (x, y) => (y > hh ? null : d === 3 && Math.floor(Math.atan2(y - hh, x - cx) * 7) & 1 ? OLD[3] : col)); R(g, Math.round(cx - q - d), hh, Math.round(q * 2 + d * 2), far - hh, col); }
+        R(g, Math.round(cx - q), far - 4, Math.round(q * 2), 4, '#8c6ba6'); R(g, Math.round(cx - q), far - 4, Math.round(q * 2), 1, '#ffd9e8'); } // pink, coming down every one of them
+      for (let i = 0; i <= bays; i++) { const x = Math.round(clamp(bw * i, 7, VW - 8)); g.globalCompositeOperation = 'lighter'; g.drawImage(glow(34, '#b0703c'), x - 34, 20 - 34); g.globalCompositeOperation = 'source-over'; g.drawImage(vary.ropelamp[0], x - 10, -14); }
+      R(g, 0, 5, VW, 4, IRON[1]); R(g, 0, 5, VW, 1, IRON[3]); R(g, 0, 9, VW, 1, '#1d1530'); for (let x = 30; x < VW; x += 58) { R(g, x, 3, 5, 8, IRON[2]); R(g, x, 3, 5, 1, IRON[3]); R(g, x + 4, 3, 1, 8, IRON[0]); }
+      for (let y = far; y < VH + 16; y += 16) for (let x = 0; x < VW; x += 16) g.drawImage(ground(x + 8 > split ? sc.far : sc.near, x >> 4, (y - far) >> 4), x, y);
+      R(g, 0, far, VW, 5, 'rgba(20,12,44,.45)'); for (let i = 0; i < 9; i++) { const x = split + rnd2(i, 5) * zw, y = far + 14 + rnd2(i, 8) * (VH - far - 20), q = 4 + rnd2(i, 3) * 9; blob(g, x, y, q, q * 0.36, (a, b, k) => (k > 0.7 && b > y ? TAR[1] : a + b < x + y - q * 0.5 ? TAR[4] : TAR[3])); }
       g.drawImage(vignette(VW, VH), 0, 0);
     } else { // indoors: a papered wall, a shelf, a window on the hour
       const H = far;
@@ -2821,5 +3037,5 @@ window.QT_ART = (() => {
   // The brushes, for landing.js, so that the hilltop is painted with the same hand.
   const kit = { cvs, rgb, mix, tones, selout, foliage, glow, drift, lay, fall, lightAt, lampsAt, rnd2, PAL, SLATE, ASHLAR, BONE };
 
-  return { art, buildArt, propAt, portrait, blitChar, lookFor, drawGround, buildings, drawOver, drawFight, icon, R, blob, hash, rngFrom, kit };
+  return { art, buildArt, propAt, portrait, blitChar, lookFor, drawGround, buildings, drawOver, darkness, drawFight, icon, R, blob, hash, rngFrom, kit };
 })();

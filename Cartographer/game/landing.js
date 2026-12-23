@@ -13,6 +13,7 @@
  * Castle, the Station on the right, the mountains behind with the sun going
  * down on them, and the sea where they stop.
  *
+ *   QT_LANDING.hour()   the hour on show, which runs on from the one it was given
  *   QT_LANDING.draw(ctx, t, { VW, VH, hour, weather, moon, bridged, still })
  *   QT_LANDING.clear(VW, VH)   the part kept free for the menu, { x, y, w, h }
  */
@@ -594,7 +595,7 @@ window.QT_LANDING = (() => {
   }
 
   // While somebody looks at it, the day goes on: from the hour it is given, an hour every twelve seconds, round and round.
-  const PACE = 12000, day = { from: null, last: 0, gone: 0 };
+  const PACE = 12000, day = { from: null, last: 0, gone: 0, hour: 19.4 };
   function later(hour, t) {
     const dt = t - day.last; if (day.from !== hour || dt < 0 || dt > 3000) { day.from = hour; day.gone = 0; } else day.gone += dt; // a different save, or somebody has been away
     day.last = t; return wrap(hour + day.gone / PACE, 24);
@@ -606,8 +607,8 @@ window.QT_LANDING = (() => {
    */
   function draw(ctx, t, v) {
     const { VW, VH, still } = v, set = v.hour == null ? 19.4 : wrap(v.hour, 24), wx = v.weather || null, at = (h) => bake(VW, VH, h, wx, !!v.bridged);
-    if (still) return paint(ctx, t, v, at(set), set);
-    const hour = later(set, t), step = Math.floor(hour * 6), k = hour * 6 - step;
+    if (still) { day.hour = set; return paint(ctx, t, v, at(set), set); }
+    const hour = day.hour = later(set, t), step = Math.floor(hour * 6), k = hour * 6 - step;
     paint(ctx, t, v, at(step / 6), hour);
     if (k < 0.02) return;
     if (!over || over.width !== VW || over.height !== VH) over = cvs(VW, VH);
@@ -667,5 +668,8 @@ window.QT_LANDING = (() => {
     if (!still && B.w) fall(ctx, T, B.w, VW, VH, 0);
   }
 
-  return { draw, clear, layout };
+  /** The hour it is showing now, 0 to 24. */
+  const hour = () => day.hour;
+
+  return { draw, clear, layout, hour };
 })();
