@@ -40,6 +40,11 @@ for (const [g, name] of Object.entries(score.ground)) if (!score.fx[name]) no('g
 const asked = new Set();
 for (const m of read('engine.js').matchAll(/SND\.fx\(([^)]*)\)/g)) for (const q of m[1].matchAll(/'([\w-]+)'/g)) asked.add(q[1]);
 for (const m of read('world.js').matchAll(/fx: (?:'([\w-]+)'|\{([^}]*)\})/g)) for (const q of (m[1] ? `'${m[1]}'` : m[2]).matchAll(/'([\w-]+)'/g)) asked.add(q[1]);
+// One for each emote. The service lets through only what is on its list, so the game's list has to be the same.
+asked.delete('em-');
+const theirs = read('api/here.mjs').match(/EMOTES = \[([^\]]*)\]/)[1].match(/\w+/g), ours = [...read('engine.js').match(/const EMOTES = ([\s\S]*?\]\]);/)[1].matchAll(/\['(\w+)'/g)].map((m) => m[1]);
+if (theirs.join() !== ours.join()) no('api/here.mjs has the emotes', theirs.join(', '), 'and engine.js has', ours.join(', '));
+for (const k of ours) asked.add('em-' + k);
 for (const name of asked) if (!score.fx[name]) no('nothing in score.js for the sound', name);
 
 console.log(`${Object.keys(score.tunes).length} tunes, ${Object.keys(score.places).length} backgrounds, ${Object.keys(score.weather).length} kinds of weather, ${Object.keys(score.fx).length} effects, ${bad} problem${bad === 1 ? '' : 's'}`);

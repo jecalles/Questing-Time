@@ -254,6 +254,13 @@ window.QT_SCORE = (() => {
     // the page
     next: [{ w: 'triangle', f: [560, 640], d: 0.04, v: 0.25 }],
     pick: [{ w: 'triangle', f: [660, 880], d: 0.06, v: 0.28 }],
+    // what players do to each other: small, because somebody else decides when you hear them
+    'em-wave': [{ w: 'triangle', f: [587, 740], d: 0.08, v: 0.22 }, { w: 'triangle', f: [740, 880], t: 0.12, d: 0.12, v: 0.22 }],
+    'em-bow': [{ w: 'triangle', f: [587, 392], d: 0.22, v: 0.22 }, { n: 'pink', bp: 900, q: 1, t: 0.02, d: 0.12, v: 0.12 }],
+    'em-laugh': [0, 0.1, 0.2, 0.3].map((t, k) => ({ w: 'triangle', f: [760 - k * 55, 600 - k * 50], t, d: 0.07, v: 0.22 })),
+    'em-dance': [[0, 523], [0.14, 659], [0.28, 784], [0.42, 659], [0.56, 1047]].map(([t, f]) => ({ w: 'triangle', f, t, d: 0.1, v: 0.22 })),
+    'em-point': [{ w: 'triangle', f: [494, 988], d: 0.12, v: 0.22 }],
+    'em-sweet': [{ n: 'white', bp: 5200, q: 2, d: 0.05, v: 0.14 }, { n: 'white', bp: 4300, q: 2, t: 0.09, d: 0.06, v: 0.14 }, { w: 'triangle', f: [880, 1175], t: 0.17, d: 0.12, v: 0.2 }],
     back: [{ w: 'triangle', f: [600, 420], d: 0.06, v: 0.25 }],
     paper: [{ n: 'white', bp: [2600, 5200], q: 0.9, d: 0.13, v: 0.2, a: 0.03 }, { n: 'white', bp: [4200, 2000], q: 0.9, t: 0.12, d: 0.12, v: 0.15, a: 0.02 }],
     pencil: [0, 0.09, 0.2].map((t) => ({ n: 'white', bp: [3200, 4600], q: 2.5, t, d: 0.07, v: 0.17, a: 0.01 })),

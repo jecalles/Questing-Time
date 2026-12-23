@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   /** The dark, until art.js has its own: flat, with plain round holes in it. */
@@ -375,6 +375,7 @@
     const c = cell(cur, fx, fy);
     if (!n && c && c.counter) n = npcAt(cur, fx + DIRS[P.dir][0], fy + DIRS[P.dir][1]);
     if (n) { if (!n.def.away) n.dir = 3 - P.dir; return script([...evening(n), ...weatherTalk(n.def), ...[].concat(n.def.talk)], n.def); }
+    const they = facing(); if (they) return greet(they);
     const door = behind(cur, fx, fy); if (door.length) return knock(door);
     if (c && c.use && !gone(c)) {
       if (c.use === 'sign') { const t = (cur.signs || {})[`${fx},${fy}`]; if (t) { S.heard[`sign:${S.map}:${fx},${fy}`] = 1; script([{ who: '', say: t.say || t, mark: t.mark, learn: t.learn }]); } return; }
@@ -396,6 +397,8 @@
       n.def.look = { ...n.def.look, size: 'l' };
     }
   }
+  /** Which way somebody is facing, if they may be dancing. */
+  const turning = (em, d, t) => (em && em.kind === 'dance' && showing(em) && !reduced ? [0, 1, 3, 2][Math.floor(t / 170) % 4] : d);
   function drawWorld(t) {
     const m = cur;
     const fx = P.px + 8, fy = P.py + 4;
@@ -405,7 +408,7 @@
     R(ctx, 0, 0, VW, VH, '#120d16');
     const x0 = Math.max(0, Math.floor(cx / TS) - 3), x1 = Math.min(m.w - 1, Math.floor((cx + VW) / TS) + 3);
     const y0 = Math.max(0, Math.floor(cy / TS)), y1 = Math.min(m.h - 1, Math.floor((cy + VH) / TS) + 5);
-    const things = [], over = [];
+    const things = [], over = [], bubbles = [], since = Math.min(0.05, (t - drawWorld.t || 0) / 1000); drawWorld.t = t;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const c = now(m.cells[y][x]), dx = x * TS - cx, dy = y * TS - cy;
       drawGround(ctx, c, x, y, dx, dy, t, (i, j) => cell(m, x + i, y + j));
@@ -416,18 +419,25 @@
     for (const b of buildings(m)) if (b.x < cx + VW && b.x + b.w > cx && b.top < cy + VH && b.top + b.h > cy) things.push({ y: b.y, draw: () => b.draw(ctx, cx, cy) });
     for (const n of m.npcs) if (here(n)) { const px = n.px == null ? n.x * TS : n.px, py = n.py == null ? n.y * TS : n.py; things.push({ y: py + 14, draw: () => figure(n, Math.round(px) - cx, Math.round(py) - cy) }); }
     for (const p of peers.values()) if (p.m === m.id) {
-      p.px += (p.x * TS - p.px) * 0.2; p.py += (p.y * TS - p.py) * 0.2;
-      things.push({ y: p.py + 13, draw: () => { ctx.globalAlpha = 0.92; blitChar(ctx, heroLook(p.r, p.o, false), p.d, 0, p.px - cx, p.py - cy); ctx.globalAlpha = 1; } });
+      // They walk to where they were last seen, one way and then the other. We hear about once a second, so further behind is faster.
+      const gx = p.x * TS - p.px, gy = p.y * TS - p.py, off = Math.abs(gx) + Math.abs(gy), by = Math.min(off, Math.max(78, off * 1.6) * since);
+      if (off) { const first = p.d === 1 || p.d === 2 ? !gy : !!gx; const w = first ? 'px' : 'py', g = first ? gx : gy; p[w] += Math.sign(g) * Math.min(by, Math.abs(g)); p.walked += by / 7; if (off < 0.5) { p.px = p.x * TS; p.py = p.y * TS; } }
+      const going = off < 0.5 ? null : p.d === 1 || p.d === 2 ? (gy ? (gy > 0 ? 0 : 3) : gx > 0 ? 1 : 2) : gx ? (gx > 0 ? 1 : 2) : gy > 0 ? 0 : 3;
+      const px = Math.round(p.px) - cx, py = Math.round(p.py) - cy;
+      things.push({ y: p.py + 13, draw: () => { ctx.globalAlpha = 0.92; blitChar(ctx, heroLook(p.r, p.o, false), going == null ? turning(p.em, p.d, t) : going, going == null ? 0 : [1, 0, 2, 0][Math.floor(p.walked) % 4], px, py); ctx.globalAlpha = 1; } });
+      bubbles.push([p.em, p.d, px, py]);
     }
     {
       const f = P.moving ? [1, 0, 2, 0][Math.floor(P.step) % 4] : 0;
-      things.push({ y: P.py + 14, draw: () => blitChar(ctx, myLook(), P.dir, f, P.px - cx, P.py - cy) });
+      things.push({ y: P.py + 14, draw: () => blitChar(ctx, myLook(), P.moving ? P.dir : turning(me.em, P.dir, t), f, P.px - cx, P.py - cy) });
+      bubbles.push([me.em, P.dir, Math.round(P.px) - cx, Math.round(P.py) - cy]);
     }
     things.sort((a, b) => a.y - b.y);
     for (const th of things) th.draw();
     for (const [dx, dy, name] of over) ctx.drawImage(art[name], dx, dy);
     drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, night: CHART.isNight(S.clock), hour: S.clock % 24, weather: weatherNow(), home: homes(m) });
     drawDark(m, cx, cy, t);
+    for (const [em, d, x, y] of bubbles) if (showing(em) && ART.emote) { const c = ART.emote(em.kind === 'point' ? `point-${d}` : em.kind); if (c) ctx.drawImage(c, x + 8 - (c.width >> 1), y - 13 - c.height); }
     placeTags(cx, cy);
   }
 
@@ -1123,10 +1133,10 @@
   const howTo = () => [
     h('dl', { class: 'keys' }, [
       ['Arrows or WASD', 'Walk. In a list, move up and down it. In the Sheet, up and down scroll.'], ['Space or Enter', 'Talk, read, and say yes.'], ['X or Esc', 'Open the Sheet, or go back.'],
-      ['M', 'Your map, once you have bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'],
+      ['M', 'Your map, once you have bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map.'],
     ].flatMap(([k, t]) => [h('dt', { text: k }), h('dd', { text: t })])),
     h('p', { text: 'On a phone, the arrows walk, A is yes and B is the Sheet.' }),
-    h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who has this page open shows up in the world with you.' }),
+    h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and press Space.' }),
   ];
   /** Who is behind it, as Ash asked for it to be put. */
   const credits = () => [
@@ -1352,16 +1362,43 @@
   }
 
   // ============================================================= presence
-  // Whoever has this page open right now. Positions only; nothing persists.
-  const peers = new Map();
+  // Whoever else is in the world right now. here.js finds them, and nothing is kept.
+  const peers = new Map(), me = { em: null, n: Math.floor(Math.random() * 1e5) };
   let room = null, lastSent = '';
   function announce() {
-    if (!room || !S || mode === 'title') return;
-    const p = { m: S.map, x: P.x, y: P.y, d: P.dir, n: S.name, r: S.race, k: S.kit, o: S.body, b: mode === 'battle' ? 1 : 0 };
+    if (!room) return;
+    if (!S || mode === 'title') { if (lastSent) { lastSent = ''; room.leave(); } return; }
+    const p = { m: S.map, x: P.x, y: P.y, d: P.dir, n: S.name, r: S.race, k: S.kit, o: S.body, b: mode === 'battle' ? 1 : 0, e: me.em ? [me.em.kind, me.n] : 0 };
     const key = JSON.stringify(p);
     if (key === lastSent) return;
     lastSent = key;
-    room.presence(p).catch(() => {});
+    room.tell(p);
+  }
+  // What you can say to another player: a picture over your head, and no words. `api/here.mjs` has the same list.
+  const EMOTES = [['wave', 'Wave', 'waves', 'waves at you'], ['bow', 'Bow', 'bows', 'bows to you'], ['laugh', 'Laugh', 'laughs', 'laughs with you'], ['dance', 'Dance', 'dances', 'dances with you'],
+    ['point', 'Point', 'points', 'points at you'], ['sweet', 'Offer a sweet', 'holds out a sweet', 'offers you a sweet']];
+  const SHOWN = 4000, showing = (em) => (em && performance.now() - em.at < SHOWN ? em : null);
+  const says = (kind) => EMOTES.find(([k]) => k === kind);
+  /** The one you are facing, or standing on. They do not get in your way, so it could be either. */
+  const facing = () => [...peers.values()].find((p) => p.m === S.map && !p.b && ((p.x === P.x + DIRS[P.dir][0] && p.y === P.y + DIRS[P.dir][1]) || (p.x === P.x && p.y === P.y)));
+  async function greet(p) {
+    if (busy || mode !== 'world' || ![...peers.values()].some((q) => q.m === S.map)) return;
+    busy = true; letGo();
+    try {
+      showFace(p ? heroLook(p.r, p.o, false) : null);
+      dlgWho.textContent = p ? p.n : ''; dlgWho.hidden = !p; dlgText.textContent = p ? 'Somebody else who is playing.' : 'Everybody here can see you.';
+      const o = await choose([...EMOTES.map(([kind, label]) => ({ kind, label })), { label: 'Never mind' }]);
+      if (o.kind) { me.n = (me.n + 1) % 1e6; me.em = { kind: o.kind, at: performance.now() }; SND.fx('em-' + o.kind); }
+    } finally { dlg.hidden = true; focusBox = null; busy = false; announce(); }
+  }
+  /** Somebody did something. If it was to you, you turn round. */
+  function noticed(q) {
+    if (q.m !== S.map || mode !== 'world') return;
+    SND.fx('em-' + q.em.kind);
+    const [i, j] = DIRS[q.d], toYou = (q.x + i === P.x && q.y + j === P.y) || (q.x === P.x && q.y === P.y);
+    if (!toYou) return;
+    toast(`${q.n} ${says(q.em.kind)[3]}.`);
+    if (!busy && !P.moving) { P.dir = 3 - q.d; S.dir = P.dir; announce(); }
   }
   /** Somebody else's look, taken to be numbers and nothing more. An older version sends only the colour of their clothes. */
   function bodyOf(q) {
@@ -1371,15 +1408,18 @@
   }
   function hearPeers(list) {
     const seen = new Set();
-    for (const pr of list) {
-      if (pr.sameTab || pr.kind !== 'viewer') continue;
-      const q = pr.presence || {};
-      if (typeof q.m !== 'string' || !W.maps[q.m] || !W.races[q.r] || !Number.isFinite(q.x) || !Number.isFinite(q.y)) continue;
-      seen.add(pr.peer);
-      const old = peers.get(pr.peer);
-      const next = { m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0 };
-      if (old && old.m === next.m) { next.px = old.px; next.py = old.py; } else { next.px = next.x * TS; next.py = next.y * TS; }
-      peers.set(pr.peer, next);
+    for (const { id, p } of list) {
+      const q = p || {};
+      if (typeof q.m !== 'string' || !Object.hasOwn(W.maps, q.m) || !Object.hasOwn(W.races, q.r) || !Number.isFinite(q.x) || !Number.isFinite(q.y)) continue;
+      seen.add(id);
+      const old = peers.get(id);
+      const next = { m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, em: old ? old.em : null, en: 0, f: 0 };
+      if (old && old.m === next.m && Math.abs(old.px / TS - next.x) + Math.abs(old.py / TS - next.y) < 9) { next.px = old.px; next.py = old.py; next.walked = old.walked; } else { next.px = next.x * TS; next.py = next.y * TS; next.walked = 0; }
+      if (Array.isArray(q.e) && says(q.e[0]) && Number.isInteger(q.e[1])) {
+        next.en = q.e[1];
+        if (old && old.en !== next.en) { next.em = { kind: q.e[0], at: performance.now() }; if (S) noticed(next); } // whatever they did before you came is over
+      }
+      peers.set(id, next);
     }
     for (const k of [...peers.keys()]) if (!seen.has(k)) peers.delete(k);
     const n = peers.size;
@@ -1394,17 +1434,14 @@
     while (tagBox.children.length > want.length) tagBox.lastChild.remove();
     while (tagBox.children.length < want.length) tagBox.append(h('span', { class: 'tag' }));
     want.forEach(([, p], i) => {
-      const el = tagBox.children[i], label = p.b ? `${p.n} (in a fight)` : p.n;
+      const em = showing(p.em), el = tagBox.children[i], label = p.b ? `${p.n} (in a fight)` : em && !ART.emote ? `${p.n} ${says(em.kind)[2]}` : p.n;
       if (el.textContent !== label) el.textContent = label;
-      el.style.transform = `translate(${Math.round((p.px - cx + 8) * SC)}px, ${Math.round((p.py - cy - 12) * SC)}px) translate(-50%, -100%)`;
+      el.style.transform = `translate(${Math.round((p.px - cx + 8) * SC)}px, ${Math.round((p.py - cy - (em && ART.emote ? 34 : 12)) * SC)}px) translate(-50%, -100%)`;
     });
   }
   async function connect() {
     try {
-      if (!window.claude || !window.claude.use) return;
-      room = await window.claude.use('room');
-      if (!room) return;
-      room.onPeers((ch) => hearPeers(ch.peers), () => { room = null; peers.clear(); $('#here').hidden = true; });
+      room = await HERE.join(hearPeers, () => { room = null; peers.clear(); $('#here').hidden = true; });
       announce();
     } catch (e) { room = null; }
   }
@@ -1485,6 +1522,7 @@
       if (!e.repeat) { if (a && a.tagName === 'BUTTON') a.click(); else pressA(); } // held down, it does not run on into the next list
       return;
     }
+    if (k === 'e') { e.preventDefault(); if (!e.repeat) greet(facing()); return; }
     if (k === 'm') { e.preventDefault(); if (!e.repeat) pressMap(); return; }
     if (k === 'x' || k === 'Escape') { e.preventDefault(); if (!e.repeat) pressB(); }
   });

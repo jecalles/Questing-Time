@@ -56,5 +56,7 @@ const html = `${head}${page.slice(0, cut)}\n</head>\n<body>\n<noscript>This is a
 const files = [...page.matchAll(/<script src="([\w-]+\.js)"/g)].map((k) => k[1]).concat('share.png', 'icon.png');
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'index.html'), html);
+mkdirSync(join(out, 'api'), { recursive: true });
+files.push('api/here.mjs'); // who else is in the world. It needs a Redis beside it on Vercel: see the top of that file
 for (const f of files) copyFileSync(join(game, f), join(out, f));
 console.log(`${files.length + 1} files in ${out}, for ${site}. Nothing has been put on the internet.`);

@@ -1,0 +1,75 @@
+/**
+ * Who is in the world, for the public page. One POST says where you are, and
+ * the answer is where everybody else is.
+ *
+ *   { id, p }      -> { here: [{ id, p }] }
+ *   { id }         -> the same, without joining: is anybody answering?
+ *   { id, gone }   -> goodbye
+ *
+ * It keeps no accounts, no addresses and no history. Somebody who stops asking
+ * is forgotten in seconds. Everything that comes in is taken to pieces and put
+ * together again from what is allowed, and `id` is never told to anybody else.
+ *
+ * Two copies of a Vercel function do not share memory, so there it needs a small
+ * Redis: add Upstash from Vercel's Storage tab, which sets the two names below.
+ * Without it the game is for one. tools/serve.mjs runs this same file, and uses
+ * its own memory.
+ */
+import { createHash } from 'node:crypto';
+
+const { env } = process;
+const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL, token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
+const STAY = 20000, MOST = 60, KEY = 'qt-here'; // how long somebody is here after they last said so, and how many fit
+export const EMOTES = ['wave', 'bow', 'laugh', 'dance', 'point', 'sweet'];
+
+const mine = new Map();
+const memory = {
+  async swap(id, row) { if (row) mine.set(id, row); return new Map(mine); },
+  async drop(ids) { for (const id of ids) mine.delete(id); },
+};
+async function redis(...lines) {
+  const r = await fetch(`${url}/pipeline`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: JSON.stringify(lines) });
+  if (!r.ok) throw new Error(`the store said ${r.status}`);
+  return (await r.json()).map((k) => k.result);
+}
+const store = url && token ? {
+  async swap(id, row) {
+    const out = await redis(...(row ? [['HSET', KEY, id, JSON.stringify(row)]] : []), ['HGETALL', KEY]), flat = out[out.length - 1] || [], all = new Map();
+    for (let i = 0; i < flat.length; i += 2) try { all.set(flat[i], JSON.parse(flat[i + 1])); } catch { /* not one of ours */ }
+    return all;
+  },
+  async drop(ids) { if (ids.length) await redis(['HDEL', KEY, ...ids]); },
+} : env.VERCEL ? null : memory;
+
+const whole = (n, most) => (Number.isInteger(n) && n >= 0 && n <= most ? n : 0);
+const word = (s, most) => (typeof s === 'string' && s.length <= most && /^[a-zA-Z]+$/.test(s) ? s : null);
+/** Only what the game needs, and only in the shapes it uses. */
+export function clean(p) {
+  if (!p || typeof p !== 'object') return null;
+  const m = word(p.m, 20), r = word(p.r, 12); if (!m || !r) return null;
+  const n = String(p.n || '').normalize('NFC').replace(/[^\p{L}\p{M}\d '’.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Stranger';
+  const out = { m, r, n, x: whole(p.x, 200), y: whole(p.y, 200), d: whole(p.d, 3), k: whole(p.k, 99), b: p.b ? 1 : 0 };
+  if (p.o && typeof p.o === 'object') out.o = Object.fromEntries(Object.entries(p.o).slice(0, 12).filter(([k]) => word(k, 12)).map(([k, v]) => [k, whole(v, 98)]));
+  if (Array.isArray(p.e) && EMOTES.includes(p.e[0])) out.e = [p.e[0], whole(p.e[1], 1e6)];
+  return out;
+}
+
+const say = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+const alias = (id) => createHash('sha256').update(id).digest('hex').slice(0, 12);
+export async function POST(request) {
+  if (!store) return say(503, { error: 'There is nowhere to remember who is here.' });
+  const from = request.headers.get('origin'); // another site has no business here
+  if (from && new URL(from).host !== (request.headers.get('x-forwarded-host') || request.headers.get('host'))) return say(403, { error: 'Not from there.' });
+  const text = await request.text(); let q;
+  if (text.length > 1000) return say(413, { error: 'Too long.' });
+  try { q = JSON.parse(text); } catch { return say(400, { error: 'Not JSON.' }); }
+  if (!q || !/^[a-f0-9]{24}$/.test(q.id)) return say(400, { error: 'No id.' });
+  try {
+    if (q.gone) { await store.drop([q.id]); return say(200, { here: [] }); }
+    const p = clean(q.p), now = Date.now(), all = await store.swap(q.id, p && { ...p, t: now }), here = [], old = [];
+    for (const [id, row] of all) if (!(now - row.t < STAY)) old.push(id); else if (id !== q.id) here.push([row.t, id, row]);
+    if (old.length) await store.drop(old);
+    here.sort((a, b) => b[0] - a[0]);
+    return say(200, { here: here.slice(0, MOST).map(([, id, { t, ...row }]) => ({ id: alias(id), p: row })) });
+  } catch (e) { console.error(e); return say(502, { error: 'Cannot remember who is here.' }); }
+}

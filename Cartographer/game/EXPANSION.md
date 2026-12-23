@@ -535,31 +535,30 @@ clothes are guesses.
 Asked for by Ash, 23 December. Simple for the first pass: you see the other
 players' characters walking about, and you can wave at them.
 
-**What is there now.** In the Claude artifact, everybody who has the page open
-at the same moment is in the world together. You see their character, as they
-made it, walking on the same map as you, with their name over it, and the status
-bar counts them. **Nobody has tried it with two real players yet.** It does not
-work in a local copy, and it would not work on the public page.
+**Built.** You see everybody else who is playing, walking about on the same map,
+with their name over them, and the status bar counts them. Walk up to one and
+press Space, or press E anywhere near them, for the emotes: wave, bow, laugh,
+dance, point, offer a sweet. It shows over your head for four seconds with a
+small sound, and if it was meant for somebody, they are told, and turn round.
 
-**First pass:**
+- **No typing.** The only words anybody else can put on your screen are the name
+  of their character.
+- **`here.js` is the one place that asks** who else is here. In the artifact, the
+  page's own room answers. Anywhere else, `api/here.mjs` does: a small service
+  that takes a position, gives back everybody else's, and forgets people twenty
+  seconds after they stop asking. No accounts, no addresses, no history.
+- `tools/serve.mjs` runs the same service, so two windows on a local copy can see
+  each other.
+- The party in the camp do not use emotes: their gestures are their players'.
 
-1. **Try it with two people**, in the artifact, and mend what turns up.
-2. **Emotes.** Walk up to another player and press the button that talks to
-   people. In place of words, there is a short list: wave, bow, laugh, dance,
-   point at something, offer a sweet. It shows over your head as a small picture
-   for a few seconds, and you turn to face each other.
-   - Everybody on the map sees it, with a small sound.
-   - They can answer from the same list. Nothing waits for them if they do not.
-   - No typing. Nothing has to be moderated, and nobody can be rude in it.
-   - The party in the camp do not use them: their gestures are their players'.
-3. **A place for the public page to do it.** A small service that passes on who
-   is where, and forgets it when they leave. It keeps no accounts and no
-   history. The game should ask for "who else is here" in one place, so that the
-   artifact and the public page can each answer in their own way.
+**Still to do:** two real people, on two machines, in the artifact or on the
+public page. It has been tried with two windows on one. On Vercel the service
+needs a small Redis to remember with (Storage, then Upstash; the free size is
+plenty), because two copies of a function there do not share memory. Without
+one, the game is quietly for one.
 
-**What it is made of.** An emote is one more field beside the position that is
-already sent, and it is checked as strictly as the rest: it has to be one from
-the list, or it is dropped. The pictures are the art session's.
+**To decide before it is public:** a character's name is typed by its player, so a
+stranger could be called something rude. Among the players that does not matter.
 
 **Not in the first pass:** trading, fighting side by side, shared jobs, and one
 clock for everybody. Each player has their own day and weather, so two people on
@@ -577,10 +576,8 @@ can play it and the address does not change.
   whole thing tiny. Vercel then serves that folder as it is.
 - Somebody with access to the domain has to add the DNS record that Vercel asks
   for.
-- **Other players will not appear there as it stands.** Seeing who else is in the
-  world uses a feature of the Claude artifact page. See
-  [Playing together](#playing-together). Until that is built, the public page is
-  a game for one.
+- **To see other players there**, add a small Redis in Vercel's Storage tab. See
+  [Playing together](#playing-together). Without it, it is a game for one.
 - The title, the description, the picture for when the link is shared and the
   icon are written in by the same script. The description says that this is the
   world of the Questing Time campaign. The credits are
@@ -664,8 +661,8 @@ and the chapters are added while they do.
 
 **Before the public page:**
 
-1. **[Playing together](#playing-together), first pass.** Emotes, then two
-   people try it, then a small service, so that it works on the public page too.
+1. **[Playing together](#playing-together).** Built. Two real people have to try
+   it.
 2. **Trickster.** The one ability that does nothing in the game yet. The Sheet
    says so.
 3. **Small ideas for places that are built:** Ellis's shop on the Red Line, and
