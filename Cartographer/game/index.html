@@ -99,6 +99,17 @@ kbd { font: 15px var(--small); color: var(--dim); }
 .panel.title, .panel.battle { max-width: none; }
 .panel.title { background: rgba(26, 18, 36, .86); justify-items: center; align-content: safe center; text-align: center; }
 .panel.title > * { max-width: 520px; }
+/* the front of it sits in the part of the view that landing.js keeps clear. fit() says where that is */
+.panel.title.front { inset: auto; left: calc(var(--clear-x) / var(--ui, 1)); top: calc(var(--clear-y) / var(--ui, 1)); width: calc(var(--clear-w) / var(--ui, 1)); height: calc(var(--clear-h) / var(--ui, 1));
+  padding: 4px; gap: 7px; background: none; border: 0; container-type: size; scrollbar-width: none; }
+.front .eyebrow, .front .kicker { color: #fff8ea; padding: 0 5px; text-wrap: balance; font: 15px/1.15 var(--small); text-shadow: 1px 0 #2a1c38, -1px 0 #2a1c38, 0 1px #2a1c38, 0 -1px #2a1c38, 1px 1px #2a1c38, -1px 1px #2a1c38, 1px -1px #2a1c38, -1px -1px #2a1c38, 0 2px #2a1c38; }
+.front .logo { font-size: min(17.4cqi, 72px); white-space: nowrap; text-shadow: 2px 2px 0 #5a1f47, 4px 4px 0 rgba(42, 28, 56, .55); }
+.front .acts { gap: 6px; }
+.front button, .front button.quiet { background: var(--plum-2); color: var(--ink); padding: 5px 11px; text-align: center; box-shadow: 0 2px 0 rgba(42, 28, 56, .5); }
+.front .more button { font: 15px var(--small); padding: 4px 8px; }
+@container (max-height: 250px) { .front .kicker { display: none; } }
+@container (max-height: 210px) { .front .eyebrow { display: none; } }
+@container (max-width: 200px) { .front .eyebrow { display: none; } .front button, .front button.quiet, .front .more button { font: 15px var(--small); padding: 4px 7px; } .front .acts { gap: 4px; } }
 .eyebrow { color: var(--butter); letter-spacing: .14em; text-transform: uppercase; font: 15px var(--small); }
 .logo { font-size: clamp(40px, 10vw, 80px); line-height: .9; color: var(--gum); text-shadow: 3px 3px 0 #5a1f47, 6px 6px 0 rgba(0, 0, 0, .35); }
 .panel.title .acts { justify-content: center; }
@@ -281,6 +292,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 <script src="rules.js"></script>
 <script src="atlas.js"></script>
 <script src="chart.js"></script>
+<script src="landing.js"></script>
 <script src="score.js"></script>
 <script src="sound.js"></script>
 <script src="world.js"></script>

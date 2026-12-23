@@ -452,7 +452,7 @@ walking, and as a portrait.
 
 ### The landing screen
 
-Now the title sits over a still view of the square. In its place: the whole city,
+**Built.** `landing.js` draws it. The title sits over the whole city,
 seen from a hilltop a long way off, with the party in the foreground looking out
 over it.
 
@@ -471,10 +471,9 @@ picture drifts slowly from side to side:
 It follows your clock. With no save it is evening, because that is when the
 windows come on.
 
-**The party**, each doing something that is already theirs. The person's player
-says yes to it, or changes it:
+**The party**, each doing something that is already theirs:
 
-| Who | What they might be doing | From |
+| Who | What they are doing | From |
 | --- | --- | --- |
 | Alistrassa | Cutting a rune, with her lens to it. Looks up at the College | Her sheet |
 | Bob | Sitting hunched in the robe, dropping ash. Once in a long while he stands up straight, and is enormous | His sheet: they have seen him do it once |
@@ -487,12 +486,19 @@ says yes to it, or changes it:
 Nobody speaks. All seven are here even though they are not together in the
 story: this is a picture of the party, not a place in the world.
 
+**Each player should see their own character here, and say yes or change it.**
+Ash agreed to that on 23 December. The game is shared only with the players for
+now, so it does not hold up the building, but it comes before the public page.
+Ask Ember's and Winkel's players first. Nobody had drawn either of them before,
+so Ember's hair colour, Winkel's hair and skin, and the colours of both their
+clothes are guesses.
+
 - The menu sits clear of the faces, and works on a phone held upright, where the
   picture crops to the city and whoever is nearest.
 - It holds still for anybody who has asked for less motion.
-- It draws in code like everything else. Most of it is the art agent's, with the
-  hour, the weather and the save handed over by `engine.js`.
-- One frame of it makes the picture for when the link is shared.
+- It draws in code like everything else. `engine.js` hands over the hour, the
+  weather, the moon and whether the bridge is mended.
+- Still to do: one frame of it makes the picture for when the link is shared.
 
 ### The public page
 
@@ -516,7 +522,8 @@ Before it goes up:
 1. John is happy for the game to be public, not only playable by the table.
 2. Each player is happy for their character, and their quotes from the logs, to
    be on a public page. Their permission so far is for how they look in the game.
-3. The save, the creator and the landing screen above are done.
+   That includes their pose on the landing screen.
+3. The save and the creator above are done.
 4. It has been played through on a real phone, and in Safari and Firefox.
 
 ## What the game leaves alone
@@ -566,8 +573,8 @@ Each new place brings its own music and background with it. The ideas under
 [Faces, names, light and comforts](#faces-names-light-and-comforts) have no step
 of their own yet.
 
-Then, when it is ready: **one save**, **the character creator**, **the landing
-screen** and **the public page**, in that order. See
+The **landing screen** is built. Then, when it is ready: **one save**, **the
+character creator** and **the public page**, in that order. See
 [The save, the player and the public page](#the-save-the-player-and-the-public-page).
 
 ## Decisions

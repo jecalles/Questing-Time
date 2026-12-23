@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   const STATS = ['pro', 'con', 'int', 'wis', 'cha', 'ins'];
@@ -112,7 +112,6 @@
   // ======================================================== time and the map
   const placeOf = (mapId) => W.maps[mapId].place[0];
   const at = (id) => CHART.where(W.places[id]);
-  /** What is falling on the map we are on. The title page keeps a clear sky. */
   const weatherNow = () => (S && mode !== 'title' ? WX.at(S.clock, cur) : null);
   const today = () => `Day ${CHART.dayOf(S.clock)}, ${CHART.partOf(S.clock)}`;
   /** Somebody mentioned these places. They go on in pencil, if they are not on already. */
@@ -182,6 +181,8 @@
     ctx.imageSmoothingEnabled = false;
     const room = Math.min(r.width / 980, r.height / 600);
     document.documentElement.style.setProperty('--ui', room >= 2 ? 2 : room >= 1.4 ? 1.5 : 1);
+    const box = LAND.clear(VW, VH);
+    for (const k of 'xywh') stage.style.setProperty('--clear-' + k, box[k] * SC + 'px');
   }
   // Full screen. Where the browser does not allow it, the game fills the page instead.
   const root = document.documentElement, isFull = () => root.classList.contains('full');
@@ -297,7 +298,7 @@
   }
   function drawWorld(t) {
     const m = cur;
-    const fx = mode === 'title' ? 17.5 * TS : P.px + 8, fy = mode === 'title' ? 10 * TS : P.py + 4;
+    const fx = P.px + 8, fy = P.py + 4;
     cam.x = m.w * TS <= VW ? (m.w * TS - VW) / 2 : Math.max(0, Math.min(m.w * TS - VW, fx - VW / 2));
     cam.y = m.h * TS <= VH ? (m.h * TS - VH) / 2 : Math.max(0, Math.min(m.h * TS - VH, fy - VH / 2));
     const cx = Math.round(cam.x), cy = Math.round(cam.y);
@@ -316,14 +317,14 @@
       p.px += (p.x * TS - p.px) * 0.2; p.py += (p.y * TS - p.py) * 0.2;
       things.push({ y: p.py + 13, draw: () => { ctx.globalAlpha = 0.92; blitChar(ctx, lookFor(p.r, p.k, false), p.d, 0, p.px - cx, p.py - cy); ctx.globalAlpha = 1; } });
     }
-    if (mode !== 'title') {
+    {
       const f = P.moving ? [1, 0, 2, 0][Math.floor(P.step) % 4] : 0;
       things.push({ y: P.py + 14, draw: () => blitChar(ctx, lookFor(S.race, S.kit, has('sunglasses')), P.dir, f, P.px - cx, P.py - cy) });
     }
     things.sort((a, b) => a.y - b.y);
     for (const th of things) th.draw();
     for (const [dx, dy, name] of over) ctx.drawImage(art[name], dx, dy);
-    drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, night: mode === 'title' ? realNight() : CHART.isNight(S.clock), hour: mode === 'title' ? new Date().getHours() : S.clock % 24, weather: weatherNow() });
+    drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, night: CHART.isNight(S.clock), hour: S.clock % 24, weather: weatherNow() });
     placeTags(cx, cy);
   }
 
@@ -1075,9 +1076,11 @@
   }
 
   // --------------------------------------------------------------- title
+  let view = {}; // what the hilltop looks out on: the day you left it, or an evening
   function title() {
     mode = 'title'; cur = maps.square; $('#hud').hidden = true;
     const saved = load();
+    view = saved ? { hour: saved.clock % 24, weather: WX.at(saved.clock, maps.square), moon: moonNow(saved), bridged: !!saved.flags.bridged } : { moon: moonNow() };
     openPanel('title', (el, done) => {
       const pickRace = (name) => {
         let chosen = 'human';
@@ -1091,6 +1094,7 @@
             h('p', { class: 'small', text: r.abilities.length ? r.abilities.map((a) => W.abilities[a].name).join(', ') : 'No racial abilities.' }));
         };
         const nameIn = h('input', { id: 'hero-name', type: 'text', maxlength: 16, autocomplete: 'off', value: name, 'aria-label': 'Your name' });
+        el.classList.remove('front');
         el.replaceChildren(h('h2', { text: 'Who reads the Board?' }),
           h('label', { for: 'hero-name', text: 'Name' }), nameIn,
           h('p', { class: 'kicker', text: 'Six stats, six dice, one of each. Your race sets the pattern.' }), grid, info,
@@ -1101,16 +1105,16 @@
         draw();
       };
       const front = (focus) => {
+        el.classList.add('front');
         el.replaceChildren(h('p', { class: 'eyebrow', text: 'A playable slice of' }), h('h1', { class: 'logo', text: 'Questing Time!' }),
         h('p', { class: 'kicker', text: 'A city that runs on magic, money and candy. Somebody has to clean up after the party.' }),
         h('div', { class: 'acts' },
           saved ? h('button', { type: 'button', text: `Continue as ${saved.name}`, onclick: () => { S = saved; done(); } }) : null,
           h('button', { type: 'button', class: saved ? 'quiet' : '', text: 'New adventurer', onclick: () => pickRace('') })),
-          h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet', 'data-k': 'help', text: 'How to play', onclick: help }), soundSwitch(front), fullSwitch(front)),
-          h('p', { class: 'small', text: `Current to ${W.asOf.label}.` }));
+          h('div', { class: 'acts more' }, h('button', { type: 'button', class: 'quiet', 'data-k': 'help', text: 'How to play', onclick: help }), soundSwitch(front), fullSwitch(front)));
         if (focus) el.querySelector(`[data-k="${focus}"]`).focus({ preventScroll: true });
       };
-      const help = () => { el.replaceChildren(h('h2', { text: 'How to play' }), ...howTo(), h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Back', onclick: () => front('help') }))); refocus(); };
+      const help = () => { el.classList.remove('front'); el.replaceChildren(h('h2', { text: 'How to play' }), ...howTo(), h('p', { class: 'small', text: `Current to ${W.asOf.label}.` }), h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Back', onclick: () => front('help') }))); refocus(); };
       front();
     }).then(begin);
   }
@@ -1135,9 +1139,9 @@
   const PHASES = ['New', 'Waxing', 'Full', 'Waning'];
   const realNight = () => { const hr = new Date().getHours(); return hr >= 19 || hr < 6; };
   /** Tonight's moon: one roll for each night of your own journey, or for each real night on the title page. */
-  function moonNow() {
-    const r = rngFrom(hash(S ? `moon-${S.seed}-${Math.floor((S.clock - 6) / 24)}` : `moon-${new Date().toDateString()}`));
-    const sign = Math.floor(r() * 12), rolled = Math.floor(r() * 4), here = S && W.maps[S.map].moon, phase = here != null ? here : rolled;
+  function moonNow(S0 = S) {
+    const r = rngFrom(hash(S0 ? `moon-${S0.seed}-${Math.floor((S0.clock - 6) / 24)}` : `moon-${new Date().toDateString()}`));
+    const sign = Math.floor(r() * 12), rolled = Math.floor(r() * 4), here = S0 && W.maps[S0.map].moon, phase = here != null ? here : rolled;
     return { phase, text: `${PHASES[phase]} moon in ${SIGNS[sign]}`, gives: `The moon gives: ${GIVES[sign]}` };
   }
   function drawMoonChip() {
@@ -1156,7 +1160,7 @@
   function soundScene() {
     SND.weather(weatherNow());
     const ask = { night: S ? CHART.isNight(S.clock) : realNight(), flags: S ? S.flags : {}, race: S ? S.race : null };
-    if (mode === 'title') return SND.scene('title', cur && cur.amb, ask);
+    if (mode === 'title') return SND.scene('title', 'fields', { ...ask, night: view.hour != null && CHART.isNight(view.hour) });
     if (mode === 'battle') return SND.scene(bat.f.def.music || 'fight', cur.amb, ask);
     SND.scene(cur.music, mode === 'map' ? 'paper' : cur.amb, ask);
   }
@@ -1285,7 +1289,7 @@
   function frame(t) {
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     if (mode === 'world') updateWorld(dt);
-    if (mode === 'battle' && bat) drawBattle(t); else if (mode === 'map' && chart) drawMap(t); else if (cur) drawWorld(t);
+    if (mode === 'title') LAND.draw(ctx, t, { VW, VH, ...view, still: reduced }); else if (mode === 'battle' && bat) drawBattle(t); else if (mode === 'map' && chart) drawMap(t); else if (cur) drawWorld(t);
     blink(t);
     if (cur && ticks++ % 15 === 0) soundScene();
     requestAnimationFrame(frame);

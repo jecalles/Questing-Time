@@ -17,6 +17,7 @@ There is no build step and nothing to install. These files make the page:
 | `codex.js` | The in-game Codex | Nobody. `tools/build-codex.mjs` writes it from the vault |
 | `rules.js` | Dice, checks and the zone fight, with no drawing in them | When the vault's Mechanics change |
 | `art.js` | Every picture, drawn in code | Whoever is working on the look |
+| `landing.js` | The view behind the title: the city from a hilltop, and the party | Whoever is working on the look |
 | `score.js` | Every tune, background and sound effect, as data | Whoever is adding a place |
 | `sound.js` | Plays the score | Rarely |
 | `atlas.js` | The Cartographer's map, small | Nobody. `tools/build-atlas.mjs` writes it |
