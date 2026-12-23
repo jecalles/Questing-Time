@@ -519,8 +519,8 @@ story: this is a picture of the party, not a place in the world.
 **Each player should see their own character here, and say yes or change it.**
 The players have approved how their characters look, provisionally (Ash, 23
 December), and will say if they want something changed.
-Ash agreed to that on 23 December. The game is shared only with the players for
-now, so it does not hold up the building, but it comes before the public page.
+Ash has put the page up on that, 23 December. Anybody who wants something changed
+or taken out only has to say so, and it goes.
 Ask Ember's and Winkel's players first. Nobody had drawn either of them before,
 so Ember's hair colour, Winkel's hair and skin, and the colours of both their
 clothes are guesses.
@@ -531,8 +531,8 @@ clothes are guesses.
 - It draws in code like everything else. `engine.js` hands over the hour, the
   weather, the moon and whether the bridge is mended.
 - `tools/build-pictures.mjs` makes one frame of it into `share.png`, the picture
-  for when the link is shared. It shows the players' characters, so it stays off
-  any public page until each of them has agreed.
+  for when the link is shared. It shows the players' characters, so it is made
+  again when one of them changes something.
 
 ### Playing together
 
@@ -555,14 +555,15 @@ small sound, and if it was meant for somebody, they are told, and turn round.
   each other.
 - The party in the camp do not use emotes: their gestures are their players'.
 
-**Still to do:** two real people, on two machines, in the artifact or on the
-public page. It has been tried with two windows on one. On Vercel the service
+Ash has tried it, 23 December: it works well.
+
+**Still to do:** the public page has no memory for it yet. On Vercel the service
 needs a small Redis to remember with (Storage, then Upstash; the free size is
 plenty), because two copies of a function there do not share memory. Without
 one, the game is quietly for one.
 
-**To decide before it is public:** a character's name is typed by its player, so a
-stranger could be called something rude. Among the players that does not matter.
+**Decided by Ash, 23 December:** no filter on names. A character's name is typed by
+its player, and what they type is what everybody sees.
 
 **Not in the first pass:** trading, fighting side by side, shared jobs, and one
 clock for everybody. Each player has their own day and weather, so two people on
@@ -570,35 +571,33 @@ one map can be there on different days. That is fine for waving.
 
 ### The public page
 
-When it is ready, put the game on Vercel, at `qt.aeldritch.com`, where anybody
-can play it and the address does not change.
+**It is up:** <https://questing-time.vercel.app>, since 23 December, on Ash's word.
+Anybody can play it. It is the Vercel project `questing-time`.
 
-- **The folder for it is ready to make**, and nothing has been put up:
-  `node game/tools/build-site.mjs <folder>`. It copies only what the page loads,
-  without `tools/` and the plans, and writes in what the artifact page adds by
-  itself: doctype, character set, and the line that stops a phone showing the
-  whole thing tiny. Vercel then serves that folder as it is.
-- Somebody with access to the domain has to add the DNS record that Vercel asks
-  for.
+- **To put up a new version:** `node game/tools/build-site.mjs <folder>
+  https://questing-time.vercel.app`, and then `npx vercel deploy --prod` in that
+  folder. The first time in a new folder, `npx vercel link` ties it to the project.
+  The script copies only what the page loads, without `tools/` and the plans, and
+  writes in what the artifact page adds by itself: doctype, character set, and the
+  line that stops a phone showing the whole thing tiny.
+- **The better address**, `qt.aeldritch.com`, waits for a DNS record. When it
+  works, give the script that address instead, so that shared links say it.
 - **To see other players there**, add a small Redis in Vercel's Storage tab. See
   [Playing together](#playing-together). Without it, it is a game for one.
 - The title, the description, the picture for when the link is shared and the
   icon are written in by the same script. The description says that this is the
-  world of the Questing Time campaign. The credits are
-  under Sheet, then Help: John as Dungeon Master, and Ash. John should see how
-  he is named before it goes up.
+  world of the Questing Time campaign. The credits are under Sheet, then Help:
+  John as Dungeon Master, and Ash.
 - Saves do not move over from the artifact page or a local copy, because a
-  browser keeps them by address.
+  browser keeps them by address. For the same reason they will not move from
+  this address to the better one, so it is best to move early.
 
-Before it goes up:
+Still to do:
 
-1. John is happy for the game to be public, not only playable by the table.
-2. Each player is happy for their character, and their quotes from the logs, to
-   be on a public page. Their approval so far is provisional, and is for how they
-   look in the game.
-   That includes their pose on the landing screen.
-3. The save and the creator above are done.
-4. It has been played through on a real phone, and in Safari and Firefox.
+1. John sees how he is named in the credits.
+2. Each player sees their own character, their quotes and their pose on the
+   landing screen. Their yes so far is provisional, and is for how they look.
+3. A real phone, Safari and Firefox.
 
 ## What the game leaves alone
 
@@ -664,21 +663,23 @@ character creator are built too.
 up.** Everything else is finished first, so that the players can start playing,
 and the chapters are added while they do.
 
-**Before the public page:**
+**Before the chapters:**
 
-1. **[Playing together](#playing-together).** Built. Two real people have to try
-   it.
+1. **[Playing together](#playing-together).** Built, and tried by Ash. The public
+   page needs its Redis.
 2. **Trickster.** Built. A lie is a Planned Action with advantage, for a Fey, in
    talk and in fights. Anybody can tell one.
 3. **Small ideas for places that are built.** Done: Ellis's shop, at the bottom
    of the square, with a job, "They are lovely", and an instrument for each of the
    Five Families in the City's waltz.
-4. **The party's own lines.** No player has been asked yet. See
+4. **The party's own lines.** A page for the players to fill in is drafted, with
+   what each character says now, a suggestion, and a box for their own words. Ash
+   is sharing it. Nothing from it goes in without that player's yes. See
    [The party](#the-party). A phrase for each of them in the camp's tune goes
    with this, if they like the idea.
 5. **Other machines.** A real phone, Safari and Firefox.
-6. **[The public page](#the-public-page).** It also waits for a yes from John and
-   from each player, and for a DNS record.
+6. **[The public page](#the-public-page).** Up, at questing-time.vercel.app. The
+   DNS record for the better address is still to do.
 
 **After it, one at a time, as the table gets there:** the Sharp Forest, and
 further down the caves. From then on people have saved games that matter, so a

@@ -3,9 +3,8 @@
  *
  *   node game/tools/build-site.mjs <folder> [https://the.address]
  *
- * It only writes a folder. Nothing goes on the internet from here, and nothing
- * should until the list under "The public page" in EXPANSION.md is ticked off:
- * John, and every player, have to say yes first.
+ * It only writes a folder. Nothing goes on the internet from here: how to put it
+ * up is under "The public page" in EXPANSION.md.
  *
  * index.html is written the way the artifact page wants it, with no doctype or
  * head. This writes them in, with what a link shows when somebody shares it,
