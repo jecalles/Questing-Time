@@ -12,7 +12,7 @@
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   const STATS = ['pro', 'con', 'int', 'wis', 'cha', 'ins'];
-  const { art, buildArt, blitChar, lookFor, drawGround, drawOver, drawFight, propAt, portrait, R, blob, hash, rngFrom } = window.QT_ART;
+  const { art, buildArt, blitChar, lookFor, drawGround, buildings = () => [], drawOver, drawFight, propAt, portrait, R, blob, hash, rngFrom } = window.QT_ART;
   const { STAT, PROACTIVE, d, roll, netMode, adjustDC } = window.QT_RULES;
   const HEALTH = ['Normal', 'Minor Damage', 'Major Damage', 'Critical Damage', 'Incapacitated', 'Dead'];
   const TIERS = ['Enemy', 'Misaligned', 'Neutral', 'Aligned', 'Ally'];
@@ -312,6 +312,8 @@
       if (c.o && !gone(c)) { const a = propAt(c.o, x, y, t) || (c.os && propAt(c.os, x, y, t)) || unpainted(); things.push({ y: y * TS + 15, draw: () => ctx.drawImage(a, x * TS - cx - (a.width === 32 ? 0 : (a.width - 16) / 2), y * TS - cy + 16 - a.height) }); }
       if (c.over) over.push([dx, dy, c.over]);
     }
+    // Houses stand among them, so that you can be behind one.
+    for (const b of buildings(m)) if (b.x < cx + VW && b.x + b.w > cx && b.top < cy + VH && b.top + b.h > cy) things.push({ y: b.y, draw: () => b.draw(ctx, cx, cy) });
     for (const n of m.npcs) if (here(n)) { const px = n.px == null ? n.x * TS : n.px, py = n.py == null ? n.y * TS : n.py; things.push({ y: py + 14, draw: () => figure(n, Math.round(px) - cx, Math.round(py) - cy) }); }
     for (const p of peers.values()) if (p.m === m.id) {
       p.px += (p.x * TS - p.px) * 0.2; p.py += (p.y * TS - p.py) * 0.2;

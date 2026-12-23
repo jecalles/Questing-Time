@@ -906,7 +906,43 @@ window.QT_ART = (() => {
     }
     return snowHouses.get(from);
   }
-  function houseCell(ctx, h, i, j, dx, dy) { ctx.drawImage(sky.kind === 'snow' && sky.amount > 0.3 ? snowHouse(h) : houseArt(h), (i - h.x + 1) * 16, (j - h.y + 1) * 16, 16, 16, dx, dy, 16, 16); }
+  const houseNow = (h) => (sky.kind === 'snow' && sky.amount > 0.3 ? snowHouse(h) : houseArt(h));
+  /** What is set into a wall: the door, a window, a shop front. `h` is the house, counted from this cell. */
+  function fitting(ctx, g, h, dx, dy) {
+    if (g === 'wall_ware') { const k = rnd2(h.x + 40, h.y + h.w), f = fits['ware' + (k > 0.72 ? 1 : k > 0.4 ? 2 : 0)], cut = h.y + h.rh === 0 ? 10 : 0; ctx.drawImage(f, 0, cut, 16, 16 - cut, dx, dy + cut, 16, 16 - cut); return; }
+    const f = g === 'door' ? fits.door : g === 'spiredoor' ? fits.spiredoor : g === 'spirewin' ? fits.spirewin : g === 'wall_window' ? (h.kind === 'roof_thatch' ? fits.window : fits.citywindow) : g === 'wall_boarded' && -h.x & 1 ? fits.boarded : g === 'wall_shop' ? fits.shop : null;
+    if (f) ctx.drawImage(f, dx, dy);
+  }
+  const bodies = new Map(), built = new WeakMap();
+  /** A house without the shade it throws, which stays on the ground. */
+  function houseBody(h) {
+    const from = houseNow(h);
+    if (!bodies.has(from)) {
+      const c = cvs(from.width, from.height), g = c.getContext('2d'), im = from.getContext('2d').getImageData(0, 0, from.width, from.height);
+      for (let i = 3; i < im.data.length; i += 4) if (im.data[i] < 250) im.data[i] = 0;
+      g.putImageData(im, 0, 0); bodies.set(from, c);
+    }
+    return bodies.get(from);
+  }
+  /** The houses of a map as things that stand on it. The ground has them too, but engine.js draws these again in
+      order with the people and the bushes, so whatever is behind a house is behind it. `y` is where it stands:
+      a little short of its own bottom edge, so that somebody in the doorway is in front. */
+  function buildings(m) {
+    if (built.has(m)) return built.get(m);
+    const list = [], g = (x, y) => (m.cells[y] && m.cells[y][x] ? m.cells[y][x].g : '');
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+      const k = g(x, y); if (!ROOFS[k] || g(x - 1, y) === k || g(x, y - 1) === k) continue;
+      const h = houseAt((i, j) => (m.cells[y + j] || [])[x + i], 0, 0), set = [];
+      for (let j = h.rh; j < h.rh + h.wh; j++) for (let i = 0; i < h.w; i++) set.push([i, j, g(x + i, y + j)]);
+      list.push({ x: (x - 1) * 16, top: (y - 1) * 16, w: (h.w + 2) * 16, h: (h.rh + h.wh + 2) * 16, y: (y + h.rh + h.wh - 1) * 16 + 8, draw(ctx, cx, cy) {
+        ctx.drawImage(houseBody(h), (x - 1) * 16 - cx, (y - 1) * 16 - cy);
+        for (const [i, j, w] of set) fitting(ctx, w, { ...h, x: -i, y: -j }, (x + i) * 16 - cx, (y + j) * 16 - cy);
+      } });
+    }
+    built.set(m, list);
+    return list;
+  }
+  function houseCell(ctx, h, i, j, dx, dy) { ctx.drawImage(houseNow(h), (i - h.x + 1) * 16, (j - h.y + 1) * 16, 16, 16, dx, dy, 16, 16); }
   function tile(name, w, hh, fn) {
     const c = cvs(w, hh), g = c.getContext('2d', { willReadFrequently: true });
     fn(g, rngFrom(hash(name)));
@@ -2396,9 +2432,7 @@ window.QT_ART = (() => {
       if (h) {
         if (ROOFS[h.kind].spire) { const n = [near(0, h.y - 1), near(h.x - 1, 0), near(h.x + h.w, 0)].find((q) => q && GROUND[q.g]); const under = n ? n.g : 'quadstone'; ctx.drawImage(groundTile(under, x, y, null), dx, dy); if (sky.amount > 0.25) lying(ctx, under, x, y, dx, dy, still ? 0 : t, near); } // there is sky round a spire, so there has to be ground behind it
         houseCell(ctx, h, 0, 0, dx, dy);
-        const f = c.g === 'door' ? fits.door : c.g === 'spiredoor' ? fits.spiredoor : c.g === 'spirewin' ? fits.spirewin : c.g === 'wall_window' ? (h.kind === 'roof_thatch' ? fits.window : fits.citywindow) : c.g === 'wall_boarded' && -h.x & 1 ? fits.boarded : c.g === 'wall_shop' ? fits.shop : null;
-        if (c.g === 'wall_ware') { const k = rnd2(h.x + 40, h.y + h.w), f = fits['ware' + (k > 0.72 ? 1 : k > 0.4 ? 2 : 0)], cut = h.y + h.rh === 0 ? 10 : 0; ctx.drawImage(f, 0, cut, 16, 16 - cut, dx, dy + cut, 16, 16 - cut); return; }
-        if (f) ctx.drawImage(f, dx, dy);
+        fitting(ctx, c.g, h, dx, dy);
         return;
       }
     }
@@ -2787,5 +2821,5 @@ window.QT_ART = (() => {
   // The brushes, for landing.js, so that the hilltop is painted with the same hand.
   const kit = { cvs, rgb, mix, tones, selout, foliage, glow, drift, lay, fall, lightAt, lampsAt, rnd2, PAL, SLATE, ASHLAR, BONE };
 
-  return { art, buildArt, propAt, portrait, blitChar, lookFor, drawGround, drawOver, drawFight, icon, R, blob, hash, rngFrom, kit };
+  return { art, buildArt, propAt, portrait, blitChar, lookFor, drawGround, buildings, drawOver, drawFight, icon, R, blob, hash, rngFrom, kit };
 })();
