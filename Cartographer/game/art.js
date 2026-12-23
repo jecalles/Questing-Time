@@ -209,10 +209,11 @@ window.QT_ART = (() => {
   const NAMES = ['grass', 'grass2', 'darkturf', 'road', 'cobble', 'cobble2', 'brick', 'water', 'bridge', 'crops', 'wheat', 'floor', 'floor_broken', 'hole', 'rug', 'mat', 'void', 'wallcap', 'wallface', 'wallshelf',
     'wall', 'wall_window', 'wall_boarded', 'door', 'roof_thatch', 'roof_drum', 'roof_store', 'roof_pink', 'roof_mustard', 'roof_faded',
     'rlstreet', 'yard', 'track', 'wall_shop', 'wall_ware', 'roof_rl1', 'roof_rl2', 'roof_ware',
-    'crater', 'quadstone', 'plug', 'carpet', 'woodhall', 'labfloor', 'arenafloor', 'roof_spire', 'spirewall', 'spiredoor', 'spirewin'];
+    'crater', 'quadstone', 'plug', 'carpet', 'woodhall', 'labfloor', 'arenafloor', 'roof_spire', 'spirewall', 'spiredoor', 'spirewin',
+    'stationfloor', 'platform', 'wall_station', 'stationglass', 'cabbages', 'onions'];
   const only = (...n) => Object.fromEntries(n.map((k) => [k, 1]));
   const allBut = (...n) => Object.fromEntries(NAMES.filter((k) => !n.includes(k)).map((k) => [k, 1]));
-  const SAND = only('road'), BRIDGE = only('bridge'), WATER = only('water'), INWALL = only('wallface', 'wallshelf'), CAPS = only('wallcap', 'void');
+  const SAND = only('road'), BRIDGE = only('bridge'), WATER = only('water'), INWALL = only('wallface', 'wallshelf'), CAPS = only('wallcap', 'void'), STATION = only('wall_station', 'stationglass');
 
   /** Rounded stones, packed. Each has its own tone and is lit from the top left. */
   function paintStones(g, wx, wy, ramp, size = 8) {
@@ -498,6 +499,86 @@ window.QT_ART = (() => {
     shade(g, m);
   }
 
+  // the railway
+  const HALL = ['#8f7f98', '#c4b4bc', '#dccfcc', '#ece2d8', '#fbf6ea'], IRON = ['#2c5560', '#3f7c80', '#6aa9a2', '#a8d8c8'];
+  /** The Station floor: big pale slabs with a dark stone let in at each corner, polished until the roof shows in it. */
+  function paintHall(g, wx, wy, m) {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const X = wx + x, Y = wy + y, u = Math.min(x, 15 - x), v = Math.min(y, 15 - y), odd = ((X >> 4) + (Y >> 4)) & 1, sheen = (X - Y + 256) & 63, t = low(X, Y);
+      const gem = (((X + 8) >> 4) + ((Y + 8) >> 4)) & 1 ? 9 : (x < 8 ? x : 15 - x) + (y < 8 ? y : 15 - y);
+      let c = odd ? mix(HALL[3], HALL[2], 0.6) : HALL[3];
+      if (sheen < 9 || (sheen > 12 && sheen < 15)) c = mix(c, HALL[4], 0.6); else if (t < 0.36) c = mix(c, HALL[1], 0.28);
+      if (x === 15 || y === 15) c = mix(HALL[1], HALL[2], 0.45); else if (u === 0 || v === 0) c = mix(c, HALL[4], 0.7);
+      if (gem < 3) c = x < 8 && y < 8 ? '#a690b4' : '#937ca6'; else if (gem === 3) c = mix(HALL[1], HALL[2], 0.4);
+      R(g, x, y, 1, 1, c);
+    }
+    shade(g, m);
+  }
+  /** A platform: worn flags, and where the rails are, a painted line, a pale lip and the drop. */
+  function paintPlatform(g, wx, wy, m, m2) {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const X = wx + x, Y = wy + y, row = Y >> 3, a = (X + (row & 1) * 8) & 127, i = a & 15, j = Y & 7, t = rnd2((a >> 4) + 31, row), v = fine(X, Y);
+      R(g, x, y, 1, 1, i === 15 || j === 7 ? HALL[1] : i === 0 || j === 0 ? HALL[3] : t > 0.7 ? mix(HALL[2], HALL[3], 0.6) : t < 0.22 ? mix(HALL[2], HALL[1], 0.5) : v > 0.74 ? mix(HALL[2], HALL[1], 0.4) : HALL[2]);
+    }
+    creep(g, m, wx, wy, HALL[0], null);
+    const paint = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) R(g, x + i, y + j, 1, 1, fine(wx + x + i, wy + y + j) > 0.8 ? HALL[2] : (w > h ? j : i) ? '#e8b84c' : '#fbdc84'); };
+    if (m2 & 1) { R(g, 0, 0, 16, 3, HALL[4]); R(g, 0, 2, 16, 1, HALL[1]); paint(0, 5, 16, 2); }
+    if (m2 & 4) { R(g, 0, 10, 16, 2, HALL[4]); R(g, 0, 12, 16, 4, HALL[0]); R(g, 0, 12, 16, 1, HALL[1]); R(g, 0, 15, 16, 1, '#4b3c58'); for (let x = 0; x < 16; x += 8) R(g, x + 7, 12, 1, 3, '#6c5c7c'); paint(0, 6, 16, 2); }
+    if (m2 & 8) { R(g, 0, 0, 2, 16, HALL[4]); R(g, 2, 0, 1, 16, HALL[1]); } if (m2 & 2) { R(g, 14, 0, 2, 16, HALL[4]); R(g, 13, 0, 1, 16, HALL[1]); }
+  }
+  /** A Station wall: its top where there is more wall below, and its face where there is not. */
+  function paintHallWall(g, wx, wy, m) {
+    if (m & 4) {
+      R(g, 0, 0, 16, 16, '#a596b4'); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (fine(wx + x, wy + y) > 0.7) R(g, x, y, 1, 1, '#b1a3be');
+      if (!(m & 8)) { R(g, 0, 0, 2, 16, HALL[4]); R(g, 2, 0, 1, 16, '#83739a'); } if (!(m & 2)) { R(g, 14, 0, 2, 16, HALL[1]); R(g, 13, 0, 1, 16, '#83739a'); }
+      if (!(m & 1)) { R(g, 0, 0, 16, 2, HALL[4]); R(g, 0, 2, 16, 1, '#83739a'); }
+      if (m & 2 && m & 8) { R(g, 0, 8, 16, 2, IRON[1]); R(g, 0, 8, 16, 1, IRON[3]); R(g, 0, 10, 16, 1, IRON[0]); for (const x of [3, 11]) R(g, x, 9, 1, 1, IRON[3]); R(g, 0, 12, 16, 4, HALL[3]); R(g, 0, 12, 16, 1, HALL[4]); for (let x = 1; x < 16; x += 4) R(g, x, 14, 2, 2, HALL[1]); } // the girder, and a row of teeth under it
+      return;
+    }
+    R(g, 0, 0, 16, 16, HALL[3]);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (fine(wx + x, wy + y) > 0.72) R(g, x, y, 1, 1, HALL[4]);
+    if (!(m & 1)) { R(g, 0, 0, 16, 3, '#a596b4'); R(g, 0, 0, 16, 1, HALL[4]); R(g, 0, 3, 16, 1, '#83739a'); } else R(g, 0, 0, 16, 1, HALL[1]);
+    R(g, 0, 10, 16, 1, IRON[0]); R(g, 0, 9, 16, 1, IRON[2]); R(g, 0, 11, 16, 4, IRON[1]); for (let x = 3; x < 16; x += 4) R(g, x, 11, 1, 4, IRON[0]); R(g, 0, 11, 16, 1, IRON[2]); R(g, 0, 15, 16, 1, '#4b3c58');
+    if (!(m & 8)) R(g, 0, 3, 1, 12, HALL[4]); if (!(m & 2)) R(g, 15, 3, 1, 12, HALL[0]);
+  }
+  /** The glass between the piers: green iron, and as much sky as they could get in. */
+  function paintHallGlass(g, wx, wy, m, m2) {
+    paintHallWall(g, wx, wy, m & ~4);
+    const l = !(m2 & 8), r = !(m2 & 2), top = m & 1 ? 1 : 4, bot = 13;
+    for (let y = top; y < bot; y++) for (let x = 0; x < 16; x++) {
+      const k = Math.min(l ? x : 99, r ? 15 - x : 99), bend = k < 8 ? 8 - Math.sqrt(Math.max(0, 64 - (8 - k) ** 2)) : 0, d = y - top - bend * 0.8;
+      if (d < 0 || k < 1) continue;
+      const X = wx + x, gl = (X + y * 2) & 31;
+      R(g, x, y, 1, 1, d < 1 || k < 2 || y === bot - 1 ? IRON[1] : (X & 7) === 0 || y === top + 6 ? IRON[2] : gl < 5 || gl === 7 ? '#eefaf6' : y < top + 4 ? '#8fc8e2' : y < top + 8 ? '#aedcea' : '#cbeaec');
+    }
+    R(g, 0, 13, 16, 1, HALL[4]); R(g, 0, 14, 16, 1, HALL[1]);
+  }
+  const furrows = (g, wx, wy) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const X = wx + x, Y = wy + y, k = Y & 15, v = fine(X, Y); R(g, x, y, 1, 1, k > 13 || k === 0 ? SOIL[0] : k < 3 ? SOIL[v > 0.5 ? 1 : 0] : k < 11 ? SOIL[v > 0.64 ? 3 : 2] : SOIL[v > 0.7 ? 2 : 1]); } };
+  const CABBAGE = ['#2f6a56', '#4c9560', '#7cbf6e', '#b4e08c', '#e6f8c0'], ONION = ['#7d4036', '#b26a38', '#dc9c48', '#f4c878', '#fff0c4'];
+  /** One cabbage: a tight pale heart, and the big leaves standing round it. */
+  function cabbage(g, cx, cy, q, a = 0) {
+    for (let i = 0; i < 6; i++) { const t = a + i * 1.047, x = cx + Math.cos(t) * q * 0.62, y = cy + Math.sin(t) * q * 0.5 + q * 0.12; blob(g, x, y, q * 0.62, q * 0.56, (X, Y, k) => (k > 0.7 ? (Y > cy ? CABBAGE[0] : CABBAGE[1]) : CABBAGE[Y > cy + q * 0.35 ? 1 : 2])); }
+    blob(g, cx, cy - q * 0.08, q * 0.66, q * 0.6, (X, Y, k) => (k > 0.8 && X + Y > cx + cy ? CABBAGE[1] : X + Y < cx + cy - q * 0.4 ? CABBAGE[4] : CABBAGE[3]));
+    const X = Math.round(cx), Y = Math.round(cy); R(g, X, Y - 1, 1, 3, CABBAGE[2]); if (q > 4) { R(g, X - 2, Y - 1, 2, 1, CABBAGE[2]); R(g, X + 1, Y, 2, 1, CABBAGE[2]); }
+  }
+  /** One onion. `tip` is the dry end of it, when that points up. */
+  function onion(g, cx, cy, q, tip) {
+    const X = Math.round(cx), Y = Math.round(cy); if (tip) { R(g, X, Math.round(cy - q) - 1, 1, 2, ONION[1]); }
+    blob(g, cx, cy, q, q * 0.95, (x, y, k) => (k > 0.66 ? (y > cy || x > cx + 1 ? ONION[0] : ONION[1]) : x + y < cx + cy - q * 0.45 ? ONION[4] : x > cx + q * 0.3 ? ONION[1] : x < cx - q * 0.1 ? ONION[3] : ONION[2]));
+  }
+  function paintCabbages(g, wx, wy, m) {
+    furrows(g, wx, wy); creep(g, m, wx, wy, SOIL[0], SOIL[1]);
+    const k = rnd2(wx + 3, wy + 7), q = 5.4 + k * 1.2; blob(g, 9, 11, q, 2.6, () => SOIL[0]); cabbage(g, 7.5, 7.5, q, k * 6);
+  }
+  function paintOnions(g, wx, wy, m) {
+    furrows(g, wx, wy); creep(g, m, wx, wy, SOIL[0], SOIL[1]);
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
+      const k = rnd2(wx + i * 5, wy + j * 9 + 2), x = 3 + i * 8, y = 6 + j * 8; if (m && depth(m, x + 1, y, wx, wy) < 2) continue;
+      R(g, x - 1, y + 1, 5, 1, SOIL[0]); R(g, x, y - 2, 3, 3, ONION[2]); R(g, x, y - 2, 1, 2, ONION[4]); R(g, x + 2, y - 1, 1, 2, ONION[1]);
+      R(g, x + 1, y - 6, 1, 4, '#5fae62'); R(g, x - 1, y - 5 - (k > 0.5 ? 1 : 0), 1, 3, '#8fd47a'); R(g, x, y - 3, 1, 1, '#8fd47a'); R(g, x + 3, y - 5, 1, 2, '#3f8a58'); R(g, x + 2, y - 3, 1, 1, '#3f8a58'); if (k > 0.7) R(g, x + 4, y - 4, 1, 1, '#3f8a58');
+    }
+  }
+
   // What has happened to a floor. The floor itself comes round again every eight
   // cells, so these are put down by the cell and never line up.
   const MARKS = {
@@ -553,6 +634,12 @@ window.QT_ART = (() => {
     woodhall: { id: 27, joins: INWALL, paint: paintWoodhall },
     labfloor: { id: 28, joins: INWALL, paint: paintLabfloor },
     arenafloor: { id: 29, joins: INWALL, paint: paintArena },
+    stationfloor: { id: 30, joins: STATION, paint: paintHall },
+    platform: { id: 31, joins: TURF, also: only('track'), paint: paintPlatform },
+    wall_station: { id: 32, joins: STATION, paint: paintHallWall },
+    stationglass: { id: 33, joins: STATION, also: only('stationglass'), paint: paintHallGlass },
+    cabbages: { id: 34, joins: allBut('cabbages'), paint: paintCabbages },
+    onions: { id: 35, joins: allBut('onions'), paint: paintOnions },
     crater: { id: 25, joins: allBut('crater'), also: TURF, paint: paintCrater },
   };
   const kept = new Map();
@@ -744,16 +831,16 @@ window.QT_ART = (() => {
   }
 
   // What drawOver was last told, for the ground, the props and fights, which are not told themselves.
-  const sky = { hour: 12, kind: '', amount: 0 };
+  const sky = { hour: 12, kind: '', amount: 0, roofed: false };
   /** Which way and how far things throw a shadow: longer near dawn and dusk, west in the morning and east in the evening. 0 is none. */
   function slant() {
-    const h = sky.hour;
+    const h = sky.hour; if (sky.roofed) return 0;
     if (sky.kind === 'rain' || sky.kind === 'storm' || sky.kind === 'snow') return 0;
     if (h >= 6.4 && h < 10.4) return h < 7.6 ? -3 : h < 9 ? -2 : -1;
     if (h >= 15 && h < 19.2) return h > 17.8 ? 3 : h > 16.4 ? 2 : 1;
     return 0;
   }
-  const LONG = { tree: 1, squirreltree: 1, bush: 1, lamp: 1, sign: 1, pylon: 1, hay: 1, barrel: 1, crate: 1, reeds: 1, rick: 1, rickgoose: 1 };
+  const LONG = { tree: 1, squirreltree: 1, bush: 1, lamp: 1, sign: 1, pylon: 1, hay: 1, barrel: 1, crate: 1, reeds: 1, rick: 1, rickgoose: 1, meetingbell: 1, postbox: 1, onionrack: 1 };
   const cast = new WeakMap(), white = new WeakMap();
   /** The same picture with its long shadow on the ground beside it. Wider by the same on both sides, so it stands where it did. */
   function withShadow(c, n) {
@@ -793,8 +880,8 @@ window.QT_ART = (() => {
     const n = LONG[name] ? slant() : 0;
     return n && c.width !== 32 ? withShadow(c, n) : c;
   }
-  const MOVES = { campfire: 130, candles: 240, cargocar: 620, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110 }; // the ones that move, and how long each picture is up
-  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1 };
+  const MOVES = { campfire: 130, candles: 240, cargocar: 620, cabbagecar: 620, onioncar: 620, coach: 700, departures: 850, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110 }; // the ones that move, and how long each picture is up
+  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1, cabbageheap: 1, luggage: 1, scales: 1 };
   function pose(name, x, y, t) {
     if (name === 'fence') return fences[fenceRun] || art.fence;
     if (name === 'stall' && vary.stallshut && (sky.hour >= 20.5 || sky.hour < 6.5)) return vary.stallshut[0][0];
@@ -1237,14 +1324,19 @@ window.QT_ART = (() => {
       for (const [x, y, c] of [[0, 3, 0], [4, 1, 1], [8, 4, 0], [12, 2, 1]]) { const a = c ? '#8c6a5e' : '#9d7a68'; R(g, x, y, 4, 38 - y, a); R(g, x + 1, y - 1, 2, 1, a); R(g, x, y, 1, 38 - y, '#bd9a80'); R(g, x + 3, y, 1, 38 - y, '#5e444c'); R(g, x + 1, 15, 1, 1, '#3f2e40'); R(g, x + 1, 32, 1, 1, '#3f2e40'); }
       R(g, 5, 22, 1, 5, '#6b4e52'); R(g, 10, 8, 1, 6, '#6b4e52'); R(g, 9, 26, 2, 2, '#4a3444');
     }); { const g = art.tallfence.getContext('2d'); g.globalCompositeOperation = 'destination-over'; R(g, 0, 38, 16, 3, SHADOW); g.globalCompositeOperation = 'source-over'; }
-    moving('cargocar', 2, 54, 40, (g, f) => { // an open stone basin, riding on nothing
-      const S = ['#565070', '#7a7390', '#9d96ac', '#c2bcc8', '#e0dade'], y0 = f;
+    const basin = (g, y0) => { // an open stone basin, riding on nothing
+      const S = ['#565070', '#7a7390', '#9d96ac', '#c2bcc8', '#e0dade'];
       blob(g, 26, 14 + y0, 24, 9, (x, y, k) => (k > 0.74 ? S[y < 14 + y0 ? 3 : 4] : k > 0.6 ? S[0] : y < 13 + y0 ? '#37304c' : y < 17 + y0 ? '#4a4260' : '#5f5774'));
       for (let x = 2; x < 51; x++) { const u = (x - 26) / 24.2, d = Math.sqrt(Math.max(0, 1 - u * u)), a = Math.round(14 + y0 + d * 9), b = Math.round(21 + y0 + d * 9); for (let y = a; y < b; y++) R(g, x, y, 1, 1, y === a ? S[4] : y >= b - 2 ? S[0] : pick4(S, 2.7 - u * 1.1 - (y - a) * 0.12 + (rnd2(x >> 1, y) - 0.5) * 0.7)); }
       for (let i = 0; i < 9; i++) { const x = 9 + i * 4, d = Math.round(Math.sqrt(1 - ((x - 26) / 24.2) ** 2) * 9), y = 18 + y0 + d; R(g, x, y, 2, 3, RUNE[0]); R(g, x + (i & 1), y + (i % 3), 1, 1, RUNE[2]); R(g, x + ((i + 1) & 1), y + ((i + 1) % 3), 1, 1, RUNE[1]); }
       R(g, 12, 19 + y0, 1, 5, S[0]); R(g, 13, 22 + y0, 1, 4, S[0]);
-    });
-    for (const c of vary.cargocar) { const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-over'; blob(g, 26, 34, 17, 2.4, (x) => (x % 5 < 2 ? 'rgba(190,232,255,.75)' : 'rgba(95,180,255,.5)')); blob(g, 26, 34, 24, 4.6, () => SHADOW); g.globalCompositeOperation = 'source-over'; }
+    };
+    const lifted = (name, dy) => { for (const c of vary[name]) { const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-over'; blob(g, 26, 34 + dy, 17, 2.4, (x) => (x % 5 < 2 ? 'rgba(190,232,255,.75)' : 'rgba(95,180,255,.5)')); blob(g, 26, 34 + dy, 24, 4.6, () => SHADOW); g.globalCompositeOperation = 'source-over'; } };
+    moving('cargocar', 2, 54, 40, (g, f) => basin(g, f)); lifted('cargocar', 0);
+    // The same car, heaped. The heap goes in the basin, so it is painted back to front inside the rim.
+    const heaped = (name, one, rows) => { moving(name, 2, 54, 54, (g, f) => { basin(g, f + 14); for (const [y, half, q, n] of rows) for (let i = 0; i < n; i++) { const x = 26 + (n > 1 ? (i / (n - 1)) * 2 - 1 : 0) * half; one(g, x + (rnd2(i, y) - 0.5) * 1.4, y + f + (rnd2(y, i) - 0.5) * 1.6, q, n < 5 ? i + y : 0); } }); lifted(name, 14); };
+    heaped('cabbagecar', cabbage, [[20, 13, 5, 4], [14, 8, 5, 3], [24, 18, 5, 5], [18, 11, 5.4, 3], [11, 0, 5, 1], [28, 14, 5.4, 4]]);
+    heaped('onioncar', onion, [[10, 3, 4, 2], [14, 9, 4, 4], [18, 14, 4, 5], [22, 18, 4, 6], [26, 16, 4.2, 5], [30, 10, 4.2, 4]]);
     sprite('chains', 18, 14, (g) => {
       const link = (x, y, flat) => { if (flat) { R(g, x, y, 4, 3, '#8a7c88'); R(g, x + 1, y + 1, 2, 1, '#4a3c50'); R(g, x, y, 4, 1, '#c0b0b0'); } else { R(g, x, y, 2, 4, '#7a5a54'); R(g, x, y, 1, 4, '#b08070'); } };
       for (const [x, y, k] of [[2, 9, 1], [5, 7, 0], [6, 9, 1], [9, 8, 0], [10, 9, 1], [13, 7, 0], [4, 5, 1], [7, 4, 0], [8, 5, 1], [11, 4, 0], [6, 2, 1]]) link(x, y, k);
@@ -1462,6 +1554,79 @@ window.QT_ART = (() => {
     sprite('shortbread', 20, 28, (g) => { // fresh, and nobody to eat it
       stand(g); blob(g, 9.5, 12.6, 6.6, 2.6, (x, y, k) => (k > 0.7 ? '#c3d2ea' : '#ffffff')); for (const [x, y] of [[5, 10], [9, 10], [13, 10], [7, 8], [11, 8], [9, 6]]) { R(g, x - 1, y, 4, 3, '#e8bc74'); R(g, x - 1, y, 4, 1, '#fbe2a8'); R(g, x - 1, y + 2, 4, 1, '#b98448'); R(g, x, y + 1, 1, 1, '#b98448'); R(g, x + 2, y + 1, 1, 1, '#b98448'); }
     }, [10.5, 25, 7, 1.5]);
+
+    // -------------------------------------------------- the railway
+    { // Three by five, for the one board in the City that has to be read. Each row of a letter is three bits.
+      const ABC = { A: [2, 5, 7, 5, 5], D: [6, 5, 5, 5, 6], E: [7, 4, 6, 4, 7], H: [5, 5, 7, 5, 5], I: [7, 2, 2, 2, 7], M: [5, 7, 7, 5, 5], N: [6, 5, 5, 5, 5], O: [7, 5, 5, 5, 7], R: [6, 5, 6, 5, 5], S: [7, 4, 7, 1, 7], T: [7, 2, 2, 2, 2], W: [5, 5, 7, 7, 5], '.': [0, 0, 0, 0, 2] };
+      const LINES = ['WEST  ON TIME', 'NORTH ON TIME', 'EAST  ON TIME', 'SEASIDE   OH.'];
+      moving('departures', 8, 62, 52, (g, f) => {
+        for (const x of [8, 51]) { R(g, x, 40, 3, 11, IRON[1]); R(g, x, 40, 1, 11, IRON[2]); R(g, x - 1, 49, 5, 2, IRON[0]); }
+        R(g, 1, 4, 60, 38, IRON[0]); R(g, 2, 5, 58, 36, IRON[1]); R(g, 1, 4, 60, 1, IRON[3]); R(g, 1, 5, 1, 36, IRON[2]); R(g, 3, 9, 56, 31, '#241a30');
+        R(g, 22, 0, 18, 9, IRON[1]); R(g, 22, 0, 18, 1, IRON[3]); blob(g, 30.5, 4.5, 3.8, 3.8, (x, y, k) => (k > 0.72 ? '#e2b04a' : '#fff8e4')); R(g, 30, 2, 1, 3, '#3a2440'); R(g, 31, 4, 2, 1, '#3a2440'); // a clock, which is right
+        LINES.forEach((line, n) => [...line].forEach((ch, i) => {
+          const x = 5 + i * 4, y = 10 + n * 7 + (n === 3 ? 1 : 0), late = n === 3, turning = f === 3 + (i & 1) && n === 3 && i > 8 || f === 6 && n === 1 && i > 5; R(g, x - 1, y, 3, 6, '#3a2e48'); if (turning) { R(g, x - 1, y + 2, 3, 2, '#7a6c88'); return; }
+          (ABC[ch] || []).forEach((row, j) => { for (let b = 0; b < 3; b++) if (row & (4 >> b)) R(g, x - 1 + b, y + j, 1, 1, late ? '#ff9a72' : i < 6 ? '#fff2cc' : '#a8e4b4'); });
+        }));
+        R(g, 3, 38, 56, 1, '#4a3c58');
+      }, [32, 49.6, 27, 2]);
+    }
+    sprite('pigeonholes', 54, 46, (g, r) => { // everything the City could not deliver, floor to ceiling
+      R(g, 1, 0, 52, 44, T[1]); R(g, 0, 0, 54, 3, T[2]); R(g, 0, 0, 54, 1, T[3]); R(g, 1, 3, 1, 41, T[2]); R(g, 0, 42, 54, 3, T[2]); R(g, 0, 42, 54, 1, T[3]); R(g, 0, 44, 54, 1, T[0]);
+      const post2 = ['#f6ead0', '#e2cfae', '#f3b6c8', '#b8d6ee'], env = (x, y, w, hh, c) => { R(g, x, y, w, hh, c); R(g, x, y + hh - 1, w, 1, mix(c, '#7a5a80', 0.4)); R(g, x + w - 1, y, 1, hh, mix(c, '#7a5a80', 0.25)); };
+      for (let y = 4; y < 40; y += 9) for (let x = 3; x < 48; x += 8) {
+        R(g, x, y, 7, 8, '#3f2740'); R(g, x, y, 7, 1, '#2c1a30'); const k = r(), n = 2 + ((r() * 3) | 0);
+        if (k < 0.5) for (let i = 0; i < n; i++) R(g, x + (i & 1), y + 7 - i * 2, 6, 1, post2[i & 1]); // lying flat, tied up
+        else if (k < 0.85) for (let i = 0; i < 3; i++) { R(g, x + i * 2, y + 2 + (i === 1 ? 1 : 0), 2, 6, post2[i === 2 ? 1 : r() > 0.8 ? 2 : 0]); R(g, x + i * 2 + 1, y + 2 + (i === 1 ? 1 : 0), 1, 6, '#b9a08e'); } // on end
+        else { env(x + 1, y + 3, 6, 6, post2[r() > 0.6 ? 3 : 0]); R(g, x + 3, y + 5, 2, 2, '#d9566a'); } // on its way out
+        if (k < 0.5 && n > 3) R(g, x + 3, y + 1, 1, 7, '#c0566e');
+      }
+      for (const [x, y, c] of [[3, 41, 0], [12, 42, 1], [30, 41, 3], [42, 42, 0]]) env(x, y, 6, 3, post2[c]);
+    }, [28, 44.4, 25, 1.4]);
+    sprite('bench', 24, 22, (g) => { // slats, polished by people waiting
+      for (const x of [2, 19]) { R(g, x, 3, 3, 16, IRON[1]); R(g, x, 3, 1, 16, IRON[2]); R(g, x + 2, 12, 1, 8, IRON[0]); R(g, x - 1, 19, 4, 1, IRON[0]); } for (const y of [3, 6, 9]) { R(g, 2, y, 20, 2, y === 3 ? T[3] : T[2]); R(g, 2, y, 20, 1, topL); R(g, 2, y + 2, 20, 1, T[0]); }
+      R(g, 1, 12, 22, 4, topT); R(g, 1, 12, 22, 1, topL); R(g, 1, 14, 22, 1, '#c08a58'); R(g, 1, 16, 22, 1, T[1]); for (const x of [1, 20]) { R(g, x, 9, 3, 1, IRON[3]); R(g, x + 1, 10, 1, 2, IRON[1]); }
+    }, [13, 20, 11, 1.6]);
+    sprite('luggage', 24, 28, (g) => { // three cases, a hatbox, and somebody's net
+      const box = (x, y, w, h, c) => { R(g, x, y, w, h, c[1]); R(g, x, y, w, 1, c[3]); R(g, x, y + 1, 1, h - 1, c[2]); R(g, x + w - 1, y + 1, 1, h - 1, c[0]); R(g, x, y + h - 1, w, 1, c[0]); for (const i of [3, w - 5]) { R(g, x + i, y, 2, h, c[0]); R(g, x + i, y + 2, 2, 1, '#ffe08a'); } };
+      box(2, 17, 19, 9, ['#5c3436', '#965848', '#b87858', '#e0a878']); R(g, 9, 16, 5, 1, '#5c3436'); box(4, 10, 15, 7, ['#2c5560', '#3f8a90', '#66b0ac', '#aee0d0']); R(g, 9, 13, 3, 2, '#fff2cc'); R(g, 13, 19, 4, 3, '#f3b6c8'); R(g, 14, 20, 2, 1, '#d9566a');
+      blob(g, 11, 8, 6, 2.6, () => '#b85c86'); R(g, 5, 4, 13, 4, '#e88ab0'); for (let x = 6; x < 18; x += 3) R(g, x, 4, 1, 5, '#fff0f4'); blob(g, 11, 4, 6.4, 2.6, (x, y, k) => (k > 0.72 ? '#c9709a' : '#ffc4d8')); R(g, 9, 2, 5, 2, '#8a5ac0'); R(g, 11, 1, 1, 3, '#c0a0f0');
+      R(g, 21, 2, 1, 23, T[2]); blob(g, 20.5, 3, 2.6, 3, (x, y, k) => (k > 0.5 ? T[1] : (x + y) & 1 ? '#fff6ea' : null));
+    }, [13, 25.6, 10.5, 1.8]);
+    moving('coach', 2, 66, 58, (g, f) => { // the only car in the country with a roof
+      const y0 = f, S = ['#565070', '#7a7390', '#9d96ac', '#c2bcc8', '#e0dade'], BL = ['#2f6a94', '#4a93bc', '#7cc0da', '#c0e8f0'], cx = 32;
+      const edge = (u, q) => Math.sqrt(Math.max(0, 1 - u * u)) * q;
+      for (let x = 3; x < 62; x++) { const d = Math.round(edge((x - cx) / 30.5, 8)), t = 33 + y0 - d, b = 33 + y0 + d; R(g, x, t, 1, b - t, '#4a4260'); } // the floor, seen past the seats
+      for (const [y, n, c] of [[21, 6, 0], [28, 6, 1]]) for (let i = 0; i < n; i++) { const x = 9 + i * 8, C = ['#7a2f58', '#b04c80', '#e08ab0']; R(g, x, y + y0, 6, 8, C[1]); R(g, x, y + y0, 6, 1, C[2]); R(g, x + 5, y + y0 + 1, 1, 7, C[0]); R(g, x + 1, y + y0 + 5, 5, 3, C[c ? 2 : 1]); R(g, x + 2, y + y0 + 2, 2, 1, '#ffe08a'); } // two rows, all facing the sea
+      for (let x = 2; x < 63; x++) { const u = (x - cx) / 30.6, d = edge(u, 9), a = Math.round(31 + y0 + d), b = Math.round(39 + y0 + d); for (let y = a; y < b; y++) R(g, x, y, 1, 1, y === a ? S[4] : y >= b - 2 ? S[0] : pick4(S, 2.7 - u * 1.1 - (y - a) * 0.12 + (rnd2(x >> 1, y) - 0.5) * 0.7)); if (a + 2 < b) R(g, x, a + 1, 1, 2, x % 6 < 3 ? BL[2] : BL[3]); }
+      for (let i = 0; i < 11; i++) { const x = 11 + i * 4, y = Math.round(35 + y0 + edge((x - cx) / 30.6, 9)); R(g, x, y, 2, 3, RUNE[0]); R(g, x + (i & 1), y + (i % 3), 1, 1, RUNE[2]); R(g, x + ((i + 1) & 1), y + ((i + 1) % 3), 1, 1, RUNE[1]); }
+      for (const x of [4, 14, 25, 37, 48, 58]) { const a = 10 + y0, b = Math.round(31 + y0 + edge((x + 0.5 - cx) / 30.6, 9)); R(g, x, a, 2, b - a, '#fff4e0'); R(g, x + 1, a, 1, b - a, '#c9a8a0'); }
+      for (let y = 1; y < 14; y++) { const u = (y - 1) / 12, w = Math.round(24 + 8 * Math.sqrt(1 - (1 - u) ** 2)); for (let x = cx - w; x < cx + w; x++) { const st = Math.floor((x - cx + 64) / 6) & 1; R(g, x, y + y0, 1, 1, y === 1 ? '#ffffff' : st ? (y > 9 ? BL[1] : BL[2]) : y > 9 ? '#e0d4d8' : '#fff8ec'); } }
+      R(g, 0, 13 + y0, 64, 1, '#e2b04a'); for (let x = 0; x < 64; x++) { const st = Math.floor((x - cx + 64) / 6) & 1, k = (x - cx + 64) % 6; R(g, x, 14 + y0, 1, k === 0 || k === 5 ? 2 : 3, st ? BL[1] : '#fff8ec'); } // a scalloped edge
+      R(g, 31, 0, 2, 2 + y0, '#e2b04a'); R(g, 18, 18 + y0, 3, 3, '#ffe08a'); R(g, 44, 18 + y0, 3, 3, '#ffe08a'); R(g, 18, 18 + y0, 1, 1, '#fffbe0'); R(g, 44, 18 + y0, 1, 1, '#fffbe0');
+    });
+    for (const c of vary.coach) { const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-over'; blob(g, 33, 52, 22, 2.4, (x) => (x % 5 < 2 ? 'rgba(190,232,255,.75)' : 'rgba(95,180,255,.5)')); blob(g, 33, 52, 30, 4.8, () => SHADOW); g.globalCompositeOperation = 'source-over'; }
+    sprite('cabbageheap', 38, 28, (g) => { for (const [x, y, q] of [[18, 7, 5], [12, 12, 5], [24, 12, 5], [7, 18, 5.2], [18, 15, 5.4], [29, 18, 5], [12, 21, 5.4], [24, 21, 5.4]]) cabbage(g, x, y, q, x); }, [20, 25, 16, 2.2]);
+    sprite('meetingbell', 30, 38, (g) => { // seven say dawn, and seven say breakfast
+      R(g, 13, 3, 5, 32, T[2]); R(g, 13, 3, 1, 32, T[3]); R(g, 17, 3, 1, 32, T[1]); R(g, 12, 1, 7, 3, T[3]); R(g, 12, 1, 7, 1, topL); R(g, 12, 33, 7, 2, T[1]);
+      R(g, 3, 6, 11, 2, T[2]); R(g, 3, 6, 11, 1, topL); for (let k = 0; k < 4; k++) R(g, 9 + k, 8 + k, 2, 1, T[1]); // an arm, and its brace
+      for (const y of [19, 26]) { R(g, 13, y, 4, 3, T[0]); R(g, 13, y, 3, 2, '#2f1c30'); R(g, 13, y + 3, 5, 1, topL); } // cut, and cut again
+      const B = ['#8a5a24', '#c98a34', '#f0c050', '#fff0b0']; R(g, 5, 8, 2, 4, T[1]); R(g, 5, 8, 1, 4, T[3]); // the handle it was meant to be held by
+      [2, 3, 3, 3, 4, 4, 5].forEach((w, k) => { for (let x = -w; x <= w; x++) R(g, 5 + x + (x > 0 ? 0 : 0), 12 + k, 1, 1, B[k === 5 ? 1 : x < 1 - w + (k > 2 ? 1 : 0) ? 3 : x < 1 ? 2 : x < w ? 1 : 0]); }); R(g, 1, 19, 10, 1, B[0]); R(g, 5, 19, 2, 2, '#5a3a2c');
+    }, [16, 35, 7, 1.8]);
+    sprite('scales', 34, 34, (g) => { // a plate in the ground, and a dial that has seen everything
+      blob(g, 14, 27, 13, 5, () => '#4b3c58'); blob(g, 14, 26, 12.4, 4.6, (x, y, k) => (k > 0.78 ? '#e2b04a' : (x + y * 2) % 6 < 1 ? '#7a7390' : x + y < 36 ? '#b5aec8' : '#9d96ac'));
+      R(g, 26, 14, 3, 16, IRON[1]); R(g, 26, 14, 1, 16, IRON[2]); R(g, 24, 29, 7, 2, IRON[0]); blob(g, 26.5, 8.5, 7, 7, (x, y, k) => (k > 0.88 ? IRON[0] : k > 0.66 ? '#e2b04a' : '#fff8e4'));
+      for (const [x, y] of [[23, 9], [24, 5], [27, 4], [30, 6], [30, 9]]) R(g, x, y, 1, 1, '#8a5a6e'); R(g, 26, 8, 1, 1, '#3a2440'); R(g, 25, 9, 1, 1, '#d9402f'); R(g, 24, 10, 1, 1, '#d9402f'); // none of a ton
+    }, [18, 30, 14, 2.2]);
+    sprite('onionrack', 34, 36, (g) => { // somebody's washing
+      for (const x of [2, 28]) { R(g, x, 3, 3, 30, T[2]); R(g, x, 3, 1, 30, T[3]); R(g, x + 2, 3, 1, 30, T[1]); } R(g, 0, 4, 33, 3, T[2]); R(g, 0, 4, 33, 1, topL); R(g, 0, 6, 33, 1, T[0]);
+      for (const [x, n] of [[7, 4], [15, 5], [23, 4]]) { R(g, x + 1, 7, 1, 3 + n * 4, '#e8d8a0'); for (let k = 0; k < n; k++) { onion(g, x + (k & 1 ? 2.8 : 0.2), 11 + k * 4.4, 3.4); } R(g, x, 7, 3, 1, '#8fae62'); }
+    }, [17, 33, 15, 2]);
+    sprite('postbox', 20, 32, (g) => { // painted once a year, on top of last year
+      const P = ['#7c2440', '#b8344c', '#dc5a5c', '#f8a090']; for (let y = 7; y < 28; y++) for (let x = 4; x < 16; x++) R(g, x, y, 1, 1, P[x < 5 ? 2 : x < 7 ? 3 : x < 11 ? 2 : x < 14 ? 1 : 0]);
+      blob(g, 9.5, 6, 7.4, 4, (x, y, k) => (y > 7 ? P[0] : x + y < 12 ? P[3] : k > 0.7 && x > 9 ? P[1] : P[2])); R(g, 2, 7, 16, 1, P[0]); R(g, 3, 27, 14, 3, '#3a2f48'); R(g, 3, 27, 14, 1, '#5a4c6c');
+      R(g, 6, 11, 8, 1, '#2a1830'); R(g, 6, 12, 8, 1, P[3]); R(g, 6, 15, 8, 6, '#fff6e4'); for (const y of [16, 18]) R(g, 7, y, 6, 1, '#a08a98'); R(g, 6, 20, 8, 1, '#d8c4c0'); for (const [x, y] of [[5, 23], [12, 24], [14, 10]]) R(g, x, y, 1, 3, P[3]); // drips
+    }, [10.5, 29, 8, 1.8]);
 
     // Conjuration's four. Small, bad-tempered and not people. Each looks left, and a second picture is for close to.
     {
@@ -1927,7 +2092,7 @@ window.QT_ART = (() => {
   }
 
   // ================================================================ scenes
-  const WETS = { road: 1, cobble: 1, cobble2: 1, brick: 1, rlstreet: 1, yard: 1, quadstone: 1, plug: 1, crater: 1 }, SNOWS = { ...TURF, road: 0.55, cobble: 0.7, cobble2: 0.55, brick: 0.6, rlstreet: 0.6, yard: 0.8, quadstone: 0.65, plug: 0.5, crater: 0.5, track: 0.45, crops: 0.5, wheat: 0.5, bridge: 0.7 };
+  const WETS = { road: 1, cobble: 1, cobble2: 1, brick: 1, rlstreet: 1, yard: 1, quadstone: 1, plug: 1, crater: 1, platform: 1 }, SNOWS = { ...TURF, road: 0.55, cobble: 0.7, cobble2: 0.55, brick: 0.6, rlstreet: 0.6, yard: 0.8, quadstone: 0.65, plug: 0.5, crater: 0.5, track: 0.45, crops: 0.5, cabbages: 0.4, onions: 0.45, platform: 0.65, wheat: 0.5, bridge: 0.7 };
   for (const k in TURF) SNOWS[k] = 1;
   const drifts = new Map(), pools = new Map();
   /** What the weather leaves on the ground: puddles with rings in them, rings on open water, or snow. All of it runs on from cell to cell. */
@@ -2041,14 +2206,14 @@ window.QT_ART = (() => {
   const known = new WeakMap();
   /** What on a map smokes or shines, found once. */
   // Things that give light after dark: [x and y of the light from the cell, reach, colour, how much it flickers].
-  const LIGHTS = { campfire: [8, 6, 84, '#d8743c', 1], candles: [8, 6, 30, '#c98440', 0.6], cargocar: [8, 12, 30, '#2f6fd0', 0] };
+  const LIGHTS = { campfire: [8, 6, 84, '#d8743c', 1], candles: [8, 6, 30, '#c98440', 0.6], cargocar: [8, 12, 30, '#2f6fd0', 0], cabbagecar: [8, 12, 30, '#2f6fd0', 0], onioncar: [8, 12, 30, '#2f6fd0', 0], coach: [8, -14, 44, '#d8a050', 0] };
   function about(m) {
     let a = known.get(m);
     if (a) return a;
     a = { smoke: [], panes: [], lamps: [], lights: [], doors: [], spores: [] };
     const g = (x, y) => (y >= 0 && y < m.h && x >= 0 && x < m.w ? m.cells[y][x].g : '');
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-      const c = m.cells[y][x];
+      const c = m.cells[y][x]; if (c.g === 'stationfloor') a.roofed = true;
       if (ROOFS[c.g] && g(x - 1, y) !== c.g && g(x, y - 1) !== c.g) {
         let w = 0; while (g(x + w, y) === c.g) w++;
         const h = { kind: c.g, w };
@@ -2134,6 +2299,7 @@ window.QT_ART = (() => {
     const hour = v.hour == null ? (v.night ? 23 : 12) : v.hour, lamps = lampsAt(hour);
     const wx = v.weather || null, wet = wx && (wx.kind === 'rain' || wx.kind === 'storm');
     sky.hour = hour; sky.kind = wx && m.outdoor ? wx.kind : ''; sky.amount = wx && m.outdoor ? wx.amount == null ? 0.6 : wx.amount : 0;
+    sky.roofed = !!a.roofed; // the Station has a glass roof: daylight, but no clouds, no long shadows and no fireflies
     const seen = (x, y, q) => x > cx - q && x < cx + VW + q && y > cy - q && y < cy + VH + q;
 
     if (!m.outdoor) {
@@ -2155,7 +2321,7 @@ window.QT_ART = (() => {
       ctx.globalAlpha = (1 - life) * 0.62; blob(ctx, Math.round(sx - cx), Math.round(sy - cy), q, q * 0.85, (i2, j2) => (i2 + j2 < Math.round(sx - cx) + Math.round(sy - cy) ? '#fffaf6' : '#d9d3e4'));
     }
     ctx.globalAlpha = 1;
-    if (!m.mist && m.id !== 'square' && sky.amount < 0.5) { ctx.globalAlpha = (1 - lamps) * (1 - sky.amount * 2); if (lamps < 1) lay(ctx, weather.cloud, cx - T / 85, cy - T / 210, VW, VH); ctx.globalAlpha = 1; }
+    if (!m.mist && !a.roofed && m.id !== 'square' && sky.amount < 0.5) { ctx.globalAlpha = (1 - lamps) * (1 - sky.amount * 2); if (lamps < 1) lay(ctx, weather.cloud, cx - T / 85, cy - T / 210, VW, VH); ctx.globalAlpha = 1; }
 
     const blown = BLOWN[m.id];
     if (blown && !still) {
@@ -2171,7 +2337,7 @@ window.QT_ART = (() => {
     }
 
     // the hour
-    const light = lightAt(hour), mood = MOOD[m.id];
+    const light = a.roofed ? mix(lightAt(hour), '#ffeedd', 0.4) : lightAt(hour), mood = MOOD[m.id];
     ctx.globalCompositeOperation = 'multiply';
     if (light !== '#ffffff') R(ctx, 0, 0, VW, VH, light);
     if (mood) R(ctx, 0, 0, VW, VH, mood);
@@ -2201,7 +2367,7 @@ window.QT_ART = (() => {
       }
       for (const [x, y] of a.lamps) if (seen(x, y, 60)) { ctx.drawImage(glow(46, '#d98a48'), x - cx - 46, y - cy - 34); ctx.drawImage(glow(12, '#ffe0a0'), x - cx - 12, y - cy - 12); }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-      if (!still && !m.mist && m.id !== 'square') for (let i = 0; i < 16; i++) { // fireflies
+      if (!still && !m.mist && !a.roofed && m.id !== 'square') for (let i = 0; i < 16; i++) { // fireflies
         const k = rnd2(i, 19), x = Math.round(wrap(k * 1777 + Math.sin(T / 2100 + i) * 14 - cx, VW)), y = Math.round(wrap(rnd2(i, 23) * 1319 + Math.cos(T / 1700 + i * 2) * 9 - cy, VH)), on = Math.sin(T / 520 + i * 1.7);
         if (on > 0) { ctx.globalAlpha = on * lamps; R(ctx, x, y, 1, 1, '#f4ff9c'); ctx.globalAlpha = on * lamps * 0.3; R(ctx, x - 1, y - 1, 3, 3, '#d8f06a'); }
       }
