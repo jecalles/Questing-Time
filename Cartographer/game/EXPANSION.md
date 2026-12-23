@@ -368,6 +368,81 @@ sharp.
 
 **Order.** What is left is names (b), animalese (h) and people indoors at night (d).
 
+## The save, the player and the public page
+
+Asked for by Ash, 23 December. None of these waits for a chapter, but the first
+two should come before the third: once strangers are playing, a change to the
+save or to how people look has to carry their games with it.
+
+### One save
+
+There is one autosave, and no list of slots.
+
+| | Now | Then |
+| --- | --- | --- |
+| Saving | The game saves itself in the browser, in one slot, as you play | The same, with a small sign on the Sheet that says when it last saved |
+| Coming back | "Continue as..." on the title screen | The same, with the day, the place and the look of the character |
+| Starting again | "New adventurer" replaces the save without a word, and so does "Start over" in the Notes | Both ask first, and name who will be lost. The old save goes only when the new character walks into the square |
+| Old saves | Filled in when they are missing something newer | The same, tested against a kept copy from each public version |
+| No storage (a private window) | The game plays, and forgets | The same, and the title screen says so |
+
+A save belongs to one browser on one device. Carrying it to another would need
+accounts, which are not planned.
+
+### Making your character
+
+Now you give a name and choose a race, and your clothes are picked at random.
+The new creator shows your character as you change them: the figure from the
+world, turning round, beside the talking portrait.
+
+It borrows its shape from the one in `trip-planner` (`docs/PORTRAITS.md` there),
+not its pictures. That one is about 1,400 painted images. This game draws its
+people in code, so each choice is a few numbers handed to `art.js`.
+
+| Choice | How |
+| --- | --- |
+| Name, race | As now. Race still sets the dice, and it sets size, ears and the skin tones on offer |
+| Skin | Notches, with no names, in no order of better or usual |
+| Build | Notches, with no names |
+| Hair, and beard | Styles, "none" among them, for everybody |
+| Hair colour, clothes colour | From the game's own palette |
+| One thing worn | A hat, glasses, a scarf, or nothing |
+| Surprise me | Rolls all of it. This is where you start, so nobody has to choose |
+
+- Looks change nothing in the rules. Race is the only choice with dice.
+- The look is a short list of positions, kept in the save. As in `trip-planner`,
+  lists only grow at the end, so an old save never changes face.
+- Other players see it too, so it goes out with your position.
+- An older save gets the look it already had.
+
+The art is the larger half: every choice has to be drawn facing four ways,
+walking, and as a portrait.
+
+### The public page
+
+When it is ready, put the game on Vercel, at `qt.aeldritch.com`, where anybody
+can play it and the address does not change.
+
+- There is nothing to build. The game is plain files, so the project serves this
+  folder as it is, without `tools/` and the plans.
+- Somebody with access to the domain has to add the DNS record that Vercel asks
+  for.
+- **Other players will not appear there as it stands.** Seeing who else is in the
+  world uses a feature of the Claude artifact page. The public page needs a small
+  service of its own for that, or it goes out as a game for one.
+- It needs a title, a description and a picture for when the link is shared, an
+  icon, and a line saying whose world this is.
+- Saves do not move over from the artifact page or a local copy, because a
+  browser keeps them by address.
+
+Before it goes up:
+
+1. John is happy for the game to be public, not only playable by the table.
+2. Each player is happy for their character, and their quotes from the logs, to
+   be on a public page. Their permission so far is for how they look in the game.
+3. The one-save and creator work above is done.
+4. It has been played through on a real phone, and in Safari and Firefox.
+
 ## What the game leaves alone
 
 A player can brush against these and collect what the public would know. The
@@ -410,6 +485,10 @@ Each step can be played when it is done.
 Each new place brings its own music and background with it. The ideas under
 [Faces, names, light and comforts](#faces-names-light-and-comforts) have no step
 of their own yet.
+
+Then, when it is ready: **one save**, **the character creator** and **the public
+page**, in that order. See
+[The save, the player and the public page](#the-save-the-player-and-the-public-page).
 
 ## Decisions
 
