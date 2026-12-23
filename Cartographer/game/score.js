@@ -162,6 +162,13 @@ window.QT_SCORE = (() => {
     labs: [{ n: 'brown', lp: 280, v: 0.16, sway: [0.13, 0.4] }, { fx: 'crackle', every: [0.1, 0.5], v: 0.5 }, { fx: 'bubble', every: [0.4, 1.8], v: 0.5 }, { fx: 'hammer', every: [8, 20], v: 0.25 }, { fx: 'tone', every: [6, 15], v: 0.35 }],
     arena: [{ n: 'brown', lp: 180, v: 0.18, sway: [0.05, 0.6] }, { fx: 'tone', every: [2.5, 7], v: 0.5 }, { fx: 'drip', every: [5, 14], v: 0.4 }, { fx: 'farfire', every: [9, 26], v: 0.5 }],
     paper: [{ n: 'brown', lp: 200, v: 0.06, sway: [0.1, 0.3] }],
+    divination: [{ n: 'brown', lp: 240, v: 0.09, sway: [0.06, 0.5] }, { fx: 'crackle', every: [0.3, 1.4], v: 0.35 }, { fx: 'creak', every: [5, 13], v: 0.25 }, { fx: 'shimmer', every: [9, 24], v: 0.35 }],
+    tanners: [wind, { fx: 'bird', every: [5, 14], v: 0.5, when: dryday }, { fx: 'cricket', every: [1.5, 4], v: 0.35, when: drynight }, { fx: 'drip', every: [4, 11], v: 0.3 }, { fx: 'townbell', every: [50, 110], v: 0.3 }],
+    cliff: [{ n: 'pink', bp: 360, q: 0.7, v: 0.2, sway: [0.07, 0.7] }, { fx: 'gust', every: [7, 18], v: 0.35 }, { fx: 'pebble', every: [6, 18], v: 0.5 }, { fx: 'owl', every: [16, 40], v: 0.4, when: drynight }],
+    // No tune plays underground. What there is instead is a long way down.
+    dig: [{ n: 'brown', lp: 170, v: 0.16, sway: [0.05, 0.5] }, { fx: 'chisel', every: [3, 9], v: 0.5 }, { fx: 'drip', every: [3, 9], v: 0.45 }, { fx: 'crackle', every: [0.4, 1.6], v: 0.3 }],
+    tunnels: [{ n: 'brown', lp: 130, v: 0.2, sway: [0.04, 0.7] }, { fx: 'drip', every: [2, 8], v: 0.6 }, { fx: 'pebble', every: [11, 32], v: 0.4 }, { fx: 'jazz', every: [5, 7.5], v: 0.4, when: (s) => s.near }, { fx: 'broom', every: [19, 40], v: 0.4, when: (s) => s.near }],
+    sewer: [{ n: 'brown', lp: 480, v: 0.2, sway: [0.16, 0.5] }, { n: 'pink', bp: 760, q: 0.9, v: 0.06, sway: [0.31, 0.6] }, { fx: 'drip', every: [0.8, 3.2], v: 0.6 }, { fx: 'bubble', every: [2, 7], v: 0.4 }, { fx: 'lap', every: [3, 8], v: 0.35 }],
   };
 
   // Weather, laid over whatever background is playing. The same layers as above,
@@ -238,6 +245,17 @@ window.QT_SCORE = (() => {
     raindrop: [{ w: 'sine', f: [1500, 2300], d: 0.02, v: 0.05 }, { n: 'white', bp: 4200, q: 2, d: 0.012, v: 0.1 }],
     gust: [{ n: 'pink', bp: [340, 620], q: 1.6, d: 1.5, v: 0.32, a: 1.1 }],
     thunder: [{ n: 'brown', lp: [420, 90], d: 2.6, v: 0.7, a: 0.12 }, { n: 'brown', lp: [240, 70], t: 0.9, d: 3, v: 0.45, a: 0.3 }],
+    // under the City
+    jazz: [['D5', 0, 0.3], ['F5', 0.36, 0.14], ['A5', 0.54, 0.3], ['G#5', 0.9, 0.14], ['A5', 1.08, 0.62], ['C6', 1.8, 0.14], ['A5', 1.98, 0.3], ['F5', 2.34, 0.14], ['D5', 2.52, 0.9]].map(([f, t, d]) => ({ i: 'reed', f, t, d, v: 0.12 }))
+      .concat([['D3', 0], ['F3', 0.54], ['A3', 1.08], ['B3', 1.62], ['C4', 2.16], ['A3', 2.7]].map(([f, t]) => ({ i: 'bass', f, t, d: 0.4, v: 0.2 }))),
+    broom: [0, 0.32, 0.64].map((t) => ({ w: 'sine', f: [105, 62], t, d: 0.13, v: 0.5 })),
+    pebble: [0, 0.17, 0.29, 0.37].map((t, k) => ({ n: 'white', bp: 1900 + k * 220, q: 5, t, d: 0.03, v: 0.24 - k * 0.05 })),
+    chisel: [0, 0.38, 0.76].map((t) => ({ w: 'triangle', f: [2100, 1900], t, d: 0.05, v: 0.08 })),
+    rope: [{ w: 'triangle', f: [190, 92], d: 0.5, v: 0.4 }, { n: 'pink', bp: [500, 1500], q: 2, t: 0.12, d: 0.4, v: 0.16, a: 0.1 }],
+    blowout: [{ n: 'pink', bp: [900, 260], q: 0.9, d: 0.75, v: 0.5, a: 0.18 }, { n: 'white', hp: 3200, t: 0.5, d: 0.35, v: 0.05 }],
+    match: [{ n: 'white', bp: [2400, 5200], q: 1, d: 0.18, v: 0.24, a: 0.03 }, { n: 'pink', bp: [1500, 800], q: 0.8, t: 0.16, d: 0.7, v: 0.2, a: 0.08 }],
+    sluice: [{ w: 'sawtooth', f: [84, 122], bp: 640, q: 5, d: 0.7, v: 0.32, a: 0.12 }, { n: 'brown', lp: [300, 1100], t: 0.5, d: 1.9, v: 0.6, a: 0.5 }, { n: 'pink', bp: [500, 1300], q: 0.7, t: 0.6, d: 1.7, v: 0.2, a: 0.5 }],
+    clog: [{ n: 'brown', lp: [260, 620], d: 0.7, v: 0.6, a: 0.2 }, { w: 'sine', f: [95, 230], d: 0.5, v: 0.3, a: 0.1 }, { w: 'sine', f: [260, 540], t: 0.55, d: 0.09, v: 0.26 }],
     drip: [{ w: 'sine', f: [900, 1500], d: 0.05, v: 0.12 }, { w: 'sine', f: [900, 1500], t: 0.34, d: 0.05, v: 0.04 }],
     cleaver: [{ n: 'white', bp: [2600, 900], q: 1.2, d: 0.05, v: 0.34 }, { w: 'sine', f: [170, 80], d: 0.1, v: 0.4 }],
     goosesnore: [{ n: 'pink', bp: [240, 420], q: 2, d: 1.3, v: 0.5, a: 0.6 }, { w: 'sawtooth', f: [150, 128], bp: 420, q: 3, t: 1.5, d: 0.7, v: 0.12, a: 0.2 }],
@@ -264,7 +282,7 @@ window.QT_SCORE = (() => {
   };
 
   // What the ground sounds like underfoot, by the art it is drawn with.
-  const ground = { cobble: 'step-stone', cobble2: 'step-stone', rlstreet: 'step-stone', yard: 'step-stone', brick: 'step-stone', bridge: 'step-wood', floor: 'step-wood', floor_broken: 'step-wood', door: 'step-wood', quadstone: 'step-stone', plug: 'step-stone', woodhall: 'step-wood', labfloor: 'step-stone', arenafloor: 'step-stone' };
+  const ground = { cobble: 'step-stone', cobble2: 'step-stone', rlstreet: 'step-stone', yard: 'step-stone', brick: 'step-stone', bridge: 'step-wood', floor: 'step-wood', floor_broken: 'step-wood', door: 'step-wood', quadstone: 'step-stone', plug: 'step-stone', woodhall: 'step-wood', labfloor: 'step-stone', arenafloor: 'step-stone', cavefloor: 'step-stone', sewerfloor: 'step-stone', sewerbed: 'step-stone' };
 
   return { instruments, tunes, places, weather, fx, ground };
 })();

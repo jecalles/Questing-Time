@@ -256,8 +256,8 @@ the upper tunnels of the UKaves. All canon; how far down it goes is John's.
 
 | Job | Who asks | What you do |
 |---|---|---|
-| **Rope and lantern** | Divination's front desk (Lartha) | A survey team wants its tunnels drawn. No light but yours, and no way back except the map you drew |
-| **What the sewer took** | A Tanners household (made up) | Something small was washed down. Somebody below has been looking after it |
+| **Rope and lantern** *(built)* | Divination's front desk (Lartha) | A survey team wants its tunnels drawn. No light but yours, and no way back except the map you drew |
+| **What the sewer took** *(built)* | A Tanners household (made up) | Something small was washed down. Somebody below has been looking after it |
 
 ## People and conversations
 
@@ -581,9 +581,15 @@ Each step can be played when it is done.
    first, then sweet" (the game does not say who buys the mushrooms, because at
    the table that is open), "The other goose", and "A day at Seaside" (four
    endings).
-8. **Under the City.**
+8. **Under the City.** *Built.* Divination, the Tanners, the foot of the Castle's
+   cliff, the dig, the upper tunnels and the sewer. The jobs are "Rope and
+   lantern" (you draw the map, name four places on it, and choose one word for the
+   College, or none) and "What the sewer took" (three endings). It is dark down
+   there, except for your lamp or a Drau's eyes. The tunnels stop where John has
+   not said what comes next, and nobody in the game says what that is. No tune
+   plays, and in one place something can be heard from further down.
 
-Each new place brings its own music and background with it. The ideas under
+That is the last of the chapters. The ideas under
 [Faces, names, light and comforts](#faces-names-light-and-comforts) have no step
 of their own yet.
 

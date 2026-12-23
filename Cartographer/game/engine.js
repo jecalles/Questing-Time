@@ -11,8 +11,16 @@
   const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
+  /** The dark, until art.js has its own: flat, with plain round holes in it. */
+  const plainDark = (() => { let c = null; return (g, lights, t, { VW, VH }) => {
+    if (!c) c = document.createElement('canvas');
+    if (c.width !== VW || c.height !== VH) { c.width = VW; c.height = VH; }
+    const k = c.getContext('2d'); k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, VW, VH); k.fillStyle = 'rgba(9,6,16,.97)'; k.fillRect(0, 0, VW, VH); k.globalCompositeOperation = 'destination-out';
+    for (const [x, y, q] of lights) for (const [m, a] of [[1, 0.45], [0.82, 0.6], [0.62, 1]]) { k.fillStyle = `rgba(0,0,0,${a})`; k.beginPath(); k.arc(x, y, q * m, 0, 7); k.fill(); }
+    g.drawImage(c, 0, 0);
+  }; })();
   const STATS = ['pro', 'con', 'int', 'wis', 'cha', 'ins'];
-  const { art, buildArt, blitChar, lookFor, drawGround, buildings = () => [], drawOver, drawFight, propAt, portrait, R, blob, hash, rngFrom } = window.QT_ART;
+  const { art, buildArt, blitChar, lookFor, drawGround, buildings = () => [], drawOver, darkness = plainDark, drawFight, propAt, portrait, R, blob, hash, rngFrom } = window.QT_ART;
   const { STAT, PROACTIVE, d, roll, netMode, adjustDC } = window.QT_RULES;
   const HEALTH = ['Normal', 'Minor Damage', 'Major Damage', 'Critical Damage', 'Incapacitated', 'Dead'];
   const TIERS = ['Enemy', 'Misaligned', 'Neutral', 'Aligned', 'Ally'];
@@ -73,6 +81,7 @@
     return null;
   }
   const has = (id) => (S.items[id] || 0) > 0;
+  const holdsPlan = () => !!(cur && cur.plan && has(W.plans[cur.id].item));
   const race = () => W.races[S.race];
   const can = (ab) => race().abilities.includes(ab);
 
@@ -208,7 +217,7 @@
     S.map = mapId; S.x = x; S.y = y; S.dir = dir;
     $('#place').textContent = cur.name;
     $('#place-sub').textContent = cur.sub || '';
-    ink(cur.place); drawMoonChip();
+    ink(cur.place); drawMoonChip(); sketch();
     refreshHud(); announce();
   }
 
@@ -225,12 +234,77 @@
       P.step += dt * 9;
       if (P.px === gx && P.py === gy) {
         P.moving = false; P.x = P.tx; P.y = P.ty; S.x = P.x; S.y = P.y; S.dir = P.dir;
-        const wp = cur.warps && cur.warps[`${P.x},${P.y}`];
-        if (wp) warp(wp); else announce();
+        const at2 = `${P.x},${P.y}`, wp = cur.warps && cur.warps[at2], tread = cur.tread && cur.tread[at2];
+        sketch();
+        if (wp) warp(wp); else { announce(); if (tread) stepOn(W.uses[tread]); }
       }
     }
     if (!busy) stroll(dt);
   }
+  /** Something that happens because of where you are standing. Most of the time it has nothing to say, and then you keep walking. */
+  function stepOn(steps) { const said = steps.flatMap((st) => (typeof st === 'function' ? st(S, api) || [] : [st])); if (said.length) script(said); }
+
+  // -------------------------------------------------- under the ground
+  // A map with `lightless` is dark except for your lantern and for cells with `lit`, a radius in pixels, and perhaps `glow`, a colour.
+  // A map with `plan` is one that no map shows. You draw it yourself, as far as you can see, while you carry the sheet for it.
+  const seesInDark = () => can('nightvision');
+  const lightOf = () => (S.flags.lightOut ? 15 : has('lantern') || has('lamp') ? 60 : 30);
+  function drawDark(m, cx, cy, t) {
+    if (!m.lightless || seesInDark()) return;
+    const lights = [[P.px + 8 - cx, P.py + 6 - cy, lightOf()]], out = 110;
+    if (!m.lamps) { m.lamps = []; m.cells.forEach((row, y) => row.forEach((c, x) => { if (c.lit) m.lamps.push([x * TS + 8, y * TS + 6, c.lit, c.glow]); })); }
+    for (const [x, y, q, col] of m.lamps) if (x > cx - out && x < cx + VW + out && y > cy - out && y < cy + VH + out) lights.push(col ? [x - cx, y - cy, q, col] : [x - cx, y - cy, q]);
+    darkness(ctx, lights, reduced ? 0 : t, { VW, VH });
+  }
+  const isRock = (c) => !c || /^(void|cavero|cavefa|wallca|wallfa)/.test(c.g);
+  /** Put what you can see from here on the plan. */
+  function sketch() {
+    const m = cur, plan = m.plan && W.plans[m.id];
+    if (!plan || !has(plan.item)) return;
+    const all = S.drawn = S.drawn || {}, on = (all[m.id] || '0'.repeat(m.w * m.h)).split(''), far = seesInDark() ? 6 : S.flags.lightOut ? 1 : has('lantern') || has('lamp') ? 4 : 2;
+    let ring = [[P.x, P.y]]; const seen = new Set([P.y * m.w + P.x]);
+    for (let k = 0; k <= far; k++) {
+      const next = [];
+      for (const [x, y] of ring) {
+        on[y * m.w + x] = '1';
+        for (const [i, j] of [...DIRS, [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+          const a = x + i, b = y + j, id = b * m.w + a; if (a < 0 || b < 0 || a >= m.w || b >= m.h) continue;
+          if (isRock(cell(m, a, b))) on[id] = '1'; else if (!seen.has(id) && !(i && j)) { seen.add(id); next.push([a, b]); }
+        }
+      }
+      ring = next;
+    }
+    all[m.id] = on.join('');
+  }
+  // 1 to 9, three by five, for numbering the places on it
+  const DIGITS = [0, [2, 6, 2, 2, 7], [6, 1, 2, 4, 7], [6, 1, 2, 1, 6], [5, 5, 7, 1, 1], [7, 4, 6, 1, 6], [3, 4, 6, 5, 2], [7, 1, 2, 2, 2], [2, 5, 2, 5, 2], [2, 5, 3, 1, 6]];
+  function planPicture(m, spots) {
+    const Z = 7, c = document.createElement('canvas'), g = c.getContext('2d'), on = (S.drawn || {})[m.id] || '', got = (x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h && on[y * m.w + x] === '1';
+    c.width = m.w * Z; c.height = m.h * Z; R(g, 0, 0, c.width, c.height, '#e6d7ad');
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+      if (!got(x, y)) continue;
+      const rock = isRock(cell(m, x, y)), X = x * Z, Y = y * Z;
+      if (rock) { for (let k = 0; k < Z; k += 3) R(g, X + k, Y + ((k * 2 + x) % Z), 2, 1, '#bda675'); continue; }
+      R(g, X, Y, Z, Z, '#fdf7df');
+      for (const [i, j, a, b, w, h2] of [[0, -1, 0, 0, Z, 1], [0, 1, 0, Z - 1, Z, 1], [-1, 0, 0, 0, 1, Z], [1, 0, Z - 1, 0, 1, Z]]) if (got(x + i, y + j) && isRock(cell(m, x + i, y + j))) R(g, X + a, Y + b, w, h2, '#3b2a1e');
+    }
+    spots.forEach(([x, y], n) => { const X = x * Z - 1, Y = y * Z - 2; R(g, X, Y, 9, 11, '#3b2a1e'); R(g, X + 1, Y + 1, 7, 9, '#ffd166'); DIGITS[n + 1].forEach((row, j) => { for (let b = 0; b < 3; b++) if (row & (4 >> b)) R(g, X + 3 + b, Y + 3 + j, 1, 1, '#3b2a1e'); }); });
+    R(g, P.x * Z, P.y * Z, Z, Z, '#3b2a1e'); R(g, P.x * Z + 1, P.y * Z + 1, Z - 2, Z - 2, '#e0372a');
+    c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'What you have drawn so far. You are the red mark.');
+    return c;
+  }
+  function planScreen() {
+    const plan = W.plans[cur.id], spots = plan.spots(S);
+    SND.fx('paper');
+    return openPanel('planp', (el, done, onClose) => {
+      onClose(() => { SND.fx('paper'); done(); });
+      el.append(h('h2', { text: plan.name }), planPicture(cur, spots.map((k) => k.at)),
+        h('p', { class: 'small', text: `You are the red mark.${plan.note ? ' ' + plan.note(S) : ''}` }),
+        spots.length ? h('ol', { class: 'spots' }, spots.map((k) => h('li', { text: k.name }))) : '',
+        h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Fold it up', onclick: () => { SND.fx('paper'); done(); } })));
+    });
+  }
+
   /** People turn round and potter about. While somebody is talking (`paused`) they only finish the step they are on. */
   function stroll(dt, paused) {
     const m = cur, people = m.npcs.filter(here);
@@ -249,7 +323,7 @@
       return;
     }
     P.moving = true; P.tx = nx; P.ty = ny;
-    SND.foot(c.g);
+    SND.foot(c.g, cur.echo);
   }
   async function warp(wp) { busy = true; await cross(wp); save(); busy = false; if (cur.enter) script(cur.enter); }
   async function cross(wp) {
@@ -310,7 +384,7 @@
       const c = now(m.cells[y][x]), dx = x * TS - cx, dy = y * TS - cy;
       drawGround(ctx, c, x, y, dx, dy, t, (i, j) => cell(m, x + i, y + j));
       if (c.o && !gone(c)) { const a = propAt(c.o, x, y, t) || (c.os && propAt(c.os, x, y, t)) || unpainted(); things.push({ y: y * TS + 15, draw: () => ctx.drawImage(a, x * TS - cx - (a.width === 32 ? 0 : (a.width - 16) / 2), y * TS - cy + 16 - a.height) }); }
-      if (c.over) over.push([dx, dy, c.over]);
+      if (c.over && art[c.over]) over.push([dx, dy, c.over]);
     }
     // Houses stand among them, so that you can be behind one.
     for (const b of buildings(m)) if (b.x < cx + VW && b.x + b.w > cx && b.top < cy + VH && b.top + b.h > cy) things.push({ y: b.y, draw: () => b.draw(ctx, cx, cy) });
@@ -327,6 +401,7 @@
     for (const th of things) th.draw();
     for (const [dx, dy, name] of over) ctx.drawImage(art[name], dx, dy);
     drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, night: CHART.isNight(S.clock), hour: S.clock % 24, weather: weatherNow() });
+    drawDark(m, cx, cy, t);
     placeTags(cx, cy);
   }
 
@@ -369,7 +444,7 @@
     item($('#clock'), today(), [['sky', Math.floor(S.clock % 24), `Day ${CHART.dayOf(S.clock)}`]]);
     item($('#btn-map'), 'Map', [['map', undefined, h('kbd', { text: 'M' })]]);
     item($('#btn-menu'), 'Sheet', [['sheet', undefined, h('kbd', { text: 'X' })]]);
-    $('#btn-map').hidden = !has('map') || mode === 'battle';
+    $('#btn-map').hidden = !(has('map') || holdsPlan()) || mode === 'battle';
   }
 
   // The face beside the words: { look, mood, shut }, or null when nobody in particular is talking.
@@ -573,10 +648,14 @@
       S.align[f] = Math.max(0, Math.min(4, before + delta));
       if (S.align[f] !== before) toast(`${why} ${W.factions[f].name}: ${TIERS[before]} to ${TIERS[S.align[f]]}.`);
     },
+    /** Start drawing: what is in front of you goes on the sheet at once. */
+    sketch: () => { sketch(); refreshHud(); },
     /** Raise a job to a stage, but never start it or set it back. */
     reach(id, stage) { if (S.quests[id] > 0 && S.quests[id] < stage) S.quests[id] = stage; },
     take(id) { S.items[id] = Math.max(0, (S.items[id] || 0) - 1); },
     has: (id) => has(id),
+    /** Night Vision: no lamp needed. */
+    sees: () => seesInDark(),
     /** The night goes by, and mends nothing. */
     overnight() { S.clock = CHART.morning(S.clock); drawMoonChip(); refreshHud(); },
     /** Wait for the evening, if it is not dark yet. */
@@ -1165,7 +1244,8 @@
   /** Tell sound.js where we are. Cheap, and it only acts on a change, so the frame loop calls it. */
   function soundScene() {
     SND.weather(weatherNow());
-    const ask = { night: S ? CHART.isNight(S.clock) : realNight(), flags: S ? S.flags : {}, race: S ? S.race : null };
+    const near = cur && cur.near;
+    const ask = { near: !!(S && near && Math.hypot(P.x - near[0], P.y - near[1]) < near[2]), night: S ? CHART.isNight(S.clock) : realNight(), flags: S ? S.flags : {}, race: S ? S.race : null };
     if (mode === 'title') return SND.scene('title', 'fields', { ...ask, night: view.hour != null && CHART.isNight(view.hour) });
     if (mode === 'battle') return SND.scene(bat.f.def.music || 'fight', cur.amb, ask);
     SND.scene(cur.music, mode === 'map' ? 'paper' : cur.amb, ask);
@@ -1249,6 +1329,8 @@
   function pressMap() {
     if (mode === 'map' && closer) return closer();
     if (mode !== 'world' || busy || !panel.hidden) return;
+    if (holdsPlan()) { busy = true; planScreen().finally(() => { busy = false; save(); }); return; }
+    if (cur.lightless) return toast('Your map stops at the ground.');
     if (!has('map')) return toast('You have no map. The General Store sells them.');
     busy = true; mapScreen().finally(() => { busy = false; save(); });
   }

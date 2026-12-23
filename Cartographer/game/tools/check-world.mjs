@@ -45,6 +45,11 @@ for (const [id, m] of Object.entries(W.maps)) {
       if (c.use && c.use !== 'sign' && !W.uses[c.use]) no(id, 'nothing in uses for', c.use);
     });
   });
+  for (const [k, use] of Object.entries(m.tread || {})) if (!W.uses[use]) no(id, 'nothing in uses for the step at', k); else if (solid(...xy(k))) no(id, 'a step on something solid at', k);
+  if (m.plan) {
+    const plan = (W.plans || {})[id];
+    if (!plan) no(id, 'is drawn as you go, and is not in plans'); else if (!W.items[plan.item]) no(id, 'is drawn on an item that is not there:', plan.item);
+  }
   for (const k of Object.keys(m.signs || {})) if ((at(...xy(k)) || {}).use !== 'sign') no(id, 'sign text with no sign at', k);
   for (const k of Object.keys(m.doors || {})) if ((at(...xy(k)) || {}).use !== 'door') no(id, 'somebody is behind a door that is not there, at', k);
   for (const [k, wp] of Object.entries(m.warps || {})) {
@@ -96,7 +101,7 @@ for (const [id, p] of Object.entries(W.places)) {
 }
 for (const [id, m] of Object.entries(W.maps)) {
   for (const k of m.place || ['(none)']) if (!W.places[k]) no(id, 'is marked as a place that does not exist:', k);
-  if (!score.tunes[m.music]) no(id, 'has no tune called', m.music);
+  if (m.music !== null && !score.tunes[m.music]) no(id, 'has no tune called', m.music);
   if (!score.places[m.amb]) no(id, 'has no background called', m.amb);
 }
 for (const k of text.matchAll(/mark: \[([^\]]*)\]/g)) for (const id of k[1].match(/\w+/g) || []) if (!W.places[id]) no('a mark names no place:', id);

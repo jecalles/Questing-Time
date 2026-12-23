@@ -244,6 +244,7 @@ window.QT_SOUND = (() => {
     MAX, levels: () => ({ ...set }), playing: () => ({ on: !!live(), music: tune && tune.id, place: back && back.key, weather: sky && sky.id }),
     /** Say where we are. The tune and the background follow, and only change if they need to. */
     scene(music, place, where) {
+      if (place && !SC.places[place]) place = null; // a missing background is quiet; tools/check-sound.mjs is what complains
       const ask = { ...where, wet: !!falling && falling.kind !== 'wind' };
       const heard = place ? SC.places[place].map((l) => (!l.when || l.when(ask) ? 1 : 0)).join('') : '';
       want = { music: music || null, place: place || null, ask, key: place ? place + heard : null };
@@ -251,8 +252,14 @@ window.QT_SOUND = (() => {
     },
     /** What is coming down, `{ kind, amount }`, or null. Call it before scene(), which acts on it. */
     weather(w) { falling = w && SC.weather[w.kind] && w.amount > 0 ? { kind: w.kind, amount: Math.min(1, w.amount) } : null; },
-    fx(name, v = 1, pitch = 1) { if (live()) rg.parts(bus.fx, ac.currentTime + 0.005, SC.fx[name], v, pitch); },
-    foot(ground) { if (live()) rg.parts(bus.fx, ac.currentTime, SC.fx[SC.ground[ground] || 'step-soft'], 0.55 + Math.random() * 0.2, 0.92 + Math.random() * 0.16); },
+    fx(name, v = 1, pitch = 1) { if (live() && SC.fx[name]) rg.parts(bus.fx, ac.currentTime + 0.005, SC.fx[name], v, pitch); },
+    /** A footstep. With `echo`, a number of seconds, it comes back, twice, from further off each time. */
+    foot(ground, echo) {
+      if (!live()) return;
+      const step2 = SC.fx[SC.ground[ground] || 'step-soft'], v = 0.55 + Math.random() * 0.2, k = 0.92 + Math.random() * 0.16;
+      rg.parts(bus.fx, ac.currentTime, step2, v, k);
+      if (echo) for (const [n, q] of [[1, 0.3], [2.1, 0.12]]) rg.parts(bus.fx, ac.currentTime + echo * n, step2, v * q, k * 0.9, n > 2 ? 0.5 : -0.4);
+    },
     /** The murmur under somebody's words. Pitch comes from who they are. */
     murmur(seed, size) {
       if (!live()) return;

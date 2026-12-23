@@ -169,6 +169,9 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { padding: 5px 10px; border-color: var(--gum); }
 .chips button.heard { border-color: var(--plum-3); color: var(--dim); }
+.panel.planp { max-width: 760px; justify-items: center; }
+.planp canvas { position: static; width: 100%; max-width: 560px; height: auto; image-rendering: pixelated; border: 2px solid #3f2a17; }
+.planp .spots { margin: 0; padding-left: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 2px 26px; width: 100%; }
 .panel.ask { inset: auto 8px 8px 8px; max-height: calc(100% - 16px); }
 .marks { display: grid; gap: 5px; }
 .marks button { padding: 4px 9px; }

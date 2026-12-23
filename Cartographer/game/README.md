@@ -90,6 +90,29 @@ Seaside train runs.
 In the legend, `os` is an object to draw until `art.js` has the first choice, as
 `or` is for ground. `away: true` on a person means they do not turn round.
 
+## Under the City
+
+These can be set on any map in world.js:
+
+- `lightless: true` makes it dark, apart from what you carry and any legend entry
+  with `lit` (a radius in pixels) and perhaps `glow` (a colour). A Drau sees all
+  of it. `S.flags.lightOut` puts the lamp out.
+- `plan: true` is for a map that nobody has drawn. The player draws it by walking,
+  while they hold the item that `plans` in world.js names. The Map button shows
+  it. What has been drawn is in `S.drawn`.
+- `tread: { 'x,y': 'id' }` runs `uses.id` when somebody steps there. Return `[]`
+  when there is nothing to say.
+- `echo` is how many seconds a footstep takes to come back.
+- `near: [x, y, radius]` turns on the background layers marked `when: (s) => s.near`.
+- `music: null` is a place with no tune.
+
+`S.flags.ropeEnd` is the word that went in the College's box: `made`, `grew` or
+`open`. The names of the four places are in `S.flags['spot:...']`.
+`S.flags.washEnd` is where the tortoise is wintering: `up`, `ticket` or `down`.
+
+Do not write a line that says what is further down. What the City knows is
+narrow, and the rest is the GM's to show.
+
 ## After each session
 
 ```bash
