@@ -206,7 +206,7 @@ window.QT_ART = (() => {
   const pick4 = (ramp, v) => ramp[clamp(Math.round(v), 0, ramp.length - 1)];
 
   // Which kinds a kind has an edge against.
-  const NAMES = ['grass', 'grass2', 'darkturf', 'road', 'cobble', 'cobble2', 'brick', 'water', 'bridge', 'crops', 'wheat', 'floor', 'floor_broken', 'hole', 'rug', 'mat', 'void', 'wallcap', 'wallface', 'wallshelf',
+  const NAMES = ['grass', 'grass2', 'darkturf', 'road', 'cobble', 'cobble2', 'brick', 'water', 'bridge', 'crops', 'wheat', 'floor', 'floor_broken', 'hole', 'rug', 'mat', 'void', 'wallcap', 'wallface', 'wallshelf', 'specwall',
     'wall', 'wall_window', 'wall_boarded', 'door', 'roof_thatch', 'roof_drum', 'roof_store', 'roof_pink', 'roof_mustard', 'roof_faded',
     'rlstreet', 'yard', 'track', 'wall_shop', 'wall_ware', 'roof_rl1', 'roof_rl2', 'roof_ware',
     'crater', 'quadstone', 'plug', 'carpet', 'woodhall', 'labfloor', 'arenafloor', 'roof_spire', 'spirewall', 'spiredoor', 'spirewin',
@@ -215,7 +215,7 @@ window.QT_ART = (() => {
     'cavefloor', 'caverock', 'caveface', 'cavepool', 'sewerfloor', 'sewercap', 'sewerface', 'sewerwater', 'sewerbed', 'cliffface'];
   const only = (...n) => Object.fromEntries(n.map((k) => [k, 1]));
   const allBut = (...n) => Object.fromEntries(NAMES.filter((k) => !n.includes(k)).map((k) => [k, 1]));
-  const SAND = only('road'), BRIDGE = only('bridge'), WATER = only('water', 'syrup'), MOSSY = only('candymoss', 'candymoss2'), INWALL = only('wallface', 'wallshelf'), CAPS = only('wallcap', 'void'), STATION = only('wall_station', 'stationglass');
+  const SAND = only('road'), BRIDGE = only('bridge'), WATER = only('water', 'syrup'), MOSSY = only('candymoss', 'candymoss2'), INWALL = only('wallface', 'wallshelf', 'specwall'), CAPS = only('wallcap', 'void'), STATION = only('wall_station', 'stationglass');
 
   /** Rounded stones, packed. Each has its own tone and is lit from the top left. */
   function paintStones(g, wx, wy, ramp, size = 8) {
@@ -385,6 +385,20 @@ window.QT_ART = (() => {
     const r = rngFrom(hash(`jar${wx},${wy}`));
     R(g, 0, 1, 16, 13, '#6b4146');
     for (const y of [7, 13]) { jars(g, r, 1, 15, y); R(g, 0, y, 16, 1, PAL.timber[3]); R(g, 0, y + 1, 16, 1, PAL.timber[0]); }
+  }
+  function paintSpecwall(g, wx, wy) { // spectacles by the row, for people who come up to the second rail
+    paintWallface(g, 16, wy);
+    const r = rngFrom(hash(`spec${wx},${wy}`));
+    R(g, 0, 1, 16, 14, '#5a3648');
+    for (const y of [1, 8]) {
+      R(g, 0, y, 16, 1, PAL.timber[3]); R(g, 0, y + 1, 16, 1, PAL.timber[1]);
+      for (const x of [0, 8]) {
+        R(g, x + 3, y + 1, 1, 2, '#ffe6a0'); if (r() < 0.12) continue; // sold
+        const c = ['#f2c14e', '#ff7f9c', '#7fd6c0', '#d8d2e8', '#e98a4a', '#b79cf0'][(r() * 6) | 0];
+        R(g, x, y + 3, 7, 1, c); for (const i of [0, 4]) { R(g, x + i, y + 3, 3, 4, c); R(g, x + i + (i ? 0 : 1), y + 4, 2, 2, '#9adcf2'); R(g, x + i + (i ? 0 : 1), y + 4, 1, 1, '#f0fdff'); } R(g, x, y + 6, 1, 1, '#5a3648'); R(g, x + 6, y + 6, 1, 1, '#5a3648');
+      }
+    }
+    R(g, 0, 15, 16, 1, PAL.timber[0]);
   }
   function paintCap(g, wx, wy, m) {
     R(g, 0, 0, 16, 16, '#38253f');
@@ -806,6 +820,7 @@ window.QT_ART = (() => {
     sewerwater: { id: 50, joins: allBut('sewerwater', 'sewerbed'), frames: 4, paint: paintSewerwater },
     sewerbed: { id: 51, joins: allBut('sewerbed', 'sewerwater'), paint: paintSewerbed },
     cliffface: { id: 52, joins: allBut('cliffface'), paint: paintCliff },
+    specwall: { id: 53, paint: paintSpecwall },
     crater: { id: 25, joins: allBut('crater'), also: TURF, paint: paintCrater },
   };
   const kept = new Map();
@@ -1254,6 +1269,30 @@ window.QT_ART = (() => {
       R(g, 12, 4, 4, 5, '#8d8aa8'); R(g, 12, 4, 4, 2, '#fff6e0'); R(g, 13, 6, 1, 3, '#d8d2da'); R(g, 16, 5, 1, 3, '#8d8aa8'); blob(g, 7, 8, 2.4, 1.4, () => '#fbf3df'); R(g, 6, 8, 2, 1, '#e0a05c');
     }, [11.5, 19, 9, 1.8]);
     sprite('stool', 16, 15, (g) => { R(g, 4, 7, 2, 7, T[1]); R(g, 10, 7, 2, 7, T[1]); R(g, 5, 11, 6, 1, T[1]); blob(g, 7.5, 6.5, 5.4, 3, () => T[1]); blob(g, 7.5, 5.4, 5.4, 2.8, (x, y, k) => (k > 0.7 && y < 6 ? '#f29aa4' : '#d2627c')); }, [8.5, 13.6, 6, 1.3]);
+    // Ellis's shop. Everything in it is Munchkin-sized
+    { const BR = ['#7a5230', '#b8843c', '#e2b456', '#ffe6a0'], ST = PAL.stone, GL = ['#5a9cc4', '#8fd4ee', '#d4f4ff'];
+      sprite('lenswheel', 22, 23, (g) => { // a treadle, a wet stone, and a very long afternoon
+        for (const x of [3, 17]) { R(g, x, 10, 2, 11, T[1]); R(g, x, 10, 1, 11, T[3]); } R(g, 2, 17, 18, 2, T[2]); R(g, 2, 17, 18, 1, T[3]);
+        blob(g, 10.5, 8.5, 7, 7, (x, y, k) => (k > 0.8 ? (x + y < 19 ? ST[3] : ST[0]) : k > 0.68 ? ST[2] : ((x * 5 + y * 3) % 11 ? ST[1] : ST[2])));
+        for (const [x, y] of [[6, 4], [7, 3], [8, 2], [9, 2], [5, 6]]) R(g, x, y, 1, 1, '#ffffff'); // still wet
+        blob(g, 10.5, 8.5, 1.9, 1.9, (x, y) => (x + y < 19 ? BR[3] : BR[1])); R(g, 11, 8, 6, 1, BR[2]); R(g, 17, 7, 2, 3, BR[1]);
+        R(g, 5, 13, 12, 4, T[1]); R(g, 5, 13, 12, 1, T[3]); R(g, 6, 14, 10, 1, GL[1]); R(g, 8, 14, 3, 1, GL[2]); // the trough it turns in
+        R(g, 12, 9, 1, 11, '#453f5e'); R(g, 6, 20, 9, 2, T[2]); R(g, 6, 20, 9, 1, T[3]);
+        R(g, 3, 5, 1, 2, GL[1]); R(g, 2, 9, 1, 1, GL[2]);
+      }, [11, 21.2, 9.5, 1.6]);
+      sprite('lenstray', 26, 17, (g) => { // rounds of glass, in felt, so that nothing touches anything
+        for (const x of [3, 20]) { R(g, x, 9, 3, 6, T[1]); R(g, x, 9, 1, 6, T[2]); } R(g, 1, 3, 24, 7, T[2]); R(g, 1, 3, 24, 1, topL); R(g, 1, 9, 24, 2, T[1]); R(g, 1, 10, 24, 1, T[0]);
+        R(g, 3, 4, 20, 5, '#7a2f56'); R(g, 3, 4, 20, 1, '#5a2044'); R(g, 3, 8, 20, 1, '#a04a74');
+        [4, 8, 12, 16, 20].forEach((x, i) => { const lit = i === 3; R(g, x, 4, 2, 4, GL[lit ? 2 : 1]); R(g, x - 1, 5, 4, 2, GL[lit ? 2 : 1]); R(g, x + 1, 7, 1, 1, GL[0]); R(g, x + 2, 6, 1, 1, GL[0]); R(g, x, 5, 1, 1, '#ffffff'); });
+        R(g, 16, 1, 1, 4, '#ffffff'); R(g, 14, 5, 5, 1, '#ffffff'); R(g, 16, 5, 1, 3, '#ffffff'); // that one has found the window
+      }, [13, 15.4, 11.5, 1.4]);
+      sprite('lowstool', 16, 11, (g) => { R(g, 4, 5, 2, 5, T[1]); R(g, 10, 5, 2, 5, T[1]); R(g, 4, 5, 1, 5, T[2]); blob(g, 7.5, 4.6, 5.2, 2.4, () => T[1]); blob(g, 7.5, 3.6, 5.2, 2.3, (x, y, k) => (k > 0.7 && y < 4 ? topL : topT)); R(g, 5, 4, 4, 1, '#d09a62'); }, [8, 9.8, 6, 1.1]);
+      tile('eyechart', 16, 16, (g) => { // read the bottom line. No, the bottom one
+        R(g, 3, 1, 12, 13, 'rgba(70,34,52,.34)'); R(g, 2, 0, 12, 13, '#fff8e2'); R(g, 13, 0, 1, 13, '#d8c4b8'); R(g, 2, 12, 12, 1, '#d8c4b8'); R(g, 2, 0, 12, 1, BR[1]); R(g, 2, 0, 12, 1, BR[2]);
+        const K = '#33204a'; R(g, 6, 2, 1, 5, K); R(g, 7, 2, 3, 1, K); R(g, 7, 4, 2, 1, K); R(g, 7, 6, 3, 1, K);
+        R(g, 4, 8, 1, 2, K); R(g, 5, 9, 1, 1, K); R(g, 7, 8, 2, 1, K); R(g, 7, 9, 1, 1, K); R(g, 10, 8, 1, 1, K); R(g, 10, 9, 2, 1, K); for (const x of [4, 6, 8, 10]) R(g, x, 11, 1, 1, '#8a7a94');
+      });
+    }
     vary.shelf = [0, 1, 2].map((n) => { // full height, against the wall
       const c = cvs(16, 28), g = c.getContext('2d'), r = rngFrom(hash('shelf' + n));
       R(g, 0, 0, 16, 28, T[0]); R(g, 1, 0, 14, 27, '#5a3648'); R(g, 0, 0, 16, 3, T[2]); R(g, 0, 0, 16, 1, T[3]); R(g, 0, 3, 1, 25, T[2]); R(g, 15, 3, 1, 25, T[1]);
@@ -3440,10 +3479,40 @@ window.QT_ART = (() => {
     return c;
   }
 
+  // ----------------------------------------------------------- the emotes
+  // What one player waves at another: a bubble over the head, drawn dot for dot in
+  // the world, so nothing in it is finer than a dot or two.
+  const EMOTES = {
+    wave: ['....k.k.k.....', '.b.kykykyk.k..', 'b..kykykykkyk.', '...kykykykkyk.', '.k.kyyyyyyyyk.', 'kykkyyyyyyyyk.', 'kyykyyyyyyyok.', '.kyyyyyyyyyok.', '..kyyyyyyyok..', '...kyyyyyok...', '....kkkkkk....'],
+    bow: ['.kkkk.........', 'khhhhkkkkkk...', 'khyyykbbbbbk..', 'kyyyykbbbbbbk.', 'kyyyykbbbbbbk.', '.kkkkkbkkbbbk.', '.....kbk.kmmk.', '.....kyk.kmmk.', '......k..kmmk.', '.........kmmk.', '........kmmmk.', '........kkkkk.'],
+    laugh: ['...kkkkkkk...', '..kyyyyyyyk..', '.kyykyyykyyk.', 'kyykykykykyyk', 'kyyyyyyyyyyyk', 'kykkkkkkkkkyk', 'bykwwwwwwwkyb', 'bbykrrrrrkybb', '.kyykkkkkyyk.', '..kyyyyyyok..', '...kkkkkkk...'],
+    dance: ['.........bb...', '.........bbbb.', '...rr....bbbbb', '...rrrr..bb.bb', '...rrrrr.bb..b', '...rr.rr.bb...', '...rr.bbbbb...', '...rr.bbbbb...', '.rrrr.bbbb....', 'rrrrr..bb.....', 'rrrrr.........', '.rrr..........'],
+    point: ['......k.....', '......kk....', '......krk...', 'kkkkkkkrrk..', 'krrrrrrrrrk.', 'krrrrrrrrrrk', 'krrrrrrrrrrk', 'krrrrrrrrrk.', 'kkkkkkkrrk..', '......krk...', '......kk....', '......k.....'],
+    sweet: ['kk...kkkk...kk', 'kpk.krrwwk.kpk', 'kppkrrwwrrkppk', '.kpkrwwrrwkpk.', '.kpkwwrrwwkpk.', 'kppkwrrwwrkppk', 'kpk.krwwrk.kpk', 'kk...kkkk...kk'],
+  };
+  const EMOTE_INK = { k: '#3a2850', y: '#ffc83c', o: '#e09a2c', r: '#e8475c', p: '#ff8cc6', b: '#3f86dc', m: '#8a5ac8', h: '#8a4a34', w: '#ffffff' };
+  const emotes = new Map();
+  /**
+   * A 20 by 20 speech bubble with a picture in it, its tail at the bottom middle: 'wave', 'bow', 'laugh', 'dance', 'sweet', and
+   * 'point-0' to 'point-3', which way by the directions people face (down, right, left, up). null for anything else.
+   */
+  function emote(kind) {
+    if (emotes.has(kind)) return emotes.get(kind);
+    const way = /^point-[0-3]$/.test(kind) ? +kind.slice(6) : -1, own = kind !== 'point' && Object.prototype.hasOwnProperty.call(EMOTES, kind);
+    if (way < 0 && !own) return null;
+    const c = cvs(20, 20), g = c.getContext('2d'), rows = EMOTES[way < 0 ? kind : 'point'], w = rows[0].length, hh = rows.length, K = EMOTE_INK.k, W = '#fffdf4';
+    R(g, 2, 0, 16, 16, K); R(g, 1, 1, 18, 14, K); R(g, 0, 2, 20, 12, K); R(g, 7, 16, 6, 1, K); R(g, 8, 17, 4, 1, K); R(g, 9, 18, 2, 1, K);
+    R(g, 2, 1, 16, 14, W); R(g, 1, 2, 18, 12, W); R(g, 8, 15, 4, 1, W); R(g, 9, 16, 2, 1, W); R(g, 2, 14, 16, 1, '#ddd2e2');
+    R(g, 8, 14, 4, 1, W);
+    const X = (20 - w) >> 1, Y = 2 + ((12 - hh) >> 1);
+    rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') { const [i, j] = way === 0 ? [y, x] : way === 2 ? [w - 1 - x, y] : way === 3 ? [y, w - 1 - x] : [x, y]; R(g, X + i, Y + j, 1, 1, EMOTE_INK[ch]); } }));
+    emotes.set(kind, c); return c;
+  }
+
   /** Rain, snow or wind over a picture that is not a map. */
   function fall(ctx, T, wx, VW, VH, cx) { sky.kind = wx ? wx.kind : ''; sky.amount = wx ? wx.amount == null ? 0.6 : wx.amount : 0; if (sky.kind) falling(ctx, T, { cx, cy: 0, VW, VH }); }
   // The brushes, for landing.js, so that the hilltop is painted with the same hand.
   const kit = { settle, cvs, rgb, mix, tones, selout, foliage, glow, drift, lay, fall, lightAt, lampsAt, rnd2, PAL, SLATE, ASHLAR, BONE };
 
-  return { art, buildArt, propAt, portrait, blitChar, lookFor, BODY, bodyFor, heroLook, drawGround, buildings, drawOver, darkness, drawFight, icon, emblem, R, blob, hash, rngFrom, kit };
+  return { art, buildArt, propAt, portrait, blitChar, lookFor, BODY, bodyFor, heroLook, drawGround, buildings, drawOver, darkness, drawFight, icon, emblem, emote, R, blob, hash, rngFrom, kit };
 })();
