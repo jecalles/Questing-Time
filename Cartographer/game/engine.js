@@ -78,7 +78,7 @@
   window.addEventListener('storage', (e) => {
     if (e.key !== KEEP.KEY || !S || elsewhere || !e.newValue) return;
     try { if (JSON.parse(e.newValue).seed === S.seed) return; } catch (x) { return; }
-    elsewhere = true; toast(`Somebody new has started in another tab. ${S.name} is no longer being saved here.`);
+    elsewhere = true; toast(`Somebody new has started a game in another tab. ${S.name} is no longer being saved here.`);
   });
   for (const [on, ev] of [[window, 'pagehide'], [document, 'visibilitychange']]) on.addEventListener(ev, () => { if (mode === 'world' && !busy && (ev === 'pagehide' || document.hidden)) save(); });
   const has = (id) => (S.items[id] || 0) > 0;
@@ -160,18 +160,18 @@
     if (!fresh.length || !has('map')) return;
     const id = fresh[0], P0 = W.places[id];
     const out = was === 'pencil' && P0.sheet === 'shire' ? CHART.km(CHART.pencilled(id, at(id)), at(id)) : 0;
-    SND.fx('ink'); toast(`You ink in ${named(id)}.${out ? ` It is ${out.toFixed(1)} km from where they said.` : ''}`);
+    SND.fx('ink'); toast(`You ink in ${named(id)}.${out ? ` It's ${out.toFixed(1)} km from where you were told.` : ''}`);
   }
   /** Nobody else has mapped this, so walking here does not ink it. You say whether it goes on: 'ink', or 'off'. */
   async function survey(id) {
     if (!has('map') || S.marks[id] === 'ink' || S.marks[id] === 'off') return;
-    await say('', `The official map has nothing here. This is ${named(id)}. You have a pencil, and ink.`, '', null);
-    const o = await choose([{ label: 'Draw it.', mark: 'ink' }, { label: 'Leave it off.', mark: 'off' }]);
+    await say('', `The official map has nothing here. This is ${named(id)}. You have a pencil and ink. Do you draw it on your map?`, '', null);
+    const o = await choose([{ label: 'Draw it on the map.', mark: 'ink' }, { label: 'Leave it off the map.', mark: 'off' }]);
     draw(id, o.mark);
   }
   function draw(id, mark) {
     S.marks[id] = mark; SND.fx(mark === 'ink' ? 'ink' : 'paper'); save();
-    toast(mark === 'ink' ? `You draw in ${named(id)}. Anyone who sees your map can find it now.` : `You leave ${named(id)} off. You know where it is.`);
+    toast(mark === 'ink' ? `You draw in ${named(id)}. Anyone who sees your map can find it now.` : `You leave ${named(id)} off your map. You still know where it is.`);
   }
   const named = (id) => W.places[id].name.replace(/^The /, 'the ');
   const listed = (a) => (a.length < 2 ? a[0] : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
@@ -237,7 +237,7 @@
     $('#place').textContent = cur.name;
     $('#place-sub').textContent = cur.sub || '';
     ink(cur.place); drawMoonChip(); sketch();
-    if (homes(cur).length && S.heard.late !== nightNo()) { S.heard.late = nightNo(); toast('It is late, and most people have gone in. You can knock where there is somebody at home.'); }
+    if (homes(cur).length && S.heard.late !== nightNo()) { S.heard.late = nightNo(); toast('It\'s late, and most people have gone home. If there\'s a light under a door, you can knock.'); }
     refreshHud(); announce();
   }
 
@@ -339,7 +339,7 @@
     P.dir = dir;
     const nx = P.x + DIRS[dir][0], ny = P.y + DIRS[dir][1], c = cell(cur, nx, ny);
     if (solid(c) || npcAt(cur, nx, ny)) {
-      if (c && c.bump && !gone(c) && performance.now() - lastBump > 1800) { lastBump = performance.now(); SND.fx('bump'); const b = behind(cur, nx, ny).length ? 'There is a light under the door. You could knock.' : (cur.bumps || {})[c.bump] || 'Not this way.'; toast(b.say || b, true); pencil(b.mark); learn(b.learn); }
+      if (c && c.bump && !gone(c) && performance.now() - lastBump > 1800) { lastBump = performance.now(); SND.fx('bump'); const b = behind(cur, nx, ny).length ? 'There\'s a light under the door. You could knock.' : (cur.bumps || {})[c.bump] || 'Not this way.'; toast(b.say || b, true); pencil(b.mark); learn(b.learn); }
       return;
     }
     P.moving = true; P.tx = nx; P.ty = ny;
@@ -632,9 +632,9 @@
         const f = W.factions[spec.faction];
         add(dc === spec.dc ? `${f.name} are ${TIERS[tier]} toward you. The DC stays ${dc}.` : `${f.name} are ${TIERS[tier]} toward you. DC ${spec.dc} becomes ${dc}.`);
       }
-      if (fibber) add('Trickster: it is a lie, so you have advantage.');
+      if (fibber) add('Trickster: this is a lie, so you have advantage.');
       if (md) add(md > 0 ? 'Rolled with advantage.' : 'Rolled with disadvantage.');
-      else if (fibber) add('Something else is against you, so it is an ordinary roll.');
+      else if (fibber) add('Something else is against you, so this is an ordinary roll.');
       el.append(h('h2', { text: spec.label }), h('p', { class: 'kicker', text: `${STAT[spec.stat]} check, DC ${dc}. ${planned ? 'A Planned Action.' : 'A Snap Decision.'}` }), lines, box.el, out, acts);
       const finish = (pass, total) => {
         SND.fx(pass ? 'pass' : 'fail');
@@ -684,7 +684,7 @@
     return openPanel('check', (el, done) => {
       const box = dieEl('Instinct or Intelligence', S.dice.ins);
       const out = h('div', { class: 'verdict', 'aria-live': 'polite' }), acts = h('div', { class: 'acts' });
-      el.append(h('h2', { text: spec.label }), h('p', { class: 'kicker', text: `A Planned Action. ${need.join(', then ')}: the higher you roll, the more you see.${has('loupe') ? ' You have a glass in one eye, so you have advantage.' : ''}` }), box.el, out, acts);
+      el.append(h('h2', { text: spec.label }), h('p', { class: 'kicker', text: `A Planned Action. ${need.join(', then ')}: the higher you roll, the more you see.${has('loupe') ? ' Your glass for one eye gives you advantage.' : ''}` }), box.el, out, acts);
       const finish = (n) => { SND.fx(n ? 'pass' : 'fail'); if (!n) { S.tokens += 1; refreshHud(); } S.flags[key] = n; save(); done(n ? seen(n) : [spec.none]); };
       const go = async (stat) => {
         acts.replaceChildren();
@@ -696,7 +696,7 @@
         const settle = () => {
           const n = Math.max(free, need.filter((k) => k <= total).length), gap = n < need.length ? need[n] - total : 0;
           out.replaceChildren(h('p', { class: n ? 'win' : 'lose', text: n === need.length ? `${total}. You see all of it.` : n ? `${total}. You see some of it.` : `${total}. You see nothing useful, and take a Determination Token.` }),
-            free && need[free - 1] > total ? h('p', { class: 'small', text: `Up to ${need[free - 1]} is half your d${die} or less, so it comes free.` }) : '');
+            free && need[free - 1] > total ? h('p', { class: 'small', text: `Up to ${need[free - 1]} is half your d${die} or less, so you get that much for free.` }) : '');
           acts.replaceChildren(
             gap && gap <= S.tokens ? h('button', { type: 'button', text: `Spend ${gap} token${gap > 1 ? 's' : ''} to see more (you have ${S.tokens})`, onclick: () => { S.tokens -= gap; total += gap; refreshHud(); SND.fx('token'); settle(); } }) : '',
             h('button', { type: 'button', text: 'Continue', onclick: () => finish(n) }));
@@ -715,13 +715,13 @@
     earn(c) { S.copper += c; refreshHud(); SND.fx('coin'); },
     give(id) {
       S.items[id] = (S.items[id] || 0) + 1; SND.fx('take'); refreshHud();
-      if (id === 'map') toast('You sit down and ink in where you have been. Press M, or the Map button, to open it.');
+      if (id === 'map') toast('You sit down, and ink in the places you\'ve been to. Press M, or the Map button, to open it.');
       learn(W.items[id].learn);
     },
     buy(id, price) {
-      if (!api.pay(price)) return [{ who: '', say: 'You are short.' }];
+      if (!api.pay(price)) return [{ who: '', say: 'You don\'t have enough money for that.' }];
       api.give(id);
-      return [{ who: '', say: `You pocket the ${W.items[id].name}.` }];
+      return [{ who: '', say: `You buy the ${W.items[id].name}.` }];
     },
     rest() { if (S.health <= 2) S.health = 0; S.clock = CHART.morning(S.clock); goIn(); SND.fx('sleep'); drawMoonChip(); refreshHud(); },
     night: () => CHART.isNight(S.clock),
@@ -949,18 +949,18 @@
         a.firstChild.style.width = Math.min(100, (mine / spec.target) * 100) + '%'; b.firstChild.style.width = Math.min(100, (theirs / spec.target) * 100) + '%';
       };
       const pick = (opts) => new Promise((res) => { acts.replaceChildren(...opts.map((o) => h('button', { type: 'button', text: o.label, onclick: () => { acts.replaceChildren(); SND.fx('pick'); res(o); } }))); acts.firstChild.focus({ preventScroll: true }); });
-      el.append(h('h2', { text: spec.label }), h('p', { class: 'small', text: 'Roll Till You Sum. Dice explode, and it all counts. First there is the one still sitting up.' }), you, a, foe, b, tray, log, acts);
-      log.textContent = 'Two cups. They are not small cups.'; draw();
+      el.append(h('h2', { text: spec.label }), h('p', { class: 'small', text: 'Roll Till You Sum. Dice explode, and every roll adds to your total. Whoever gets there first is the one still sitting up.' }), you, a, foe, b, tray, log, acts);
+      log.textContent = 'There are two cups on the table. They aren\'t small cups.'; draw();
       for (;;) {
         const how = await pick([{ stat: 'con', label: `Drink (Constitution d${S.dice.con})` },
-          !used.cha && { stat: 'cha', label: `Tell a story instead (Charisma d${S.dice.cha})`, say: 'You tell a long story while the cup is full, and by the end of it, it is somehow his cup.' },
+          !used.cha && { stat: 'cha', label: `Tell a story instead (Charisma d${S.dice.cha})`, say: 'You tell a long story and don\'t touch your cup. By the end of the story, he has somehow drunk it for you.' },
           !used.wis && { stat: 'wis', label: `Eat something first (Wisdom d${S.dice.wis})`, say: 'You eat a whole loaf. Nobody told you not to.' }].filter(Boolean));
         if (how.stat !== 'con') used[how.stat] = true;
         const r = roll(S.dice[how.stat], 0), q = roll(spec.die, 0), one = dieEl('You', S.dice[how.stat]), two = dieEl(spec.foe, spec.die);
         tray.replaceChildren(one.el, two.el);
         await Promise.all([spin(one, r), spin(two, q)]);
         mine += r.total; theirs += q.total; round += 1; SND.fx('clink'); draw();
-        log.textContent = how.say || ['He pours again before you have put it down.', 'He is telling somebody your life story. It is a good one.', 'The table has begun to lean. It is a train. It may be leaning.'][round % 3];
+        log.textContent = how.say || ['He fills your cup again before you\'ve put it down.', 'He\'s telling somebody your life story. It\'s a good one.', 'The table has begun to lean. You\'re on a train, so it may really be leaning.'][round % 3];
         const over = mine >= spec.target || theirs >= spec.target;
         if (!over) continue;
         await reading(log.textContent, panel, 0.55);
@@ -988,7 +988,7 @@
         const chip = (k) => { const heard = S.heard[`${npc.id}:${k}`]; return h('button', { type: 'button', class: heard ? 'heard' : '', 'data-first': k === last, text: subject(k), onclick: () => done(k), 'aria-label': subject(k) + (heard ? ', asked already' : '') }); };
         el.append(h('h2', { text: 'Ask about' }), h('p', { class: 'kicker', text: called(npc) }),
           asked ? h('div', { class: 'chips' }, h('button', { type: 'button', class: S.heard[`no-name:${npc.id}`] ? 'heard' : '', 'data-first': last === 'name', text: 'Their name', onclick: () => done('name') })) : '',
-          yes.length ? h('div', { class: 'chips' }, yes.map(chip)) : h('p', { class: 'kicker', text: known.length ? 'Nothing you know of seems to interest them.' : 'You have not heard about anything yet. Read signs, take flyers, buy an ale.' }),
+          yes.length ? h('div', { class: 'chips' }, yes.map(chip)) : h('p', { class: 'kicker', text: known.length ? 'Nothing you know of seems to interest them.' : 'You haven\'t heard about anything to ask yet. Read signs, take flyers, and buy somebody an ale.' }),
           no.length && all ? h('div', {}, h('h3', { text: 'They may not know' }), h('div', { class: 'chips' }, no.map(chip))) : '',
           h('div', { class: 'acts' }, no.length && !all ? h('button', { type: 'button', class: 'quiet', text: 'Something else', onclick: () => { all = true; done('more'); } }) : '', h('button', { type: 'button', class: 'quiet', text: 'That is all', onclick: () => done() })));
       });
@@ -1079,7 +1079,7 @@
         if (!chart || chart.sheet !== sheet) openSheet(sheet);
         const rows = chart.ids.map((id) => h('button', { type: 'button', class: S.marks[id], 'data-id': id, 'data-first': id === (open || chart.sel), onfocus: () => aim(id), onclick: () => detail(id) },
           W.places[id].name, h('small', { text: cur.place.includes(id) ? 'You are here' : S.marks[id] === 'ink' ? 'Inked' : 'Pencilled in' })));
-        el.replaceChildren(h('h2', { text: sheet === 'shire' ? 'The Shire' : 'The City' }), h('p', { class: 'small', text: `${today()}. Ink is where you have been. Pencil is what you were told.` }),
+        el.replaceChildren(h('h2', { text: sheet === 'shire' ? 'The Shire' : 'The City' }), h('p', { class: 'small', text: `${today()}. Places in ink are where you've been. Places in pencil are only what you've been told.` }),
           h('div', { class: 'marks' }, rows), h('div', { class: 'acts' },
             h('button', { type: 'button', class: 'quiet', text: 'Turn it over', onclick: () => { SND.fx('paper'); list(sheet === 'shire' ? 'city' : 'shire'); } }),
             h('button', { type: 'button', class: 'quiet', text: 'Fold it up', onclick: () => done() })));
@@ -1096,12 +1096,12 @@
         else if (km < 1) lines.push('A few minutes from here.');
         else lines.push(`${sure ? '' : 'Something like '}${sure ? km.toFixed(1) : Math.round(km)} km. On foot, ${CHART.spell(need)}.`);
         const can = sure && !here && !byRail && p.go && cur.outdoor;
-        if (can && km >= 1) { const w = CHART.walk(S.clock, need); lines.push(`Set out now and you are there on day ${CHART.dayOf(w.clock)}, ${CHART.partOf(w.clock)}.`); }
-        if (!sure) lines.push(`${p.sheet === 'shire' ? 'Somebody told you about it, so it may not be quite here. ' : ''}${p.way || ''}`);
-        if (sure && !here && !byRail && !cur.outdoor) lines.push('Step outside first.');
+        if (can && km >= 1) { const w = CHART.walk(S.clock, need); lines.push(`If you set out now, you'll be there on day ${CHART.dayOf(w.clock)}, ${CHART.partOf(w.clock)}.`); }
+        if (!sure) lines.push(`${p.sheet === 'shire' ? 'You\'ve only been told about it, so it may not be quite here. ' : ''}${p.way || ''}`);
+        if (sure && !here && !byRail && !cur.outdoor) lines.push('You\'ll have to go outside before you can set off.');
         el.replaceChildren(h('h2', { text: p.name }), ...lines.map((t) => h('p', { text: t })), h('div', { class: 'acts' },
           can ? h('button', { type: 'button', text: 'Walk there', onclick: () => done(id) }) : null,
-          p.survey && sure ? h('button', { type: 'button', class: 'quiet', text: 'Scrape it off', onclick: () => { draw(id, 'off'); const s = chart.sheet; chart = null; list(s); } }) : null,
+          p.survey && sure ? h('button', { type: 'button', class: 'quiet', text: 'Scrape it off the map', onclick: () => { draw(id, 'off'); const s = chart.sheet; chart = null; list(s); } }) : null,
           h('button', { type: 'button', class: can ? 'quiet' : '', text: 'Back to the map', onclick: () => { SND.fx('back'); list(chart.sheet, id); } })));
         onClose(() => { SND.fx('back'); list(chart.sheet, id); });
         refocus();
@@ -1131,7 +1131,7 @@
     SND.fx('paper');
     return openPanel('boardp', (el, done, onClose) => {
       onClose(() => done());
-      el.append(h('h2', { text: 'The Questing Board' }), h('p', { class: 'kicker', text: 'Anyone can pin a flyer. Take one and the job is yours.' }));
+      el.append(h('h2', { text: 'The Questing Board' }), h('p', { class: 'kicker', text: 'Anyone can pin up a flyer. If you take one, the job\'s yours.' }));
       const wall = h('div', { class: 'flyers' });
       for (const f of W.flyers) {
         if (f.when && !f.when(S)) continue; // not pinned up yet
@@ -1186,7 +1186,7 @@
   const howTo = () => [
     h('dl', { class: 'keys' }, [
       ['Arrows or WASD', 'Walk. In a list, move up and down it. In the Sheet, up and down scroll.'], ['Space or Enter', 'Talk, read, say yes, and skip to the end of a journey.'], ['X or Esc', 'Open the Sheet, or go back.'],
-      ['M', 'Your map, once you have bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map.'],
+      ['M', 'Your map, once you\'ve bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map.'],
     ].flatMap(([k, t]) => [h('dt', { text: k }), h('dd', { text: t })])),
     h('p', { text: 'On a phone, the arrows walk, A is yes and B is the Sheet.' }),
     h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and press Space.' }),
@@ -1216,7 +1216,7 @@
         h('div', { class: 'stats' }, STATS.map((s) => h('div', { class: 'stat' }, h('span', { text: STAT[s] }), h('b', { text: 'd' + S.dice[s] })))),
         h('p', { text: `Health: ${HEALTH[S.health]}. Determination Tokens: ${S.tokens}. Purse: ${coin(S.copper)}.` }),
         h('h3', { text: 'Abilities' }),
-        ...(race().abilities.length ? race().abilities.map((a) => h('p', {}, h('strong', { text: W.abilities[a].name + '. ' }), W.abilities[a].text, W.abilities[a].wired ? '' : ' (Not wired into this slice yet.)')) : [h('p', { text: 'None. Humans and Dwarves get by on their dice.' })]),
+        ...(race().abilities.length ? race().abilities.map((a) => h('p', {}, h('strong', { text: W.abilities[a].name + '. ' }), W.abilities[a].text, W.abilities[a].wired ? '' : ' (This doesn\'t do anything in the game yet.)')) : [h('p', { text: 'None. Humans and Dwarves get by on their dice.' })]),
         h('h3', { text: 'Alignment' }),
         ...Object.entries(W.factions).map(([id, f]) => h('p', {}, h('strong', { text: `${f.name}: ${TIERS[S.align[id]]}. ` }), f.text)),
         h('h3', { text: 'Tonight' }), h('p', { text: `${today()}. ${moonNow().text}. ${moonNow().gives}` }),
@@ -1230,8 +1230,8 @@
           const row = h('div', { class: 'row' }, h('div', {}, h('strong', { text: `${it.name}${S.items[id] > 1 ? ' ×' + S.items[id] : ''}` }), h('p', { text: it.text })));
           if (id === 'giggle') row.append(h('button', { type: 'button', text: 'Drink', onclick: () => {
             S.items.giggle -= 1;
-            if (can('sweetblood')) { S.giggle = true; toast('Your Prowess steps up a die for the next fight, and you will feel fine whatever happens to you.'); }
-            else toast('A sugary drink. It barely registers.');
+            if (can('sweetblood')) { S.giggle = true; toast('Your Prowess steps up a die for the next fight, and you\'ll feel fine whatever happens to you.'); }
+            else toast('It\'s a sugary drink. You barely notice it.');
             save(); draw(); refocus();
           } }));
           return row;
@@ -1248,7 +1248,7 @@
           return h('div', { class: 'row' }, h('div', {}, h('strong', { text: label }), h('p', { text })), h('div', { class: 'level' }, turn(-1), h('span', { text: n ? '●'.repeat(n) + '○'.repeat(SND.MAX - n) : 'Off' }), turn(1)));
         };
         const band = window.QT_SCORE.tunes.city.band.filter((b) => b.when(S)).map((b) => b.who);
-        return [h('h2', { text: 'Sound' }), h('div', { class: 'row' }, h('div', {}, h('strong', { text: 'All of it' }), h('p', { text: 'Nothing in the game is told by sound alone.' })), soundSwitch(again)), row('music', 'Music', `The tune of the place you are in, or the fight.${band.length ? ` In the City's waltz: ${listed(band)}.` : ''}`), row('places', 'Background', 'Weather, water, birds, and other people\'s evenings.'), row('voice', 'Voices', 'People talking. You are not meant to make out the words. The party have none.'), row('fx', 'Effects', 'Footsteps, dice, coins and geese.')];
+        return [h('h2', { text: 'Sound' }), h('div', { class: 'row' }, h('div', {}, h('strong', { text: 'All of it' }), h('p', { text: 'Nothing in the game is told by sound alone.' })), soundSwitch(again)), row('music', 'Music', `The tune of the place you're in, or of the fight.${band.length ? ` In the City's waltz: ${listed(band)}.` : ''}`), row('places', 'Background', 'Weather, water, birds, and other people\'s evenings.'), row('voice', 'Voices', 'People talking. You\'re not meant to make out the words. The party don\'t have voices.'), row('fx', 'Effects', 'Footsteps, dice, coins and geese.')];
       };
       const help = () => [h('h2', { text: 'Help' }), ...howTo(), h('div', { class: 'acts' }, fullSwitch(again)), ...credits()];
       const jobs = () => {
@@ -1350,7 +1350,7 @@
       const sure = () => {
         el.classList.remove('front', 'creator');
         el.replaceChildren(h('h2', { text: `And ${saved.name}?` }), h('div', { class: 'who' }, headshot(saved), h('p', { text: `${saved.name} the ${W.races[saved.race].name.replace(/ \(.*/, '')}. ${whereabouts(saved)} ${coin(saved.copper)}.` })),
-          h('p', { text: `There is room here for one. When somebody new walks into the square, ${saved.name} is gone, and cannot be got back.` }),
+          h('p', { text: `This browser can only keep one adventurer. If you make somebody new, ${saved.name} will be gone, and you can't get them back.` }),
           h('div', { class: 'acts' }, h('button', { type: 'button', 'data-first': true, text: `Keep ${saved.name}`, onclick: () => front('new') }), h('button', { type: 'button', class: 'quiet danger', text: 'Make somebody new', onclick: start })));
         closer = () => front('new'); el.querySelector('[data-first]').focus({ preventScroll: true });
       };
@@ -1361,7 +1361,7 @@
         h('div', { class: 'acts' },
           saved ? h('button', { type: 'button', class: 'go-on', onclick: () => { elsewhere = false; S = saved; done(); } }, headshot(saved), h('span', {}, `Continue as ${saved.name}`, h('small', { text: whereabouts(saved) }))) : null,
           h('button', { type: 'button', class: saved ? 'quiet' : '', 'data-k': 'new', text: 'New adventurer', onclick: () => (saved ? sure() : start()) })),
-          KEEP.keeps() ? '' : h('p', { class: 'kicker', text: 'This browser is not keeping games. Yours will be gone when you close the page.' }),
+          KEEP.keeps() ? '' : h('p', { class: 'kicker', text: 'This browser isn\'t saving games. Yours will be gone when you close the page.' }),
           h('div', { class: 'acts more' }, h('button', { type: 'button', class: 'quiet', 'data-k': 'help', text: 'How to play', onclick: help }), soundSwitch(front), fullSwitch(front)));
         if (focus) el.querySelector(`[data-k="${focus}"]`).focus({ preventScroll: true });
       };
@@ -1552,8 +1552,8 @@
     if (mode === 'map' && closer) return closer();
     if (mode !== 'world' || busy || !panel.hidden) return;
     if (holdsPlan()) { busy = true; planScreen().finally(() => { busy = false; save(); }); return; }
-    if (cur.lightless) return toast('Your map stops at the ground.');
-    if (!has('map')) return toast('You have no map. The General Store sells them.');
+    if (cur.lightless) return toast('Your map doesn\'t show anything under the ground.');
+    if (!has('map')) return toast('You haven\'t got a map. The General Store sells them.');
     busy = true; mapScreen().finally(() => { busy = false; save(); });
   }
   window.addEventListener('keydown', (e) => {

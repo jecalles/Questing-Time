@@ -177,6 +177,31 @@ is what Trickster looks for.
 Where the rules leave a number to the GM, the slice had to pick one. Those
 picks are listed in [NOTES.md](NOTES.md).
 
+### How people talk
+
+Ash approved these on 2026-12-23. Every line a player can read follows them,
+except what the party's characters say and do: those lines are their players'.
+
+1. Every line makes sense by itself. Name the person or thing before using "it",
+   "he" or "that". The box shows only who is talking and what they say, so an
+   answer has to name what it's about.
+2. Give the information first, then the joke. If the line means nothing without
+   the joke, rewrite it.
+3. Write whole sentences. Use a fragment only when somebody would really say it
+   that way.
+4. Use contractions. The formal speakers don't: the Don, Mrs Millbank, the old
+   elf, Sir Jasper and Mr Punt.
+5. Give each person their own way of talking. Decimal counts, Eustace shouts, and
+   Mr Crome worries about forms. Don't give two people the same joke.
+6. Say who you mean, or remind the player, when a line is about another
+   conversation or an earlier day.
+7. Jobs say where to go, who to see and what to do. Choices say what will happen.
+8. Pop-ups say what you did, in words that still make sense a minute later, and
+   that are true for every ending that shows them.
+9. Keep it short, but never by leaving out the subject.
+10. Leave the campaign's open mysteries open, in a clear sentence. "Nobody knows
+    who poured it" is fine.
+
 ## What comes next
 
 [EXPANSION.md](EXPANSION.md) is the plan: areas, jobs, people, and how the

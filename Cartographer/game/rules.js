@@ -114,14 +114,14 @@ window.QT_RULES = (() => {
     f.act = (id) => {
       const out = [];
       if (id === 'light') { f.handled = true; f.lit = true; out.push({ say: def.lit }); return { events: out, done: false }; }
-      if (id === 'guard') { f.guard = true; out.push({ say: 'You set yourself.' }); return { events: out, done: true }; }
+      if (id === 'guard') { f.guard = true; out.push({ say: 'You get ready to defend yourself.' }); return { events: out, done: true }; }
       if (id === 'back' || id === 'close') {
         f.moved = true;
         if (hero.health >= 2) { // reduced mobility: Constitution to cross a zone
           const dc = hero.health >= 3 ? 8 : 5, r = roll(hero.dice.con, 0, dc);
-          if (r.total < dc) { hero.tokens += 1; out.push({ say: `You try to move and your body says no: Constitution ${r.total} against DC ${dc}.` }); return { events: out, done: false }; }
+          if (r.total < dc) { hero.tokens += 1; out.push({ say: `You try to move, but you're hurt too badly: Constitution ${r.total} against DC ${dc}.` }); return { events: out, done: false }; }
         }
-        if (id === 'close') { f.pz += Math.sign(f.ez - f.pz); out.push({ say: `You cross a zone. ${def.zones[f.pz]}.` }); return { events: out, done: false }; }
+        if (id === 'close') { f.pz += Math.sign(f.ez - f.pz); out.push({ say: `You move one zone closer. ${def.zones[f.pz]}.` }); return { events: out, done: false }; }
         const a = roll(f.pro(), f.engulfed() ? -1 : 0), b = roll(f.dice.pro);
         const to = f.ez > 0 ? f.ez - 1 : f.ez + 1;
         if (a.total < b.total && !f.dazed) { out.push({ say: `You break away badly: ${a.total} against ${b.total}. ${def.plural ? 'They get' : 'It gets'} a swing.` }); swing(out); }
@@ -147,7 +147,7 @@ window.QT_RULES = (() => {
       f.used[t.stat] = true;
       const die = hero.dice[t.stat], easy = sure(t), r = easy ? null : roll(die, netMode([hinder(t.stat), fibs(t) ? 1 : 0]), t.dc), ok = easy || r.total >= t.dc;
       if (!ok) hero.tokens += 1;
-      if (easy) out.push({ say: `No roll. DC ${t.dc} is half your d${die} or less, and it is a lie. ${t.pass}`, hit: 1 });
+      if (easy) out.push({ say: `No roll. DC ${t.dc} is half your d${die} or less, and this is a lie. ${t.pass}`, hit: 1 });
       else out.push({ roll: { la: `Your ${STAT[t.stat]}`, na: die, a: r, dc: t.dc }, say: `${r.total} against DC ${t.dc}. ${ok ? t.pass : t.fail}`, hit: ok ? 1 : 0 });
       if (ok) {
         const g = t.effect;
