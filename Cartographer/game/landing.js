@@ -480,7 +480,7 @@ window.QT_LANDING = (() => {
   // Upright there is not the width, so they are in two rows, and nobody is out of the picture.
   const TALL = { alistrassa: [27, 0], lark: [62, 0], pudge: [94, 0], winkel: [124, 5], golem: [143, 0], ember: [34, 30], bob: [92, 31], iter: [157, 32] };
   function party(ctx, T, v, B, hx, still) {
-    const { L } = B, PLACE = L.tall ? TALL : WIDE, x0 = L.party + hx, y0 = L.feet, warm = clamp(B.lamps, 0, 1), show = (name, f, dx = 0, dy = 0) => { const [x, y] = PLACE[name]; ctx.drawImage(fig(B, name, f), x0 + x - FX + dx, y0 + y - FY + dy); };
+    const { L } = B, { VW } = v, near = L.tall ? 1 : clamp((VW - L.party - 14) / 200, 0.6, 1), PLACE = L.tall ? TALL : near === 1 ? WIDE : Object.fromEntries(Object.entries(WIDE).map(([n, [x, y]]) => [n, [Math.round(x * near), y]])), x0 = L.party + hx, y0 = L.feet, warm = clamp(B.lamps, 0, 1), show = (name, f, dx = 0, dy = 0) => { const [x, y] = PLACE[name]; ctx.drawImage(fig(B, name, f), x0 + x - FX + dx, y0 + y - FY + dy); };
     const shade = (name, rx, dx = 0) => { const [x, y] = PLACE[name]; ctx.globalAlpha = 0.28; blob(ctx, x0 + x + dx, y0 + y, rx, 2.4, () => '#28265c'); ctx.globalAlpha = 1; };
     const light = (x, y, q, col, a) => { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.drawImage(once('lamp' + q + col, () => bloom(q, col, 0.8)), Math.round(x - q), Math.round(y - q)); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; };
     for (const [n, q, d] of [['alistrassa', 15, 4], ['lark', 8], ['pudge', 14], ['iter', 15], ['golem', 17], ['winkel', 9], ['bob', 22], ['ember', 18, -2]]) shade(n, q, d);
@@ -515,7 +515,7 @@ window.QT_LANDING = (() => {
     if (!still) for (const [i, d] of [[-15, 0], [3, 0.4], [19, 0.7]]) { const k = wrap(T / 2600 + d, 1); if (k < 0.5) R(ctx, x0 + PLACE.iter[0] + 5 + i, y0 + PLACE.iter[1] - 45 + Math.round((k * 2) ** 2 * 40), 1, 2, mix('#8a80b8', B.near, 0.4)); } // it has not rained
     { const [x, y] = PLACE.ember; ctx.drawImage(fig(B, 'bits'), x0 + x - FX, y0 + y - FY + 2); show('ember', still ? 0 : [0, 1, 0, 2, 0, 0, 1, 2][Math.floor(T / 330) % 8]); if (warm > 0.2) light(x0 + x - 13, y0 + y - 20, 10, '#ffa050', warm * 0.5); const k = (T % 17000) / 1100; if (!still && k < 1) { const px = x0 + x - 13 - k * 13, py = y0 + y - 23 - Math.sin(k * Math.PI) * 24 + k * 21; R(ctx, Math.round(px) - 1, Math.round(py), 3, 1, '#ffd87c'); R(ctx, Math.round(px), Math.round(py) - 1, 1, 3, '#ffd87c'); } } // that bit was under tension
 
-    sq(2, x0 + 49, y0 - 7 + (still ? 0 : Math.floor(T / 180) % 9 === 0 ? -1 : 0), true); sq(3, x0 + 62, y0 - 6 + (still ? 0 : Math.floor(T / 180) % 9 === 5 ? -1 : 0)); // Yes and No
+    sq(2, x0 + Math.round(49 * near), y0 - 7 + (still ? 0 : Math.floor(T / 180) % 9 === 0 ? -1 : 0), true); sq(3, x0 + Math.round(62 * near), y0 - 6 + (still ? 0 : Math.floor(T / 180) % 9 === 5 ? -1 : 0)); // Yes and No
   }
 
   // ============================================================= the frame
