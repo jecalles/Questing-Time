@@ -207,7 +207,8 @@ window.QT_ART = (() => {
 
   // Which kinds a kind has an edge against.
   const NAMES = ['grass', 'grass2', 'darkturf', 'road', 'cobble', 'cobble2', 'brick', 'water', 'bridge', 'crops', 'wheat', 'floor', 'floor_broken', 'hole', 'rug', 'mat', 'void', 'wallcap', 'wallface', 'wallshelf',
-    'wall', 'wall_window', 'wall_boarded', 'door', 'roof_thatch', 'roof_drum', 'roof_store', 'roof_pink', 'roof_mustard', 'roof_faded'];
+    'wall', 'wall_window', 'wall_boarded', 'door', 'roof_thatch', 'roof_drum', 'roof_store', 'roof_pink', 'roof_mustard', 'roof_faded',
+    'rlstreet', 'yard', 'track', 'wall_shop', 'wall_ware', 'roof_rl1', 'roof_rl2', 'roof_ware'];
   const only = (...n) => Object.fromEntries(n.map((k) => [k, 1]));
   const allBut = (...n) => Object.fromEntries(NAMES.filter((k) => !n.includes(k)).map((k) => [k, 1]));
   const SAND = only('road'), BRIDGE = only('bridge'), WATER = only('water'), INWALL = only('wallface', 'wallshelf'), CAPS = only('wallcap', 'void');
@@ -393,6 +394,37 @@ window.QT_ART = (() => {
     if (m & 128 && !(m & 9)) { R(g, 0, 0, 3, 3, T[1]); }
   }
 
+  const TAFFY = ['#6d5470', '#8d7088', '#a3849a', '#b698a6', '#cbb0b6'], CINDER = ['#4c4660', '#5f586f', '#716a7e', '#857d8c', '#a098a0'], RUNE = ['#2f6fd0', '#5fb4ff', '#d8f4ff'];
+  /** The Red Line's streets: cobbles that were once pretty, and what has melted into them. */
+  function paintSticky(g, wx, wy, m) {
+    paintStones(g, wx, wy, TAFFY);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const X = wx + x, Y = wy + y, spill = (j) => { const U = X + wob[0][j & 127] * 3 + wob[2][(X + j) & 127] * 2, V = j + wob[1][X & 127] * 3 + wob[3][(X - j) & 127] * 2; return low(U + 40, V + 12) * 0.5 + patch(U + 70, V + 90) * 0.5; }, v = spill(Y), up = spill(Y - 1);
+      if (v > 0.7) R(g, x, y, 1, 1, up <= 0.7 ? '#dcbfa8' : v > 0.76 ? '#a07a74' : '#b18c80'); // a spill of syrup, with a skin on it
+      else if (rnd2(X, Y) > 0.985) R(g, x, y, 1, 1, ['#d89ab4', '#9fc4b4', '#d9c08a'][(X + Y) % 3]);
+    }
+    creep(g, m, wx, wy, TAFFY[0], null);
+  }
+  const cinders = (g, wx, wy) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const X = wx + x, Y = wy + y, v = patch(X, Y + 20) * 0.5 + fine(X, Y) * 0.5, q = rnd2(X, Y); R(g, x, y, 1, 1, q > 0.965 ? CINDER[4] : q > 0.9 ? CINDER[3] : q < 0.07 ? CINDER[0] : CINDER[v > 0.56 ? 2 : 1]); } };
+  function paintYard(g, wx, wy, m) {
+    cinders(g, wx, wy);
+    const r = rngFrom(hash(`yard${wx},${wy}`));
+    if (r() > 0.6) { const x = 2 + ((r() * 10) | 0), y = 3 + ((r() * 9) | 0); R(g, x, y, 4, 2, CINDER[3]); R(g, x, y, 3, 1, CINDER[4]); R(g, x, y + 2, 4, 1, CINDER[0]); }
+    if (r() > 0.8) { const x = 3 + ((r() * 9) | 0), y = 4 + ((r() * 8) | 0); R(g, x, y, 3, 1, '#a8603e'); R(g, x + 1, y + 1, 2, 1, '#7d4436'); } // something rusted off something
+    creep(g, m, wx, wy, CINDER[0], null);
+  }
+  /** One track, left to right: two stone rails with blue runes cut in them. Nothing touches them; the cars float. */
+  function paintTrack(g, wx, wy) {
+    cinders(g, wx, wy);
+    const S = PAL.stone;
+    for (const x of [1, 9]) { R(g, x, 0, 5, 16, '#5b3f4a'); R(g, x, 0, 5, 1, '#80584f'); R(g, x, 0, 1, 16, '#754f4c'); R(g, x + 5, 1, 1, 15, CINDER[0]); }
+    for (const y of [2, 10]) {
+      R(g, 0, y, 16, 4, S[1]); R(g, 0, y, 16, 1, S[3]); R(g, 0, y + 3, 16, 1, S[0]); R(g, 0, y + 4, 16, 1, CINDER[0]); R(g, 15, y, 1, 4, S[0]);
+      const k = ((wx >> 4) * 3 + y) % 4; R(g, 3, y + 1, 9, 2, RUNE[0]);
+      for (const [x, j] of [[[4, 0], [5, 1], [7, 0], [8, 0], [10, 1]], [[4, 1], [6, 0], [7, 1], [9, 0], [10, 0]], [[4, 0], [6, 1], [8, 1], [9, 0], [11, 1]], [[3, 1], [5, 0], [7, 1], [8, 0], [10, 1]]][k]) R(g, x, y + 1 + j, 1, 1, RUNE[2]);
+    }
+  }
+
   /**
    * How each kind of ground is painted: paint(g, wx, wy, m, m2, frame). `m`
    * is which neighbours are in `joins`, `m2` which are in `also`.
@@ -417,6 +449,9 @@ window.QT_ART = (() => {
     wallface: { id: 17, paint: paintWallface },
     wallshelf: { id: 18, paint: paintWallshelf },
     wallcap: { id: 19, joins: allBut('wallcap', 'void'), paint: paintCap },
+    rlstreet: { id: 20, joins: TURF, paint: paintSticky },
+    yard: { id: 21, joins: TURF, paint: paintYard },
+    track: { id: 22, joins: TURF, paint: paintTrack },
   };
   const kept = new Map();
   function groundTile(kind, x, y, near, frame = 0) {
@@ -440,8 +475,12 @@ window.QT_ART = (() => {
     roof_pink: { tile: ['#9a4680', '#c9629a', '#e985b2', '#f8a9c8', '#ffd0de'], wall: ['#c08aa4', '#f0c0c4', '#ffe2dc', '#fff4ec'], beam: ['#8a4a78', '#b86a94', '#e39ab4', '#ffcfd8'], icing: '#fffaf4' },
     roof_mustard: { tile: ['#8a5a3c', '#ba8034', '#dba43f', '#f0c25a', '#fce08c'], wall: ['#ab8f8c', '#e0c49a', '#f6e4b8', '#fff4d6'], beam: ['#5c3a3e', '#8a5a40', '#b4804c', '#d8a866'], icing: '#ffe0a0' },
     roof_faded: { tile: ['#5a4a68', '#75637e', '#8f7b92', '#a893a4', '#c2afb8'], wall: ['#7c6a80', '#a28f98', '#b8a5a6', '#c9b8b2'], beam: ['#4a3a4e', '#665260', '#7f6a72', '#9a868a'], holes: true },
+    // the Red Line: sweetshop colours, a long time after
+    roof_rl1: { tile: ['#6b4468', '#8e5f82', '#ac7a98', '#c69aae', '#dcbcc4'], wall: ['#8a7084', '#bca3a4', '#d6c0b4', '#e8d8c6'], beam: ['#5a3f5c', '#7d5a74', '#a07c8c', '#c2a2a6'], icing: '#ddd0cc', holes: true },
+    roof_rl2: { tile: ['#3f5a68', '#567c80', '#729a94', '#94b5a8', '#bcd2c0'], wall: ['#847684', '#b8a898', '#d2c4aa', '#e6dabe'], beam: ['#5c3f4c', '#805a58', '#a47c6a', '#c6a288'], icing: '#d9d2bc', holes: true },
+    roof_ware: { tile: ['#573440', '#83473f', '#a86044', '#c48256', '#dba97a'], wall: ['#5a4a58', '#7d6664', '#967b70', '#ae9484'], beam: ['#46323f', '#65474a', '#83605a', '#a37e70'], sheet: true },
   };
-  const WALLS = { wall: 1, wall_window: 1, wall_boarded: 1, door: 1 };
+  const WALLS = { wall: 1, wall_window: 1, wall_boarded: 1, wall_shop: 1, wall_ware: 1, door: 1 };
   const MAX = 14;
   /** The house that the cell at (i, j) from here belongs to, or null. */
   function houseAt(near, i, j) {
@@ -466,7 +505,7 @@ window.QT_ART = (() => {
     return c;
   }
   const chimneyAt = (h) => (h.kind === 'roof_thatch' ? h.w * 16 - 28 : 10);
-  const hasChimney = (h) => h.w > 4 && h.kind !== 'roof_faded';
+  const hasChimney = (h) => h.w > 4 && h.kind !== 'roof_faded' && h.kind !== 'roof_ware';
   function paintHouse(c, h) {
     const g = c.getContext('2d', { willReadFrequently: true }), r = rngFrom(hash(`house${h.kind}${h.w},${h.rh}`)), K = ROOFS[h.kind];
     const W = h.w * 16, x0 = 16, y0 = 16, wy = y0 + h.rh * 16, base = wy + h.wh * 16, T = K.beam, P = K.wall, S = PAL.stone, H = K.thatch ? PAL.thatch : K.tile;
@@ -495,6 +534,13 @@ window.QT_ART = (() => {
         R(g, x, top, 1, 6, H[3]); R(g, x, top, 1, 1, H[4]); if (rnd2(x, 1) > 0.55) R(g, x, top + 1, 1, 3, H[4]); R(g, x, top + 5, 1, 2, H[1]);
         const k = (x - L) % 12; if (k < 5) { R(g, x, top + 1 + k, 1, 1, H[1]); R(g, x + 1, top + 5 - k, 1, 1, H[1]); }
       }
+    } else if (K.sheet) { // corrugated iron, in sheets that no longer match
+      for (let y = top; y <= eave; y++) for (let x = L; x <= RR; x++) {
+        const k = (x - L) % 4, sx = Math.floor((x - L) / 20), sy = Math.floor((y - top + (sx & 1) * 5) / 19), lap = (y - top + (sx & 1) * 5) % 19, t = rnd2(sx + 5, sy + h.w), v = 2 + (t - 0.5) * 1.3 + (k === 0 ? 0.9 : k === 2 ? -0.8 : 0) - ((x - L) / (RR - L)) * 0.5 + (lap === 0 ? 0.8 : lap === 18 ? -1.3 : 0);
+        const rust = patch(x, y * 1.5) * 0.6 + grain(x, y) * 0.4; R(g, x, y, 1, 1, y > eave - 2 ? H[y === eave ? 0 : 3] : t > 0.8 && rust < 0.55 ? pick4(['#4b4a62', '#6a6a80', '#87889a', '#a5a6b2', '#c6c6cc'], v) : pick4(H, v));
+        if (t < 0.1 && lap > 6 && lap < 13 && (x - L) % 20 > 6 && (x - L) % 20 < 15) R(g, x, y, 1, 1, lap === 7 ? H[0] : '#33243a');
+      }
+      R(g, L, top, RR - L + 1, 3, H[1]); R(g, L, top, RR - L + 1, 1, H[4]);
     } else { // round-ended tiles in courses, each a shade of its own
       for (let y = top; y <= eave; y++) for (let x = L; x <= RR; x++) {
         const q = inset(y); if (x < L + q || x > RR - q) continue;
@@ -603,10 +649,12 @@ window.QT_ART = (() => {
     const n = LONG[name] ? slant() : 0;
     return n && c.width !== 32 ? withShadow(c, n) : c;
   }
-  const OUT = { ...LONG, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1 };
+  const MOVES = { campfire: 130, candles: 240, cargocar: 620, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700 }; // the ones that move, and how long each picture is up
+  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1 };
   function pose(name, x, y, t) {
     if (name === 'fence') return fences[fenceRun] || art.fence;
     if (name === 'stall' && vary.stallshut && (sky.hour >= 20.5 || sky.hour < 6.5)) return vary.stallshut[0][0];
+    if (MOVES[name] && vary[name]) return vary[name][still ? 0 : Math.floor(t / MOVES[name] + rnd2(x, y) * 4) % vary[name].length];
     const v = vary[name];
     if (!v) return art[name];
     const k = hash(`${x},${y}`), frames = v[k % v.length];
@@ -653,6 +701,20 @@ window.QT_ART = (() => {
       R(g, 2, 2, 12, 11, '#3b2a44'); R(g, 2, 2, 12, 1, '#665260'); R(g, 2, 2, 1, 11, '#665260');
       for (const [y, k] of [[3, 0], [7, 1], [10, 0]]) for (let x = 0; x < 16; x++) { const e = y + Math.round((k ? x : 15 - x) / 8); R(g, x, e, 1, 2, x % 7 === 3 ? '#7a5c54' : '#9c7a64'); R(g, x, e, 1, 1, '#bb9a7c'); }
     });
+    fit('shop', (g) => { // a shop window with a light on in it, and something on the sill
+      const T = ['#5a3f5c', '#7d5a74', '#a07c8c', '#c2a2a6'];
+      R(g, 0, 1, 16, 12, T[1]); R(g, 0, 1, 16, 1, T[3]); R(g, 0, 12, 16, 1, T[0]); R(g, 1, 3, 14, 8, '#ffd98a'); R(g, 1, 3, 14, 2, '#e8a45c'); R(g, 3, 5, 5, 3, '#fff2c0');
+      R(g, 1, 7, 14, 1, '#b5764c'); for (const [x, c] of [[2, '#d9785f'], [5, '#c08a4a'], [9, '#b96a86'], [12, '#c08a4a']]) { R(g, x, 5, 2, 2, c); R(g, x, 9, 3, 2, mix(c, '#fff0c0', 0.3)); }
+      R(g, 8, 3, 1, 8, T[2]); R(g, 0, 13, 16, 1, T[2]);
+    });
+    for (const n of [0, 1, 2]) fit('ware' + n, (g) => { // boards, some of them not there
+      for (let x = 0; x < 16; x += 4) { R(g, x, 0, 3, 14, x & 4 ? '#8c7068' : '#96796e'); R(g, x + 3, 0, 1, 14, '#5f4a53'); R(g, x, 0, 1, 14, '#a98e82'); }
+      if (n === 1) { R(g, 4, 3, 7, 9, '#2b1f38'); R(g, 4, 3, 3, 2, '#8c7068'); R(g, 8, 10, 3, 2, '#96796e'); R(g, 7, 3, 1, 9, '#3d2d48'); R(g, 4, 5, 3, 1, '#c0a690'); R(g, 8, 10, 3, 1, '#c0a690'); } // two boards broken off
+      if (n === 2) { R(g, 8, 5, 3, 1, '#c0a690'); R(g, 8, 6, 3, 1, '#4a3a4a'); R(g, 1, 9, 1, 2, '#4a3a4a'); R(g, 13, 3, 1, 2, '#4a3a4a'); }
+      R(g, 0, 13, 16, 1, '#57434e');
+    });
+    tile('wall_shop', 16, 16, (g) => { plainWall(g); g.drawImage(fits.shop, 0, 0); });
+    tile('wall_ware', 16, 16, (g) => { plainWall(g); g.drawImage(fits.ware1, 0, 0); });
     tile('wall_window', 16, 16, (g) => { plainWall(g); g.drawImage(fits.window, 0, 0); });
     tile('wall_boarded', 16, 16, (g) => { plainWall(g); g.drawImage(fits.boarded, 0, 0); });
     tile('door', 16, 16, (g) => { plainWall(g); g.drawImage(fits.door, 0, 0); });
@@ -907,6 +969,133 @@ window.QT_ART = (() => {
       for (let i = 0; i < 26; i++) { const x = 11 + ((r() * 30) | 0), y = 13 + ((r() * 9) | 0); R(g, x, y, 4, 1, F[1]); R(g, x + 1, y - 1, 3, 1, F[4]); }
       for (const [x, y] of [[3, 14], [48, 11], [46, 21], [5, 20], [13, 7], [39, 6]]) { R(g, x, y, 4, 1, F[3]); R(g, x + 1, y + 1, 3, 1, F[1]); }
     }, [28, 23, 22, 2.6]);
+
+    // ------------------------------------------------- the party's camp
+    const K = PAL.trunk, moving = (name, n, w, hh, fn, shade) => { vary[name] = Array.from({ length: n }, (_, f) => sprite('', w, hh, (g, r) => fn(g, f, r), shade)); art[name] = vary[name][0]; };
+    moving('campfire', 4, 20, 26, (g, f) => {
+      for (const [x, y] of [[2, 21], [5, 23], [9, 24], [13, 23], [16, 21], [4, 18], [14, 18]]) { R(g, x, y, 3, 2, PAL.stone[1]); R(g, x, y, 2, 1, PAL.stone[3]); }
+      for (let i = 0; i < 12; i++) { R(g, 4 + i, 20 - (i >> 2), 2, 2, K[i % 5 ? 1 : 2]); R(g, 14 - i, 21 - (i >> 2), 2, 2, K[i % 5 ? 2 : 3]); }
+      R(g, 7, 20, 6, 2, '#ffb84a');
+      const tips = [[0, 15, 1], [1, 13, -1], [-1, 16, 0], [1, 14, 1]][f];
+      const flame = (cx, base, wide, tall, lean, c) => { for (let k = 0; k < tall; k++) { const u = k / tall, q = wide * Math.sqrt(Math.max(0, 1 - u)) * (u < 0.2 ? 0.75 + u : 1), x = cx + lean * u * u * 3 + Math.sin(k * 0.9 + f * 1.6) * 0.7 * u; R(g, Math.round(x - q), base - k, Math.max(1, Math.round(q * 2)), 1, c); } };
+      flame(10, 20, 5, tips[1], tips[2], '#e8542e'); flame(6, 19, 2, 7 + (f & 1) * 2, -1, '#e8542e'); flame(14, 19, 2, 8 - (f & 1) * 2, 1, '#e8542e');
+      flame(10, 20, 3.7, tips[1] - 4, tips[2], '#ff9a3c'); flame(10, 20, 2.4, tips[1] - 7, tips[2], '#ffd95e'); flame(10, 20, 1.2, 4, 0, '#fffbe0');
+    }, [10, 23, 9, 2.4]);
+    sprite('log', 18, 14, (g) => {
+      for (let y = 0; y < 8; y++) R(g, 2, 4 + y, 13, 1, K[y === 0 ? 3 : y < 3 ? 2 : y < 6 ? 1 : 0]);
+      for (const [x, y, w] of [[4, 6, 4], [10, 7, 3], [6, 9, 5], [3, 10, 2]]) R(g, x, y, w, 1, K[0]); R(g, 5, 4, 3, 1, PAL.leaf[3]); R(g, 6, 5, 2, 1, PAL.leaf[2]);
+      blob(g, 14, 7.5, 2.4, 4, (x, y, k) => (k > 0.7 ? K[1] : k > 0.3 ? '#e2b683' : '#c08a5c'));
+    }, [10, 11.6, 8, 1.8]);
+    sprite('tent', 34, 34, (g) => { // canvas over a ridge pole, one flap tied back
+      const C = ['#8a7088', '#b89f94', '#dcc8a4', '#f2e4c0'];
+      for (let y = 0; y < 25; y++) { const q = Math.round(1 + y * 0.56); for (let x = -q; x <= q; x++) { const fold = (x + 40 + (y >> 2)) % 7 === 0; R(g, 16 + x, 5 + y, 1, 1, x < -q + 2 ? C[3] : x > q - 2 ? C[0] : fold ? C[1] : x < 0 ? C[3] : C[2]); } }
+      for (let y = 7; y < 25; y++) { const q = Math.round((y - 7) * 0.34); R(g, 16 - q, 5 + y, q * 2 + 1, 1, y < 13 ? '#2f2240' : '#43304c'); }
+      for (let y = 9; y < 25; y++) { const q = Math.round((y - 7) * 0.34); R(g, 16 + q - Math.round((y - 7) * 0.16), 5 + y, Math.max(1, Math.round((y - 7) * 0.16)), 1, C[1]); }
+      R(g, 9, 27, 13, 3, '#7a5a86'); R(g, 9, 27, 13, 1, '#a07eaa'); // a blanket
+      R(g, 15, 2, 2, 5, K[2]); R(g, 15, 2, 1, 5, K[3]); for (const [x, d] of [[1, 1], [31, -1]]) { for (let i = 0; i < 5; i++) R(g, x + d * i, 29 - i, 1, 1, '#e8d8b8'); R(g, x, 29, 1, 3, K[1]); }
+    }, [17, 30.6, 16, 2.2]);
+    sprite('packs', 20, 20, (g) => {
+      R(g, 3, 6, 9, 11, '#a4643c'); R(g, 3, 6, 9, 2, '#c4844c'); R(g, 3, 6, 1, 11, '#c4844c'); R(g, 11, 6, 1, 11, '#7b4438'); R(g, 4, 10, 7, 1, '#7b4438'); R(g, 6, 9, 2, 3, '#ffd98a'); R(g, 4, 13, 6, 3, '#8e5236');
+      blob(g, 7.5, 4.5, 5.5, 2.6, (x, y) => (y < 4 ? '#8fb0a4' : '#64887f')); R(g, 5, 2, 1, 5, '#3f5a5c'); R(g, 10, 2, 1, 5, '#3f5a5c');
+      blob(g, 14.5, 13, 4, 4.4, (x, y) => (x + y < 25 ? '#e2cf9c' : '#bda073')); R(g, 13, 8, 3, 2, '#bda073'); R(g, 13, 10, 4, 1, '#8a5a48');
+    }, [11, 17, 9, 1.8]);
+    const COAT = ['#5e3440', '#8a4c3c', '#b06a44', '#cc8c5a'], MANE = '#4a2c40';
+    const barrel = (g, cx, cy, rx, ry) => blob(g, cx, cy, rx, ry, (x, y, k) => pick4(COAT, 2.5 - ((y - cy) / ry) * 1.2 - ((x - cx) / rx) * 0.3 - (k > 0.85 && y > cy ? 0.4 : 0)));
+    const hhead = (g, x, y, shut) => { barrel(g, x, y, 3.6, 3.2); barrel(g, x - 4, y + 2, 3.2, 2.4); R(g, x - 7, y + 2, 2, 2, '#e8c8b0'); R(g, x - 6, y + 2, 1, 1, COAT[0]); R(g, x - 2, y - 1, 2, 1, '#2f1c34'); if (!shut) R(g, x - 2, y - 2, 1, 1, '#fff6e6'); R(g, x + 1, y - 5, 2, 3, COAT[2]); R(g, x + 1, y - 5, 1, 2, COAT[3]); };
+    const horse = (g, up, f) => { // one horse, grazing or with its head up
+      for (const [x, far] of [[20, 1], [37, 1], [15, 0], [32, 0]]) { R(g, x, 24, 3, 14, COAT[far ? 0 : 1]); R(g, x - (far ? 0 : 1), 22, far ? 3 : 5, 4, COAT[far ? 0 : 1]); if (!far) R(g, x, 24, 1, 12, COAT[2]); R(g, x - 1, 37, 4, 2, '#3a2438'); R(g, x, 35, 3, 1, far ? COAT[1] : '#e8c8b0'); }
+      barrel(g, 25, 20, 12.6, 6.6); barrel(g, 34, 19, 5.8, 6.4); barrel(g, 17, 19.6, 5.4, 6.4);
+      for (let i = 0; i < 12; i++) { const x = 15 - i * (up ? 0.5 : 0.75), y = 18 + i * (up ? -0.95 : 0.95), q = 4.4 - i * 0.12; blob(g, x, y, q, q, (px, py) => pick4(COAT, 2.5 - (py - 18) * 0.05 + (x - px) * (up ? 0.16 : 0.1))); if (i > 0) R(g, Math.round(x + (up ? 3 : -4) - (i & 1)), Math.round(y - (up ? 1 : 3)), 3, 2, i % 3 ? MANE : '#6e4458'); }
+      hhead(g, up ? 8 : 5, up ? 7 : 30 + f, false); if (!up) R(g, 0, 34 + f, 3, 1, PAL.leaf[3]); R(g, up ? 8 : 3, up ? 3 : 26 + f, 4, 2, MANE);
+      for (let i = 0; i < 16; i++) R(g, 39 + Math.round(Math.sqrt(i) * 0.8) + (f && i > 9 ? 1 : 0), 15 + i, 3 - (i > 12 ? 1 : 0), 1, i % 3 ? MANE : '#6e4458');
+    };
+    moving('horse', 2, 48, 42, (g, f) => horse(g, false, f), [26, 38.6, 17, 2]);
+    moving('horsescar', 2, 48, 42, (g, f) => { // on its feet, mended, and not to be ridden
+      horse(g, true, f);
+      for (let i = 0; i < 20; i++) { const x = 15 + i, y = Math.round(21.5 + Math.sin((i / 19) * Math.PI) * 2.2); R(g, x, y, 1, 1, '#f0a8a0'); if (i % 3 === 1) { R(g, x, y - 1, 1, 3, '#3f86e0'); R(g, x + (i % 2 ? 1 : -1), y - 1, 1, 1, '#9ad4ff'); } } // the scar, and the runes that closed it, in blue ink
+    }, [26, 38.6, 17, 2]);
+    moving('goosesleep', 2, 54, 38, (g, f) => {
+      const y0 = f ? 0 : 1; for (let k = 0; k < 8; k++) R(g, 45 + (k >> 1), 20 - k, 6 - (k >> 1), 2, F[k & 3 ? 3 : 2]);
+      const feather = (cx, cy, rx, ry, base) => blob(g, cx, cy, rx, ry, (x, y, k) => pick4(F, base - ((x - cx) / rx) * 0.75 - ((y - cy) / ry) * 1.35 - (k > 0.86 && y > cy ? 0.5 : 0)));
+      feather(27, 23, 22, 11.5, 2.9); for (let k = 0; k <= 1; k += 0.04) { const a = 2.7 + k * 2.3; feather(20 + Math.cos(a) * 10, 15 + y0 + Math.sin(a) * 7.5, 5.4 - k, 5.2 - k, 3.1); }
+      feather(26, 11 + y0, 6.4, 5.6, 3.2); R(g, 23, 11 + y0, 4, 1, '#4a3a5c'); R(g, 23, 10 + y0, 1, 1, '#4a3a5c'); R(g, 28, 13 + y0, 5, 3, O[2]); R(g, 28, 13 + y0, 5, 1, O[3]); // one shut eye, and the beak going in under
+      blob(g, 34, 21 + y0, 14, 8, (x, y, k) => { const row = Math.floor((y - 12) / 5), u = Math.abs(((x + row * 4 + 700) % 7) - 3), v = (y - 12) % 5, lip = 4 - (u >> 1) * 2; return k > 0.86 ? F[y > 21 ? 1 : 3] : y < 16 ? F[4] : v === lip ? F[1] : v > lip ? F[2] : F[3]; });
+      for (let i = 10; i < 44; i += 5) R(g, i, 31 + (i % 2), 4, 1, F[1]);
+    }, [28, 33.6, 23, 2.6]);
+    moving('squirrels', 2, 26, 20, (g, f) => { // five, each round its own tail
+      const Q = ['#7a3830', '#b8522a', '#e2783a', '#f8b06a'];
+      for (const [x, y, m] of [[8, 6, 1], [17, 6, -1], [5, 13, 1], [21, 13, -1], [13, 13, 1]]) {
+        const b = f && m > 0 ? -1 : 0;
+        blob(g, x, y + b, 4.8, 4, (i, j, k) => (k > 0.74 ? Q[0] : pick4(Q, 2.2 - (j - y) * 0.4)));
+        for (let a = 0; a < 5; a += 0.35) R(g, Math.round(x + m * Math.cos(a) * 2.6), Math.round(y + b - Math.sin(a) * 1.9), 1, 1, Q[3]);
+        R(g, x - m * 3 - (m < 0 ? 0 : 1), y + b, 2, 2, '#fbe3c0'); R(g, x - m * 2, y + b, 1, 1, '#4a2434'); R(g, x - m * 2, y - 3 + b, 1, 1, Q[2]);
+      }
+    }, [13, 17, 12, 1.8]);
+
+    // ------------------------------------------- the Red Line, streets
+    const DULL = ['#7d5a74', '#a07c8c', '#c2a2a6'];
+    sprite('awning_butcher', 32, 38, (g) => {
+      post(g, 2, 12, 2, 24); post(g, 28, 12, 2, 24); R(g, 3, 13, 26, 11, '#5c3f4c');
+      for (const [x, hh, k] of [[6, 7, 0], [11, 9, 1], [17, 6, 0], [22, 8, 1]]) { R(g, x + 1, 13, 1, 3, PAL.stone[2]); if (k) { R(g, x, 16, 3, hh - 3, '#b8505a'); R(g, x, 16, 1, hh - 3, '#dc8078'); R(g, x + 1, 16 + hh - 4, 2, 1, '#f3d8c4'); } else for (let j = 0; j < 2; j++) { R(g, x, 16 + j * 3, 3, 2, '#c4685a'); R(g, x, 16 + j * 3, 1, 1, '#eaa088'); } }
+      wood(g, 1, 24, 30, 4); R(g, 3, 28, 26, 7, T[1]); for (let x = 5; x < 28; x += 5) R(g, x, 28, 1, 7, T[0]);
+      R(g, 5, 22, 7, 2, '#c4685a'); R(g, 5, 22, 7, 1, '#eaa088'); R(g, 20, 20, 1, 4, T[3]); R(g, 21, 19, 5, 3, PAL.stone[2]); R(g, 21, 19, 5, 1, PAL.stone[3]);
+      for (let x = 0; x < 32; x++) { const k = (x >> 2) & 1, a = k ? '#e6d8cc' : '#b0525e', n = 9 + (x & 3 ? 1 : 0); R(g, x, 4, 1, n, a); R(g, x, 4, 1, 1, mix(a, '#ffffff', 0.35)); R(g, x, 10, 1, n - 6, mix(a, '#4a3a80', 0.25)); } R(g, 18, 7, 4, 3, '#9a7a80'); // mended
+    }, [17, 35.4, 15, 1.9]);
+    sprite('well', 32, 38, (g) => {
+      const S = PAL.stone; post(g, 4, 9, 3, 18); post(g, 25, 9, 3, 18); wood(g, 6, 13, 20, 3); R(g, 14, 13, 4, 3, '#d8c09a'); R(g, 15, 16, 1, 7, '#d8c09a');
+      blob(g, 15.5, 25, 13, 4.6, (x, y, k) => (k > 0.62 ? S[3] : '#2c2646')); R(g, 9, 26, 12, 2, '#3f5f92'); R(g, 11, 26, 5, 1, '#7fa8cc');
+      for (let x = 3; x < 29; x++) { const d = Math.round(Math.sqrt(1 - ((x - 15.5) / 13.2) ** 2) * 4.4); for (let j = 0; j < 8; j++) R(g, x, 25 + d + j - 1, 1, 1, ((x + ((j >> 2) & 1) * 3) % 7 === 0) || j % 4 === 3 ? S[0] : x < 12 ? S[2] : S[1]); }
+      for (let k = 0; k < 7; k++) { R(g, 14 - k * 2, 2 + k, 4 + k * 4, 1, k & 1 ? DULL[1] : DULL[2]); } R(g, 1, 9, 30, 2, DULL[0]); R(g, 13, 19, 5, 4, T[2]); R(g, 13, 20, 5, 1, S[2]);
+    }, [17, 35, 15, 2]);
+    sprite('sugarheap', 20, 16, (g, r) => { // left where it fell
+      blob(g, 9.5, 10, 8, 5.4, (x, y, k) => (y > 13 ? null : x + y < 16 ? '#efe0dc' : k > 0.75 ? '#a98aa4' : '#d3b8c0')); blob(g, 7, 7, 4.4, 4, (x, y) => (x + y < 13 ? '#fbf0ea' : '#dcc4ca'));
+      for (let i = 0; i < 16; i++) R(g, 3 + ((r() * 13) | 0), 6 + ((r() * 7) | 0), 1, 1, ['#d884a0', '#8fbcae', '#d8b870', '#fffaf4'][i & 3]); R(g, 12, 6, 1, 6, '#f4e6e0'); blob(g, 12, 5, 2.4, 2.4, (x, y) => ((x + y) & 2 ? '#c4607e' : '#e8d4d4'));
+    }, [11, 13, 9, 1.8]);
+    sprite('feasttable', 34, 26, (g) => { // whatever everybody had, on one cloth
+      for (const x of [3, 28]) post(g, x, 16, 2, 8); R(g, 1, 8, 32, 9, '#f0e4d4'); R(g, 1, 8, 32, 1, '#fffaf0'); R(g, 1, 14, 32, 5, '#d6c2c4'); for (let x = 1; x < 33; x++) { if (x & 2) R(g, x, 18, 1, 1, '#b0525e'); if ((x >> 2) & 1) R(g, x, 13, 1, 1, '#c88a94'); }
+      blob(g, 8, 8.5, 5, 3.4, (x, y) => (y < 8 ? '#e6a65a' : '#b8703c')); for (const x of [5, 8, 11]) R(g, x, 6, 1, 2, '#f8d090');
+      blob(g, 18, 9.5, 4.6, 2.2, () => '#8a8298'); blob(g, 18, 8.6, 3.6, 1.5, () => '#c8643e'); R(g, 16, 8, 2, 1, '#f0a060'); R(g, 17, 3, 1, 3, 'rgba(255,255,255,.55)'); R(g, 19, 1, 1, 3, 'rgba(255,255,255,.4)');
+      for (const [x, c] of [[25, '#c2554c'], [28, '#dba43f'], [26, '#8fae5a']]) { blob(g, x, c === '#8fae5a' ? 7 : 9.4, 2, 2, () => c); R(g, x - 1, c === '#8fae5a' ? 6 : 8, 1, 1, '#fff0d0'); } R(g, 13, 11, 2, 2, '#b5764c'); R(g, 22, 11, 2, 2, '#b5764c');
+    }, [18, 23.4, 16, 1.9]);
+    sprite('handcart', 34, 26, (g) => {
+      wood(g, 6, 8, 22, 9); for (let x = 10; x < 28; x += 5) R(g, x, 9, 1, 7, T[0]); R(g, 6, 7, 22, 2, T[3]);
+      for (const [x, y, c] of [[9, 5, '#c9a0a8'], [15, 4, '#a8b8a8'], [21, 5, '#d0b888']]) { blob(g, x + 1, y + 1, 4, 3.6, (i, j) => (j > 7 ? null : i + j < x + y + 2 ? mix(c, '#fff8e8', 0.4) : c)); R(g, x, y - 3, 2, 2, mix(c, '#4a3a60', 0.3)); }
+      for (let i = 0; i < 6; i++) R(g, 28 + i, 11 - (i >> 1), 2, 2, T[2]); R(g, 28, 17, 2, 6, T[1]);
+      blob(g, 14, 18, 5.6, 5.6, (x, y, k) => (k > 0.6 ? T[1] : k < 0.08 ? T[3] : x === 14 || y === 18 || Math.abs(x - 14) === Math.abs(y - 18) ? T[2] : null));
+    }, [18, 23.6, 14, 1.9]);
+    moving('candles', 2, 18, 18, (g, f) => {
+      wood(g, 2, 13, 14, 3);
+      for (const [x, hh, c] of [[3, 5, '#e8d0d4'], [7, 8, '#f6e8cc'], [11, 4, '#c8d4c4'], [13, 6, '#f0dcc0']]) { R(g, x, 13 - hh, 2, hh, c); R(g, x, 13 - hh, 1, hh, '#fffaf0'); R(g, x + 1, 14 - hh + 1, 1, 2, '#fffaf0'); R(g, x, 10 - hh + ((f + x) & 1), 1, 2, '#ffd95e'); R(g, x, 12 - hh, 1, 1, '#ff9a3c'); }
+    }, [10, 15, 8, 1.6]);
+    sprite('bread', 20, 17, (g) => {
+      const W = PAL.thatch; const loaf = (x, y, rx, ry) => { blob(g, x, y, rx, ry, (i, j, k) => (j < y - ry * 0.3 ? '#f0b868' : k > 0.75 ? '#a05c38' : '#d08a48')); for (let i = -1; i < 2; i++) R(g, Math.round(x + i * 3), Math.round(y - ry * 0.5), 1, 2, '#fbe0a8'); };
+      loaf(6.5, 6.5, 4.6, 3.4); loaf(13, 6, 4.4, 3.2); loaf(10, 8, 4.8, 3.2);
+      for (let y = 9; y < 15; y++) for (let x = 2 + (y > 12 ? 1 : 0); x < 18 - (y > 12 ? 1 : 0); x++) R(g, x, y, 1, 1, W[((x >> 1) + (y >> 1)) & 1 ? 1 : 2]); R(g, 1, 9, 18, 1, W[3]);
+    }, [11, 14.6, 9, 1.7]);
+
+    // --------------------------------------------- the Red Line, depot
+    sprite('tallfence', 16, 42, (g) => { // ten feet of wood: not sturdy, but loud
+      R(g, 0, 14, 16, 3, T[1]); R(g, 0, 31, 16, 3, T[1]);
+      for (const [x, y, c] of [[0, 3, 0], [4, 1, 1], [8, 4, 0], [12, 2, 1]]) { const a = c ? '#8c6a5e' : '#9d7a68'; R(g, x, y, 4, 38 - y, a); R(g, x + 1, y - 1, 2, 1, a); R(g, x, y, 1, 38 - y, '#bd9a80'); R(g, x + 3, y, 1, 38 - y, '#5e444c'); R(g, x + 1, 15, 1, 1, '#3f2e40'); R(g, x + 1, 32, 1, 1, '#3f2e40'); }
+      R(g, 5, 22, 1, 5, '#6b4e52'); R(g, 10, 8, 1, 6, '#6b4e52'); R(g, 9, 26, 2, 2, '#4a3444');
+    }); { const g = art.tallfence.getContext('2d'); g.globalCompositeOperation = 'destination-over'; R(g, 0, 38, 16, 3, SHADOW); g.globalCompositeOperation = 'source-over'; }
+    moving('cargocar', 2, 54, 40, (g, f) => { // an open stone basin, riding on nothing
+      const S = ['#565070', '#7a7390', '#9d96ac', '#c2bcc8', '#e0dade'], y0 = f;
+      blob(g, 26, 14 + y0, 24, 9, (x, y, k) => (k > 0.74 ? S[y < 14 + y0 ? 3 : 4] : k > 0.6 ? S[0] : y < 13 + y0 ? '#37304c' : y < 17 + y0 ? '#4a4260' : '#5f5774'));
+      for (let x = 2; x < 51; x++) { const u = (x - 26) / 24.2, d = Math.sqrt(Math.max(0, 1 - u * u)), a = Math.round(14 + y0 + d * 9), b = Math.round(21 + y0 + d * 9); for (let y = a; y < b; y++) R(g, x, y, 1, 1, y === a ? S[4] : y >= b - 2 ? S[0] : pick4(S, 2.7 - u * 1.1 - (y - a) * 0.12 + (rnd2(x >> 1, y) - 0.5) * 0.7)); }
+      for (let i = 0; i < 9; i++) { const x = 9 + i * 4, d = Math.round(Math.sqrt(1 - ((x - 26) / 24.2) ** 2) * 9), y = 18 + y0 + d; R(g, x, y, 2, 3, RUNE[0]); R(g, x + (i & 1), y + (i % 3), 1, 1, RUNE[2]); R(g, x + ((i + 1) & 1), y + ((i + 1) % 3), 1, 1, RUNE[1]); }
+      R(g, 12, 19 + y0, 1, 5, S[0]); R(g, 13, 22 + y0, 1, 4, S[0]);
+    });
+    for (const c of vary.cargocar) { const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-over'; blob(g, 26, 34, 17, 2.4, (x) => (x % 5 < 2 ? 'rgba(190,232,255,.75)' : 'rgba(95,180,255,.5)')); blob(g, 26, 34, 24, 4.6, () => SHADOW); g.globalCompositeOperation = 'source-over'; }
+    sprite('chains', 18, 14, (g) => {
+      const link = (x, y, flat) => { if (flat) { R(g, x, y, 4, 3, '#8a7c88'); R(g, x + 1, y + 1, 2, 1, '#4a3c50'); R(g, x, y, 4, 1, '#c0b0b0'); } else { R(g, x, y, 2, 4, '#7a5a54'); R(g, x, y, 1, 4, '#b08070'); } };
+      for (const [x, y, k] of [[2, 9, 1], [5, 7, 0], [6, 9, 1], [9, 8, 0], [10, 9, 1], [13, 7, 0], [4, 5, 1], [7, 4, 0], [8, 5, 1], [11, 4, 0], [6, 2, 1]]) link(x, y, k);
+    }, [10, 11.6, 8, 1.7]);
+    sprite('cat', 18, 18, (g) => { // it was here before you
+      const C = ['#4a3a50', '#6a566a', '#8c7480', '#b09a98']; blob(g, 9, 12, 4.4, 4.6, (x, y) => pick4(C, 2.6 - (x - 8) * 0.25 - (y - 12) * 0.15)); blob(g, 8, 6, 4, 3.4, (x, y) => pick4(C, 2.8 - (x - 7) * 0.2 - (y - 6) * 0.2));
+      R(g, 4, 1, 2, 3, C[2]); R(g, 10, 1, 2, 3, C[1]); R(g, 5, 3, 1, 1, '#e8a0a0'); R(g, 6, 6, 1, 2, '#ffe06a'); R(g, 10, 6, 1, 2, '#ffe06a'); R(g, 8, 8, 1, 1, '#e8a0a0'); R(g, 6, 15, 2, 2, C[3]); R(g, 9, 15, 2, 2, C[3]);
+      for (const y of [10, 12]) R(g, 11, y, 2, 1, C[0]); for (let i = 0; i < 6; i++) R(g, 13 + (i > 3 ? 1 : 0), 16 - i, 2, 2, C[i > 4 ? 3 : 1]);
+    }, [10, 16, 7, 1.6]);
   }
 
   const KITS = ['#ff7ab8', '#7fe0b0', '#ffd166', '#7fc0ee', '#e8862e', '#b79cf0'];
@@ -942,7 +1131,7 @@ window.QT_ART = (() => {
 
   /** One frame of a person, feet on the bottom edge of a 16 by 24 cell. dir: 0 down, 1 right, 2 left, 3 up. f: 0 stand, 1 and 2 stride. */
   function drawChar(g, ox, oy, sp, dir, f, shut) {
-    const dm = { s: { body: 4, leg: 2, w: 6 }, d: { body: 5, leg: 3, w: 10 }, m: { body: 6, leg: 4, w: 6 }, l: { body: 8, leg: 5, w: 10 } }[sp.size || 'm'];
+    const sizes = { s: { body: 4, leg: 2, w: 6 }, d: { body: 5, leg: 3, w: 10 }, m: { body: 6, leg: 4, w: 6 }, l: { body: 8, leg: 5, w: 10 } }, dm = sizes[sp.size || 'm'] || sizes.l; // a size it does not know is a large one
     const side = dir === 1 || dir === 2, flip = dir === 2;
     const K = tones(sp.skin), H = tones(sp.hair), T = tones(sp.top), L = tones(sp.legs), boot = mix(sp.legs, '#5b2f2a', 0.62);
     const pal = { S: K[2], s: K[1], c: mix(sp.skin, '#ff6f7c', 0.42), H: H[2], h: H[1], i: H[3], E: '#3a2440' };
@@ -1133,7 +1322,7 @@ window.QT_ART = (() => {
   }
 
   // ================================================================ scenes
-  const WETS = { road: 1, cobble: 1, cobble2: 1, brick: 1 }, SNOWS = { ...TURF, road: 0.55, cobble: 0.7, cobble2: 0.55, brick: 0.6, crops: 0.5, wheat: 0.5, bridge: 0.7 };
+  const WETS = { road: 1, cobble: 1, cobble2: 1, brick: 1, rlstreet: 1, yard: 1 }, SNOWS = { ...TURF, road: 0.55, cobble: 0.7, cobble2: 0.55, brick: 0.6, rlstreet: 0.6, yard: 0.8, track: 0.45, crops: 0.5, wheat: 0.5, bridge: 0.7 };
   for (const k in TURF) SNOWS[k] = 1;
   const drifts = new Map(), pools = new Map();
   /** What the weather leaves on the ground: puddles with rings in them, rings on open water, or snow. All of it runs on from cell to cell. */
@@ -1175,7 +1364,8 @@ window.QT_ART = (() => {
       const h = houseAt(near, 0, 0);
       if (h) {
         houseCell(ctx, h, 0, 0, dx, dy);
-        const f = c.g === 'door' ? fits.door : c.g === 'wall_window' ? (h.kind === 'roof_thatch' ? fits.window : fits.citywindow) : c.g === 'wall_boarded' && -h.x & 1 ? fits.boarded : null;
+        const f = c.g === 'door' ? fits.door : c.g === 'wall_window' ? (h.kind === 'roof_thatch' ? fits.window : fits.citywindow) : c.g === 'wall_boarded' && -h.x & 1 ? fits.boarded : c.g === 'wall_shop' ? fits.shop : null;
+        if (c.g === 'wall_ware') { const k = rnd2(h.x + 40, h.y + h.w), f = fits['ware' + (k > 0.72 ? 1 : k > 0.4 ? 2 : 0)], cut = h.y + h.rh === 0 ? 10 : 0; ctx.drawImage(f, 0, cut, 16, 16 - cut, dx, dy + cut, 16, 16 - cut); return; }
         if (f) ctx.drawImage(f, dx, dy);
         return;
       }
@@ -1244,10 +1434,12 @@ window.QT_ART = (() => {
   }
   const known = new WeakMap();
   /** What on a map smokes or shines, found once. */
+  // Things that give light after dark: [x and y of the light from the cell, reach, colour, how much it flickers].
+  const LIGHTS = { campfire: [8, 6, 84, '#d8743c', 1], candles: [8, 6, 30, '#c98440', 0.6], cargocar: [8, 12, 30, '#2f6fd0', 0] };
   function about(m) {
     let a = known.get(m);
     if (a) return a;
-    a = { smoke: [], panes: [], lamps: [], doors: [], spores: [] };
+    a = { smoke: [], panes: [], lamps: [], lights: [], doors: [], spores: [] };
     const g = (x, y) => (y >= 0 && y < m.h && x >= 0 && x < m.w ? m.cells[y][x].g : '');
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
       const c = m.cells[y][x];
@@ -1258,6 +1450,10 @@ window.QT_ART = (() => {
         if (c.g === 'roof_drum') for (const k of [0.24, 0.62]) a.panes.push([x * TS + Math.round(w * 16 * k) + 4, y * TS + 23, 8, 7]);
       }
       if (c.g === 'wall_window') a.panes.push([x * TS + 4, y * TS + 2, 8, 8]);
+      if (c.g === 'wall_shop') a.panes.push([x * TS + 1, y * TS + 3, 14, 8]);
+      if (/^wall_[ws][ih]/.test(c.g) && y + 1 < m.h) { const o = m.cells[y + 1][x].o, l = x && m.cells[y + 1][x - 1].o; if (o === 'awning_butcher' || l === 'awning_butcher' || o === 'stall' || l === 'stall') a.panes.pop(); } // something stands in front of it
+      if (LIGHTS[c.o]) a.lights.push([x * TS + LIGHTS[c.o][0], y * TS + LIGHTS[c.o][1], ...LIGHTS[c.o].slice(2)]);
+      if (c.g === 'track') a.lights.push([x * TS + 8, y * TS + 8, 13, '#2f5fc0', 0]);
       if (c.o === 'lamp') a.lamps.push([x * TS + 8, y * TS - 11]);
       if (c.o === 'bigmush') a.spores.push([x * TS + 8, y * TS - 30]);
     }
@@ -1385,10 +1581,14 @@ window.QT_ART = (() => {
     if (lamps > 0) { // windows and street lamps come up as the light goes
       ctx.globalAlpha = lamps;
       for (const [x, y, w, hh] of a.panes) if (seen(x, y, 24) && !((hour >= 22.5 || hour < 5.5) && rnd2(x, y) < 0.55)) { // some have gone to bed
-        const px = x - cx, py = y - cy; ctx.globalAlpha = lamps * 0.8; R(ctx, px, py, 3, hh, '#ffd98a'); R(ctx, px + 4, py, 4, hh, '#ffd98a'); R(ctx, px, py, 3, 2, '#fff2bc'); R(ctx, px + 4, py, 4, 2, '#fff2bc'); ctx.globalAlpha = lamps;
-        ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glow(18, '#e89a4a'), px + 4 - 18, py + 5 - 18); ctx.globalCompositeOperation = 'source-over';
+        const px = x - cx, py = y - cy; ctx.globalAlpha = lamps * 0.8; if (w > 8) { ctx.globalAlpha = lamps * 0.5; R(ctx, px, py, 7, hh, '#ffc870'); R(ctx, px + 8, py, 6, hh, '#ffc870'); R(ctx, px, py, 7, 2, '#fff2bc'); R(ctx, px + 8, py, 6, 2, '#fff2bc'); } else { R(ctx, px, py, 3, hh, '#ffd98a'); R(ctx, px + 4, py, 4, hh, '#ffd98a'); R(ctx, px, py, 3, 2, '#fff2bc'); R(ctx, px + 4, py, 4, 2, '#fff2bc'); } ctx.globalAlpha = lamps;
+        ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glow(18, '#e89a4a'), px + (w >> 1) - 18, py + 5 - 18); ctx.globalCompositeOperation = 'source-over';
       }
       ctx.globalCompositeOperation = 'lighter';
+      for (const [x, y, q, col, flick] of a.lights) if (seen(x, y, q + 8)) {
+        const f = still || !flick ? 1 : 1 + Math.sin(T / 130 + x) * 0.025 * flick + Math.sin(T / 57 + y) * 0.018 * flick, w = q * 2 * f;
+        ctx.drawImage(glow(q, col), x - cx - w / 2, y - cy - w / 2, w, w); if (flick) ctx.drawImage(glow(q >> 2, '#ffd890'), x - cx - (q >> 2), y - cy - (q >> 2));
+      }
       for (const [x, y] of a.lamps) if (seen(x, y, 60)) { ctx.drawImage(glow(46, '#d98a48'), x - cx - 46, y - cy - 34); ctx.drawImage(glow(12, '#ffe0a0'), x - cx - 12, y - cy - 12); }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
       if (!still && !m.mist && m.id !== 'square') for (let i = 0; i < 16; i++) { // fireflies
