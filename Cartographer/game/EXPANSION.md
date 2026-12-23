@@ -291,10 +291,10 @@ they own.
 |---|---|---|---|
 | a | **Portraits** when you talk to somebody | *Drawn, not yet shown in the game.* `portrait(look, mood, shut)` in `art.js` gives a face for any look, calm, pleased or cross, with a blink | A larger face beside the words, drawn in code from the same fields, so every person has one from the start and it matches their figure. A neutral, a pleased and a cross version, plus a blink. Named people get details of their own. On a phone it sits above the words, not beside them |
 | b | **Real names** from the lore | Two of the fifteen people have a canon name: Robert and Matthew Barley | See [Names](#names) below |
-| c | **Full screen** | Nothing | A button by the sound switch, and the F key. Hidden where the browser does not allow it, which may include the shared page. The picture scales by whole pixels, so it stays sharp |
+| c | **Full screen** | Nothing | First clear everything from around the game screen, so that full screen is the same screen, only bigger. See [Full screen](#full-screen) below |
 | d | **Times of day** you can see | *Partly built.* Light changes by the hour: dawn, day, dusk, night. Windows and street lamps come on, and fireflies come out. Shadows are long early and late, market stalls are covered at night, some windows go dark after half past ten, and fights take the hour | Next: people indoors at night |
 | e | **Weather** | *Partly built.* Places have their own air: Hamlet's mist, the Red Line's fog, cloud shadows, blown leaves and petals. Rain, storm, snow and wind are drawn, but nothing in the game turns them on yet | Turn it on, through `weather` in what `drawOver` is given. Snow only if John says the season allows it. Decided from the date on the game's clock, so it is the same for everybody. It changes the background sound and can be mentioned by people. It never blocks a job |
-| f | **Keys for the Sheet** | X or Esc opens and closes it. M opens the map. The arrows move between buttons | 1 to 6 for Sheet, Bag, Jobs, Codex, Notes and Sound, opening the Sheet at that page if it is shut. Left and right change page. Letters for the ones used most: B for Bag, J for Jobs, C for Codex. The keys are shown on the tabs |
+| f | **Keys for the Sheet** | X or Esc opens and closes it. M opens the map. The arrows move between buttons | 1 to 7 for Sheet, Bag, Jobs, Codex, Notes, Sound and Help, opening the Sheet at that page if it is shut. Left and right change page. Letters for the ones used most: B for Bag, J for Jobs, C for Codex. The keys are shown on the tabs |
 | h | **Animalese**: chattering speech | Each person has a murmur, with a pitch of their own, as their words appear | Grow the murmur into one short sound a letter, in time with the text. Pitch and speed come from who they are: high and quick for a Munchkin, low and slow for a dwarf |
 
 **On h: make our own.** The page has no libraries and no audio files, and
@@ -302,6 +302,47 @@ they own.
 voice, and vowels can be shaped in the browser. It needs a volume of its own
 under Sheet, then Sound, and an off switch. The party's characters stay silent
 unless their own player agrees to a voice, even a chattering one.
+
+### Full screen
+
+*Clarified by Ash, 23 December.* Nothing should be left outside the game screen.
+
+**First, clear the page:**
+
+1. **The hint text** ("Walk with the arrows or...") moves to a new Help tab in
+   the Sheet.
+2. **The app title** ("Questing Time!" and "The Questing Board") goes. The title
+   screen inside the game and the browser tab still carry the name.
+3. **The Sound on/off button** moves to the Sound tab of the Sheet.
+4. **The moon**, icon and words, moves into the status bar with the day and time.
+5. **The status bar gets smaller.** Icons take the place of words where the
+   meaning stays clear:
+
+| Now | Then |
+|---|---|
+| Day 2, morning | The day number, with a sun or moon placed for the hour |
+| Full moon in Virgo | The moon's face alone. The full words are in its label and on the Sheet |
+| Normal, Major Damage | A heart that changes with each step. The word stays beside it once you are hurt, because the steps are a rule of the game |
+| 1 token | A token and a number |
+| 5 silver | A coin and a number, in the metal's own colour |
+| Map, Sheet | A map and a page, with their keys |
+
+Every icon keeps its words as a label, for a pointer resting on it and for
+screen readers. None of them relies on colour alone.
+
+**Three things that would otherwise be lost or left outside:**
+
+- *The title screen has no Sheet.* It needs its own small Sound switch and Help,
+  or a new player cannot turn the music off or find out how to walk.
+- *The count of other people here* sits beside the moon when somebody else has
+  the page open. It goes in the status bar too, as a figure and a number.
+- *The buttons on a phone* are under the screen. They would lie over its lower
+  corners, partly see-through, and move aside when somebody is speaking.
+
+**Then full screen itself:** a switch in the Sheet, and the F key. Hidden where
+the browser does not allow it, which may include the shared page. There, the
+game fills the page instead. The picture scales by whole pixels, so it stays
+sharp.
 
 ### Names
 
@@ -318,7 +359,8 @@ unless their own player agrees to a voice, even a chattering one.
 - Until you have met somebody, the game can go on calling them "Old woman". The
   name shows once they have told you it.
 
-**Order.** f and c are small and can go in at any time. Portraits come before
+**Order.** f and c go together, since both change the Sheet, and can go in at
+any time. Portraits come before
 the party's camp, which needs them most. Then speech, then weather and the rest
 of the light. Names can go in as John answers.
 
