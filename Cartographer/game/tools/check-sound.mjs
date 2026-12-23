@@ -1,0 +1,45 @@
+/**
+ * Check score.js: does every tune add up, and does every sound asked for exist?
+ *
+ *   node game/tools/check-sound.mjs      # from Cartographer/
+ *
+ * It cannot tell you whether a tune is any good. Use the Sound tab for that.
+ */
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const here = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (f) => readFileSync(join(here, f), 'utf8');
+const quiet = { addEventListener() {} };
+const box = { window: { ...quiet }, document: { ...quiet }, localStorage: { getItem: () => null, setItem() {} } };
+for (const f of ['score.js', 'sound.js']) vm.runInNewContext(read(f), box, { filename: f });
+const { QT_SCORE: score, QT_SOUND: sound } = box.window;
+
+let bad = 0;
+const no = (...a) => { bad++; console.log('  ' + a.join(' ')); };
+const parts = (where, list) => {
+  for (const p of list) {
+    if (p.i) { if (!score.instruments[p.i]) no(where, 'has no instrument', p.i); try { sound.midi(p.f); } catch (e) { no(where, e.message); } } else if (!p.w && !['white', 'pink', 'brown'].includes(p.n)) no(where, 'has a part with no wave or noise');
+    if (!(p.d > 0) || !(p.v > 0 && p.v <= 1)) no(where, 'has a part with a bad length or loudness');
+  }
+};
+for (const [id, t] of Object.entries(score.tunes)) {
+  try {
+    const c = sound.compile(id);
+    for (const e of c.ev) if (!e.drum && !score.instruments[e.with]) { no(id, 'has no instrument', e.with); break; }
+    console.log(`  ${id.padEnd(8)}${String(Math.round(c.loop / c.speed)).padStart(4)} s  ${t.name}`);
+  } catch (e) { no(id + ':', e.message); }
+}
+for (const [id, list] of Object.entries(score.fx)) parts(id, list);
+for (const [id, layers] of Object.entries(score.places)) for (const l of layers) if (l.fx ? !score.fx[l.fx] : !l.n) no(id, 'has a layer with no sound:', l.fx);
+for (const [g, name] of Object.entries(score.ground)) if (!score.fx[name]) no('ground', g, 'has no sound', name);
+
+const asked = new Set();
+for (const m of read('engine.js').matchAll(/SND\.fx\(([^)]*)\)/g)) for (const q of m[1].matchAll(/'([\w-]+)'/g)) asked.add(q[1]);
+for (const m of read('world.js').matchAll(/fx: (?:'([\w-]+)'|\{([^}]*)\})/g)) for (const q of (m[1] ? `'${m[1]}'` : m[2]).matchAll(/'([\w-]+)'/g)) asked.add(q[1]);
+for (const name of asked) if (!score.fx[name]) no('nothing in score.js for the sound', name);
+
+console.log(`${Object.keys(score.tunes).length} tunes, ${Object.keys(score.places).length} backgrounds, ${Object.keys(score.fx).length} effects, ${bad} problem${bad === 1 ? '' : 's'}`);
+process.exit(bad ? 1 : 0);

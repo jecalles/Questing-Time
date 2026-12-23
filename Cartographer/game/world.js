@@ -12,7 +12,7 @@
  * NPC wording is always a draft. The facts under it are cited.
  */
 window.QT_WORLD = (() => {
-  const asOf = { session: 7, label: 'Session Seven', vault: '2026-11-25' };
+  const asOf = { session: 11, label: 'Session Eleven', vault: '2026-12-21' };
   const vaultUrl = 'https://github.com/jecalles/Questing-Time/blob/main/';
 
   // ---------------------------------------------------------------- rules
@@ -90,25 +90,84 @@ window.QT_WORLD = (() => {
   const items = {
     stick: { name: 'Walking stick', kind: 'weapon', made: true,
       text: 'Short-ranged melee weapon, bludgeoning. Armed, so no disadvantage on the swing.' },
+    map: { name: 'Official map', kind: 'gear', price: 50, made: true,
+      text: 'The Shire on one side and the City on the other. "Complete and correct." Press M, or the Map button, to open it.' },
     lantern: { name: 'Lantern', kind: 'gear', price: 200, made: true,
       text: 'Light is one of the ways out of a swarm. Lighting it is your object interaction.' },
     sunglasses: { name: 'Sunglasses', kind: 'gear', price: 100, src: 'Mechanics/Items and Equipment.md#sunglasses',
       text: 'Tinted lenses. Unremarkable to anyone who is not a cave dweller.' },
     giggle: { name: 'Giggle Juice', kind: 'candy', price: 20, src: 'Mechanics/Items and Equipment.md#giggle-juice',
       text: 'A stimulant. Starts as a sugary drink. Only bites on Munchkin blood.' },
+    egg: { name: 'Goose egg', kind: 'job', made: true,
+      text: 'The size of a bucket. Warm, if you keep it inside your coat.' },
+    squash: { name: 'Sack of squash', kind: 'job', made: true,
+      text: 'The one crop the last farm grows. A goose could eat a sack of it, and would like to.' },
   };
 
-  // Mechanics/Stat Blocks.md, Swarm: the worked example is a swarm of
-  // toadstools, with these dice and this drop at three clicks.
+  // What you can fight. The dice are the vault's; `tricks` are the game's.
+  //
+  // A trick is one idea per stat, each good for one try in a fight. The rules
+  // let a player attempt anything and leave the DC to the GM; this is that,
+  // written down. Effects: edge (advantage on your next attack), footing (the
+  // swarm no longer hampers you), shield (advantage when it rolls at you, for
+  // the rest of the fight), dazed (it loses that many turns), clicks (harm).
   const enemies = {
+    // Mechanics/Stat Blocks.md, Swarm: the worked example is a swarm of
+    // toadstools, with these dice and this drop at three clicks.
     toadstools: {
-      name: 'A swarm of toadstools', short: 'The swarm', kind: 'swarm',
+      name: 'A swarm of toadstools', short: 'The swarm', kind: 'swarm', fx: { start: 'puff', turn: 'puff' },
       dice: { pro: 4, con: 10, int: 6, wis: 8, cha: 20, ins: 12 },
       drop: { at: 3, dice: { pro: 4, con: 8, int: 4, wis: 6, cha: 12, ins: 10 },
         text: 'Half its bodies are gone. It drops an order.' },
       dead: 5,
       zones: ['By the bar', 'Round the hole'], zone: 1, start: 0,
+      scene: { wall: 'wallface', near: 'floor', far: 'floor_broken', prop: 'bigmush', body: 'toadstools' },
+      states: ['Thick on the boards', 'Thinning', 'Thinning', 'Half gone', 'A few left', 'Finished'],
+      throw: { label: 'Throw a tankard' },
+      lit: 'You light the lantern. The toadstools lean away from it.',
+      slow: true, moves: 'The toadstools creep across the boards toward you. It takes them all their turn.',
+      dazedLines: ['The toadstools sway, and do nothing.', 'The caps turn one way, then the other. Nothing comes of it.'],
+      tricks: [
+        { stat: 'con', dc: 6, label: 'Jump on the soft boards', gain: 'Harms it.', effect: { clicks: 2 },
+          pass: 'A board goes, and a dozen of them go down with it.', fail: 'The board holds. Your knees complain.' },
+        { stat: 'int', dc: 5, label: 'Find where they join up', gain: 'It stops hampering you, and you hit harder next.', effect: { footing: true, edge: true },
+          pass: 'They all lean from one root. You know where to stand, and where to hit.', fail: 'They all look the same.' },
+        { stat: 'wis', dc: 5, label: 'Ignore the spores', gain: 'Advantage when it rolls at you, all fight.', effect: { shield: true },
+          pass: 'The floor is not breathing. Good. That helps.', fail: 'The floor is breathing.' },
+        { stat: 'cha', dc: 6, label: 'Tell them last orders', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
+          pass: 'You say it like a tavern keep. They hesitate.', fail: 'They have not finished their drinks.' },
+        { stat: 'ins', dc: 6, label: 'Wait for them to lean', gain: 'It loses a turn, and you hit harder next.', effect: { dazed: 1, edge: true },
+          pass: 'Now.', fail: 'Not then, as it turns out.' },
+      ],
       src: 'Mechanics/Stat Blocks.md#swarm',
+    },
+    // Mechanics/Stat Blocks.md, Beast, the brute. It gives up at three clicks:
+    // Session Eleven's geese are territorial, and this is not its territory.
+    goose: {
+      name: 'A giant goose', short: 'The goose', kind: 'beast', fx: { start: 'honk', turn: 'honk' },
+      dice: { pro: 12, con: 20, int: 4, wis: 8, cha: 6, ins: 10 },
+      yield: 3, dead: 5,
+      zones: ['The gate', 'The yard', 'The hayrick'], zone: 2, start: 0,
+      scene: { sky: '#8fd0ee', wall: 'fence', near: 'grass', far: 'grass2', prop: 'rick', sprite: 'goose' },
+      states: ['Unbothered', 'Annoyed', 'Having doubts', 'Leaving'],
+      throw: { label: 'Throw a turnip' },
+      moves: 'The goose comes at you across the yard, faster than something that size should.',
+      dazedLines: ['The goose is looking at something behind you. There is nothing behind you.', 'The goose has forgotten what it was doing.'],
+      // Mechanics, Conditions: Tripping. The DC is the game's.
+      trip: { stat: 'wis', dc: 4, lines: ['The goose bites the fence with great conviction.', 'The goose attacks its own shadow, and gets the worst of it.', 'The goose honks at the sky until the sky backs down.'] },
+      tricks: [
+        { stat: 'int', dc: 5, label: 'Lay a false trail', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
+          pass: 'You scatter some squash. The goose follows it round the yard, and round again.', fail: 'The goose eats the trail and looks at you for more.' },
+        { stat: 'con', dc: 6, label: 'Let it tire itself on you', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'You hang on to its neck and refuse to be shaken off. It thinks less of all this.', fail: 'You are shaken off.' },
+        { stat: 'wis', dc: 5, label: 'Work out what it is seeing', gain: 'Advantage when it rolls at you, all fight.', effect: { shield: true },
+          pass: 'It thinks there are three of you. You stand behind the wrong one.', fail: 'You do not want to know what it is seeing.' },
+        { stat: 'cha', dc: 6, label: 'Shout like a farmer', gain: 'It loses a turn, and you hit harder next.', effect: { dazed: 1, edge: true },
+          pass: 'Some part of the goose remembers being small, and being shouted at.', fail: 'The goose shouts back. It is better at it.' },
+        { stat: 'ins', dc: 6, label: 'Go when it blinks', gain: 'It loses a turn, and you hit harder next.', effect: { dazed: 1, edge: true },
+          pass: 'It blinks one eye at a time. You go on the second.', fail: 'It does not blink.' },
+      ],
+      src: 'Mechanics/Stat Blocks.md#beast',
     },
   };
 
@@ -172,6 +231,18 @@ window.QT_WORLD = (() => {
     'M': { g: 'floor_broken', o: 'bigmush', solid: true, use: 'swarm' }, 'm': { g: 'floor_broken', solid: true, use: 'swarm' },
     '*': { g: 'floor_broken', o: 'toadstools', solid: true, use: 'swarm', unless: 'swarmCleared' },
     'e': { g: 'mat' },
+    // the goose job. `alt` takes over once its flag is set.
+    'Q': { g: 'grass', o: 'rickgoose', solid: true, use: 'rick', alt: [{ flag: 'gooseGone', g: 'grass', o: 'rick', solid: true, use: 'rick' }] },
+    'j': { g: 'grass', solid: true, use: 'rick' },
+    'N': { g: 'grass', o: 'nest', solid: true, use: 'nest', alt: [
+      { flag: 'gooseHome', g: 'grass', o: 'nestgoose', solid: true, use: 'nest' },
+      { flag: 'eggTaken', g: 'grass', o: 'nestempty', solid: true, use: 'nest' }] },
+    'n': { g: 'grass', solid: true, use: 'nest' },
+    'p': { g: 'grass', o: 'feathers', solid: true, use: 'carcass' }, 'v': { g: 'grass', solid: true, use: 'carcass' },
+    'l': { g: 'grass', o: 'leafheap', solid: true, use: 'heaps' }, 'I': { g: 'grass', o: 'leafflat', solid: true, use: 'heaps' },
+    'i': { g: 'grass', solid: true, use: 'heaps' },
+    'P': { g: 'darkturf', solid: true, use: 'darkturf' }, 'z': { g: 'grass', o: 'reeds', solid: true },
+    'U': { g: 'road', solid: true, bump: 'coast' },
   };
 
   const maps = {};
@@ -181,6 +252,7 @@ window.QT_WORLD = (() => {
   // the Hamlet road leaving north-west.
   maps.square = {
     name: 'New Squishnesta', sub: 'The town square', outdoor: true, fog: 'redline',
+    place: ['city', 'board'], music: 'city', amb: 'square',
     rows: mk(36, 24, '.')
       .fill(0, 0, 3, 24, '~')
       .fill(8, 5, 21, 12, ':')
@@ -212,26 +284,27 @@ window.QT_WORLD = (() => {
       .fill(31, 20, 5, 2, '6').fill(31, 22, 5, 2, 'h')
       .done(),
     warps: {
-      '6,0': { to: 'road', x: 42, y: 12, dir: 2, travel: "A long day's walk, north-west." },
-      '7,0': { to: 'road', x: 42, y: 13, dir: 2, travel: "A long day's walk, north-west." },
+      '6,0': { to: 'road', x: 42, y: 12, dir: 2, travel: 'Out along the Hamlet road.' },
+      '7,0': { to: 'road', x: 42, y: 13, dir: 2, travel: 'Out along the Hamlet road.' },
       '15,6': { to: 'drum', x: 7, y: 8, dir: 3 },
       '25,6': { to: 'store', x: 5, y: 6, dir: 3 },
     },
     signs: {
       '13,7': 'THE BATTERED DRUM. Formerly the Broken Drum. Formerly the Mended Drum.',
       '27,7': 'GENERAL STORE. A bit of everything.',
-      '5,5': "HAMLET. A long day's walk, north-west. Well past the squirrel tree.",
-      '4,11': 'BRIDGE STREET. The Castle. The College of Mages.',
+      '5,5': { say: "HAMLET. A long day's walk, north-west. Well past the squirrel tree.", mark: ['hamlet', 'squirreltree'] },
+      '4,11': { say: 'BRIDGE STREET. The Castle. The College of Mages.', mark: ['castle', 'college'] },
     },
     bumps: {
-      redline: 'The Red Line. The bricks are a road, not a wall, and anyone may walk it. It is not built yet.',
-      bridge: 'Bridge Street runs on to the Castle and the College. Neither is built yet.',
+      redline: { say: 'The Red Line. The bricks are a road, not a wall, and anyone may walk it. It is not built yet.', mark: ['redline'] },
+      bridge: { say: 'Bridge Street runs on to the river, and stops. Somebody dropped the bridge. Nobody has put it back.', mark: ['bridge'], src: 'Sessions/Session Six.md' },
       locked: 'Nobody answers.',
     },
   };
 
   maps.drum = {
     name: 'The Tavern', sub: 'Formally, the Battered Drum',
+    place: ['drum'], music: 'tavern', amb: 'tavern',
     rows: mk(16, 10, ' ').room(16, 10)
       .many('K', [[3, 1], [4, 1], [7, 1], [8, 1]])
       .fill(2, 3, 8, 1, 'c').many('k', [[2, 2], [9, 2]])
@@ -246,6 +319,7 @@ window.QT_WORLD = (() => {
 
   maps.store = {
     name: 'The General Store', sub: 'A bit of everything',
+    place: ['store'], music: 'city', amb: 'shop',
     rows: mk(12, 9, ' ').room(12, 9)
       .many('K', [[2, 1], [3, 1], [8, 1], [9, 1]])
       .fill(3, 3, 5, 1, 'c')
@@ -257,12 +331,13 @@ window.QT_WORLD = (() => {
 
   maps.road = {
     name: 'The Shire', sub: 'The Hamlet road', outdoor: true,
+    place: ['squirreltree'], music: 'shire', amb: 'fields',
     rows: mk(44, 16, '.')
       .fill(33, 2, 9, 8, 'g').fill(2, 6, 10, 8, 'g').fill(18, 10, 10, 5, 'f').fill(18, 0, 9, 2, 'f')
       .fill(30, 12, 14, 2, '=').fill(30, 7, 2, 7, '=').fill(14, 7, 18, 2, '=').fill(14, 2, 2, 7, '=').fill(0, 2, 16, 2, '=')
       .many(',', [[17, 5], [26, 5], [28, 10], [13, 10], [36, 14], [40, 11], [8, 4], [3, 15], [29, 3]])
       .many('T', [[0, 0], [3, 0], [7, 0], [12, 0], [28, 0], [31, 0], [43, 0], [43, 5], [43, 9], [0, 5], [0, 9], [0, 14],
-        [13, 14], [16, 15], [29, 15], [35, 15], [41, 15], [12, 5], [32, 10], [17, 3]])
+        [13, 14], [16, 15], [29, 15], [35, 15], [41, 15], [11, 5], [32, 10], [17, 3]])
       .many('t', [[13, 6], [16, 10], [28, 6], [33, 11], [38, 11], [9, 1], [5, 4]])
       .many('y', [[30, 4], [31, 3], [14, 11], [15, 12]])
       .put(22, 6, 'G').put(21, 6, '%').put(23, 6, '%')
@@ -271,8 +346,8 @@ window.QT_WORLD = (() => {
     warps: {
       '43,12': { to: 'square', x: 6, y: 1, dir: 0, travel: 'Back to the City.' },
       '43,13': { to: 'square', x: 7, y: 1, dir: 0, travel: 'Back to the City.' },
-      '0,2': { to: 'hamlet', x: 28, y: 8, dir: 2 },
-      '0,3': { to: 'hamlet', x: 28, y: 9, dir: 2 },
+      '0,2': { to: 'hamlet', x: 28, y: 8, dir: 2, travel: 'The rest of a long day\'s walk.' },
+      '0,3': { to: 'hamlet', x: 28, y: 9, dir: 2, travel: 'The rest of a long day\'s walk.' },
     },
     signs: {
       '32,11': 'HAMLET, north-west. The City, behind you.',
@@ -284,31 +359,41 @@ window.QT_WORLD = (() => {
   // bridge into town", under a shiny mist.
   maps.hamlet = {
     name: 'Hamlet', sub: 'The only named village in the Shire', outdoor: true, mist: true,
+    place: ['hamlet'], music: 'mist', amb: 'hamlet',
     rows: mk(30, 20, '.')
       .fill(0, 0, 5, 7, 'g')
       .fill(22, 0, 2, 17, '~').fill(0, 15, 24, 2, '~')
-      .fill(22, 8, 2, 2, 'b').fill(24, 8, 6, 2, '=').fill(6, 8, 16, 2, '=')
-      .house(8, 2, 7, 3, '5', { door: 3, windows: [1, 5] }).put(11, 7, '=').put(12, 7, '$')
+      .fill(22, 8, 2, 2, 'b').fill(24, 8, 6, 2, '=').fill(0, 8, 22, 2, '=')
+      .house(8, 2, 7, 3, '5', { door: 3, windows: [1, 5] }).put(11, 7, '=').put(12, 7, '$').put(2, 10, '$')
       .house(16, 3, 5, 2, '5', { door: 2, doorCh: 'd', windows: [0, 4] })
       .house(4, 10, 5, 2, '5', { door: 2, doorCh: 'd', windows: [0, 4] })
       .house(13, 10, 5, 2, '5', { door: 2, doorCh: 'd', windows: [0, 4] })
       .many('T', [[6, 0], [7, 1], [16, 0], [20, 1], [25, 2], [27, 5], [28, 13], [25, 12], [26, 17], [2, 18], [9, 18], [16, 18],
-        [21, 18], [29, 0], [0, 9], [1, 12], [20, 12]])
-      .many('t', [[5, 7], [15, 7], [21, 7], [10, 12], [19, 14], [26, 11], [3, 9]])
-      .many(',', [[17, 8], [7, 14], [11, 14], [27, 15], [24, 4], [19, 11]])
+        [21, 18], [29, 0], [0, 12], [20, 12]])
+      .many('t', [[5, 7], [15, 7], [21, 7], [10, 12], [19, 14], [26, 11], [3, 11]])
+      .many(',', [[17, 7], [7, 14], [11, 14], [27, 15], [24, 4], [19, 11]])
       .many('y', [[5, 3], [5, 5]]).many('F', [[5, 0], [5, 1], [5, 2], [5, 4], [5, 6]])
       .done(),
+    // Session Zero has only Iter hear it, and Iter is a Drau. That any Drau would is made up.
+    enter: [{ if: (S) => S.race === 'drau' && !S.flags.heardLute, then: [
+      { who: '', say: 'There is lute music in the mist. It is a bad cover of itself.', src: 'Sessions/Session Zero.md' },
+      { who: '', say: 'Nobody else seems to hear it.', src: 'Sessions/Session Zero.md' },
+      { do: (S) => { S.flags.heardLute = true; } },
+    ] }],
     warps: {
       '29,8': { to: 'road', x: 1, y: 2, dir: 1, travel: 'The long road back.' },
       '29,9': { to: 'road', x: 1, y: 3, dir: 1, travel: 'The long road back.' },
       '11,6': { to: 'barley', x: 7, y: 8, dir: 3 },
+      '0,8': { to: 'lastfarm', x: 32, y: 9, dir: 2, travel: 'On, to where the farms give out.' },
+      '0,9': { to: 'lastfarm', x: 32, y: 10, dir: 2, travel: 'On, to where the farms give out.' },
     },
-    signs: { '12,7': 'THE TAVERN. M. Barley, keep.' },
+    signs: { '12,7': 'THE TAVERN. M. Barley, keep.', '2,10': { say: 'THE LAST FARM. It is called that because it is.', mark: ['lastfarm'] } },
     bumps: { locked: 'Shut.' },
   };
 
   maps.barley = {
     name: 'The Hamlet Tavern', sub: 'The floor has not recovered',
+    place: ['hamlet'], music: 'tavern', amb: 'brokenfloor',
     rows: mk(16, 10, ' ').room(16, 10)
       .many('K', [[3, 1], [4, 1]])
       .fill(2, 3, 5, 1, 'c').put(2, 2, 'k')
@@ -322,9 +407,103 @@ window.QT_WORLD = (() => {
     warps: { '7,9': { to: 'hamlet', x: 11, y: 7, dir: 0 }, '8,9': { to: 'hamlet', x: 11, y: 7, dir: 0 } },
   };
 
+  // Session Eleven: "a few hours past the last farm of Squishnestashire, by a
+  // lake". The farm has no name in the vault, so it has none here. The way
+  // there from Hamlet follows the Cartographer's guess at where the lake is.
+  maps.lastfarm = {
+    name: 'The Last Farm', sub: 'Where the Shire stops', outdoor: true,
+    place: ['lastfarm'], music: 'edge', amb: 'farm',
+    rows: mk(34, 18, '.')
+      .fill(0, 9, 34, 2, '=').fill(1, 13, 13, 4, 'f').fill(18, 13, 14, 4, 'g')
+      .house(21, 3, 7, 3, '5', { door: 3, doorCh: 'd', windows: [1, 5] }).put(24, 8, '=')
+      .put(11, 6, 'Q').put(10, 6, 'j').put(12, 6, 'j')
+      .many('F', [[6, 3], [7, 3], [8, 3], [14, 3], [15, 3], [16, 3], [6, 4], [6, 5], [6, 7], [17, 3], [17, 4], [17, 5]])
+      .many('y', [[15, 5], [19, 5]]).many('B', []).put(30, 8, '$').put(3, 8, '$')
+      .many('T', [[0, 0], [2, 1], [4, 0], [9, 0], [13, 0], [18, 0], [23, 1], [28, 0], [31, 1], [33, 4], [0, 5], [2, 4], [31, 6], [0, 12], [15, 12], [33, 12], [16, 17], [33, 17]])
+      .many('t', [[4, 6], [19, 7], [29, 5], [15, 15], [0, 15]])
+      .many(',', [[8, 7], [14, 7], [20, 11], [5, 11], [28, 12], [26, 2]])
+      .done(),
+    warps: {
+      '33,9': { to: 'hamlet', x: 1, y: 8, dir: 1, travel: 'Back to Hamlet.' },
+      '33,10': { to: 'hamlet', x: 1, y: 9, dir: 1, travel: 'Back to Hamlet.' },
+      '0,9': { to: 'lake', x: 34, y: 12, dir: 2, travel: 'A few hours past the last farm.' },
+      '0,10': { to: 'lake', x: 34, y: 13, dir: 2, travel: 'A few hours past the last farm.' },
+    },
+    signs: { '30,8': 'THE LAST FARM. No hawkers. No recruiters. No geese.', '3,8': { say: 'The lake. After that, mind yourself.', mark: ['lake'] } },
+    bumps: { locked: 'Barred from the inside. Somebody has pushed a dresser against it too.' },
+  };
+
+  // Session Eleven, again: a lake, a nest, a tree line, and a clearing where
+  // three geese were laid under leaves.
+  maps.lake = {
+    name: 'The Goose Lake', sub: 'A few hours past the last farm', outdoor: true,
+    place: ['lake'], music: 'edge', amb: 'lake',
+    rows: mk(36, 22, '.')
+      .fill(11, 1, 17, 7, '~').fill(9, 2, 21, 5, '~').fill(13, 0, 12, 1, '~')
+      .fill(2, 12, 34, 2, '=').fill(0, 12, 2, 2, 'U')
+      .many('z', [[9, 7], [10, 7], [10, 8], [11, 8], [12, 8], [27, 8], [28, 7], [29, 7], [30, 6], [24, 8]])
+      .put(18, 9, 'N').put(17, 9, 'n').put(19, 9, 'n')
+      .put(26, 10, 'p').put(25, 10, 'v').put(27, 10, 'v').put(29, 16, 'p').put(28, 16, 'v').put(30, 16, 'v')
+      .put(23, 16, 'P').put(24, 16, 'P')
+      .put(6, 18, 'l').put(5, 18, 'i').put(7, 18, 'i').put(11, 17, 'I').put(10, 17, 'i').put(12, 17, 'i').put(12, 20, 'I').put(11, 20, 'i').put(13, 20, 'i')
+      .many('T', [[1, 16], [3, 15], [5, 15], [7, 15], [12, 15], [14, 15], [16, 16], [17, 18], [16, 20], [1, 18], [2, 20], [4, 21], [7, 21], [9, 21], [15, 21], [18, 21],
+        [0, 1], [2, 0], [4, 2], [1, 4], [3, 6], [5, 5], [1, 9], [4, 9], [33, 1], [35, 3], [32, 4], [34, 7], [22, 20], [27, 20], [34, 19]])
+      .many('t', [[6, 8], [32, 9], [20, 18], [31, 20], [0, 20], [7, 3]])
+      .many(',', [[14, 10], [22, 10], [31, 11], [20, 15], [26, 18], [8, 16], [8, 11]])
+      .done(),
+    warps: {
+      '35,12': { to: 'lastfarm', x: 1, y: 9, dir: 1, travel: 'Back to the last farm.' },
+      '35,13': { to: 'lastfarm', x: 1, y: 10, dir: 1, travel: 'Back to the last farm.' },
+    },
+    bumps: { coast: { say: 'The road goes on, to the coast and the mountains and the Sharp Forest. It is a long way, and it is not built yet.', mark: ['sharp'] } },
+  };
+
+  // --------------------------------------------------------------- places
+  // What can go on the map in your pack. `at` is a name in atlas.js, which
+  // has the Cartographer's position for it, or a point in metres. `go` is
+  // where you turn up. A place with no `go` is not built yet.
+  const places = {
+    city: { sheet: 'shire', name: 'New Squishnesta', at: 'New Squishnesta', go: { map: 'square', x: 15, y: 9, dir: 0 }, src: 'Lore/New Squishnesta.md',
+      text: 'The City. Every railway line there is starts here.' },
+    squirreltree: { sheet: 'shire', name: 'The squirrel tree', at: 'Squirrel Tree', go: { map: 'road', x: 22, y: 8, dir: 3 }, src: 'Lore/Places/The Squirrel Tree.md',
+      text: 'A landmark on the long walk to Hamlet.', way: 'Take the road out of the top of the square.' },
+    hamlet: { sheet: 'shire', name: 'Hamlet', at: 'Hamlet', go: { map: 'hamlet', x: 24, y: 9, dir: 2 }, src: 'Lore/Places/Hamlet.md',
+      text: 'Fewer than a hundred people, under a shiny mist.', way: 'Take the road out of the top of the square, and keep on past the squirrel tree.' },
+    // "A few hours past the last farm" to the lake (Session Eleven) puts the farm close to Hamlet. The exact spot is made up.
+    lastfarm: { sheet: 'shire', name: 'The last farm', at: [-17500, -18600], go: { map: 'lastfarm', x: 30, y: 9, dir: 2 }, src: 'Sessions/Session Eleven.md',
+      text: 'It is called that because it is.', way: 'Go through Hamlet and out the far side.' },
+    lake: { sheet: 'shire', name: 'The goose lake', at: 'Giant Geese', go: { map: 'lake', x: 32, y: 12, dir: 2 }, src: 'Sessions/Session Eleven.md',
+      text: 'Giant geese nest by the water.', way: 'It is a few hours past the last farm.' },
+    sharp: { sheet: 'shire', name: 'To the Sharp Forest', at: 'To the Sharp Forest', src: 'Lore/Sharp Forest.md',
+      text: 'By the coast, and over the mountains.', way: 'It is a long way, and it is not built yet.' },
+    seaside: { sheet: 'shire', name: 'Seaside', at: 'Seaside', src: 'Sessions/Session Five.md',
+      text: 'There is a beach. People save up for the ticket.', way: 'The train goes there. The station is not built yet.' },
+
+    board: { sheet: 'city', name: 'The Questing Board', at: 'Questing Board', go: { map: 'square', x: 17, y: 12, dir: 3 }, src: 'Lore/Places/The Questing Board.md',
+      text: 'The town square. Jobs are pinned here.' },
+    drum: { sheet: 'city', name: 'The Tavern', at: 'The Battered Drum', go: { map: 'drum', x: 7, y: 8, dir: 3 }, src: 'Lore/Places/The Tavern.md',
+      text: 'Formally, the Battered Drum. Robert\'s place.', way: 'It is on the square.' },
+    store: { sheet: 'city', name: 'The General Store', at: 'General Store', go: { map: 'store', x: 5, y: 7, dir: 3 }, src: 'Lore/Places/The General Store.md',
+      text: 'A bit of everything.', way: 'It is on the square.' },
+    college: { sheet: 'city', name: 'The College of Mages', at: 'College of Mages', src: 'Lore/The College of Mages.md',
+      text: 'Six schools, a spire each.', way: 'Over the river, if the bridge were up. It is not built yet.' },
+    castle: { sheet: 'city', name: 'The Castle', at: 'Castle', src: 'Lore/Places/The Castle.md',
+      text: 'The seat of culture and power.', way: 'Over the river, if the bridge were up. It is not built yet.' },
+    bridge: { sheet: 'city', name: 'The broken bridge', at: 'Broken Bridge', src: 'Sessions/Session Six.md',
+      text: 'There is a gap of fifteen feet in the middle of it.', way: 'It is down Bridge Street, and it is not built yet, or rebuilt.' },
+    station: { sheet: 'city', name: 'The Train Station', at: 'Train Station', src: 'Lore/Questing Time! Geography.md',
+      text: 'Where the lines meet.', way: 'It is at the north end of the City, and it is not built yet.' },
+    redline: { sheet: 'city', name: 'The Red Line', at: [1130, 1100], src: 'Lore/Places/The Red Line.md',
+      text: 'The official map has nothing here but three words.', way: 'Follow the red brick from the corner of the square. It is not built yet.' },
+    depot: { sheet: 'city', name: 'The Red Line Depot', at: 'Red Line Depot', src: 'Lore/Places/The Red Line Depot.md',
+      text: 'Rusted, and half disused.', way: 'It is on the far edge of the Red Line, and it is not built yet.' },
+  };
+  // What the official sheet has printed where the Red Line should be: "to the College's mapmakers it's just a ghetto of no interest".
+  const blanks = [{ sheet: 'city', at: [1130, 1240], text: 'of no interest', src: 'Lore/Places/The Red Line.md' }];
+
   // --------------------------------------------------------------- people
-  // Robert tells one of these per ale. `s` is the session that made it
-  // public; nothing later than asOf.session is told.
+  // Robert tells one of these per ale, newest first. `s` is the session that
+  // made it public; nothing later than asOf.session is told.
   const rumours = [
     { s: 0, src: 'Lore/New Squishnesta.md',
       text: 'Nobody knows what happened to Old Squishnesta. Some say it never existed.' },
@@ -332,19 +511,26 @@ window.QT_WORLD = (() => {
       text: "Four strangers took Finnegan's Hamlet job out of here. I hear the tavern floor out there has not recovered." },
     { s: 1, src: 'Sessions/Session One.md',
       text: 'Two, three years of austerity now, to pay for a war. Everyone knows there is a war on. Ask anyone who it is against.' },
-    { s: 3, src: 'Sessions/Session Three.md',
+    { s: 3, src: 'Sessions/Session Three.md', mark: ['depot'],
       text: 'There was a firefight at the old depot, out at the far edge of the Red Line. Nobody official has said a word.' },
     { s: 5, src: 'Sessions/Session Five.md',
       text: 'The night of the party in the College quad, the sky went bright, and a white dome came down over the whole city. The College has not explained. The College does not explain.' },
-    { s: 6, src: 'Sessions/Session Six.md',
+    { s: 6, src: 'Sessions/Session Six.md', mark: ['bridge', 'college', 'castle'],
       text: 'Someone blew the road between the College and the Castle, and dropped a bridge over the Brightwater the same night. Two charges. Somebody who knew what they were doing.' },
+    // Eight and Nine happened under the College and behind its doors. Nobody in a tavern knows.
+    { s: 10, src: 'Sessions/Session Ten.md',
+      text: 'You saw the Moon? She rolled over to full while people stood and watched. Then she went dark but for one point, and a light came down on the College.' },
+    { s: 10, src: 'Sessions/Session Ten.md',
+      text: 'There was a comet the same night. It went over dimmer than it should have, people said, as if somebody had been at it.' },
+    { s: 11, src: 'Sessions/Session Eleven.md', mark: ['lastfarm', 'lake'],
+      text: 'Two horses and no wagon went out past the last farm, and there was trouble with geese at the lake. I say geese. I mean the big ones.' },
   ];
 
   const sayRumour = (S, api) => {
-    const known = rumours.filter((r) => r.s <= asOf.session);
+    const known = rumours.filter((r) => r.s <= asOf.session).reverse();
     const r = known[S.ale % known.length];
     S.ale += 1;
-    return [{ say: r.text }];
+    return [{ say: r.text, mark: r.mark }];
   };
 
   const npcs = [
@@ -354,7 +540,7 @@ window.QT_WORLD = (() => {
       talk: [
         { say: 'That is the Brightwater. They call it the Squish now.', src: 'Lore/Places/The River Squish.md' },
         { say: 'It glistens. There is something in the water itself. Old maps and old people still say Brightwater.' },
-        { say: 'And past the red brick is Munchkinland. You will hear another name for that, too.', src: 'Lore/New Squishnesta.md' },
+        { say: 'And past the red brick is Munchkinland. You will hear another name for that, too.', mark: ['redline'], src: 'Lore/New Squishnesta.md' },
       ] },
     { id: 'student', map: 'square', x: 20, y: 9, dir: 0, name: 'College student', faction: 'college',
       look: { size: 'm', skin: '#f1d2b0', hair: '#e9e2a8', top: '#3b5fa8', legs: '#3b5fa8', robe: true, ears: true },
@@ -362,19 +548,21 @@ window.QT_WORLD = (() => {
         { say: 'The trains do not cancel gravity, whatever you have heard.', src: 'Lore/New Squishnesta.md#the-trains' },
         { say: 'The runes under the cars and the runes on the track repel each other. A gentle push of evocation moves them along.' },
         { say: 'A word of advice. If a mage rips you to shreds for crossing him, that is held to be your own fault.', src: 'Lore/New Squishnesta.md' },
+        { say: 'I have exams. Divination is full and everywhere else has gone quiet.', mark: ['college'], src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
       ] },
     { id: 'farmer', map: 'square', x: 26, y: 12, dir: 2, name: 'Homesteader', faction: 'homesteaders',
       look: { size: 'm', skin: '#d9a273', hair: '#6b4423', top: '#7c9a3d', legs: '#5a4630', hat: 'straw' },
       talk: [
         { say: 'Up from the Shire with the squash. The cars load out there and float in here.', src: 'Lore/Places/Squishnestashire.md' },
         { say: 'The lines all run out from the City like spokes. Never village to village.', src: 'Lore/Questing Time! Geography.md#trains' },
-        { say: 'You want to see your cousin two villages over, you walk. We mostly want to be left alone.' },
+        { say: 'You want to see your cousin two villages over, you walk. We mostly want to be left alone.', mark: ['station'] },
+        { say: 'There is a line to Seaside, mind. I have not been. They say there is a beach.', mark: ['seaside'], src: 'Sessions/Session Five.md' },
       ] },
     { id: 'dwarf', map: 'square', x: 21, y: 15, dir: 3, name: 'Depot hand', faction: 'mechanics',
       look: { size: 'd', skin: '#d9a273', hair: '#a8562a', top: '#5a6b7c', legs: '#2f3640', beard: '#a8562a', hat: 'cap', hatCol: '#39424e' },
       talk: [
         { say: 'A cargo car is an open stone basin. No roof, no doors. Freight goes in over the side and comes out the same way.', src: 'Lore/New Squishnesta.md#the-trains' },
-        { say: 'We are short an engineer. Nobody has seen Bartholomew Groundshaker since the night of the shooting.', src: 'NPC Sheets/Bartholomew Groundshaker.md' },
+        { say: 'We are short an engineer. Nobody has seen Bartholomew Groundshaker since the night of the shooting.', mark: ['depot'], src: 'NPC Sheets/Bartholomew Groundshaker.md' },
       ] },
     { id: 'cornerkid', map: 'square', x: 29, y: 19, dir: 2, name: 'Corner kid', faction: 'families',
       look: { size: 's', skin: '#e8b48a', hair: '#2a1c24', top: '#ff7ab8', legs: '#2f3640', hat: 'cap', hatCol: '#ffd166' },
@@ -412,7 +600,7 @@ window.QT_WORLD = (() => {
             return out.concat(sayRumour(S, api));
           }] },
           { label: 'A bed for the night. (2 silver)', then: [(S, api) => {
-            if (S.health === 0) return [{ say: 'You look fine to me. Keep your silver.' }];
+            if (S.health === 0 && !api.night()) return [{ say: 'You look fine to me, and it is not dark. Keep your silver.' }];
             if (S.health >= 3) return [{ say: 'That wants mending, not a bed. The student by the wall does it for silver.' }];
             if (!api.pay(200)) return [{ say: 'Silver for a bed. Come back with some.' }];
             api.rest();
@@ -426,6 +614,7 @@ window.QT_WORLD = (() => {
           { label: 'Any work?', then: [
             { say: 'Jobs go on the Board, in the square. Anyone can pin a flyer. Take one and the job is yours.', src: 'Player Materials/Player Primer.md#the-board' },
             { say: 'Then you come in here and say so. That is the custom.' },
+          { if: (S, api) => !api.has('map'), then: [{ say: 'If it is out of town, get a map. The store across the square has them. Whatever people tell you, pencil it in.' }] },
           ] },
           { label: 'Leave.', leave: true },
         ] },
@@ -473,7 +662,7 @@ window.QT_WORLD = (() => {
       look: { size: 's', skin: '#e8b48a', hair: '#6b4423', top: '#c99a2e', legs: '#5a4630', hat: 'straw' },
       talk: [
         { say: 'One crop, every field, as far as you can walk. The City likes it that way.', src: 'Lore/Places/Squishnestashire.md' },
-        { say: 'Hamlet is on past the squirrel tree. You will know the tree.', src: 'Lore/Places/Hamlet.md' },
+        { say: 'Hamlet is on past the squirrel tree. You will know the tree.', mark: ['hamlet', 'squirreltree'], src: 'Lore/Places/Hamlet.md' },
       ] },
 
     // ---------------------------------------------------- Hamlet
@@ -506,7 +695,7 @@ window.QT_WORLD = (() => {
           { say: (S2) => `${api.coin(S2.flags.fee)}, as agreed.` },
           { do: (S2) => { api.earn(S2.flags.fee); api.setQuest('floor', 4); } },
           { do: () => api.shift('homesteaders', 1, 'Word gets round the Shire.') },
-          { who: '', say: 'That is the end of this slice. The Board will have more.' },
+          { if: (S2) => !S2.quests.goose, then: [{ say: 'If you are still looking for work, go and see what is on the Board. Not here. Here is finished.' }] },
         ];
         if (q === 2) return [
           { say: 'They are through there, round the hole. Mind the hole.' },
@@ -541,10 +730,137 @@ window.QT_WORLD = (() => {
           { say: 'They are through there, round the hole. Mind the hole.' },
         ]);
       }] },
+
+    // ---------------------------------------------- the last farm
+    { id: 'lastfarmer', map: 'lastfarm', x: 16, y: 8, dir: 2, name: 'Farmer', faction: 'homesteaders',
+      look: { size: 'm', skin: '#c98d62', hair: '#8c8c96', top: '#6b7f3a', legs: '#4a3626', hat: 'straw' },
+      talk: [(S, api) => {
+        const q = S.quests.goose || 0;
+        const bed = { if: (S2) => S2.health === 1 || S2.health === 2, then: [{ menu: [
+          { label: 'Can I sleep in the barn?', leave: true, then: [{ do: () => api.rest() }, { who: '', say: 'A long rest in the straw. You wake mended.', made: true }] },
+          { label: 'I will manage.', leave: true },
+        ] }] };
+        if (q >= 5) return [{ say: S.flags.gooseHome ? 'Quiet, isn\'t it. I keep looking at the hay.' : 'It has not come back. I still look up a lot.' }, bed];
+        if (q === 4) return S.flags.gooseHome ? [
+          { say: 'It just got up and went? And there was an egg?' },
+          { say: 'Well. I would have been in a state too.' },
+          { say: 'One gold and two silver. I put the two silver in for the egg.' },
+          { do: () => { api.earn(1200); api.setQuest('goose', 5); } },
+          { do: () => api.shift('homesteaders', 1, 'It gets about that you did right by a goose.') },
+        ] : [
+          { say: 'I saw it go over. Low, and complaining.' },
+          { say: 'One gold. That is what I said, and you did it.' },
+          { do: () => { api.earn(1000); api.setQuest('goose', 5); } },
+        ];
+        if (q === 2 || q === 3) return [
+          { say: q === 3 ? 'An egg. So that is what it thinks my hay is.' : 'It is still there. I have looked. I keep looking.' },
+          { if: () => !api.has('squash'), then: [{ say: 'Take a sack of squash. If it will follow anything, it will follow that.' }, { do: () => api.give('squash') }, { who: '', say: 'You shoulder the sack of squash.' }] },
+          bed,
+        ];
+        return [
+          { say: q === 1 ? 'You came about the goose. You will have noticed the goose.' : 'If you have come about the goose, good. If you have not, you have now.' },
+          { say: 'A party went by with two horses, making for the lake. Next thing I know there is that on my hay.', src: 'Sessions/Session Eleven.md' },
+          { say: 'I have had geese off that lake before. They come at you. This one says good morning to the fence.', made: true },
+          { say: 'It thinks the rick is its egg. I went to fork some hay and it was very upset.', made: true },
+          { say: 'One gold if it is gone. The lake is a few hours on, up the road. If I were you I would look there first and see what they did to it.', mark: ['lake'] },
+          { do: () => api.setQuest('goose', 2) },
+        ];
+      }] },
+  ];
+
+  // Getting the goose home, however it was managed.
+  const gooseHome = (how) => [
+    { who: '', say: how },
+    { do: (S, api) => { S.flags.gooseGone = true; return api.travel('lake', 18, 11, 3, 'A few hours, with a goose behind you.'); } },
+    { if: (S) => S.flags.eggTaken, then: [{ who: '', say: 'You put the egg back in the nest. The goose watches you do it, first with one eye and then with the other.' }],
+      else: [{ who: '', say: 'There is a nest at the edge of the water, and one egg in it. The goose stops.' }] },
+    { do: (S, api) => { S.flags.eggTaken = false; S.flags.gooseHome = true; api.take('egg'); S.quests.goose = 4; } },
+    { who: '', say: 'It sits down. It shuffles. It looks at you as if you had been the one making a fuss.', made: true },
   ];
 
   // ------------------------------------------------------- things you use
   const uses = {
+    rick: [(S, api) => {
+      if (S.flags.gooseGone) return [{ who: '', say: 'A hayrick with a dent in the top the size of a cart. It is still warm.' }];
+      const q = S.quests.goose || 0;
+      const see = { who: '', say: 'A goose the height of the farmhouse door and half as much again is sitting on the hay. Its pupils are different sizes.', fx: 'honk', src: 'NPC Sheets/Untitled Goose Friend.md' };
+      if (q < 2) return [see, { who: '', say: 'There is a farmer over there who would like to talk about it.' }];
+      return [see, { menu: [
+        { label: 'Show it the egg. (Charisma)', if: () => api.has('egg'), leave: true, then: [
+          { check: { stat: 'cha', dc: 5, label: 'Show it the egg', planned: true },
+            pass: gooseHome('The goose looks at the egg. It looks at the hay. It gets down, with dignity, and follows the egg.'),
+            fail: [{ who: '', say: 'The goose looks at the egg, and at the hay, and stays with the bigger one.' }] },
+        ] },
+        { label: 'Lay a trail of squash. (Intelligence)', if: () => api.has('squash'), leave: true, then: [
+          // A beast has Intelligence d4: "a lure, trap or false trail works" (Stat Blocks, Beast).
+          { check: { stat: 'int', dc: 5, label: 'Lead a goose with squash', planned: true },
+            pass: [{ do: () => api.take('squash') }].concat(gooseHome('One squash every ten paces, west. The goose finds the first by luck and the rest by conviction.')),
+            fail: [{ who: '', say: 'You leave the first one too close. The goose eats it without getting up.' }] },
+        ] },
+        { label: 'Talk it down. (Charisma)', leave: true, then: [
+          // "They can be talked to and tamed one at a time" (Untitled Goose Friend).
+          { sum: { stat: 'cha', target: 25, enemy: 'goose', label: 'Talk to the goose',
+            lines: ['You tell the goose, kindly, that this is hay.', 'The goose is listening, or it is about to bite you. The face is the same.', 'You ask it where it lives. It looks west.', 'You say the word "egg". It stands up.'] },
+            win: gooseHome('You start walking, still talking. After a while there are very large feet behind you.'),
+            lose: [{ do: () => api.carriedOut('lastfarm', 15, 9, 1) }, { who: 'Farmer', say: 'I got you out by the belt. It let me. I think it was sorry.' }] },
+        ] },
+        { label: 'Drive it off. (Prowess)', leave: true, then: [
+          { battle: 'goose',
+            win: [
+              { do: (S2) => { S2.flags.gooseGone = true; S2.flags.gooseDriven = true; S2.quests.goose = 4; } },
+              { who: '', say: 'The goose takes off, badly, through the top of a hedge. It goes away west with one wing low.' },
+            ],
+            lose: [{ do: () => api.carriedOut('lastfarm', 15, 9, 1) }, { who: 'Farmer', say: 'I got you out by the belt. It has gone back to the hay. It is telling the hay about it.' }] },
+        ] },
+        { label: 'Leave it be.', leave: true },
+      ] }];
+    }],
+    nest: [(S, api) => {
+      if (S.flags.gooseHome) return [{ who: '', say: 'The goose is on the nest. It hisses at you, but only to be correct.', fx: 'honk' }];
+      if (S.flags.eggTaken) return api.has('egg') ? [
+        { who: '', say: 'The nest is empty. You have the egg.' },
+        { menu: [
+          { label: 'Put it back.', leave: true, then: [{ do: (S2) => { S2.flags.eggTaken = false; api.take('egg'); } }, { who: '', say: 'You put the egg back and heap down round it.' }] },
+          { label: 'Keep it warm a while longer.', leave: true },
+        ] },
+      ] : [{ who: '', say: 'A nest, empty.' }];
+      return [
+        { who: '', say: 'A nest of branches, wide enough to park a cart in. Giant geese nest by water.', src: 'NPC Sheets/Untitled Goose Friend.md' },
+        { who: '', say: S.flags.gooseDriven ? 'One egg. There are fresh prints round it. Something came back, and did not sit down.' : 'One egg, the size of a bucket. It is not quite cold. Nobody is sitting on it.', made: true },
+        { do: () => api.reach('goose', 3) },
+        { menu: [
+          { label: 'Take the egg, and keep it warm.', if: (S2) => !S2.flags.gooseDriven, leave: true, then: [
+            { do: (S2) => { S2.flags.eggTaken = true; api.give('egg'); } },
+            { who: '', say: 'You button your coat round it. You look ridiculous, and it is worth it.' },
+          ] },
+          { label: 'Heap down round it.', if: (S2) => !!S2.flags.gooseDriven, leave: true, then: [{ who: '', say: 'You do what you can. You are not a goose.' }] },
+          { label: 'Leave it.', leave: true },
+        ] },
+      ];
+    }],
+    carcass: [
+      { who: '', say: 'A dead goose, or what is left of one. It has been butchered for the meat, and tidily.', src: 'Sessions/Session Eleven.md' },
+      { look: { id: 'carcass', label: 'Look over the dead', src: 'Sessions/Session Eleven.md', none: 'Feathers. A great many feathers.',
+        tiers: [
+          [5, 'Two of them have bread packed down their throats. Not eaten. Packed.'],
+          [10, 'One has no head. There is shot in the reeds behind where it stood.'],
+          [15, 'Every skull has been opened with care, and one small thing taken out of each. Somebody knew just where to cut.'],
+        ] } },
+    ],
+    heaps: [
+      { who: '', say: 'Three heaps of leaves in a clearing, each as long as a cart. Two are flat. One goes up and down.', src: 'Sessions/Session Eleven.md' },
+      { look: { id: 'heaps', label: 'Look over the clearing', none: 'Leaves. You leave the one that is breathing alone.',
+        tiers: [
+          [5, 'Something very large lay down under each of these, or was laid. Somebody covered them up. It looks almost kind.'],
+          [10, 'The air here smells sweet and wrong. Whatever slept here was gassed, and not to kill it.'],
+          [15, 'Two trails lead out. One goes west beside a person\'s footprints, keeping pace with them. The other goes round in circles, and then east, toward the last farm.'],
+        ] } },
+      { if: (S) => !S.flags.heapsSeen, then: [{ who: '', say: 'The third one is still asleep. That is a job for another day, and possibly for someone else.' }, { do: (S) => { S.flags.heapsSeen = true; } }] },
+    ],
+    darkturf: [
+      { who: '', say: 'A patch of dark turf the size of a table. Something was cut open here.', src: 'Sessions/Session Eleven.md' },
+      { who: '', say: 'Hoofprints lead away from it. Whatever it was, somebody mended it, and it got up and walked.' },
+    ],
     board: [{ open: 'board' }],
     chronicle: [
       { who: '', say: 'A fat ledger on a stand. Somebody has been writing down what four strangers got up to.' },
@@ -584,11 +900,11 @@ window.QT_WORLD = (() => {
         { who: '', say: 'The boards are clear. The big one stays where it is. Tell Matthew.' },
       ];
       const lost = [
-        { do: () => api.carriedOut() },
+        { do: () => api.carriedOut('barley', 7, 7, 3) },
         { who: 'Matthew Barley', say: 'I dragged you out by the boots. Sit a while. They will keep.' },
       ];
       return [
-        { who: '', say: 'The toadstools turn, very slightly, to look at you.' },
+        { who: '', say: 'The toadstools turn, very slightly, to look at you.', fx: 'puff' },
         { menu: [
           { label: 'Wade in. (Prowess)', leave: true, then: [{ battle: 'toadstools', win: won, lose: lost }] },
           { label: 'Talk them down. (Charisma)', leave: true, then: [
@@ -610,9 +926,15 @@ window.QT_WORLD = (() => {
 
   // ------------------------------------------------------------ the Board
   const flyers = [
-    { id: 'floor', quest: 'floor', title: 'FLOOR', from: 'M. Barley, the tavern, Hamlet',
+    { id: 'floor', quest: 'floor', mark: ['hamlet'], title: 'FLOOR', from: 'M. Barley, the tavern, Hamlet',
       body: 'Help wanted. Something is growing in my taproom and I do not mean the big one. Fair pay. No wizards.',
       tag: 'New for the game', note: 'Grown from one line in the vault: "the tavern floor has not recovered."' },
+    { id: 'goose', quest: 'goose', mark: ['lastfarm', 'hamlet'], title: 'GOOSE', from: 'The last farm, on past Hamlet',
+      body: 'There is a goose on my hay. It is not a usual goose. Fair pay to whoever takes it away. Do not wear white.',
+      tag: 'New for the game', note: 'Grown from Session Eleven: three geese were laid under leaves in a clearing, and one of them went on with the party.' },
+    { id: 'maps', title: 'MAPS', from: 'The General Store, on this square',
+      body: 'The Shire and the City, both sides of one sheet, by the College\'s own mapmakers. Complete and correct. Fifty copper.',
+      tag: 'New for the game', note: 'Canon has it that official maps do not trouble with the Red Line. The shop, the price and the boast are made up.' },
     { id: 'road', title: 'NOTICE', from: 'By order of the City',
       body: 'The road between the College and the Castle is closed until further notice. So is one bridge.',
       tag: 'From the table, Session Six', note: 'Somebody blew the road and dropped a bridge over the Brightwater.' },
@@ -621,7 +943,7 @@ window.QT_WORLD = (() => {
       tag: 'How the game grows', note: 'New jobs arrive as flyers. This one is waiting for the next.' },
   ];
 
-  const shops = { general: { name: 'The General Store', stock: ['lantern', 'sunglasses'], faction: 'merchants', haggleDC: 9 } };
+  const shops = { general: { name: 'The General Store', stock: ['map', 'lantern', 'sunglasses'], faction: 'merchants', haggle: 'lantern', haggleDC: 9 } };
 
   const quests = {
     floor: { name: 'The floor has not recovered', stages: [
@@ -630,6 +952,14 @@ window.QT_WORLD = (() => {
       'Clear the toadstools round the hole in the Hamlet tavern. Fight them or talk them down.',
       'The toadstools are gone. Tell Matthew Barley.',
       'Done. Paid, and the Shire thinks better of you.',
+    ] },
+    goose: { name: 'A goose on the hay', stages: [
+      '',
+      'A farmer at the last farm wants a goose taken away. Take the road on past Hamlet.',
+      'A giant goose thinks a hayrick is its egg. Find out what happened at the lake, or deal with it as it is.',
+      'Its real egg is in a nest at the lake, going cold. Get the goose home.',
+      'The hayrick is free. Tell the farmer.',
+      'Done. Paid.',
     ] },
   };
 
@@ -642,15 +972,25 @@ window.QT_WORLD = (() => {
       'Determination Tokens: one per failed check, spent after the roll is seen, never in combat.',
       'Alignment tiers, the 20% DC shift, and shared racial identity lifting a stranger to Neutral.',
       'Combat by zones, the margin bands, the Health track, defending, engulfment.',
-      'The toadstool swarm, its dice, and its drop at three clicks.',
+      'The toadstool swarm, its dice, and its drop at three clicks. The goose\'s dice are the Beast block, the brute.',
+      'Information tiers when you look something over: 5, 10 and 15, on Instinct or Intelligence.',
+      'Giant geese: how big they are, that they nest by water, and that they can be talked to. What you find at the lake is what Session Eleven left there.',
       'Roll Till You Sum, for wearing something down.',
       'The Moon dice, rolled once a night.',
       'Every place, and every public event an NPC mentions.',
+      'Where things are on the map, and how far apart, from the Cartographer. The vault fixes the bearings and the days; the metres are the Cartographer\'s.',
+      'That official maps leave the Red Line out, and that there is bad lute music in the mist over Hamlet.',
     ],
     made: [
       'The floor job, its fee, and how the toadstools came up.',
       'That the toadstools can be talked down.',
+      'The goose job: that one of the two geese left asleep woke up and wandered down to the last farm, the egg, the last farm and its farmer.',
+      'The ideas you can try in a fight, one for each stat, with their DCs and what they do.',
       'The layout of the square, the road and Hamlet.',
+      'The official map, its price, and that what people tell you goes on it a little wrong.',
+      'The exact spot of the last farm.',
+      'Every tune and every sound.',
+      'That any Drau hears the lute. The vault has only one who did.',
       'The walking stick, the lantern, and every price except an ale being copper.',
       'All NPC wording. The facts under it are the table\'s; the voices are drafts.',
     ],
@@ -659,10 +999,16 @@ window.QT_WORLD = (() => {
       'Major Damage is reduced mobility or disadvantage in one stat, GM\'s call. The slice always picks reduced mobility, at DC 5 to cross a zone, and DC 8 at Critical.',
       'Night Vision gives no DC for its Constitution roll, so the slice does not apply it.',
       'Is haggling a Planned Action? The slice says yes, so tokens can be spent on it.',
-      'The Moon is shown but does not touch any roll yet.',
+      'The Moon is shown but does not touch any roll yet. She is rolled once for each night in the game.',
+      'Walking is 3.5 kilometres an hour, by daylight. A night under a hedge mends nothing.',
+      'May you spend your own tokens on your own roll in a fight? The Mechanics page only bars spending them on someone else\'s. The Play Card reads as if nobody may. The slice says no, and they pile up.',
+      'Throwing something rolls Prowess or Intelligence, whichever is better. The rules leave that choice to the GM.',
+      'Tripping gives no DC. A gassed goose rolls Wisdom against 4 each turn or wastes it.',
+      'Toadstools take their whole turn to cross a zone. Everything else moves and acts.',
+      'A beast off its own ground gives up at three clicks.',
       'The slice stops at Incapacitated. Nobody dies.',
     ],
   };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, npcs, uses, flyers, shops, quests, rumours, notes };
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, npcs, uses, flyers, shops, quests, rumours, notes };
 })();

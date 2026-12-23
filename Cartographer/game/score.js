@@ -1,0 +1,147 @@
+/*
+ * The score: every tune, background and sound effect, written as data.
+ * sound.js plays it and knows nothing about the world. There are no audio
+ * files, so nothing is downloaded and nothing is borrowed.
+ *
+ * All of it was made up for the game except where a `src:` says otherwise.
+ *
+ * Tunes. One token is one step; `per` steps make a bar. A note starts a
+ * sound, `-` holds it, `.` is silence, `|` marks a bar and is checked.
+ * `chords` gives one chord a bar and `comp` says how the band plays it.
+ * `level` evens the tunes out against each other.
+ * `rest` is how many steps of quiet follow before the tune comes round again.
+ */
+window.QT_SCORE = (() => {
+  // How a note sounds: attack, decay, sustain level, release.
+  const instruments = {
+    reed: { wave: 'pulse', a: 0.012, d: 0.12, s: 0.55, r: 0.06, v: 0.5 },
+    flute: { wave: 'triangle', a: 0.03, d: 0.1, s: 0.8, r: 0.12, v: 0.95, vib: 5 },
+    pluck: { wave: 'triangle', a: 0.004, d: 0.35, s: 0, r: 0.05, v: 0.9 },
+    bell: { parts: [[1, 1], [3, 0.28], [6.2, 0.1]], a: 0.003, d: 1.3, s: 0, r: 0.4, v: 0.75 },
+    pad: { wave: 'triangle', a: 0.35, d: 0.2, s: 0.8, r: 0.6, v: 0.5 },
+    bass: { wave: 'triangle', a: 0.008, d: 0.3, s: 0.45, r: 0.06, v: 1 },
+    lute: { wave: 'sawtooth', lp: 1500, a: 0.004, d: 0.55, s: 0, r: 0.05, v: 0.5 },
+  };
+
+  const cityTune = `E5 - G5 - E5 - | C5 - - - D5 E5 | F5 - A5 - F5 - | D5 - - - - . |
+    E5 - G5 - C6 - | A5 - - - G5 E5 | F#5 - A5 - F#5 - | G5 - - - - . |
+    A5 - - G5 F5 - | G#5 - - G5 F5 - | E5 - G5 - E5 - | C#5 - E5 - A5 - |
+    F5 - E5 F5 A5 - | G5 - F5 - D5 - | C5 - - - E5 G5 | C5 - - - - .`;
+  const cityChords = 'C C F G C Am D7 G F Fm C A7 Dm G7 C C';
+
+  const tunes = {
+    title: { level: 1.1, name: 'Magic, Money and Candy (music box)', per: 6, speed: 3.1, rest: 24, chords: cityChords, comp: 'waltz', compWith: 'bell', compV: 0.28,
+      lead: { with: 'bell', v: 0.5, notes: cityTune } },
+    city: { level: 1.4, name: 'Magic, Money and Candy', per: 6, speed: 4.4, rest: 60, chords: cityChords, comp: 'waltz', compWith: 'pluck', compV: 0.3,
+      lead: { with: 'reed', v: 0.42, notes: cityTune } },
+    tavern: { level: 0.55, name: 'The Drum, Battered', per: 6, speed: 5.4, rest: 36, chords: 'D D C D D G A D G D C G D C A7 D', comp: 'jig', compWith: 'pluck', compV: 0.32, drums: 'jig',
+      lead: { with: 'flute', v: 0.45, notes: `D5 F#5 A5 A5 F#5 D5 | E5 F#5 E5 D5 - A4 | C5 E5 G5 G5 E5 C5 | D5 - E5 F#5 - - |
+        A5 - F#5 D5 F#5 A5 | B5 - A5 G5 - E5 | C#5 E5 A5 G5 F#5 E5 | D5 - D5 D5 - . |
+        B4 D5 G5 G5 F#5 G5 | A5 F#5 D5 D5 - E5 | E5 G5 E5 C5 D5 E5 | D5 - B4 G4 - - |
+        D5 F#5 A5 A5 B5 A5 | G5 E5 C5 C5 D5 E5 | F#5 E5 C#5 A4 B4 C#5 | D5 - - D5 - .` } },
+    shire: { level: 0.7, name: 'One Crop, Every Field', per: 8, speed: 3.0, rest: 64, chords: 'G D Em C G C D D Em Bm C G C G D7 G', comp: 'arp', compWith: 'pluck', compV: 0.24,
+      lead: { with: 'flute', v: 0.42, notes: `B4 - D5 - G5 - - - | F#5 - E5 D5 A4 - - - | G4 - B4 - E5 - D5 - | C5 - E5 - D5 C5 - - |
+        B4 - D5 - G5 - A5 - | G5 - E5 - C5 - - - | D5 - F#5 - A5 - G5 F#5 | A5 - - - - - . . |
+        B5 - A5 G5 E5 - - - | D5 - F#5 - B4 - - - | E5 - G5 - C5 - E5 - | D5 - - - B4 - - - |
+        E5 - D5 C5 G4 - - - | B4 - D5 - G5 - - - | F#5 - E5 - A4 - C5 - | B4 - - - G4 - . .` } },
+    mist: { level: 1.1, name: 'Shiny a While Now', per: 8, speed: 2.1, rest: 48, chords: 'F G Em F F G Am Am Dm Em F G F Em F F', comp: 'pad', compWith: 'pad', compV: 0.3,
+      lead: { with: 'bell', v: 0.32, notes: `. . C5 - - - E5 - | D5 - - - B4 - - - | . . B4 - - - G4 - | A4 - - - - - - - |
+        . . C5 - - - F5 - | E5 - D5 - B4 - - - | C5 - - - E5 - A4 - | - - - - - - . . |
+        . . F5 - - - E5 - | D5 - - - B4 - - - | . . A4 - C5 - E5 - | D5 - - - - - - - |
+        C5 - - - A4 - - - | B4 - - - G4 - - - | A4 - - - - - C5 - | F5 - - - - - . .` } },
+    edge: { level: 0.7, name: 'Where the Farms Give Out', per: 6, speed: 2.7, rest: 72, chords: 'Am G F E Am C G Am F C Dm E Am G F Am', comp: 'roll', compWith: 'pluck', compV: 0.22,
+      lead: { with: 'flute', v: 0.4, notes: `A4 - C5 - E5 - | D5 - - - B4 - | C5 - A4 - F4 - | G#4 - - - - . |
+        A4 - C5 - E5 - | G5 - - - E5 - | D5 - B4 - G4 - | A4 - - - - . |
+        F5 - E5 - C5 - | E5 - - - G4 - | F4 - A4 - D5 - | B4 - G#4 - E4 - |
+        A4 - C5 - E5 - | D5 - G5 - D5 - | C5 - A4 - C5 - | A4 - - - - .` } },
+    fight: { level: 0.85, name: 'Planned Actions Only', per: 8, speed: 5.1, rest: 0, chords: 'Dm Dm Bb C Dm Dm Gm A7 Bb C Dm F Gm Bb A7 A7', comp: 'drive', compWith: 'pluck', compV: 0.26, drums: 'drive',
+      lead: { with: 'reed', v: 0.36, notes: `D5 . D5 F5 . E5 D5 . | A4 . A4 D5 . E5 F5 . | F5 . F5 D5 . F5 Bb5 . | G5 . E5 C5 . E5 G5 . |
+        A5 . A5 F5 . E5 D5 . | F5 . D5 A4 . D5 F5 . | G5 . Bb5 A5 . G5 D5 . | E5 - C#5 - A4 - C#5 E5 |
+        D5 - F5 - Bb5 - A5 G5 | G5 - E5 - C5 - - . | F5 - A5 - D5 - E5 F5 | C5 - F5 - A5 - - . |
+        Bb5 . A5 G5 . F5 D5 . | D5 . F5 Bb5 . A5 F5 . | E5 - G5 - A5 - G5 E5 | C#5 - E5 - A4 - - .` } },
+  };
+
+  // Backgrounds. `n` layers are filtered noise that never stops and sways a
+  // little. `fx` layers drop a sound in now and then, `every` so many seconds.
+  // `when` is asked about the hour, the job flags and who is listening.
+  const day = (s) => !s.night, night = (s) => s.night;
+  const wind = { n: 'pink', bp: 420, q: 0.6, v: 0.16, sway: [0.09, 0.6] };
+  const fields = [wind, { fx: 'bird', every: [3, 10], v: 0.6, when: day }, { fx: 'cricket', every: [0.9, 2.2], v: 0.5, when: night }, { fx: 'owl', every: [14, 40], v: 0.6, when: night }];
+  const places = {
+    square: [{ n: 'pink', bp: 520, q: 0.8, v: 0.13, sway: [0.31, 0.5], when: day }, { n: 'brown', lp: 700, v: 0.13, sway: [0.12, 0.3] },
+      { fx: 'carhum', every: [9, 22], v: 0.6 }, { fx: 'bird', every: [7, 20], v: 0.35, when: day }, { fx: 'townbell', every: [45, 100], v: 0.5 }, { fx: 'cricket', every: [2, 6], v: 0.25, when: night }],
+    tavern: [{ n: 'pink', bp: 430, q: 0.9, v: 0.2, sway: [0.43, 0.5] }, { n: 'brown', lp: 260, v: 0.14, sway: [0.2, 0.3] },
+      { fx: 'crackle', every: [0.15, 0.9], v: 0.6 }, { fx: 'clink', every: [2.5, 9], v: 0.5 }],
+    shop: [{ n: 'brown', lp: 240, v: 0.08, sway: [0.1, 0.3] }, { fx: 'tick', every: [1, 1], v: 0.5 }],
+    fields,
+    // Session Zero: "a shiny mist over the whole village ... and lute music, somehow a bad cover of itself, that only Iter could hear."
+    // Iter is a Drau. That every Drau can hear it is made up.
+    hamlet: [{ n: 'brown', lp: 900, v: 0.12, sway: [0.17, 0.3] }, { fx: 'shimmer', every: [2.5, 7], v: 0.5 }, { fx: 'cricket', every: [2, 5], v: 0.3, when: night },
+      { fx: 'badlute', every: [9, 18], v: 0.8, when: (s) => s.race === 'drau', src: 'Sessions/Session Zero.md' }],
+    brokenfloor: [{ n: 'brown', lp: 220, v: 0.12, sway: [0.2, 0.3] }, { fx: 'crackle', every: [0.4, 2], v: 0.45 }, { fx: 'creak', every: [5, 14], v: 0.5 },
+      { fx: 'puff', every: [2, 6], v: 0.4, when: (s) => !s.flags.swarmCleared }],
+    farm: [...fields, { fx: 'honkfar', every: [8, 20], v: 0.5, when: (s) => !s.flags.gooseGone }],
+    lake: [wind, { n: 'brown', lp: 520, v: 0.2, sway: [0.28, 0.8] }, { fx: 'lap', every: [1.8, 4.5], v: 0.5 }, { fx: 'honkfar', every: [12, 32], v: 0.4 }, { fx: 'cricket', every: [1, 3], v: 0.4, when: night }],
+    paper: [{ n: 'brown', lp: 200, v: 0.06, sway: [0.1, 0.3] }],
+  };
+
+  // Effects. Each part: `w` a wave or `n` a noise or `i` an instrument;
+  // `f` pitch, or [from, to]; `bp`/`lp`/`hp` a filter, or [from, to];
+  // `t` when it starts, `d` how long, `v` how loud, `a` how slowly it arrives.
+  const fx = {
+    // hands and feet
+    'step-soft': [{ n: 'pink', bp: 900, q: 0.8, d: 0.06, v: 0.7 }],
+    'step-stone': [{ n: 'white', bp: 2300, q: 1.4, d: 0.03, v: 0.16 }, { w: 'sine', f: [170, 110], d: 0.03, v: 0.12 }],
+    'step-wood': [{ w: 'sine', f: [210, 120], d: 0.05, v: 0.3 }, { n: 'pink', bp: 700, q: 1, d: 0.03, v: 0.1 }],
+    bump: [{ w: 'sine', f: [130, 80], d: 0.09, v: 0.4 }],
+    door: [{ n: 'pink', bp: [500, 900], q: 3, d: 0.16, v: 0.3 }, { w: 'sine', f: [120, 70], t: 0.15, d: 0.1, v: 0.45 }],
+    road: [0, 0.28, 0.56, 0.84].map((t, k) => ({ n: 'pink', bp: 850, q: 0.8, t, d: 0.07, v: 0.8 - k * 0.15 })),
+    // the page
+    next: [{ w: 'triangle', f: [560, 640], d: 0.04, v: 0.25 }],
+    pick: [{ w: 'triangle', f: [660, 880], d: 0.06, v: 0.28 }],
+    back: [{ w: 'triangle', f: [600, 420], d: 0.06, v: 0.25 }],
+    paper: [{ n: 'white', bp: [2600, 5200], q: 0.9, d: 0.13, v: 0.2, a: 0.03 }, { n: 'white', bp: [4200, 2000], q: 0.9, t: 0.12, d: 0.12, v: 0.15, a: 0.02 }],
+    pencil: [0, 0.09, 0.2].map((t) => ({ n: 'white', bp: [3200, 4600], q: 2.5, t, d: 0.07, v: 0.17, a: 0.01 })),
+    ink: [{ n: 'white', bp: [2200, 3600], q: 2, d: 0.2, v: 0.16, a: 0.03 }, { n: 'white', bp: [3400, 1900], q: 2, t: 0.22, d: 0.22, v: 0.16, a: 0.03 },
+      { i: 'bell', f: 'G5', t: 0.4, d: 0.5, v: 0.22 }, { i: 'bell', f: 'C6', t: 0.52, d: 0.8, v: 0.26 }],
+    job: [{ i: 'pluck', f: 'C5', d: 0.2, v: 0.4 }, { i: 'pluck', f: 'E5', t: 0.09, d: 0.2, v: 0.4 }, { i: 'pluck', f: 'G5', t: 0.18, d: 0.35, v: 0.45 }],
+    jobdone: [{ i: 'reed', f: 'G4', d: 0.12, v: 0.3 }, { i: 'reed', f: 'C5', t: 0.13, d: 0.12, v: 0.3 }, { i: 'reed', f: 'E5', t: 0.26, d: 0.12, v: 0.3 }, { i: 'reed', f: 'G5', t: 0.39, d: 0.4, v: 0.34 }, { i: 'bell', f: 'C6', t: 0.39, d: 1, v: 0.26 }],
+    coin: [{ w: 'square', f: 1320, d: 0.05, v: 0.12 }, { w: 'square', f: 1760, t: 0.06, d: 0.16, v: 0.12 }],
+    take: [{ w: 'triangle', f: [420, 700], d: 0.1, v: 0.3 }],
+    sleep: [{ i: 'bell', f: 'E5', d: 1, v: 0.28 }, { i: 'bell', f: 'C5', t: 0.35, d: 1, v: 0.28 }, { i: 'bell', f: 'G4', t: 0.7, d: 1.6, v: 0.3 }],
+    // dice and fighting
+    rattle: [{ n: 'white', bp: 2800, q: 2.5, d: 0.022, v: 0.3 }, { w: 'triangle', f: [420, 300], d: 0.02, v: 0.14 }],
+    land: [{ w: 'sine', f: [260, 150], d: 0.07, v: 0.42 }, { n: 'white', bp: 1900, q: 1.5, d: 0.04, v: 0.24 }],
+    boom: [{ n: 'white', lp: [5200, 400], d: 0.35, v: 0.32 }, { w: 'square', f: [440, 1320], d: 0.2, v: 0.12 }, { i: 'bell', f: 'E6', t: 0.08, d: 0.7, v: 0.26 }],
+    token: [{ i: 'bell', f: 'A5', d: 0.4, v: 0.3 }, { i: 'bell', f: 'D6', t: 0.06, d: 0.5, v: 0.22 }],
+    pass: [{ i: 'pluck', f: 'E5', d: 0.15, v: 0.35 }, { i: 'pluck', f: 'A5', t: 0.09, d: 0.3, v: 0.4 }],
+    fail: [{ i: 'pluck', f: 'E4', d: 0.18, v: 0.4 }, { i: 'pluck', f: 'Eb4', t: 0.13, d: 0.35, v: 0.4 }],
+    hit: [{ n: 'white', bp: [2400, 700], q: 1, d: 0.1, v: 0.42 }, { w: 'square', f: [260, 120], d: 0.09, v: 0.16 }],
+    hurt: [{ w: 'sawtooth', f: [190, 70], d: 0.2, v: 0.24 }, { n: 'brown', lp: 500, d: 0.16, v: 0.6 }],
+    win: [{ i: 'reed', f: 'D5', d: 0.1, v: 0.3 }, { i: 'reed', f: 'F#5', t: 0.11, d: 0.1, v: 0.3 }, { i: 'reed', f: 'A5', t: 0.22, d: 0.1, v: 0.3 }, { i: 'reed', f: 'D6', t: 0.33, d: 0.5, v: 0.32 }],
+    lose: [{ i: 'reed', f: 'D4', d: 0.2, v: 0.3 }, { i: 'reed', f: 'C#4', t: 0.22, d: 0.2, v: 0.3 }, { i: 'reed', f: 'C4', t: 0.44, d: 0.7, v: 0.3 }],
+    // things that live here
+    honk: [{ w: 'sawtooth', f: [310, 235], bp: 900, q: 2.2, d: 0.2, v: 0.75, a: 0.02 }, { w: 'sawtooth', f: [340, 210], bp: 800, q: 2.2, t: 0.24, d: 0.3, v: 0.8, a: 0.02 }],
+    honkfar: [{ w: 'sawtooth', f: [330, 250], bp: 700, q: 3, d: 0.2, v: 0.14, a: 0.04 }, { w: 'sawtooth', f: [350, 230], bp: 650, q: 3, t: 0.3, d: 0.25, v: 0.12, a: 0.04 }],
+    puff: [{ n: 'pink', bp: [500, 1500], q: 1.2, d: 0.22, v: 0.24, a: 0.04 }, { w: 'sine', f: [180, 330], d: 0.12, v: 0.12 }],
+    bird: [{ w: 'sine', f: [2700, 3300], d: 0.07, v: 0.07, a: 0.01 }, { w: 'sine', f: [3200, 2600], t: 0.1, d: 0.08, v: 0.07, a: 0.01 }, { w: 'sine', f: [2900, 3500], t: 0.24, d: 0.09, v: 0.06, a: 0.01 }],
+    cricket: [0, 0.055, 0.11].map((t) => ({ w: 'sine', f: 4300, t, d: 0.035, v: 0.045, a: 0.008 })),
+    owl: [{ w: 'sine', f: [390, 370], d: 0.28, v: 0.14, a: 0.06 }, { w: 'sine', f: [390, 340], t: 0.45, d: 0.5, v: 0.14, a: 0.08 }],
+    // rooms and weather
+    crackle: [{ n: 'white', bp: 3000, q: 1.5, d: 0.012, v: 0.2 }],
+    clink: [{ w: 'sine', f: 2350, d: 0.12, v: 0.06 }, { w: 'sine', f: 3520, t: 0.01, d: 0.09, v: 0.04 }],
+    tick: [{ n: 'white', bp: 3600, q: 4, d: 0.014, v: 0.22 }],
+    creak: [{ w: 'sawtooth', f: [92, 128], bp: 700, q: 5, d: 0.4, v: 0.3, a: 0.12 }],
+    lap: [{ n: 'pink', lp: [900, 350], d: 0.7, v: 0.28, a: 0.25 }],
+    carhum: [{ w: 'sine', f: [110, 116], d: 3.4, v: 0.16, a: 1.4 }, { w: 'sine', f: [165, 174], d: 3.4, v: 0.08, a: 1.6 }],
+    townbell: [{ i: 'bell', f: 'G4', d: 2.4, v: 0.3 }, { i: 'bell', f: 'G4', t: 1.5, d: 2.4, v: 0.24 }],
+    shimmer: [{ i: 'bell', f: 'B6', d: 0.9, v: 0.07 }, { i: 'bell', f: 'E7', t: 0.12, d: 0.9, v: 0.05 }, { i: 'bell', f: 'F#6', t: 0.3, d: 1, v: 0.06 }],
+    badlute: [['E4', 0, 0], ['G4', 0.3, -25], ['C5', 0.62, 35], ['B4', 0.86, -40], ['G4', 1.3, 20], ['G4', 1.42, -30], ['C4', 1.95, -45]]
+      .map(([f, t, off]) => ({ i: 'lute', f, off, t, d: 0.6, v: 0.24 })),
+  };
+
+  // What the ground sounds like underfoot, by the art it is drawn with.
+  const ground = { cobble: 'step-stone', cobble2: 'step-stone', brick: 'step-stone', bridge: 'step-wood', floor: 'step-wood', floor_broken: 'step-wood', door: 'step-wood' };
+
+  return { instruments, tunes, places, fx, ground };
+})();

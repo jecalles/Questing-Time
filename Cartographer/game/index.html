@@ -1,4 +1,5 @@
 <title>The Questing Board</title>
+<meta name="claude:search" content="A small top-down, turn-based role-playing game in low-resolution pixel art. You make an adventurer, take jobs from flyers on a town notice board, walk between a city, a village and a farm, talk to people, roll dice, and fight or talk your way through. Anyone else with the page open appears in the world.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Jersey+15&family=Jersey+20&display=swap">
 <style>
@@ -124,20 +125,41 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
 .verdict .lose { color: var(--brick); }
 .verdict .gain { color: var(--butter); }
 
-.panel.battle { inset: auto 0 0 0; max-height: 58%; border-radius: 0; border-width: 2px 0 0; gap: 7px; padding: 9px 14px 12px; }
+.panel.battle { inset: auto 0 0 0; max-height: 64%; border-radius: 0; border-width: 2px 0 0; gap: 7px; padding: 9px 14px 12px; }
+.panel.battle .acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 6px; }
+.panel.battle .acts button { padding: 5px 10px; }
+.panel.battle.ideas .tray, .panel.battle.ideas .log { display: none; }
+.panel.battle.ideas .acts { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .zones { display: flex; gap: 6px; }
 .zone { flex: 1; text-align: center; font: 15px var(--small); color: var(--dim); padding: 2px 4px; border: 1px dashed var(--plum-3); border-radius: 4px; }
 .zone.here { color: var(--night); background: var(--mint); border-style: solid; border-color: var(--mint); }
 .zone.here::after { content: ' (you)'; }
+.zone.foes:not(.here) { color: var(--brick); border-color: var(--brick); }
+.zone.foes.here { border-color: var(--brick); }
 .foe { color: var(--brick); }
 .tray { display: flex; justify-content: center; align-items: flex-start; gap: 14px; }
 .tray .dbox { flex: 1; max-width: 190px; }
 .tray .vs { align-self: center; font: 15px var(--small); color: var(--dim); }
-.log { display: grid; gap: 2px; min-height: 3.6em; align-content: start; }
+.log { display: grid; gap: 2px; min-height: 3.6em; line-height: 1.1; align-content: start; }
 .log p { color: var(--dim); }
 .log p:first-child { color: var(--ink); }
 .bar { height: 12px; background: #120d16; border: 2px solid var(--plum-3); border-radius: 6px; overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; background: var(--gum); transition: width .3s; }
+
+#pins { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.pin { position: absolute; left: 0; top: 0; font: 15px/1 var(--small); white-space: nowrap; }
+button.pin { pointer-events: auto; padding: 1px 5px; border: 0; border-radius: 3px; color: var(--parch-ink); background: rgba(247, 239, 214, .82); }
+button.pin.pencil { color: #5d5862; background: rgba(247, 239, 214, .6); font-style: italic; }
+button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1; }
+.pin.blank { font: italic 17px var(--flyer); color: #8a7550; }
+.panel.mapp { inset: 8px 8px 8px auto; width: min(300px, 42%); }
+.marks { display: grid; gap: 5px; }
+.marks button { padding: 4px 9px; }
+.marks button.pencil { border-style: dashed; font-style: italic; }
+.level { display: flex; align-items: center; gap: 8px; }
+.level span { font: 15px var(--small); min-width: 5.5em; text-align: center; color: var(--butter); }
+.level button { width: 40px; text-align: center; padding: 4px 0; }
+#clock { color: var(--dim); }
 
 .panel.boardp { background: #6b4627; border-color: #3f2a17; }
 .panel.boardp h2 { color: var(--parch); }
@@ -187,13 +209,15 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
   .hud > div { padding: 1px 6px; }
   #toast { top: 40px; }
   .panel { padding: 10px 11px; }
+  .panel.mapp { inset: auto 0 0 0; width: auto; max-height: 52%; border-radius: 0; border-width: 2px 0 0; }
   .panel.battle { max-height: 70%; padding: 7px 10px 9px; gap: 5px; }
   .panel.battle h2 { font-size: 15px; }
   .panel.battle button small { display: none; }
   .panel.battle .log { font: 15px/1.2 var(--small); min-height: 0; }
   .panel.battle .log p:nth-child(n+2) { display: none; }
-  .panel.battle .acts { gap: 5px; }
-  .panel.battle .acts button { padding: 5px 10px; }
+  .panel.battle .acts { gap: 5px; grid-template-columns: 1fr 1fr; }
+  .panel.battle.ideas .acts { grid-template-columns: 1fr; }
+  .panel.battle.ideas .acts button small { display: block; }
   .die { width: 44px; height: 44px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .hud .me { font: 15px var(--small); }
@@ -215,9 +239,10 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
   <div class="stage" id="stage">
     <canvas id="cv" aria-label="The game world"></canvas>
     <div id="tags"></div>
+    <div id="pins"></div>
     <div class="hud" id="hud" hidden>
       <div class="where"><b id="place"></b><span id="place-sub"></span></div>
-      <div class="me"><span id="hp">Normal</span><span id="tok">0 tokens</span><span id="purse"></span><button type="button" id="btn-menu">Sheet</button></div>
+      <div class="me"><span id="clock"></span><span id="hp">Normal</span><span id="tok">0 tokens</span><span id="purse"></span><button type="button" id="btn-map" hidden>Map</button><button type="button" id="btn-menu">Sheet</button></div>
     </div>
     <div id="toast" role="status" hidden></div>
     <div class="dlg" id="dlg" hidden>
@@ -243,9 +268,15 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
     </div>
   </div>
 
-  <p class="foot">Walk with the arrows or WASD. Z or Enter talks, reads and confirms. X or Esc opens your sheet, where the Codex and the Notes for the table live. Anyone else who has this page open shows up in the world with you.</p>
+  <p class="foot">Walk with the arrows or WASD. Z or Enter talks, reads and confirms. M opens your map, once you have bought one. X or Esc opens your sheet, where the Codex, the sound levels and the Notes for the table live. Anyone else who has this page open shows up in the world with you.</p>
 </div>
 
+<script src="art.js"></script>
+<script src="rules.js"></script>
+<script src="atlas.js"></script>
+<script src="chart.js"></script>
+<script src="score.js"></script>
+<script src="sound.js"></script>
 <script src="world.js"></script>
 <script src="codex.js"></script>
 <script src="engine.js"></script>

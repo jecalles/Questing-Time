@@ -9,13 +9,19 @@ Squishnesta, and walk out to Hamlet to deal with what the party left behind.
 node game/tools/serve.mjs        # http://localhost:5210
 ```
 
-There is no build step and nothing to install. Four files make the page:
+There is no build step and nothing to install. These files make the page:
 
 | File | What it is | Who changes it |
 |---|---|---|
 | `world.js` | The world pack: maps, people, lines, flyers, jobs, the rules numbers | Whoever is adding to the game |
 | `codex.js` | The in-game Codex | Nobody. `tools/build-codex.mjs` writes it from the vault |
-| `engine.js` | Drawing, movement, dialogue, dice, the zone fight | Only when the game needs a new verb |
+| `rules.js` | Dice, checks and the zone fight, with no drawing in them | When the vault's Mechanics change |
+| `art.js` | Every picture, drawn in code | Whoever is working on the look |
+| `score.js` | Every tune, background and sound effect, as data | Whoever is adding a place |
+| `sound.js` | Plays the score | Rarely |
+| `atlas.js` | The Cartographer's map, small | Nobody. `tools/build-atlas.mjs` writes it |
+| `chart.js` | Distances, days, and painting the map | Rarely |
+| `engine.js` | Movement, dialogue, the map screen, and running a fight | Only when the game needs a new verb |
 | `index.html` | The page and its styles | Rarely |
 
 ## Canon and what is made up
@@ -26,8 +32,9 @@ table's) or `made: true` (it was invented for the game, and is the GM's to
 keep, rewrite or strike). NPC wording is always a draft; the facts under it
 are cited. The same split is shown in the game, under Sheet, then Notes.
 
-The party's characters never speak in the game. They show up as what they
-left behind and what other people saw, taken from the session logs.
+For now the party's characters never speak in the game. They show up as what
+they left behind and what other people saw, taken from the session logs.
+EXPANSION.md plans for them to appear, with their players' approval.
 
 ## After each session
 
@@ -40,6 +47,28 @@ That brings the Codex up to the new session with no writing. Anything more is
 optional and lives in `world.js`: bump `asOf`, add a rumour with the session
 that made it public, pin a flyer.
 
+## After the map changes
+
+```bash
+npm run ir                        # from Cartographer/; writes out/ir.json
+node game/tools/build-atlas.mjs
+```
+
+A place goes on the player's map through `places` in `world.js`, by its name on
+the Cartographer's map. Anything the Cartographer marks secret is left out.
+
+## Checking a change
+
+```bash
+node game/tools/check-world.mjs   # exits, signs, people and vault citations
+node game/tools/check-sound.mjs   # every tune adds up, every sound exists
+node game/tools/sim-fights.mjs    # plays every fight thousands of times, per race
+```
+
+The first says whether a new map can be walked, whether the map in the pack is
+right, and whether every `src:` still points at a real vault page. The last says who can win a fight and how long
+it takes. It runs the same `rules.js` the game does.
+
 ## Rules
 
 The engine implements the vault's Mechanics as written: exploding dice,
@@ -51,6 +80,11 @@ alignment table all come out the same.
 
 Where the rules leave a number to the GM, the slice had to pick one. Those
 picks are listed in `world.js` under `notes.open`.
+
+## What comes next
+
+[EXPANSION.md](EXPANSION.md) is the plan: areas, jobs, people, and how the
+Cartographer's maps become part of play.
 
 ## Playing together
 

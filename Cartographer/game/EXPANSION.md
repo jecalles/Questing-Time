@@ -1,0 +1,343 @@
+# Expansion plan
+
+A plan for growing the Questing Board from two jobs on eight maps into a
+small world. It is current to Session Eleven. The [build order](#build-order)
+says what is done.
+
+**Canon** means the vault says it. **Made up** means it was invented for the
+game, and is the GM's to keep, rewrite or strike. Lines of dialogue are drafts.
+
+## The short version
+
+- The party has left the City for the Sharp Forest. That leaves the City, the
+  College and the Shire free for a player who cleans up behind them, and can
+  catch them up.
+- The spine is **a map you fill in yourself**. The official one leaves the Red
+  Line blank, because official cartographers do not map it
+  ([The Red Line](../../Lore/Places/The%20Red%20Line.md)). Filling in that
+  blank is the main job, and who gets to see it is the main choice.
+- Four chapters: the Red Line, the College, the Shire by rail, and under the
+  City. Fourteen jobs. All but one, the arena, can be finished without a fight.
+- The party is out there too, where the last session left them, and you can
+  talk to them.
+- Every place has its own music and background, and the sound follows what
+  you do.
+- The game never answers a mystery the table still has open.
+
+## The Cartographer's maps, as play
+
+### 1. The map in your pack
+
+You buy the official sheet at the General Store. It opens with a key, and it
+is how you travel. Every place on it is in one of three states:
+
+| State | How it gets there | What it does |
+|---|---|---|
+| **Blank** | Nobody has told you | Not shown |
+| **Pencil** | An NPC, a rumour or a flyer mentions it | Shown roughly. It may be wrong |
+| **Ink** | You have stood there | Exact, named, and open for travel |
+
+This gives talking to people a use. Rumours stop being flavour and become
+pencil marks to go and check.
+
+### 2. Travel that costs what it should
+
+The Cartographer's positions are in metres, so journeys have real lengths:
+
+| Trip | Straight line | On foot |
+|---|---|---|
+| City to the squirrel tree | 3.4 km | Under an hour |
+| Hamlet to the geese's lake | 11.6 km | A few hours |
+| City to Hamlet | 24 km | A long day (canon) |
+| City to Seaside | 34 km | Two days, or one train |
+
+Rail is fast but only runs in and out of the City. Canon says the lines are
+spokes, laid so that villages cannot organise
+([Geography](../../Lore/Questing%20Time!%20Geography.md)). The player would
+feel that. On the Cartographer's sheet, Little Mill and Bellthorpe are 2.6 km
+apart on foot and about 12 km apart by train, through the City. (Both names
+are the Cartographer's inventions.)
+
+### 3. Streets that match the map
+
+The Cartographer already holds every street and building. At 4 metres a tile
+the Red Line comes out at a good walking size: the Don's house to Bill's shop
+is about 100 tiles. A script would cut out each block as a starting layout,
+and a person would then finish it by hand. The town square stays as it is.
+
+### 4. The map as the thing at stake
+
+In the Red Line, walking somewhere does not ink it. You are asked: **draw it,
+or leave it off?** A corner kid's lookout spot, a back door, a candy kitchen:
+each mark is worth something to somebody, and a risk to somebody else. See
+"The blank on the map" below.
+
+### How it would be made
+
+- A new script, `tools/build-atlas.mjs`, turns the Cartographer's export into
+  one data file, `atlas.js`, the way `build-codex.mjs` makes the Codex. A
+  trial came to 168 KB, or 60 KB compressed.
+- The export already marks each feature canon or not. The game keeps that
+  mark, so invented villages show as invented.
+- The game draws the map in its own pixel style. The painted sheets are too
+  heavy to be the working map (one is about 1 MB even when shrunk), and the
+  ones on disk are from 10 December, before the Sharp Forest moved. A fresh
+  one would make a good title screen or a poster on a wall.
+
+**Decided (Ash, 23 December):** the map is the spine. 1 and 2 are built. 3 is
+for the Red Line only, to see if it saves work. 4 comes with the Red Line's
+main job.
+
+## The party
+
+*Asked for by Ash, 23 December, who also agreed the rule below for what they
+say.*
+
+The player characters stand in the world at their last recorded place, and you
+can talk to them. After each session they move.
+
+| Who | Where, after Session Eleven |
+|---|---|
+| Alistrassa, Bob, Iter, Lark, Pudge | Camped on the road past the goose lake, under a new moon, with two horses, Patsy, and a giant goose ([Session Eleven](../../Sessions/Session%20Eleven.md)) |
+| Winkel | Far down the coast, on the far side of the mountains. Too far to reach yet |
+| Ember | Left the schoolhouse library in the night. Nobody knows where |
+
+**The camp** is a new map: a fire, tents, the scarred horse, the goose. You
+reach it on foot from the lake, or by map once someone has pencilled it in. The
+characters and their places live in one short list, so bringing them up to date
+after a session is a one-line change each.
+
+**What they say.** Until now the game has kept the party silent, because John
+doubted that an AI could catch a character the way their player would want.
+Talking to them needs a rule that respects that:
+
+1. **Their own words first.** The session logs hold quotes, such as Pudge at
+   the camp: "This is the farthest I've stepped from the Shire." Those can be
+   used as they are, with the session cited.
+2. **Their player writes or approves the rest.** Each player gets a short sheet:
+   a greeting, five subjects, one thing their character would ask a stranger,
+   and one thing they would never discuss. Nothing goes in without a yes.
+3. **Until then, they stay in character by saying little.** A character with no
+   approved lines gets the logged quotes, and narration of what they are doing.
+4. **They know what the log says they know**, and keep private what the table
+   kept private.
+5. **They do not change.** You cannot hurt them, hire them, take from them or
+   move their story. They can comment on your jobs. Pudge may have a view on
+   what you did about the goose.
+
+Lark's answer about the third goose, or Iter's about the lute in Hamlet's mist,
+would tie the two stories together better than any new job could.
+
+## Sound and music
+
+All of it is made by the browser as it plays, from a score written as data
+(`score.js`). There are no audio files, so nothing is slow to load and nothing
+is borrowed. Three volumes, music, background and effects, are under Sheet,
+then Sound. Nothing in the game is told by sound alone.
+
+**Built:**
+
+- **Seven tunes:** a waltz for the City, a music-box version for the title, a
+  jig for the taverns, and one each for the Shire, Hamlet's mist, the last farm
+  and lake, and fights. Each leaves a stretch of quiet before it returns.
+- **Nine backgrounds,** which change with the hour and with what you have done.
+  Birds by day, crickets and an owl by night; hearths and glasses in the
+  taverns; a goose honking far off, until you take it home.
+- **Forty-two effects:** footsteps by surface, dice that rattle and land, coins,
+  paper, pencil and ink, doors, wins and losses, the goose. Each speaker has
+  their own murmur.
+- **One from canon:** the lute in Hamlet's mist, "a bad cover of itself". At the
+  table only Iter heard it. In the game only a Drau does.
+
+**To come, with the places they belong to:**
+
+| Place | Music | Background and effects |
+|---|---|---|
+| Red Line | The City waltz, slower and sweeter, with a wrong note in it. Each family gets its own instrument for the same tune | Sugar crackling, street calls, the cleaver at Bill's, open doors in Feast Week |
+| The depot | Work rhythm, no tune | Sigil hum, chains, a fence that is loud to climb |
+| The party's camp | A quiet setting with one phrase for each character, if their players like the idea | Fire, two horses, a very large goose asleep |
+| The College | Thin and echoing: the semester is over | Chits in the tubes, a kettle, fire wizards a long way off |
+| Transmutation and Conjuration | None | Clear tones at set pitches, since canon has runes that sound them |
+| Trains and Seaside | A travelling tune that picks up each region as you pass | The hum of the cars, gulls, surf |
+| Under the City | None, on purpose | Drips, your own footsteps coming back. Deeper, a trace of jazz from the Top End |
+
+The Snarfettes and Calliope are canon musicians. Their songs should come from
+the table, not from here.
+
+## Chapter one: the Red Line
+
+**Places.** Bill's block, with Bambi the Baker and Kathy the Candlestick Maker
+next door. The oldest street and the Don's house. The Well. The anarchist's
+library. Millbank Manor. The depot and its loud wooden fence. Ellis's shop, just
+outside. All canon; layouts made up from the Cartographer's streets.
+
+**The week.** Feast Week: doors open, free food, enforcement paused. Canon says
+it comes several times a year, so the game can have its own. It gives a
+stranger a reason to be let in.
+
+| Job | Who asks | What you do |
+|---|---|---|
+| **Open doors** | Bill Butcherson | Carry free meat to five doors before it spoils. No accounts are kept, and one household says it was missed. This teaches the district |
+| **The count** | Deuce, for Ruby | A corner's take is short. Follow it from hand to hand. Every hand is honest, and it is still short at the top |
+| **Fifteen feet of nothing** | Phineas Smithson | The bridge is out and the depot has lost its engineer. Borrow a stone cargo car and float it into the gap. Opens the College |
+| **The blank on the map** | Four people | The main job, below |
+
+**Fifteen feet of nothing.** *Canon:* the bridge went the night the road was
+blown, leaving a fifteen-foot gap
+([Session Six](../../Sessions/Session%20Six.md)). Bartholomew Groundshaker is
+still missing. Cargo cars are stone basins held up by sigils that repel. The
+Bootleggers cut cars off at this depot, and their boss, Bramblebeard, is
+dangerous to drink against. *Made up:* using a car as a bridge, and every way
+to get one. Win it from Bramblebeard (a drinking match on Constitution, Roll
+Till You Sum), talk Phineas round, or take it in a zone fight along a moving
+train.
+
+**The blank on the map.** You get the first commission early, and finish it
+last. Four people want the finished sheet, and only one can have it:
+
+| Who | Why (canon) | What happens (made up) |
+|---|---|---|
+| A College mapmaker | The Don says the College is building something and wants regulation pushed through | Pays best. Surveyors appear on the corners |
+| The anarchist's library | They do small amounts of community organising | Pays nothing. Copies turn up on walls, and the district warms to you |
+| The Don | He wants the land left unexamined | Pays you to burn it. The blank stays blank, and he owes you |
+| Winnie Millbank | Her family gave up a third of the district in the Ceding | Asks for the old line drawn too. Her grandmother is not pleased |
+
+What you chose to leave off changes each ending. A sheet with no kitchens on
+it does less harm in the wrong hands, and is worth less.
+
+## Chapter two: the College, after
+
+**Places.** The archway and the crater, the public reading room, the quad with
+its plug of new stone, the Restoration clinic, Transmutation's labs, the
+Conjuration arena, the tube room. All canon
+([The College](../../Lore/The%20College%20of%20Mages.md)). It is late December.
+The semester is over and the halls are quiet.
+
+| Job | Who asks | What you do |
+|---|---|---|
+| **A visitor's chit** | The visitor desk | You ask for one book and get another person's. Trace it through the tubes. Teaches chits, and how the College reads its own history |
+| **The pot** | A mess-hall porter (made up) | He washed the poisoned teapot and is sure to be blamed. Clear his name. You do **not** find out who did it |
+| **The invisible dragon** | Eustace, over Muriel's objections | He says the crate holds one. She says it is empty. Settle it |
+| **Bouts** | Fillibus | The Conjuration arena needs someone to stand against conjured elementals. Repeatable fights, each with one new rule |
+
+## Chapter three: the Shire by rail
+
+**Places.** The train station, two villages on different lines, a candy forest,
+and Seaside with its harbour and beach. *Canon:* the station, the forests, and
+Seaside. *Made up:* the villages, using the Cartographer's names.
+
+| Job | Who asks | What you do |
+|---|---|---|
+| **Hamlet wants its name back** | Matthew Barley | Hamlet was a township until it was dissolved. Carry a petition between villages the trains keep apart, then decide who should receive it |
+| **Sour first, then sweet** | Lil Mikey | Bad pills are going round, cut with Sour Patch mushroom. Follow them to the candy forest. If you find the patch, do you map it? |
+| **The other goose** | The last farmer | One goose is still asleep under the leaves at the lake. If the first one likes you, it will help |
+| **A day at Seaside** | A fishing crew | They are short a hand. Something large is in the nets |
+
+The petition is the Shire's answer to the Red Line map: in both, you connect
+people whom somebody took care to keep apart. *Canon:* the Homesteaders are
+slow to rouse and fearsome when they are, and Red Line and Shire Munchkins no
+longer agree on much.
+
+## Chapter four: under the City
+
+**Places.** The sewers, the cave mouth by the Castle cliff, the College dig, and
+the upper tunnels of the UKaves. All canon; how far down it goes is John's.
+
+| Job | Who asks | What you do |
+|---|---|---|
+| **Rope and lantern** | Divination's front desk (Lartha) | A survey team wants its tunnels drawn. No light but yours, and no way back except the map you drew |
+| **What the sewer took** | A Tanners household (made up) | Something small was washed down. Somebody below has been looking after it |
+
+## People and conversations
+
+At present most people say the same few lines in order. The plan is an **Ask
+about** list. It holds the places, people and rumours in your notes, and each
+person has something to say about some of them.
+
+- **Named people** get four to eight subjects, a greeting that depends on how
+  their faction sees you, and a new line after each job that touches them.
+- **Everyone else** gets one or two, and an honest shrug.
+- Some subjects open only at a certain standing, or with something in hand.
+- An answer can pencil a place onto your map. Two people can disagree.
+
+Three drafts, for tone:
+
+> **Bill**, on the count: "Money's a thing you do after everyone's eaten, love.
+> Have you eaten?"
+>
+> **Phineas**, on his engineer: "Went to show a visitor the sigils. That's the
+> last anyone saw of him. We've kept his mug."
+>
+> **Winnie**, on Millbank Street: "It has our name on it and it is on the wrong
+> side of the bricks. Ask my grandmother why. I have."
+
+**Who the game may use.** John should correct this list:
+
+| | People |
+|---|---|
+| **Free to use**, small parts | Phineas, Bambi, Kathy, Deuce, Lil Mikey, Ellis, Nonna, Robert, Eustace, Muriel, Lartha, Jeremy |
+| **Ask first**, larger or not yet met at the table | Bill, the Don, Ruby, Bramblebeard, Winnie and Mrs Millbank, Martha Woolsworth, Tim Aboul, Fillibus |
+| **By their player's leave** | The party. See [The party](#the-party) |
+| **Offstage**, talked about only | Ada, Ember, Finnegan, Thornbush, Snarfa, Hailey, Ra, the Moon, Yuhai |
+
+Nothing in the game changes where a canon person is, what they know or what
+they own.
+
+## What the game leaves alone
+
+A player can brush against these and collect what the public would know. The
+game never explains them:
+
+- where the money goes. Each chapter has one sum that does not add up, and
+  the notes keep a list
+- who poisoned the tea, and who wanted Finnegan dead
+- what the College is building
+- the shiny mist over Hamlet
+- the Moon and Yuhai
+
+The Sharp Forest, the Lunderground, Winkel and the far coast wait until the
+table has been there, or until John says otherwise.
+
+## Build order
+
+Each step can be played when it is done.
+
+1. **The map and the sound.** *Built.* The map screen, pencil and ink, travel by
+   the hour, a clock with nights, and the score. The road, Hamlet and the lake
+   are on it.
+2. **Ask about.** The new conversation list, tried first on the people who are
+   already in the game.
+3. **The party's camp.** The map, the characters, and logged quotes only.
+   Approved lines are added as players send them.
+4. **The Red Line, first half.** Bill's block, the Well and the corners, with
+   "Open doors" and "The count".
+5. **The Red Line, second half.** The depot, the oldest street, the library and
+   the manor, with the bridge job and "The blank on the map".
+6. **The College.**
+7. **The Shire by rail.**
+8. **Under the City.**
+
+Each new place brings its own music and background with it.
+
+## Decisions
+
+**Decided by Ash, 23 December:** the map is the spine, and the Red Line comes
+first.
+
+**For the players**
+
+1. Are you happy for your character to be in the game, in the place the last
+   session left them?
+2. Will you write or approve their lines?
+
+**For John**
+1. May the game use the people under "Ask first"? The Red Line chapter needs
+   Bill, and its ending needs the Don and Winnie. The College needs Fillibus.
+2. Can there be another Feast Week now?
+3. Can a cargo car be floated into a gap as a bridge?
+4. Are the four endings of the map job acceptable in the campaign's world, or
+   should they stay inside the game?
+5. Is it all right for a stranger to walk into the party's camp and talk to
+   them? Nothing said there would count at the table.
+6. The rulings the fights already need. They are listed in the game under
+   Sheet, then Notes, as open.
