@@ -137,14 +137,14 @@ then Sound. Nothing in the game is told by sound alone.
 
 **Built:**
 
-- **Seventeen tunes:** a waltz for the City, a music-box version for the title, a
-  jig for the taverns, and one each for the Shire, Hamlet's mist, the last farm
+- **Seventeen tunes:** the table's own theme tune for the title, note for note
+  from `Questing_Time_Theme.mid`; a waltz for the City, a jig for the taverns, and one each for the Shire, Hamlet's mist, the last farm
   and lake, and fights. The camp has a quiet one, and the Red Line has five: the
   City's waltz with a wrong note in it, Bill's block, the oldest street, the
   manor and the depot. The College is thin and echoing, and the Station has a
   travelling tune that goes the long way round. The candy forest starts in the
   minor and ends in the major, and Seaside has a shanty. Each leaves a stretch of quiet before it returns.
-- **Thirty backgrounds,** which change with the hour and with what you have done.
+- **Thirty-six backgrounds,** which change with the hour and with what you have done.
   Birds by day, crickets and an owl by night; hearths and glasses in the
   taverns; a goose honking far off, until you take it home.
 - **Four kinds of weather,** rain, storm, wind and snow, laid over the

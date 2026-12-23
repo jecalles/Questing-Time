@@ -48,27 +48,36 @@ window.QT_SOUND = (() => {
     arp: [[0, 6, 'b'], [0, 1, 0], [1, 1, 1], [2, 1, 2], [3, 1, 1], [4, 1, 0], [5, 1, 1], [6, 1, 2], [7, 1, 1]],
     roll: [[0, 5, 'b'], [0, 1, 0], [1, 1, 1], [2, 1, 2], [3, 1, 1], [4, 1, 2], [5, 1, 1]],
     pad: [[0, 8, 'b'], [0, 8, 'c']],
+    strum: [[0, 2, 'b'], [2, 2, 'b'], [4, 2, 'b'], [6, 2, 'b'], [0, 2, 'c'], [2, 2, 'c'], [4, 2, 'c'], [6, 1, 'c'], [7, 1, 'c']],
+    bass: [[0, 2, 'b'], [2, 2, 'b'], [4, 2, 'b'], [6, 2, 'b']],
     drive: [[0, 1, 'b'], [1, 1, 'b'], [2, 1, 'c'], [3, 1, 'b'], [4, 1, '5'], [5, 1, 'b'], [6, 1, 'c'], [7, 1, '5']],
   };
-  const DRUMS = { jig: [[0, 'kick'], [2, 'hat'], [3, 'kick'], [5, 'hat']], drive: [[0, 'kick'], [2, 'hat'], [3, 'kick'], [4, 'snare'], [6, 'hat'], [7, 'hat']] };
+  const DRUMS = { beat: [[0, 'kick'], [0, 'hat'], [2, 'hat'], [4, 'snare'], [4, 'hat'], [6, 'hat'], [7, 'hat']], push: [[0, 'hat'], [1, 'kick'], [2, 'kick'], [2, 'hat'], [4, 'snare'], [4, 'hat'], [6, 'hat'], [7, 'hat']],
+    jig: [[0, 'kick'], [2, 'hat'], [3, 'kick'], [5, 'hat']], drive: [[0, 'kick'], [2, 'hat'], [3, 'kick'], [4, 'snare'], [6, 'hat'], [7, 'hat']] };
   const KIT = { kick: [{ w: 'sine', f: [120, 45], d: 0.12, v: 0.5 }], hat: [{ n: 'white', hp: 6500, d: 0.03, v: 0.1 }], snare: [{ n: 'white', bp: 1900, q: 0.8, d: 0.1, v: 0.22 }] };
   const compiled = {};
   function compile(id) {
     if (compiled[id]) return compiled[id];
-    const T = SC.tunes[id], lead = read(T.lead.notes, T.per), bars = T.chords.split(' ');
-    if (bars.length * T.per !== lead.steps) throw new Error(`${id}: ${bars.length} chords for ${lead.steps / T.per} bars`);
-    const ev = lead.notes.map(([at, len, n]) => ({ at, len, n, with: T.lead.with, v: T.lead.v }));
+    const T = SC.tunes[id], bars = T.chords.split(/\s+/), steps = bars.length * T.per, ev = [];
+    // A tune has one `lead` all the way through, or `lines` that each come in at a bar.
+    for (const L of T.lines || [T.lead]) {
+      const { notes, steps: long } = read(L.notes, T.per), from = (L.at || 0) * T.per;
+      if (T.lines ? from + long > steps : long !== steps) throw new Error(`${id}: ${bars.length} chords for ${(from + long) / T.per} bars`);
+      for (const [at, len, n] of notes) ev.push({ at: from + at, len, n, with: L.with, v: L.v });
+    }
+    // The band plays one way throughout, or changes at each of its `sections`.
+    const sections = T.sections || [{ at: 0, comp: T.comp, with: T.compWith, v: T.compV, drums: T.drums && [T.drums] }];
     bars.forEach((name, i) => {
-      const c = chord(name), t0 = i * T.per;
-      for (const [at, len, which] of COMP[T.comp]) {
-        if (at >= T.per) throw new Error(`${id}: ${T.comp} does not fit ${T.per} steps`);
-        if (which === 'b' || which === '5') ev.push({ at: t0 + at, len, n: c.bass + (which === '5' ? c.fifth : 0), with: T.comp === 'pad' ? 'pad' : 'bass', v: 0.42 });
-        else for (const n of which === 'c' ? c.tones : [c.tones[which]]) ev.push({ at: t0 + at, len, n, with: T.compWith, v: T.compV / (which === 'c' ? 1.6 : 1) });
+      const c = chord(name), t0 = i * T.per, P = sections.filter((s) => s.at <= i).pop();
+      for (const [at, len, which] of COMP[P.comp]) {
+        if (at >= T.per) throw new Error(`${id}: ${P.comp} does not fit ${T.per} steps`);
+        if (which === 'b' || which === '5') ev.push({ at: t0 + at, len, n: c.bass + (which === '5' ? c.fifth : 0), with: P.comp === 'pad' ? 'pad' : 'bass', v: 0.42 });
+        else for (const n of which === 'c' ? c.tones : [c.tones[which]]) ev.push({ at: t0 + at, len, n, with: P.with, v: P.v / (which === 'c' ? 1.6 : 1) });
       }
-      for (const [at, drum] of DRUMS[T.drums] || []) ev.push({ at: t0 + at, drum });
+      for (const [at, drum] of (P.drums && DRUMS[P.drums[(i - P.at) % P.drums.length]]) || []) ev.push({ at: t0 + at, drum });
     });
     ev.sort((a, b) => a.at - b.at);
-    return (compiled[id] = { ev, loop: lead.steps + (T.rest || 0), speed: T.speed, level: T.level || 1 });
+    return (compiled[id] = { ev, loop: steps + (T.rest || 0), speed: T.speed, level: T.level || 1 });
   }
 
   // ---------------------------------------------------- one audio context

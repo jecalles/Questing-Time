@@ -9,6 +9,8 @@
  * sound, `-` holds it, `.` is silence, `|` marks a bar and is checked.
  * `chords` gives one chord a bar and `comp` says how the band plays it.
  * `level` evens the tunes out against each other.
+ * Instead of one `lead`, a tune may have `lines`, each coming in `at` a bar, and
+ * instead of one `comp`, `sections`, each with its own band and drums.
  * `rest` is how many steps of quiet follow before the tune comes round again.
  */
 window.QT_SCORE = (() => {
@@ -29,9 +31,54 @@ window.QT_SCORE = (() => {
     F5 - E5 F5 A5 - | G5 - F5 - D5 - | C5 - - - E5 G5 | C5 - - - - .`;
   const cityChords = 'C C F G C Am D7 G F Fm C A7 Dm G7 C C';
 
+  // The table's own theme tune, note for note from Questing_Time_Theme.mid, on this band.
+  // A bar here is half a bar there, because the chord changes twice a bar.
+  const qt = {
+    clock: `B4 - G4 - B4 - G4 - | D5 - G4 - B4 - G4 - | B4 - G4 - B4 - G4 - | C5 - G4 - B4 - G4 -`,
+    verse: `D5 - B4 - - - A4 - | - - - - . . . . | B4 - A4 - A4 - G4 G4 | - - E4 - - - B4 - |
+      - - C5 - B4 - A4 - | - - B4 - A4 - G4 - | - - - - . . . . | . . . . . . . . |
+      D5 - B4 - - - A4 - | - - - - . . . . | B4 - A4 - A4 - G4 G4 | - - E4 - E4 - G4 - |
+      B4 - - - . . A4 - | - - - - . . G4 - | - - - - . . . . | . . . . . . . .`,
+    hook: `G4 - G5 - - - F#5 - | - - G5 - - - B4 - | - - A4 - A4 - G4 - | G4 - - - - - . .`,
+    high: `G4 - G5 - - - F#5 - | - - G5 - - - G5 - | - - F#5 - F#5 - E5 - | F#5 E5 - - - - . .`,
+    home: `G4 - G5 - - - F#5 - | - - G5 - - - B4 - | - - A4 - A4 - G4 - | G4 - - - B4 - A4 - |
+      - - G4 - - - A4 - | - - - - - - G4 - | - - - - - - - - | - - . . . . . .`,
+    bridge: `Bb4 - - - - - - - | Ab4 - Bb4 - C5 - Eb5 - | - - D5 - - - C5 - | - - Bb4 - G4 - Bb4 - |
+      - - F4 - Bb4 - - - | Ab4 - Bb4 - C5 - Eb5 - | - - D5 - - - C5 - | - - Bb4 - G4 - Bb4 - |
+      - - F4 - Bb4 - - - | Ab4 - Bb4 - C5 - Eb5 - | - - D5 - - - C5 - | - - Bb4 - G4 - - -`,
+    climb: `. . . . G4 G4 G4 G4 | - - F#4 - - - E4 - | E4 - - - E4 - - - | E4 - F#4 - G4 - B4 - |
+      - - . . G4 G4 G4 G4 | - - F#4 - - - E4 - | E4 - - - E4 - - - | C4 - D4 - E4 - G4 -`,
+    climbLow: `. . . . D4 D4 D4 D4 | - - D4 - - - C4 - | C4 - - - C4 - - - | B3 - C#4 - D4 - G4 - |
+      - - . . D4 D4 D4 D4 | - - D4 - - - C4 - | C4 - - - C4 - - - | G3 - A3 - B3 - D4 -`,
+    tag: `D5 - B4 - - - A4 - | - - - - - - . .`,
+  };
+  const again = (...a) => a.join(' | ');
+  const down = (s) => s.replace(/\d/g, (n) => n - 1);
+
   const tunes = {
-    title: { level: 1.1, name: 'Magic, Money and Candy (music box)', per: 6, speed: 3.1, rest: 24, chords: cityChords, comp: 'waltz', compWith: 'bell', compV: 0.28,
-      lead: { with: 'bell', v: 0.5, notes: cityTune } },
+    title: { level: 0.8, name: 'Questing Time!', src: 'Questing_Time_Theme.mid', per: 8, speed: 5.53, rest: 32,
+      chords: `G Dsus4 Am7 C G Dsus4 Am7 C G Dsus4 Am7 C G Dsus4 Am7 C G Dsus4 Am7 C
+        G Dsus4 Am7 C G Dsus4 Am7 C G Dsus4 Am7 C G Dsus4 Am7 C
+        Bb Ab Eb Cm Bb Ab Eb Cm Bb Ab Eb Cm G D Am C G D Am C
+        G Dsus4 Am7 C G Dsus4 Am7 C G Dsus4 Am7 C G Dsus4 Am7 C G Dsus4 Am7 C G G G G`,
+      sections: [{ at: 0, comp: 'pad', with: 'pad', v: 0.2 }, { at: 4, comp: 'arp', with: 'pluck', v: 0.2 },
+        { at: 20, comp: 'strum', with: 'lute', v: 0.55, drums: ['beat', 'push'] }, { at: 36, comp: 'pad', with: 'pad', v: 0.3 },
+        { at: 48, comp: 'bass', drums: ['beat', 'push'] },
+        { at: 56, comp: 'strum', with: 'lute', v: 0.55, drums: ['beat', 'push'] }, { at: 72, comp: 'arp', with: 'pluck', v: 0.18 }, { at: 76, comp: 'pad', with: 'pad', v: 0.2 }],
+      lines: [
+        { with: 'bell', v: 0.24, notes: again(qt.clock, qt.clock, qt.clock, qt.clock, qt.clock) },
+        { with: 'flute', v: 0.27, at: 4, notes: qt.verse },
+        { with: 'reed', v: 0.62, at: 20, notes: again(qt.hook, qt.hook, qt.home) },
+        { with: 'flute', v: 0.24, at: 20, notes: down(again(qt.hook, qt.hook, qt.home)) },
+        { with: 'bell', v: 0.34, at: 36, notes: qt.bridge },
+        { with: 'flute', v: 0.17, at: 36, notes: qt.bridge },
+        { with: 'reed', v: 0.66, at: 48, notes: qt.climb },
+        { with: 'lute', v: 0.8, at: 48, notes: qt.climbLow },
+        { with: 'reed', v: 0.62, at: 56, notes: again(qt.hook, qt.high, qt.home) },
+        { with: 'flute', v: 0.24, at: 56, notes: down(again(qt.hook, qt.high, qt.home)) },
+        { with: 'bell', v: 0.22, at: 56, notes: again(qt.clock, qt.clock, qt.clock, qt.clock, qt.clock) },
+        { with: 'flute', v: 0.36, at: 76, notes: qt.tag },
+      ] },
     city: { level: 1.4, name: 'Magic, Money and Candy', per: 6, speed: 4.4, rest: 60, chords: cityChords, comp: 'waltz', compWith: 'pluck', compV: 0.3,
       lead: { with: 'reed', v: 0.42, notes: cityTune } },
     tavern: { level: 0.55, name: 'The Drum, Battered', per: 6, speed: 5.4, rest: 36, chords: 'D D C D D G A D G D C G D C A7 D', comp: 'jig', compWith: 'pluck', compV: 0.32, drums: 'jig',
