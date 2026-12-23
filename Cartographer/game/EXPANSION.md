@@ -296,6 +296,7 @@ they own.
 | e | **Weather** | *Partly built.* Places have their own air: Hamlet's mist, the Red Line's fog, cloud shadows, blown leaves and petals. Rain, storm, snow and wind are drawn, but nothing in the game turns them on yet | Turn it on, through `weather` in what `drawOver` is given. Snow only if John says the season allows it. Decided from the date on the game's clock, so it is the same for everybody. It changes the background sound and can be mentioned by people. It never blocks a job |
 | f | **Keys for the Sheet** | X or Esc opens and closes it. M opens the map. The arrows move between buttons | 1 to 7 for Sheet, Bag, Jobs, Codex, Notes, Sound and Help, opening the Sheet at that page if it is shut. Left and right change page. Letters for the ones used most: B for Bag, J for Jobs, C for Codex. The keys are shown on the tabs |
 | h | **Animalese**: chattering speech | Each person has a murmur, with a pitch of their own, as their words appear | Grow the murmur into one short sound a letter, in time with the text. Pitch and speed come from who they are: high and quick for a Munchkin, low and slow for a dwarf |
+| i | **People who move** | Everybody stands still, facing one way, and blinks | They turn round now and then, and sometimes walk a step or two and come back. Nobody goes far from their spot, stands in a doorway or blocks the only way through. They stop and face you when you come up to them. Shopkeepers stay behind the counter and only turn. The party mostly turn. Nobody moves under reduced motion |
 
 **On h: make our own.** The page has no libraries and no audio files, and
 `animalese.js` needs a recording of the alphabet. `sound.js` can already make a
@@ -414,6 +415,8 @@ first.
 
 1. Are you happy for your character to be in the game, in the place the last
    session left them?
+   *Yes, from all of them, through Ash, 23 December. They are drawn as
+   themselves, from their sheets.*
 2. Will you write or approve their lines?
 
 **For John**

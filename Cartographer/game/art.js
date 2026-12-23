@@ -1129,23 +1129,134 @@ window.QT_ART = (() => {
   ];
   const put = (g, x, y, rows, pal, flip) => rows.forEach((row, j) => { const w = row.length; for (let i = 0; i < w; i++) { const c = pal[row[flip ? w - 1 - i : i]]; if (c) R(g, x + i, y + j, 1, 1, c); } });
 
+  /** Markings that give off a little light: a haze round every pixel of that colour, on the skin and off it. */
+  function aura(c, ink, haze) {
+    const g = c.getContext('2d'), w = c.width, a = g.getImageData(0, 0, w, c.height).data, [r0, g0, b0] = rgb(ink), [hr, hg, hb] = rgb(haze), lit = [];
+    for (let i = 0; i < a.length; i += 4) if (a[i + 3] && a[i] === r0 && a[i + 1] === g0 && a[i + 2] === b0) lit.push([(i / 4) % w, Math.floor(i / 4 / w)]);
+    for (const [x, y] of lit) for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) R(g, x + i, y + j, 1, 1, `rgba(${hr},${hg},${hb},.3)`);
+    for (const [x, y] of lit) R(g, x, y, 1, 1, ink);
+  }
+  const BONE = ['#8f7c78', '#c4b398', '#ebdfc2', '#fffaee'], GOLD = '#e9c65c', SILK = ['#1a1524', '#2b2539', '#463d5e', '#71668f'];
+  /**
+   * The party's own things, over the ordinary figure. Each is a field of the
+   * look: club, bandage, glasses, parasol, mould, hunch, cloak, rig, tattoo,
+   * horns, hooves. What they are comes from the player sheets.
+   */
+  function PARTY(g, q) {
+    const { sp, dir, side, flip, K, H, T, dm, bx, bw, by, hx, hy, ox, bp, tall, ink } = q, C = sp.cloak && tones(sp.cloak), foot = by + tall;
+    const femur = (x, top, bot) => { // the thigh bone of something large
+      R(g, x, top, 3, bot - top, BONE[2]); R(g, x, top, 1, bot - top, BONE[3]); R(g, x + 2, top, 1, bot - top, BONE[1]);
+      R(g, x - 2, top - 3, 3, 4, BONE[2]); R(g, x + 2, top - 3, 3, 4, BONE[1]); R(g, x - 2, top - 3, 2, 1, BONE[3]); R(g, x + 2, top - 3, 2, 1, BONE[2]); R(g, x + 1, top - 2, 1, 1, BONE[0]); R(g, x - 1, bot, 5, 2, BONE[1]); R(g, x + 1, bot + 1, 1, 1, BONE[0]);
+    };
+    const canopy = (cx, cy, rx, ry, under) => { // black, open, and always about to drip
+      blob(g, cx, cy, rx, ry, (x, y, k) => { const a = Math.atan2((y - cy) / ry, (x - cx) / rx), rib = Math.abs(((a / 0.785 + 8.5) % 1) - 0.5); return k > 0.86 ? (y < cy ? SILK[3] : SILK[2]) : k > 0.03 && rib < 0.08 + 0.05 / Math.sqrt(k) ? SILK[under ? 1 : 0] : under ? (x + y < cx + cy ? '#5a5074' : SILK[2]) : x + y < cx + cy - rx * 0.5 ? SILK[2] : SILK[1]; });
+      R(g, Math.round(cx), Math.round(cy), 1, 1, SILK[3]);
+      for (const [i, n] of [[-0.75, 2], [-0.3, 3], [0.2, 2], [0.7, 3]]) R(g, Math.round(cx + i * rx), Math.round(cy + ry * Math.sqrt(1 - i * i)), 1, n, SILK[2]);
+    };
+    return {
+      behind() {
+        if (sp.parasol && dir === 0) { canopy(ox + 11, hy + 1, 11, 8.6, true); R(g, bx + bw + 1, by - 2, 1, 7, '#5a4a52'); }
+        if (sp.parasol && side) canopy(ox + (flip ? 14 : 1), hy, 8, 9, true);
+        if (C && dir === 0) for (let j = 0; j < tall - 1; j++) { const o = j > 4 ? 3 : 2; R(g, bx - o, by + j, bw + o * 2, 1, C[j < 2 ? 2 : 1]); }
+        if (C && dir === 0) for (let x = bx - 3; x < bx + bw + 3; x += 2) R(g, x, by + tall - 1, 1, 1, C[3]);
+        if (sp.club && dir === 3) femur(bx - 6, hy, by + 9);
+        if (sp.hooves && side) bp(-2, dm.body - 2, 3, 2, H[1]); // a tail
+      },
+      onBody() {
+        if (sp.club) { // leather, buckled, with runes the College cut in it
+          for (const y of [2, 5]) R(g, bx + (y > 3 ? 1 : 0), by + y, bw - (y > 3 ? 2 : 0), 1, T[1]);
+          R(g, bx, by + dm.body - 3, bw, 2, mix(sp.top, '#3a2030', 0.55)); R(g, bx, by + dm.body - 1, bw, 2, T[1]); for (let x = bx + 1; x < bx + bw; x += 3) R(g, x, by + dm.body, 1, 2, T[0]);
+          if (dir === 0) { R(g, bx + 5, by + dm.body - 3, 2, 2, GOLD); for (const [i, j] of [[3, 3], [4, 4], [6, 3], [7, 4], [8, 3]]) R(g, bx + i, by + j, 1, 1, '#6fb4e8'); }
+          if (dir === 3) for (const [i, j] of [[4, 3], [5, 4], [6, 3], [7, 4]]) R(g, bx + i, by + j, 1, 1, '#6fb4e8');
+          if (!side) { for (const [x, c] of [[bx - 3, 3], [bx + bw - 1, 2]]) { R(g, x, by, 4, 3, T[c]); R(g, x, by + 2, 4, 1, T[1]); } }
+          else { bp(3, 0, 5, 3, T[3]); bp(3, 2, 5, 1, T[1]); }
+          if (dir === 0) { const x = bx + bw + 2; femur(x, hy + 1, by + 11); R(g, x - 1, by + 8, 4, 2, K[2]); R(g, x - 1, by + 9, 4, 1, K[1]); }
+        }
+        if (sp.bandage) { // leaves, and a clean strip over them
+          const x = dir === 0 ? bx - 3 : dir === 3 ? bx + bw : flip ? ox + 7 : ox + 7, w = side ? 2 : 3; R(g, x, by + 5, w, 3, '#f6efe0'); R(g, x, by + 7, w, 1, '#d2c4c0'); R(g, x + 1, by + 4, w - 1, 1, PAL.leaf[3]); R(g, x, by + 6, 1, 1, PAL.leaf[2]);
+        }
+        if (sp.mould) { // a long dress: lace at the neck and hem, torn, and going black in spots
+          const wide = side ? 9 : 12, x0 = ox + 8 - (wide >> 1);
+          for (let j = dm.body - 1; j < tall; j++) { const n = Math.min(wide, bw + (j - dm.body + 2) * 2), x = ox + 8 - (n >> 1); R(g, x, by + j, n, 1, T[2]); R(g, x, by + j, 1, 1, T[3]); R(g, x + n - 2, by + j, 2, 1, T[1]); if (j > dm.body) R(g, x + (n >> 1) - 1, by + j, 1, 1, T[1]); }
+          for (let x = x0; x < x0 + wide; x += 2) R(g, x, foot - 1, 1, 1, '#fffdf6'); g.clearRect(x0 + (side ? 6 : 8), foot - 2, 1, 2); g.clearRect(x0 + 2, foot - 1, 1, 1);
+          R(g, bx + 1, by, bw - 2, 1, '#fffdf6'); R(g, bx, by + dm.body - 2, bw, 1, T[1]);
+          for (const [i, j, c] of [[4, 2, 1], [0, 6, 0], [1, 6, 1], [5, 8, 0], [-1, 8, 1]]) if (!side || i < 5) R(g, bx + i, by + j, 1, 1, c ? '#8f8690' : '#4a4350');
+        }
+        if (sp.parasol && dir === 0) R(g, bx + bw, by + 4, 2, 2, K[2]);
+        if (sp.hunch) { // a cultist's robe, gone at the edges
+          if (side) { bp(-2, -1, 5, 5, T[2]); bp(-2, -1, 4, 1, T[3]); bp(-3, 1, 1, 4, T[1]); } else { R(g, bx - 1, by - 1, bw + 2, 3, T[2]); R(g, bx, by - 2, bw, 1, T[3]); }
+          for (const [i, j, c] of [[1, 5, 1], [2, 6, 1], [6, 4, 0], [7, 5, 1], [3, 9, 1], [6, 10, 0]]) if (i < bw) R(g, bx + i, by + j, 1, 2, T[c]);
+          R(g, bx + (side ? 2 : 6), by + 7, 3, 2, mix(sp.top, '#a08a6c', 0.5)); R(g, bx, by + dm.body - 2, bw, 1, '#a8916c'); // a patch, and rope for a belt
+          for (let x = bx - 2; x < bx + bw + 2; x++) { const n = Math.floor(rnd2(x - bx + 9, 5) * 3.4); if (n) g.clearRect(x, foot - n, 1, n); }
+        }
+        if (sp.glasses) { // robes: a stole down the front, and a cloak with Penny's runes along the hem
+          if (dir === 0) { for (const x of [bx + 1, bx + bw - 3]) { R(g, x, by, 2, tall - 1, '#e8dcc0'); R(g, x + 1, by, 1, tall - 1, '#c8b8a4'); R(g, x, by + tall - 3, 2, 1, GOLD); } R(g, bx, by + dm.body - 2, bw, 1, GOLD); }
+          if (dir === 3 || side) { if (side) bp(-1, 1, 3, tall - 2, T[1]); for (let x = 0; x < (side ? 3 : bw); x += 2) bp(side ? x - 1 : x, tall - 3, 1, 1, '#8fd0ff'); }
+        }
+        if (sp.tattoo) { // cropped top, shorts, and the Forest's marks on the rest
+          const M = tones(mix(sp.skin, '#1c1420', 0.12)), S = tones(sp.legs); R(g, bx, by + 2, bw, 2, M[2]); R(g, bx + bw - 1, by + 2, 1, 2, M[1]); R(g, bx, by + 4, bw, 1, S[2]); R(g, bx, by + 5, bw, 1, S[1]);
+          if (dir === 0) for (const [i, j] of [[1, 2], [2, 3], [4, 2], [-2, 3], [-1, 2], [bw, 3], [bw + 1, 2], [1, 6], [4, 6]]) R(g, bx + i, by + j, 1, 1, ink);
+          if (side) for (const [i, j] of [[3, 2], [1, 3], [2, 6]]) bp(i, j, 1, 1, ink);
+        }
+        if (sp.hooves) for (const [i, j] of [[0, 0], [bw - 1, 1]]) R(g, bx + i - (i ? -1 : 1), by + dm.body + j, 1, 2, tones(sp.hair)[i ? 1 : 2]); // shaggy at the knee
+        if (C && dir === 3) { for (let j = 0; j < tall - 1; j++) { const o = j > 3 ? 2 : 1; R(g, bx - o, by + j, bw + o * 2, 1, C[2]); R(g, bx - o, by + j, 1, 1, C[3]); R(g, bx + bw + o - 2, by + j, 2, 1, C[1]); } for (let x = bx - 2; x < bx + bw + 2; x += 2) R(g, x, by + tall - 1, 1, 1, C[3]); for (const [i, j] of [[0, 6], [4, 7]]) R(g, bx + i, by + j, 1, 1, '#d8b49a'); }
+      },
+      beforeHead() {
+        if (C && side) { bp(-2, 0, 3, tall - 2, C[2]); bp(-3, 3, 2, tall - 4, C[1]); bp(-3, tall - 1, 1, 1, C[3]); bp(-1, tall - 2, 1, 1, C[3]); }
+        if (C) { if (side) bp(-2, -2, 4, 3, C[3]); else R(g, hx + (dir ? 1 : 0), by - 1, dir ? 8 : 10, 2, C[dir ? 3 : 2]); } // the hood, down
+        if (sp.rig) {
+          const P = '#5d5f74', V = '#9be88a';
+          if (dir === 3) { bp(1, 0, 4, 6, P); bp(1, 0, 4, 1, '#8a8ca4'); bp(2, 1, 2, 4, V); bp(2, 1, 1, 3, '#e2ffd0'); bp(2, 0, 2, 1, GOLD); R(g, bx, by + 1, 1, 5, '#8a8ca4'); R(g, bx + bw - 1, by + 1, 1, 5, '#7a7c92'); }
+          if (side) { bp(-5, 0, 3, 6, P); bp(-5, 0, 3, 1, GOLD); bp(-5, 1, 1, 4, V); bp(-4, 1, 1, 3, '#e2ffd0'); bp(-2, 1, 5, 1, '#8a8ca4'); bp(3, 1, 1, 3, '#8a8ca4'); bp(4, 3, 2, 1, GOLD); }
+          if (dir === 0) { for (const x of [bx, bx + bw - 1]) R(g, x, by, 1, 4, '#8a8ca4'); R(g, bx + bw - 1, by + 4, 1, 1, GOLD); R(g, bx, by + 4, 1, 1, GOLD); }
+        }
+        if (sp.club && side) for (let i = 0; i < 18; i++) { const x = bw + 1 - i, y = 6 - Math.round(i * 0.55); bp(x, y, 1, 3, BONE[2]); bp(x, y, 1, 1, BONE[3]); bp(x, y + 2, 1, 1, BONE[1]); if (i === 17) { bp(x - 2, y - 2, 4, 4, BONE[2]); bp(x - 2, y - 2, 3, 1, BONE[3]); bp(x - 1, y + 2, 4, 3, BONE[1]); } if (i === 1) bp(x - 1, y, 2, 3, K[2]); }
+      },
+      onHead(hp) {
+        if (sp.glasses && dir !== 3) {
+          if (side) { hp(4, 6, 2, 1, GOLD); hp(6, 5, 3, 1, GOLD); hp(6, 6, 1, 2, GOLD); hp(8, 6, 1, 2, '#bfe8f8'); hp(7, 8, 2, 1, GOLD); hp(9, 4, 1, 2, '#6fd8f0'); }
+          else { for (const x of [2, 6]) { hp(x, 5, 2, 1, GOLD); hp(x, 8, 2, 1, GOLD); } hp(2, 6, 1, 2, '#d8f4fc'); hp(7, 6, 1, 2, '#d8f4fc'); hp(4, 6, 2, 1, GOLD); hp(8, 4, 1, 2, '#6fd8f0'); hp(8, 6, 1, 1, GOLD); } // a spare lens, slid up
+        }
+        if (sp.tattoo && dir !== 3) for (const [i, j] of side ? [[5, 8]] : [[4, 5], [2, 8]]) hp(i, j, 1, 1, ink);
+        if (sp.tattoo && !q.shut) { if (side) hp(8, 6, 1, 1, '#fff4ea'); else if (!dir) { hp(2, 6, 1, 1, '#fff4ea'); hp(7, 6, 1, 1, '#fff4ea'); } }
+        if (sp.horns) {
+          if (side) { hp(4, -2, 2, 3, BONE[1]); hp(3, -3, 2, 2, BONE[2]); hp(1, -3, 2, 1, BONE[2]); hp(3, 5, 3, 2, K[2]); hp(1, 6, 3, 2, K[1]); }
+          else { hp(1, -2, 2, 3, BONE[2]); hp(0, -4, 2, 2, BONE[3]); hp(7, -2, 2, 3, BONE[1]); hp(8, -4, 2, 2, BONE[2]); hp(-2, 5, 2, 2, K[2]); hp(-3, 6, 1, 2, K[1]); hp(10, 5, 2, 2, K[1]); hp(12, 6, 1, 2, K[1]); }
+        }
+        if (sp.hunch) {
+          if (dir === 0) { hp(2, -2, 6, 1, T[3]); hp(1, -1, 8, 1, T[3]); hp(0, 0, 10, 4, T[2]); hp(-1, 2, 2, 8, T[2]); hp(9, 2, 2, 8, T[1]); hp(1, 4, 8, 1, T[0]); hp(1, 5, 1, 4, T[1]); hp(8, 5, 1, 4, T[0]); hp(3, 1, 1, 3, T[1]); hp(7, -3, 4, 2, T[2]); hp(10, -2, 3, 3, T[1]); hp(12, 1, 1, 2, T[1]); }
+          else if (side) { hp(2, -2, 5, 1, T[3]); hp(0, -1, 9, 4, T[2]); hp(1, -1, 5, 1, T[3]); hp(-1, 1, 6, 9, T[2]); hp(8, 3, 1, 1, T[0]); hp(5, 3, 4, 1, T[0]); hp(4, 4, 1, 6, T[0]); hp(-3, -1, 4, 3, T[2]); hp(-4, 1, 2, 4, T[1]); hp(1, 3, 1, 5, T[1]); }
+          else { hp(1, -2, 8, 1, T[3]); hp(0, -1, 10, 2, T[2]); hp(-1, 1, 12, 9, T[2]); hp(9, 1, 2, 9, T[1]); hp(4, 1, 2, 8, T[1]); hp(5, 1, 3, 3, T[2]); hp(6, 4, 3, 3, T[1]); hp(0, 0, 3, 1, T[3]); }
+        }
+        if (sp.parasol && dir === 3) canopy(ox + 6, hy + 3, 10.5, 8.6);
+      },
+    };
+  }
+
   /** One frame of a person, feet on the bottom edge of a 16 by 24 cell. dir: 0 down, 1 right, 2 left, 3 up. f: 0 stand, 1 and 2 stride. */
   function drawChar(g, ox, oy, sp, dir, f, shut) {
-    const sizes = { s: { body: 4, leg: 2, w: 6 }, d: { body: 5, leg: 3, w: 10 }, m: { body: 6, leg: 4, w: 6 }, l: { body: 8, leg: 5, w: 10 } }, dm = sizes[sp.size || 'm'] || sizes.l; // a size it does not know is a large one
+    const sizes = { s: { body: 4, leg: 2, w: 6 }, d: { body: 5, leg: 3, w: 10 }, m: { body: 6, leg: 4, w: 6 }, l: { body: 8, leg: 5, w: 10 }, xl: { body: 10, leg: 6, w: 12 } }, dm = { ...(sizes[sp.size || 'm'] || sizes.l) }; // a size it does not know is a large one
+    if (sp.rig) { dm.body = 5; dm.leg = 3; } // small, but not a munchkin
+    if (sp.glasses) dm.w = 8; // tall, not broad
     const side = dir === 1 || dir === 2, flip = dir === 2;
-    const K = tones(sp.skin), H = tones(sp.hair), T = tones(sp.top), L = tones(sp.legs), boot = mix(sp.legs, '#5b2f2a', 0.62);
+    const K = tones(sp.skin), H = tones(sp.hair), T = tones(sp.top), bare = sp.tattoo ? mix(sp.skin, '#1c1420', 0.5) : null, L = tones(bare || (sp.hooves ? mix(sp.hair, '#c08a5c', 0.25) : sp.legs)), boot = bare ? '#9a9aa8' : sp.hooves ? '#3a2834' : mix(sp.legs, '#5b2f2a', 0.62);
+    const SL = sp.club ? K : bare ? tones(mix(sp.skin, '#1c1420', 0.25)) : T; // what the arms are in: sleeves, or nothing
     const pal = { S: K[2], s: K[1], c: mix(sp.skin, '#ff6f7c', 0.42), H: H[2], h: H[1], i: H[3], E: '#3a2440' };
     if (shut) pal.E = K[1];
     const foot = oy + 23, dip = f ? 1 : 0;                      // the body drops a pixel into each stride
-    const ly = foot - dm.leg, by = ly - dm.body + dip, hy = by - 9, hx = ox + 3;
+    const ly = foot - dm.leg, by = ly - dm.body + dip, hy = by - 9 + (sp.hunch ? 3 : 0), hx = ox + 3 + (sp.hunch && side ? (flip ? -3 : 3) : 0);
     const bw = side ? Math.max(5, dm.w - 2) : dm.w, bx = ox + 8 - (bw >> 1);
 
+    const bp = (i, j, w, hh, c) => R(g, flip ? bx + bw - i - w : bx + i, by + j, w, hh, c); // on the body, turned over for left
+    const tall = dm.body + dm.leg - dip, kit = PARTY(g, { sp, dir, side, flip, K, H, T, L, dm, bx, bw, by, hx, hy, ox, oy, bp, tall, shut, ink: sp.tattoo && mix(sp.tattoo, '#f4e0ff', 0.35) });
+    kit.behind();
     const wing = (x, y, m) => { // two pairs, thin as sugar
       const p = (i, j, w, c) => R(g, m ? x - i - w + 1 : x + i, y + j, w, 1, c), a = '#d8f7ff', b = '#a9e3f4', d = '#ffd3ec';
       p(1, 0, 3, a); p(0, 1, 5, a); p(0, 2, 5, b); p(0, 3, 4, d); p(0, 4, 3, b); p(0, 5, 3, a); p(1, 6, 2, d);
     };
-    if (sp.wings && dir === 0) { wing(bx + bw, by - 1); wing(bx - 1, by - 1, true); }
-    if (sp.wings && side) wing(flip ? bx + bw - 1 : bx, by - 1, !flip);
+    const wy = by - (sp.rig ? 5 : 1);
+    if (sp.wings && dir === 0) { wing(bx + bw + (sp.rig ? 1 : 0), wy); wing(bx - (sp.rig ? 2 : 1), wy, true); }
+    if (sp.wings && side) wing(flip ? bx + bw - 1 : bx, wy, !flip);
     // long hair falls behind the body
     const long = sp.cut === 'long';
     if (long && dir === 0) { R(g, hx, hy + 6, 2, 7, H[2]); R(g, hx + 8, hy + 6, 2, 7, H[1]); }
@@ -1177,15 +1288,17 @@ window.QT_ART = (() => {
     // arms swing against the legs
     const an = dm.body - 1;
     if (!side) {
-      const arm = (x, sw, tone) => { R(g, x, by + 1 - (sw < 0 ? 1 : 0), 2, an + (sw > 0 ? 0 : -1), tone); R(g, x, by + an + (sw > 0 ? 1 : sw < 0 ? -1 : 0), 2, 1, K[2]); };
-      arm(bx - 2, f === 1 ? 1 : f ? -1 : 0, T[2]); arm(bx + bw, f === 2 ? 1 : f ? -1 : 0, T[1]);
+      const aw = sp.size === 'xl' ? 3 : 2, arm = (x, sw, tone) => { R(g, x, by + 1 - (sw < 0 ? 1 : 0), aw, an + (sw > 0 ? 0 : -1), tone); R(g, x, by + an + (sw > 0 ? 1 : sw < 0 ? -1 : 0), aw, 1, K[2]); };
+      arm(bx - aw, f === 1 ? 1 : f ? -1 : 0, SL[2]); arm(bx + bw, f === 2 ? 1 : f ? -1 : 0, SL[1]);
     } else {
       const sw = (f === 1 ? -2 : f === 2 ? 2 : 0) * (flip ? -1 : 1), c = ox + 7;
-      for (let j = 1; j < an + 1; j++) R(g, c + Math.round((sw * j) / an), by + j, 2, 1, j === an ? K[2] : T[j === 1 ? 2 : 1]);
+      for (let j = 1; j < an + 1; j++) R(g, c + Math.round((sw * j) / an), by + j, 2, 1, j === an ? K[2] : SL[j === 1 ? 2 : 1]);
     }
-    if (sp.wings && dir === 3) { wing(bx + bw - 2, by - 1); wing(bx + 1, by - 1, true); }
+    kit.onBody();
+    if (sp.wings && dir === 3) { wing(bx + bw - 2 + (sp.rig ? 1 : 0), wy); wing(bx + 1 - (sp.rig ? 1 : 0), wy, true); }
 
     // head
+    kit.beforeHead();
     put(g, hx, hy, HEADS[flip ? 1 : dir], pal, flip);
     const hp = (i, j, w, hh, c) => R(g, flip ? hx + 10 - i - w : hx + i, hy + j, w, hh, c); // in the right-hand view, turned over for left
     if (sp.cut === 'tuft') { hp(4, -1, 3, 1, H[2]); hp(5, -2, 2, 1, H[3]); }
@@ -1216,8 +1329,9 @@ window.QT_ART = (() => {
       hp(0, 1, 10, 3, B[2]); hp(1, 0, 8, 1, B[2]); hp(2, -1, 6, 1, B[2]); hp(2, 0, 3, 1, B[3]); hp(1, 1, 2, 2, B[3]); hp(8, 1, 2, 3, B[1]); hp(4, -2, 2, 1, B[3]);
       if (dir === 0) { R(g, hx, hy + 4, 10, 1, B[1]); R(g, hx + 1, hy + 4, 7, 1, B[0]); } else if (side) { hp(7, 3, 6, 1, B[2]); hp(6, 4, 7, 1, B[0]); }
     }
+    kit.onHead(hp);
   }
-  const CW = 26, CH = 34, CX = 5, CY = 8;   // a frame, and where the 16 by 24 cell sits in it
+  const CW = 36, CH = 42, CX = 10, CY = 15;   // a frame, and where the 16 by 24 cell sits in it
   const sheets = new Map(), looks = new WeakMap();
   /** Every frame of one look: stand and two strides, then the same with eyes shut. */
   function sheetFor(sp) {
@@ -1232,7 +1346,8 @@ window.QT_ART = (() => {
       for (let dir = 0; dir < 4; dir++) for (let f = 0; f < 6; f++) {
         const one = cvs(CW, CH);
         drawChar(one.getContext('2d', { willReadFrequently: true }), CX, CY, who, dir, f % 3, f > 2);
-        g.drawImage(pool(selout(one), CX + 8, CY + 22.5, sp.size === 'd' || sp.size === 'l' ? 8 : 6.5, 2.2), f * CW, dir * CH);
+        selout(one); if (sp.tattoo) aura(one, mix(sp.tattoo, '#f4e0ff', 0.35), sp.tattoo);
+        g.drawImage(pool(one, CX + 8, CY + 22.5, sp.size === 'xl' ? 9.5 : sp.size === 'd' || sp.size === 'l' ? 8 : 6.5, 2.2), f * CW, dir * CH);
       }
       sheets.set(key, c);
     }
@@ -1242,6 +1357,9 @@ window.QT_ART = (() => {
   function blitChar(g, sp, dir, f, px, py, scale = 1) {
     const c = sheetFor(sp), blink = !still && !f && dir !== 3 && (performance.now() + (hash(sp.top + sp.hair + sp.skin) % 3400)) % 3400 < 130;
     g.drawImage(c, (f + (blink ? 3 : 0)) * CW, dir * CH, CW, CH, Math.round(px - CX * scale), Math.round(py - (CY + 8) * scale), CW * scale, CH * scale);
+    const T = still ? 900 : performance.now(), dot = (x, y, w, hh, col) => R(g, Math.round(px) + Math.round(x) * scale, Math.round(py) + Math.round(y) * scale, w * scale, hh * scale, col);
+    if (sp.moth) { const a = T / 620, x = 8 + Math.cos(a) * 12, y = -13 + Math.sin(a * 1.7) * 4, up = Math.floor(T / 90) & 1; dot(x, y, 1, 2, '#8a7660'); if (up) { dot(x - 2, y - 1, 2, 2, '#f2e6c4'); dot(x + 1, y - 1, 2, 2, '#d8c79c'); } else { dot(x - 2, y + 1, 2, 1, '#f2e6c4'); dot(x + 1, y + 1, 2, 1, '#d8c79c'); } }
+    if (sp.parasol && !still) { const k = (T / 1500) % 1, x = dir === 1 ? -4 : dir === 2 ? 19 : dir === 3 ? -3 : 19; if (k < 0.55) dot(x, -2 + (k / 0.55) ** 2 * 16, 1, 2, '#6a5f94'); } // it has not rained
   }
 
   // A face for talking to, from the same fields as the figure, so everybody has
@@ -1258,20 +1376,32 @@ window.QT_ART = (() => {
     const [hr, hg, hb] = rgb(sp.hair), old = Math.max(hr, hg, hb) - Math.min(hr, hg, hb) < 16 && hr > 110;
     const eye = ['#5a8a4a', '#4a7ab8', '#7a5030', '#6a5a9a', '#3f8a8a'][(r() * 5) | 0], nose = r(), freck = r() < 0.3 && !old;
     const cy = small ? 26 : 23, rx = broad ? 13.4 : small ? 13 : 12.2, ry = small ? 12 : 13;
-    const lit = (ramp, x, y, k, base = 2.2) => pick4(ramp, base - (x - 24) * 0.05 - (y - cy) * 0.03 - (k > 0.86 && x > 24 ? 0.7 : 0));
+    const lit = (ramp, x, y, k, base = 2.2) => pick4(ramp, base - 0.15 + Math.max(0, 1 - Math.hypot((x - 18) / 8, (y - cy + 7) / 7)) * 1.5 - Math.max(0, (x - 28) / 9) * 1.1 - (k > 0.84 && x > 24 ? 0.7 : 0));
+    if (sp.parasol) { // the underside of it, behind her
+      blob(g, 31, 15, 23, 18, (x, y, k) => { const a = Math.atan2((y - 15) / 18, (x - 31) / 23), rib = Math.abs(((a / 0.785 + 8.5) % 1) - 0.5); return x > 47 || x < 0 || y < 0 ? null : k > 0.9 ? SILK[3] : rib < 0.05 ? SILK[0] : x + y < 40 ? '#5a5074' : SILK[2]; });
+      for (const [x, y, n] of [[13, 27, 3], [43, 30, 4], [38, 32, 2]]) R(g, x, y, 1, n, SILK[1]);
+    }
+    if (sp.club) { R(g, 40, 8, 5, 40, BONE[2]); R(g, 40, 8, 1, 40, BONE[3]); R(g, 44, 8, 1, 40, BONE[1]); blob(g, 39, 6, 4, 4.4, (x, y) => (x + y < 44 ? BONE[3] : BONE[2])); blob(g, 45, 6, 3.6, 4.4, (x, y) => (x > 47 ? null : x + y < 50 ? BONE[2] : BONE[1])); R(g, 42, 3, 1, 4, BONE[0]); R(g, 41, 20, 1, 6, BONE[1]); }
     if (sp.wings) for (const m of [-1, 1]) { blob(g, 24 + m * 17, 30, 7, 11, (x, y, k) => (k > 0.72 ? '#8fd0ea' : (x + y) % 5 === 0 ? '#ffd3ec' : '#d8f7ff')); }
     if (cut === 'long') { blob(g, 24, cy + 6, rx + 3.4, 19, (x, y, k) => lit(H, x, y, k, 1.7)); }
     if (cut === 'bun') blob(g, 24, cy - 14, 6, 5, (x, y, k) => lit(H, x, y, k, 2.4));
     // shoulders and neck
     const sw = broad ? 21 : small ? 14 : 17;
-    blob(g, 24, 51, sw, 13, (x, y, k) => (y > 47 ? null : pick4(T, 2.3 - (x - 24) * 0.055 - (k > 0.85 && x > 24 ? 0.6 : 0))));
+    blob(g, 24, 51, sw, 13, (x, y, k) => (y > 47 ? null : pick4(T, 2 + (x < 22 && k > 0.62 && k < 0.88 ? 0.8 : 0) - (x > 29 && k > 0.45 ? 0.9 : 0))));
     R(g, 20, cy + 9, 8, 8, K[1]); R(g, 20, cy + 9, 3, 8, K[2]);
     if (sp.robe) { for (let i = 0; i < 6; i++) { R(g, 17 + i, 40 + i, 3, 2, T[3]); R(g, 28 - i, 40 + i, 3, 2, T[1]); } }
     else if (sp.apron) { R(g, 15, 42, 18, 6, '#fbf3df'); R(g, 31, 42, 2, 6, '#dccdc8'); R(g, 16, 38, 2, 5, '#fbf3df'); R(g, 30, 38, 2, 5, '#dccdc8'); }
     else { R(g, 18, 39, 12, 2, T[3]); R(g, 19, 41, 10, 1, T[1]); }
+    if (sp.club) { for (const [x, m] of [[6, 1], [36, -1]]) { R(g, x, 41, 7, 7, T[m > 0 ? 3 : 1]); R(g, x, 44, 7, 1, T[0]); } for (let i = 0; i < 8; i++) R(g, 16 + i * 2, 41 + i, 3, 2, T[0]); R(g, 21, 44, 2, 2, GOLD); for (const [x, y] of [[28, 44], [30, 45], [32, 44], [31, 46]]) R(g, x, y, 1, 1, '#6fb4e8'); }
+    if (sp.mould) { R(g, 17, 37, 14, 3, '#fffdf6'); for (let x = 17; x < 31; x += 2) R(g, x, 40, 1, 1, '#fffdf6'); for (const [x, y, c] of [[12, 43, 1], [13, 44, 0], [34, 42, 1], [28, 45, 0], [20, 44, 1]]) R(g, x, y, 1, 1, c ? '#8f8690' : '#4a4350'); }
+    if (sp.cloak) { const C = tones(sp.cloak); for (let i = 0; i < 8; i++) { R(g, 9 + i, 39 - (i >> 1), 5, 9 + (i >> 1), C[i < 4 ? 2 : 3]); R(g, 34 - i, 39 - (i >> 1), 5, 9 + (i >> 1), C[i < 4 ? 1 : 2]); } for (let y = 38; y < 48; y += 2) { R(g, 20, y, 1, 1, C[3]); R(g, 27, y, 1, 1, C[1]); } }
+    if (sp.rig) for (const x of [16, 31]) { R(g, x, 37, 2, 11, '#5d5f74'); R(g, x, 37, 1, 11, '#9a9cb4'); R(g, x, 42, 2, 1, GOLD); }
+    if (sp.hunch) { R(g, 15, 43, 5, 4, mix(sp.top, '#a08a6c', 0.5)); for (const [x, y] of [[14, 43], [20, 45], [17, 42], [16, 47]]) R(g, x, y, 1, 1, '#d8c8a4'); }
+    if (sp.glasses) { for (let i = 0; i < 7; i++) { R(g, 15 + i, 38 + i, 3, 4, '#e8dcc0'); R(g, 31 - i, 38 + i, 3, 4, '#c8b8a4'); } R(g, 15, 38, 1, 1, GOLD); R(g, 33, 38, 1, 1, GOLD); }
     // ears, then the head
     for (const m of [-1, 1]) {
-      if (sp.ears) for (let i = 0; i < 9; i++) R(g, Math.round(24 + m * (rx - 1 + i * 0.95) - (m < 0 ? 1 : 0)), Math.round(cy + 1 - i * 0.85), 2, Math.max(1, 6 - (i * 0.6 | 0)), i < 4 && i > 0 ? mix(sp.skin, '#e0607a', 0.25) : K[m < 0 ? 2 : 1]);
+      if (sp.horns) for (let i = 0; i < 9; i++) R(g, Math.round(24 + m * (rx - 1 + i) - (m < 0 ? 1 : 0)), Math.round(cy - 1 + i * 0.7), 2, 5 - (i > 6 ? 2 : 0), i > 1 && i < 6 && m ? mix(sp.skin, '#e0607a', 0.18) : K[m < 0 ? 2 : 1]);
+      else if (sp.ears) for (let i = 0; i < 9; i++) R(g, Math.round(24 + m * (rx - 1 + i * 0.95) - (m < 0 ? 1 : 0)), Math.round(cy + 1 - i * 0.85), 2, Math.max(1, 6 - (i * 0.6 | 0)), i < 4 && i > 0 ? mix(sp.skin, '#e0607a', 0.25) : K[m < 0 ? 2 : 1]);
       else blob(g, 24 + m * rx, cy + 2, 2.6, 3.4, () => K[m < 0 ? 2 : 1]);
     }
     blob(g, 24, cy, rx, ry, (x, y, k) => lit(K, x, y, k, 2.15));
@@ -1312,7 +1442,18 @@ window.QT_ART = (() => {
     if (sp.shades) { R(g, 13, ey - 1, 22, 2, '#2b2140'); for (const x of [14, 26]) { R(g, x, ey - 1, 8, 6, '#2b2140'); R(g, x + 1, ey, 3, 1, '#8f86c8'); R(g, x + 1, ey + 1, 1, 2, '#6a5fa8'); } }
     if (sp.hat === 'straw') { const B = PAL.thatch; blob(g, 24, cy - 10, 11, 9, (x, y) => (y > cy - 7 ? null : (x + y) % 3 === 0 ? B[2] : x < 21 ? B[4] : x > 30 ? B[2] : B[3])); R(g, 13, cy - 9, 22, 2, '#c8584a'); blob(g, 24, cy - 6, 22, 3.2, (x, y, k) => (y > cy - 5 ? B[1] : (x + y * 2) % 5 === 0 ? B[2] : x < 24 ? B[4] : B[3])); }
     if (sp.hat === 'cap') { const B = tones(sp.hatCol || '#c2452f'); blob(g, 24, cy - 7, rx + 1.6, 10, (x, y, k) => (y > cy - 5 ? null : x === 24 || edge(x - 24) === 7 ? B[1] : lit(B, x, y, k, 2.4))); blob(g, 25, cy - 4, 14, 2.6, (x, y) => (y > cy - 4 ? B[0] : B[2])); R(g, 23, cy - 18, 3, 2, B[3]); }
+    if (sp.glasses) { for (const x of [14, 27]) { R(g, x, ey - 2, 7, 1, GOLD); R(g, x, ey + 6, 7, 1, '#b98f3c'); R(g, x - 1, ey - 1, 1, 7, GOLD); R(g, x + 7, ey - 1, 1, 7, '#b98f3c'); R(g, x + 5, ey, 1, 2, '#e4fbff'); } R(g, 22, ey, 4, 1, GOLD); blob(g, 36, ey - 7, 4, 4, (x, y, k) => (k > 0.55 ? GOLD : x + y < 36 + ey - 7 ? '#d6f8ff' : '#6fd8f0')); R(g, 35, ey - 3, 1, 2, GOLD); } // and one of the spare lenses, slid up
+    if (sp.horns) for (const m of [-1, 1]) for (let i = 0; i < 13; i++) { const x = 24 + m * (5 + Math.sin(i / 5) * 5), y = cy - 10 - i, n = i > 9 ? 2 : i > 5 ? 3 : 4; R(g, Math.round(x - n / 2), Math.round(y), n, 1, i % 3 === 0 ? BONE[0] : BONE[m < 0 ? 2 : 1]); if (i % 3) R(g, Math.round(x - n / 2), Math.round(y), 1, 1, BONE[3]); }
+    if (sp.hunch) { // the hood, which has never sat straight
+      blob(g, 24, cy + 1, rx + 5, ry + 6, (x, y, k) => { const q = ((x - 24) / (rx - 0.5)) ** 2 + ((y - cy - 3) / (ry - 1)) ** 2; return y > 44 || q < 1 ? null : q < 1.22 ? T[0] : (x * 2 + (y >> 2)) % 13 === 0 ? T[1] : lit(T, x, y, k, 2.1); });
+      blob(g, 39, cy - 16, 6, 4, (x, y) => (y < 0 ? null : T[y < cy - 16 ? 2 : 1])); R(g, 43, cy - 14, 3, 6, T[1]); R(g, 36, cy - 14, 5, 1, T[0]);
+    }
     selout(one);
+    if (sp.tattoo) { // the Forest's marks, each in its own small light
+      const ink = mix(sp.tattoo, '#f4e0ff', 0.35); for (const [x, y, w, hh] of [[23, cy - 7, 2, 1], [22, cy - 6, 1, 2], [25, cy - 6, 1, 2], [23, cy - 4, 2, 1], [14, cy + 6, 1, 3], [15, cy + 8, 3, 1], [15, cy + 5, 2, 1], [33, cy + 6, 1, 3], [30, cy + 8, 3, 1], [31, cy + 5, 2, 1], [22, cy + 13, 1, 3], [25, cy + 12, 1, 3], [23, cy + 16, 2, 1]]) R(g, x, y, w, hh, ink);
+      aura(one, ink, sp.tattoo);
+    }
+    if (sp.moth) { for (const [x, y, w, hh, c] of [[6, 6, 1, 4, '#8a7660'], [2, 4, 4, 3, '#f2e6c4'], [7, 4, 4, 3, '#d8c79c'], [3, 7, 3, 2, '#d8c79c'], [7, 7, 3, 2, '#c0ab84'], [3, 5, 1, 1, '#8a7660'], [9, 5, 1, 1, '#8a7660'], [5, 3, 1, 1, '#8a7660'], [7, 3, 1, 1, '#8a7660']]) R(g, x, y, w, hh, c); }
     // a plain warm ground behind, darker to one side
     const c = cvs(48, 48), G = c.getContext('2d'), bg = mix('#f4dcae', sp.top, 0.22);
     for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x += 1) R(G, x, y, 1, 1, Math.hypot(x - 17, y - 15) < 21 + rnd2(x, y) * 3 ? mix(bg, '#fff6dc', 0.4) : x + y > 74 + rnd2(y, x) * 4 ? mix(bg, '#6a4a80', 0.2) : bg);
