@@ -514,7 +514,7 @@ windows come on.
 | Iter | Under the parasol, sunglasses on, facing away from the light | Her sheet |
 | Lark | Counting squirrels. There are five. One is on Pudge | Her sheet |
 | Pudge | On guard, facing us, with both hands on the club. Now and then he puts it over his shoulder, and looks about him | His sheet |
-| Winkel | Writing a note on the golem's leg | His sheet |
+| Winkel | At the left end, writing a note. His golem is behind the fire | His sheet |
 
 Nobody speaks. All six are here even though they are not together in the story:
 this is a picture of the party, not a place in the world. Ember was in it until
