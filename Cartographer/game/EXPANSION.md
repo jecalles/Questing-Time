@@ -507,6 +507,9 @@ can play it and the address does not change.
 
 - There is nothing to build. The game is plain files, so the project serves this
   folder as it is, without `tools/` and the plans.
+- `index.html` has no doctype, character set or viewport line of its own. The
+  artifact page adds them, and so does `tools/serve.mjs`. Here it needs them
+  written in, or a phone shows the whole thing tiny.
 - Somebody with access to the domain has to add the DNS record that Vercel asks
   for.
 - **Other players will not appear there as it stands.** Seeing who else is in the
