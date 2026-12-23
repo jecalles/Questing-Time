@@ -253,8 +253,12 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
 
 #veil { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: #120d16; color: var(--parch);
   font-family: var(--flyer); font-style: italic; font-size: 22px; text-align: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity .2s; }
-#veil.on { opacity: 1; }
-#toast { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); z-index: 7; max-width: min(90%, 460px); padding: 6px 12px;
+#veil.on { opacity: 1; pointer-events: auto; }
+#veil-text { max-width: 26em; }
+#veil-more { position: absolute; left: 0; right: 0; bottom: 24px; font-style: normal; color: var(--butter); animation: nod 1s steps(2) infinite; }
+#toast.in { animation: arrive .18s ease-out; }
+@keyframes arrive { from { opacity: 0; transform: translate(-50%, -8px); } }
+#toast { cursor: pointer; position: absolute; left: 50%; top: 52px; transform: translateX(-50%); z-index: 7; max-width: min(90%, 460px); padding: 6px 12px;
   background: var(--parch); color: var(--parch-ink); border-radius: 4px; text-align: center; box-shadow: 0 3px 0 rgba(0, 0, 0, .4); }
 
 .pad { display: none; position: absolute; z-index: 2; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom, 0px)); pointer-events: none; opacity: .74; justify-content: space-between; align-items: flex-end; gap: 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -304,7 +308,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
   .hud .me button { padding: 3px 7px; }
 }
 @media (max-height: 520px) and (min-width: 621px) { .mirror .figure { width: 96px; height: 120px; } .mirror .bust .face { width: 64px; height: 64px; } .panel.creator { grid-template-columns: 130px minmax(0, 480px); } }
-@media (prefers-reduced-motion: reduce) { #dlg-more, .die.boom { animation: none; } .bar i, #veil { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #dlg-more, #veil-more, #toast.in, .die.boom { animation: none; } .bar i, #veil { transition: none; } }
 </style>
 
 <main class="stage" id="stage">
@@ -342,7 +346,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
       <button type="button" id="btn-a" aria-label="Act">A</button>
     </div>
   </div>
-  <div id="veil"><span id="veil-text"></span></div>
+  <div id="veil"><span id="veil-text" role="status"></span><span id="veil-more" aria-hidden="true" hidden>▼</span></div>
 </main>
 <script src="art.js"></script>
 <script src="rules.js"></script>

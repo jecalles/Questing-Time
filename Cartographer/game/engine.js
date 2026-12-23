@@ -39,7 +39,18 @@
     for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid);
     return n;
   }
-  const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? Math.min(ms, 60) : ms));
+  const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? Math.min(ms, 60) : ms)); // for movement. For words, use `reading`
+  /** How long some words need, in milliseconds, for somebody who is not in a hurry. */
+  const timeFor = (text) => 1500 + text.length * 75;
+  /** Leave words up until they have been read, or until Space or a tap on `el`. */
+  function reading(text, el, pace = 1) {
+    return new Promise((res) => {
+      const from = performance.now(), end = () => { clearTimeout(t); el.removeEventListener('pointerdown', skip); if (advance === skip) advance = null; res(); };
+      const skip = () => { if (performance.now() - from > 300) end(); }; // not with the press that began it
+      const t = setTimeout(end, timeFor(text) * pace);
+      el.addEventListener('pointerdown', skip); advance = skip;
+    });
+  }
   // ================================================================= words
   /** An amount in coppers, as coins: [['gold', 4], ['silver', 2]]. */
   function change(c) {
@@ -328,19 +339,25 @@
     P.dir = dir;
     const nx = P.x + DIRS[dir][0], ny = P.y + DIRS[dir][1], c = cell(cur, nx, ny);
     if (solid(c) || npcAt(cur, nx, ny)) {
-      if (c && c.bump && !gone(c) && performance.now() - lastBump > 1800) { lastBump = performance.now(); SND.fx('bump'); const b = behind(cur, nx, ny).length ? 'There is a light under the door. You could knock.' : (cur.bumps || {})[c.bump] || 'Not this way.'; toast(b.say || b); pencil(b.mark); learn(b.learn); }
+      if (c && c.bump && !gone(c) && performance.now() - lastBump > 1800) { lastBump = performance.now(); SND.fx('bump'); const b = behind(cur, nx, ny).length ? 'There is a light under the door. You could knock.' : (cur.bumps || {})[c.bump] || 'Not this way.'; toast(b.say || b, true); pencil(b.mark); learn(b.learn); }
       return;
     }
     P.moving = true; P.tx = nx; P.ty = ny;
     SND.foot(c.g, cur.echo);
   }
   async function warp(wp) { busy = true; await cross(wp); save(); busy = false; if (cur.enter) script(cur.enter); }
+  const crossed = new Set();
   async function cross(wp) {
     const veil = $('#veil'), note = journey(placeOf(S.map), placeOf(wp.to), W.maps[wp.to], wp.rail), words = (wp.travel || '') + note;
     SND.fx(wp.rail ? 'depart' : words ? 'road' : 'door');
     veil.classList.add('on');
     await wait(220);
-    if (words) { $('#veil-text').textContent = words.trim(); await wait(note ? 1900 : 1100); $('#veil-text').textContent = ''; }
+    if (words) {
+      const text = words.trim(), again = crossed.has(wp.travel); crossed.add(wp.travel); // a road you know needs only a glance
+      $('#veil-text').textContent = text; $('#veil-more').hidden = false;
+      await reading(text, veil, again ? 0.5 : 1);
+      $('#veil-text').textContent = ''; $('#veil-more').hidden = true;
+    }
     placePlayer(wp.to, wp.x, wp.y, wp.dir);
     veil.classList.remove('on');
     await wait(160);
@@ -448,11 +465,28 @@
   /** The buttons under your thumbs go away when a box opens, so nothing would say they had been let go. */
   const letGo = () => { for (const k of [0, 1, 2, 3]) held[k] = false; };
 
-  function toast(text) {
-    const tEl = $('#toast'), now = performance.now();
-    // several things said in the same moment share one toast
-    tEl.textContent = !tEl.hidden && now - toast.at < 80 ? `${tEl.textContent} ${text}` : text; tEl.hidden = false; toast.at = now;
-    clearTimeout(toast.t); toast.t = setTimeout(() => { tEl.hidden = true; }, 3400);
+  // Things said in passing, one after another. Each stays up for as long as it takes to read, and the
+  // time goes slowly while there is a conversation to read as well, and stops where it cannot be seen.
+  let notes = [], noteUp = null;
+  /** `now` is for what you have just walked into: it does not wait its turn, and only the last one matters. */
+  function toast(text, now) {
+    const at = performance.now(), last = notes[notes.length - 1];
+    if (notes.some((n) => n.text === text)) return;
+    if (now) { notes = notes.filter((n) => !n.now); notes.unshift({ text, now, at, up: 0 }); }
+    else if (last && !last.now && at - last.at < 80 && last.text.length + text.length < 150) last.text += ` ${text}`; // said in the same moment
+    else notes.push({ text, at, up: 0 });
+  }
+  function showNotes(dt) {
+    const el = $('#toast'), hide = mode === 'title' || mode === 'map' || $('#veil').classList.contains('on');
+    if (mode === 'title') notes = [];
+    const n = hide ? null : notes[0];
+    if (n && n === noteUp && n.shown === n.text) {
+      n.up += dt * 1000 * (dlg.hidden ? 1 : 0.4);
+      if (n.up > timeFor(n.text) + 800) { notes.shift(); el.hidden = true; noteUp = null; }
+      return;
+    }
+    el.hidden = !n; noteUp = n || null;
+    if (n) { el.textContent = n.shown = n.text; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
   }
   // The status bar says things in small pictures. `words` is what each one means, for a pointer resting on it and for a screen reader.
   const drawn = {};
@@ -776,9 +810,17 @@
     const boxes = { a: dieEl('', 4), b: dieEl('', 4) }, vs = h('div', { class: 'vs', text: 'against' });
     const tray = h('div', { class: 'tray', hidden: true }, boxes.a.el, vs, boxes.b.el);
     const acts = h('div', { class: 'acts' });
-    const log = (t) => { logEl.prepend(h('p', { text: t })); while (logEl.children.length > 3) logEl.lastChild.remove(); };
+    let said = '';
+    /** Give whoever is playing time for the last line. Fights go at a quicker pace than walks. */
+    const read = () => {
+      if (!said) return null;
+      acts.replaceChildren(h('button', { type: 'button', class: 'quiet', text: 'Go on', onclick: () => { if (advance) advance(); } })); refocus();
+      return reading(said, panel, 0.55).then(() => { said = ''; acts.replaceChildren(); });
+    };
+    const log = (t) => { said = t; logEl.prepend(h('p', { text: t })); while (logEl.children.length > 3) logEl.lastChild.remove(); };
     const play = async (events) => {
-      for (const e of events) {
+      for (const [i, e] of events.entries()) {
+        if (i) await read(); // on a phone each line takes the place of the last
         if (e.roll) {
           const r = e.roll;
           tray.hidden = false;
@@ -798,7 +840,7 @@
       acts.replaceChildren(...opts.map((o) => h('button', { type: 'button', class: o.quiet ? 'quiet' : '', onclick: () => { acts.replaceChildren(); res(o.id); } }, o.label, o.hint ? h('small', { text: o.hint }) : null)));
       refocus();
     });
-    return { logEl, tray, acts, boxes, log, play, pick };
+    return { logEl, tray, acts, boxes, log, read, play, pick };
   }
 
   async function battle(id) {
@@ -831,11 +873,12 @@
             await T.play(r.events); draw();
             if (r.done || f.over()) break;
           }
-        } else { await wait(550); cry('turn'); await T.play(f.enemyTurn()); }
+        } else { await T.read(); cry('turn'); await T.play(f.enemyTurn()); }
         draw();
         mine = !mine;
       }
       const out = f.over();
+      await T.read();
       T.log(out === 'win' ? `${def.name} ${def.yield ? (def.plural ? 'have had enough' : 'has had enough') : (def.plural ? 'are finished' : 'is finished')}.` : 'You go down.');
       SND.fx(out === 'win' ? 'win' : 'lose');
       await T.pick([{ id: 'ok', label: 'Continue' }]);
@@ -866,16 +909,18 @@
       draw();
       let out = null;
       while (!out) {
+        if (round) await T.read();
         T.log(spec.lines[Math.min(round, spec.lines.length - 1)]);
         await T.pick([{ id: 'roll', label: `Roll d${die}` }]);
         const r = roll(die, S.health >= 3 && PROACTIVE[spec.stat] ? -1 : 0);
         total += r.total; round += 1;
         await T.play([{ roll: { la: `Your ${STAT[spec.stat]}`, na: die, a: r }, say: `${r.total} more. ${Math.min(total, spec.target)} of ${spec.target}.` }]);
         if (total >= spec.target) { out = 'win'; break; }
-        await wait(450); cry('turn');
+        await T.read(); cry('turn');
         await T.play(f.enemyTurn());
         if (S.health >= 4) out = 'lose';
       }
+      await T.read();
       T.log(out === 'win' ? 'That does it.' : 'You go down, still talking.');
       SND.fx(out === 'win' ? 'win' : 'lose');
       await T.pick([{ id: 'ok', label: 'Continue' }]);
@@ -917,6 +962,7 @@
         log.textContent = how.say || ['He pours again before you have put it down.', 'He is telling somebody your life story. It is a good one.', 'The table has begun to lean. It is a train. It may be leaning.'][round % 3];
         const over = mine >= spec.target || theirs >= spec.target;
         if (!over) continue;
+        await reading(log.textContent, panel, 0.55);
         const win = mine >= spec.target && (theirs < spec.target || mine >= theirs);
         log.textContent = win ? `${spec.foe} looks at the cup, and then past it, and goes slowly under the table.` : 'You decide to rest your eyes.';
         SND.fx(win ? 'win' : 'lose');
@@ -1023,7 +1069,7 @@
     (W.blanks || []).filter((b) => b.sheet === m.sheet).forEach((b, i) => { const [x, y] = spot(b.at); pins[m.ids.length + i].style.transform = `translate(${x * SC}px, ${y * SC}px) translate(-50%, -50%)`; });
   }
   async function mapScreen() {
-    mode = 'map'; SND.fx('paper'); $('#hud').hidden = true; $('#toast').hidden = true;
+    mode = 'map'; SND.fx('paper'); $('#hud').hidden = true;
     for (const id of cur.place) if (S.marks[id] !== 'ink' && !W.places[id].survey) S.marks[id] = 'ink';
     tagBox.replaceChildren();
     const go = await openPanel('mapp', (el, done, onClose) => {
@@ -1136,7 +1182,7 @@
   const fullSwitch = (after) => h('button', { type: 'button', 'data-k': 'full', 'aria-pressed': String(isFull()), text: isFull() ? 'Leave full screen' : 'Full screen', onclick: async () => { await setFull(!isFull()); after('full'); } });
   const howTo = () => [
     h('dl', { class: 'keys' }, [
-      ['Arrows or WASD', 'Walk. In a list, move up and down it. In the Sheet, up and down scroll.'], ['Space or Enter', 'Talk, read, and say yes.'], ['X or Esc', 'Open the Sheet, or go back.'],
+      ['Arrows or WASD', 'Walk. In a list, move up and down it. In the Sheet, up and down scroll.'], ['Space or Enter', 'Talk, read, say yes, and skip to the end of a journey.'], ['X or Esc', 'Open the Sheet, or go back.'],
       ['M', 'Your map, once you have bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map.'],
     ].flatMap(([k, t]) => [h('dt', { text: k }), h('dd', { text: t })])),
     h('p', { text: 'On a phone, the arrows walk, A is yes and B is the Sheet.' }),
@@ -1532,6 +1578,7 @@
   });
   window.addEventListener('keyup', (e) => { if (e.key === ' ' && e.target && e.target.tagName === 'BUTTON') e.preventDefault(); });
   window.addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (k in KEYDIR) { held[KEYDIR[k]] = false; if (glide) glide.held = false; } });
+  $('#toast').addEventListener('pointerdown', () => { if (noteUp) noteUp.up = Infinity; }); // out of the way
   window.addEventListener('blur', () => { glide = null; for (const k of [0, 1, 2, 3]) held[k] = false; });
   for (const b of document.querySelectorAll('[data-dir]')) {
     const dir = Number(b.dataset.dir);
@@ -1552,7 +1599,7 @@
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     if (mode === 'world') updateWorld(dt);
     if (mode === 'title') LAND.draw(ctx, t, { VW, VH, ...view, still: reduced }); else if (mode === 'battle' && bat) drawBattle(t); else if (mode === 'map' && chart) drawMap(t); else if (cur) drawWorld(t);
-    blink(t); rollOn(dt);
+    blink(t); rollOn(dt); showNotes(dt);
     if (cur && ticks++ % 15 === 0) soundScene();
     requestAnimationFrame(frame);
   }

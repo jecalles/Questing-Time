@@ -166,6 +166,10 @@ Its dice were checked against the vault's Play Card: opposed-roll odds for all
 36 matchups, the DC 5/10/15 odds, the advantage medians and the 20-row
 alignment table all come out the same.
 
+Words that go away by themselves (travel, pop-ups, lines in a fight) stay up for
+as long as they take to read, and Space or a tap moves on. In engine.js use
+`reading()` or `toast()` for them, never `wait()`, which is for movement.
+
 Mark a check or a fight trick `lie: true` if what you say in it is not true. That
 is what Trickster looks for.
 
