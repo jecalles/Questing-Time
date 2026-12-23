@@ -36,10 +36,12 @@ for (const [id, m] of Object.entries(W.maps)) {
       const c = W.legend[ch];
       if (!c) return no(id, `unknown tile "${ch}" at`, x, y);
       if (c.use === 'sign' && !(m.signs || {})[`${x},${y}`]) no(id, 'sign with no text at', x, y);
+      if (c.use === 'door') { const d = (m.doors || {})[`${x},${y}`]; if (!d) no(id, 'door with nobody behind it at', x, y); else if (d !== 'missed' && !W.doors[d]) no(id, 'door to nobody in doors:', d); }
       if (c.use && c.use !== 'sign' && !W.uses[c.use]) no(id, 'nothing in uses for', c.use);
     });
   });
   for (const k of Object.keys(m.signs || {})) if ((at(...xy(k)) || {}).use !== 'sign') no(id, 'sign text with no sign at', k);
+  for (const k of Object.keys(m.doors || {})) if ((at(...xy(k)) || {}).use !== 'door') no(id, 'somebody is behind a door that is not there, at', k);
   for (const [k, wp] of Object.entries(m.warps || {})) {
     const to = W.maps[wp.to];
     if (solid(...xy(k))) no(id, 'exit on a solid tile at', k);
@@ -143,5 +145,7 @@ for (const k of text.matchAll(/\.quests\.(\w+)/g)) if (!W.quests[k[1]]) no('a co
 const cited = new Set([...text.matchAll(/src: (?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/g)].map((k) => (k[1] || k[2]).replace(/\\'/g, "'").split('#')[0]));
 for (const f of cited) if (!existsSync(join(vault, f))) no('cited but not in the vault:', f);
 
+const john = W.npcs.filter((n) => n.john).map((n) => n.name);
+if (john.length) console.log(`  waiting for John to look at: ${john.join(', ')}`);
 console.log(`${Object.keys(W.maps).length} maps, ${W.npcs.length} people, ${answers} answers, ${quotes} quotes checked, ${cited.size} vault pages cited, ${bad} problem${bad === 1 ? '' : 's'}`);
 process.exit(bad ? 1 : 0);

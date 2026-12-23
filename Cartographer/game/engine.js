@@ -84,7 +84,8 @@
       for (const r of m.rows) if (r.length !== w) console.warn(`map ${id}: ragged row`);
       const cells = m.rows.map((r) => [...r.padEnd(w, ' ')].map((ch) => {
         if (!W.legend[ch]) { console.warn(`map ${id}: unknown tile "${ch}"`); return W.legend[' ']; }
-        return W.legend[ch];
+        const c = W.legend[ch];
+        return c.or && !art[c.g] ? { ...c, g: c.or } : c; // art.js does not have this one yet
       }));
       maps[id] = { ...m, id, w, h: m.rows.length, cells, npcs: W.npcs.filter((n) => n.map === id).map((n) => ({ def: n, x: n.x, y: n.y, dir: n.dir || 0 })) };
     }
@@ -115,12 +116,23 @@
   }
   /** You are standing in these. They go on in ink. */
   function ink(ids) {
-    const fresh = ids.filter((id) => S.marks[id] !== 'ink'), was = S.marks[ids[0]];
+    const fresh = ids.filter((id) => S.marks[id] !== 'ink' && !W.places[id].survey), was = S.marks[fresh[0]];
     for (const id of fresh) S.marks[id] = 'ink';
     if (!fresh.length || !has('map')) return;
-    const id = ids[0], P0 = W.places[id];
+    const id = fresh[0], P0 = W.places[id];
     const out = was === 'pencil' && P0.sheet === 'shire' ? CHART.km(CHART.pencilled(id, at(id)), at(id)) : 0;
     SND.fx('ink'); toast(`You ink in ${named(id)}.${out ? ` It is ${out.toFixed(1)} km from where they said.` : ''}`);
+  }
+  /** Nobody else has mapped this, so walking here does not ink it. You say whether it goes on: 'ink', or 'off'. */
+  async function survey(id) {
+    if (!has('map') || S.marks[id] === 'ink' || S.marks[id] === 'off') return;
+    await say('', `The official map has nothing here. This is ${named(id)}. You have a pencil, and ink.`, '', null);
+    const o = await choose([{ label: 'Draw it.', mark: 'ink' }, { label: 'Leave it off.', mark: 'off' }]);
+    draw(id, o.mark);
+  }
+  function draw(id, mark) {
+    S.marks[id] = mark; SND.fx(mark === 'ink' ? 'ink' : 'paper'); save();
+    toast(mark === 'ink' ? `You draw in ${named(id)}. Anyone who sees your map can find it now.` : `You leave ${named(id)} off. You know where it is.`);
   }
   const named = (id) => W.places[id].name.replace(/^The /, 'the ');
   const listed = (a) => (a.length < 2 ? a[0] : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
@@ -476,6 +488,8 @@
     reach(id, stage) { if (S.quests[id] > 0 && S.quests[id] < stage) S.quests[id] = stage; },
     take(id) { S.items[id] = Math.max(0, (S.items[id] || 0) - 1); },
     has: (id) => has(id),
+    /** Whose door you are facing, from the map's `doors`. */
+    door: () => (cur.doors || {})[`${P.x + DIRS[P.dir][0]},${P.y + DIRS[P.dir][1]}`],
     carriedOut(map, x, y, dir) { S.health = 2; placePlayer(map, x, y, dir); refreshHud(); },
     async travel(map, x, y, dir, text) { dlg.hidden = true; await cross({ to: map, x, y, dir, travel: text }); },
   };
@@ -517,6 +531,7 @@
       if (st.battle) { dlg.hidden = true; const r = await battle(st.battle); await run(r === 'win' ? st.win : st.lose, npc); continue; }
       if (st.sum) { dlg.hidden = true; const r = await wearDown(st.sum); await run(r === 'win' ? st.win : st.lose, npc); continue; }
       if (st.ask) { dlg.hidden = true; await askAbout(npc); dlg.hidden = false; continue; }
+      if (st.survey) { await survey(st.survey); continue; }
       if (st.shop) { dlg.hidden = true; await shop(st.shop); continue; }
       if (st.open === 'board') { dlg.hidden = true; await board(); continue; }
       if (st.open && st.open.startsWith('codex')) { dlg.hidden = true; await menu('codex'); continue; }
@@ -682,6 +697,7 @@
   let chart = null;
   const pinBox = $('#pins');
   const NEAR = 3600, BESIDE = 2300; // metres you can see round a place, and either side of a road you walked
+  const BLOCK = 230; // metres of street you can draw from one spot
 
   /** Where a mark sits on its sheet, in metres. Pencil is a little out. */
   const markAt = (id) => (S.marks[id] === 'pencil' && W.places[id].sheet === 'shire' ? CHART.pencilled(id, at(id)) : at(id));
@@ -691,11 +707,11 @@
     const g = c.getContext('2d'), img = g.createImageData(w, hh);
     // Only the Shire fills in as you walk it. What the City sheet leaves out, the Red Line, has to be drawn by hand.
     CHART.paint(sheet, img.data, {
-      near: sheet === 'city' ? [] : Object.keys(S.marks).filter((id) => S.marks[id] === 'ink' && W.places[id].sheet === sheet).map((id) => [at(id), NEAR]),
+      near: Object.keys(S.marks).filter((id) => S.marks[id] === 'ink' && W.places[id].sheet === sheet && (sheet === 'shire' || W.places[id].survey)).map((id) => [at(id), sheet === 'shire' ? NEAR : BLOCK]),
       along: S.walked.map((k) => k.split('-')).filter(([a, b]) => W.places[a] && W.places[b] && W.places[a].sheet === sheet).map(([a, b]) => [at(a), at(b), BESIDE]),
     });
     g.putImageData(img, 0, 0);
-    const ids = Object.keys(W.places).filter((id) => W.places[id].sheet === sheet && S.marks[id]);
+    const ids = Object.keys(W.places).filter((id) => W.places[id].sheet === sheet && S.marks[id] && S.marks[id] !== 'off');
     chart = { sheet, pic: c, w, h: hh, ids, x: null, y: null, tx: 0, ty: 0, sel: null, drag: null };
     pinBox.replaceChildren(...ids.map((id) => h('button', { type: 'button', tabindex: -1, 'data-id': id, class: `pin ${S.marks[id]}`, text: W.places[id].name })),
       ...(W.blanks || []).filter((b) => b.sheet === sheet).map((b) => h('span', { class: 'pin blank', text: b.text })));
@@ -737,7 +753,7 @@
   }
   async function mapScreen() {
     mode = 'map'; SND.fx('paper'); $('#hud').hidden = true; $('#toast').hidden = true;
-    for (const id of cur.place) if (S.marks[id] !== 'ink') S.marks[id] = 'ink';
+    for (const id of cur.place) if (S.marks[id] !== 'ink' && !W.places[id].survey) S.marks[id] = 'ink';
     tagBox.replaceChildren();
     const go = await openPanel('mapp', (el, done, onClose) => {
       onClose(() => done());
@@ -765,6 +781,7 @@
         if (sure && !here && !cur.outdoor) lines.push('Step outside first.');
         el.replaceChildren(h('h2', { text: p.name }), ...lines.map((t) => h('p', { text: t })), h('div', { class: 'acts' },
           can ? h('button', { type: 'button', text: 'Walk there', onclick: () => done(id) }) : null,
+          p.survey && sure ? h('button', { type: 'button', class: 'quiet', text: 'Scrape it off', onclick: () => { draw(id, 'off'); const s = chart.sheet; chart = null; list(s); } }) : null,
           h('button', { type: 'button', class: can ? 'quiet' : '', text: 'Back to the map', onclick: () => { SND.fx('back'); list(chart.sheet, id); } })));
         onClose(() => { SND.fx('back'); list(chart.sheet, id); });
         refocus();

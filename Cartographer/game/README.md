@@ -52,6 +52,17 @@ now that is a camp past the goose lake. They belong to their players, so:
 **After a session,** open world.js, change where people are in `stands`, and
 bring `maps.camp` (or a new map) and the `party` list up to date.
 
+## The Red Line
+
+Nobody has mapped it, so walking there does not ink it. A place with
+`survey: true` asks you to draw it or leave it off, through a `{ survey: 'id' }`
+step in its map's `enter`. `S.marks` then holds `'ink'` or `'off'`.
+
+- A map's `doors` says who is behind each door tile.
+- `or` in the legend is what to draw until `art.js` has the first choice.
+- `john: true` on a person means the GM has not agreed to them yet.
+  `check-world.mjs` lists them each time it runs.
+
 ## After each session
 
 ```bash

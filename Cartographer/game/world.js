@@ -100,6 +100,8 @@ window.QT_WORLD = (() => {
       text: 'A stimulant. Starts as a sugary drink. Only bites on Munchkin blood.' },
     egg: { name: 'Goose egg', kind: 'job', made: true,
       text: 'The size of a bucket. Warm, if you keep it inside your coat.' },
+    parcel: { name: 'Butcher\'s parcel', kind: 'job', made: true,
+      text: 'Good meat, in brown paper, with a bow. It will not be good tomorrow.' },
     squash: { name: 'Sack of squash', kind: 'job', made: true,
       text: 'The one crop the last farm grows. A goose could eat a sack of it, and would like to.' },
   };
@@ -243,6 +245,17 @@ window.QT_WORLD = (() => {
     'i': { g: 'grass', solid: true, use: 'heaps' },
     'P': { g: 'darkturf', solid: true, use: 'darkturf' }, 'z': { g: 'grass', o: 'reeds', solid: true },
     'U': { g: 'road', solid: true, bump: 'coast' },
+    // the Red Line. `or` is what to draw until art.js has the first choice.
+    'º': { g: 'cobble2' }, 'ρ': { g: 'rlstreet', or: 'cobble2' },
+    'ς': { g: 'roof_rl1', or: 'roof_faded', solid: true }, 'υ': { g: 'roof_rl2', or: 'roof_pink', solid: true },
+    'χ': { g: 'wall_shop', or: 'wall_window', solid: true }, 'α': { g: 'rlstreet', or: 'cobble2', o: 'awning_butcher', solid: true },
+    'Δ': { g: 'door', solid: true, use: 'door' }, 'ζ': { g: 'rlstreet', or: 'cobble2', o: 'sign', solid: true, use: 'sign' },
+    'ψ': { g: 'rlstreet', or: 'cobble2', o: 'sugarheap', solid: true, use: 'sugar' }, 'Ψ': { g: 'rlstreet', or: 'cobble2', o: 'lamp', solid: true },
+    'φ': { g: 'rlstreet', or: 'cobble2', o: 'feasttable', solid: true, use: 'feast' }, 'Φ': { g: 'rlstreet', or: 'cobble2', solid: true, use: 'feast' },
+    'ξ': { g: 'rlstreet', or: 'cobble2', o: 'well', solid: true, use: 'well' }, 'Ξ': { g: 'rlstreet', or: 'cobble2', solid: true, use: 'well' },
+    'ω': { g: 'rlstreet', or: 'cobble2', o: 'handcart', solid: true }, 'Ω': { g: 'rlstreet', or: 'cobble2', solid: true },
+    'β': { g: 'rlstreet', or: 'cobble2', o: 'bread', solid: true, counter: true }, 'κ': { g: 'rlstreet', or: 'cobble2', o: 'candles', solid: true, counter: true },
+    'ε': { g: 'rlstreet', or: 'cobble2', o: 'crate', solid: true }, 'ν': { g: 'rlstreet', or: 'cobble2', o: 'barrel', solid: true },
     // the party's camp. Out of letters, so Greek from here on.
     'λ': { g: 'grass', o: 'campfire', solid: true, use: 'campfire' }, 'ι': { g: 'grass', o: 'log', solid: true },
     'Λ': { g: 'grass', o: 'tent', solid: true, use: 'tents' }, 'δ': { g: 'grass', solid: true, use: 'tents' },
@@ -289,12 +302,15 @@ window.QT_WORLD = (() => {
       .fill(26, 21, 3, 1, '#').fill(29, 21, 7, 1, ';')
       .fill(26, 22, 2, 2, '#').fill(28, 22, 8, 2, ';')
       .fill(31, 20, 5, 2, '6').fill(31, 22, 5, 2, 'h')
+      .many('º', [[34, 17], [35, 17], [32, 18], [31, 19], [30, 20], [29, 21], [28, 22], [28, 23]])
       .done(),
     warps: {
       '6,0': { to: 'road', x: 42, y: 12, dir: 2, travel: 'Out along the Hamlet road.' },
       '7,0': { to: 'road', x: 42, y: 13, dir: 2, travel: 'Out along the Hamlet road.' },
       '15,6': { to: 'drum', x: 7, y: 8, dir: 3 },
       '25,6': { to: 'store', x: 5, y: 6, dir: 3 },
+      // "The bricks are a road, not a wall, and anyone may walk it."
+      ...Object.fromEntries(['34,17', '35,17', '32,18', '31,19', '30,20', '29,21', '28,22', '28,23'].map((k) => [k, { to: 'well', x: 2, y: 11, dir: 1, travel: 'Over the red brick.' }])),
     },
     signs: {
       '13,7': 'THE BATTERED DRUM. Formerly the Broken Drum. Formerly the Mended Drum.',
@@ -303,7 +319,7 @@ window.QT_WORLD = (() => {
       '4,11': { say: 'BRIDGE STREET. The Castle. The College of Mages.', mark: ['castle', 'college'] },
     },
     bumps: {
-      redline: { say: 'The Red Line. The bricks are a road, not a wall, and anyone may walk it. It is not built yet.', mark: ['redline'] },
+      redline: { say: 'The Red Line. The bricks are a road, not a wall, and anyone may walk it.', mark: ['redline'] },
       bridge: { say: 'Bridge Street runs on to the river, and stops. Somebody dropped the bridge. Nobody has put it back.', mark: ['bridge'], src: 'Sessions/Session Six.md' },
       locked: 'Nobody answers.',
     },
@@ -466,6 +482,91 @@ window.QT_WORLD = (() => {
     },
   };
 
+  // ------------------------------------------------------- the Red Line
+  // It is on nobody's map, so walking it does not ink it: `survey` places ask.
+  // West to east as the Cartographer has them: the square, the Well, Bill's.
+  maps.well = {
+    name: 'The Red Line', sub: 'The Well', outdoor: true, fog: 'redline',
+    place: ['redline', 'well'], music: 'redline', amb: 'redline',
+    rows: mk(36, 24, 'ρ')
+      .fill(0, 0, 1, 24, '#').fill(1, 10, 1, 3, '#')
+      .house(2, 1, 6, 2, 'υ', { door: 2, doorCh: 'd', windows: [0, 4], win: 'h' })
+      .house(9, 1, 7, 2, 'ς', { door: 3, doorCh: 'Δ', windows: [1, 5] })
+      .house(18, 1, 6, 2, '6', { door: 4, doorCh: 'd', windows: [1], win: 'h' })
+      .house(26, 1, 8, 2, 'υ', { door: 2, doorCh: 'Δ', windows: [0, 5] })
+      .house(2, 16, 7, 2, 'ς', { door: 5, doorCh: 'd', windows: [1, 3], win: 'h' })
+      .house(11, 17, 6, 2, '6', { door: 2, doorCh: 'Δ', windows: [0, 4], win: 'h' })
+      .house(19, 17, 7, 2, 'υ', { door: 3, doorCh: 'd', windows: [1, 5] })
+      .house(28, 16, 7, 2, 'ς', { door: 1, doorCh: 'd', windows: [3, 5], win: 'h' })
+      .put(17, 10, 'ξ').put(18, 10, 'Ξ')
+      .put(23, 9, 'φ').put(24, 9, 'Φ')
+      .many('Ψ', [[8, 6], [25, 6], [9, 14], [26, 14]])
+      .many('ψ', [[5, 6], [17, 5], [33, 7], [7, 13], [27, 21], [15, 22]])
+      .many('ε', [[11, 7], [33, 13]]).many('ν', [[12, 7], [34, 6]])
+      .put(29, 12, 'ω').put(30, 12, 'Ω')
+      .put(3, 9, 'ζ').put(33, 9, 'ζ')
+      .done(),
+    warps: {
+      ...Object.fromEntries([10, 11, 12].map((y) => [`0,${y}`, { to: 'square', x: 33, y: 16, dir: 2, travel: 'Back over the red brick.' }])),
+      '35,10': { to: 'block', x: 1, y: 7, dir: 1 }, '35,11': { to: 'block', x: 1, y: 8, dir: 1 }, '35,12': { to: 'block', x: 1, y: 8, dir: 1 },
+    },
+    enter: [
+      { if: (S) => !S.flags.sawRedline, then: [
+        { who: '', say: 'The smell comes first. Sugar, a great deal of it, going off.', src: 'Lore/Places/The Red Line.md' },
+        { who: '', say: 'Then somebody waves you toward a table. It is Feast Week, and all the doors that open are open.', src: 'Lore/Factions.md#feast-week', learn: ['feast', 'candy'] },
+        { do: (S) => { S.flags.sawRedline = true; } },
+      ] },
+      { survey: 'well' },
+    ],
+    doors: { '12,4': 'pickles', '28,4': 'grudge', '13,20': 'missed' },
+    signs: { '3,9': 'WELCOME TO MUNCHKINLAND. The bottom half has been painted over, and then painted back.', '33,9': { say: 'B. BUTCHERSON, HIGH CLASS BUTCHER. This way. Feast Week: do not bring money.', mark: ['bills'] } },
+    bumps: { locked: 'Shut, and from the look of the boards it has been for years.' },
+  };
+
+  maps.block = {
+    name: 'The Red Line', sub: 'Bill\'s block', outdoor: true, fog: 'redline',
+    place: ['redline', 'bills'], music: 'bills', amb: 'block',
+    rows: mk(40, 24, 'ρ')
+      .house(1, 1, 6, 2, '6', { door: 3, doorCh: 'Δ', windows: [1, 5] })
+      .house(9, 1, 8, 2, 'ς', { door: 3, windows: [1, 5, 6], win: 'χ' }).put(14, 5, 'α').put(15, 5, 'Ω')
+      .house(17, 1, 7, 2, '4', { door: 5, doorCh: 'd', windows: [1, 3], win: 'χ' })
+      .house(24, 1, 6, 2, '3', { door: 4, doorCh: 'd', windows: [1], win: 'χ' })
+      .house(32, 1, 7, 2, 'υ', { door: 2, doorCh: 'd', windows: [0, 5], win: 'h' })
+      .house(2, 12, 7, 2, 'υ', { door: 5, doorCh: 'd', windows: [1, 3], win: 'h' })
+      .house(11, 12, 7, 2, 'ς', { door: 3, doorCh: 'Δ', windows: [1, 5] })
+      .house(22, 12, 6, 2, '6', { door: 2, doorCh: 'd', windows: [0, 4], win: 'h' })
+      .house(30, 12, 8, 2, 'ς', { door: 4, doorCh: 'Δ', windows: [1, 6] })
+      .fill(0, 22, 40, 2, '6').fill(0, 23, 40, 1, 'h')
+      .put(19, 6, 'β').put(26, 6, 'κ')
+      .put(12, 9, 'φ').put(13, 9, 'Φ').put(16, 9, 'φ').put(17, 9, 'Φ').put(20, 9, 'φ').put(21, 9, 'Φ')
+      .put(7, 6, 'ω').put(8, 6, 'Ω')
+      .many('Ψ', [[4, 10], [24, 10], [37, 10], [20, 17]])
+      .many('ψ', [[34, 6], [28, 10], [9, 18], [25, 20], [38, 18]])
+      .many('ε', [[15, 6], [31, 6]]).many('ν', [[16, 6], [30, 20]])
+      .put(3, 7, 'ζ').put(10, 6, 'ζ')
+      .done(),
+    warps: {
+      '0,7': { to: 'well', x: 34, y: 10, dir: 2 }, '0,8': { to: 'well', x: 34, y: 11, dir: 2 }, '0,9': { to: 'well', x: 34, y: 12, dir: 2 },
+      '12,4': { to: 'butchers', x: 7, y: 8, dir: 3 },
+    },
+    enter: [{ survey: 'bills' }],
+    doors: { '4,4': 'eager', '14,15': 'polite', '34,15': 'dark' },
+    signs: { '3,7': { say: 'THE WELL. Mind the step. There is no step. Mind it anyway.', mark: ['well'] }, '10,6': 'FEAST WEEK. Take what you need. Then take a bit more.' },
+    bumps: { locked: 'Nobody answers.' },
+  };
+
+  maps.butchers = {
+    name: 'Butcherson\'s', sub: 'High class butcher',
+    place: ['redline', 'bills'], music: 'bills', amb: 'butcher',
+    rows: mk(16, 10, ' ').room(16, 10)
+      .many('K', [[3, 1], [4, 1], [9, 1], [10, 1]])
+      .fill(2, 3, 10, 1, 'c').many('k', [[2, 2], [13, 2]]).many('q', [[14, 2], [14, 3]])
+      .many('J', [[1, 5], [1, 6]]).put(12, 6, 'o').put(11, 6, 's').put(13, 6, 's')
+      .put(7, 9, 'e').put(8, 9, 'e')
+      .done(),
+    warps: { '7,9': { to: 'block', x: 12, y: 5, dir: 0 }, '8,9': { to: 'block', x: 12, y: 5, dir: 0 } },
+  };
+
   // Where the last session left the party. After each session, change this,
   // the names in `stands` below, and what the camp has lying about in it.
   // `dark` means you always get there after nightfall, and `moon` is the one
@@ -522,6 +623,10 @@ window.QT_WORLD = (() => {
       text: 'Formally, the Battered Drum. Robert\'s place.', way: 'It is on the square.' },
     store: { sheet: 'city', name: 'The General Store', at: 'General Store', go: { map: 'store', x: 5, y: 7, dir: 3 }, src: 'Lore/Places/The General Store.md',
       text: 'A bit of everything.', way: 'It is on the square.' },
+    well: { sheet: 'city', survey: true, name: 'The Well', at: [1010, 985], go: { map: 'well', x: 17, y: 12, dir: 3 }, src: 'Player Materials/Player Primer.md',
+      text: 'A well, and whoever is sitting round it.', way: 'It is a little way in from the red brick.' },
+    bills: { sheet: 'city', survey: true, name: 'Bill\'s block', at: [1570, 1185], go: { map: 'block', x: 12, y: 6, dir: 3 }, src: 'Lore/Places/The Red Line.md',
+      text: 'A butcher, a baker and a candlestick maker, all in a row.', way: 'Go on east past the Well.' },
     college: { sheet: 'city', name: 'The College of Mages', at: 'College of Mages', src: 'Lore/The College of Mages.md',
       text: 'Six schools, a spire each.', way: 'Over the river, if the bridge were up. It is not built yet.' },
     castle: { sheet: 'city', name: 'The Castle', at: 'Castle', src: 'Lore/Places/The Castle.md',
@@ -531,7 +636,8 @@ window.QT_WORLD = (() => {
     station: { sheet: 'city', name: 'The Train Station', at: 'Train Station', src: 'Lore/Questing Time! Geography.md',
       text: 'Where the lines meet.', way: 'It is at the north end of the City, and it is not built yet.' },
     redline: { sheet: 'city', name: 'The Red Line', at: [1130, 1100], src: 'Lore/Places/The Red Line.md',
-      text: 'The official map has nothing here but three words.', way: 'Follow the red brick from the corner of the square. It is not built yet.' },
+      go: { map: 'well', x: 2, y: 11, dir: 1 },
+      text: 'The official map has nothing here but three words. What goes in is up to you.', way: 'Go over the red brick, at the corner of the square.' },
     depot: { sheet: 'city', name: 'The Red Line Depot', at: 'Red Line Depot', src: 'Lore/Places/The Red Line Depot.md',
       text: 'Rusted, and half disused.', way: 'It is on the far edge of the Red Line, and it is not built yet.' },
   };
@@ -548,6 +654,9 @@ window.QT_WORLD = (() => {
     bartholomew: { name: 'Bartholomew Groundshaker', kind: 'people' },
     bill: { name: 'Bill the Butcher', kind: 'people' },
     don: { name: 'The Don', kind: 'people' },
+    ruby: { name: 'Ruby', kind: 'people' },
+    feast: { name: 'Feast Week', kind: 'things' },
+    count: { name: 'The short count', kind: 'things' },
     armour: { name: 'The man in black armour', kind: 'people' },
     families: { name: 'The five families', kind: 'things' },
     ceding: { name: 'The third that was given up', kind: 'things' },
@@ -676,6 +785,231 @@ window.QT_WORLD = (() => {
         tell('He looks at you, and at your hands, and goes back to the leaves.'),
       ] },
   ].map((p) => ({ ...p, party: true, map: stands[p.id][0], x: stands[p.id][1], y: stands[p.id][2], dir: stands[p.id][3] }));
+
+  // ------------------------------------------------- the Red Line's people
+  // `john: true` is somebody the plan says to ask John about first: a boss, or
+  // a person the table has not met. Everything they say here is a draft.
+  const list = ['eager', 'polite', 'dark', 'pickles', 'grudge'];
+  const fed = (S) => list.filter((id) => S.flags['fed:' + id]).length;
+  const hands = ['decimal', 'blink', 'later'];
+  const counted = (S) => hands.filter((id) => S.flags['hand:' + id]).length;
+  const askOr = (extra) => ({ menu: [{ label: 'Ask about...', then: [{ ask: true }] }, ...extra, { label: 'Leave.', leave: true }] });
+  const redline = [
+    { id: 'bill', map: 'butchers', x: 7, y: 2, dir: 0, name: 'Bill', faction: 'families', john: true,
+      look: { size: 'd', skin: '#efb793', hair: '#c9c2bb', top: '#d8574f', legs: '#4a3a3a', apron: true, beard: '#c9c2bb' },
+      talk: [(S, api) => {
+        const q = S.quests.doors || 0, n = fed(S), left = S.items.parcel || 0;
+        const missed = { label: 'You missed a door. By the Well, boarded up.', if: (S2) => S2.flags.missedMet && !S2.flags['fed:missed'] && !(S2.flags.missedTold && S2.items.parcel), leave: true, then: [
+          { say: 'By the Well. The boarded one.' },
+          { say: 'I thought they had gone. I had it in my head they had gone.' },
+          { say: 'Take the big one. Say it is from me. Say I am sorry. Do not say I said so.' },
+          { do: (S2) => { S2.flags.missedTold = true; api.give('parcel'); } },
+        ] };
+        if (q < 2) return [
+          { say: q === 1 ? 'You took the flyer! Look at you. You have hands and everything.' : 'Come in, come in. It is Feast Week. Are you hungry? You look hungry. You look like you walked.', src: 'Lore/Factions.md#the-butcher', learn: ['feast'] },
+          { say: 'I have five parcels and one boy, and the boy has gone off with the cart. Five doors. It is good meat, and it will not be tomorrow.', made: true },
+          { say: 'You do not take money. You do not write it down. If they say thank you, you say it is the week.', src: 'Lore/Factions.md#feast-week' },
+          { menu: [
+            { label: 'I will take them round.', leave: true, then: [
+              { do: () => { for (let i = 0; i < 5; i++) api.give('parcel'); api.setQuest('doors', 2); } },
+              { say: 'Three on this street, and two up by the Well. The doors that look lived in. You will know.' },
+            ] },
+            { label: 'Ask about...', then: [{ ask: true }] },
+            { label: 'Not now.', leave: true },
+          ] },
+        ];
+        if (q === 2 && n < 5) return [{ say: left ? `Still ${left} to go? Three on this street, two up by the Well. Go on, it is warm in here.` : 'All gone? And a door still to do? Then somebody had two, and I expect they needed it. Here.' },
+          { if: () => !left, then: [{ do: () => api.give('parcel') }] }, askOr([missed])];
+        if (q === 2) return [
+          { say: 'All five! And nobody was missed?' },
+          { menu: [
+            { label: 'One was. By the Well, boarded up.', if: missed.if, leave: true, then: missed.then },
+            { label: 'Nobody was missed.', if: (S2) => !S2.flags.missedMet || !!S2.flags['fed:missed'] || !!S2.flags.missedTold, leave: true },
+            { label: 'Say nothing about the boarded one.', if: missed.if, leave: true },
+          ] },
+          { say: 'Six silver. That is for your legs, not for the meat. The meat is not for sale this week.' },
+          { do: () => { api.earn(600); api.setQuest('doors', 3); } },
+          { if: (S2) => S2.flags['fed:missed'], then: [{ do: () => api.shift('families', 1, 'Word goes from door to door.') }] },
+        ];
+        return [{ say: 'There you are! Eat something.' }, askOr([missed])];
+      }],
+      shrug: 'I am only a butcher. Have a sausage.',
+      about: {
+        feast: { src: 'Lore/Factions.md#feast-week', say: ['Older than me. Older than the bricks. When there was too much, you opened the door.', 'People call it my week. It is not mine. I only have the bigger oven.'] },
+        bill: { made: true, say: ['There is not much to know! I like feeding people. I have a very sharp knife, for the meat.'] },
+        finnegan: { src: 'Lore/Factions.md#the-butcher', say: ['I owe him a week\'s wages. I would like him to come and get them.', 'I would like that very much.'] },
+        don: { src: 'Lore/Factions.md#the-butcher', say: ['A gentleman. He sends me people who need provisions. I do not ask what for, and he does not ask what they cost.'] },
+        redline: { made: true, say: ['It was Munchkinland to my gran. It is home to me. The rest is brickwork.'] },
+        candy: { src: 'Lore/Factions.md#the-butcher', say: ['I wanted to be a confectioner. Did you know that? I had a way with sugar.', 'I still do. Eat your sausage.'] },
+        maps: { src: 'Lore/Places/The Red Line.md', say: ['Let me see. Oh. There is nobody on it.', 'Well, leave it like that, if it is all the same to you.'] },
+        families: { made: true, say: ['I have a family. My boy, and my sister, and everybody on this street.'] },
+      } },
+    { id: 'bambi', map: 'block', x: 19, y: 5, dir: 0, name: 'Bambi', faction: 'families',
+      look: { size: 's', skin: '#f1c6a4', hair: '#d98a4a', top: '#f0d7e2', legs: '#8a5a6a', apron: true, cut: 'bun' },
+      talk: meet('bambi', [
+        { say: 'Bambi the Baker. Money away, please. It is the week.', src: 'Lore/Factions.md#feast-week', learn: ['feast'] },
+        { say: 'That one is plain. That one is plain with a hole in. That one is for Bill, and if you touch it he will be nice about it, and you will never forget it.', made: true },
+      ], { say: 'Plain, or plain with a hole in?' }, [
+        { label: 'Take a plain one.', then: [{ who: '', say: 'It is bread. It is the first thing on this street that is not sweet. You had not known how much you wanted that.', made: true }] },
+      ]),
+      shrug: 'I am up at three. I do not hear about things, I hear about things yesterday.',
+      about: {
+        bill: { src: 'Lore/Places/The Red Line.md', say: ['Next door. I do the pies for him and he does the filling. If anybody asks who is the better cook, we both say him.'] },
+        feast: { made: true, say: ['It is a week of not writing anything down. My bookkeeper goes away for it. She says it is for her nerves.'] },
+        candy: { made: true, say: ['I do bread.', 'People come in for bread and they look at it as if it has let them down. I still do bread.'] },
+        depot: { src: 'Lore/Places/The Red Line Depot.md', say: ['My flour comes in by there. Some of it. The flour that does not come in by there has a lovely flavour, and I do not ask.'] },
+        war: { src: 'Sessions/Session One.md', say: ['They come round and say it is for the war. I say, is it our war? They say, sign here.'] },
+      } },
+    { id: 'kathy', map: 'block', x: 26, y: 5, dir: 0, name: 'Kathy', faction: 'families',
+      look: { size: 's', skin: '#d99e78', hair: '#3a2a3c', top: '#6f8f7a', legs: '#46574c', cut: 'long' },
+      talk: meet('kathy', [
+        { say: 'Kathy. Candlesticks. Yes, that is a butcher, and that is a baker.', src: 'Lore/Places/The Red Line.md' },
+        { say: 'Go on. Say it. Everybody gets to say it once.', made: true },
+      ], { say: 'You have had your once.' }),
+      shrug: 'I do the sticks. If it does not hold a candle, it does not hold my interest.',
+      about: {
+        bill: { made: true, say: ['He bought forty sticks off me the year nobody bought sticks. He has not got forty candles.', 'He forgets I know that.'] },
+        feast: { made: true, say: ['One in every window that has a window. That is my week. Look down the street tonight.'] },
+        well: { src: 'Player Materials/Player Primer.md', say: ['I put a light there, now and then. The feyfolk like it, and it is the only place round here nobody is selling anything.'] },
+        families: { made: true, say: ['I sell to all five. You cannot threaten a person when you are choosing candlesticks. I have seen them try.'] },
+        sky: { made: true, say: ['You do not forget the night the sky does your job for you.'] },
+      } },
+    { id: 'decimal', map: 'block', x: 36, y: 7, dir: 2, name: 'Decimal', faction: 'families',
+      look: { size: 's', skin: '#8a5a3c', hair: '#231a22', top: '#4f8fa8', legs: '#3a3550', hat: 'cap', hatCol: '#c8c04a' },
+      talk: [(S, api) => (S.quests.count === 1 && !S.flags['hand:decimal'] ? [
+        { say: 'Deuce sent you. Deuce sends everyone. Two hundred and forty. I counted it, I counted it again, and I tied the bag.', made: true },
+        { say: 'You think I cannot count? Go on, then. Same again tonight. You count it.' },
+        { check: { stat: 'int', dc: 5, label: 'Count the corner\'s take', planned: true },
+          pass: [{ who: '', say: 'Two hundred and forty, and a button. Decimal had not mentioned the button because it is not money.' }],
+          fail: [{ who: '', say: 'You get two hundred and thirty-eight, and then two hundred and forty-one.' }, { say: 'Two hundred and forty. You were doing well, up to a hundred.' }] },
+        { who: '', say: 'Decimal ties the bag with a knot you have never seen before, and hands it to nobody until somebody comes.' },
+        { do: () => { S.flags['hand:decimal'] = true; } },
+        { say: 'Later takes it. Blink watches Later. That is all there is.' },
+      ] : [{ say: S.quests.count >= 2 ? 'Two hundred and forty. Tell anyone.' : 'I am counting.' }, askOr([])])],
+      shrug: 'Four hundred and six. You made me lose my place, and I did not.',
+      about: {
+        count: { made: true, say: ['It is not short. It is short when they say it.'] },
+        ruby: { src: 'Lore/Factions.md#the-corner-crew', say: ['She has a book. She checks mine against it. It has never been different.'] },
+        candy: { made: true, say: ['I count it. I do not eat it. You cannot do both.'] },
+      } },
+    { id: 'blink', map: 'block', x: 20, y: 18, dir: 3, name: 'Blink', faction: 'families',
+      look: { size: 's', skin: '#f0c9a8', hair: '#a8452c', top: '#8a4f7a', legs: '#4a3a52', cut: 'tuft' },
+      talk: [(S, api) => (S.quests.count === 1 && !S.flags['hand:blink'] ? [
+        { say: 'I look at things. It is my job. I looked at that bag from Decimal\'s hand to the end of the street.', made: true },
+        { check: { stat: 'ins', dc: 5, label: 'Is Blink telling the truth?', planned: true },
+          pass: [{ who: '', say: 'You wait for the eyes to slide away. They do not. In the whole time you are standing there, they do not even close.' }],
+          fail: [{ who: '', say: 'You look away first. Everybody does.' }] },
+        { say: 'One bag. One Later. No stops. He sneezed.' },
+        { do: () => { S.flags['hand:blink'] = true; } },
+      ] : [{ say: S.quests.count >= 2 ? 'I saw you go in and I saw you come out.' : 'I can see you.' }, askOr([])])],
+      shrug: 'I did not see that.',
+      about: {
+        maps: { made: true, say: ['You are drawing? Do not draw me. If I am on a map, I am not a lookout. I am a landmark.'] },
+        count: { made: true, say: ['I saw every bit of it. I never saw anything. That is what is wrong with it.'] },
+        party: { src: 'Sessions/Session Three.md', say: ['I saw smoke, over the depot. I am not saying who I saw under it.'] },
+      } },
+    { id: 'later', map: 'well', x: 31, y: 8, dir: 0, name: 'Later', faction: 'families',
+      look: { size: 's', skin: '#c98d62', hair: '#1f1a1e', top: '#c8743a', legs: '#33424f', hat: 'cap', hatCol: '#4a5a78' },
+      talk: [(S, api) => (S.quests.count === 1 && !S.flags['hand:later'] ? [
+        { say: 'I am called Later because I am always on time. It was funny when I was six.', made: true },
+        { say: 'I carry it from Decimal to the room. I do not open it. I would not know how. Look at that knot.' },
+        { check: { stat: 'wis', dc: 5, label: 'Look at the knot', planned: true },
+          pass: [{ who: '', say: 'It is Decimal\'s knot, and it has only been tied once. The string has one crease in it.' }],
+          fail: [{ who: '', say: 'You try to undo it, to see. You cannot. That is an answer too.' }] },
+        { do: () => { S.flags['hand:later'] = true; } },
+      ] : [{ say: 'On time. Always. Ask anyone.' }, askOr([])])],
+      shrug: 'Cannot stop. Well. I can stop. I am early.',
+      about: {
+        ruby: { src: 'Lore/Factions.md#the-corner-crew', say: ['I give it in at the door. I hear a pencil. That is as near as I get.'] },
+        count: { made: true, say: ['It weighs the same at both ends. I have carried it every night for a year. My arm would know.'] },
+        bills: { made: true, say: ['Four minutes from here. Three if there are pies.'] },
+      } },
+    { id: 'deuce', map: 'well', x: 11, y: 12, dir: 1, name: 'Deuce', faction: 'families',
+      look: { size: 's', skin: '#a9714a', hair: '#2a1f2b', top: '#3a3f5c', legs: '#2c2a3a', cut: 'swept' },
+      talk: [(S, api) => {
+        const q = S.quests.count || 0;
+        if (!q) return [
+          { say: 'You are off the square. Good. That is what I need. Somebody who is not from any corner.', made: true, learn: ['ruby'] },
+          { say: 'My corner\'s take goes up at the end of the day. It gets there short. Everybody on the corner says it was not them, and everybody off the corner says it was.', made: true, learn: ['count'] },
+          { say: 'I speak for Ruby. She has the room. She is busy.', src: 'Lore/Factions.md#the-corner-crew' },
+          { menu: [
+            { label: 'I will follow it.', leave: true, then: [
+              { do: () => api.setQuest('count', 1) },
+              { say: 'Decimal counts it and Blink watches it, both on Bill\'s block. Later carries it. He is over there, being early.' },
+            ] },
+            { label: 'Ask about...', then: [{ ask: true }] },
+            { label: 'Not my corner.', leave: true },
+          ] },
+        ];
+        if (q === 1 && counted(S) < 3) return [{ say: ['Decimal, Blink, Later. In any order. They will all be rude.', 'One down. Keep going.', 'One more. What do you think so far? No. Do not tell me yet.'][counted(S)] }, askOr([])];
+        if (q === 1) return [
+          { say: 'So? Who is it?' },
+          { menu: [
+            { label: 'Nobody. It is all there when it goes in.', leave: true, then: [
+              { say: 'Yeah.' },
+              { say: 'She said you would say that. She wanted it said by somebody with no corner.', made: true },
+            ] },
+            { label: 'Decimal, I think.', leave: true, then: [
+              { say: 'No. I counted it behind Decimal myself. I wanted to know what kind of person you were.' },
+              { say: 'Go on. Say what you saw.' },
+              { who: '', say: 'You say it. Two hundred and forty, one knot, no stops.' },
+            ] },
+          ] },
+          { say: 'It goes in as two hundred and forty. What comes back down is worked out on two hundred. Every count, every corner.', src: 'Lore/Factions.md#the-corner-crew' },
+          { menu: [
+            { label: 'So it is short at the top.', leave: true, then: [{ say: 'I did not say that. You did not say that. We are two people who did not say something, by a well.' }] },
+            { label: 'Where does the rest go?', leave: true, then: [{ say: 'If I knew that, I would not be asking somebody off the square.' }] },
+          ] },
+          { say: 'Eight silver. Count it.' },
+          { do: () => { api.earn(800); api.setQuest('count', 2); } },
+          { do: () => api.shift('families', 1, 'The corners know your face.') },
+        ];
+        return [{ say: 'You count straight. That is rarer than you would think.' }, askOr([])];
+      }],
+      shrug: 'Not my corner.',
+      about: {
+        ruby: { src: 'Lore/Factions.md#the-corner-crew', say: ['Three counts running she has had the room. Nobody has done three. The old families have started saying good morning to her.', 'You will not meet her. She is doing the numbers.'] },
+        count: { made: true, say: (S) => (S.quests.count >= 2 ? ['It was short again. Same amount. Whoever it is, they are tidy.'] : ['It goes up right and it comes back wrong.']) },
+        families: { src: 'Lore/Factions.md#the-corner-crew', say: ['They call us one. We are not a family. We are whoever is on the corner.'] },
+        bill: { src: 'Lore/Factions.md#the-butcher', say: ['His is the best there is. And he will give you a pie. Both of those things are true.'] },
+        candy: { src: 'Lore/Factions.md#the-corner-crew', say: ['Taffy. Chocolate. Butterscotch. If somebody sells you a pill, that is not us.', 'I mean it. That is not us.'] },
+        maps: { src: 'Lore/Places/The Red Line.md', say: ['If I am not on it, nobody comes looking for me. If I am not on it, nobody comes.', 'You tell me which one is better.'] },
+        party: { src: 'Lore/Factions.md#the-corner-crew', say: ['One of them was meant to come and see Ruby. The one with the squirrels. It did not happen.'] },
+      } },
+    { id: 'mikey', map: 'well', x: 13, y: 13, dir: 3, name: 'Lil Mikey', faction: 'families',
+      look: { size: 'xl', skin: '#b98a68', hair: '#3b2c26', top: '#7a9a5a', legs: '#4a4152' },
+      talk: meet('mikey', [
+        { say: 'Lil Mikey. Yeah. You can laugh at it once.', src: 'Lore/Factions.md#the-corner-crew' },
+        { say: 'I look after this lot. They think they look after me.', made: true },
+      ], { say: 'All right?' }),
+      shrug: 'You would have to ask someone shorter.',
+      about: {
+        redline: { made: true, say: ['The doors are small. The people are not.'] },
+        feast: { made: true, say: ['Best week. I get a chair. Nobody says anything about the chair.'] },
+        candy: { src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom', say: ['There are bad pills about. Sour, and then sweet. Not from here. If one of these kids gets hold of one, I will be cross.'] },
+        depot: { src: 'Lore/Places/The Red Line Depot.md', say: ['That fence is ten foot. I can see over it if I stand on something. It is mostly rust.'] },
+      } },
+    { id: 'feywell', map: 'well', x: 19, y: 9, dir: 2, name: 'Somebody by the Well', faction: null,
+      look: { size: 's', skin: '#a8c8b0', hair: '#5a7a5c', top: '#c9b0d8', legs: '#7a6a90', wings: true, ears: true, cut: 'leafy' },
+      talk: meet('feywell', [
+        { say: 'Sit down. Not there. That is where Grampus sits.', src: 'Sessions/Session Four.md' },
+        { who: '', say: 'There is nobody there.', src: 'Sessions/Session Four.md' },
+      ], { say: 'You can sit anywhere but there.' }),
+      shrug: 'The Well might know. It has not said.',
+      about: {
+        well: { src: 'Player Materials/Player Primer.md', say: ['We were coming here before there was a street. We were coming here before there was a here.'] },
+        redline: { made: true, say: ['They put the bricks down in a ring. Rings are ours. Nobody asked us about it.'] },
+      } },
+  ];
+
+  // Who is behind each door on Bill's round, and what they say about meat.
+  const doors = {
+    eager: [{ who: 'A child', say: 'MUM! IT IS THE MEAT!' }, { who: 'Mum', say: 'Let them in, then! Not in those boots.' }, { who: '', say: 'You are fed two biscuits, standing up, on a mat.' }],
+    polite: [{ who: 'A hand', say: 'We do not keep accounts.' }, { who: '', say: 'The hand takes the parcel, goes in, and comes out again with a jar of buttons.' }, { who: 'A hand', say: 'That is not payment. Those are just some buttons.' }],
+    dark: [{ who: 'Through the door', say: 'Leave it on the step.' }, { who: '', say: 'You leave it on the step. You are nearly at the corner when the door opens.' }, { who: 'Through the door', say: 'Is he well? Bill? Tell him the leg held up.' }],
+    pickles: [{ who: 'An old couple', say: 'Is it the week already?' }, { who: 'An old couple', say: 'It is always the week when it is him. Tell him thank you. No, tell him it was tough. He likes to worry.' }],
+    grudge: [{ who: 'A man in a doorway', say: 'From Bill? I have not spoken to Bill in four years.' }, { who: '', say: 'He looks at the parcel for some time.' }, { who: 'A man in a doorway', say: 'What cut is it?', src: 'Lore/Factions.md#feast-week' }],
+  };
 
   // --------------------------------------------------------------- people
   // Robert tells one of these per ale, newest first. `s` is the session that
@@ -1077,6 +1411,47 @@ window.QT_WORLD = (() => {
 
   // ------------------------------------------------------- things you use
   const uses = {
+    // the Red Line
+    door: [(S, api) => {
+      const id = api.door(), left = S.items.parcel || 0;
+      if (id === 'missed') {
+        const eat = [{ do: () => { api.take('parcel'); S.flags['fed:missed'] = true; } }];
+        if (S.flags['fed:missed']) return [{ who: '', say: 'You can hear a pan. Somebody is humming.' }];
+        if (S.flags.missedTold && left) return [
+          { who: '', say: 'You say it is from Bill. You say he is sorry. You do not say he said so.' },
+          { who: 'Behind the boards', say: 'He said that? He would not have said that.' },
+          { who: 'Behind the boards', say: 'Well. Tell him the window is only boarded because the glass is dear. We are still here.' }, ...eat,
+          { if: (S2) => S2.quests.doors >= 3, then: [{ do: () => api.shift('families', 1, 'Word goes from door to door.') }] },
+        ];
+        return [
+          { do: () => { S.flags.missedMet = true; } },
+          { who: 'Behind the boards', say: left ? 'Is that the meat? No. No, it will be for next door. It was for next door last time.' : 'If it is about the meat, it is next door you want. It always is.' },
+          { if: () => left > 0, then: [{ menu: [
+            { label: 'Give them this one.', leave: true, then: [...eat, { who: 'Behind the boards', say: 'You are sure? You will be one short.' }, { who: '', say: 'The parcel goes in between two boards, a corner at a time.' }] },
+            { label: 'I will tell Bill.', leave: true, then: [{ who: 'Behind the boards', say: 'Do not make a fuss. He will only bring a pig.' }] },
+          ] }] },
+        ];
+      }
+      if (S.flags['fed:' + id]) return [{ who: '', say: 'There is a very good smell coming under the door.' }];
+      if (S.quests.doors !== 2) return [{ who: '', say: 'Somebody lives here. You have no reason to knock.' }];
+      if (!left) return [{ who: '', say: 'You have no parcel left for this door. Bill may have one more.' }];
+      return [...doors[id], { do: () => { api.take('parcel'); S.flags['fed:' + id] = true; } },
+        { if: (S2) => fed(S2) === 5, then: [{ who: '', say: 'That is the last of the five.' }] }];
+    }],
+    feast: [
+      { who: '', say: 'A long table in the middle of the road. You are given a plate, and then the plate is taken off you and given back with more on it.', src: 'Lore/Factions.md#feast-week', made: true, learn: ['feast'] },
+      { who: '', say: 'Two people who plainly cannot stand each other are passing the salt.', src: 'Lore/Factions.md#feast-week' },
+    ],
+    sugar: [{ who: '', say: 'Sweets, swept into a heap and left. They have run together in the wet. There is a wasp in it that has given up.', src: 'Lore/Places/The Red Line.md' }],
+    well: [
+      { who: '', say: 'Old stone, worn smooth on top by people leaning on it. There is a dent in the rim the size of one person. Nobody is sitting in it.', src: 'Sessions/Session Four.md' },
+      { look: { id: 'well', label: 'Look down the Well', none: 'It is dark, and it is a well.',
+        tiers: [
+          [5, 'You drop a pebble. You do not hear it land.'],
+          [10, 'You are still listening when you hear a pebble land. It sounds as if it landed next to you.'],
+          [15, 'There are stars at the bottom. You look up. It is not the same sky.'],
+        ] } },
+    ],
     // the party's camp
     campfire: [
       { who: '', say: 'Somebody has built this fire to last. Somebody moves over, and there is room.', fx: 'crackle', made: true },
@@ -1252,6 +1627,9 @@ window.QT_WORLD = (() => {
     { id: 'goose', quest: 'goose', mark: ['lastfarm', 'hamlet'], learn: ['geese'], title: 'GOOSE', from: 'The last farm, on past Hamlet',
       body: 'There is a goose on my hay. It is not a usual goose. Fair pay to whoever takes it away. Do not wear white.',
       tag: 'New for the game', note: 'Grown from Session Eleven: three geese were laid under leaves in a clearing, and one of them went on with the party.' },
+    { id: 'doors', quest: 'doors', mark: ['redline', 'bills'], learn: ['bill', 'feast'], title: 'HANDS WANTED', from: 'B. Butcherson, High Class Butcher, the Red Line',
+      body: 'Two, if you have them. It is Feast Week and I am a boy short. There will be pie. Come over the red brick, past the Well, and follow your nose. Not that smell. The other one.',
+      tag: 'New for the game', note: 'Feast Week is canon, and so is free meat at Bill\'s. The round, and the door he missed, are made up. Bill\'s words are a draft for John.' },
     { id: 'maps', title: 'MAPS', from: 'The General Store, on this square',
       body: 'The Shire and the City, both sides of one sheet, by the College\'s own mapmakers. Complete and correct. Fifty copper.',
       tag: 'New for the game', note: 'Canon has it that official maps do not trouble with the Red Line. The shop, the price and the boast are made up.' },
@@ -1272,6 +1650,17 @@ window.QT_WORLD = (() => {
       'Clear the toadstools round the hole in the Hamlet tavern. Fight them or talk them down.',
       'The toadstools are gone. Tell Matthew Barley.',
       'Done. Paid, and the Shire thinks better of you.',
+    ] },
+    doors: { name: 'Open doors', stages: [
+      '',
+      'Bill the butcher is short of hands for Feast Week. Go over the red brick, past the Well, to his shop.',
+      'Take Bill\'s five parcels round: three doors on his own street, and two by the Well. Then tell him.',
+      'Done. Nobody wrote it down.',
+    ] },
+    count: { name: 'The count', stages: [
+      '',
+      'Deuce\'s corner comes up short. Follow the bag: Decimal and Blink on Bill\'s block, and Later by the Well. Then tell Deuce.',
+      'Done. Every hand is honest, and it is still short at the top.',
     ] },
     goose: { name: 'A goose on the hay', stages: [
       '',
@@ -1311,12 +1700,15 @@ window.QT_WORLD = (() => {
       'The official map, its price, and that what people tell you goes on it a little wrong.',
       'The exact spot of the last farm.',
       'Where exactly the party\'s camp is, how it is laid out, and what the party do with their hands while you talk to them. What they say is quoted from the logs.',
+      'Everybody in the Red Line except Bill, Bambi, Kathy, Deuce and Lil Mikey. Both jobs there, the five doors and the one that was missed.',
+      'What is down the Well.',
       'Every tune and every sound.',
       'That any Drau hears the lute. The vault has only one who did.',
       'The walking stick, the lantern, and every price except an ale being copper.',
       'All NPC wording. The facts under it are the table\'s; the voices are drafts.',
     ],
     open: [
+      'For John: Bill speaks in the game, and it is Feast Week again. Everything he says is a draft for you to change or strike.',
       'Leaving a zone in melee needs "a successful Prowess check". Against what? The slice rolls it against the enemy\'s Prowess.',
       'Major Damage is reduced mobility or disadvantage in one stat, GM\'s call. The slice always picks reduced mobility, at DC 5 to cross a zone, and DC 8 at Critical.',
       'Night Vision gives no DC for its Constitution roll, so the slice does not apply it.',
@@ -1332,7 +1724,7 @@ window.QT_WORLD = (() => {
     ],
   };
 
-  npcs.push(...party);
+  npcs.push(...redline, ...party);
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, topics, npcs, uses, flyers, shops, quests, rumours, notes };
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, rumours, notes };
 })();

@@ -350,7 +350,8 @@ Each step can be played when it is done.
 3. **The party's camp.** *Built.* The map, the characters, and logged quotes
    only. Approved lines are added as players send them. No player has been
    asked yet.
-4. **The Red Line, first half.** Bill's block, the Well and the corners, with
+4. **The Red Line, first half.** *Built.* The game asks "draw it, or leave it
+   off?" already. Bill's lines are drafts for John. Bill's block, the Well and the corners, with
    "Open doors" and "The count".
 5. **The Red Line, second half.** The depot, the oldest street, the library and
    the manor, with the bridge job and "The blank on the map".
