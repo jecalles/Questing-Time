@@ -100,7 +100,7 @@ can talk to them. After each session they move.
 |---|---|
 | Alistrassa, Bob, Iter, Lark, Pudge | Camped on the road past the goose lake, under a new moon, with two horses, Patsy, and a giant goose ([Session Eleven](../../Sessions/Session%20Eleven.md)) |
 | Winkel | Far down the coast, on the far side of the mountains. Too far to reach yet |
-| Ember | Left the schoolhouse library in the night. Nobody knows where |
+| Ember | Left the schoolhouse library in the night. Her player has left the campaign, so she stays out of the game |
 
 **The camp** is a new map: a fire, tents, the scarred horse, the goose. You
 reach it on foot from the lake, or by map once someone has pencilled it in. The
@@ -507,23 +507,22 @@ windows come on.
 | --- | --- | --- |
 | Alistrassa | Cutting a rune, with her lens to it. Looks up at the College | Her sheet |
 | Bob | Sitting hunched in the robe, in wet grass, dropping ash. Once in a long while he stands up straight, and is enormous | His sheet: they have seen him do it once |
-| Ember | Out at the edge, taking something to pieces | Her sheet: tools and reagents |
 | Iter | Under the parasol, sunglasses on, facing away from the light | Her sheet |
 | Lark | Counting squirrels. There are five. One is on Pudge | Her sheet |
 | Pudge | On guard, facing us, with both hands on the club. Now and then he puts it over his shoulder, and looks about him | His sheet |
 | Winkel | Writing a note on the golem's leg | His sheet |
 
-Nobody speaks. All seven are here even though they are not together in the
-story: this is a picture of the party, not a place in the world.
+Nobody speaks. All six are here even though they are not together in the story:
+this is a picture of the party, not a place in the world. Ember was in it until
+Ash took her out, 23 December: her player left after one session.
 
 **Each player should see their own character here, and say yes or change it.**
 The players have approved how their characters look, provisionally (Ash, 23
 December), and will say if they want something changed.
 Ash has put the page up on that, 23 December. Anybody who wants something changed
 or taken out only has to say so, and it goes.
-Ask Ember's and Winkel's players first. Nobody had drawn either of them before,
-so Ember's hair colour, Winkel's hair and skin, and the colours of both their
-clothes are guesses.
+Ask Winkel's player first. Nobody had drawn him before, so his hair and skin, and
+the colours of his clothes, are guesses.
 
 - The menu sits clear of the faces, and works on a phone held upright, where the
   picture crops to the city and whoever is nearest.
