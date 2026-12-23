@@ -27,7 +27,7 @@ const parts = (where, list) => {
 };
 for (const [id, t] of Object.entries(score.tunes)) {
   try {
-    const c = sound.compile(id);
+    const c = sound.compile(id, '1'.repeat((t.band || []).length)); // with everybody in
     for (const e of c.ev) if (!e.drum && !score.instruments[e.with]) { no(id, 'has no instrument', e.with); break; }
     console.log(`  ${id.padEnd(8)}${String(Math.round(c.loop / c.speed)).padStart(4)} s  ${t.name}`);
   } catch (e) { no(id + ':', e.message); }

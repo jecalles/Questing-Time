@@ -1244,7 +1244,8 @@
           } });
           return h('div', { class: 'row' }, h('div', {}, h('strong', { text: label }), h('p', { text })), h('div', { class: 'level' }, turn(-1), h('span', { text: n ? '●'.repeat(n) + '○'.repeat(SND.MAX - n) : 'Off' }), turn(1)));
         };
-        return [h('h2', { text: 'Sound' }), h('div', { class: 'row' }, h('div', {}, h('strong', { text: 'All of it' }), h('p', { text: 'Nothing in the game is told by sound alone.' })), soundSwitch(again)), row('music', 'Music', 'The tune of the place you are in, or the fight.'), row('places', 'Background', 'Weather, water, birds, and other people\'s evenings.'), row('voice', 'Voices', 'People talking. You are not meant to make out the words. The party have none.'), row('fx', 'Effects', 'Footsteps, dice, coins and geese.')];
+        const band = window.QT_SCORE.tunes.city.band.filter((b) => b.when(S)).map((b) => b.who);
+        return [h('h2', { text: 'Sound' }), h('div', { class: 'row' }, h('div', {}, h('strong', { text: 'All of it' }), h('p', { text: 'Nothing in the game is told by sound alone.' })), soundSwitch(again)), row('music', 'Music', `The tune of the place you are in, or the fight.${band.length ? ` In the City's waltz: ${listed(band)}.` : ''}`), row('places', 'Background', 'Weather, water, birds, and other people\'s evenings.'), row('voice', 'Voices', 'People talking. You are not meant to make out the words. The party have none.'), row('fx', 'Effects', 'Footsteps, dice, coins and geese.')];
       };
       const help = () => [h('h2', { text: 'Help' }), ...howTo(), h('div', { class: 'acts' }, fullSwitch(again)), ...credits()];
       const jobs = () => {
@@ -1405,7 +1406,7 @@
   function soundScene() {
     SND.weather(weatherNow());
     const near = cur && cur.near;
-    const ask = { near: !!(S && near && Math.hypot(P.x - near[0], P.y - near[1]) < near[2]), night: S ? CHART.isNight(S.clock) : realNight(), flags: S ? S.flags : {}, race: S ? S.race : null };
+    const ask = { near: !!(S && near && Math.hypot(P.x - near[0], P.y - near[1]) < near[2]), night: S ? CHART.isNight(S.clock) : realNight(), flags: S ? S.flags : {}, quests: S ? S.quests : {}, race: S ? S.race : null };
     if (mode === 'title') return SND.scene('title', 'fields', { ...ask, night: view.hour != null && CHART.isNight(view.hour) });
     if (mode === 'battle') return SND.scene(bat.f.def.music || 'fight', cur.amb, ask);
     SND.scene(cur.music, mode === 'map' ? 'paper' : cur.amb, ask);

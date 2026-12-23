@@ -158,9 +158,13 @@ then Sound. Nothing in the game is told by sound alone.
 - **Under the City has no tune,** on purpose: drips, your own footsteps coming
   back and, in one place, something from further down.
 
-**Ideas not built yet for places that are:** each of the Five Families gets its
-own instrument for the City's waltz. The camp's tune gets one phrase for each
-character, if their players like the idea.
+- **The Five Families join in.** The City's waltz starts as a tune and a band.
+  Bill adds his lute once you have done his round, the corners whistle once you
+  have followed the count, and the bootleggers' hammers, the Don's clock and the
+  Millbanks' piano come in once you have met them. The Sound tab says who is in.
+
+**An idea not built yet:** the camp's tune gets one phrase for each character, if
+their players like the idea.
 
 The Snarfettes and Calliope are canon musicians. Their songs should come from
 the table, not from here.
@@ -666,9 +670,9 @@ and the chapters are added while they do.
    it.
 2. **Trickster.** Built. A lie is a Planned Action with advantage, for a Fey, in
    talk and in fights. Anybody can tell one.
-3. **Small ideas for places that are built.** Ellis's shop is built, at the bottom
-   of the square, with a job, "They are lovely". Next, an instrument for each of
-   the Five Families in the City's waltz.
+3. **Small ideas for places that are built.** Done: Ellis's shop, at the bottom
+   of the square, with a job, "They are lovely", and an instrument for each of the
+   Five Families in the City's waltz.
 4. **The party's own lines.** No player has been asked yet. See
    [The party](#the-party). A phrase for each of them in the camp's tune goes
    with this, if they like the idea.

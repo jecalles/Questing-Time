@@ -56,8 +56,11 @@ window.QT_SOUND = (() => {
     jig: [[0, 'kick'], [2, 'hat'], [3, 'kick'], [5, 'hat']], drive: [[0, 'kick'], [2, 'hat'], [3, 'kick'], [4, 'snare'], [6, 'hat'], [7, 'hat']] };
   const KIT = { kick: [{ w: 'sine', f: [120, 45], d: 0.12, v: 0.5 }], hat: [{ n: 'white', hp: 6500, d: 0.03, v: 0.1 }], snare: [{ n: 'white', bp: 1900, q: 0.8, d: 0.1, v: 0.22 }] };
   const compiled = {};
-  function compile(id) {
-    if (compiled[id]) return compiled[id];
+  /** Who has joined in: one mark for each player in the tune's band. */
+  const joined = (id, ask) => ((SC.tunes[id] || {}).band || []).map((b) => (b.when(ask) ? 1 : 0)).join('');
+  function compile(id, band = '') {
+    const key = `${id}:${band}`;
+    if (compiled[key]) return compiled[key];
     const T = SC.tunes[id], bars = T.chords.split(/\s+/), steps = bars.length * T.per, ev = [];
     // A tune has one `lead` all the way through, or `lines` that each come in at a bar.
     for (const L of T.lines || [T.lead]) {
@@ -65,6 +68,11 @@ window.QT_SOUND = (() => {
       if (T.lines ? from + long > steps : long !== steps) throw new Error(`${id}: ${bars.length} chords for ${(from + long) / T.per} bars`);
       for (const [at, len, n] of notes) ev.push({ at: from + at, len, n, with: L.with, v: L.v });
     }
+    (T.band || []).forEach((B, i) => {
+      const { notes, steps: long } = read(B.notes, T.per);
+      if (long !== steps) throw new Error(`${id}: ${B.who} has ${long / T.per} bars, and there are ${bars.length}`);
+      if (band[i] === '1') for (const [at, len, n] of notes) ev.push({ at, len, n, with: B.with, v: B.v });
+    });
     // The band plays one way throughout, or changes at each of its `sections`.
     const sections = T.sections || [{ at: 0, comp: T.comp, with: T.compWith, v: T.compV, drums: T.drums && [T.drums] }];
     bars.forEach((name, i) => {
@@ -77,7 +85,7 @@ window.QT_SOUND = (() => {
       for (const [at, drum] of (P.drums && DRUMS[P.drums[(i - P.at) % P.drums.length]]) || []) ev.push({ at: t0 + at, drum });
     });
     ev.sort((a, b) => a.at - b.at);
-    return (compiled[id] = { ev, loop: steps + (T.rest || 0), speed: T.speed, level: T.level || 1 });
+    return (compiled[key] = { ev, loop: steps + (T.rest || 0), speed: T.speed, level: T.level || 1 });
   }
 
   // ---------------------------------------------------- one audio context
@@ -154,8 +162,8 @@ window.QT_SOUND = (() => {
       }
     }
     /** A tune that schedules itself: call tick(until) with a time a little ahead. */
-    function tune(out, id, t0) {
-      const T = compile(id);
+    function tune(out, id, t0, band) {
+      const T = compile(id, band);
       let i = 0, start = t0;
       return { tick(until) {
         for (;;) {
@@ -231,7 +239,7 @@ window.QT_SOUND = (() => {
   /** Bring what is playing into line with what was last asked for. */
   function settle() {
     if (!ac || ac.state === 'closed') return;
-    if ((tune && tune.id) !== want.music) { tune = swap(tune, 'music', want.music === 'fight' ? 0.12 : 0.9, want.music && ((g, t) => rg.tune(g, want.music, t))); if (tune) tune.id = want.music; }
+    if ((tune && tune.id) !== want.music || (tune && tune.band !== want.band)) { tune = swap(tune, 'music', want.music === 'fight' ? 0.12 : 0.9, want.music && ((g, t) => rg.tune(g, want.music, t, want.band))); if (tune) Object.assign(tune, { id: want.music, band: want.band }); }
     if ((back && back.key) !== want.key) { back = swap(back, 'places', 0.9, want.place && ((g, t) => rg.place(g, want.place, want.ask, t))); if (back) back.key = want.key; }
     const kind = falling && falling.kind;
     if ((sky && sky.id) !== kind) {
@@ -256,7 +264,7 @@ window.QT_SOUND = (() => {
       if (place && !SC.places[place]) place = null; // a missing background is quiet; tools/check-sound.mjs is what complains
       const ask = { ...where, wet: !!falling && falling.kind !== 'wind' };
       const heard = place ? SC.places[place].map((l) => (!l.when || l.when(ask) ? 1 : 0)).join('') : '';
-      want = { music: music || null, place: place || null, ask, key: place ? place + heard : null };
+      want = { music: music || null, band: joined(music, ask), place: place || null, ask, key: place ? place + heard : null };
       if (ac && !set.mute) settle();
     },
     /** What is coming down, `{ kind, amount }`, or null. Call it before scene(), which acts on it. */
@@ -286,6 +294,6 @@ window.QT_SOUND = (() => {
     /** Call this when the sound starts or stops. */
     watch(fn) { told = fn; },
     // for tools/check-sound.mjs and for listening from the console
-    rig, compile, midi, chord,
+    rig, compile, joined, midi, chord,
   };
 })();

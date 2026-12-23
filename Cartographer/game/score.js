@@ -11,6 +11,8 @@
  * `level` evens the tunes out against each other.
  * Instead of one `lead`, a tune may have `lines`, each coming in `at` a bar, and
  * instead of one `comp`, `sections`, each with its own band and drums.
+ * `band` is players who join in only `when` something is so. They play all the way
+ * through, on top of the rest, and `who` says who they are in the Sound tab.
  * `rest` is how many steps of quiet follow before the tune comes round again.
  */
 window.QT_SCORE = (() => {
@@ -23,6 +25,9 @@ window.QT_SCORE = (() => {
     pad: { wave: 'triangle', a: 0.35, d: 0.2, s: 0.8, r: 0.6, v: 0.5 },
     bass: { wave: 'triangle', a: 0.008, d: 0.3, s: 0.45, r: 0.06, v: 1 },
     lute: { wave: 'sawtooth', lp: 1500, a: 0.004, d: 0.55, s: 0, r: 0.05, v: 0.5 },
+    whistle: { parts: [[1, 1], [2, 0.12]], a: 0.04, d: 0.1, s: 0.85, r: 0.1, v: 0.6, vib: 6 },
+    piano: { parts: [[1, 1], [2, 0.4], [3, 0.16], [4, 0.07]], a: 0.004, d: 0.9, s: 0, r: 0.12, v: 0.7 },
+    hammer: { parts: [[1, 1], [2.76, 0.6], [5.4, 0.3]], a: 0.002, d: 0.2, s: 0, r: 0.04, v: 0.7 },
   };
 
   const cityTune = `E5 - G5 - E5 - | C5 - - - D5 E5 | F5 - A5 - F5 - | D5 - - - - . |
@@ -80,7 +85,30 @@ window.QT_SCORE = (() => {
         { with: 'flute', v: 0.36, at: 76, notes: qt.tag },
       ] },
     city: { level: 1.4, name: 'Magic, Money and Candy', per: 6, speed: 4.4, rest: 60, chords: cityChords, comp: 'waltz', compWith: 'pluck', compV: 0.3,
-      lead: { with: 'reed', v: 0.42, notes: cityTune } },
+      lead: { with: 'reed', v: 0.42, notes: cityTune },
+      // One player from each of the Five Families, once you know them. Each has what is heard in their own street.
+      band: [
+        { who: 'Bill\'s lute', when: (S) => S.quests.doors >= 2, with: 'lute', v: 0.34, notes: `C4 - E4 - G4 - | A4 - G4 - E4 - | F4 - A4 - C5 - | B4 - G4 - D4 - |
+          C4 - G4 - E4 - | A4 - E4 - C4 - | D4 - F#4 - A4 - | G4 - D4 - B3 - |
+          F4 - A4 - C5 - | C5 - F4 - G#4 - | E4 - G4 - C5 - | C#5 - A4 - G4 - |
+          F4 - A4 - D4 - | B3 - D4 - F4 - | E4 - G4 - E4 - | C4 - G3 - C4 .` },
+        { who: 'the corners, whistling', when: (S) => S.quests.count >= 1, with: 'whistle', v: 0.17, notes: `. . . . . . | . . . . G5 A5 | C6 - - - A5 - | B5 - - - - . |
+          . . . . . . | . . . . . . | A5 - - - C6 - | B5 - - - D6 . |
+          C6 - - - A5 - | C6 - - - G#5 - | G5 - - - C6 - | E6 - - - C#6 - |
+          D6 - - - F6 - | D6 - - - B5 - | C6 - - - - - | E6 - - C6 - .` },
+        { who: 'the bootleggers\' hammers', when: (S) => S.flags['met:bramble'], with: 'hammer', v: 0.2, notes: `. . . . . . | . . . G4 . G4 | . . . . . . | . . . D5 . G4 |
+          . . . . . . | . . . A4 . A4 | . . . . . . | . . . D5 . G4 |
+          . . . . . . | . . . C5 . C5 | . . . . . . | . . . A4 . E4 |
+          . . . . . . | . . . D5 . G4 | . . . G4 . G4 | C5 . . C5 . .` },
+        { who: 'the Don\'s clock', when: (S) => S.flags['met:don'], with: 'bell', v: 0.24, notes: `G4 - - - - - | . . . . . . | C5 - - - - - | . . . . . . |
+          G4 - - - - - | . . . . . . | D5 - - - - - | . . . . . . |
+          C5 - - - - - | . . . . . . | G4 - - - - - | . . . . . . |
+          D5 - - - - - | . . . . . . | C5 - - - - - | G4 - - - - .` },
+        { who: 'the Millbanks\' piano', when: (S) => S.flags['met:winnie'] || S.flags['met:mrsm'], with: 'piano', v: 0.24, notes: `. . . . . . | . G4 C5 E5 . . | . . . . . . | . B4 D5 G5 B5 . |
+          . . . . . . | . C5 E5 A5 . . | . . . . . . | . B5 G5 D5 B4 . |
+          . . C5 - . . | . . C5 - . . | . . C5 - . . | . A4 C#5 E5 . . |
+          . . A4 - . . | . . B4 - . . | . G4 C5 E5 . . | . G5 E5 C5 E5 C6` },
+      ] },
     tavern: { level: 0.55, name: 'The Drum, Battered', per: 6, speed: 5.4, rest: 36, chords: 'D D C D D G A D G D C G D C A7 D', comp: 'jig', compWith: 'pluck', compV: 0.32, drums: 'jig',
       lead: { with: 'flute', v: 0.45, notes: `D5 F#5 A5 A5 F#5 D5 | E5 F#5 E5 D5 - A4 | C5 E5 G5 G5 E5 C5 | D5 - E5 F#5 - - |
         A5 - F#5 D5 F#5 A5 | B5 - A5 G5 - E5 | C#5 E5 A5 G5 F#5 E5 | D5 - D5 D5 - . |
