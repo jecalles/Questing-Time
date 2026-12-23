@@ -292,6 +292,7 @@ window.QT_LANDING = (() => {
 
   // ============================================================ the hilltop
   const TURF = PAL.grass, crest = (x) => 26 + Math.round(3.2 * Math.sin(x / 47 + 0.6) + 1.4 * Math.sin(x / 19));
+  const treeAt = (L) => L.party + (L.tall ? -4 : -19); // where the trunk stands. Upright, there is no more room to its left
   function paintHill(VW, VH, L, snow) {
     const w = VW + 40, c = raw(w, VH - L.brow + 26), g = c.getContext('2d'), hh = c.height, r = rngFrom(hash('hill')), feet = L.feet - L.brow + 26;
     const ink = snow ? ['#a9bcd8', '#c6d3e8', '#dce6f3', '#eef3fb', '#ffffff'] : ['#3f8450', ...TURF.slice(1)];
@@ -305,19 +306,19 @@ window.QT_LANDING = (() => {
     if (!snow) for (let i = 0; i < w / 5; i++) { const x = Math.floor(r() * w), y = crest(x) + 5 + Math.floor(r() * (hh - 30)), [p, e] = [['#ffffff', '#f4c84a'], ['#f7a8c8', '#fff2a8'], ['#a9b8f8', '#fff2a8'], ['#ffd85a', '#d8843a']][Math.floor(r() * 4)]; R(g, x - 1, y, 3, 1, p); R(g, x, y - 1, 1, 3, p); R(g, x, y, 1, 1, e); }
     for (const [i, j, q] of [[L.party - 30, 9, 3]]) if (i > 0) { const x = i + 20, y = feet + j; blob(g, x, y, q * 1.4, q, (a, b) => (a + b < x + y - q * 0.6 ? (snow ? '#ffffff' : PAL.stone[3]) : a + b > x + y + q * 0.7 ? PAL.stone[0] : PAL.stone[1 + (a < x ? 1 : 0)])); R(g, x - q, y + q, q * 2, 1, ink[0]); }
     { // the tree, on its own, with a bough the squirrels like
-      const x = L.party + 20 + (L.tall ? -4 : -14), y = feet - 3, k = TRUNK; for (let j = 0; j < 58; j++) { const q = 3.6 + (j < 7 ? (7 - j) * 0.7 : 0) - j * 0.022, o = Math.round(Math.sin(j / 16) * 2.4); for (let i = Math.round(-q); i <= q; i++) R(g, x + o + i, y - j, 1, 1, k[i < -q * 0.45 ? 3 : i < q * 0.2 ? 2 : i < q * 0.65 ? 1 : 0]); if (rnd2(j, 4) > 0.6) R(g, x + o - 1 + (j % 3), y - j, 1, 2, k[1]); }
-      for (let j = 0; j < 26; j++) { const Y = y - 33 - Math.round(j * 0.32 - (j / 14) ** 2); R(g, x - 1 - j, Y, 1, j > 15 ? 2 : 3, k[1]); R(g, x - 1 - j, Y, 1, 1, snow ? '#ffffff' : k[3]); }
+      const x = treeAt(L) + 20, y = feet - 3, k = TRUNK; for (let j = 0; j < 75; j++) { const q = 4.7 + (j < 9 ? (9 - j) * 0.7 : 0) - j * 0.022, o = Math.round(Math.sin(j / 21) * 3); for (let i = Math.round(-q); i <= q; i++) R(g, x + o + i, y - j, 1, 1, k[i < -q * 0.45 ? 3 : i < q * 0.2 ? 2 : i < q * 0.65 ? 1 : 0]); if (rnd2(j, 4) > 0.6) R(g, x + o - 1 + (j % 3), y - j, 1, 2, k[1]); }
+      for (let j = 0; j < 34; j++) { const Y = y - 43 - Math.round(j * 0.32 - (j / 18) ** 2); R(g, x - 1 - j, Y, 1, j > 26 ? 2 : j > 13 ? 3 : 4, k[1]); R(g, x - 1 - j, Y, 1, 1, snow ? '#ffffff' : k[3]); }
     }
     return c;
   }
   const TRUNK = PAL.trunk;
   function paintCrown(snow) {
-    const c = raw(74, 58), g = c.getContext('2d'), r = rngFrom(hash('crown'));
-    foliage(g, r, [[15, 34, 11], [58, 35, 11], [37, 41, 13], [24, 22, 12], [49, 21, 12], [36, 14, 11], [36, 28, 13]]);
+    const w = 96, hh = 76, c = raw(w, hh), g = c.getContext('2d'), r = rngFrom(hash('crown'));
+    foliage(g, r, [[18, 45, 13], [77, 46, 13], [33, 52, 14], [62, 52, 14], [47, 58, 14], [30, 29, 15], [65, 27, 15], [47, 17, 14], [14, 33, 9], [81, 34, 9], [47, 37, 17]]);
     selout(c);
     if (snow) { // it lies wherever the light does
-      const a = g.getImageData(0, 0, 74, 58).data;
-      for (let y = 0; y < 58; y++) for (let x = 0; x < 74; x++) { const o = (y * 74 + x) * 4, lit = a[o + 1]; if (a[o + 3] > 200 && lit > 145) R(g, x, y, 1, 1, lit > 200 ? '#ffffff' : lit > 180 ? '#f2f6fc' : '#cfdbee'); }
+      const a = g.getImageData(0, 0, w, hh).data;
+      for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4, lit = a[o + 1]; if (a[o + 3] > 200 && lit > 145) R(g, x, y, 1, 1, lit > 200 ? '#ffffff' : lit > 180 ? '#f2f6fc' : '#cfdbee'); }
     }
     return c;
   }
@@ -553,10 +554,10 @@ window.QT_LANDING = (() => {
     show('golem'); { const x = x0 + PLACE.golem[0], y = y0 + PLACE.golem[1] - 29, k = 0.55 + 0.45 * Math.sin(T / 1500), n = 0.35 + 0.65 * warm; light(x, y, 10, '#ff4a3c', (0.35 + k * 0.4) * n); light(x, y + 13, 12, '#e83a3c', (0.18 + k * 0.25) * n); for (const i of [-2, 1]) R(ctx, x + i, y, 2, 1, k > 0.5 ? '#ff8a70' : '#ff5a48'); }
 
     // the tree, and who lives in it today
-    const sway = still ? 0 : Math.round(Math.sin(T / 2600) * (B.w && B.w.kind !== 'snow' ? 1.6 : 0.8)), tx = x0 + (L.tall ? -4 : -14), ty = y0 - 92;
-    ctx.drawImage(fig(B, 'crown', B.snow ? 1 : 0), tx - 36 + sway, ty);
+    const sway = still ? 0 : Math.round(Math.sin(T / 2600) * (B.w && B.w.kind !== 'snow' ? 1.6 : 0.8)), tx = treeAt(L), ty = y0 - 120;
+    ctx.drawImage(fig(B, 'crown', B.snow ? 1 : 0), tx - 47 + sway, ty);
     const flick = (n) => (!still && Math.floor(T / 260 + n * 7) % 11 < 2 ? 1 : 0), sq = (n, x, y, turn) => { const c = fig(B, 'squirrel', n * 2 + flick(n)); if (turn) { ctx.save(); ctx.translate(x + 12, y); ctx.scale(-1, 1); ctx.drawImage(c, 0, 0); ctx.restore(); } else ctx.drawImage(c, x, y); };
-    sq(0, tx - 13, y0 - 47); sq(1, tx - 24, y0 - 49, true);
+    sq(0, tx - 17, y0 - 58); sq(1, tx - 31, y0 - 61, true);
 
     // Alistrassa. The light is hers: a lamp to cut by, and a rune going into the glass
     const a = T % 14000, gaze = !still && a > 9400, cut = gaze ? 2 : Math.floor(T / 420) & 1; show('alistrassa', cut);
