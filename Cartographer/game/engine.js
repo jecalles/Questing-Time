@@ -198,7 +198,7 @@
   }
 
   function updateWorld(dt) {
-    if (busy) return;
+    if (busy) { stroll(dt, true); return; }
     if (!P.moving) {
       const dir = [0, 1, 2, 3].find((k) => held[k]);
       if (dir != null) tryStep(dir);
@@ -216,15 +216,15 @@
     }
     if (!busy) stroll(dt);
   }
-  /** People turn round and potter about while nobody is talking. */
-  function stroll(dt) {
+  /** People turn round and potter about. While somebody is talking (`paused`) they only finish the step they are on. */
+  function stroll(dt, paused) {
     const m = cur, people = m.npcs.filter(here);
     const free = (x, y) => {
       const c = cell(m, x, y);
       return !solid(c) && !c.use && !(m.warps && m.warps[`${x},${y}`]) && !people.some((n) => n.x === x && n.y === y)
         && !(P.x === x && P.y === y) && !(P.moving && P.tx === x && P.ty === y);
     };
-    window.QT_LIFE.tick(m, people, performance.now(), dt, { free, player: P });
+    window.QT_LIFE.tick(m, people, performance.now(), dt, { free, player: P, paused });
   }
   function tryStep(dir) {
     P.dir = dir;
