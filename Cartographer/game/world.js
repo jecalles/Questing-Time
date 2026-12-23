@@ -3050,374 +3050,374 @@ window.QT_WORLD = (() => {
   const chitSettled = (S) => S.quests.chit >= 5 && Math.floor(S.clock / 24) > S.flags.chitDay; // it takes a night for anybody to feel it
   const askedFor = (S) => S.quests.chit === 2;
   const sawAlby = [
-    { say: 'Alby? At eight? He was here. He was shouting at us to get off the plug.', made: true },
-    { say: 'He does it every morning. We are fond of it.' },
+    { say: 'Alby? At eight o\'clock? He was out here on the quad. He was shouting at us to get off the stone where they filled the hole in.', made: true },
+    { say: 'He shouts at us every morning. We\'re fond of it.' },
     potFound('seen'),
   ];
   const bookIt = (stat, name) => ({ label: `Read it with ${name}.`, leave: true, then: [
-    { check: { stat, dc: 7, label: 'Read it against the grain', planned: true },
+    { check: { stat, dc: 7, label: 'Read between the lines', planned: true },
       pass: [
-        { who: '', say: 'The word "generously" is in it eleven times. You start to look at what is standing next to it.' },
-        { who: '', say: 'A third of the district was generously given. It does not say who was living on it. There is a footnote where it might have, and the footnote says "see drains".', learn: ['ceding'], src: 'Lore/Factions.md#the-millbanks' },
+        { who: '', say: 'The book uses the word "generously" eleven times. You start to look at what it says just before and just after.' },
+        { who: '', say: 'A third of the Red Line was "generously given". The book doesn\'t say who was living on it. There\'s a footnote where it might have, and the footnote says "see drains".', learn: ['ceding'], src: 'Lore/Factions.md#the-millbanks' },
       ],
-      fail: [{ who: '', say: 'It was a kindness, and everybody was very generous, and there is a nice engraving of a wall. You feel better informed. You are not.' }] },
+      fail: [{ who: '', say: 'The book says that walling off the Red Line was a kindness, and that everybody was very generous, and there\'s a nice engraving of a wall. You feel better informed. You aren\'t.' }] },
     { do: (S) => { S.flags.readKindness = true; } },
   ] });
   const college = [
     { id: 'carver', map: 'quad', x: 25, y: 27, dir: 2, name: 'Stone carver', faction: 'mechanics',
       look: { size: 'd', skin: '#c99a78', hair: '#8a8f98', top: '#8d8577', legs: '#4c4a55', beard: '#8a8f98', apron: true },
       talk: meet('carver', [
-        { say: 'Seal is done. Second time this month. They wanted it fresh.', made: true },
-        { say: 'It was fresh. I said that. They said, fresher.' },
-      ], { say: 'If you lean on it, I will know.' }),
-      shrug: 'I do letters. Ask me about an R.',
+        { say: 'I\'ve finished carving the College\'s seal over that arch. It\'s the second time this month. They wanted it fresh.', made: true },
+        { say: 'It was already fresh. I told them that. They said, fresher.' },
+      ], { say: 'If you lean on my seal, I\'ll know.' }),
+      shrug: 'I only carve letters. Ask me about an R.',
       about: {
-        college: { src: 'Lore/Places/The Archway.md', say: ['That is the seal, over the arch. Same as on their envelopes. I get paid by the arch. Somebody else has the envelopes.'] },
-        bridge: { made: true, say: ['I came over it this morning. It is a bath. It is a good bath. I would have put a lip on it.'] },
-        sky: { src: 'Lore/The College of Mages.md', say: ['There was a hole in that lawn you could have posted a house down. They filled it with sand, and it was stone by the bottom. I have looked at it. No joints. It is horrible.'] },
-        castle: { src: 'Lore/The College of Mages.md', say: ['Follow the road till there is not one. It is on the other side of that.'] },
+        college: { src: 'Lore/Places/The Archway.md', say: ['That\'s the College\'s seal over the arch, the same as on their envelopes. I get paid by the arch. Somebody else does the envelopes.'] },
+        bridge: { made: true, say: ['I came over the new bridge this morning. They\'ve used a train car, so it\'s basically a bath. It\'s a good bath. I\'d have put a rim on it.'] },
+        sky: { src: 'Lore/The College of Mages.md', say: ['The night the sky went white, it burned a hole in that lawn you could\'ve dropped a house down. The College filled it with sand, and turned the sand to stone. I\'ve looked at it. There isn\'t one joint. It\'s horrible.'] },
+        castle: { src: 'Lore/The College of Mages.md', say: ['Follow the road to the Castle until there\'s a hole where the road should be. The Castle\'s on the other side of that.'] },
       } },
     { id: 'tibb', map: 'quad', x: 20, y: 11, dir: 1, name: 'Tibb', faction: 'college',
       look: { size: 'm', skin: '#e4b892', hair: '#5a3a28', top: '#4a6a9a', legs: '#4a6a9a', robe: true, hat: 'pointed', hatCol: '#4a6a9a', cut: 'tuft' },
-      talk: [(S) => (onPot(S, 'seen') ? sawAlby : S.flags['met:tibb'] ? [{ say: 'Forty-one. That is our best. We did it with our eyes shut, and then we opened them and it was four.' }, askOr([])] : [
+      talk: [(S) => (onPot(S, 'seen') ? sawAlby : S.flags['met:tibb'] ? [{ say: 'We\'ve kept the bean bag up for forty-one kicks. That\'s our best. We had our eyes shut, though. When we opened them, it was four.' }, askOr([])] : [
         { do: (S2) => { S2.flags['met:tibb'] = true; } },
-        { say: 'Everybody has gone home. We live here. Do you want a go?', made: true },
-        { who: '', say: 'You have a go. It lands on your foot, and stops there, and looks up at you.', fx: 'sack' },
+        { say: 'Everybody else has gone home for the holidays. We live here. Do you want a go with the bean bag?', made: true },
+        { who: '', say: 'You have a go. The bean bag lands on your foot, and stays there, as if it likes you.', fx: 'sack' },
         { say: 'That was really good, for a first one.' }, askOr([]),
       ])],
       shrug: 'Orsa might know. Orsa did the reading.',
       about: {
-        dragon: { made: true, say: ['It is real. I went and stood next to it. I did not see it at all!'] },
-        chits: { made: true, say: ['I wrote one for "something good". I got a pear. It was a really good pear.'] },
-        tea: { src: 'Lore/The College of Mages.md', say: ['Somebody poisoned a whole pot, and somebody drank it. Enough for an elephant. We do not know who. We just have squash now.'] },
-        sky: { src: 'Sessions/Session Five.md', say: ['That was a really good party, right up to it.'] },
-        college: { made: true, say: ['It is mostly stairs. You get to like it. The stairs do not get to like you.'] },
+        dragon: { made: true, say: ['The invisible dragon\'s real. I went and stood next to it. I didn\'t see it at all!'] },
+        chits: { made: true, say: ['I wrote a chit once, asking for "something good". I got a pear. It was a really good pear.'] },
+        tea: { src: 'Lore/The College of Mages.md', say: ['Somebody poisoned a whole pot of tea, with enough to knock out an elephant, and somebody drank it. We don\'t know who did it. We only drink squash now.'] },
+        sky: { src: 'Sessions/Session Five.md', say: ['That was a really good party, right up until the sky went white.'] },
+        college: { made: true, say: ['The College is mostly stairs. You get to like the stairs. They don\'t get to like you.'] },
       } },
     { id: 'orsa', map: 'quad', x: 21, y: 13, dir: 1, name: 'Orsa', faction: 'college',
       look: { size: 'm', skin: '#d8c0dc', hair: '#e6dfc0', top: '#7a4f8a', legs: '#7a4f8a', robe: true, ears: true, specs: true },
-      talk: [(S) => (onPot(S, 'seen') ? sawAlby : S.flags['met:orsa'] ? [{ say: 'Tibb counts. I make sure there is something to count.' }, askOr([])] : [
+      talk: [(S) => (onPot(S, 'seen') ? sawAlby : S.flags['met:orsa'] ? [{ say: 'Tibb counts the kicks. I make sure there\'s something to count.' }, askOr([])] : [
         { do: (S2) => { S2.flags['met:orsa'] = true; } },
-        { say: 'You are standing on the only bit of the quad we have not lost a sack down.', made: true }, askOr([]),
+        { say: 'Do you want a go with the bean bag? Stand there. It\'s the only bit of the quad where we haven\'t lost one down a drain.', made: true }, askOr([]),
       ])],
-      shrug: 'I did that module. It did not come up.',
+      shrug: 'I took that class. That never came up.',
       about: {
-        elementals: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['They hum. If you know the note, you know the kind. I am not supposed to like Conjuration, and I like that.'] },
-        sky: { src: 'Lore/The College of Mages.md', say: ['The beam went straight down through the lawn and into Conjuration\'s dungeons. Transmutation put the plug in. It is one piece, all the way.', 'You can hear it is hollow under there if you jump. We are not allowed to jump.'] },
-        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['It is an IOU. Everybody pays into a pot of books coming and books going, and then you ask for one and it comes.', 'It works because nobody has ever looked at the pot.'] },
-        college: { src: 'Lore/The College of Mages.md', say: ['Elves founded it, as a charity, to teach humans. I am one of the elves. I am failing Evocation, which is feelings, and passing the rest, which is not.'] },
-        tea: { made: true, say: ['People keep asking who. Nobody has asked Alby if he is all right.'] },
+        elementals: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['Elementals hum. If you know the note, you know which kind it is. I\'m not supposed to like Conjuration, but I like that.'] },
+        sky: { src: 'Lore/The College of Mages.md', say: ['A beam of light came down through the lawn, right into Conjuration\'s dungeons. Transmutation filled the hole afterwards. It\'s one piece of stone, all the way down.', 'If you jump on the stone, you can hear that it\'s hollow underneath. We aren\'t allowed to jump.'] },
+        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['A chit\'s an IOU. Everybody lends books and borrows books, and it all goes into one big account. Then you ask for a book, and it comes.', 'It works because nobody\'s ever checked the account.'] },
+        college: { src: 'Lore/The College of Mages.md', say: ['Elves founded the College as a charity, to teach humans. I\'m one of the elves. I\'m failing Evocation, which is all feelings, and I\'m passing everything that isn\'t.'] },
+        tea: { made: true, say: ['People keep asking who poisoned the tea. Nobody\'s asked Alby if he\'s all right.'] },
       } },
     { id: 'queuer', map: 'hall', x: 25, y: 3, dir: 1, name: 'Somebody queueing', faction: 'college',
       look: { size: 'm', skin: '#8a5a40', hair: '#1f1a22', top: '#3f7a6a', legs: '#3f7a6a', robe: true, cut: 'short' },
       talk: meet('queuer', [
-        { say: 'I am waiting for the stone.', made: true },
-        { who: '', say: 'There are two stones. Both of them are here. There is nobody else.' },
-        { say: 'It is only polite to leave it a minute.' },
+        { say: 'I\'m waiting for a floating stone to take me up.', made: true },
+        { who: '', say: 'There are two floating stones. Both of them are here, and there\'s nobody else waiting.' },
+        { say: 'I think it\'s only polite to give it a minute.' },
       ], { say: 'After you. No, after you.' }),
-      shrug: 'I would not like to say. There may be somebody ahead of me who knows.',
+      shrug: 'I wouldn\'t like to say. There may be somebody ahead of me who knows.',
       about: {
-        college: { made: true, say: ['In term this goes back to the door. You make friends. I made one. She got to the front.'] },
-        tea: { made: true, say: ['I was in the queue for breakfast that day. I was the queue. Then I thought I would leave it a minute.'] },
+        college: { made: true, say: ['In term time this queue goes all the way back to the door. You make friends. I made one. She got to the front.'] },
+        tea: { made: true, say: ['I was in the queue for breakfast the day of the poisoning. I was the whole queue. Then I thought I\'d give it a minute.'] },
       } },
     { id: 'crome', map: 'hall', x: 13, y: 6, dir: 2, name: 'Mr Crome', faction: 'college',
       look: { size: 'm', skin: '#e8cdb4', hair: '#6a6470', top: '#4c5058', legs: '#3a3c46', specs: true, cut: 'short' },
       talk: [(S, api) => {
         const q = S.quests.pot || 0, n = ['book', 'seen', 'card'].filter((k) => S.flags['pot:' + k]).length;
         if (q === 1) return [
-          { say: ['The pot. Yes. There is a form, and the form has a box, and the box says "responsible". I have to put a name in it.', 'That is one thing. A box is not filled in by one thing.', 'Two. I am still holding the pen.'][n], made: true },
-          { say: n ? 'Is there more?' : 'He had it in his hands. He had washed it. I am not saying it was him. I am saying his name fits.' },
+          { say: ['You\'re here about the teapot. Yes. I have to fill in a form, and there\'s a box on it that says "Person responsible", and I have to put a name in it.', 'That\'s one piece of evidence. I can\'t fill in a box with only one.', 'That\'s two. I\'m still holding the pen.'][n], made: true },
+          { say: n ? 'Is there any more?' : 'Alby had the teapot in his hands, and he\'d washed it. I\'m not saying he did it. I\'m saying his name would fit in the box.' },
           askOr([]),
         ];
         if (q === 2) return [
-          { who: '', say: 'You give it to him in order. The porters\' book has Alby down for the quad at eight. Two students heard him there. And the card over the sink says WASH ALL POTS AT ONCE, and is signed by Groundskeeping.' },
-          { say: 'That is our card.' }, { who: '', say: 'You say that it is.' }, { say: 'I wrote that card.', mood: 'cross' },
-          { check: { stat: 'cha', dc: 7, faction: 'college', label: 'Tell him what to put in the box', planned: true },
-            pass: [{ say: '"Not known." It does not say I may not. It has only never been done.' }, { who: '', say: 'He writes it slowly, in very good handwriting, and blots it.' }],
-            fail: [{ say: 'I cannot leave it empty. It will be sent back.' }, { who: '', say: 'You say that it could be sent back until somebody finds out. He thinks about that for some time. Then he writes "not known", and looks as if he has jumped off something.' }] },
-          { say: 'We are meant to be tidying. That was the word. I thought it meant this.' },
-          { do: () => { api.setQuest('pot', 3); api.shift('college', 1, 'A box on a form is right, for once.'); } },
+          { who: '', say: 'You take him through it in order. The porters\' book has Alby on the quad at eight. Two students heard him there. And the card over his sink says WASH ALL POTS AT ONCE, and it\'s signed by Groundskeeping.' },
+          { say: 'That\'s my department. That\'s our card.' }, { who: '', say: 'You say that it is.' }, { say: 'I wrote that card. I told him to wash it.', mood: 'cross' },
+          { check: { stat: 'cha', dc: 7, faction: 'college', label: 'Persuade him to leave Alby\'s name off', planned: true },
+            pass: [{ say: 'I\'ll put "Not known." The rules don\'t say I can\'t. It\'s just that nobody ever has.' }, { who: '', say: 'He writes "Not known" slowly, in very good handwriting, and blots it.' }],
+            fail: [{ say: 'I can\'t leave the box empty. They\'ll send the form back.' }, { who: '', say: 'You say that they can keep sending it back until somebody finds out. He thinks about that for some time. Then he writes "Not known", and looks as if he\'s just jumped off a roof.' }] },
+          { say: 'They told us to tidy up after the poisoning. I thought that meant finding a name.' },
+          { do: () => { api.setQuest('pot', 3); api.shift('college', 1, 'You showed that Alby didn\'t poison the tea.'); } },
         ];
-        return [{ say: q > 2 ? 'It has not been sent back. I check every morning.' : 'If it is about the lawn, there is a form. If it is about the hole in the lawn, there was a form. It was on the lawn.', made: true }, askOr([])];
+        return [{ say: q > 2 ? 'They haven\'t sent my form back. I check every morning.' : 'If it\'s about the lawn, there\'s a form. If it\'s about the hole in the lawn, there was a form. It was on the lawn.', made: true }, askOr([])];
       }],
-      shrug: 'There will be a form for that. I hope there is a form for that.',
+      shrug: 'There\'ll be a form for that. I hope there\'s a form for that.',
       about: {
-        tea: { src: 'Lore/The College of Mages.md', say: (S) => (S.quests.pot > 2 ? ['Not known. By anybody. I find I sleep better than when I had a name.'] : ['Sleeping-willow bark. Enough to drop an elephant. I had to look up how to spell it.', 'Who poured it is a matter for somebody. I do the form.']) },
-        college: { src: 'Lore/The College of Mages.md', say: ['The wizards have a council, and it is above ours. They have not come down to look at it. So we get on.'] },
-        sky: { made: true, say: ['There is no box for "the sun".'] },
-        chits: { made: true, say: ['I use a form. A form only does what you ask if somebody reads it. It is much safer.'] },
+        tea: { src: 'Lore/The College of Mages.md', say: (S) => (S.quests.pot > 2 ? ['I wrote "Not known" on the form about the tea, and it\'s true. Nobody does know. I sleep better than I did when I had a name.'] : ['The tea had sleeping-willow bark in it, enough to knock out an elephant. I had to look up how to spell it.', 'Finding out who poured that tea is somebody else\'s job. I only do the form.']) },
+        college: { src: 'Lore/The College of Mages.md', say: ['The wizards have their own council, and it\'s more important than ours. They\'ve never come down to see what we do. So we get on very well.'] },
+        sky: { made: true, say: ['I had to report the night the sky went white. There\'s no box on the form for "the sun".'] },
+        chits: { made: true, say: ['I\'d rather use a form than a chit. A form does nothing at all until somebody\'s read it. That\'s much safer.'] },
       } },
     { id: 'ottoline', map: 'reading', x: 16, y: 8, dir: 0, name: 'Ottoline Pinch', faction: 'college',
       look: { size: 'm', skin: '#f0d2b4', hair: '#c9b184', top: '#5a6f4a', legs: '#4a4038', specs: true, cut: 'bun' },
       talk: [(S, api) => {
         const q = S.quests.chit || 0;
         if (q < 2) return [
-          { say: 'A visitor. An actual one. Do not move, I have a stamp.', made: true, learn: ['chits'], mood: 'pleased' },
-          { who: '', say: 'She has a stamp. It has never been used. She uses it.', fx: 'stamp' },
-          { say: 'You do not look for a book here. You ask for it, and it comes to you. What would you like to know about?', src: 'Lore/The College of Mages.md#how-the-college-works' },
+          { say: 'You\'re a visitor. An actual visitor. Don\'t move, I have a stamp.', made: true, learn: ['chits'], mood: 'pleased' },
+          { who: '', say: 'She gets out a stamp that says VISITOR. It\'s never been used. She uses it.', fx: 'stamp' },
+          { say: 'You don\'t look for a book in here. You ask me for it, and it comes to you. What would you like to know about?', src: 'Lore/The College of Mages.md#how-the-college-works' },
           { menu: [
-            { label: 'Who dropped the bridge?', then: [{ say: 'That is not a subject. That is a question. We are a library.' }] },
-            { label: 'The night the sky went white.', then: [{ say: 'We have a box of letters about the lawn.' }] },
+            { label: 'Who blew up the bridge?', then: [{ say: 'That isn\'t a subject. That\'s a question. We\'re a library.' }] },
+            { label: 'The night the sky went white.', then: [{ say: 'All we have on that is a box of letters complaining about the lawn.' }] },
             { label: 'The Red Line.', leave: true, then: [
-              { who: '', say: 'She stops, and then she writes it down very neatly: one book, the Red Line, for a visitor. It goes into the tube.', fx: 'tube' },
-              { who: '', say: 'You wait. It is not a long wait. A book comes over the shelves, turns once to find you, and lands.', fx: 'thunk' },
-              { who: '', say: 'SOME DRAINS OF THE LOWER LAWN. Volume two.' },
-              { say: 'Oh.' },
-              { say: 'A chit does what it says. It always does what it says. So somebody, somewhere, has said something.', src: 'Mechanics/Items and Equipment.md#ways-and-means-chits' },
-              { say: 'I cannot leave the desk, in case there is another one of you. The tube room is down the stairs, at the end of the hall. Would you ask them?' },
+              { who: '', say: 'She hesitates. Then she writes a chit, very neatly: one book, the Red Line, for a visitor. It goes into the brass tube.', fx: 'tube' },
+              { who: '', say: 'You don\'t have to wait long. A book comes flying over the shelves, turns once to find you, and lands.', fx: 'thunk' },
+              { who: '', say: 'The title is SOME DRAINS OF THE LOWER LAWN, Volume Two.' },
+              { say: 'Oh. That isn\'t what I asked for.' },
+              { say: 'A chit does what it says. It always does exactly what it says. So there must be another chit somewhere, telling it to do this.', src: 'Mechanics/Items and Equipment.md#ways-and-means-chits' },
+              { say: 'I can\'t leave the desk, in case another visitor comes. But the tube room\'s down the stairs, at the end of the hall. Would you go and ask the people there what happened?' },
               { do: () => { api.give('drains'); api.setQuest('chit', 1); api.setQuest('chit', 2); } },
             ] },
-            { label: 'Nothing today.', leave: true, then: [{ say: 'Then I shall leave the stamp out.' }] },
+            { label: 'Nothing today.', leave: true, then: [{ say: 'Then I\'ll leave the stamp out, in case you come back.' }] },
           ] },
         ];
-        if (q < 5) return [{ say: ['', '', 'Down the stairs, at the end of the hall. There are three of them. They do not agree about much.', 'Sedge? Over there. Behind the pile. I thought the pile was ours.', 'A new one, on top of the old one. That is how all of it works, if you go down far enough.'][q], made: true }, askOr([])];
+        if (q < 5) return [{ say: ['', '', 'The tube room\'s down the stairs, at the end of the hall. There are three desks. Ask at all of them. They don\'t agree about much.', 'Sedge has your book? Sedge is over there, behind that pile. I thought the pile was ours.', 'You need to write a new chit, and hang it on top of the old one. If you look closely enough, that\'s how this whole building works.'][q], made: true }, askOr([])];
         return [
           { if: () => !S.flags.chitPaid, then: [
-            { say: ({ book: 'I tried it. I asked for the Red Line, and the Red Line came. So I asked again. It came again.', sedge: 'I tried it. I asked for the Red Line and Sedge came over, looking surprised, and told me about it. Nobody has ever told me about anything at this desk.', people: 'I tried it. It sent back a note. "Ask somebody who lives there." I have got my coat out. I have not put it on yet.' })[S.flags.chitTo], made: true, mood: 'pleased' },
-            { say: 'There is a small fund for visitors. No visitor has ever visited it.' },
+            { say: ({ book: 'I tried your new chit. I asked for a book on the Red Line, and I got a book on the Red Line. So I asked again, and it came again.', sedge: 'I tried your new chit. I asked about the Red Line, and Sedge came over, looking surprised, and told me about it. Nobody\'s ever told me about anything at this desk.', people: 'I tried your new chit. It sent me a note: "Ask somebody who lives there." I\'ve got my coat out. I haven\'t put it on yet.' })[S.flags.chitTo], made: true, mood: 'pleased' },
+            { say: 'We have a small fund for visitors. We\'ve never had a visitor to spend it on. Here.' },
             { do: () => { S.flags.chitPaid = true; api.earn(500); } },
           ], else: [{ say: 'My visitor!', mood: 'pleased' }] },
-          askOr(S.flags.readKindness ? [] : [{ label: 'Can I read it now?', leave: true, then: [
-            { who: '', say: 'A KINDNESS IN BRICK. "Being an Account of the Enclosure of the Southern District, and of Those Who Generously Made It Possible."' },
-            { say: 'It is ours, so it is written the way we would write it. You have to read it a little sideways.', src: 'Lore/The College of Mages.md#places-inside' },
+          askOr(S.flags.readKindness ? [] : [{ label: 'Can I read the Red Line book now?', leave: true, then: [
+            { who: '', say: 'The book\'s called A KINDNESS IN BRICK. "Being an Account of the Enclosure of the Southern District, and of Those Who Generously Made It Possible."' },
+            { say: 'The College wrote this book, so it makes the College look good. You have to watch for what it leaves out.', src: 'Lore/The College of Mages.md#places-inside' },
             { menu: [bookIt('ins', 'Instinct'), bookIt('wis', 'Wisdom'), { label: 'Another day.', leave: true }] },
           ] }]),
         ];
       }],
-      shrug: 'I could put in a chit for it. You would be amazed what comes.',
+      shrug: 'I could write a chit to ask. You\'d be amazed what turns up.',
       about: {
-        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['You ask, and it comes, and you get a chit back to say you have it. Nobody makes you return it. Somebody remembers, that is all.'] },
-        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['There is no list. People always want to see the list. You find who knows, and you ask them.', 'I know this room. I do not know the next one. They do not know this one.'] },
-        redline: { src: 'Lore/Places/The Red Line.md', say: (S) => (S.quests.chit >= 5 ? ['I used to say we had nothing on it. We had one thing on it, and a piece of paper saying we did not.'] : ['We must have something. We have two volumes on the drains.']) },
-        maps: { made: true, say: ['Upstairs. They do not come down here to check. I have offered.'] },
-        tea: { made: true, say: ['I bring a flask.'] },
+        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['You ask for a book, and it comes, with a chit to say that you\'ve got it. Nobody makes you bring it back. Somebody just remembers, that\'s all.'] },
+        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['People always want to see a list of who does what here. There isn\'t one. You find out who knows, and you ask them.', 'I know everything about this room. I don\'t know anything about the next one, and they don\'t know about this one.'] },
+        redline: { src: 'Lore/Places/The Red Line.md', say: (S) => (S.quests.chit >= 5 ? ['I used to say we had nothing about the Red Line. In fact we had one book, and a chit making sure nobody ever got it.'] : ['We must have something about the Red Line. We\'ve got two whole volumes on the drains.']) },
+        maps: { made: true, say: ['The mapmakers are upstairs. They never come down here to check anything. I\'ve offered.'] },
+        tea: { made: true, say: ['Since the poisoning, I bring my own tea in a flask.'] },
       } },
     { id: 'sedge', map: 'reading', x: 5, y: 6, dir: 2, name: 'Sedge', faction: 'college',
       look: { size: 'm', skin: '#c08a62', hair: '#3a2a3a', top: '#a8763a', legs: '#a8763a', robe: true, cut: 'tuft', specs: true },
       talk: [(S, api) => {
         const q = S.quests.chit || 0;
         if (q === 3) return [
-          { say: 'If it is about the book, I can explain. I cannot explain. I asked for drains.', made: true },
+          { say: 'If it\'s about that book, I can explain. No, I can\'t explain. I asked for a book on drains.', made: true },
           { who: '', say: 'There are forty pages of notes on the table. None of them are about drains.' },
-          { say: 'It came in October. A KINDNESS IN BRICK. I thought, that is not drains. Then I read it. Then I read it again, to see what was wrong with it.' },
-          { say: 'My essay is on drains. It was due in November.' },
+          { say: 'This came instead, in October. It\'s called A KINDNESS IN BRICK. It\'s about the Red Line. I read it. Then I read it again, to work out what was wrong with it.' },
+          { say: 'My essay\'s meant to be about drains. It was due in November.' },
           { menu: [
-            { label: 'Here is volume two.', leave: true, then: [
-              { who: '', say: 'You put SOME DRAINS OF THE LOWER LAWN on the table. Sedge looks at it the way you would look at your own coat, on somebody else.' },
+            { label: 'Here, I got your book on drains.', leave: true, then: [
+              { who: '', say: 'You put SOME DRAINS OF THE LOWER LAWN on the table. Sedge looks at it the way you\'d look at your own coat on somebody else.' },
               { do: () => { api.take('drains'); } },
             ] },
           ] },
-          { say: 'So they gave you mine and me yours. It will do it to the next person too, will it not? It is still down there, doing it.' },
-          { say: 'You cannot tear one up. You can put a newer one on top. It has to be a quarto, for something that goes on happening. Martha has them. Procurement, next door along.', src: 'Lore/The College of Mages.md#how-the-college-works', mark: ['college'] },
+          { say: 'So I got your book, and you got mine. And that old chit\'s still down in the tube room. It\'ll do this to the next person who asks, too, won\'t it?' },
+          { say: 'You can\'t cancel an old chit. But you can write a new one and hang it on top. For something that keeps on working, you need a big sheet, called a quarto. Martha\'s got them, in Procurement, next door along.', src: 'Lore/The College of Mages.md#how-the-college-works', mark: ['college'] },
           { do: () => api.setQuest('chit', 4) },
         ];
-        if (q >= 5 && !chitSettled(S)) return [{ say: ({ book: 'I am to hand it back. I am on the last page. I have been on the last page for some time.', sedge: 'People are going to come and ask me? In person? Let me number these.', people: 'I asked for it again, to see. It told me to ask somebody who lives there. I am a little frightened, and I am going tomorrow.' })[S.flags.chitTo], made: true }, askOr([])];
-        if (q >= 5) return [{ say: ({ book: 'I handed it back. I have started on volume two. It is about drains. It is entirely about drains.', sedge: 'People come and ask me things. I say what the book says, and then I say what I think it is leaving out, and then I say I could be wrong. Nobody has ever let me do the third part before.', people: 'I went. I followed my own chit. I sat by a well for an hour, and somebody told me I was in Grampus\'s seat. I have changed my essay.' })[S.flags.chitTo], made: true }, askOr([])];
-        return [{ say: q === 4 ? 'Mind the wording. It does what you wrote. It has no idea what you meant.' : 'I am nearly finished. Please do not look at the pile.', made: true }, askOr([])];
+        if (q >= 5 && !chitSettled(S)) return [{ say: ({ book: 'I have to give the Red Line book back now. I\'m on the last page. I\'ve been on the last page for some time.', sedge: 'You wrote that people should come and ask me? In person? Let me put my notes in order.', people: 'I asked for a book on the Red Line, to test your chit. It told me to go and ask somebody who lives there. I\'m a little frightened, and I\'m going tomorrow.' })[S.flags.chitTo], made: true }, askOr([])];
+        if (q >= 5) return [{ say: ({ book: 'I gave the Red Line book back, and I\'ve started on volume two of the drains. It\'s entirely about drains.', sedge: 'People come and ask me about the Red Line. I say what the book says, and what I think it leaves out, and then I say I could be wrong. Nobody\'s ever let me do that last part before.', people: 'I did what the chit said, and went to the Red Line. I sat by a well for an hour, until somebody told me I was in Grampus\'s seat. I\'ve changed my essay.' })[S.flags.chitTo], made: true }, askOr([])];
+        return [{ say: q === 4 ? 'Be careful how you word that new chit. It\'ll do what you write. It has no idea what you mean.' : 'I\'ve nearly finished with these books. Please don\'t look at the pile.', made: true }, askOr([])];
       }],
-      shrug: 'It is not in here. I have been all the way through here.',
+      shrug: 'It isn\'t in this book. I\'ve read the whole thing.',
       about: {
-        redline: { src: 'Lore/Places/The Red Line.md', say: (S) => (S.quests.chit >= 3 ? ['Our map says "of no interest". Our book says "a kindness". I would like to meet whoever kept a straight face for both.'] : ['Why? Did somebody say something? I am doing drains.']) },
-        ceding: { src: 'Lore/Factions.md#the-millbanks', say: ['The book says a third was given, to keep the peace. It never says there were people on it. I noticed that it never says it. That is most of my forty pages.'] },
-        chits: { made: true, say: ['I got the best book I have ever read by mistake. I try not to think about what I would have got by asking.'] },
-        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['For the elves it is all writing down how magic they have always been. The humans have to find it out. That is why the shelves are full. It is mostly us, finding out.'] },
+        redline: { src: 'Lore/Places/The Red Line.md', say: (S) => (S.quests.chit >= 3 ? ['The College\'s map says the Red Line\'s "of no interest". The College\'s book says walling it off was "a kindness". I\'d like to meet whoever wrote both with a straight face.'] : ['Why are you asking about the Red Line? Did somebody say something? I\'m only here for the drains.']) },
+        ceding: { src: 'Lore/Factions.md#the-millbanks', say: ['The book says a third of the Red Line was given away, to keep the peace. It never mentions that people lived there. It\'s so careful not to mention it. That\'s what most of my forty pages are about.'] },
+        chits: { made: true, say: ['A chit sent me the best book I\'ve ever read, by mistake. If I\'d got the one I asked for, I\'d know a lot about drains.'] },
+        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['The elves here write books about how magical they\'ve always been. The humans have to find it all out from scratch. That\'s why the shelves are so full. It\'s mostly us, finding out.'] },
       } },
     { id: 'oldelf', map: 'reading', x: 20, y: 6, dir: 2, name: 'Old elf at the long table', faction: 'college', voice: { pace: 0.72, breath: 2.2 },
       look: { size: 'm', skin: '#ead9e0', hair: '#f2f0ea', top: '#cfc6da', legs: '#cfc6da', robe: true, ears: true, cut: 'long' },
       talk: meet('oldelf', [
-        { say: 'Chapter ninety. I have just been born.', made: true },
-        { say: 'It is a history of having been magical. One begins some way before oneself.', src: 'Lore/The College of Mages.md#how-the-college-works' },
-      ], { say: 'I am three days old, and already I am remarkable.' }),
-      shrug: 'It will be in a later chapter.',
+        { say: 'I am writing my life story. This is chapter ninety. I have just been born.', made: true },
+        { say: 'One has to begin with one\'s ancestors. They were all very magical, and it takes some time to say so.', src: 'Lore/The College of Mages.md#how-the-college-works' },
+      ], { say: 'I have reached the age of three days in my life story. I am already remarkable.' }),
+      shrug: 'I shall cover that in a later chapter.',
       about: {
-        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['We began it as a kindness, for the humans. They have been very industrious. One hardly knows where to sit.'] },
-        redline: { made: true, say: ['I believe we settled that. I was told so at the time, by the people who settled it.'] },
-        war: { made: true, say: ['There have been several. I have not reached this one.'] },
-        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['A great folio of them gave away a country once. We were all so pleased with the lettering.'] },
+        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['We elves founded the College as a kindness to the humans. They have been very industrious. One can hardly find a seat.'] },
+        redline: { made: true, say: ['I believe the matter of the Red Line was settled. The people who settled it told me so at the time.'] },
+        war: { made: true, say: ['There have been several wars. My book has not reached this one.'] },
+        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['A very large chit once gave away a whole country. We were all so pleased with the lettering.'] },
       } },
     { id: 'martha', map: 'procurement', x: 6, y: 2, dir: 0, name: 'Martha Woolsworth', faction: 'college',
       look: { size: 's', skin: '#e6b48e', hair: '#7a4a34', top: '#8a3f5a', legs: '#8a3f5a', robe: true, specs: true, cut: 'bun' },
       talk: [(S, api) => {
         const q = S.quests.chit || 0, met = S.flags['met:martha'];
         const quarto = [
-          { say: 'One quarto. For a standing chit. Yours, or are you writing it for somebody?', made: true },
+          { say: 'You want a quarto, for a standing chit. Is it for you, or are you writing it for somebody else?', made: true },
           { menu: [
-            { label: 'For whoever asks next.', leave: true, then: [{ say: 'Good. Then write it for somebody who is tired, and in a hurry, and does not know what to ask for. That is who it will be.', mood: 'pleased' }] },
-            { label: 'For me.', leave: true, then: [{ say: 'Then write it as if it were for somebody you do not like, darling. It will come out fairer.' }] },
+            { label: 'It\'s for whoever asks next.', leave: true, then: [{ say: 'Good. Then write it for somebody who\'s tired, and in a hurry, and doesn\'t know what to ask for. That\'s who it\'ll be.', mood: 'pleased' }] },
+            { label: 'It\'s for me.', leave: true, then: [{ say: 'Then write it as if it was for somebody you don\'t like, darling. It\'ll come out fairer.' }] },
           ] },
-          { who: '', say: 'She stamps it, enters it, rules a line under it, and hands it over. The ledger looks as if it has been printed.', fx: 'stamp' },
+          { who: '', say: 'She stamps the sheet, writes it in her ledger, rules a line under it, and hands it over. The ledger\'s so neat that it could have been printed.', fx: 'stamp' },
           { do: () => { api.give('quarto'); } },
-          { say: 'Plain words. No "as needed". No "from time to time". There is a village that is not there any more because of "from time to time".', src: 'Mechanics/Items and Equipment.md#ways-and-means-chits' },
+          { say: 'Use plain words. Don\'t put "as needed", and don\'t put "from time to time". There\'s a village that isn\'t there any more because somebody put "from time to time".', src: 'Mechanics/Items and Equipment.md#ways-and-means-chits' },
         ];
         const need = q === 4 && !api.has('quarto');
         return [
           { do: () => { S.flags['met:martha'] = true; } },
-          ...(met ? [{ say: need ? 'Hello again, darling. You have the look of somebody who has been told to ask for paper.' : 'Hello, darling. Mind the ink.', made: true }] : [
-            { say: 'Come in, darling. Mind the ink, mind the glass, and mind that. I do not know what that is. It came for Transmutation.', made: true },
-            { say: 'Every bit of paper and every inkpot in this building goes through me. So if you cannot find it, I can.', src: 'Lore/The College of Mages.md' },
+          ...(met ? [{ say: need ? 'Hello again, darling. You look like somebody who\'s been told to come and ask me for paper.' : 'Hello, darling. Mind the ink.', made: true }] : [
+            { say: 'Come in, darling. Mind the ink, mind the glass, and mind that thing there. I don\'t know what it is. It came for Transmutation.', made: true },
+            { say: 'Every bit of paper and every inkpot in this building goes through me. So if you can\'t find it, I can.', src: 'Lore/The College of Mages.md' },
           ]),
           ...(need ? quarto : [askOr([])]),
         ];
       }],
-      shrug: 'I have not got that down, darling. If I have not got it down, I do not say it.',
+      shrug: 'I haven\'t got that written down, darling. If it isn\'t written down, I don\'t say it.',
       about: {
-        dragon: { made: true, say: ['One crate, darling. No sender. I have it down as "crate". They have both been to see me, separately, to have it changed.'] },
-        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['A chit for a book. A quarto for something serious. A folio, if you are giving away a country. I keep the folios on the high shelf, and I am not tall.', 'It is all the same promise. It is only the size of the paper that changes.'] },
-        college: { src: 'Lore/The College of Mages.md', say: ['The wizards do the wizarding. We do the rest. There is a good deal of rest.'] },
-        redline: { made: true, say: ['I am a Munchkin, darling. I know where it is.', 'I send up what they ask for and I put down what I sent. You would be surprised what a tidy ledger remembers.'] },
-        tea: { made: true, say: ['A dreadful thing. That poor porter. Has anybody sat him down?'] },
-        party: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['One of them came through here before they left. I packed for the road as well as I know how. I hope they are eating it.'] },
-        finnegan: { src: 'Sessions/Session One.md', say: ['He used to carry my letters. He never once read one. You would be surprised how rare that is.'] },
+        dragon: { made: true, say: ['One crate came in for Transmutation, darling, with no sender. I\'ve got it down as "crate". Eustace and Muriel have both been to see me, separately, to get that changed.'] },
+        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['You use a small chit for a book, and a quarto for something serious. If you\'re giving away a country, you want a folio. I keep the folios on the high shelf, and I\'m not tall.', 'They\'re all the same kind of promise. The only difference is the size of the paper.'] },
+        college: { src: 'Lore/The College of Mages.md', say: ['The wizards at the College do the wizarding. We do the rest. There\'s a good deal of the rest.'] },
+        redline: { made: true, say: ['I\'m a Munchkin, darling. I know where the Red Line is.', 'I send up what the wizards ask for, and I write down what I sent. You\'d be surprised what a tidy ledger remembers.'] },
+        tea: { made: true, say: ['That poisoning was a dreadful thing. And poor Alby, who washed the pot. Has anybody sat him down?'] },
+        party: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['One of that party came through here before they left. I packed them food for the road, as well as I know how. I hope they\'re eating it.'] },
+        finnegan: { src: 'Sessions/Session One.md', say: ['Finnegan used to carry my letters. He never once read one. You\'d be surprised how rare that is.'] },
       } },
     { id: 'perpetua', map: 'tuberoom', x: 3, y: 5, dir: 0, name: 'Perpetua, at In', faction: 'college',
       look: { size: 'm', skin: '#8f5f44', hair: '#c8c4cc', top: '#3f5f7a', legs: '#33425a', specs: true, cut: 'bun' },
       talk: [(S) => (askedFor(S) && !S.flags['tube:in'] ? [
-        { say: 'Everything that goes in goes past me. Read me what you wrote.', made: true },
-        { who: '', say: 'You tell her. She already has the stub.' },
-        { say: '"One book, the Red Line, for a visitor." Clean. Beautiful, actually. I put it in as it was. Nothing wrong at In.' },
-        { say: 'There is never anything wrong at In. Ask Crisp.' },
+        { say: 'Every chit that gets sent goes past my desk. Tell me what yours said.', made: true },
+        { who: '', say: 'You tell her. She\'s already found her copy.' },
+        { say: '"One book, the Red Line, for a visitor." That\'s very clear. It\'s beautiful, actually. I sent it off just as it was. Nothing went wrong at my desk.' },
+        { say: 'Nothing ever goes wrong at my desk. Go and ask Crisp, at Sorting.' },
         tubeSeen('in'),
-      ] : [{ say: S.quests.chit >= 5 ? 'Yours goes past me now. I say good morning to it.' : 'In is this desk. If you are going out, you are at the wrong desk.', made: true }, askOr([])])],
-      shrug: 'It has not been through here. So I would say it has not happened.',
+      ] : [{ say: S.quests.chit >= 5 ? 'That new chit of yours goes past me now. I say good morning to it.' : 'This desk\'s for chits going in. If you\'ve got one coming out, you want a different desk.', made: true }, askOr([])])],
+      shrug: 'I don\'t know anything about that. It never came past my desk, so I\'d say it never happened.',
       about: {
-        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['They go in here and they are conjured where they say. You cannot turn one round on the way. People have tried. People have been bitten.'] },
-        college: { made: true, say: ['I have never been above the ground floor. I know what all of them had for lunch.'] },
-        tea: { made: true, say: ['People have asked me who sent for it. I said, nobody has to send for tea. It is eight o\'clock. There is tea.'] },
+        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['Chits go in here, and then they appear wherever they\'re meant to go. You can\'t call one back once it\'s gone. People have tried. People have been bitten.'] },
+        college: { made: true, say: ['I\'ve never been above the ground floor of this College. But I know what everybody up there had for lunch.'] },
+        tea: { made: true, say: ['People have asked me who sent for the poisoned tea. I told them, nobody has to send for tea. It\'s there every morning at eight o\'clock.'] },
       } },
     { id: 'crisp', map: 'tuberoom', x: 8, y: 5, dir: 0, name: 'Crisp, at Sorting', faction: 'college',
       look: { size: 'm', skin: '#f2dcc4', hair: '#d8a84a', top: '#7a3f3f', legs: '#4a3238', cut: 'swept' },
       talk: [(S, api) => {
         const q = S.quests.chit || 0;
         if (q === 2 && !S.flags['tube:sort']) return [
-          { say: 'Sorting does not make mistakes. Sorting does what it has been told, and sometimes it was told a hundred years ago.', made: true },
-          { who: '', say: 'Behind the desk is a wall of quartos on hooks, about a hand deep. Standing chits. Each one is still doing what it says.' },
-          { say: 'They are in order. The order is, who put them there. I know who put most of them there.' },
-          { check: { stat: 'int', dc: 6, label: 'Find the one that did it', planned: true },
-            pass: [{ who: '', say: 'You stop reading the words and look at the hooks. One of them is worn bright. It has been busy.' }],
-            fail: [{ who: '', say: 'You read a great many. One of them has been wishing somebody a happy birthday since before there was a railway. The one you want is the last one, because it always is.' }] },
-          { who: '', say: '"Let any who ask after the Red Line be given something useful instead."' },
-          { who: '', say: 'The ink is brown. The name at the bottom is a blot.' },
-          { say: 'Well, it has. Every time. Drains, mostly. Nobody has ever complained.' },
-          { who: '', say: 'You say that you are complaining.' },
-          { say: 'Then you are the first person who wanted to know. Ask Dot who has your book.' },
+          { say: 'Sorting doesn\'t make mistakes. Sorting does what a chit tells it to do. Sometimes the chit\'s a hundred years old.', made: true },
+          { who: '', say: 'Behind the desk is a wall of paper on hooks, as thick as your hand is wide. They\'re standing chits. Every one of them is still doing what it says.' },
+          { say: 'They\'re in order. They\'re in order of who put them there. I know who put most of them there.' },
+          { check: { stat: 'int', dc: 6, label: 'Find the chit that swapped your book', planned: true },
+            pass: [{ who: '', say: 'You stop reading the words, and look at the hooks. One of them has been worn shiny. The chit on it must get used a lot.' }],
+            fail: [{ who: '', say: 'You read a great many chits. One of them has been wishing somebody a happy birthday since before there was a railway. The one you want is the very last one you try.' }] },
+          { who: '', say: 'It says "Let any who ask after the Red Line be given something useful instead."' },
+          { who: '', say: 'The ink\'s gone brown with age. The name at the bottom is just a blot.' },
+          { say: 'Well, it\'s done what it says. Every time somebody asks about the Red Line, it sends them something useful. It\'s mostly drains. Nobody\'s ever complained.' },
+          { who: '', say: 'You say that you\'re complaining.' },
+          { say: 'Then you\'re the first person who really wanted to know. Ask Dot, at Returns, who\'s got your book.' },
           tubeSeen('sort'),
         ];
         if (q === 4 && api.has('quarto')) return [
-          { say: 'You have a quarto. You have a pen. I have a hook. What does it say?', made: true },
+          { say: 'You\'ve got a quarto and a pen, and I\'ve got a hook to hang it on. Next time somebody asks about the Red Line, what should happen?', made: true },
           { menu: [
             { label: '"Give them the book."', leave: true, then: [{ do: () => { S.flags.chitTo = 'book'; } }] },
-            { label: '"Send them to Sedge, who has read it."', leave: true, then: [{ do: () => { S.flags.chitTo = 'sedge'; } }] },
-            { label: '"Tell them to ask somebody who lives there."', leave: true, then: [{ do: () => { S.flags.chitTo = 'people'; } }, { say: 'That is outside the building.' }, { who: '', say: 'You say that it is.' }] },
+            { label: '"Send them to Sedge, who has read the book."', leave: true, then: [{ do: () => { S.flags.chitTo = 'sedge'; } }] },
+            { label: '"Tell them to ask somebody who lives there."', leave: true, then: [{ do: () => { S.flags.chitTo = 'people'; } }, { say: 'That\'d mean going outside the building.' }, { who: '', say: 'You say that it would.' }] },
           ] },
-          { check: { stat: 'int', dc: 7, label: 'Write it so it cannot go wrong', planned: true },
-            pass: [{ who: '', say: 'Plain words, no commas. Crisp reads it twice, looking for the hole, and does not find one.' }],
+          { check: { stat: 'int', dc: 7, label: 'Word it so it can\'t go wrong', planned: true },
+            pass: [{ who: '', say: 'You use plain words, and no commas. Crisp reads it twice, looking for a loophole, and doesn\'t find one.' }],
             fail: [
-              { who: '', say: 'Crisp hangs it up. There is a noise in the pipes, and a boot comes out.', fx: 'thunk' },
-              { say: 'You put "at once".' },
-              { who: '', say: 'You cross out "at once". You send the boot back. Somewhere above you, somebody says thank you.' },
+              { who: '', say: 'Crisp hangs it up. There\'s a noise in the pipes, and somebody\'s boot comes out.', fx: 'thunk' },
+              { say: 'You wrote "at once". It\'s in a hurry now.' },
+              { who: '', say: 'You cross out "at once", and send the boot back up the tube. Somewhere above you, somebody says thank you.' },
             ] },
-          { who: '', say: 'It goes on the hook, on top of the old one. The old one gives a sort of sigh, which is only the paper settling.', fx: 'tube' },
-          { do: () => { api.take('quarto'); api.setQuest('chit', 5); S.flags.chitDay = Math.floor(S.clock / 24); if (S.flags.chitTo === 'people') api.shift('families', 1, 'Somebody from the College came and asked.'); else api.shift('college', 1, 'The reading room has had a visitor.'); } },
-          { say: 'It will be doing that when we are both dead. People never think of that. Tell Ottoline.' },
+          { who: '', say: 'Your chit goes on the hook, on top of the old one. The old one seems to sigh. It\'s only the paper settling.', fx: 'tube' },
+          { do: () => { api.take('quarto'); api.setQuest('chit', 5); S.flags.chitDay = Math.floor(S.clock / 24); if (S.flags.chitTo === 'people') api.shift('families', 1, 'You got the College to send people to the Red Line with their questions.'); else api.shift('college', 1, 'You fixed what happens when somebody asks the College about the Red Line.'); } },
+          { say: 'That chit\'ll still be working when we\'re both dead. People never think of that. Go and tell Ottoline it\'s done.' },
         ];
-        return [{ say: chitSettled(S) ? 'Yours went four times yesterday. It is making a groove.' : q >= 5 ? 'It is up. It is quiet. It is waiting for somebody to want to know something.' : q === 4 ? 'A quarto. Not an octavo, not the back of something. Martha has them.' : 'Do not touch the hooks. Some of them are holding things up.', made: true }, askOr([])];
+        return [{ say: chitSettled(S) ? 'Your chit was used four times yesterday. It\'s wearing a groove in the hook.' : q >= 5 ? 'Your chit\'s up. Nothing\'s happened yet. It\'s waiting for somebody to ask.' : q === 4 ? 'You need a quarto. Not a smaller sheet, and not the back of an envelope. Martha\'s got them, in Procurement.' : 'Don\'t touch the hooks. Some of those chits are holding the ceiling up.', made: true }, askOr([])];
       }],
-      shrug: 'There may be a chit about it. If there is, you would not thank me for finding it.',
+      shrug: 'There may be a chit about that. If there is, you wouldn\'t thank me for finding it.',
       about: {
-        chits: { src: 'Mechanics/Items and Equipment.md#ways-and-means-chits', say: ['It always executes. That is not a boast. That is a warning.', 'More than one wizard has bankrupted a village by signing the wrong thing. We have those. They are on the bottom hook.'] },
-        college: { made: true, say: ['People think it is held up by magic. It is held up by things somebody asked for once and nobody has stopped.'] },
-        redline: { made: true, say: ['Somebody did not want people asking. Or somebody only wanted them to have a nice book about drains. It is the same chit either way.'] },
+        chits: { src: 'Mechanics/Items and Equipment.md#ways-and-means-chits', say: ['A chit always does what it says. That\'s not a boast. That\'s a warning.', 'More than one wizard\'s bankrupted a village by signing the wrong chit. We\'ve got those. They\'re on the bottom hook.'] },
+        college: { made: true, say: ['People think magic holds this College up. It\'s held up by things somebody asked for once, and nobody\'s ever stopped.'] },
+        redline: { made: true, say: ['Perhaps somebody didn\'t want people asking about the Red Line. Or perhaps they just thought everybody would like a nice book about drains. The chit would look the same either way.'] },
       } },
     { id: 'dot', map: 'tuberoom', x: 13, y: 5, dir: 0, name: 'Dot, at Returns', faction: 'college',
       look: { size: 's', skin: '#f0c8a4', hair: '#4a2f24', top: '#c8a04a', legs: '#5a4a3a', cut: 'tuft' },
       talk: [(S) => (askedFor(S) && !S.flags['tube:back'] ? [
-        { say: 'Nothing has come back since the end of term. I dust.', made: true },
-        { who: '', say: 'You ask about the Red Line. She does not look anything up. She shuts her eyes.' },
-        { say: 'A KINDNESS IN BRICK. One copy. Sedge has it. October, a Tuesday, raining. Sedge asked for drains.', src: 'Lore/The College of Mages.md#how-the-college-works' },
-        { say: 'Well, the drains had gone, had they not? They had gone to somebody who asked for the Red Line. So Sedge got what was left.' },
-        { say: 'They will be in the reading room. They have not been anywhere else since.' },
+        { say: 'Nobody\'s returned a book since the end of term. I\'ve been dusting.', made: true },
+        { who: '', say: 'You ask about the Red Line book. She doesn\'t look anything up. She shuts her eyes.' },
+        { say: 'It\'s called A KINDNESS IN BRICK. We\'ve got one copy, and Sedge has it. It went out in October, on a Tuesday, in the rain. Sedge had asked for drains.', src: 'Lore/The College of Mages.md#how-the-college-works' },
+        { say: 'But the drains book had already gone, you see. It had gone to somebody who asked about the Red Line. So Sedge got the one that was left.' },
+        { say: 'You\'ll find Sedge in the reading room. Sedge hasn\'t been anywhere else since.' },
         tubeSeen('back'),
-      ] : [{ say: S.quests.chit >= 5 ? 'Something came back today. I have put it where I can see it.' : 'If you have borrowed something, I know. I am not cross.', made: true }, askOr([])])],
-      shrug: 'I only remember what is out. That sounds as if it is in.',
+      ] : [{ say: S.quests.chit >= 5 ? 'Somebody returned a book today. I\'ve put it where I can see it.' : 'If you\'ve borrowed a book, I know about it. I\'m not cross.', made: true }, askOr([])])],
+      shrug: 'I only remember what people have borrowed. So if I don\'t know it, it must still be in.',
       about: {
-        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['You get one back, to say you have it. There are no fines. There is only me, knowing.'] },
-        college: { made: true, say: ['Eleven thousand, four hundred and six out. I could tell you who. It is a comfort, on the way home.'] },
-        geese: { made: true, say: ['ON GEESE. Out. ON GEESE, A SECOND OPINION. Also out. Same person. I hope they are all right.'] },
+        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['When you borrow a book, you get a chit back, to say you\'ve got it. We don\'t have fines. You just have me, knowing.'] },
+        college: { made: true, say: ['There are eleven thousand, four hundred and six books out on loan. I could tell you who\'s got each one. I go through them on the way home. It\'s a comfort.'] },
+        geese: { made: true, say: ['We\'ve got ON GEESE, and that\'s out on loan. We\'ve got ON GEESE, A SECOND OPINION. That\'s out too, to the same person. I hope they\'re all right.'] },
       } },
     { id: 'alby', map: 'mess', x: 12, y: 3, dir: 0, name: 'Alby', faction: 'college',
       look: { size: 'm', skin: '#d8a884', hair: '#8a8078', top: '#6a7a5a', legs: '#4a4a42', apron: true, cut: 'short' },
       talk: [(S, api) => {
         const q = S.quests.pot || 0;
         if (!q) return [
-          { say: 'It is all right. That is a new pot. I am the one who has to say so, now. "It is a new pot."', made: true, learn: ['tea'] },
-          { say: 'Somebody drank out of the old one, the morning the big lad was took bad. Bark in it. Enough for an elephant.', src: 'Sessions/Session Eleven.md' },
-          { say: 'I come in, there is a dirty pot, I wash the pot. That is what I do. Then they tell me what was in it. So now there is nothing to look at, and there is a wet pot, and there is me.' },
+          { say: 'It\'s all right, you can have tea. It\'s a new pot. I have to tell everybody that now. "It\'s a new pot."', made: true, learn: ['tea'] },
+          { say: 'Somebody drank out of the old one, the morning the big lad got ill. There was bark in it. There was enough to knock out an elephant.', src: 'Sessions/Session Eleven.md' },
+          { say: 'I came in, I saw a dirty pot, and I washed it. That\'s my job. Then they told me what had been in it. So now I\'ve washed away the evidence, and they\'re all looking at me.' },
           { menu: [
-            { label: 'Was it you?', then: [{ say: 'No. Thank you for asking. Nobody has asked. They have just been very nice to me.' }] },
-            { label: 'I will find somebody who saw you.', leave: true, then: [
+            { label: 'Did you do it?', then: [{ say: 'No. Thank you for asking. Nobody else has asked. They\'ve just been very nice to me.' }] },
+            { label: 'I\'ll prove where you were that morning.', leave: true, then: [
               { do: () => api.setQuest('pot', 1) },
-              { say: 'There is the porters\' book, in the hall. I sign it. There are those two with the bean bag. And there is that card, over my sink. You had better read the card.' },
-              { say: 'I am not asking you who did it. I do not want to know. Whoever it was, they know where I wash up.' },
+              { say: 'I sign the porters\' book, in the hall. Those two with the bean bag might\'ve seen me out on the quad. And there\'s that card over my sink. You\'d better read the card.' },
+              { say: 'I\'m not asking you to find who did it. I don\'t want to know. Whoever it was, they know where I wash up.' },
             ] },
             { label: 'Ask about...', then: [{ ask: true }] },
             { label: 'Leave.', leave: true },
           ] },
         ];
-        if (q < 3) return [{ say: q === 2 ? 'All three? Then it is Mr Crome you want. He is by the book. He is always by the book.' : 'I keep washing it. I know it is clean.', made: true }, askOr([])];
+        if (q < 3) return [{ say: q === 2 ? 'You\'ve got all three? Then you want Mr Crome, in the long hall. He does everything by the book.' : 'I keep washing the new teapot. I know it\'s clean.', made: true }, askOr([])];
         if (q === 3) return [
-          { say: 'What did he put?', made: true }, { who: '', say: 'You tell him. Not known.' },
-          { who: '', say: 'Alby puts the cloth down. He has been holding it the whole time.' },
-          { say: 'That is right, though. That is just what it is.' },
-          { say: 'Here. It is two silver, it was for a hat. I do not need a hat. And sit down, and I will make you a cup, and I will have one first.', mood: 'pleased' },
+          { say: 'What name did Mr Crome put on the form?', made: true }, { who: '', say: 'You tell him it says "Not known".' },
+          { who: '', say: 'Alby puts his cloth down. He\'s been holding it the whole time.' },
+          { say: 'Well, that\'s right. Nobody does know.' },
+          { say: 'Here\'s two silver. It was for a hat. I don\'t need a hat. Now sit down, and I\'ll make you a cup of tea, and I\'ll drink one first.', mood: 'pleased' },
           { do: () => { api.earn(200); api.setQuest('pot', 4); if (S.health > 0 && S.health < 4) api.heal(1); } },
-          { who: '', say: 'He has one first. Then you both do. It is oolong, and it is very good.' },
+          { who: '', say: 'He drinks his first, to show you that it\'s safe. Then you have yours. It\'s oolong, and it\'s very good.' },
         ];
-        return [{ say: 'Sit where you like. There is only you. I will put the pot on, and I will have one first.', made: true }, askOr([])];
+        return [{ say: 'Sit where you like. There\'s only you. I\'ll put the kettle on, and I\'ll have the first cup.', made: true }, askOr([])];
       }],
-      shrug: 'I just do the pots.',
+      shrug: 'I just wash the pots.',
       about: {
-        tea: { src: 'Sessions/Session Eleven.md', say: (S) => (S.quests.pot > 2 ? ['Not known. I have got used to it. It is a funny thing to be glad of.'] : ['Eight o\'clock, there is oolong. There has always been oolong. I do not know who for. That is what I keep thinking about.']) },
-        party: { src: 'Sessions/Session Eleven.md', say: ['The big one, in the leather. I never saw him drink it. I saw the chair. He got up again, they say. I would like to have said sorry.'] },
-        college: { made: true, say: ['Two hundred, in term. You cannot hear yourself. I moan about it. Then they go, and I lay for two hundred anyway.'] },
+        tea: { src: 'Sessions/Session Eleven.md', say: (S) => (S.quests.pot > 2 ? ['The form says "Not known", so it doesn\'t say me. I\'ve got used to it. It\'s a funny thing to be glad about.'] : ['There\'s a pot of oolong here at eight every morning. There always has been. I don\'t know who it\'s for. I keep thinking about that.']) },
+        party: { src: 'Sessions/Session Eleven.md', say: ['The big one, in the leather, drank that tea. I never saw him do it. I only saw the chair. They say he got up again. I\'d like to have told him I\'m sorry.'] },
+        college: { made: true, say: ['In term time there are two hundred of them in here, and you can\'t hear yourself think. I moan about it. Then they go home, and I lay the table for two hundred anyway.'] },
       } },
     { id: 'hallow', map: 'mess', x: 16, y: 3, dir: 2, name: 'Mrs Hallow, the cook', faction: 'college',
       look: { size: 'm', skin: '#a8714e', hair: '#2f2430', top: '#e0d8c8', legs: '#5a5a6a', apron: true, cut: 'bun' },
       talk: meet('hallow', [
-        { say: 'You will have a piece of shortbread. That was not a question.', made: true },
-        { say: 'I bake at six and I leave at seven. In between, there is butter.' },
-      ], { say: 'You are thinner than you were at the door.' }),
-      shrug: 'Not my kitchen, not my business. And this is my kitchen.',
+        { say: 'You\'ll have a piece of shortbread. I wasn\'t asking.', made: true },
+        { say: 'I start baking at six, and I leave at seven. In between, there\'s butter.' },
+      ], { say: 'You\'re back. Then you\'ll have another piece.' }),
+      shrug: 'If it isn\'t in my kitchen, it isn\'t my business.',
       about: {
-        dragon: { made: true, say: ['Somebody from Transmutation comes for one piece of shortbread, every evening, for a friend. She does not say which friend. I give her the corner.'] },
-        tea: { made: true, say: ['I do the shortbread. The shortbread was fine. I have said that to four people with notebooks.', 'Alby cries in the pantry. He thinks I think it is onions.'] },
-        college: { src: 'Lore/The College of Mages.md', say: ['Six deans, and not one of them has ever brought a plate back.'] },
-        bill: { made: true, say: ['The meat for the high table used to come from over the river. The bridge went, and we had parsnips. Nobody up there has worked out why.'] },
+        dragon: { made: true, say: ['Somebody from Transmutation comes for one piece of shortbread, every evening. She says it\'s for a friend. She doesn\'t say which friend. I give her a corner piece.'] },
+        tea: { made: true, say: ['I made the shortbread that morning, not the tea. The shortbread was fine. I\'ve told that to four people with notebooks.', 'Alby cries in the pantry. He thinks I think it\'s onions.'] },
+        college: { src: 'Lore/The College of Mages.md', say: ['There are six deans in this College, and not one of them\'s ever brought a plate back.'] },
+        bill: { made: true, say: ['The meat for the high table used to come from Bill\'s, over the river. Then the bridge went, and we had parsnips. Nobody up there\'s worked out why.'] },
       } },
   ];
 
   const crateSeen = (key) => ({ do: (S, api) => { S.flags['crate:' + key] = true; if (S.flags['crate:lid'] && S.flags['crate:bowl']) api.reach('dragon', 2); if (S.flags['crate:his'] && S.flags['crate:hers']) api.reach('dragon', 3); } });
   const BOUTS = [
-    ['ember', 'Something hot.', 'Hot. Lovely. It is only small. Do not leave it alone, darling, they grow if you leave them alone.', 'It goes out, crossly. There is a smell of toast.'],
-    ['puddle', 'Something wet.', 'Wet. It is no use throwing things. It will only say thank you.', 'It lies down, and is a puddle, and stays one.'],
-    ['pebble', 'Something heavy.', 'Heavy. You have all the time in the world with this one. It is the only thing you do have.', 'It sits down in several places at once.'],
-    ['draught', 'Something draughty.', 'Draughty. Tie your hat on. Tie yourself on, if you have something to tie.', 'A door shuts, a long way off, and the air is only air.'],
+    ['ember', 'The hot one.', 'It\'s fire, but it\'s only small. Don\'t leave it alone, darling. Hit it every turn, because it grows whenever you don\'t.', 'The fire goes out, crossly. There\'s a smell of toast.'],
+    ['puddle', 'The wet one.', 'It\'s water. Don\'t bother throwing things, they go straight through. You\'ll have to go right up to it, darling.', 'It lies down, and turns into a puddle, and stays one.'],
+    ['pebble', 'The heavy one.', 'It\'s stone, so it\'s slow and it\'s hard. You have plenty of time with this one. Every time you hurt it, it cracks, and the next hit\'s easier.', 'It falls down in several places at once.'],
+    ['draught', 'The windy one.', 'It\'s air. Whenever it attacks, it blows you somewhere else. Tie your hat on, darling. Tie yourself on, if you can.', 'A door shuts, a long way off, and the wind stops.'],
   ];
   const boutsWon = (S) => BOUTS.filter(([id]) => S.flags['bout:' + id]).length;
   const boutMenu = () => ({ menu: [
     ...BOUTS.map(([id, label, warn, after]) => ({ label, leave: true, then: [
       { say: warn, made: true },
-      { who: '', say: 'He draws a circle without looking at it. Something stands up inside.' },
+      { who: '', say: 'He draws a circle on the floor without looking at it. Something stands up inside.' },
       { battle: id, win: [
         { who: '', say: after, made: true },
         { do: (S, api) => { const first = !S.flags['bout:' + id]; S.flags['bout:' + id] = true; api.earn(first ? 200 : 50); } },
         (S) => (S.quests.bouts === 1 && boutsWon(S) === 4 ? [
-          { say: 'All four! And you are still the same shape! I had a second-year who was not.', made: true, mood: 'pleased' },
-          { say: 'Here. That is out of the examination budget. You have been an examination.' },
-          { do: (S2, api) => { api.earn(400); api.setQuest('bouts', 2); api.shift('college', 1, 'Conjuration has somebody to stand there.'); } },
-        ] : [{ say: S.quests.bouts > 1 ? 'Oh, it does enjoy you. Fifty copper, for old times.' : ['', 'One. It did not even mind. They are not people, darling, they do not hold it against you.', 'Two. Look at you. You are hardly singed.', 'Three. There is one you are avoiding, darling, and it knows.', ''][boutsWon(S)] || 'Again whenever you like.', made: true }]),
+          { say: 'All four! And you\'re still the same shape! I had a second-year student who wasn\'t.', made: true, mood: 'pleased' },
+          { say: 'Here\'s four silver. It\'s from the examination budget. I\'ve decided you were an examination.' },
+          { do: (S2, api) => { api.earn(400); api.setQuest('bouts', 2); api.shift('college', 1, 'You beat all four of Fillibus\'s elementals.'); } },
+        ] : [{ say: S.quests.bouts > 1 ? 'Oh, it does enjoy fighting you. Here\'s fifty copper, for old times\' sake.' : ['', 'That\'s one of the four. It didn\'t even mind. They\'re not people, darling, they don\'t hold it against you.', 'That\'s two. Look at you. You\'re hardly singed.', 'That\'s three. There\'s one you\'ve been avoiding, darling, and it knows.', ''][boutsWon(S)] || 'Come back for another whenever you like.', made: true }]),
       ], lose: [
         { do: (S, api) => { api.carriedOut('clinic', 5, 6, 3); api.heal(4); } },
-        { who: 'Tim Aboul', say: 'Conjuration, I take it. He always sends a note. It says "sorry, darling", and he has drawn a face on it.', made: true },
-        { who: '', say: 'He waves a hand over you, and you are more or less as you were. There is one bandage. It is mostly for him.' },
+        { who: 'Tim Aboul', say: 'You\'ve been in Conjuration, I take it. Fillibus always sends a note with them. This one says "sorry, darling", and he\'s drawn a face on it.', made: true },
+        { who: '', say: 'He waves a hand over you, and you\'re more or less as good as new. He puts one bandage on you anyway. It seems to make him feel better.' },
       ] },
     ] })),
     { label: 'Not just now.', leave: true },
@@ -3427,95 +3427,95 @@ window.QT_WORLD = (() => {
       look: { size: 'm', skin: '#e8b896', hair: '#e8b896', top: '#5f8a80', legs: '#4c5a66', coat: true, specs: true, beard: '#f4f2ee', cut: 'bald' },
       talk: [(S, api) => {
         const met = S.flags['met:tim'], today = Math.floor(S.clock / 24);
-        const mend = S.health > 0 ? [{ label: 'Can you do anything about this?', leave: true, then: S.flags.timDay === today ? [{ say: 'Twice in a day? No. That is not a treatment, that is a habit. Sleep on it.', made: true }] : [
-          { who: '', say: 'He looks at it, and waves a hand over it, the way you would wave to somebody across a street.', src: 'Lore/The College of Mages.md#places-inside' },
+        const mend = S.health > 0 ? [{ label: 'Can you heal me? (Free, once a day)', leave: true, then: S.flags.timDay === today ? [{ say: 'Twice in one day? No. That isn\'t a treatment, that\'s a habit. Go and sleep on it.', made: true }] : [
+          { who: '', say: 'He looks at where you\'re hurt, and waves a hand over it, the way you\'d wave to somebody across a street.', src: 'Lore/The College of Mages.md#places-inside' },
           { do: () => { S.flags.timDay = today; api.heal(4); } },
           { say: 'There. If it comes back, so should you.', made: true },
         ] }] : [];
         return [
           { do: () => { S.flags['met:tim'] = true; } },
-          ...(met ? [{ say: 'Keep your voice down, if you would. And sit, if you are going to fall.', made: true }] : [
-            { say: 'Bumps and bruises, this floor. Surgery is up the stairs, which I have always thought was unkind.', src: 'Lore/Places/Restoration.md' },
-            { say: 'Quietly, please. I have somebody asleep.', src: 'NPC Sheets/Tim Aboul.md' },
+          ...(met ? [{ say: 'Keep your voice down, if you would. And sit down, if you\'re going to fall over.', made: true }] : [
+            { say: 'We do bumps and bruises on this floor. Surgery\'s up the stairs, which I\'ve always thought was unkind.', src: 'Lore/Places/Restoration.md' },
+            { say: 'Please be quiet. I\'ve got somebody asleep.', src: 'NPC Sheets/Tim Aboul.md' },
           ]),
           askOr(mend),
         ];
       }],
-      shrug: 'I only know what is wrong with people. It is quite enough.',
+      shrug: 'I couldn\'t say. I only know what\'s wrong with people. It\'s quite enough.',
       about: {
-        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['We do bodies here. If it is your karma, we practise none of it. We are humans, you see.', 'People are very disappointed. You can see it in their shoulders. I can do something about shoulders.'] },
-        tea: { src: 'Sessions/Session Eleven.md', say: ['Sleeping willow. It is the bark. It would have dropped an elephant, and it dropped a man for a morning. I should like to write that up. I have been asked not to.'] },
-        sky: { made: true, say: ['I had forty of them in here with sunburn. In December. At night.'] },
-        moon: { src: 'NPC Sheets/Tim Aboul.md', say: ['I have had one patient in with that. Whatever did it was not a thing you could walk up to. That is as much as I can say, and it is as much as I know.'] },
-        party: { src: 'NPC Sheets/Tim Aboul.md', say: ['I gave one of them something to sleep on. I hope they are sleeping on it. I do not think they are.'] },
-        elementals: { made: true, say: ['Burns, chills, bruises, and one young man who was only very, very windswept. We put him in the corner till it stopped.'] },
+        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['We\'re Restoration. We mend bodies. If there\'s something wrong with your karma, we can\'t help. We\'re humans, you see.', 'People are very disappointed about the karma. You can see it in their shoulders. I can do something about shoulders.'] },
+        tea: { src: 'Sessions/Session Eleven.md', say: ['The tea was full of sleeping-willow bark. It would\'ve knocked out an elephant, and it knocked out one man for a morning. I\'d like to write that up. I\'ve been asked not to.'] },
+        sky: { made: true, say: ['The night the sky went white, I had forty people in here with sunburn. In December. At night.'] },
+        moon: { src: 'NPC Sheets/Tim Aboul.md', say: ['I\'ve had one patient who was hurt by whatever happened with the Moon. You couldn\'t have walked up to the thing that did it. That\'s all I can say, and it\'s all I know.'] },
+        party: { src: 'NPC Sheets/Tim Aboul.md', say: ['I gave one of that party something to help them sleep. I hope they\'re using it. I don\'t think they are.'] },
+        elementals: { made: true, say: ['Elementals send me burns, chills and bruises. And one young man who was just very, very windswept. We put him in the corner till it stopped.'] },
       } },
     { id: 'brow', map: 'clinic', x: 9, y: 7, dir: 2, name: 'Student with no eyebrows', faction: 'college',
       look: { size: 'm', skin: '#e09a80', hair: '#4a3a30', top: '#b8543a', legs: '#b8543a', robe: true, cut: 'tuft' },
       talk: meet('brow', [
-        { say: 'I am fine. This is my normal face now.', made: true },
-        { say: 'It was a very small fire elemental. I left it for a minute. I went to get a sandwich.' },
-      ], { say: 'I am drawing them on tomorrow. I have not decided how I feel yet.' }),
-      shrug: 'I look surprised. I am not. I just do not know.',
+        { say: 'I\'m fine. This is what my face looks like now.', made: true },
+        { say: 'It was only a very small fire elemental. I left it alone for a minute, to go and get a sandwich.' },
+      ], { say: 'I\'m drawing my eyebrows back on tomorrow. I haven\'t decided how I feel yet.' }),
+      shrug: 'I know I look surprised. I\'m not. I just don\'t know.',
       about: {
-        elementals: { made: true, say: ['The hot one gets bigger if you do not keep at it. The wet one, you have to go right up to. The heavy one cracks. And I do not remember the other one. I remember being at the far end of the room.'] },
-        college: { made: true, say: ['Evocation is all feeling, they say. I felt all of it.'] },
+        elementals: { made: true, say: ['The hot one gets bigger if you don\'t keep hitting it. You have to go right up to the wet one. The heavy one cracks. And I don\'t remember the windy one. I just remember being at the far end of the room.'] },
+        college: { made: true, say: ['They say Evocation\'s all about feeling things. Well, I felt that.'] },
       } },
     { id: 'eustace', map: 'labs', x: 8, y: 7, dir: 1, name: 'Eustace', faction: 'college',
       look: { size: 's', skin: '#e8b08a', hair: '#d8743a', top: '#7a5a3a', legs: '#4a4038', coat: true, beard: '#d8743a', cut: 'tuft' },
       talk: [(S, api) => {
         const q = S.quests.dragon || 0, met = S.flags['met:eustace'];
-        const hello = met ? [] : [{ who: '', say: 'A gnome takes hold of your face by both cheeks, turns it to the light, and lets it go again, satisfied.', src: 'NPC Sheets/Eustace.md' }];
+        const hello = met ? [] : [{ who: '', say: 'A gnome takes hold of your face by both cheeks and turns it to the light. He looks pleased with it, and lets go.', src: 'NPC Sheets/Eustace.md' }];
         const seen = { do: () => { S.flags['met:eustace'] = true; } };
         if (!q) return [seen, ...hello,
-          { say: 'You have eyes! Good! They will not help! There is a dragon in that crate, and it is invisible.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md', learn: ['dragon'] },
-          { who: 'Muriel', say: 'It is empty.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
-          { say: 'It LOOKS empty! What did I just say it was?', made: true },
+          { say: 'You\'ve got eyes! Good! They won\'t help! There\'s a dragon in that crate, and it\'s invisible!', src: 'Sessions/Side Session - Alistrassa and the light elemental.md', learn: ['dragon'] },
+          { who: 'Muriel', say: 'There\'s nothing in that crate.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
+          { say: 'It LOOKS like there\'s nothing in it! What did I just say it was?', made: true },
           { menu: [
-            { label: 'I will look at your crate.', leave: true, then: [{ do: () => api.setQuest('dragon', 1) }, { say: 'All the way round! And do not lean on it! It does not like to be leaned on!' }, { who: 'Muriel', say: 'It does not mind. It is a crate.' }] },
+            { label: 'I\'ll take a look at your crate.', leave: true, then: [{ do: () => api.setQuest('dragon', 1) }, { say: 'Go all the way round it! And don\'t lean on it! It doesn\'t like being leaned on!' }, { who: 'Muriel', say: 'It doesn\'t mind. It\'s a crate.' }] },
             { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true },
           ] }];
-        if (q === 1) return [seen, ...hello, { say: 'Well? Have you been all the way round? What is it doing?', made: true }, askOr([])];
+        if (q === 1) return [seen, ...hello, { say: 'Well? Have you been all the way round the crate? What\'s the dragon doing?', made: true }, askOr([])];
         if (q === 2 && !S.flags['crate:his']) return [seen, ...hello,
-          { say: 'The lid? What about the lid?', made: true },
-          { who: '', say: 'You say that the seal has dust on it. You say nobody has ever opened it.' },
-          { who: '', say: 'He looks over at Muriel, and then he pulls you down by the sleeve till you are his height.' },
-          { say: 'Twenty years I have wanted to make one. You cannot make one. You can only be sent one. And there it was, on the step, with my name on.' },
-          { say: 'If I open it and it is empty, then it is empty, and I had a dragon till I looked.' },
-          crateSeen('his'), { say: 'Do not tell her.' }];
+          { say: 'What about the lid?', made: true },
+          { who: '', say: 'You say that there\'s dust on the seal, so nobody can ever have opened the crate.' },
+          { who: '', say: 'He looks over at Muriel. Then he pulls you down by the sleeve until you\'re his height.' },
+          { say: 'I\'ve wanted a dragon for twenty years. You can\'t make one. You can only be sent one. And there it was on the doorstep, with my name on it.' },
+          { say: 'If I open it and it\'s empty, then I never had a dragon. While it\'s shut, I\'ve got one.' },
+          crateSeen('his'), { say: 'Don\'t tell Muriel.' }];
         if (q === 3) return [
-          { who: '', say: 'They are both looking at you. So, for all you know, is the crate.' },
+          { who: '', say: 'They\'re both looking at you. For all you know, the crate is too.' },
           { menu: [
-            { label: '"It is full."', leave: true, then: [
+            { label: '"There\'s a dragon in it."', leave: true, then: [
               { do: () => { S.flags.dragonIs = 'full'; } },
-              { say: 'HA!', mood: 'pleased' }, { who: 'Muriel', say: 'Well. If it is full, then somebody ought to be feeding it.', made: true },
-              { who: '', say: 'She says it a little too fast. She has a saucer out of her pocket before he has finished dancing.' },
+              { say: 'HA!', mood: 'pleased' }, { who: 'Muriel', say: 'Well. If there\'s a dragon in there, somebody ought to be feeding it.', made: true },
+              { who: '', say: 'She says it a little too fast. She\'s got a saucer out of her pocket before he\'s finished dancing.' },
             ] },
-            { label: '"It is empty."', leave: true, then: [
+            { label: '"The crate\'s empty."', leave: true, then: [
               { do: () => { S.flags.dragonIs = 'empty'; } },
-              { who: 'Muriel', say: 'Thank you.', made: true }, { who: '', say: 'Nobody says anything for a while. Then all three of you look at the bowl. The water has gone down.' },
-              { who: 'Muriel', say: 'That is evaporation.' }, { say: 'It is a very THIRSTY evaporation!', mood: 'pleased' },
-              { who: '', say: 'She fills it up again. Neither of them says a word about it.' },
+              { who: 'Muriel', say: 'Thank you.', made: true }, { who: '', say: 'Nobody says anything for a while. Then all three of you look at the bowl by the crate. There\'s less water in it than there was.' },
+              { who: 'Muriel', say: 'That\'s just evaporation.' }, { say: 'It\'s a very THIRSTY evaporation!', mood: 'pleased' },
+              { who: '', say: 'Muriel fills the bowl up again. Neither of them says a word about it.' },
             ] },
-            { label: '"Ask each other what you told me."', leave: true, then: [
+            { label: '"Tell each other what you told me."', leave: true, then: [
               { do: () => { S.flags.dragonIs = 'told'; } },
-              { who: '', say: 'It takes a minute. Then he says about the lid, to the floor. Then she says about the bowl, to the ceiling.' },
-              { say: 'You FED it?', mood: 'pleased' }, { who: 'Muriel', say: 'Only in case.', made: true },
+              { who: '', say: 'It takes them a minute. Eustace tells the floor that he\'s never dared to open the lid. Muriel tells the ceiling that she\'s been leaving out food and water.' },
+              { say: 'You FED it?', mood: 'pleased' }, { who: 'Muriel', say: 'Only in case there was something in there.', made: true },
               { who: '', say: 'He takes hold of both her cheeks. She lets him.' },
             ] },
           ] },
-          { do: () => { api.earn(400); api.setQuest('dragon', 4); api.shift('college', 1, 'The bench has stopped arguing, and started again.'); } },
-          { who: '', say: 'You get two silver from each of them, for opposite reasons. As you go, something in the straw settles. It is probably the straw.' },
+          { do: () => { api.earn(400); api.setQuest('dragon', 4); api.shift('college', 1, 'You settled the argument about the dragon crate.'); } },
+          { who: '', say: 'They give you two silver each, for opposite reasons. As you leave, something moves in the straw. It\'s probably just the straw.' },
         ];
-        return [seen, ...hello, { say: q === 2 ? 'I have said what I have said! Talk to her! Do not tell her what I said!' : ({ full: 'It has had shortbread! It has had TWO!', empty: 'We are not talking about it! It is going very well!', told: 'She does mornings. I do nights. It has never been so quiet in there. That is how you know it is happy!' })[S.flags.dragonIs], made: true }, askOr([])];
+        return [seen, ...hello, { say: q === 2 ? 'I\'ve said what I\'ve said about the lid! Go and talk to Muriel! Don\'t tell her what I told you!' : ({ full: 'The dragon\'s had shortbread! It\'s had TWO pieces!', empty: 'We\'re not talking about the dragon! It\'s going very well!', told: 'Muriel feeds the dragon in the mornings. I do the nights. It\'s never been so quiet in there. That\'s how you know it\'s happy!' })[S.flags.dragonIs], made: true }, askOr([])];
       }],
       shrug: 'I could build you something that knows! Give me a week!',
       about: {
-        dragon: { made: true, say: (S) => (S.quests.dragon > 3 ? ['It is doing very well! Look at it! No, you cannot! That is how well!'] : ['You put your hand flat on the side, first thing in the morning. It is warm. Muriel says that is the furnace. It is on the OTHER side from the furnace!']) },
-        trains: { src: 'Lore/Places/Transmutation.md', say: ['We helped build the lines! Us! In here! There is a bend in one of them where I sneezed!'] },
-        college: { made: true, say: ['The other schools think about things. We have got a tool shop.'] },
-        elementals: { made: true, say: ['Conjuration gets them in. We make things for them to get into. Nobody asks which is harder.'] },
-        sky: { src: 'Lore/The College of Mages.md', say: ['There was a hole in the lawn all the way to the dungeons! We poured in sand, and it was stone before it got to the bottom! Nobody has even said it is a nice plug!'] },
+        dragon: { made: true, say: (S) => (S.quests.dragon > 3 ? ['The dragon\'s doing very well! Look at it! No, you can\'t! That\'s how well!'] : ['Put your hand on the side of the crate, first thing in the morning. It\'s warm! Muriel says that\'s the furnace. But it\'s the side AWAY from the furnace!']) },
+        trains: { src: 'Lore/Places/Transmutation.md', say: ['We helped build the railway! Us! In here! There\'s a bend in one of the lines where I sneezed!'] },
+        college: { made: true, say: ['The other schools sit and think about things. We\'ve got a tool shop!'] },
+        elementals: { made: true, say: ['Conjuration brings the elementals here, and we make the cages! Nobody ever asks which is harder!'] },
+        sky: { src: 'Lore/The College of Mages.md', say: ['There was a hole in the lawn, all the way down to the dungeons! We poured sand in, and it had turned to stone before it got to the bottom! And nobody\'s even said it\'s a nice bit of stone!'] },
       } },
     { id: 'muriel', map: 'labs', x: 11, y: 7, dir: 2, name: 'Muriel', faction: 'college',
       look: { size: 'm', skin: '#dcc4b8', hair: '#4a5a7a', top: '#5a4a7a', legs: '#4a4060', coat: true, ears: true, specs: true, cut: 'bun' },
@@ -3524,24 +3524,24 @@ window.QT_WORLD = (() => {
         if (q === 2 && !S.flags['crate:hers']) return [
           { say: 'What bowl?', made: true },
           { who: '', say: 'You both look at the bowl.' },
-          { say: 'It is for a cat.' }, { who: '', say: 'You ask if there is a cat.' }, { say: 'No.' },
-          { say: 'It is empty. I have thought it through, and it is certainly empty. And I go home, and I lie there, and I think: but it has not had any water.' },
-          { say: 'It is a piece of shortbread and a saucer. It costs nothing to be wrong.' },
-          crateSeen('hers'), { say: 'Please do not tell him. He would be unbearable.' },
+          { say: 'It\'s for a cat.' }, { who: '', say: 'You ask if there is a cat.' }, { say: 'No.' },
+          { say: 'I\'ve thought it through, and that crate\'s certainly empty. Then I go home, and I lie there, and I think: but what if it hasn\'t had any water?' },
+          { say: 'It\'s only a saucer of water and a piece of shortbread. If I\'m wrong, it hasn\'t cost anything.' },
+          crateSeen('hers'), { say: 'Please don\'t tell Eustace. He\'d be unbearable.' },
         ];
-        if (q > 3) return [{ say: ({ full: 'Somebody had to take responsibility for it. For the crate.', empty: 'It is empty. It is thirsty, and it is empty.', told: 'Mornings. A saucer, and one piece. I have started saying good morning to it. In a purely general way.' })[S.flags.dragonIs], made: true }, askOr([])];
-        if (S.flags['met:muriel']) return [{ say: q === 1 ? 'Go round it as often as you like. It will be just as empty from the back.' : q === 2 ? 'Have you asked him about the lid? He goes a very odd colour.' : q === 3 ? 'Well, tell him. Tell us both. He is holding his breath.' : 'He is not wrong very often. It is only that he is wrong so loudly.', made: true }, askOr([])];
+        if (q > 3) return [{ say: ({ full: 'Somebody had to take responsibility for feeding the dragon. I mean, for the crate.', empty: 'The crate\'s empty. It gets thirsty, and it\'s empty.', told: 'I do the dragon\'s breakfast: a saucer of water and a piece of shortbread. I\'ve started saying good morning to the crate. Only to be polite.' })[S.flags.dragonIs], made: true }, askOr([])];
+        if (S.flags['met:muriel']) return [{ say: q === 1 ? 'Go round the crate as often as you like. It\'ll be just as empty from the back.' : q === 2 ? 'Have you asked Eustace about the lid? He goes a very odd colour.' : q === 3 ? 'Well, tell Eustace what you think is in it. Tell us both. He\'s holding his breath.' : 'Eustace isn\'t wrong very often. He\'s just very loud when he is.', made: true }, askOr([])];
         return [
           { do: (S2) => { S2.flags['met:muriel'] = true; } },
-          { say: 'He will tell you there is a dragon in that. There is not. Otherwise he is quite the best transmuter here, and I check his sums.', src: 'NPC Sheets/Muriel.md', learn: ['dragon'] }, askOr([]),
+          { say: 'Eustace will tell you there\'s a dragon in that crate. There isn\'t. He\'s still the best transmuter here, and I check his sums.', src: 'NPC Sheets/Muriel.md', learn: ['dragon'] }, askOr([]),
         ];
       }],
-      shrug: 'I would want to measure it first.',
+      shrug: 'I\'d want to measure it first.',
       about: {
-        dragon: { made: true, say: (S) => (S.quests.dragon > 3 ? ['We have agreed on the feeding times. We have not agreed on anything else.'] : ['An invisible dragon and no dragon weigh the same, if the dragon is flying. He was so pleased when he thought of that.']) },
-        college: { src: 'Lore/The College of Mages.md', say: ['It is quiet at the end of the semester. You can hear which of the cauldrons is out of tune.'] },
-        trains: { src: 'Lore/Places/Transmutation.md', say: ['We did the metal. Evocation did the push. If you ask Evocation, they did the trains.'] },
-        maps: { src: 'NPC Sheets/Muriel.md', say: ['I made an ink once that lets the light through the paper. The mapmakers wanted it. I asked what for. They said, for the parts they were not sure about.'] },
+        dragon: { made: true, say: (S) => (S.quests.dragon > 3 ? ['We\'ve agreed on the dragon\'s feeding times. We haven\'t agreed on whether there\'s a dragon.'] : ['Eustace says an invisible dragon and no dragon weigh the same, if the dragon\'s flying. He was so pleased when he thought of that.']) },
+        college: { src: 'Lore/The College of Mages.md', say: ['It\'s quiet here at the end of the semester. You can hear which of the cauldrons is out of tune.'] },
+        trains: { src: 'Lore/Places/Transmutation.md', say: ['Transmutation made the metal for the trains, and Evocation made them move. If you ask Evocation, they did the whole thing.'] },
+        maps: { src: 'NPC Sheets/Muriel.md', say: ['I once made an ink that you can see through. The mapmakers wanted it. I asked what for. They said, for the parts of the map they weren\'t sure about.'] },
       } },
     { id: 'fillibus', map: 'arena', x: 11, y: 4, dir: 0, name: 'Fillibus', faction: 'college',
       look: { size: 'm', skin: '#d8b0a0', hair: '#c86a9a', top: '#e07a4a', legs: '#7a4a9a', robe: true, eyes: 'changing', cut: 'swept' },
@@ -3549,70 +3549,70 @@ window.QT_WORLD = (() => {
         const q = S.quests.bouts || 0, met = S.flags['met:fillibus'];
         return [
           { do: () => { S.flags['met:fillibus'] = true; } },
-          ...(met ? [{ say: q ? 'Darling! Which is it to be?' : 'Darling. You came back. People so often mean to.', made: true, mood: 'pleased' }] : [
-            { who: '', say: 'His head turns to look at you. It goes on turning. It comes round the other side, and his eyes are a different colour.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
-            { say: 'A visitor. And in such sensible shoes. I conjure things, darling, and then somebody has to stand in front of them, and everybody has gone home.', made: true, learn: ['elementals'] },
+          ...(met ? [{ say: q ? 'Darling! Which one will you fight today?' : 'Darling. You came back. People so often say they will.', made: true, mood: 'pleased' }] : [
+            { who: '', say: 'He turns his head to look at you, and it keeps on turning. It goes all the way round, and when his face comes back, his eyes are a different colour.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
+            { say: 'A visitor. And in such sensible shoes. I conjure elementals, darling, and somebody has to stand in front of them, and all my students have gone home.', made: true, learn: ['elementals'] },
             { say: 'Most important thing to remember: they\'re not people, darling.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
           ]),
-          ...(q ? [{ menu: [{ label: 'A bout, please.', then: [boutMenu()], leave: true }, { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }]
+          ...(q ? [{ menu: [{ label: 'I\'d like to fight one. (2 silver the first time)', then: [boutMenu()], leave: true }, { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }]
             : [{ menu: [
-              { label: 'I will stand there.', leave: true, then: [
+              { label: 'I\'ll fight your elementals. (2 silver each)', leave: true, then: [
                 { do: () => api.setQuest('bouts', 1) },
-                { say: 'Two silver each, and there are four. Every one of them has a little rule, and I shall tell you what it is, because I am not a monster. That is the other end of the room.', made: true },
+                { say: 'There are four of them, and I\'ll pay two silver for each. Every one has its own little rule. I\'ll tell you what it is before you start, because I\'m not a monster. The monster will be at the other end of the room.', made: true },
                 boutMenu(),
               ] },
-              { label: 'Ask about...', then: [{ ask: true }] }, { label: 'I would rather not.', leave: true },
+              { label: 'Ask about...', then: [{ ask: true }] }, { label: 'I\'d rather not.', leave: true },
             ] }]),
         ];
       }],
-      shrug: 'I have simply no idea, darling. Isn\'t it restful?',
+      shrug: 'I\'ve simply no idea, darling. Isn\'t it restful?',
       about: {
-        elementals: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['Keep the fire ones dry, keep the water ones away from trees, and never let either of them see you are bored.', 'A small one in a small cage is a weaker one. People hear that and feel sorry for it. Do not. It has never felt sorry for you.'] },
-        sky: { src: 'Player Materials/People You\'ve Met.md#fillibus', say: ['I had drunk something with a rainbow in it, darling, and I had no clothes on, and I talked the sun into stopping. One does not get many evenings like it.'] },
-        dragon: { made: true, say: ['Everybody asks me. I conjure, so I would know. I went and I looked, and I shall tell you exactly what I told them. It is a lovely crate.'] },
-        college: { src: 'Lore/The College of Mages.md', say: ['The room is bigger than the tower. The dungeons are bigger than the room. After that it is a matter for whoever is on duty.'] },
-        tea: { made: true, say: ['I never touch it. You have seen what I drink.'] },
+        elementals: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['Keep fire elementals dry, keep water elementals away from trees, and never let any of them see that you\'re bored.', 'A small elemental in a small cage is a weaker one. People hear that and feel sorry for it. Don\'t. It\'s never felt sorry for you.'] },
+        sky: { src: 'Player Materials/People You\'ve Met.md#fillibus', say: ['The night of the party, I\'d drunk something with a rainbow in it, darling, and I had no clothes on, and I talked the sun into stopping. One doesn\'t get many evenings like that.'] },
+        dragon: { made: true, say: ['Everybody asks me about that crate. I conjure things, so they think I\'d know. I went and looked, darling, and I\'ll tell you exactly what I told them. It\'s a lovely crate.'] },
+        college: { src: 'Lore/The College of Mages.md', say: ['This room\'s bigger than the tower it\'s in. The dungeons are bigger than the room. After that, darling, you\'d have to ask whoever\'s on duty.'] },
+        tea: { made: true, say: ['I never touch tea. You\'ve seen what I drink.'] },
       } },
     { id: 'jasper', map: 'arena', x: 15, y: 4, dir: 2, name: 'Sir Jasper Montgomery', faction: 'college',
       look: { size: 'l', skin: '#8d95a8', hair: '#8d95a8', top: '#aab2c4', legs: '#7d8498', armour: true, cut: 'bald' },
       talk: meet('jasper', [
         { say: 'I was once alive.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
-        { who: '', say: 'He lets that settle. There is nobody in the armour. It has excellent manners all the same.' },
-        { say: 'I am now inventory.', src: 'NPC Sheets/Sir Jasper Montgomery.md' },
-      ], { say: 'They count me every spring. I hold up a hand.' }),
+        { who: '', say: 'He lets that sink in. There is nobody inside the armour. It has excellent manners all the same.' },
+        { say: 'I am now on the College\'s list of furniture.', src: 'NPC Sheets/Sir Jasper Montgomery.md' },
+      ], { say: 'They count the furniture every spring. When they get to me, I hold up a hand.' }),
       shrug: 'That was after my time. A good deal is.',
       about: {
-        war: { made: true, say: ['I was in one. I could not tell you if it is the same one.'] },
-        college: { src: 'NPC Sheets/Sir Jasper Montgomery.md', say: ['I am down between "jars, assorted" and "ladder". I have asked to be moved. They are looking for the form.'] },
-        elementals: { made: true, say: ['The small windy one gets in at the visor, and hums. I have grown fond of it. Kindly do not tell it so.'] },
-        castle: { made: true, say: ['I had the honour of standing in its hall for ninety years. Nobody noticed when I began doing it on purpose.'] },
+        war: { made: true, say: ['I fought in a war. I could not tell you if it is the same one.'] },
+        college: { src: 'NPC Sheets/Sir Jasper Montgomery.md', say: ['On the College\'s list, I come between "jars, assorted" and "ladder". I have asked to be moved. They are looking for the form.'] },
+        elementals: { made: true, say: ['The small windy elemental gets in at my visor, and hums. I have grown fond of it. Kindly do not tell it so.'] },
+        castle: { made: true, say: ['I had the honour of standing in the Castle\'s hall for ninety years. At some point I began to do it on purpose. Nobody noticed.'] },
       } },
     { id: 'gloop', map: 'arena', x: 9, y: 5, dir: 1, name: 'Gloop Glorp McNulty', faction: null,
       look: { size: 'm', skin: '#7ac46a', hair: '#7ac46a', top: '#5fa858', legs: '#5fa858', blob: true, hat: 'fedora', hatCol: '#4a4252', cut: 'bald' },
       talk: meet('gloop', [
-        { who: '', say: 'A green blob in a fedora is smoking. A part of it takes the cigarette out, taps it, and puts it back.', src: 'NPC Sheets/Gloop Glorp McNulty.md' },
-        { say: 'McNulty. I find things out. I am between things.', made: true },
-      ], { say: 'You again. That is two sightings. Three is a pattern.' }),
+        { who: '', say: 'A green blob in a fedora is smoking. Part of the blob takes the cigarette out, taps it, and puts it back in.', src: 'NPC Sheets/Gloop Glorp McNulty.md' },
+        { say: 'The name\'s McNulty. I\'m a detective. I\'m between cases.', made: true },
+      ], { say: 'You again. That\'s twice I\'ve seen you. Three times is a pattern.' }),
       shrug: 'If I knew that, somebody would owe me money.',
       about: {
-        tea: { made: true, say: ['Not my case. Nobody has hired me. You want to know what bothers me? Nobody has hired me.'] },
-        party: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['I had a talk with the tall one. An elf with an interest in souls, on the way to a forest that is full of them. I told her what to watch out for. The bats. The pumas. The trees.', 'I told her the fairies are nice. They are nice.'] },
-        dragon: { made: true, say: ['Two witnesses. One says it is there, one says it is not. The one who says it is not has crumbs on her sleeve. I am only passing through.'] },
-        elementals: { made: true, say: ['The wet one and I do not get on. It is a texture thing.'] },
+        tea: { made: true, say: ['The poisoned tea isn\'t my case. Nobody\'s hired me. You want to know what bothers me about it? Nobody\'s hired me.'] },
+        party: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['I had a talk with the tall one, the elf who\'s interested in souls. She was on her way to a forest that\'s full of them. I told her what to watch out for. The bats. The pumas. The trees.', 'I told her the fairies are nice. They are nice.'] },
+        dragon: { made: true, say: ['I\'ve got two witnesses. He says there\'s a dragon in the crate. She says there isn\'t. But she\'s the one with crumbs on her sleeve. I\'m only passing through.'] },
+        elementals: { made: true, say: ['The water elemental and I don\'t get on. It\'s a texture thing.'] },
       } },
     { id: 'jeff', map: 'hall', x: 2, y: 3, dir: 1, name: 'Jeff', faction: 'college',
       look: { size: 'm', skin: '#c98a5e', hair: '#e0762a', top: '#d8483a', legs: '#33425a', cut: 'swept' },
       talk: meet('jeff', [
-        { who: '', say: 'He is jogging on the spot. Small wisps of fire come off him when he talks, and go out before they land.', src: 'NPC Sheets/Jeff.md' },
-        { say: 'Hey! Are you here for the cold plunge? You do not have to be on fire first. It helps!', src: 'Lore/The College of Mages.md' },
-      ], { say: 'Keep moving! That is basically the whole subject!' }),
+        { who: '', say: 'He\'s jogging on the spot. Small wisps of fire come off him when he talks, and go out before they land.', src: 'NPC Sheets/Jeff.md' },
+        { say: 'Hey! Are you here for the cold plunge? You don\'t have to be on fire first. It helps!', src: 'Lore/The College of Mages.md' },
+      ], { say: 'Keep moving! That\'s basically all we teach here!' }),
       shrug: 'Whoa. No idea! But I feel strongly about it!',
       about: {
-        college: { src: 'Lore/The College of Mages.md', say: ['Evocation is not really a sitting-down school. You feel it, and it comes out, and then you say sorry to the curtains.'] },
-        elementals: { made: true, say: ['Fillibus lets me spot for the hot one! It is a great little guy! I know, I know. Not a guy.'] },
-        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['That is us, under there! A really gentle push! It is the hardest thing we do. The gentle part.'] },
-        sky: { made: true, say: ['I do fire. I am pretty good at fire. And then the SUN turned up, and I thought, okay. Okay. I will do some more reps.'] },
-        chits: { made: true, say: ['I am not allowed to hold them any more!'] },
+        college: { src: 'Lore/The College of Mages.md', say: ['Evocation isn\'t really a sitting-down school. You feel something, and it comes out as fire, and then you say sorry to the curtains.'] },
+        elementals: { made: true, say: ['Fillibus lets me help with the fire elemental! It\'s a great little guy! I know, I know. It\'s not a guy.'] },
+        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['Evocation makes the trains go! It\'s a really gentle push! It\'s the hardest thing we do. The gentle part.'] },
+        sky: { made: true, say: ['I do fire. I\'m pretty good at fire. And then the SUN turned up at our party, and I thought, okay. Okay. I need to practise more.'] },
+        chits: { made: true, say: ['I\'m not allowed to hold chits any more! They\'re paper!'] },
       } },
   );
 
@@ -3751,94 +3751,94 @@ window.QT_WORLD = (() => {
     onionrack: [{ who: '', say: 'There are strings of onions hanging on a rack in the sun. They look like somebody\'s washing.', made: true }],
     postbox: [(S) => [{ who: '', say: S.flags['pet:north'] ? 'It\'s a post box. Somebody\'s painted over ALL PLACES, and put HAMLET, BY HAND.' : 'It\'s a post box. It says COLLECTED DAILY. ALL PLACES. It\'s been painted so many times that the slot\'s nearly closed up.', made: true }]],
     // the College
-    bedcurtain: [{ who: '', say: 'A curtain, drawn all the way round. Under it there is a pair of flip-flops, side by side, very neatly. He did not leave them like that. Somebody else did.', src: 'NPC Sheets/Snarfa.md' }],
-    medshelf: [{ who: '', say: 'Everything is labelled, in the same hand. "For bruises." "For worse bruises." "For people who say it is only a bruise."', made: true }],
-    furnace: [{ who: '', say: 'It has not been let go out since they were making parts for the railway. Somebody has put a pie on top of it.', made: true }],
-    cauldron: [{ who: '', say: 'It is green. As you look, it goes a slightly different green, to be polite.', made: true }],
-    glassbox: [{ who: '', say: 'Something in a glass box is halfway to being something else. It has nearly got wings, and then it has nearly got legs. It does not seem to mind.', src: 'Lore/Places/Transmutation.md' }],
-    darkroom: [{ who: '', say: 'A black curtain. There is a card on it. "DARK. If you open this, it is not dark, and it is your fault."', src: 'Lore/The College of Mages.md' }],
-    crystals: [{ who: '', say: 'Empty soul crystals, heaped up to the ceiling. One of them is a little brighter than the rest when you are near it. Then it is not.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' }],
+    bedcurtain: [{ who: '', say: 'There\'s a curtain drawn all the way round a bed. Under it there\'s a pair of flip-flops, side by side, very neatly. Somebody\'s tidied them for whoever\'s asleep in there.', src: 'NPC Sheets/Snarfa.md' }],
+    medshelf: [{ who: '', say: 'There are jars on the shelf, all labelled in the same handwriting. "For bruises." "For worse bruises." "For people who say it\'s only a bruise."', made: true }],
+    furnace: [{ who: '', say: 'This furnace hasn\'t been out since they were making parts for the railway. Somebody\'s put a pie on top of it.', made: true }],
+    cauldron: [{ who: '', say: 'The cauldron\'s full of something green. As you look, it turns a slightly different green, to be polite.', made: true }],
+    glassbox: [{ who: '', say: 'Something in a glass box is halfway to being something else. It\'s nearly got wings, and then it\'s nearly got legs. It doesn\'t seem to mind.', src: 'Lore/Places/Transmutation.md' }],
+    darkroom: [{ who: '', say: 'It\'s a black curtain with a card on it. "DARK. If you open this, it won\'t be dark, and it\'ll be your fault."', src: 'Lore/The College of Mages.md' }],
+    crystals: [{ who: '', say: 'There are empty soul crystals heaped up to the ceiling. One of them glows a little when you get close to it. Then it stops.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' }],
     dragoncrate: [(S) => (S.quests.dragon === 1 && !S.flags['crate:lid'] ? [
-      { who: '', say: 'A big crate, with straw at the foot of it. Between the slats it is dark. It is an ordinary sort of dark.' },
-      { who: '', say: 'The label has Eustace\'s name on it, and no other. There is a wax seal across the lid. It is whole, and there is dust on it.' },
-      { who: '', say: 'Nobody has ever opened it.' }, crateSeen('lid'),
-      { look: { id: 'dragoncrate', label: 'Listen at the slats', src: null, none: 'You hear a crate.', tiers: [[4, 'You hear breathing. You hold your breath. It stops.'], [8, 'You let your breath go. It does not start again straight away.']] } },
-    ] : [{ who: '', say: S.quests.dragon > 3 ? 'It is still shut. Somebody has put a small cushion next to it, on the outside.' : 'Between the slats it is dark. If there is anything in there, it is being very good.', made: true }])],
+      { who: '', say: 'It\'s a big crate, with straw at the foot of it. It\'s dark between the slats. It\'s an ordinary sort of dark.' },
+      { who: '', say: 'The only name on the label is Eustace\'s. There\'s a wax seal across the lid. It isn\'t broken, and there\'s dust on it.' },
+      { who: '', say: 'So nobody\'s ever opened this crate.' }, crateSeen('lid'),
+      { look: { id: 'dragoncrate', label: 'Listen at the slats', src: null, none: 'You hear a crate.', tiers: [[4, 'You hear breathing. You hold your own breath, and it stops.'], [8, 'You start breathing again. The other breathing doesn\'t start straight away.']] } },
+    ] : [{ who: '', say: S.quests.dragon > 3 ? 'The crate\'s still shut. Somebody\'s put a small cushion next to it, on the outside.' : 'It\'s dark between the slats. If there\'s anything in the crate, it\'s being very good.', made: true }])],
     bowl: [(S) => [
-      { who: '', say: 'A saucer of water, and a corner of shortbread. It has been put where you would not see it from Eustace\'s side.', made: true },
-      ...(S.quests.dragon === 1 && !S.flags['crate:bowl'] ? [{ who: '', say: 'The water is fresh. There is a ring on the floor where it has stood, every night, for a good while.' }, crateSeen('bowl')] : []),
+      { who: '', say: 'It\'s a saucer of water and a corner of shortbread. Somebody\'s put them where Eustace wouldn\'t see them.', made: true },
+      ...(S.quests.dragon === 1 && !S.flags['crate:bowl'] ? [{ who: '', say: 'The water\'s fresh. There\'s a ring on the floor where the saucer\'s stood, every night, for a good while.' }, crateSeen('bowl')] : []),
     ]],
     crater: [
-      { who: '', say: 'The road goes in on this side and comes out on that one. In between there is a hole, with a beam in it. Nobody has said who.', src: 'Lore/The College of Mages.md', mark: ['castle'] },
-      { who: '', say: 'Somebody has put a chair at the edge, facing the hole. There is nobody in it.', made: true },
+      { who: '', say: 'The road stops here, and starts again on the far side of a hole. There\'s a wooden beam across the hole. Nobody\'s said who blew it up.', src: 'Lore/The College of Mages.md', mark: ['castle'] },
+      { who: '', say: 'Somebody\'s put a chair at the edge, facing the hole. There\'s nobody in it.', made: true },
     ],
     bobsbones: [
       { who: '', say: 'A pair of legs, standing up, in what is left of a robe. From the waist up it is only bones. It has very good posture.', src: 'Lore/The College of Mages.md' },
       { who: '', say: 'There is a flower in the ribs. It is fresh.', made: true, learn: ['party'] },
     ],
-    floatstone: [{ who: '', say: 'A flat stone, a hand above the carpet. You put one foot on it, and it takes a moment to decide about you.', src: 'Lore/The College of Mages.md' }],
-    shelves: [(S) => (S.flags.shelvesRead ? [{ who: '', say: 'You run a finger along the spines. They lean away, very slightly.', made: true }] : [
+    floatstone: [{ who: '', say: 'It\'s a flat stone, floating a hand\'s width above the carpet. You put one foot on it, and it wobbles while it makes up its mind about you.', src: 'Lore/The College of Mages.md' }],
+    shelves: [(S) => (S.flags.shelvesRead ? [{ who: '', say: 'You run a finger along the books. They lean away from you, very slightly.', made: true }] : [
       { do: () => { S.flags.shelvesRead = true; } },
-      { who: '', say: 'You reach for one. It is not that it moves. It is that your hand is somewhere else.', made: true },
-      { who: '', say: 'Nobody browses.', src: 'Lore/The College of Mages.md#how-the-college-works' },
+      { who: '', say: 'You reach for a book. It doesn\'t move, but somehow your hand ends up somewhere else.', made: true },
+      { who: '', say: 'The books here won\'t let you browse. You have to ask at the desk.', src: 'Lore/The College of Mages.md#how-the-college-works' },
     ])],
-    tubes: [{ who: '', say: 'Brass, floor to ceiling, and warm. Something goes past behind the metal, in a hurry, and it is gone before you have turned your head.', fx: 'tube', src: 'Lore/The College of Mages.md#how-the-college-works' }],
-    chitbasket: [{ who: '', say: '"One inkpot." "One book, short." "One book, shorter." "An apology, for D., in person if possible."', made: true, learn: ['chits'] }],
-    teapot: [(S) => [{ who: '', say: S.quests.pot > 3 ? 'The new pot. There is a cosy on it. Somebody has knitted it a pair of ears.' : 'A blue and white teapot, very clean. A label is tied to the handle: NEW POT. The label has been written out more than once.', made: true, learn: ['tea'] }]],
-    shortbread: [(S) => [{ who: '', say: S.flags.hadShortbread ? 'You have had yours. You have another.' : 'It is still warm. It is laid out for two hundred. You are the first.', made: true }, { do: () => { S.flags.hadShortbread = true; } }]],
+    tubes: [{ who: '', say: 'There are brass tubes from floor to ceiling, and they\'re warm. Something rattles past inside one, in a hurry, and it\'s gone before you\'ve turned your head.', fx: 'tube', src: 'Lore/The College of Mages.md#how-the-college-works' }],
+    chitbasket: [{ who: '', say: 'It\'s a basket of chits. "One inkpot." "One book, short." "One book, shorter." "An apology, for D., in person if possible."', made: true, learn: ['chits'] }],
+    teapot: [(S) => [{ who: '', say: S.quests.pot > 3 ? 'It\'s the new teapot. Somebody\'s knitted a cosy for it, with ears.' : 'It\'s a blue and white teapot, very clean. There\'s a label tied to the handle: NEW POT. It\'s been written out more than once.', made: true, learn: ['tea'] }]],
+    shortbread: [(S) => [{ who: '', say: S.flags.hadShortbread ? 'You\'ve had your piece. You have another.' : 'The shortbread\'s still warm. It\'s laid out for two hundred people. You\'re the first.', made: true }, { do: () => { S.flags.hadShortbread = true; } }]],
     sinkcard: [(S) => [
-      { who: '', say: 'WASH ALL POTS AT ONCE. NO EXCEPTIONS. By order, Groundskeeping. The signature says "E. Crome".', made: true },
-      ...(onPot(S, 'card') ? [{ who: '', say: 'So he did as he was told, and it was by the person who is asking.' }, potFound('card')] : []),
+      { who: '', say: 'There\'s a card over the sink. WASH ALL POTS AT ONCE. NO EXCEPTIONS. By order, Groundskeeping. It\'s signed "E. Crome".', made: true },
+      ...(onPot(S, 'card') ? [{ who: '', say: 'So Alby washed the pot because a card told him to. Mr Crome signed that card, and now Mr Crome wants to know who\'s responsible.' }, potFound('card')] : []),
     ]],
     portersbook: [(S) => [
-      { who: '', say: 'The porters\' book. Everybody signs, with the hour, and where they are going.', made: true },
+      { who: '', say: 'It\'s the porters\' book. Every porter signs it, with the time, and where they\'re going.', made: true },
       ...(onPot(S, 'book') ? [
-        { who: '', say: 'You turn back to the morning. Half past seven, A. POTTLE, THE QUAD, SWEEPING. Nine, A. POTTLE, MESS HALL, POTS. The ink of the first is under the ink of the second. It was not put in after.' },
-        { who: '', say: 'At eight, he was not in the mess hall. The book does not say who was.' }, potFound('book'),
-      ] : [{ who: '', say: 'Today there is one name in it. A. POTTLE.' }]),
+        { who: '', say: 'You turn back to the morning of the poisoning. "Half past seven, A. POTTLE, THE QUAD, SWEEPING." Then "Nine, A. POTTLE, MESS HALL, POTS." The ink\'s the same age as the lines around it. Nobody added it later.' },
+        { who: '', say: 'So Alby wasn\'t in the mess hall at eight. The book doesn\'t say who was.' }, potFound('book'),
+      ] : [{ who: '', say: 'There\'s only one name in it for today. A. POTTLE. That\'s Alby.' }]),
     ]],
     // the Red Line
     door: [(S, api) => {
       const id = api.door(), left = S.items.parcel || 0;
       if (id === 'missed') {
         const eat = [{ do: () => { api.take('parcel'); S.flags['fed:missed'] = true; } }];
-        if (S.flags['fed:missed']) return [{ who: '', say: 'You can hear a pan. Somebody is humming.' }];
+        if (S.flags['fed:missed']) return [{ who: '', say: 'You can hear a frying pan, and somebody humming.' }];
         if (S.flags.missedTold && left) return [
-          { who: '', say: 'You say it is from Bill. You say he is sorry. You do not say he said so.' },
-          { who: 'Behind the boards', say: 'He said that? He would not have said that.' },
-          { who: 'Behind the boards', say: 'Well. Tell him the window is only boarded because the glass is dear. We are still here.' }, ...eat,
-          { if: (S2) => S2.quests.doors >= 3, then: [{ do: () => api.shift('families', 1, 'Word goes from door to door.') }] },
+          { who: '', say: 'You say the parcel\'s from Bill, and that he\'s sorry. You don\'t say that he told you not to say so.' },
+          { who: 'Behind the boards', say: 'Bill said that? He\'d never say that.' },
+          { who: 'Behind the boards', say: 'Well. Tell him we only boarded up the window because glass costs too much. We\'re still here.' }, ...eat,
+          { if: (S2) => S2.quests.doors >= 3, then: [{ do: () => api.shift('families', 1, 'You took a parcel to the house that Bill had missed.') }] },
         ];
         return [
           { do: () => { S.flags.missedMet = true; } },
-          { who: 'Behind the boards', say: left ? 'Is that the meat? No. No, it will be for next door. It was for next door last time.' : 'If it is about the meat, it is next door you want. It always is.' },
+          { who: 'Behind the boards', say: left ? 'Is that the meat? No. No, it\'ll be for next door. It was for next door last time.' : 'If it\'s about the meat, you want next door. It\'s always for next door.' },
           { if: () => left > 0, then: [{ menu: [
-            { label: 'Give them this one.', leave: true, then: [...eat, { who: 'Behind the boards', say: 'You are sure? You will be one short.' }, { who: '', say: 'The parcel goes in between two boards, a corner at a time.' }] },
-            { label: 'I will tell Bill.', leave: true, then: [{ who: 'Behind the boards', say: 'Do not make a fuss. He will only bring a pig.' }] },
+            { label: 'Give them this parcel. (You\'ll be one short)', leave: true, then: [...eat, { who: 'Behind the boards', say: 'Are you sure? You\'ll be one short.' }, { who: '', say: 'The parcel goes in between two boards, one corner at a time.' }] },
+            { label: 'I\'ll tell Bill about you.', leave: true, then: [{ who: 'Behind the boards', say: 'Don\'t make a fuss. He\'ll only bring us a whole pig.' }] },
           ] }] },
         ];
       }
-      if (S.flags['fed:' + id]) return [{ who: '', say: 'There is a very good smell coming under the door.' }];
+      if (S.flags['fed:' + id]) return [{ who: '', say: 'There\'s a very good smell coming under the door.' }];
       if (S.quests.doors !== 2) return [{ who: '', say: 'Somebody lives here. You have no reason to knock.' }];
-      if (!left) return [{ who: '', say: 'You have no parcel left for this door. Bill may have one more.' }];
+      if (!left) return [{ who: '', say: 'You haven\'t got a parcel left for this door. Bill may have one more.' }];
       return [...doors[id], { do: () => { api.take('parcel'); S.flags['fed:' + id] = true; } },
-        { if: (S2) => fed(S2) === 5, then: [{ who: '', say: 'That is the last of the five.' }] }];
+        { if: (S2) => fed(S2) === 5, then: [{ who: '', say: 'That\'s the last of the five doors. Go and tell Bill.' }] }];
     }],
-    lookout: [{ who: '', say: 'A crate, worn shiny. If you sit on it you can see both ends of the street, and nobody at either end can see you.', made: true }, { survey: 'lookout' }],
-    kitchens: [{ who: '', say: 'There is a door behind these crates, and warm air coming under it. It does not smell of meat. It smells of somebody who once wanted to be a confectioner.', src: 'Lore/Factions.md#the-butcher' }, { survey: 'kitchens' }],
-    press: [{ who: '', say: 'A printing press. It is warm. The last sheet off it is a recipe for soup, with a paragraph in the middle that is not about soup.', fx: 'press', made: true }],
-    cat: [{ who: '', say: 'The Don\'s cat. It looks at you as if it has heard good things and is reserving judgement.', src: 'NPC Sheets/Don Aldo Zuccaro.md', fx: 'purr' }],
-    mug: [{ who: '', say: 'A mug on a crate. It says B. GROUNDSHAKER. It has been washed, and nobody has used it.', made: true, learn: ['bartholomew'] }],
-    track: [{ who: '', say: 'Runes, every hand\'s width, set in the rail. They look at the ones under the cars, and the ones under the cars look back.', src: 'Lore/New Squishnesta.md#the-trains', fx: 'sigil' }],
-    cargocar: [{ who: '', say: 'An open stone basin the size of a cottage, and it is not touching the ground. You put a hand on it. It leans on your hand.', src: 'Lore/New Squishnesta.md#the-trains', fx: 'sigil' }],
-    tallfence: [{ who: '', say: 'Ten foot of planks. You touch one and it says so to the whole yard.', src: 'Lore/Places/The Red Line Depot.md', fx: 'creak' }],
+    lookout: [{ who: '', say: 'It\'s a crate, worn shiny. If you sit on it, you can see both ends of the street, and nobody at either end can see you.', made: true }, { survey: 'lookout' }],
+    kitchens: [{ who: '', say: 'There\'s a door behind these crates, and warm air\'s coming under it. It doesn\'t smell of meat. It smells of sugar, as if somebody in there always wanted to be a confectioner.', src: 'Lore/Factions.md#the-butcher' }, { survey: 'kitchens' }],
+    press: [{ who: '', say: 'It\'s a printing press, and it\'s still warm. The last sheet it printed is a recipe for soup, with a paragraph in the middle that isn\'t about soup.', fx: 'press', made: true }],
+    cat: [{ who: '', say: 'It\'s the Don\'s cat. It looks at you as if it\'s heard good things, but wants to see for itself.', src: 'NPC Sheets/Don Aldo Zuccaro.md', fx: 'purr' }],
+    mug: [{ who: '', say: 'It\'s a mug on a crate. It says B. GROUNDSHAKER. Somebody\'s washed it, and nobody\'s used it since.', made: true, learn: ['bartholomew'] }],
+    track: [{ who: '', say: 'There\'s a rune every hand\'s width along the rail. They push up at the runes under the cars, and the cars push back.', src: 'Lore/New Squishnesta.md#the-trains', fx: 'sigil' }],
+    cargocar: [{ who: '', say: 'It\'s an open stone basin the size of a cottage, and it isn\'t touching the ground. You put a hand on it, and it leans on your hand.', src: 'Lore/New Squishnesta.md#the-trains', fx: 'sigil' }],
+    tallfence: [{ who: '', say: 'It\'s a fence, ten foot high. You touch one plank, and the creak tells the whole yard.', src: 'Lore/Places/The Red Line Depot.md', fx: 'creak' }],
     feast: [
-      { who: '', say: 'A long table in the middle of the road. You are given a plate, and then the plate is taken off you and given back with more on it.', src: 'Lore/Factions.md#feast-week', made: true, learn: ['feast'] },
-      { who: '', say: 'Two people who plainly cannot stand each other are passing the salt.', src: 'Lore/Factions.md#feast-week' },
+      { who: '', say: 'There\'s a long table in the middle of the road. Somebody gives you a plate. Then they take it off you, and give it back with more on it.', src: 'Lore/Factions.md#feast-week', made: true, learn: ['feast'] },
+      { who: '', say: 'Two people who plainly can\'t stand each other are passing the salt.', src: 'Lore/Factions.md#feast-week' },
     ],
-    sugar: [{ who: '', say: 'Sweets, swept into a heap and left. They have run together in the wet. There is a wasp in it that has given up.', src: 'Lore/Places/The Red Line.md' }],
+    sugar: [{ who: '', say: 'It\'s a heap of sweets that somebody swept up and left. They\'ve melted together in the wet. There\'s a wasp in it that\'s given up.', src: 'Lore/Places/The Red Line.md' }],
     well: [
-      { who: '', say: 'Old stone, worn smooth on top by people leaning on it. There is a dent in the rim the size of one person. Nobody is sitting in it.', src: 'Sessions/Session Four.md' },
+      { who: '', say: 'It\'s an old stone well, worn smooth on top by people leaning on it. There\'s a dent in the rim where one person always sits. Nobody\'s sitting in it now.', src: 'Sessions/Session Four.md' },
       { look: { id: 'well', label: 'Look down the Well', none: 'It is dark, and it is a well.',
         tiers: [
           [5, 'You drop a pebble. You do not hear it land.'],
