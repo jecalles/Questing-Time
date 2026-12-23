@@ -46,11 +46,14 @@ for (const calm of [false, true]) {
     for (let i = 0; i < (calm ? 3000 : 54000); i++) {
       if (i % 9 === 0 && rnd() < 0.5) { const [a, b] = DIRS[Math.floor(rnd() * 4)]; if (open(player.x + a, player.y + b) && !at(player.x + a, player.y + b)) { player.x += a; player.y += b; } }
       const was = npcs.map((n) => [n.x, n.y, n.dir]);
-      life.tick(m, npcs, i * dt * 1000, dt, { free, player });
+      const paused = i % 400 > 300; // somebody is talking, a quarter of the time
+      life.tick(m, npcs, i * dt * 1000, dt, { free, player, paused });
       npcs.forEach((n, k) => {
         const who = `${id}: ${n.def.id}`, [x, y, d] = was[k], hop = Math.abs(n.x - x) + Math.abs(n.y - y);
         if (hop) { steps++; moved.add(n); if (hop > 1) problems.add(`${who} jumped`); if (!plain(n.x, n.y)) problems.add(`${who} stood somewhere they should not`); if (n.x === player.x && n.y === player.y) problems.add(`${who} walked into the player`); if (npcs.some((o) => o !== n && o.x === n.x && o.y === n.y)) problems.add(`${who} walked into somebody`); }
         if (n.dir !== d) turns++;
+        if (paused && (hop || n.dir !== d)) problems.add(`${who} moved while somebody was talking`);
+        if (i % 400 > 316 && (n.px !== n.x * 16 || n.py !== n.y * 16 || n.f)) problems.add(`${who} was left half way through a step`);
         if (calm && (hop || n.dir !== d)) problems.add(`${who} moved under reduced motion`);
         if (n.def.still && (hop || n.dir !== d)) problems.add(`${who} is meant to stay still`);
         if (!Number.isInteger(n.x) || !Number.isInteger(n.y)) problems.add(`${who} is between cells`);

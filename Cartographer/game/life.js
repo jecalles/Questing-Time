@@ -2,10 +2,11 @@
  * Small signs of life: people turn round now and then, and sometimes walk a
  * step or two and come back.
  *
- *   QT_LIFE.tick(m, npcs, t, dt, { free, player })
+ *   QT_LIFE.tick(m, npcs, t, dt, { free, player, paused })
  *
- * Call it once a frame while the player can walk about, with the people who
- * are present. `free(x, y)` is false for anything a person must not stand on:
+ * Call it once a frame on the world map, with the people who are present.
+ * `paused` is true while somebody is talking or a panel is open: a step that
+ * is half done is finished, and nothing new begins. `free(x, y)` is false for anything a person must not stand on:
  * walls, doors, warps, signs, other people and the player. `t` is in
  * milliseconds and `dt` in seconds.
  *
@@ -76,7 +77,7 @@ window.QT_LIFE = (() => {
     L.wait = n.dir === home.dir ? 8 + roll() * 16 : 1.6 + roll() * 3.4;
   }
 
-  function tick(m, npcs, t, dt, { free, player }) {
+  function tick(m, npcs, t, dt, { free, player, paused }) {
     for (const n of npcs) {
       if (!n.life) settle(m, n);
       const L = n.life, gx = n.x * TS, gy = n.y * TS;
@@ -90,7 +91,7 @@ window.QT_LIFE = (() => {
         continue;
       }
       n.f = 0;
-      if (n.def.still) continue;
+      if (n.def.still || paused) continue;
       const dx = player.x - n.x, dy = player.y - n.y, off = Math.abs(dx) + Math.abs(dy);
       const over = off === 2 && (!dx || !dy) && counter(m, n.x + dx / 2, n.y + dy / 2);
       if (off === 1 || over) { // company: look up, after a moment
