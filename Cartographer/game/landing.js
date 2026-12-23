@@ -306,8 +306,12 @@ window.QT_LANDING = (() => {
     if (!snow) for (let i = 0; i < w / 5; i++) { const x = Math.floor(r() * w), y = crest(x) + 5 + Math.floor(r() * (hh - 30)), [p, e] = [['#ffffff', '#f4c84a'], ['#f7a8c8', '#fff2a8'], ['#a9b8f8', '#fff2a8'], ['#ffd85a', '#d8843a']][Math.floor(r() * 4)]; R(g, x - 1, y, 3, 1, p); R(g, x, y - 1, 1, 3, p); R(g, x, y, 1, 1, e); }
     for (const [i, j, q] of [[L.party - 30, 9, 3]]) if (i > 0) { const x = i + 20, y = feet + j; blob(g, x, y, q * 1.4, q, (a, b) => (a + b < x + y - q * 0.6 ? (snow ? '#ffffff' : PAL.stone[3]) : a + b > x + y + q * 0.7 ? PAL.stone[0] : PAL.stone[1 + (a < x ? 1 : 0)])); R(g, x - q, y + q, q * 2, 1, ink[0]); }
     { // the tree, on its own, with a bough the squirrels like
-      const x = treeAt(L) + 20, y = feet - 3, k = TRUNK; for (let j = 0; j < 75; j++) { const q = 4.7 + (j < 9 ? (9 - j) * 0.7 : 0) - j * 0.022, o = Math.round(Math.sin(j / 21) * 3); for (let i = Math.round(-q); i <= q; i++) R(g, x + o + i, y - j, 1, 1, k[i < -q * 0.45 ? 3 : i < q * 0.2 ? 2 : i < q * 0.65 ? 1 : 0]); if (rnd2(j, 4) > 0.6) R(g, x + o - 1 + (j % 3), y - j, 1, 2, k[1]); }
+      const x = treeAt(L) + 20, y = feet - 3, k = TRUNK;
+      for (let b = -9; b <= 13; b++) for (let a = -52; a <= 66; a++) { const d = Math.hypot((a - 7) / 56, (b - 2) / 10), leaf = 0.5 + 0.5 * Math.sin((a + b * 2) / 3.7) * Math.sin(b / 1.7 + a / 6.1), root = Math.hypot((a - 3) / 24, (b - 3) / 5); if (y + b > crest(x + a) + 1 && (root < 1 || leaf > d * 1.5 - 0.62)) { g.globalAlpha = root < 1 ? 0.5 : 0.36; R(g, x + a, y + b, 1, 1, snow ? '#4a5a96' : '#1c3a58'); } } g.globalAlpha = 1; // its shade, with the light coming through
+      for (const [mx, my, ex, ey, w, up] of [[-9, 0, -20, 2, 5, 0.5], [10, -1, 22, 1, 5, -0.5], [-6, 2, -12, 6, 5.4, 0.4], [7, 2, 13, 6, 5.4, -0.4], [-1, 2, 1, 7, 6, 0]]) { limb(g, x + mx * 0.35, y - 6, x + mx, y + my, w + 1.6, w, k, up); limb(g, x + mx, y + my, x + ex, y + ey, w, 1.6, k, up); if (snow) R(g, x + mx - 2, y + my - 2, 4, 1, '#ffffff'); } // it goes down into the ground, and not all at once
+      for (let j = 0; j < 75; j++) { const q = 4.7 + (j < 8 ? (8 - j) * 0.36 : 0) - j * 0.022, o = Math.round(Math.sin(j / 21) * 3); for (let i = Math.round(-q); i <= q; i++) R(g, x + o + i, y - j, 1, 1, k[i < -q * 0.45 ? 3 : i < q * 0.2 ? 2 : i < q * 0.65 ? 1 : 0]); if (rnd2(j, 4) > 0.6) R(g, x + o - 1 + (j % 3), y - j, 1, 2, k[1]); }
       for (let j = 0; j < 34; j++) { const Y = y - 43 - Math.round(j * 0.32 - (j / 18) ** 2); R(g, x - 1 - j, Y, 1, j > 26 ? 2 : j > 13 ? 3 : 4, k[1]); R(g, x - 1 - j, Y, 1, 1, snow ? '#ffffff' : k[3]); }
+      for (const [a, b, n] of [[-22, 4, 1], [-16, 5, 0], [-12, 8, 1], [-7, 6, 0], [-3, 9, 1], [3, 8, 0], [6, 6, 1], [11, 8, 0], [16, 4, 1], [21, 3, 0]]) blade(x + a, y + b, n); // and the grass has grown up round it
     }
     return c;
   }
@@ -352,17 +356,17 @@ window.QT_LANDING = (() => {
   const LEATHER = T4('#8a5f3c'), STEEL = ['#4a4a66', '#74768f', '#a3a6b8', '#d6d8e0'], NIGHT = ['#1a1524', '#2b2539', '#463d5e', '#71668f'];
 
   const DRAWN = {
-    /** Pudge, facing us. f is what the club is doing times 8, and where he is looking.
-        The club: 0 stood in front of him with both hands on it, 1 and 2 on its way up, 3 over his shoulder. Looking: 0 at us, 1 blinking, 2 right, 3 left, 4 up at the squirrel. */
+    /** Pudge, sitting on a log and facing us, with the bone over his knees. f is what his free hand is doing times 8, and where he is looking.
+        The hand: 0 on the bone, 1 down at the woodpile, 2 with a log in it, 3 having let go of the log. Looking: 0 at us, 1 blinking, 2 right, 3 left, 4 up at the squirrel. */
     pudge(g, f) {
-      const K = T4('#c99a78'), H = T4('#4a3428'), L = T4('#5b4436'), B = T4('#5a3a34'), club = f >> 3, look = f & 7;
-      limb(g, 30, 54, 29, 70, 8, 7, L); limb(g, 42, 54, 43, 70, 8, 7, L, -0.4); R(g, 25, 69, 9, 5, B[1]); R(g, 39, 69, 9, 5, B[1]); R(g, 25, 69, 8, 1, B[3]); R(g, 39, 69, 8, 1, B[2]); R(g, 24, 72, 10, 2, B[2]); R(g, 39, 72, 10, 2, B[1]); R(g, 24, 72, 7, 1, B[3]); R(g, 39, 72, 5, 1, B[2]); R(g, 35, 56, 2, 12, L[0]); // boots, toes this way
+      const K = T4('#c99a78'), H = T4('#4a3428'), L = T4('#5b4436'), B = T4('#5a3a34'), hand = f >> 3, look = f & 7;
+      limb(g, 17, 66, 56, 66, 9, 9, TRUNK, -0.2); ell(g, 14, 66, 3, 4.6, ['#a87850', '#c8966a', '#d8a878', '#ecc89a'], 0.2); R(g, 13, 65, 2, 2, '#a87850'); // what he is sitting on
+      g.save(); g.translate(0, 11);
       const bound = (x, y) => { dots(g, [[x, y, 6, 4]], '#f6efe0'); dots(g, [[x, y + 3, 6, 1]], '#d2c4c0'); dots(g, [[x + 1, y - 1, 2, 1], [x + 4, y + 4, 2, 1]], PAL.leaf[3]); }; // leaves, and a clean strip over them
-      if (club) { limb(g, 21, 32, 18, 50, 7, 6, K); ell(g, 18, 52, 3.4, 3.6, K); bound(15, 41); } // the arm that hangs
-      cloth(g, [[27, 24, 48], [30, 19, 53], [38, 20, 52], [50, 23, 49], [57, 23, 49]], LEATHER);
+      cloth(g, [[27, 24, 48], [30, 19, 53], [38, 20, 52], [50, 23, 49], [54, 23, 49]], LEATHER);
       for (const y of [35, 42]) for (let x = 21; x < 51; x++) R(g, x, y + ((x - 36) ** 2 > 120 ? -1 : 0), 1, 1, LEATHER[1]);
       for (let j = 0; j < 6; j++) R(g, 31 + j, 27 + j, 11 - j * 2, 1, K[j < 3 ? 1 : 2]); R(g, 36, 33, 1, 17, LEATHER[0]); for (let y = 34; y < 49; y += 3) { R(g, 34, y, 5, 1, '#d8b98a'); R(g, 34, y + 1, 1, 1, LEATHER[0]); R(g, 38, y + 1, 1, 1, LEATHER[0]); } // open at the neck, and laced
-      R(g, 23, 50, 26, 3, '#4c3038'); R(g, 23, 50, 26, 1, '#6e4a44'); for (let x = 24; x < 48; x += 4) { R(g, x, 53, 3, 5, LEATHER[2]); R(g, x + 2, 53, 1, 5, LEATHER[1]); } R(g, 34, 49, 5, 5, '#e2b04a'); R(g, 35, 50, 3, 3, '#4c3038'); R(g, 34, 49, 4, 1, '#ffe08a');
+      R(g, 23, 50, 26, 3, '#4c3038'); R(g, 23, 50, 26, 1, '#6e4a44'); for (let x = 24; x < 48; x += 4) { R(g, x, 53, 3, 3, LEATHER[2]); R(g, x + 2, 53, 1, 3, LEATHER[1]); } R(g, 34, 49, 5, 5, '#e2b04a'); R(g, 35, 50, 3, 3, '#4c3038'); R(g, 34, 49, 4, 1, '#ffe08a');
       dots(g, [[25, 37], [26, 38], [27, 39], [28, 38], [29, 37], [27, 45], [28, 46], [29, 45], [42, 38], [43, 39], [44, 38], [43, 45], [44, 46], [45, 45], [44, 47]], '#7cc0f4'); // the College's runes, that eat spells
       /** The thigh bone of something large, from the end he holds to the end he hits with. */
       const femur = (x0, y0, x1, y1) => {
@@ -371,13 +375,10 @@ window.QT_LANDING = (() => {
       };
       const fist = (x, y) => { ell(g, x, y, 4.3, 3.8, K, 0.4); dots(g, [[x - 4, y - 1, 4, 1], [x - 4, y + 1, 4, 1]], K[1]); dots(g, [[x - 3, y - 3, 3, 1]], K[3]); };
       const pads = () => { ell(g, 21, 30, 5, 3.6, LEATHER, 0.4); ell(g, 51, 30, 5, 3.6, LEATHER); };
-      if (club === 0) { // on guard
-        femur(36, 51, 36, 69); limb(g, 20, 32, 17, 41, 7, 6.4, K); limb(g, 17, 41, 32, 50, 6, 4.6, K, 0.3); limb(g, 52, 32, 55, 41, 7, 6.4, K, -0.4); limb(g, 55, 41, 40, 50, 6, 4.6, K, -0.1); bound(14, 35);
-        ell(g, 38, 51, 4, 3.2, K, 0.1); ell(g, 34, 50, 4.4, 3.3, K, 0.5); dots(g, [[32, 52, 1, 2], [34, 52, 1, 2], [36, 52, 1, 2]], K[1]); pads(); // one hand over the other
-      } else {
-        const [ex, ey, hx, hy, bone] = [, [58, 40, 53, 40, [50, 36, 57, 57]], [60, 35, 60, 25, [59, 30, 62, 7]], [57, 43, 48, 37, [44, 41, 66, 14]]][club];
-        pads(); limb(g, 52, 33, ex, ey, 7, 6, K, -0.3); if (club === 3) { limb(g, ex, ey, hx, hy, 6, 5, K); femur(...bone); } else { femur(...bone); limb(g, ex, ey, hx, hy, 6, 5, K); } fist(hx, hy);
-      }
+      const Q = T4('#86735c'); limb(g, 33, 52, 23, 50, 9, 9, Q, 0.2); limb(g, 23, 50, 22, 57, 8, 7, Q, 0.1); limb(g, 39, 52, 49, 50, 9, 9, Q, -0.1); limb(g, 49, 50, 50, 57, 8, 7, Q, -0.4); ell(g, 23, 49, 4, 3.4, Q, 0.8); ell(g, 49, 49, 4, 3.4, Q, 0.4); // knees
+      for (const [x, k] of [[16, 1], [45, 0]]) { R(g, x + 1, 56, 9, 7, B[1]); R(g, x + 1, 55, 9, 2, '#b08a62'); R(g, x + 1, 55, 6, 1, '#d8b98a'); R(g, x + 1, 58, 4, 3, B[2 + k]); R(g, x, 60, 11, 3, B[1 + k]); R(g, x, 60, 8, 1, B[2 + k]); R(g, x, 62, 11, 1, '#2e1f26'); }
+      femur(54, 44, 12, 42); limb(g, 20, 32, 14, 41, 7, 6.4, K); limb(g, 14, 40, 25, 42, 6, 4.6, K, 0.3); bound(12, 35); fist(26, 42); pads();
+      const [ex, ey, hx, hy] = [[58, 40, 47, 43], [60, 40, 65, 50], [62, 42, 64, 30], [60, 35, 69, 34]][hand]; limb(g, 52, 33, ex, ey, 7, 6.2, K, -0.3); if (hand === 2) { limb(g, 56, 28, 70, 26, 5, 5, TRUNK, 0.5); ell(g, 56, 28, 1.6, 2.4, ['#a87850', '#c8966a', '#d8a878', '#ecc89a'], 0.4); } limb(g, ex, ey, hx, hy, 6, 4.8, K); if (hand === 3) { ell(g, hx, hy, 2.8, 3, K, 0.3); R(g, hx, hy - 4, 2, 3, K[2]); } else fist(hx, hy); ell(g, 51, 30, 5, 3.6, LEATHER);
       // his head. Everything on it goes across a little when he looks to one side
       const flip = look === 3, side = look === 2 || flip, d = side ? 2 : 0, P = (x, y, w, h, c) => R(g, flip ? 72 - x - w : x, y, w, h, c);
       R(g, 32, 24, 8, 5, K[1]); P(28 + d, 17, 2, 4, K[flip ? 1 : 2]); P(28 + d, 18, 1, 2, K[1]); if (!side) P(43, 17, 2, 4, K[1]); // neck and ears
@@ -389,6 +390,7 @@ window.QT_LANDING = (() => {
       else { P(31, 16, 3, 3, up ? '#fff4ea' : K[2]); P(38, 16, 3, 3, up ? '#fff4ea' : K[2]); P(31, 17, 3, 2, '#fff4ea'); P(38, 17, 3, 2, '#fff4ea'); P(32, 17 - up, 2, 2, '#3a2440'); P(38, 17 - up, 2, 2, '#3a2440'); }
       P(35 + d * 1.5, 18, 3, 3, K[2]); P(35 + d * 1.5, 18, 1, 2, K[3]); P(34 + d * 1.5, 21, side ? 4 : 5, 1, K[1]); // a nose
       const pink = mix(K[2], '#ff7888', 0.35); P(30 + d, 21, 3, 1, pink); if (!side) P(40, 21, 3, 1, pink); P(33 + d, 23, side ? 5 : 6, 1, '#8a4a48'); P(32 + d, 22, 1, 1, '#8a4a48'); if (!side) P(39, 22, 1, 1, '#8a4a48'); P(34 + d, 25, 4, 1, K[1]); // he promises he is not scary
+      g.restore();
     },
     /** Bob: bald, a white beard, and what used to be a white robe. 0 sits hunched with his arms round his knees, 1 is getting up, 2 is standing, and there is a great deal of him. */
     bob(g, f) {
@@ -427,16 +429,17 @@ window.QT_LANDING = (() => {
       }
       g.globalCompositeOperation = 'source-atop'; for (let x = 12; x < 62; x++) { const n = 3 + Math.floor(rnd2(x >> 1, 8) * 4); R(g, x, 74 - n, 1, n, 'rgba(74,84,132,.34)'); } g.globalCompositeOperation = 'source-over'; // the wet has got into the hem
     },
-    /** Iter, back to the light, under the parasol. */
-    iter(g) {
+    /** Iter, back to the light, under the parasol. f is what her free hand is doing times 4 (0 folded, 1 coming up, 2 held out flat), and how far round the parasol is. */
+    iter(g, f) {
+      const hand = f >> 2, turn = (f & 3) / 4;
       const K = T4('#6f6a8c'), H = T4('#1d1a24').map((c, i) => mix(c, '#5a5478', i * 0.16)), D = ['#a79cae', '#d6ccd2', '#f4ede2', '#fffdf6'];
-      blob(g, 41, 20, 21, 15, (x, y, k) => { const a = Math.atan2((y - 20) / 15, (x - 41) / 21), rib = Math.abs((((a / 0.785 + 8.4) % 1) + 1) % 1 - 0.5); if (y > 27 + 3.4 * Math.abs(Math.sin((x - 41) / 4.4))) return null; return k > 0.88 ? (y < 20 ? NIGHT[3] : NIGHT[2]) : rib < 0.05 + 0.03 / Math.sqrt(k + 0.01) ? NIGHT[0] : x + y < 52 ? NIGHT[2] : NIGHT[1]; });
+      blob(g, 41, 20, 21, 15, (x, y, k) => { const a = Math.atan2((y - 20) / 15, (x - 41) / 21), rib = Math.abs((((a / 0.785 + 8.4 + turn) % 1) + 1) % 1 - 0.5); if (y > 27 + 3.4 * Math.abs(Math.sin((x - 41) / 4.4))) return null; return k > 0.88 ? (y < 20 ? NIGHT[3] : NIGHT[2]) : rib < 0.05 + 0.03 / Math.sqrt(k + 0.01) ? NIGHT[0] : x + y < 52 ? NIGHT[2] : NIGHT[1]; });
       R(g, 41, 3, 1, 3, NIGHT[3]); for (let j = 0; j < 40; j++) R(g, 42 + Math.round(j * 0.12), 20 + j, 1, 1, j < 26 ? '#6a5a64' : '#4a3d48'); // the stick
       cloth(g, [[37, 30, 41], [40, 28, 43], [48, 30, 42], [51, 29, 43], [62, 25, 48], [73, 21, 52]], D, 0.2);
       for (const [x, a, b, w] of [[32, 52, 72, -3], [36, 52, 73, 0], [40, 52, 72, 3], [44, 58, 72, 3]]) for (let y = a; y < b; y++) R(g, x + Math.round(((y - a) / (b - a)) * w), y, 1, 1, D[1]);
       for (let x = 21; x < 52; x += 2) R(g, x, 73, 1, 1, D[3]); for (let x = 24; x < 49; x += 3) R(g, x, 66, 2, 1, '#fffdf6'); g.clearRect(44, 70, 2, 4); g.clearRect(27, 71, 1, 3); g.clearRect(35, 72, 2, 2); // lace, and where it is torn
       for (const [x, y, q] of [[27, 68, 2.4], [45, 63, 2], [33, 59, 1.6], [39, 69, 2.2], [40, 45, 1.4], [30, 47, 1.2]]) blob(g, x, y, q, q * 0.8, (a, b) => (rnd2(a, b) > 0.35 ? '#4a4350' : '#8f8690'));
-      R(g, 31, 37, 10, 1, D[3]); R(g, 30, 50, 12, 1, D[1]); limb(g, 29, 40, 27, 51, 4, 4, D, 0.2); limb(g, 27, 51, 33, 54, 3.6, 3, D); ell(g, 34, 54, 2, 2, K); limb(g, 42, 40, 46, 46, 4, 4, D, -0.2); limb(g, 46, 46, 45, 41, 3.4, 3, D); ell(g, 45, 40, 2.2, 2.2, K, 0.4);
+      R(g, 31, 37, 10, 1, D[3]); R(g, 30, 50, 12, 1, D[1]); if (hand) { const [x, y] = hand === 1 ? [23, 53] : [19, 48]; limb(g, 29, 40, 26, 49, 4, 4, D, 0.2); limb(g, 26, 49, x + 2, y, 3.6, 3, D, 0.4); ell(g, x, y, 2.4, 1.6, K, 0.6); R(g, x - 3, y - 1, 2, 1, K[3]); } else { limb(g, 29, 40, 27, 51, 4, 4, D, 0.2); limb(g, 27, 51, 33, 54, 3.6, 3, D); ell(g, 34, 54, 2, 2, K); } limb(g, 42, 40, 46, 46, 4, 4, D, -0.2); limb(g, 46, 46, 45, 41, 3.4, 3, D); ell(g, 45, 40, 2.2, 2.2, K, 0.4);
       cloth(g, [[24, 29, 43], [33, 28, 44]], H); cloth(g, [[33, 28, 32], [47, 27, 31]], H); cloth(g, [[33, 41, 44], [46, 42, 45]], H); R(g, 34, 34, 4, 4, K[1]);
       ell(g, 36, 29, 6, 6.4, K, 0.3); dots(g, [[27, 26], [28, 27, 2, 2], [30, 28, 1, 3]], K[2]); dots(g, [[45, 26], [43, 27, 2, 2], [42, 28, 1, 3]], K[1]);
       blob(g, 36, 27, 6.8, 6.6, (x, y) => (y < 25 || (y < 30 && (x < 31 || x > 40)) ? tone(H, 2.4 - (x - 30) * 0.15 - (y - 20) * 0.1) : null));
@@ -457,7 +460,32 @@ window.QT_LANDING = (() => {
       limb(g, 25, 71, 45, 66, 4.4, 3.8, TRUNK, 0.2); limb(g, 47, 71, 28, 65, 4.4, 3.8, TRUNK); limb(g, 36, 73, 36, 63, 4.4, 3.4, TRUNK, 0.3); dots(g, [[24, 70, 2, 2], [46, 70, 2, 2], [35, 72, 2, 2]], '#d8a878'); dots(g, [[30, 69, 4, 1], [38, 68, 4, 1], [35, 67, 3, 1]], '#ff9a3c');
       for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283 + 0.2, x = 36 + Math.cos(a) * 15, y = 70 + Math.sin(a) * 4.4; if (y >= 71) ell(g, x, y, 3, 2.4, PAL.stone, 0.5); }
     },
-    /** Winkel, by the fire, writing it all down. 0 and 1 write, 2 looks up. */
+    /** Lark's rucksack: the plate, a canister and its hose, two spare vials, and the sleeping mat clipped on top. */
+    ruck(g) {
+      const C = T4('#6b5a80'), M = T4('#4f8a86');
+      R(g, 26, 53, 2, 20, STEEL[1]); R(g, 45, 53, 2, 20, STEEL[0]); cloth(g, [[53, 29, 44], [57, 27, 46], [70, 27, 46], [73, 28, 45]], C);
+      cloth(g, [[63, 30, 40], [71, 30, 40]], C, 0.6); R(g, 30, 63, 10, 2, C[3]); R(g, 30, 65, 10, 1, C[0]); R(g, 34, 64, 2, 3, '#e2b04a'); R(g, 31, 56, 1, 6, C[1]); R(g, 40, 56, 1, 6, C[1]);
+      limb(g, 27, 53, 46, 53, 7, 7, M, 0.2); ell(g, 26, 53, 2.4, 3.4, M, 0.8); dots(g, [[25, 52, 2, 1], [26, 54]], M[0]); for (const x of [32, 41]) { R(g, x, 49, 2, 9, '#4c3038'); R(g, x, 55, 2, 1, '#e2b04a'); }
+      for (const [x, c, h] of [[42, '#9be88a', '#e2ffd0'], [46, '#c9a0f4', '#f0e0ff']]) { R(g, x, 61, 4, 10, '#5d5f74'); R(g, x + 1, 62, 2, 7, c); R(g, x + 1, 62, 1, 4, h); R(g, x, 60, 4, 1, '#e9c65c'); }
+      for (const [x, y] of [[25, 60], [24, 61], [23, 63], [23, 65], [23, 67], [24, 69], [25, 71], [24, 73], [22, 73], [20, 73]]) R(g, x, y, 2, 2, '#4a4a5c'); R(g, 18, 72, 3, 2, '#e9c65c');
+    },
+    /** Somebody's pack, plain leather, with a map out of the top and a tin mug on a string. */
+    pack(g) {
+      const F = T4('#a8743e'); limb(g, 41, 60, 45, 50, 3.4, 3.4, ['#b89a70', '#d8c090', '#f0e0b8', '#fff6e0']); R(g, 44, 49, 3, 1, '#b89a70');
+      cloth(g, [[58, 31, 43], [61, 28, 46], [71, 27, 47], [73, 28, 46]], LEATHER); cloth(g, [[57, 31, 43], [60, 28, 46], [65, 28, 46], [67, 31, 43]], F, 0.2); R(g, 30, 68, 14, 1, LEATHER[0]);
+      for (const x of [32, 40]) { R(g, x, 61, 2, 9, '#4c3038'); R(g, x - 1, 66, 4, 3, '#e2b04a'); R(g, x, 67, 2, 1, '#4c3038'); } limb(g, 28, 62, 24, 71, 2, 2, LEATHER, -0.4); limb(g, 24, 72, 28, 73, 2, 2, LEATHER, -0.4); R(g, 35, 55, 5, 1, '#4c3038'); R(g, 34, 56, 1, 2, '#4c3038'); R(g, 40, 56, 1, 2, '#4c3038');
+      R(g, 47, 66, 4, 5, STEEL[2]); R(g, 47, 66, 1, 5, STEEL[3]); R(g, 47, 66, 4, 1, STEEL[0]); R(g, 51, 67, 1, 3, STEEL[1]); R(g, 47, 62, 1, 4, '#d8c8a8');
+    },
+    /** Firewood, ends on, and one piece of it by itself. */
+    pile(g) { for (const [x, y] of [[29, 71], [36, 71], [43, 71], [32.5, 65.4], [39.5, 65.4]]) { ell(g, x, y, 3.6, 3.4, TRUNK, 0.2); ell(g, x, y, 2.5, 2.4, ['#a87850', '#c8966a', '#d8a878', '#ecc89a'], 0.3); R(g, Math.round(x), Math.round(y), 1, 1, '#a87850'); } },
+    billet(g) { limb(g, 29, 70, 44, 69, 5, 5, TRUNK, 0.3); ell(g, 29, 70, 1.6, 2.4, ['#a87850', '#c8966a', '#d8a878', '#ecc89a'], 0.4); },
+    /** What comes up round Iter. f is which kind times 4, and how far up it has come. */
+    shroom(g, f) {
+      const kind = f >> 2, n = f & 3, [tall, rx, ry] = [[2, 1.6, 1.4], [4, 2.6, 2], [7, 4.4, 3], [6, 5.2, 2.6]][n], h = tall + [0, 2, -1][kind] * (n > 1 ? 1 : 0), C = [T4('#c8485c'), T4('#8a68c0'), T4('#e0c090')][kind], S = ['#b8a89c', '#d8ccc0', '#f0e8da', '#fffaf0'];
+      limb(g, 36, 74, 36, 74 - h, n > 1 ? 3 : 2, 2, S, 0.2); const y = 74 - h; blob(g, 36, y, rx, ry, (a, b) => (b > y + ry * 0.35 ? S[0] : tone(C, 2.1 - ((a - 36) / rx) * 0.9 - ((b - y) / ry) * 0.9)));
+      if (n > 1 && kind < 2) dots(g, [[34, y - 2], [37, y - 1], [33, y], [39, y - (n > 2 ? 1 : 0)]], kind ? '#e8d8ff' : '#fff4ea');
+    },
+    /** Winkel, over by the golem, writing it all down. 0 and 1 write, 2 looks up. */
     winkel(g, f) {
       const K = T4('#dcb498'), H = T4('#8a5434'), C = T4('#6f6250'), P = T4('#4c4a5c'), X = T4('#5a3a30');
       R(g, 31, 66, 4, 5, P[2]); R(g, 37, 66, 4, 5, P[1]); R(g, 29, 70, 7, 4, X[2]); R(g, 36, 70, 7, 4, X[1]); R(g, 29, 70, 6, 1, X[3]);
@@ -509,6 +537,18 @@ window.QT_LANDING = (() => {
     }
     return B.figs.get(key);
   }
+  /** The fire on one side of somebody: strongest on the edge that is towards it, and gone by the time it is round the back. way: -1 the fire is to the left, 1 to the right. */
+  function warmth(name, f, way) {
+    return once(`warm${name}${f}${way}`, () => {
+      const c = raw(FW, FH), g = c.getContext('2d', { willReadFrequently: true }); DRAWN[name](g, f); const p = g.getImageData(0, 0, FW, FH), a = p.data;
+      for (let y = 0; y < FH; y++) for (let i = 0, d = 0; i < FW; i++) {
+        const x = way < 0 ? i : FW - 1 - i, o = (y * FW + x) * 4; if (a[o + 3] < 128) { d = Math.max(0, d - 3); a[o + 3] = 0; continue; }
+        const lit = (a[o] * 0.3 + a[o + 1] * 0.59 + a[o + 2] * 0.11) / 255, k = 0.16 + 0.84 * Math.max(0, 1 - d / 17) ** 1.4; d++;
+        a[o] = 255; a[o + 1] = 118 + lit * 40; a[o + 2] = 26 + lit * 22; a[o + 3] = Math.round(255 * k * (0.12 + lit * 0.88));
+      }
+      g.putImageData(p, 0, 0); return c;
+    });
+  }
   /** The wet grass Bob is sitting in: flattened, dark, and with the water standing in it. */
   function wet(B) {
     if (!B.figs.has('wet')) B.figs.set('wet', bathe(once('wet', () => {
@@ -525,9 +565,9 @@ window.QT_LANDING = (() => {
     }), B.near, B.ink[1], 0));
     return B.figs.get('wet');
   }
-  /** One picture of the fire itself, 28 by 34, burning on row 30. */
+  /** One picture of the fire itself, 28 by 36, burning on row 31. 0 to 5, and 6 to 11 the same with a new log on it. */
   function flames(f) {
-    const c = raw(28, 36), g = c.getContext('2d'), tip = [20, 23, 18, 22, 25, 19][f], lean = [0, 1, 0.4, -0.8, 0.2, -0.4][f];
+    const c = raw(28, 36), g = c.getContext('2d'), tip = [20, 23, 18, 22, 25, 19][f % 6] + (f > 5 ? 5 : 0), lean = [0, 1, 0.4, -0.8, 0.2, -0.4][f % 6];
     const lick = (cx, base, wide, tall, to, col) => { for (let k = 0; k < tall; k++) { const u = k / tall, q = wide * Math.sqrt(1 - u) * (u < 0.2 ? 0.75 + u : 1), x = cx + to * u * u * 4 + Math.sin(k * 0.7 + f * 1.05) * 0.9 * u; R(g, Math.round(x - q), base - k, Math.max(1, Math.round(q * 2)), 1, col); } };
     lick(14, 31, 8, tip, lean, '#e0482c'); lick(8, 30, 3.4, 10 + (f % 3) * 3, -0.8, '#e0482c'); lick(20, 30, 3.4, 12 + ((f + 1) % 3) * 3, 0.8, '#e0482c');
     lick(14, 31, 6, tip - 5, lean, '#ff8f38'); lick(9, 30, 2, 6 + (f % 3) * 2, -0.6, '#ff8f38'); lick(19, 30, 2, 8 + ((f + 1) % 3) * 2, 0.6, '#ff8f38'); lick(14, 31, 4.2, tip - 9, lean, '#ffd257'); lick(14, 31, 2.4, 7, 0, '#fff8d8');
@@ -535,14 +575,21 @@ window.QT_LANDING = (() => {
   }
   // Where each of them is, along from the right of the tree and up from the grass, on a screen 318 across. A wider or narrower
   // one moves them apart or together, so that they fill it from side to side and nobody is off the end.
-  const WIDE = { winkel: [-82, 6], alistrassa: [-44, 3], lark: [10, 0], pudge: [58, 1], fire: [100, 3], golem: [116, -21], bob: [148, 4], iter: [187, 3] };
+  const WIDE = { pack: [-81, 5], alistrassa: [-50, 3], lark: [5, 0], ruck: [19, -4], pudge: [58, 2], pile: [77, -6], fire: [98, 3], golem: [116, -21], winkel: [140, -19], bob: [154, 4], iter: [187, 3] };
   // Upright there is not the width, so they are in two rows, and nobody is out of the picture.
-  const TALL = { alistrassa: [17, 0], lark: [51, 0], pudge: [86, 0], golem: [129, -20], winkel: [97, 24], fire: [125, 21], bob: [45, 31], iter: [154, 36] };
+  const TALL = { ruck: [80, -3], alistrassa: [17, 0], lark: [55, 0], pudge: [34, 30], pile: [52, 20], fire: [71, 27], winkel: [98, -18], golem: [122, -20], pack: [129, 1], bob: [112, 31], iter: [156, 33] };
   function party(ctx, T, v, B, still) {
-    const { L } = B, near = L.near, PLACE = Object.fromEntries(Object.entries(L.tall ? TALL : WIDE).map(([n, [x, y]]) => [n, [Math.round(x * near), y]])), x0 = L.party, y0 = L.feet, warm = clamp(B.lamps, 0, 1), show = (name, f, dx = 0, dy = 0) => { const [x, y] = PLACE[name]; ctx.drawImage(fig(B, name === 'fire' ? 'hearth' : name, f), x0 + x - FX + dx, y0 + y - FY + dy); };
+    const { L } = B, near = L.near, PLACE = Object.fromEntries(Object.entries(L.tall ? TALL : WIDE).map(([n, [x, y]]) => [n, [Math.round(x * near), y]])), x0 = L.party, y0 = L.feet, warm = clamp(B.lamps, 0, 1);
+    if (!L.tall) PLACE.pudge[0] = Math.max(PLACE.pudge[0], PLACE.fire[0] - 40), PLACE.pile[0] = Math.round((PLACE.pudge[0] + PLACE.fire[0]) / 2); // however wide it is, he can reach
+    const put = (c, x, y, way) => { if (way > 0) ctx.drawImage(c, x - FX, y - FY); else { ctx.save(); ctx.translate(x, y - FY); ctx.scale(-1, 1); ctx.drawImage(c, -FX, 0); ctx.restore(); } };
+    const show = (name, f, way = 1) => { const [x, y] = PLACE[name]; put(fig(B, name === 'fire' ? 'hearth' : name, f), x0 + x, y0 + y, way); };
     const shade = (name, rx, dx = 0) => { const [x, y] = PLACE[name]; ctx.globalAlpha = 0.28; blob(ctx, x0 + x + dx, y0 + y, rx, 2.4, () => '#28265c'); ctx.globalAlpha = 1; };
     const light = (x, y, q, col, a) => { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.drawImage(once('lamp' + q + col, () => bloom(q, col, 0.8)), Math.round(x - q), Math.round(y - q)); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; };
-    for (const [n, q, d] of [['alistrassa', 15, 4], ['lark', 8], ['pudge', 14], ['iter', 15], ['golem', 13], ['winkel', 9], ['bob', 20]]) shade(n, q, d);
+    // Pudge has the fire to look after. Every so often he takes a log off the pile and puts it on, and for a while there is more fire
+    const p = still ? 0 : T % 24000, fed = p - 14150, high = !still && fed > 0 && fed < 5000 ? Math.min(1, fed / 160) * (1 - Math.max(0, fed - 1800) / 3200) : 0, burn = (still ? 1 : 1 + Math.sin(T / 130) * 0.05 + Math.sin(T / 57) * 0.04) + high * 0.4;
+    /** How the fire falls on somebody. Most of it only shows when there is not much other light. */
+    const lit = (name, f, k, flip = 1, dy = 0) => { const [x, y] = PLACE[name], way = (PLACE.fire[0] < x ? -1 : 1) * flip; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = clamp((0.1 + warm * 0.9) * k * burn, 0, 1); put(warmth(name, f, way), x0 + x, y0 + y + dy, flip); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; };
+    for (const [n, q, d] of [['alistrassa', 15, 4], ['lark', 8], ['pudge', 21], ['iter', 15], ['golem', 13], ['winkel', 9], ['bob', 20], ['ruck', 12], ['pack', 12], ['pile', 11]]) shade(n, q, d);
     { // where Bob sits is wet. It stays wet when he gets up
       const x = x0 + PLACE.bob[0] - 33, y = y0 + PLACE.bob[1] - 6; ctx.drawImage(wet(B), x, y);
       for (const [i, j, w, n] of [[9, 9, 3, 1], [14, 11, 4, 2], [22, 12, 3, 3], [12, 13, 2, 4]]) { const k = still ? 0.6 : 0.5 + 0.5 * Math.sin(T / 310 + n * 2.1); ctx.globalAlpha = warm * (0.3 + k * 0.5); R(ctx, x + i, y + j, w, 1, k > 0.6 ? '#ffd28a' : '#f0924c'); } // the fire, in the water
@@ -551,7 +598,9 @@ window.QT_LANDING = (() => {
     }
 
     // the golem has gone and sat by itself, over at the edge of the hill
-    show('golem'); { const x = x0 + PLACE.golem[0], y = y0 + PLACE.golem[1] - 29, k = 0.55 + 0.45 * Math.sin(T / 1500), n = 0.35 + 0.65 * warm; light(x, y, 10, '#ff4a3c', (0.35 + k * 0.4) * n); light(x, y + 13, 12, '#e83a3c', (0.18 + k * 0.25) * n); for (const i of [-2, 1]) R(ctx, x + i, y, 2, 1, k > 0.5 ? '#ff8a70' : '#ff5a48'); }
+    show('golem', 0); lit('golem', 0, 0.3); { const x = x0 + PLACE.golem[0], y = y0 + PLACE.golem[1] - 29, k = 0.55 + 0.45 * Math.sin(T / 1500), n = 0.35 + 0.65 * warm; light(x, y, 10, '#ff4a3c', (0.35 + k * 0.4) * n); light(x, y + 13, 12, '#e83a3c', (0.18 + k * 0.25) * n); for (const i of [-2, 1]) R(ctx, x + i, y, 2, 1, k > 0.5 ? '#ff8a70' : '#ff5a48'); }
+    // and Winkel is next to it, writing down what it does, which is nothing
+    { const f = still ? 0 : T % 12000 > 9600 ? 2 : Math.floor(T / 240) & 1, way = PLACE.golem[0] < PLACE.winkel[0] ? -1 : 1; show('winkel', f, way); lit('winkel', f, 0.3, way); }
 
     // the tree, and who lives in it today
     const sway = still ? 0 : Math.round(Math.sin(T / 2600) * (B.w && B.w.kind !== 'snow' ? 1.6 : 0.8)), tx = treeAt(L), ty = y0 - 120;
@@ -559,38 +608,49 @@ window.QT_LANDING = (() => {
     const flick = (n) => (!still && Math.floor(T / 260 + n * 7) % 11 < 2 ? 1 : 0), sq = (n, x, y, turn) => { const c = fig(B, 'squirrel', n * 2 + flick(n)); if (turn) { ctx.save(); ctx.translate(x + 12, y); ctx.scale(-1, 1); ctx.drawImage(c, 0, 0); ctx.restore(); } else ctx.drawImage(c, x, y); };
     sq(0, tx - 17, y0 - 58); sq(1, tx - 31, y0 - 61, true);
 
+    show('pack', 0);
     // Alistrassa. The light is hers: a lamp to cut by, and a rune going into the glass
     const a = T % 14000, gaze = !still && a > 9400, cut = gaze ? 2 : Math.floor(T / 420) & 1; show('alistrassa', cut);
     { const x = x0 + PLACE.alistrassa[0] + 15, y = y0 - 28 + (gaze ? 5 : 0); if (warm > 0.2) light(x, y + 4, 30, '#ffb860', warm * 0.55); light(x, y, 9, '#7ce4ff', 0.5 + 0.3 * Math.sin(T / 500)); if (!gaze && !still) for (let i = 0; i < 3; i++) { const k = wrap(T / 420 + i / 3, 1); ctx.globalAlpha = 1 - k; R(ctx, Math.round(x + (rnd2(i, Math.floor(T / 420 + i / 3)) - 0.3) * 12 * k), Math.round(y - 2 + k * k * 9 - k * 4), 1, 1, i ? '#fff0b0' : '#a8f0ff'); } ctx.globalAlpha = 1; }
 
-    // Pudge stands guard, puts the club over his shoulder, and after a while stands guard again. He looks about him, and once up, at what is on his head
-    { const p = still ? 14000 : T % 26000, club = p < 11000 ? 0 : p < 11220 ? 1 : p < 11440 ? 2 : p < 25500 ? 3 : p < 25720 ? 2 : p < 25900 ? 1 : 0, at = still ? null : [[2600, 4600, 3], [6200, 7900, 2], [13200, 14900, 4], [16800, 19400, 2], [21000, 23200, 3]].find(([a, b]) => p >= a && p < b);
-      show('pudge', club * 8 + (at ? at[2] : !still && T % 4700 < 140 ? 1 : 0)); sq(4, x0 + PLACE.pudge[0] - 6, y0 - 73 - (!still && p >= 11440 && p < 11600 ? 3 : !still && p >= 11600 && p < 11720 ? 1 : 0)); } // which feels it land
-
+    show('ruck', 0);
     // Lark counts. Two in the tree, two on the grass having words, and one on Pudge
-    const say = Math.floor((T % 9000) / 1000), bald = say === 4, up = still ? 0 : Math.round(Math.sin(T / 560) * 2), arm = say < 2 ? 0 : say < 4 ? 2 : bald ? 0 : 3, f = arm + (!still && Math.floor(T / 90) & 1 ? 4 : 0), lx = x0 + PLACE.lark[0], ly = y0 - 9 + up;
+    const say = Math.floor((T % 9000) / 1000), bald = say === 4, turned = say > 1 && say < 5, up = still ? 0 : Math.round(Math.sin(T / 560) * 2), arm = say < 2 ? 0 : say < 4 ? 2 : bald ? 0 : 3, f = arm + (!still && Math.floor(T / 90) & 1 ? 4 : 0), lx = x0 + PLACE.lark[0], ly = y0 - 9 + up;
     light(lx, ly - 26, 24, '#9a5ce0', 0.3 + warm * 0.3);
-    if (bald) { ctx.save(); ctx.translate(lx + FX, ly - FY); ctx.scale(-1, 1); ctx.drawImage(fig(B, 'lark', f), 0, 0); ctx.restore(); } else ctx.drawImage(fig(B, 'lark', f), lx - FX, ly - FY);
+    if (turned) { ctx.save(); ctx.translate(lx + FX, ly - FY); ctx.scale(-1, 1); ctx.drawImage(fig(B, 'lark', f), 0, 0); ctx.restore(); } else ctx.drawImage(fig(B, 'lark', f), lx - FX, ly - FY);
+    lit('lark', f, 0.45, turned ? -1 : 1, up - 9 - PLACE.lark[1]);
+
+    // Pudge, by the fire. He looks about him, and once up, at what is on his head
+    { const at = still ? null : [[1500, 3300, 3], [5200, 6900, 4], [8600, 10400, 2], [12500, 15400, 2], [18200, 20600, 3]].find(([a, b]) => p >= a && p < b), hand = still ? 0 : p < 12800 ? 0 : p < 13250 ? 1 : p < 13750 ? 2 : p < 14400 ? 3 : 0, f = hand * 8 + (at ? at[2] : !still && T % 4700 < 140 ? 1 : 0);
+      show('pile', 0); show('pudge', f); lit('pudge', f, 0.55); sq(4, x0 + PLACE.pudge[0] - 6, y0 + PLACE.pudge[1] - 63 - (!still && p >= 12800 && p < 12920 ? 2 : !still && p >= 13750 && p < 13900 ? 3 : 0)); } // which has to hold on
+
+    // Yes and No, having words on the grass between the fire and Bob
+    { const x = x0 + (L.tall ? 43 : Math.round((PLACE.fire[0] + PLACE.bob[0]) / 2) - 13), y = y0 - (L.tall ? 12 : 14); sq(2, x, y + (still ? 0 : Math.floor(T / 180) % 9 === 0 ? -1 : 0), true); sq(3, x + 13, y + 1 + (still ? 0 : Math.floor(T / 180) % 9 === 5 ? -1 : 0)); }
 
     // the fire, in the middle of them. It lights itself, so only the hearth takes the light of the hour
-    const [fx, fy] = [x0 + PLACE.fire[0], y0 + PLACE.fire[1]], blaze = still ? 0 : Math.floor(T / 120) % 6; show('fire');
+    const [fx, fy] = [x0 + PLACE.fire[0], y0 + PLACE.fire[1]], blaze = still ? 0 : Math.floor(T / 120) % 6 + (high > 0.25 ? 6 : 0); show('fire', 0);
     if (!still) for (let i = 0; i < 5; i++) { const k = wrap(T / 11000 + i / 5, 1), q = 1.6 + k * 3.4; ctx.globalAlpha = (1 - k) * Math.min(1, k * 6) * 0.3; blob(ctx, Math.round(fx + k * k * 9 + Math.sin(k * 5 + i) * 2), Math.round(fy - 24 - k * 34), q, q * 0.85, () => mix('#efe6ee', B.mul, 0.4)); } ctx.globalAlpha = 1;
     ctx.drawImage(once('blaze' + blaze, () => flames(blaze)), fx - 14, fy - 34);
     if (!still) for (let i = 0; i < 7; i++) { const b = T / 1700 + rnd2(i, 51), n = Math.floor(b), k = b - n; ctx.globalAlpha = 1 - k; R(ctx, Math.round(fx + (rnd2(i, n) - 0.5) * 12 + Math.sin(k * 7 + i) * 3), Math.round(fy - 14 - k * 32), 1, 1, k < 0.5 ? '#ffd87c' : '#ff8a48'); } ctx.globalAlpha = 1;
-
-    // Winkel, writing
-    show('winkel', still ? 0 : T % 12000 > 9600 ? 2 : Math.floor(T / 240) & 1);
+    if (p >= 13750 && fed < 0) { const k = 1 + fed / 400, x = x0 + PLACE.pudge[0] + 33; ctx.drawImage(fig(B, 'billet'), Math.round(x + (fx - x) * k) - FX, Math.round(y0 + PLACE.pudge[1] - 31 + (fy - 8 - y0 - PLACE.pudge[1] + 31) * k * k - Math.sin(k * Math.PI) * 7) - FY + 4); } // on it goes
+    if (!still && fed > 0 && fed < 1500) for (let i = 0; i < 20; i++) { const k = fed / (800 + rnd2(i, 71) * 700); if (k < 1) { ctx.globalAlpha = 1 - k; R(ctx, Math.round(fx + (rnd2(i, 72) - 0.5) * (10 + k * 40)), Math.round(fy - 10 - Math.sin(k * 1.9) * (16 + rnd2(i, 73) * 32)), 1, 1, i % 3 ? '#ffd87c' : '#fff4c8'); } } ctx.globalAlpha = 1;
 
     // Bob drops ash. Once in a long while he stands up straight
-    const b = still ? 0 : (T + 14000) % 100000, bf = b > 88000 && b < 95000 ? (b < 88500 || b > 94500 ? 1 : 2) : 0, bx = x0 + PLACE.bob[0], by = y0 + PLACE.bob[1]; show('bob', bf);
+    const b = still ? 0 : (T + 14000) % 100000, bf = b > 88000 && b < 95000 ? (b < 88500 || b > 94500 ? 1 : 2) : 0, bx = x0 + PLACE.bob[0], by = y0 + PLACE.bob[1]; show('bob', bf); lit('bob', bf, 1); { const w = clamp(warm, 0, 1) * burn, m = PLACE.fire[0] < PLACE.bob[0] ? -1 : 1; light(bx + m * 14, by - 16, 26, '#ff8a3c', 0.05 + w * 0.36); } // he is nearest to it
     if (!still) { for (let i = 0; i < 9; i++) { const k = wrap(T / 5200 + rnd2(i, 31), 1), n = Math.floor(T / 5200 + rnd2(i, 31)), high = bf === 2 ? 56 : 26; ctx.globalAlpha = (1 - k) * 0.8; R(ctx, Math.round(bx + (rnd2(i, n) - 0.5) * 34 + k * 9 + Math.sin(k * 9 + i) * 2), Math.round(by - high + k * high * (0.6 + rnd2(n, i) * 0.4)), 1, 1, mix(i % 3 ? '#b8b2b4' : '#6a6670', B.near, 0.35)); } ctx.globalAlpha = 1; }
     { const q = T / 900, x = Math.round(bx + Math.cos(q) * 19), y = Math.round(by - (bf === 2 ? 64 : 38) + Math.sin(q * 1.7) * 6), o = !still && Math.floor(T / 100) & 1, c = mix('#f6ecd0', B.near, 0.3); R(ctx, x, y, 1, 2, '#8a7660'); if (o) { R(ctx, x - 2, y - 1, 2, 2, c); R(ctx, x + 1, y - 1, 2, 2, c); } else { R(ctx, x - 2, y + 1, 2, 1, c); R(ctx, x + 1, y + 1, 2, 1, c); } } // the moth is out of its cage
 
-    show('iter');
+    // Iter. Now and then she turns her hand over, and things come up out of the ground, and breathe out, and go back
+    { const C = 20000, q = still ? 9000 : (T + 3000) % C, n = Math.floor((T + 3000) / C), hand = q < 4300 || q > 13200 ? 0 : q < 4520 || q > 12980 ? 1 : 2, turn = !still && q > 15500 && q < 18700 ? Math.floor((q - 15500) / 200) & 3 : 0, f = hand * 4 + turn, ix = x0 + PLACE.iter[0], iy = y0 + PLACE.iter[1];
+      const come = (from, to) => clamp(Math.min((q - from) / 260, (to - q) / 260), 0, 4), glow = clamp(Math.min((q - 4300) / 1500, (13600 - q) / 1500), 0, 1);
+      show('iter', f); lit('iter', f, 0.35);
+      if (glow > 0) { light(ix, iy - 44, 22, '#8fe8c0', glow * (0.16 + warm * 0.42)); light(ix, iy, 30, '#7fd8b8', glow * (0.06 + warm * 0.26)); } // her head does this when she tells it to
+      const up = [[-20, 1, 1, 4], [19, 1, 0, 4], [-13, 4, 0, 2], [13, 5, 2, 2], [-5, 6, 2, 2], [6, 6, 1, 4]].map(([x, y, kind, most], i) => [x, y, kind, 1700 + i * 430, 13800 + i * 260, 6000 + i * 520, most]); if (hand === 2) up.push([-17, -27, 0, 4700, 12900, 7200, 2]); // and one in her hand
+      for (const [x, y, kind, from, to, , most] of up) { const k = Math.min(most, Math.ceil(come(from, to))); if (k > 0) ctx.drawImage(fig(B, 'shroom', kind * 4 + (k > 3 ? 2 : k === 3 ? 3 : k - 1)), ix + x - FX, iy + y - FY); }
+      for (const [x, y, kind, , , puff] of up) for (const again of [0, 3400]) for (let i = 0; i < 6; i++) { const k = (q - puff - again - i * 60) / (2600 + rnd2(i, x + 90) * 1400); if (k <= 0 || k >= 1) continue; ctx.globalAlpha = Math.min(1, (1 - k) * 1.5) * (0.65 + warm * 0.35); R(ctx, Math.round(ix + x + (rnd2(i + n, x + 60) - 0.6) * 26 * k + Math.sin(k * 6 + i) * 2), Math.round(iy + y - 8 - (1 - (1 - k) ** 2) * (16 + rnd2(i, x + 70) * 22)), 1, 1, ['#ffc0d0', '#d8c0ff', '#fff0b0'][kind]); } ctx.globalAlpha = 1; }
     if (!still) for (const [i, d] of [[-15, 0], [3, 0.4], [19, 0.7]]) { const k = wrap(T / 2600 + d, 1); if (k < 0.5) R(ctx, x0 + PLACE.iter[0] + 5 + i, y0 + PLACE.iter[1] - 45 + Math.round((k * 2) ** 2 * 40), 1, 2, mix('#8a80b8', B.near, 0.4)); } // it has not rained
 
-    const [gx, gy] = L.tall ? [82, 27] : [Math.round(21 * near), -7]; sq(2, x0 + gx, y0 + gy + (still ? 0 : Math.floor(T / 180) % 9 === 0 ? -1 : 0), true); sq(3, x0 + gx + (L.tall ? 14 : Math.round(14 * near)), y0 + gy + 1 + (still ? 0 : Math.floor(T / 180) % 9 === 5 ? -1 : 0)); // Yes and No
-    { const k = still ? 1 : 1 + Math.sin(T / 130) * 0.05 + Math.sin(T / 57) * 0.04; light(fx, fy - 14, 84, '#ff8a3c', (0.1 + warm * 0.4) * k); light(fx, fy - 12, 30, '#ffc060', (0.14 + warm * 0.4) * k); }
+    light(fx, fy - 14, 84, '#ff8a3c', (0.1 + warm * 0.4) * burn); light(fx, fy - 12, 30, '#ffc060', (0.14 + warm * 0.4) * burn);
   }
 
   // ============================================================= the frame
