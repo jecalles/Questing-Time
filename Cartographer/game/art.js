@@ -1033,7 +1033,7 @@ window.QT_ART = (() => {
   }
 
   // What drawOver was last told, for the ground, the props and fights, which are not told themselves.
-  const sky = { hour: 12, kind: '', amount: 0, roofed: false };
+  const sky = { hour: 12, kind: '', amount: 0, roofed: false, home: [], map: null };
   /** Which way and how far things throw a shadow: longer near dawn and dusk, west in the morning and east in the evening. 0 is none. */
   function slant() {
     const h = sky.hour; if (sky.roofed) return 0;
@@ -2678,6 +2678,7 @@ window.QT_ART = (() => {
   }
   function blitChar(g, sp, dir, f, px, py, scale = 1) {
     const c = sheetFor(sp), blink = !still && !f && dir !== 3 && (performance.now() + (hash(sp.top + sp.hair + sp.skin) % 3400)) % 3400 < 130;
+    if (scale === 1) { if (stood.length > 80) stood.length = 0; stood.push([c, f * CW, dir * CH, Math.round(px - CX), Math.round(py - CY - 8)]); }
     g.drawImage(c, (f + (blink ? 3 : 0)) * CW, dir * CH, CW, CH, Math.round(px - CX * scale), Math.round(py - (CY + 8) * scale), CW * scale, CH * scale);
     const T = still ? 900 : performance.now(), dot = (x, y, w, hh, col) => R(g, Math.round(px) + Math.round(x) * scale, Math.round(py) + Math.round(y) * scale, w * scale, hh * scale, col);
     if (sp.moth) { const a = T / 620, x = 8 + Math.cos(a) * 12, y = -13 + Math.sin(a * 1.7) * 4, up = Math.floor(T / 90) & 1; dot(x, y, 1, 2, '#8a7660'); if (up) { dot(x - 2, y - 1, 2, 2, '#f2e6c4'); dot(x + 1, y - 1, 2, 2, '#d8c79c'); } else { dot(x - 2, y + 1, 2, 1, '#f2e6c4'); dot(x + 1, y + 1, 2, 1, '#d8c79c'); } }
@@ -3045,8 +3046,31 @@ window.QT_ART = (() => {
     return k;
   }
 
+  // Somebody is in, and will come to the door: a lit fanlight, light under the
+  // door and on the step, and now and then whoever it is, walking past inside.
+  const stood = []; // the people drawn since the last drawOver, because one of them may be at the door
+  let porch = null, spill = null;
+  function inside(ctx, x, y, T, cx, cy, k) {
+    if (!porch) { porch = cvs(16, 16); spill = cvs(24, 9); }
+    const g = porch.getContext('2d'), px = x * TS - cx, py = y * TS - cy;
+    g.clearRect(0, 0, 16, 16);
+    R(g, 6, 2, 4, 1, '#ffd98a'); R(g, 5, 3, 6, 2, '#ffd98a'); R(g, 5, 3, 3, 1, '#fff2bc'); R(g, 7, 2, 1, 3, '#a8683c'); // the fanlight
+    R(g, 4, 12, 8, 1, 'rgba(255,170,80,.45)'); R(g, 4, 13, 8, 1, '#fff2bc'); R(g, 3, 14, 10, 1, '#ffcf7c'); R(g, 1, 15, 14, 1, 'rgba(255,176,92,.75)'); R(g, 3, 15, 10, 1, '#f4b468');
+    const walk = wrap(T / 1100 + rnd2(x, y) * 9, 9); if (!still && walk < 1) { const i = Math.floor(walk * 11) + 2, a = Math.max(4, i), b = Math.min(12, i + 3); if (b > a) { R(g, a, 13, b - a, 1, '#8a5a44'); R(g, a, 14, b - a, 1, '#b07c54'); } }
+    const q = spill.getContext('2d'); q.clearRect(0, 0, 24, 9);
+    for (let j = 0; j < 9; j++) R(q, 7 - (j >> 1), j, 10 + (j >> 1) * 2, 1, `rgba(232,154,74,${j < 3 ? 0.34 : j < 6 ? 0.22 : 0.11})`); // out over the ground, wider as it goes
+    g.globalCompositeOperation = q.globalCompositeOperation = 'destination-out'; // whoever is at the door has their back to us, and the light is on the other side of them
+    for (const [c, sx, sy, qx, qy] of stood) if (Math.abs(qx + CX - px) < 30 && qy + CY > py - 4 && qy + CY < py + 40) { g.drawImage(c, sx, sy, CW, CH, qx - px, qy - py, CW, CH); q.drawImage(c, sx, sy, CW, CH, qx - px + 4, qy - py - 16, CW, CH); }
+    g.globalCompositeOperation = q.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = k; ctx.drawImage(porch, px, py);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(spill, px - 4, py + 16); ctx.drawImage(glow(22, '#e89a4a'), px + 8 - 22, py + 13 - 22);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  }
+
   /**
-   * Weather, light and anything overhead. v = { cx, cy, VW, VH, x0, x1, y0, y1, night, hour, weather }, in world pixels; `hour` runs 0 to 24.
+   * Weather, light and anything overhead. v = { cx, cy, VW, VH, x0, x1, y0, y1, night, hour, weather, home }, in world pixels; `hour` runs 0 to 24.
+   * `home` is the doors with somebody behind them who will answer, as [x, y] cells. Left out, there are none.
    * `weather` is { kind: 'rain' | 'storm' | 'snow' | 'wind', amount: 0 to 1 }, or nothing for a clear day.
    */
   function drawOver(ctx, m, t, v) {
@@ -3056,8 +3080,11 @@ window.QT_ART = (() => {
     sky.hour = hour; sky.kind = wx && m.outdoor ? wx.kind : ''; sky.amount = wx && m.outdoor ? wx.amount == null ? 0.6 : wx.amount : 0;
     sky.roofed = !!a.roofed; // the Station has a glass roof: daylight, but no clouds, no long shadows and no fireflies
     const seen = (x, y, q) => x > cx - q && x < cx + VW + q && y > cy - q && y < cy + VH + q;
+    if ((v.home && v.home.length) || eased === 1 || sky.map !== m) sky.home = v.home || []; // when it turns to day in a moment, they go out as the light comes up
+    sky.map = m;
 
     if (!m.outdoor) {
+      stood.length = 0;
       for (const [x, y] of still ? [] : a.spores) for (let i = 0; i < 22; i++) { // spores, going up
         const k = rnd2(i, 5), life = wrap(T / (5200 + k * 3000) + k * 7, 1), sx = x + Math.sin(life * 5 + i) * (8 + k * 26) + (rnd2(i, 9) - 0.5) * 60, sy = y + 34 - life * 58;
         ctx.globalAlpha = Math.min(1, (1 - life) * 2, life * 5) * 0.75; R(ctx, Math.round(sx - cx), Math.round(sy - cy), 1 + (i % 4 === 0), 1, i % 3 ? '#e0bdf6' : '#fff6fb');
@@ -3111,11 +3138,13 @@ window.QT_ART = (() => {
     if (sky.kind) falling(ctx, T, v);
     if (lamps > 0) { // windows and street lamps come up as the light goes
       ctx.globalAlpha = lamps;
-      for (const [x, y, w, hh] of a.panes) if (seen(x, y, 24) && !((hour >= 22.5 || hour < 5.5) && rnd2(x, y) < 0.55)) { // some have gone to bed
+      const wall = (x, y) => /^wall/.test(m.cells[y] && m.cells[y][x] ? m.cells[y][x].g : ''), up = (x, y) => sky.home.some(([i, j]) => { const d = (x >> 4) - i; return y >> 4 === j && (Math.abs(d) === 1 || (Math.abs(d) === 2 && wall(i + d / 2, j))); }); // beside a door somebody will come to
+      for (const [x, y, w, hh] of a.panes) if (seen(x, y, 24) && (!((hour >= 22.5 || hour < 5.5) && rnd2(x, y) < 0.55) || up(x, y))) { // some have gone to bed
         const px = x - cx, py = y - cy; ctx.globalAlpha = lamps * 0.8; if (w > 8) { ctx.globalAlpha = lamps * 0.5; R(ctx, px, py, 7, hh, '#ffc870'); R(ctx, px + 8, py, 6, hh, '#ffc870'); R(ctx, px, py, 7, 2, '#fff2bc'); R(ctx, px + 8, py, 6, 2, '#fff2bc'); } else { R(ctx, px, py, 3, hh, '#ffd98a'); R(ctx, px + 4, py, 4, hh, '#ffd98a'); R(ctx, px, py, 3, 2, '#fff2bc'); R(ctx, px + 4, py, 4, 2, '#fff2bc'); } ctx.globalAlpha = lamps;
         ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glow(18, '#e89a4a'), px + (w >> 1) - 18, py + 5 - 18); ctx.globalCompositeOperation = 'source-over';
       }
-      ctx.globalCompositeOperation = 'lighter';
+      for (const [x, y] of sky.home) if (seen(x * TS + 8, y * TS + 8, 40)) inside(ctx, x, y, T, cx, cy, lamps);
+      ctx.globalAlpha = lamps; ctx.globalCompositeOperation = 'lighter';
       for (const [x, y, q, col, flick] of a.lights) if (seen(x, y, q + 8)) {
         const f = still || !flick ? 1 : 1 + Math.sin(T / 130 + x) * 0.025 * flick + Math.sin(T / 57 + y) * 0.018 * flick, w = q * 2 * f;
         ctx.drawImage(glow(q, col), x - cx - w / 2, y - cy - w / 2, w, w); if (flick) ctx.drawImage(glow(q >> 2, '#ffd890'), x - cx - (q >> 2), y - cy - (q >> 2));
@@ -3128,6 +3157,7 @@ window.QT_ART = (() => {
       }
       ctx.globalAlpha = 1;
     }
+    stood.length = 0;
   }
 
   // -------------------------------------------------------------- the dark
