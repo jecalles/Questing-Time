@@ -260,7 +260,7 @@ window.QT_LANDING = (() => {
     for (let y = 0; y < CITYH; y++) for (let x = 0; x < W - 1; x++) if (own[y * W + x] === WATER && own[y * W + x + 1] === WATER) live.wet.push(x, y);
     if (live.falls) { const [x, y, w, foot, who] = live.falls; live.fall = []; for (let j = y; j <= foot; j++) for (let i = 0; i < w; i++) if (own[j * W + x + i] === who) live.fall.push(i, j); }
     live.lit = lit.filter((l) => own[l.y * W + l.x] === l.me);
-    live.smoke = live.smoke.filter((l) => own[(l.y + 1) * W + l.x] === l.me);
+    live.smoke = live.smoke.filter((l) => own[(l.y + 1) * W + l.x] === l.me).sort((a, b) => a.x - b.x).filter((_, i) => i % 2 === 0); // every other one is lit, all along the city
     return { c, live, mid };
   }
 
@@ -366,33 +366,40 @@ window.QT_LANDING = (() => {
       limb(g, 48, 34, 62, 4, 4, 5.4, BONE, 0.3); ell(g, 60, 4, 4, 4, BONE, 0.4); ell(g, 66, 6, 3.6, 4, BONE); R(g, 63, 3, 1, 4, BONE[1]); ell(g, 47, 36, 3.4, 3, BONE); ell(g, 52, 34, 3.5, 3.2, K, 0.3); R(g, 50, 35, 5, 1, K[1]);
       R(g, 32, 24, 8, 5, K[1]); ell(g, 36, 18, 7.4, 8, H); R(g, 28, 18, 2, 4, K[2]); R(g, 43, 18, 2, 4, K[1]); for (let i = 0; i < 9; i++) R(g, 31 + i, 11 + (i % 3) * 3, 1, 4, H[i % 2 ? 1 : 3]);
     },
-    /** Bob. 0 sits hunched in the robe with his arms round his knees, 1 is getting up, 2 is standing, and is enormous. */
+    /** Bob: bald, a white beard, and what used to be a white robe. 0 sits hunched with his arms round his knees, 1 is getting up, 2 is standing, and there is a great deal of him. */
     bob(g, f) {
-      const T = T4('#847a6c'), ROPE = '#c0a26c', K = T4('#d8b196'), H = T4('#6a5a50'), patch = (x, y) => { R(g, x, y, 5, 4, mix(T[2], '#a08a6c', 0.5)); dots(g, [[x, y + 4], [x + 2, y + 4], [x + 4, y - 1]], T[0]); };
-      const hem = (x0, x1, y) => { for (let x = x0; x < x1; x++) { const n = Math.floor(rnd2(x, 5) * 3.4); if (n) g.clearRect(x, y - n + 1, 1, n); } };
-      const ash = (n, x0, y0, w, h) => { for (let i = 0; i < n; i++) R(g, x0 + Math.floor(rnd2(i, 61) * w), y0 + Math.floor(rnd2(i, 62) * h), 1, 1, i % 2 ? '#b9b4b4' : '#4a464e'); };
-      /** His face in the hood, three quarters on, looking left at the others. */
-      const face = (x, y) => {
-        ell(g, x + 1, y - 1, 10, 10, T, 0.2); for (let j = 0; j < 7; j++) R(g, x + 8 + j, y - 7 + Math.round(j * j * 0.16), 3, 3, T[j > 3 ? 1 : 2]); // the hood, and its silly end
-        ell(g, x - 2, y + 1, 7.4, 8, [T[0], T[0], T[0], T[0]]); ell(g, x - 3, y + 2, 6.2, 6.8, K, 0.3);
-        dots(g, [[x - 8, y - 5, 9, 2], [x, y - 4, 3, 3], [x - 7, y - 3, 2, 1]], H[2]); dots(g, [[x - 6, y - 5, 4, 1]], H[3]); // hair that has not been washed on principle
-        dots(g, [[x - 7, y - 1, 3, 1], [x - 2, y - 1, 3, 1]], H[1]); dots(g, [[x - 6, y + 1, 1, 2], [x - 1, y + 1, 1, 2]], '#3a2440'); R(g, x - 5, y + 2, 2, 3, K[1]); R(g, x - 5, y + 2, 1, 2, K[3]);
-        blob(g, x - 3, y + 6.6, 5, 2.6, (a, b) => ((a + b) & 1 ? mix(K[1], H[2], 0.5) : null)); R(g, x - 5, y + 6, 4, 1, mix(K[1], '#6a2a40', 0.55)); dots(g, [[x + 1, y + 3, 2, 1], [x - 8, y + 4], [x, y - 2]], '#a49ea2'); // stubble, and Yuhai
+      const T = ['#877d92', '#b9afba', '#e4dcd8', '#fbf7ef'], ROPE = '#b8945e', K = T4('#d0a184'), W = ['#a59cb0', '#d2cbd4', '#f0ecea', '#ffffff'];
+      const patch = (x, y) => { R(g, x, y, 5, 4, '#cdbfae'); dots(g, [[x, y + 4], [x + 2, y + 4], [x + 4, y - 1]], T[0]); };
+      const hem = (x0, x1, y) => { for (let x = x0; x < x1; x++) { const n = Math.floor(rnd2(x, 5) * 3.8); if (n) g.clearRect(x, y - n + 1, 1, n); } };
+      const ash = (n, x0, y0, w, h) => { for (let i = 0; i < n; i++) R(g, x0 + Math.floor(rnd2(i, 61) * w), y0 + Math.floor(rnd2(i, 62) * h), 1, 1, i % 3 ? '#a79fa8' : '#6e6670'); };
+      const bell = (x, y) => { R(g, x, y, 5, 5, '#e2b04a'); R(g, x, y, 2, 4, '#ffe08a'); R(g, x + 2, y + 4, 1, 1, '#6a4420'); };
+      /** His head, three quarters on, looking left at the others. */
+      const head = (x, y) => {
+        ell(g, x, y, 6.6, 7.6, K, 0.35); dots(g, [[x - 4, y - 6, 4, 1], [x - 5, y - 5, 3, 1]], '#fbe2cc'); // the light on top of it
+        R(g, x + 4, y, 2, 4, K[2]); R(g, x + 5, y + 1, 1, 3, K[1]); R(g, x - 6, y - 1, 9, 1, K[1]);
+        dots(g, [[x - 6, y - 2, 3, 1], [x - 1, y - 2, 4, 1]], W[3]); dots(g, [[x - 5, y, 1, 2], [x, y, 1, 2]], '#3a2440'); R(g, x - 4, y, 2, 4, K[1]); R(g, x - 4, y, 1, 3, K[3]); // brows, eyes, and a nose that has been broken
+        for (let j = 0; j < 14; j++) { const q = j < 3 ? 6 : 6.4 - (j - 3) * 0.44, cx = x - 1 - j * 0.12, l = Math.round(cx - q + (j < 2 ? 1 : 0)), r = Math.round(cx + q); for (let a = l; a < r; a++) R(g, a, y + 4 + j, 1, 1, tone(W, 2.9 - ((a - l) / (r - l)) * 1.7 - j * 0.05 - ((a + (j >> 1)) % 3 === 0 ? 0.6 : 0))); }
+        R(g, x + 3, y + 2, 2, 3, W[1]); R(g, x - 5, y + 4, 7, 1, W[3]); R(g, x - 4, y + 5, 4, 1, '#8a5258'); dots(g, [[x + 2, y - 4], [x - 6, y + 9], [x + 2, y + 11]], '#8f8890'); // and a little of Yuhai
       };
       if (f === 0) {
-        cloth(g, [[50, 32, 51], [56, 28, 55], [66, 27, 57], [73, 25, 59]], T); // his back, and the skirts of the robe behind him
-        for (const [x, a, b] of [[47, 54, 72], [53, 58, 72]]) for (let y = a; y < b; y++) R(g, x + ((y >> 3) & 1), y, 1, 1, T[1]); patch(46, 63);
-        limb(g, 40, 70, 26, 57, 10, 9, T, 0.3); limb(g, 26, 57, 22, 69, 9, 8, T, 0.1); limb(g, 44, 71, 33, 59, 9, 8, T, -0.3); limb(g, 33, 59, 31, 69, 8, 7, T, -0.4); // his knees, up
-        hem(17, 59, 73); R(g, 15, 71, 9, 3, K[2]); R(g, 15, 71, 7, 1, K[3]); R(g, 26, 71, 9, 3, K[1]); dots(g, [[15, 73], [17, 73], [26, 73], [28, 73]], K[0]); // bare feet, and big ones
-        limb(g, 47, 52, 41, 62, 8, 7, T, 0.2); limb(g, 41, 62, 27, 60, 7, 6, T, 0.5); ell(g, 23, 60, 3.8, 3, K, 0.4); dots(g, [[20, 59, 1, 3], [22, 61, 1, 2], [24, 61, 1, 2]], K[1]); R(g, 27, 58, 2, 5, T[0]); // an arm round them
-        R(g, 44, 68, 13, 2, ROPE); for (let x = 45; x < 57; x += 3) R(g, x, 69, 1, 1, '#8a6e48'); R(g, 48, 70, 5, 4, '#e2b04a'); R(g, 48, 70, 2, 3, '#ffe08a'); R(g, 50, 73, 1, 1, '#6a4420'); // the sacred cowbell
-        ash(16, 30, 55, 26, 16); face(36, 43);
-      } else if (f === 1) {
-        cloth(g, [[33, 26, 48], [39, 20, 54], [53, 21, 53], [73, 18, 56]], T, 0.1); R(g, 22, 53, 31, 2, ROPE); for (const x of [30, 37, 45]) R(g, x, 56, 1, 16, T[1]); patch(40, 62); hem(18, 56, 73); limb(g, 22, 41, 18, 56, 8, 7, T, 0.2); limb(g, 52, 41, 56, 56, 8, 7, T, -0.4); ell(g, 17, 59, 3.4, 3.6, K); ell(g, 57, 59, 3.4, 3.6, K, -0.3); ash(18, 24, 38, 26, 32); face(37, 26);
+        cloth(g, [[46, 35, 49], [50, 31, 53], [57, 29, 55], [66, 28, 56], [73, 26, 58]], T); // a back like a door
+        for (const [x, a, b] of [[47, 52, 72], [52, 57, 72]]) for (let y = a; y < b; y++) R(g, x + ((y >> 3) & 1), y, 1, 1, T[1]); patch(46, 63);
+        limb(g, 40, 70, 26, 56, 10, 9, T, 0.3); limb(g, 26, 56, 22, 69, 9, 8, T, 0.1); limb(g, 44, 71, 33, 58, 9, 8, T, -0.3); limb(g, 33, 58, 31, 69, 8, 7, T, -0.4); // his knees, up
+        R(g, 15, 71, 9, 3, K[2]); R(g, 15, 71, 7, 1, K[3]); R(g, 26, 71, 9, 3, K[1]); dots(g, [[15, 73], [17, 73], [26, 73], [28, 73]], K[0]); // bare feet, and big ones
+        ell(g, 47, 52, 5.6, 5.4, T, 0.5); limb(g, 47, 54, 42, 63, 8.4, 7.4, K, 0.2); limb(g, 42, 63, 28, 60, 7.4, 5.4, K, 0.5); for (let x = 42; x < 53; x++) R(g, x, 56 + ((x * 7) % 3), 1, 2, T[x & 1 ? 1 : 2]); // the sleeve gave up at the shoulder
+        ell(g, 24, 60, 3.9, 3.2, K, 0.4); dots(g, [[21, 59, 1, 3], [23, 61, 1, 2], [25, 61, 1, 2]], K[1]);
+        R(g, 45, 69, 12, 2, ROPE); for (let x = 46; x < 57; x += 3) R(g, x, 70, 1, 1, '#80623c'); bell(49, 68); ash(18, 30, 52, 26, 20); head(35, 40);
       } else {
-        cloth(g, [[17, 25, 49], [22, 16, 57], [34, 18, 55], [46, 21, 52], [73, 18, 55]], T, 0.1); limb(g, 18, 24, 14, 44, 9, 7, T, 0.1); limb(g, 55, 24, 59, 44, 9, 7, T, -0.4); ell(g, 14, 47, 3.6, 4, K); ell(g, 59, 47, 3.6, 4, K, -0.3);
-        R(g, 21, 45, 31, 2, ROPE); R(g, 44, 47, 2, 10, ROPE); for (const x of [27, 34, 42, 48]) for (let y = 48; y < 72; y++) R(g, x + ((y >> 4) & 1), y, 1, 1, T[1]); R(g, 36, 20, 1, 22, T[1]); dots(g, [[25, 27, 7, 1], [41, 27, 7, 1]], T[1]); patch(38, 60); ash(34, 20, 20, 32, 50); hem(18, 55, 73);
-        R(g, 26, 47, 5, 5, '#e2b04a'); R(g, 26, 47, 2, 4, '#ffe08a'); face(37, 12);
+        const up = f === 2 ? 0 : 8, y = (n) => n + (n < 46 ? up : 0); // getting up is the same man with less of him unfolded
+        cloth(g, [[y(20), 28, 45], [y(24), 21, 52], [y(32), 22, 51], [46, 26, 47], [58, 25, 48], [73, 22, 51]], T, 0.1); // shoulders, then hardly any waist
+        for (const x of [30, 36, 42]) for (let j = 50; j < 72; j++) R(g, x + ((j >> 4) & 1), j, 1, 1, T[1]); patch(39, 60); hem(22, 51, 73);
+        for (let j = 0; j < 13; j++) { const w = Math.round((13 - j) * 0.42); R(g, 35 - w, y(21 + j), w * 2 + 1, 1, K[j < 9 ? 2 : 1]); } R(g, 35, y(25), 1, 6, K[1]); dots(g, [[30, y(28), 4, 1], [36, y(28), 4, 1]], K[1]); // open at the chest, which is also large
+        R(g, 27, 73, 6, 1, K[2]); R(g, 40, 73, 6, 1, K[1]);
+        const [ax, ay, hx, hy] = f === 2 ? [15, 36, 17, 48] : [15, 46, 20, 55]; // arms: a shoulder, an upper arm, and a forearm, and you can tell which is which
+        limb(g, 20, y(26), ax, ay, 9, 8.4, K, 0.4); limb(g, ax, ay, hx, hy, 8.4, 5, K, 0.3); ell(g, hx, hy + 2, 3.5, 3.6, K, 0.2); limb(g, 53, y(26), 72 - ax, ay, 9, 8.4, K, -0.2); limb(g, 72 - ax, ay, 72 - hx, hy, 8.4, 5, K, -0.3); ell(g, 72 - hx, hy + 2, 3.5, 3.6, K, -0.2);
+        dots(g, [[ax - 1, ay - 3, 1, 4], [ax + 1, ay + 1, 3, 1], [72 - ax + 1, ay - 3, 1, 4], [72 - ax - 2, ay + 1, 3, 1]], K[1]);
+        ell(g, 21, y(24), 6, 5, T, 0.6); ell(g, 52, y(24), 6, 5, T); for (let x = 15; x < 27; x++) { R(g, x, y(28) + ((x * 5) % 3), 1, 2, T[x & 1 ? 1 : 2]); R(g, x + 31, y(28) + ((x * 7) % 3), 1, 2, T[x & 1 ? 0 : 1]); } // what is left of the sleeves
+        R(g, 26, 46, 22, 2, ROPE); R(g, 26, 47, 22, 1, '#80623c'); R(g, 43, 48, 2, 9, ROPE); bell(28, 48); ash(26, 24, y(24), 25, 46); R(g, 33, y(17), 6, 5, K[1]); head(36, y(9));
       }
     },
     /** Iter, back to the light, under the parasol. */
@@ -410,24 +417,28 @@ window.QT_LANDING = (() => {
       blob(g, 36, 27, 6.8, 6.6, (x, y) => (y < 25 || (y < 30 && (x < 31 || x > 40)) ? tone(H, 2.4 - (x - 30) * 0.15 - (y - 20) * 0.1) : null));
       R(g, 31, 28, 10, 1, '#17121f'); R(g, 31, 28, 4, 3, '#17121f'); R(g, 37, 28, 4, 3, '#17121f'); dots(g, [[32, 28, 1, 2], [38, 28, 1, 2]], '#8f86c8'); R(g, 35, 33, 3, 1, '#4c3a5c'); // it is all rather amusing
     },
-    /** The golem. A plain face, and something red behind it. */
+    /** The golem, sitting down, a good way off. A plain face, and something red behind it. */
     golem(g) {
       const M = STEEL, D = ['#33304c', '#4a4a66', '#6c6e88', '#8d90a6'];
-      for (const [x, up] of [[28, 0.2], [44, -0.3]]) { limb(g, x, 46, x, 57, 8, 8, D, up); limb(g, x, 56, x, 68, 9, 8, M, up); ell(g, x, 57, 4.6, 3.6, M, up + 0.5); R(g, x - 6, 68, 12, 6, M[1]); R(g, x - 6, 68, 11, 2, M[3]); R(g, x - 6, 73, 12, 1, M[0]); }
-      limb(g, 19, 26, 14, 42, 7, 7, D); limb(g, 14, 40, 15, 50, 8, 7, M); ell(g, 15, 53, 4, 4, M); limb(g, 53, 26, 58, 42, 7, 7, D, -0.3); limb(g, 58, 40, 57, 50, 8, 7, M, -0.4); ell(g, 57, 53, 4, 4, M, -0.3);
-      cloth(g, [[20, 25, 47], [24, 20, 52], [34, 21, 51], [42, 26, 46], [48, 25, 47]], M); R(g, 25, 42, 22, 2, M[0]); R(g, 26, 47, 20, 2, D[1]); R(g, 35, 24, 2, 18, M[1]); for (const y of [28, 33, 38]) R(g, 23, y, 26, 1, M[1]);
-      dots(g, [[29, 27, 1, 8], [28, 30, 3, 1], [43, 27, 1, 8], [42, 33, 3, 1], [30, 25], [42, 25]], '#d0505a'); // light, in the seams
-      ell(g, 19, 23, 6.6, 5, M, 0.5); ell(g, 53, 23, 6.6, 5, M); dots(g, [[14, 26, 10, 1], [49, 26, 10, 1]], M[0]);
-      R(g, 32, 16, 8, 5, D[0]); ell(g, 36, 10, 7.6, 8, M, 0.2); R(g, 30, 13, 12, 6, M[2]); R(g, 40, 12, 3, 6, M[1]); R(g, 30, 18, 12, 1, M[0]); R(g, 35, 1, 2, 7, M[3]); // the helm
-      R(g, 31, 9, 10, 3, '#241526'); dots(g, [[32, 10, 3, 1], [37, 10, 3, 1]], '#ff5a48'); R(g, 35, 12, 2, 4, M[1]); dots(g, [[33, 16, 6, 1]], '#54304a');
-      dots(g, [[25, 60], [26, 61], [27, 60], [25, 63, 3, 1], [26, 65], [24, 58, 2, 1]], '#3a3560'); // the notes so far
+      for (const [k, up] of [[-1, 0.1], [1, -0.4]]) { limb(g, 36 + k * 9, 55, 36 + k * 14, 63, 4.4, 4.2, D, up); limb(g, 36 + k * 14, 62, 36 + k * 14, 69, 4.8, 4.4, M, up); R(g, 36 + k * 14 - 3, 69, 6, 3, M[1]); R(g, 36 + k * 14 - 3, 69, 5, 1, M[2]); } // leaning on its hands
+      cloth(g, [[52, 30, 42], [54, 27, 45], [60, 28, 44], [69, 30, 42]], M); R(g, 28, 60, 16, 1, M[1]); R(g, 28, 57, 16, 1, M[1]); R(g, 36, 53, 1, 9, M[1]); R(g, 30, 64, 12, 2, D[0]); dots(g, [[32, 54, 1, 5], [40, 54, 1, 5], [31, 56, 3, 1], [39, 57, 3, 1]], '#d0505a'); // light, in the seams
+      for (const [k, up] of [[-1, 0.4], [1, -0.1]]) ell(g, 36 + k * 9, 53.5, 3.8, 3, M, up);
+      for (const [k, up] of [[-1, 0.2], [1, -0.2]]) { limb(g, 36 + k * 4, 67, 36 + k * 8, 70, 6, 6, D, up); blob(g, 36 + k * 9, 70, 4.6, 5, () => M[0]); blob(g, 36 + k * 9, 69.6, 4, 4.4, (x, y) => (x + y < 104 + k * 9 ? M[3] : y > 72 ? M[1] : M[2])); R(g, 36 + k * 9 - 3, 71, 6, 1, M[1]); } // its feet, soles towards us
+      R(g, 34, 49, 5, 3, D[0]); ell(g, 36, 45.6, 4.8, 5, M, 0.2); R(g, 32, 47, 8, 4, M[2]); R(g, 39, 46, 2, 4, M[1]); R(g, 32, 50, 8, 1, M[0]); R(g, 36, 40, 1, 4, M[3]); R(g, 33, 45, 7, 2, '#241526'); dots(g, [[34, 45, 2, 1], [37, 45, 2, 1]], '#ff5a48'); R(g, 34, 49, 4, 1, '#54304a');
     },
-    /** Winkel, writing on its leg. 0 and 1 write, 2 looks up at it. */
+    /** The fire they are all round, without the fire: stones, logs, and what is underneath. */
+    hearth(g) {
+      blob(g, 36, 70, 17, 5, () => '#3a2a38'); for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283 + 0.2, x = 36 + Math.cos(a) * 15, y = 70 + Math.sin(a) * 4.4; if (y < 71) ell(g, x, y, 2.8, 2.2, PAL.stone, 0.3); }
+      limb(g, 25, 71, 45, 66, 4.4, 3.8, TRUNK, 0.2); limb(g, 47, 71, 28, 65, 4.4, 3.8, TRUNK); limb(g, 36, 73, 36, 63, 4.4, 3.4, TRUNK, 0.3); dots(g, [[24, 70, 2, 2], [46, 70, 2, 2], [35, 72, 2, 2]], '#d8a878'); dots(g, [[30, 69, 4, 1], [38, 68, 4, 1], [35, 67, 3, 1]], '#ff9a3c');
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283 + 0.2, x = 36 + Math.cos(a) * 15, y = 70 + Math.sin(a) * 4.4; if (y >= 71) ell(g, x, y, 3, 2.4, PAL.stone, 0.5); }
+    },
+    /** Winkel, by the fire, writing it all down. 0 and 1 write, 2 looks up. */
     winkel(g, f) {
       const K = T4('#dcb498'), H = T4('#8a5434'), C = T4('#6f6250'), P = T4('#4c4a5c'), X = T4('#5a3a30');
       R(g, 31, 66, 4, 5, P[2]); R(g, 37, 66, 4, 5, P[1]); R(g, 29, 70, 7, 4, X[2]); R(g, 36, 70, 7, 4, X[1]); R(g, 29, 70, 6, 1, X[3]);
       cloth(g, [[55, 31, 41], [59, 29, 42], [69, 27, 44]], C); R(g, 40, 57, 2, 11, '#b89a70'); R(g, 31, 62, 10, 1, C[0]); for (let x = 27; x < 44; x++) { const n = Math.floor(rnd2(x, 9) * 3); if (n) g.clearRect(x, 70 - n, 1, n); } R(g, 32, 64, 3, 3, '#8a7a9c'); dots(g, [[31, 63], [35, 67]], C[0]); // a coat out of the camp, and mended
       limb(g, 36, 58, 43, f === 1 ? 59 : 57, 4, 3.4, C, 0.2); ell(g, 45, f === 1 ? 59 : 57, 1.8, 1.8, K); R(g, 46, f === 1 ? 57 : 55, 3, 1, '#d8c070'); R(g, 48, f === 1 ? 56 : 54, 1, 2, '#ffe9a0');
+      R(g, 42, 61, 9, 2, '#8a4a5c'); R(g, 42, 60, 9, 1, '#fff6e0'); R(g, 46, 59, 5, 1, '#fff6e0'); dots(g, [[43, 60, 3, 1]], '#8a7ac0'); // the notes so far
       const y = f === 2 ? 47 : 48; profile(g, 36, y, 1, K, H, { up: f === 2 }); dots(g, [[30, y - 7, 2, 2], [33, y - 9, 2, 3], [37, y - 8, 3, 2], [41, y - 7, 2, 2], [29, y - 3, 2, 2]], H[2]); dots(g, [[33, y - 9], [37, y - 8]], H[3]); dots(g, [[42, y + 1, 2, 2]], K[2]); dots(g, [[33, y - 1, 2, 1], [32, y - 2, 1, 1]], K[2]); // a gnome's nose
       R(g, 26, 60, 5, 5, '#b0803c'); dots(g, [[27, 61, 2, 2], [29, 63]], '#7ce0d8'); dots(g, [[26, 60, 5, 1], [26, 60, 1, 5]], '#e2b45c'); // the device, under his arm
     },
@@ -489,15 +500,26 @@ window.QT_LANDING = (() => {
     }
     return B.figs.get(key);
   }
+  /** One picture of the fire itself, 28 by 34, burning on row 30. */
+  function flames(f) {
+    const c = raw(28, 36), g = c.getContext('2d'), tip = [20, 23, 18, 22, 25, 19][f], lean = [0, 1, 0.4, -0.8, 0.2, -0.4][f];
+    const lick = (cx, base, wide, tall, to, col) => { for (let k = 0; k < tall; k++) { const u = k / tall, q = wide * Math.sqrt(1 - u) * (u < 0.2 ? 0.75 + u : 1), x = cx + to * u * u * 4 + Math.sin(k * 0.7 + f * 1.05) * 0.9 * u; R(g, Math.round(x - q), base - k, Math.max(1, Math.round(q * 2)), 1, col); } };
+    lick(14, 31, 8, tip, lean, '#e0482c'); lick(8, 30, 3.4, 10 + (f % 3) * 3, -0.8, '#e0482c'); lick(20, 30, 3.4, 12 + ((f + 1) % 3) * 3, 0.8, '#e0482c');
+    lick(14, 31, 6, tip - 5, lean, '#ff8f38'); lick(9, 30, 2, 6 + (f % 3) * 2, -0.6, '#ff8f38'); lick(19, 30, 2, 8 + ((f + 1) % 3) * 2, 0.6, '#ff8f38'); lick(14, 31, 4.2, tip - 9, lean, '#ffd257'); lick(14, 31, 2.4, 7, 0, '#fff8d8');
+    return c;
+  }
   // Where each of them is, along from the left end of the party and up from the grass.
-  const WIDE = { ember: [-62, 5], alistrassa: [27, 1], lark: [59, 0], pudge: [88, 1], winkel: [116, 4], golem: [134, 0], bob: [166, 4], iter: [195, 3] };
+  const WIDE = { ember: [-62, 5], alistrassa: [20, 1], lark: [51, 0], pudge: [77, 1], fire: [111, 3], golem: [127, -21], winkel: [144, 6], bob: [170, 4], iter: [201, 3] };
   // Upright there is not the width, so they are in two rows, and nobody is out of the picture.
-  const TALL = { alistrassa: [27, 0], lark: [62, 0], pudge: [94, 0], winkel: [124, 5], golem: [143, 0], ember: [34, 30], bob: [92, 31], iter: [157, 32] };
+  const TALL = { alistrassa: [24, 0], lark: [57, 0], pudge: [86, 0], golem: [130, -20], winkel: [107, 7], fire: [134, 10], ember: [26, 30], bob: [80, 31], iter: [160, 36] };
   function party(ctx, T, v, B, still) {
-    const { L } = B, { VW } = v, near = L.tall ? 1 : clamp((VW - L.party - 14) / 200, 0.6, 1), PLACE = L.tall ? TALL : near === 1 ? WIDE : Object.fromEntries(Object.entries(WIDE).map(([n, [x, y]]) => [n, [Math.round(x * near), y]])), x0 = L.party, y0 = L.feet, warm = clamp(B.lamps, 0, 1), show = (name, f, dx = 0, dy = 0) => { const [x, y] = PLACE[name]; ctx.drawImage(fig(B, name, f), x0 + x - FX + dx, y0 + y - FY + dy); };
+    const { L } = B, { VW } = v, near = L.tall ? 1 : clamp((VW - L.party - 14) / 200, 0.6, 1), PLACE = L.tall ? TALL : near === 1 ? WIDE : Object.fromEntries(Object.entries(WIDE).map(([n, [x, y]]) => [n, [Math.round(x * near), y]])), x0 = L.party, y0 = L.feet, warm = clamp(B.lamps, 0, 1), show = (name, f, dx = 0, dy = 0) => { const [x, y] = PLACE[name]; ctx.drawImage(fig(B, name === 'fire' ? 'hearth' : name, f), x0 + x - FX + dx, y0 + y - FY + dy); };
     const shade = (name, rx, dx = 0) => { const [x, y] = PLACE[name]; ctx.globalAlpha = 0.28; blob(ctx, x0 + x + dx, y0 + y, rx, 2.4, () => '#28265c'); ctx.globalAlpha = 1; };
     const light = (x, y, q, col, a) => { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.drawImage(once('lamp' + q + col, () => bloom(q, col, 0.8)), Math.round(x - q), Math.round(y - q)); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; };
-    for (const [n, q, d] of [['alistrassa', 15, 4], ['lark', 8], ['pudge', 14], ['iter', 15], ['golem', 17], ['winkel', 9], ['bob', 22], ['ember', 18, -2]]) shade(n, q, d);
+    for (const [n, q, d] of [['alistrassa', 15, 4], ['lark', 8], ['pudge', 14], ['iter', 15], ['golem', 13], ['winkel', 9], ['bob', 20], ['ember', 18, -2]]) shade(n, q, d);
+
+    // the golem has gone and sat by itself, over at the edge of the hill
+    show('golem'); { const x = x0 + PLACE.golem[0], y = y0 + PLACE.golem[1] - 29, k = 0.55 + 0.45 * Math.sin(T / 1500), n = 0.35 + 0.65 * warm; light(x, y, 10, '#ff4a3c', (0.35 + k * 0.4) * n); light(x, y + 13, 12, '#e83a3c', (0.18 + k * 0.25) * n); for (const i of [-2, 1]) R(ctx, x + i, y, 2, 1, k > 0.5 ? '#ff8a70' : '#ff5a48'); }
 
     // the tree, and who lives in it today
     const sway = still ? 0 : Math.round(Math.sin(T / 2600) * (B.w && B.w.kind !== 'snow' ? 1.6 : 0.8)), tx = x0 + (L.tall ? -4 : -14), ty = y0 - 92;
@@ -516,20 +538,26 @@ window.QT_LANDING = (() => {
     light(lx, ly - 26, 24, '#9a5ce0', 0.3 + warm * 0.3);
     if (bald) { ctx.save(); ctx.translate(lx + FX, ly - FY); ctx.scale(-1, 1); ctx.drawImage(fig(B, 'lark', f), 0, 0); ctx.restore(); } else ctx.drawImage(fig(B, 'lark', f), lx - FX, ly - FY);
 
-    show('golem'); { const x = x0 + PLACE.golem[0], y = y0, k = 0.55 + 0.45 * Math.sin(T / 1500); const n = 0.35 + 0.65 * warm; light(x, y - 64, 15, '#ff4a3c', (0.35 + k * 0.4) * n); light(x, y - 44, 19, '#e83a3c', (0.18 + k * 0.25) * n); R(ctx, x - 4, y - 64, 3, 1, k > 0.5 ? '#ff8a70' : '#ff5a48'); R(ctx, x + 1, y - 64, 3, 1, k > 0.5 ? '#ff8a70' : '#ff5a48'); }
-    { const w = T % 12000; show('winkel', still ? 0 : w > 9600 ? 2 : Math.floor(T / 240) & 1); if (still || w <= 9600) R(ctx, x0 + PLACE.winkel[0] + 12, y0 - 14 + (Math.floor(T / 240) & 1), 1, 1, '#fff2b0'); }
+    // the fire, in the middle of them. It lights itself, so only the hearth takes the light of the hour
+    const [fx, fy] = [x0 + PLACE.fire[0], y0 + PLACE.fire[1]], blaze = still ? 0 : Math.floor(T / 120) % 6; show('fire');
+    if (!still) for (let i = 0; i < 5; i++) { const k = wrap(T / 11000 + i / 5, 1), q = 1.6 + k * 3.4; ctx.globalAlpha = (1 - k) * Math.min(1, k * 6) * 0.3; blob(ctx, Math.round(fx + k * k * 9 + Math.sin(k * 5 + i) * 2), Math.round(fy - 24 - k * 34), q, q * 0.85, () => mix('#efe6ee', B.mul, 0.4)); } ctx.globalAlpha = 1;
+    ctx.drawImage(once('blaze' + blaze, () => flames(blaze)), fx - 14, fy - 34);
+    if (!still) for (let i = 0; i < 7; i++) { const b = T / 1700 + rnd2(i, 51), n = Math.floor(b), k = b - n; ctx.globalAlpha = 1 - k; R(ctx, Math.round(fx + (rnd2(i, n) - 0.5) * 12 + Math.sin(k * 7 + i) * 3), Math.round(fy - 14 - k * 32), 1, 1, k < 0.5 ? '#ffd87c' : '#ff8a48'); } ctx.globalAlpha = 1;
 
+    // Winkel, on the far side of it, writing
+    { const [x, y] = PLACE.winkel, w = T % 12000; ctx.save(); ctx.translate(x0 + x + (L.tall ? -FX : FX), y0 + y - FY); ctx.scale(L.tall ? 1 : -1, 1); ctx.drawImage(fig(B, 'winkel', still ? 0 : w > 9600 ? 2 : Math.floor(T / 240) & 1), 0, 0); ctx.restore(); }
 
     // Bob drops ash. Once in a long while he stands up straight
     const b = still ? 0 : (T + 14000) % 100000, bf = b > 88000 && b < 95000 ? (b < 88500 || b > 94500 ? 1 : 2) : 0, bx = x0 + PLACE.bob[0], by = y0 + PLACE.bob[1]; show('bob', bf);
-    if (!still) { for (let i = 0; i < 9; i++) { const k = wrap(T / 5200 + rnd2(i, 31), 1), n = Math.floor(T / 5200 + rnd2(i, 31)), high = bf === 2 ? 50 : 26; ctx.globalAlpha = (1 - k) * 0.8; R(ctx, Math.round(bx + (rnd2(i, n) - 0.5) * 34 + k * 9 + Math.sin(k * 9 + i) * 2), Math.round(by - high + k * high * (0.6 + rnd2(n, i) * 0.4)), 1, 1, mix(i % 3 ? '#b8b2b4' : '#6a6670', B.near, 0.35)); } ctx.globalAlpha = 1; }
-    { const q = T / 900, x = Math.round(bx + Math.cos(q) * 19), y = Math.round(by - (bf === 2 ? 66 : 40) + Math.sin(q * 1.7) * 6), o = !still && Math.floor(T / 100) & 1, c = mix('#f6ecd0', B.near, 0.3); R(ctx, x, y, 1, 2, '#8a7660'); if (o) { R(ctx, x - 2, y - 1, 2, 2, c); R(ctx, x + 1, y - 1, 2, 2, c); } else { R(ctx, x - 2, y + 1, 2, 1, c); R(ctx, x + 1, y + 1, 2, 1, c); } } // the moth is out of its cage
+    if (!still) { for (let i = 0; i < 9; i++) { const k = wrap(T / 5200 + rnd2(i, 31), 1), n = Math.floor(T / 5200 + rnd2(i, 31)), high = bf === 2 ? 56 : 26; ctx.globalAlpha = (1 - k) * 0.8; R(ctx, Math.round(bx + (rnd2(i, n) - 0.5) * 34 + k * 9 + Math.sin(k * 9 + i) * 2), Math.round(by - high + k * high * (0.6 + rnd2(n, i) * 0.4)), 1, 1, mix(i % 3 ? '#b8b2b4' : '#6a6670', B.near, 0.35)); } ctx.globalAlpha = 1; }
+    { const q = T / 900, x = Math.round(bx + Math.cos(q) * 19), y = Math.round(by - (bf === 2 ? 64 : 38) + Math.sin(q * 1.7) * 6), o = !still && Math.floor(T / 100) & 1, c = mix('#f6ecd0', B.near, 0.3); R(ctx, x, y, 1, 2, '#8a7660'); if (o) { R(ctx, x - 2, y - 1, 2, 2, c); R(ctx, x + 1, y - 1, 2, 2, c); } else { R(ctx, x - 2, y + 1, 2, 1, c); R(ctx, x + 1, y + 1, 2, 1, c); } } // the moth is out of its cage
 
     show('iter');
     if (!still) for (const [i, d] of [[-15, 0], [3, 0.4], [19, 0.7]]) { const k = wrap(T / 2600 + d, 1); if (k < 0.5) R(ctx, x0 + PLACE.iter[0] + 5 + i, y0 + PLACE.iter[1] - 45 + Math.round((k * 2) ** 2 * 40), 1, 2, mix('#8a80b8', B.near, 0.4)); } // it has not rained
     { const [x, y] = PLACE.ember; ctx.drawImage(fig(B, 'bits'), x0 + x - FX, y0 + y - FY + 2); show('ember', still ? 0 : [0, 1, 0, 2, 0, 0, 1, 2][Math.floor(T / 330) % 8]); if (warm > 0.2) light(x0 + x - 13, y0 + y - 20, 10, '#ffa050', warm * 0.5); const k = (T % 17000) / 1100; if (!still && k < 1) { const px = x0 + x - 13 - k * 13, py = y0 + y - 23 - Math.sin(k * Math.PI) * 24 + k * 21; R(ctx, Math.round(px) - 1, Math.round(py), 3, 1, '#ffd87c'); R(ctx, Math.round(px), Math.round(py) - 1, 1, 3, '#ffd87c'); } } // that bit was under tension
 
-    sq(2, x0 + Math.round(49 * near), y0 - 7 + (still ? 0 : Math.floor(T / 180) % 9 === 0 ? -1 : 0), true); sq(3, x0 + Math.round(62 * near), y0 - 6 + (still ? 0 : Math.floor(T / 180) % 9 === 5 ? -1 : 0)); // Yes and No
+    sq(2, x0 + Math.round(41 * near), y0 - 7 + (still ? 0 : Math.floor(T / 180) % 9 === 0 ? -1 : 0), true); sq(3, x0 + Math.round(54 * near), y0 - 6 + (still ? 0 : Math.floor(T / 180) % 9 === 5 ? -1 : 0)); // Yes and No
+    { const k = still ? 1 : 1 + Math.sin(T / 130) * 0.05 + Math.sin(T / 57) * 0.04; light(fx, fy - 14, 84, '#ff8a3c', (0.1 + warm * 0.4) * k); light(fx, fy - 12, 30, '#ffc060', (0.14 + warm * 0.4) * k); }
   }
 
   // ============================================================= the frame
@@ -604,7 +632,7 @@ window.QT_LANDING = (() => {
     if (live.fire) { const [x, y] = live.fire, f = Math.floor(T / 130) % 4; R(ctx, cx + x - 1, cy + y, 3, 2, '#ff8a3c'); R(ctx, cx + x - (f & 1), cy + y - 1, 2, 2, '#ffd27a'); if (f === 2) R(ctx, cx + x, cy + y - 3, 1, 2, '#ffb050'); }
     if (live.books) for (let i = 0; i < 5; i++) { const a = T / (2300 + i * 400) + i * 1.3, x = cx + live.books[0] + Math.round(Math.cos(a) * (12 + i * 3)), y = cy + live.books[1] - i * 3 + Math.round(Math.sin(a * 1.6) * 4); R(ctx, x, y, 2, 1, mix(['#fff6e0', '#f0a0a0', '#a8d8f0'][i % 3], B.mul, 0.35)); if (Math.floor(T / 200 + i) & 1) R(ctx, x + (i & 1 ? 2 : -1), y - 1, 1, 1, '#ffffff'); } // anything that can fly, flies
     { const pale = mix(mix('#fffaf6', B.mul, 0.32), B.ink[2], 0.12), grey = mix(mix('#a9a3ba', B.mul, 0.42), B.ink[1], 0.2), lean = B.w ? (B.w.kind === 'snow' ? 7 : 15) : 6; // chimneys: a puff leaves small and thick, and is wide and thin by the time it goes
-      for (const s of live.smoke) if (on(cx + s.x)) for (let i = 0; i < 6; i++) { const k = wrap(T / (6400 + s.seed * 2600) + i / 6 + s.seed * 3.7, 1), q = 1.1 + k * 2.6, x = cx + s.x + Math.round(k * k * lean + Math.sin(k * 5 + s.seed * 9) * 1.2), y = cy + s.y - Math.round(k * 17); ctx.globalAlpha = (1 - k) ** 0.7 * 0.92; blob(ctx, x, y, q, q * 0.85, (a, b) => (a + b <= x + y ? pale : grey)); } }
+      for (const s of live.smoke) if (on(cx + s.x)) for (let i = 0; i < 6; i++) { const k = wrap(T / (12800 + s.seed * 5200) + i / 6 + s.seed * 3.7, 1), q = 1.1 + k * 2.6, x = cx + s.x + Math.round(k * k * lean + Math.sin(k * 5 + s.seed * 9) * 1.2), y = cy + s.y - Math.round(k * 17); ctx.globalAlpha = (1 - k) ** 0.7 * 0.92; blob(ctx, x, y, q, q * 0.85, (a, b) => (a + b <= x + y ? pale : grey)); } }
     ctx.globalAlpha = 1;
 
     // a train of stone basins, floating a little off its line, from the Station to the Depot

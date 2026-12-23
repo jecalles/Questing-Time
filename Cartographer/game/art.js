@@ -1786,11 +1786,7 @@ window.QT_ART = (() => {
           if (side) { hp(4, -2, 2, 3, BONE[1]); hp(3, -3, 2, 2, BONE[2]); hp(1, -3, 2, 1, BONE[2]); hp(3, 5, 3, 2, K[2]); hp(1, 6, 3, 2, K[1]); }
           else { hp(1, -2, 2, 3, BONE[2]); hp(0, -4, 2, 2, BONE[3]); hp(7, -2, 2, 3, BONE[1]); hp(8, -4, 2, 2, BONE[2]); hp(-2, 5, 2, 2, K[2]); hp(-3, 6, 1, 2, K[1]); hp(10, 5, 2, 2, K[1]); hp(12, 6, 1, 2, K[1]); }
         }
-        if (sp.hunch) {
-          if (dir === 0) { hp(2, -2, 6, 1, T[3]); hp(1, -1, 8, 1, T[3]); hp(0, 0, 10, 4, T[2]); hp(-1, 2, 2, 8, T[2]); hp(9, 2, 2, 8, T[1]); hp(1, 4, 8, 1, T[0]); hp(1, 5, 1, 4, T[1]); hp(8, 5, 1, 4, T[0]); hp(3, 1, 1, 3, T[1]); hp(7, -3, 4, 2, T[2]); hp(10, -2, 3, 3, T[1]); hp(12, 1, 1, 2, T[1]); }
-          else if (side) { hp(2, -2, 5, 1, T[3]); hp(0, -1, 9, 4, T[2]); hp(1, -1, 5, 1, T[3]); hp(-1, 1, 6, 9, T[2]); hp(8, 3, 1, 1, T[0]); hp(5, 3, 4, 1, T[0]); hp(4, 4, 1, 6, T[0]); hp(-3, -1, 4, 3, T[2]); hp(-4, 1, 2, 4, T[1]); hp(1, 3, 1, 5, T[1]); }
-          else { hp(1, -2, 8, 1, T[3]); hp(0, -1, 10, 2, T[2]); hp(-1, 1, 12, 9, T[2]); hp(9, 1, 2, 9, T[1]); hp(4, 1, 2, 8, T[1]); hp(5, 1, 3, 3, T[2]); hp(6, 4, 3, 3, T[1]); hp(0, 0, 3, 1, T[3]); }
-        }
+        if (sp.hunch && dir === 3) { hp(2, 8, 6, 1, K[1]); hp(1, 9, 8, 1, T[1]); hp(1, 7, 1, 1, K[1]); hp(8, 7, 1, 1, K[1]); } // where the neck would be, if he stood up
         if (sp.parasol && dir === 3) canopy(ox + 6, hy + 3, 10.5, 8.6);
       },
     };
@@ -1828,8 +1824,8 @@ window.QT_ART = (() => {
     if (sp.rig) { dm.body = 5; dm.leg = 3; } // small, but not a munchkin
     if (sp.glasses) dm.w = 8; // tall, not broad
     const side = dir === 1 || dir === 2, flip = dir === 2;
-    const K = tones(sp.skin), H = tones(sp.hair), T = tones(sp.top), bare = sp.tattoo ? mix(sp.skin, '#1c1420', 0.5) : null, L = tones(bare || (sp.hooves ? mix(sp.hair, '#c08a5c', 0.25) : sp.legs)), boot = bare ? '#9a9aa8' : sp.hooves ? '#3a2834' : mix(sp.legs, '#5b2f2a', 0.62);
-    const SL = sp.club ? K : sp.coat ? ['#a7b0c8', '#ccd4e2', '#e9edf4', '#ffffff'] : bare ? tones(mix(sp.skin, '#1c1420', 0.25)) : T; // what the arms are in: sleeves, or nothing
+    const K = tones(sp.skin), H = tones(sp.cut === 'bald' ? mix(sp.skin, '#fff0dc', 0.18) : sp.hair), T = tones(sp.top), bare = sp.tattoo ? mix(sp.skin, '#1c1420', 0.5) : null, L = tones(bare || (sp.hooves ? mix(sp.hair, '#c08a5c', 0.25) : sp.legs)), boot = sp.hunch ? sp.skin : bare ? '#9a9aa8' : sp.hooves ? '#3a2834' : mix(sp.legs, '#5b2f2a', 0.62);
+    const SL = sp.club || sp.hunch ? K : sp.coat ? ['#a7b0c8', '#ccd4e2', '#e9edf4', '#ffffff'] : bare ? tones(mix(sp.skin, '#1c1420', 0.25)) : T; // what the arms are in: sleeves, or nothing
     const pal = { S: K[2], s: K[1], c: mix(sp.skin, '#ff6f7c', 0.42), H: H[2], h: H[1], i: H[3], E: '#3a2440' };
     if (shut) pal.E = K[1];
     const foot = oy + 23, dip = f ? 1 : 0;                      // the body drops a pixel into each stride
@@ -2065,6 +2061,7 @@ window.QT_ART = (() => {
     else if (cut === 'bun') cap((x) => (edge(x - 24) > side ? cy + 2 : cy - 9 + edge(x - 24) * 0.3));
     else if (cut === 'leafy') { cap((x) => (edge(x - 24) > side ? cy + 5 : cy - 6 + ((x * 5) % 7) * 0.5)); for (const [x, y, q] of [[14, -13, 4], [21, -16, 4.4], [29, -15, 4.4], [35, -11, 3.6]]) blob(g, x, cy + y, q * 0.6, q, (i, j, k) => (i < x ? H[3] : H[2])); }
     else if (cut === 'tuft') { cap((x) => (edge(x - 24) > side ? cy + 2 : cy - 8 + ((x * 3) % 5) * 0.6)); for (const [x, y, q] of [[21, -15, 4], [26, -17, 5]]) blob(g, x, cy + y, q * 0.7, q, (i) => (i < x ? H[3] : H[2])); }
+    else if (cut === 'bald') { blob(g, 19, cy - 8, 4.4, 2.4, (x, y, k) => (k > 0.6 ? null : K[3])); R(g, 17, cy - 9, 4, 1, mix(K[3], '#ffffff', 0.6)); } // it takes a shine
     else cap((x) => (edge(x - 24) > side ? cy + 3 : cy - 7 + ((x * 3 + seed % 5) % 6) * 0.5 - (x > 27 ? 2 : 0)));
     if (sp.shades) { R(g, 13, ey - 1, 22, 2, '#2b2140'); for (const x of [14, 26]) { R(g, x, ey - 1, 8, 6, '#2b2140'); R(g, x + 1, ey, 3, 1, '#8f86c8'); R(g, x + 1, ey + 1, 1, 2, '#6a5fa8'); } }
     if (sp.specs) { const F = '#5a4668'; for (const x of [14, 26]) { R(g, x, ey - 2, 8, 1, F); R(g, x, ey + 6, 8, 1, F); R(g, x - 1, ey - 1, 1, 7, F); R(g, x + 8, ey - 1, 1, 7, F); R(g, x + 6, ey - 1, 1, 2, '#e4fbff'); } R(g, 23, ey, 2, 1, F); }
@@ -2074,10 +2071,6 @@ window.QT_ART = (() => {
     if (sp.hat === 'cap') { const B = tones(sp.hatCol || '#c2452f'); blob(g, 24, cy - 7, rx + 1.6, 10, (x, y, k) => (y > cy - 5 ? null : x === 24 || edge(x - 24) === 7 ? B[1] : lit(B, x, y, k, 2.4))); blob(g, 25, cy - 4, 14, 2.6, (x, y) => (y > cy - 4 ? B[0] : B[2])); R(g, 23, cy - 18, 3, 2, B[3]); }
     if (sp.glasses) { for (const x of [14, 27]) { R(g, x, ey - 2, 7, 1, GOLD); R(g, x, ey + 6, 7, 1, '#b98f3c'); R(g, x - 1, ey - 1, 1, 7, GOLD); R(g, x + 7, ey - 1, 1, 7, '#b98f3c'); R(g, x + 5, ey, 1, 2, '#e4fbff'); } R(g, 22, ey, 4, 1, GOLD); blob(g, 36, ey - 7, 4, 4, (x, y, k) => (k > 0.55 ? GOLD : x + y < 36 + ey - 7 ? '#d6f8ff' : '#6fd8f0')); R(g, 35, ey - 3, 1, 2, GOLD); } // and one of the spare lenses, slid up
     if (sp.horns) for (const m of [-1, 1]) for (let i = 0; i < 13; i++) { const x = 24 + m * (5 + Math.sin(i / 5) * 5), y = cy - 10 - i, n = i > 9 ? 2 : i > 5 ? 3 : 4; R(g, Math.round(x - n / 2), Math.round(y), n, 1, i % 3 === 0 ? BONE[0] : BONE[m < 0 ? 2 : 1]); if (i % 3) R(g, Math.round(x - n / 2), Math.round(y), 1, 1, BONE[3]); }
-    if (sp.hunch) { // the hood, which has never sat straight
-      blob(g, 24, cy + 1, rx + 5, ry + 6, (x, y, k) => { const q = ((x - 24) / (rx - 0.5)) ** 2 + ((y - cy - 3) / (ry - 1)) ** 2; return y > 44 || q < 1 ? null : q < 1.22 ? T[0] : (x * 2 + (y >> 2)) % 13 === 0 ? T[1] : lit(T, x, y, k, 2.1); });
-      blob(g, 39, cy - 16, 6, 4, (x, y) => (y < 0 ? null : T[y < cy - 16 ? 2 : 1])); R(g, 43, cy - 14, 3, 6, T[1]); R(g, 36, cy - 14, 5, 1, T[0]);
-    }
     selout(one);
     if (sp.tattoo) { // the Forest's marks, each in its own small light
       const ink = mix(sp.tattoo, '#f4e0ff', 0.35); for (const [x, y, w, hh] of [[23, cy - 7, 2, 1], [22, cy - 6, 1, 2], [25, cy - 6, 1, 2], [23, cy - 4, 2, 1], [14, cy + 6, 1, 3], [15, cy + 8, 3, 1], [15, cy + 5, 2, 1], [33, cy + 6, 1, 3], [30, cy + 8, 3, 1], [31, cy + 5, 2, 1], [22, cy + 13, 1, 3], [25, cy + 12, 1, 3], [23, cy + 16, 2, 1]]) R(g, x, y, w, hh, ink);
