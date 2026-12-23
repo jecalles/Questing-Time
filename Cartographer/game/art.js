@@ -1476,7 +1476,7 @@ window.QT_ART = (() => {
         const key = (x & 15) * 16 + (y & 15), side = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([i, j]) => !WETS[(near(i, j) || {}).g]), full = `${key}/${side}`;
         if (!pools.has(full)) {
           const c = cvs(16, 16), g = c.getContext('2d'); let n = 0;
-          const at = (i, j) => { const X = (x & 15) * 16 + i, Y = (y & 15) * 16 + j, rim = Math.min(side[3] ? i : 9, side[1] ? 15 - i : 9, side[0] ? j : 9, side[2] ? 15 - j : 9); return low(X, Y * 2 + wob[1][X & 127]) * 0.62 + patch(X / 2 + 30, Y / 2 + 50) * 0.38 - (rim < 5 ? (5 - rim) * 0.08 : 0); };
+          const at = (i, j) => { const X = (x & 15) * 16 + i, Y = (y & 15) * 16 + j, rim = Math.min(side[3] ? i : 9, side[1] ? 15 - i : 9, side[0] ? j : 9, side[2] ? 15 - j : 9); const U = X + wob[2][Y & 127] * 3 + wob[0][(X + Y) & 127] * 2, V = Y + wob[3][X & 127] * 2 + wob[1][(X - Y) & 127]; return low(U, V * 2) * 0.62 + patch(U / 2 + 30, V / 2 + 50) * 0.38 - (rim < 5 ? (5 - rim) * 0.08 : 0); };
           for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const v = at(i, j); if (v > 0.735) { n++; R(g, i, j, 1, 1, at(i, j - 1) <= 0.735 ? '#66749f' : at(i, j + 1) <= 0.735 ? '#cfe2f2' : (i + j * 3 + x * 16) % 23 < 4 && v > 0.77 ? '#bcd5ec' : '#93afd4'); } }
           pools.set(full, { c, wet: n > 70 });
         }
@@ -1637,7 +1637,7 @@ window.QT_ART = (() => {
 
   /** Rain, snow, or the streaks a wind makes. All of it hangs in the world, so it does not slide with the camera. */
   function falling(ctx, T, v) {
-    const { cx, cy, VW, VH } = v, n = Math.round(((VW * VH) / 64000) * (40 + sky.amount * 130)), storm = sky.kind === 'storm', W = VW + 40, H = VH + 40;
+    const { cx, cy, VW, VH } = v, n = Math.round(((VW * VH) / 64000) * (10 + sky.amount * 170)), storm = sky.kind === 'storm', W = VW + 40, H = VH + 40;
     if (still) return; // the wet ground, the snow and the grey light still tell it
     if (sky.kind === 'rain' || storm) {
       const lean = storm ? 0.55 : 0.22;
@@ -1655,6 +1655,9 @@ window.QT_ART = (() => {
     }
     ctx.globalAlpha = 1;
   }
+
+  /** How far a wet sky dims everything under it. */
+  const greyed = () => mix('#ffffff', sky.kind === 'storm' ? '#8c96bc' : '#b4bfd8', Math.min(1, sky.amount * 1.3));
 
   /**
    * Weather, light and anything overhead. v = { cx, cy, VW, VH, x0, x1, y0, y1, night, hour, weather }, in world pixels; `hour` runs 0 to 24.
@@ -1686,7 +1689,7 @@ window.QT_ART = (() => {
       ctx.globalAlpha = (1 - life) * 0.62; blob(ctx, Math.round(sx - cx), Math.round(sy - cy), q, q * 0.85, (i2, j2) => (i2 + j2 < Math.round(sx - cx) + Math.round(sy - cy) ? '#fffaf6' : '#d9d3e4'));
     }
     ctx.globalAlpha = 1;
-    if (!m.mist && m.id !== 'square' && !sky.kind) { ctx.globalAlpha = 1 - lamps; if (lamps < 1) lay(ctx, weather.cloud, cx - T / 85, cy - T / 210, VW, VH); ctx.globalAlpha = 1; }
+    if (!m.mist && m.id !== 'square' && sky.amount < 0.5) { ctx.globalAlpha = (1 - lamps) * (1 - sky.amount * 2); if (lamps < 1) lay(ctx, weather.cloud, cx - T / 85, cy - T / 210, VW, VH); ctx.globalAlpha = 1; }
 
     const blown = BLOWN[m.id];
     if (blown && !still) {
@@ -1706,7 +1709,7 @@ window.QT_ART = (() => {
     ctx.globalCompositeOperation = 'multiply';
     if (light !== '#ffffff') R(ctx, 0, 0, VW, VH, light);
     if (mood) R(ctx, 0, 0, VW, VH, mood);
-    if (wet) R(ctx, 0, 0, VW, VH, mix('#ffffff', wx.kind === 'storm' ? '#8c96bc' : '#b4bfd8', 0.45 + sky.amount * 0.55));
+    if (wet) R(ctx, 0, 0, VW, VH, greyed());
     if (sky.kind === 'snow') R(ctx, 0, 0, VW, VH, mix('#ffffff', '#dbe4f4', sky.amount));
     ctx.globalCompositeOperation = 'source-over';
     if (m.mist) { // Hamlet's shiny mist: two sheets, and things that glint in it
@@ -1804,6 +1807,9 @@ window.QT_ART = (() => {
       if (light !== '#ffffff') { ctx.globalCompositeOperation = 'multiply'; R(ctx, 0, 0, VW, VH, light); if (lamps > 0) { ctx.globalAlpha = lamps; R(ctx, 0, 0, VW, far - 16, '#8f94d8'); ctx.globalAlpha = 1; } ctx.globalCompositeOperation = 'source-over'; }
       if (lamps > 0.4) for (let i = 0; i < 26; i++) { ctx.globalAlpha = lamps * (still ? 0.8 : 0.55 + 0.45 * Math.sin(T / 700 + i * 2)); R(ctx, Math.floor(rnd2(i, 61) * VW), Math.floor(rnd2(i, 62) * (far - 40)), 1, 1, '#fff6d0'); }
       ctx.globalAlpha = 1;
+      const wx = v.weather || null; sky.kind = wx ? wx.kind : ''; sky.amount = wx ? wx.amount : 0;
+      if (sky.kind === 'rain' || sky.kind === 'storm') { ctx.globalCompositeOperation = 'multiply'; R(ctx, 0, 0, VW, VH, greyed()); ctx.globalCompositeOperation = 'source-over'; }
+      if (sky.kind) falling(ctx, T, { cx: 0, cy: 0, VW, VH });
     }
     if (f.lit) { ctx.globalCompositeOperation = 'lighter'; const q = 42 + (still ? 0 : Math.round(Math.sin(T / 170))); ctx.drawImage(glow(q, '#c98a3c'), Math.round(px - q), ground - 12 - q); ctx.globalCompositeOperation = 'source-over'; }
     if (f.lit) { const x = Math.round(px + 10), y = ground - 12; R(ctx, x, y, 6, 8, '#4b2f58'); R(ctx, x + 1, y + 2, 4, 5, '#ffe08a'); R(ctx, x + 2, y + 3, 2, 3, '#fffbe0'); R(ctx, x + 1, y - 2, 4, 1, '#4b2f58'); }

@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   const STATS = ['pro', 'con', 'int', 'wis', 'cha', 'ins'];
@@ -112,6 +112,8 @@
   // ======================================================== time and the map
   const placeOf = (mapId) => W.maps[mapId].place[0];
   const at = (id) => CHART.where(W.places[id]);
+  /** What is falling on the map we are on. The title page keeps a clear sky. */
+  const weatherNow = () => (S && mode !== 'title' ? WX.at(S.clock, cur) : null);
   const today = () => `Day ${CHART.dayOf(S.clock)}, ${CHART.partOf(S.clock)}`;
   /** Somebody mentioned these places. They go on in pencil, if they are not on already. */
   function pencil(ids) {
@@ -302,7 +304,7 @@
     things.sort((a, b) => a.y - b.y);
     for (const th of things) th.draw();
     for (const [dx, dy, name] of over) ctx.drawImage(art[name], dx, dy);
-    drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, night: mode === 'title' ? realNight() : CHART.isNight(S.clock), hour: mode === 'title' ? new Date().getHours() : S.clock % 24 });
+    drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, night: mode === 'title' ? realNight() : CHART.isNight(S.clock), hour: mode === 'title' ? new Date().getHours() : S.clock % 24, weather: weatherNow() });
     placeTags(cx, cy);
   }
 
@@ -711,7 +713,7 @@
 
   function drawBattle(t) {
     const f = bat.f, floor = VH - (panel.hidden ? 0 : panel.getBoundingClientRect().height / SC);
-    drawFight(ctx, f, t, { VW, VH, floor, hour: S.clock % 24, hero: lookFor(S.race, S.kit, has('sunglasses')) });
+    drawFight(ctx, f, t, { VW, VH, floor, hour: S.clock % 24, weather: weatherNow(), hero: lookFor(S.race, S.kit, has('sunglasses')) });
   }
 
   // ------------------------------------------------------------- drinking
@@ -1093,6 +1095,7 @@
   // ================================================================ sound
   /** Tell sound.js where we are. Cheap, and it only acts on a change, so the frame loop calls it. */
   function soundScene() {
+    SND.weather(weatherNow());
     const ask = { night: S ? CHART.isNight(S.clock) : realNight(), flags: S ? S.flags : {}, race: S ? S.race : null };
     if (mode === 'title') return SND.scene('title', cur && cur.amb, ask);
     if (mode === 'battle') return SND.scene(bat.f.def.music || 'fight', cur.amb, ask);
