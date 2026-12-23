@@ -52,7 +52,7 @@ const CITY_SKIRT = 2100
 interface Context {
   region: RegionSpec
   coast: Coast
-  forest: Vec2[]
+  moor: Vec2[]
   land: Land
   streams: Stream[]
   crossings: Vec2[]
@@ -60,7 +60,7 @@ interface Context {
 }
 
 const habitable = (p: Vec2, ctx: Context): boolean =>
-  !pointInPolygon(p, ctx.coast.sea) && !pointInPolygon(p, ctx.forest)
+  !pointInPolygon(p, ctx.coast.sea) && !pointInPolygon(p, ctx.moor)
 
 /**
  * A road between two places, wandering the way roads do.
@@ -246,7 +246,7 @@ function placeFarmsteads(
 export function populate(
   region: RegionSpec,
   coast: Coast,
-  forest: Vec2[],
+  moor: Vec2[],
   land: Land,
   streams: Stream[],
   crossings: Vec2[],
@@ -255,7 +255,7 @@ export function populate(
   places: Map<string, Vec2>,
   rng: Rng,
 ): Placement {
-  const ctx: Context = { region, coast, forest, land, streams, crossings, exits }
+  const ctx: Context = { region, coast, moor, land, streams, crossings, exits }
   const { towns: townCount, villages: villageCount, farmsteads } = region.villages
 
   const fixed: Settlement[] = region.settlements.map((s) => ({

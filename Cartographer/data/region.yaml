@@ -2,7 +2,7 @@
 #
 # SOURCE
 #   The campaign vault this folder sits in (the parent folder), as built on
-#   2026-12-07 (Session Nine, commit a41a236). "Canon" below means "stated in
+#   2026-12-21 (Session Eleven, commit df3d0f6). "Canon" below means "stated in
 #   that vault".
 #
 # CANON vs INVENTED
@@ -20,23 +20,31 @@
 #       the City, with a waterfall
 #     - the rail lines run RADIALLY out of the City, with little or no
 #       connection between villages. That is a design, not an accident
-#     - the Sharp Forest is at the Shire's edge, "deeper in" the continent:
-#       sunken, green, boggy. It begins where the farms give out. The Razor's
-#       Edge is a cliff at the far inner edge of the Forest Fae's old range
+#     - the SHARP FOREST is a long way WEST-NORTHWEST (Session Ten), in a basin
+#       behind a mountain range 3,300 m tall: "by the coast and over the
+#       mountains", or through the Ethereal Plane. The geography note also still
+#       says it begins where the Shire's farms give out, and that where the
+#       City, the Shire and the Forest sit on the continent "is not ruled yet".
+#       So the direction is drawn and the distance is not: mountains at the
+#       edge of the sheet, and a signpost
+#     - a few hours past the LAST FARM, on the road there, is a LAKE where giant
+#       geese nest, with a tree line and a clearing (Session Eleven)
 #     - population about 300,000, sparse, monocropped
 #     - the MUNCHKIN CANDY FORESTS grow in the Shire; the Sour Patch mushroom
 #       is native to them and "nowhere near the Sharp Forest's Razor's Edge"
 #
-#   Derived rather than invented: the coast is north, so "deeper in" is south,
-#   so the Forest lies south; rivers run to the sea, so the Squish rises on the
-#   Forest's boggy margin and runs north through the City to the coast.
+#   Derived rather than invented: the coast is north and rivers run to the sea,
+#   so the Squish rises in the south and runs north through the City.
 #
 #   Invented: every coordinate, the coastline's shape, every settlement but
 #   Hamlet and Seaside (and those two only have a bearing and a rough distance),
-#   and where each rail line ends.
+#   where each rail line ends, the moor the Squish rises on, how near the
+#   mountains come, and which way the geese's lake is (the log does not say; it
+#   is put north-west, past Hamlet, on the way to the coast and the mountains).
 #
 #   Deliberately omitted: Old Squishnesta. Nobody knows what happened to it and
-#   some say it never existed. Placing ruins would invent a fact.
+#   some say it never existed. Placing ruins would invent a fact. The Razor's
+#   Edge: it is deep inside the Forest, and the Forest is off the sheet.
 #
 # Units are metres, sharing the City's origin. +x east, +y south.
 
@@ -57,14 +65,41 @@ coast:
   roughness: 0.3
   shallows: 2600
 
-forest:
-  name: Sharp Forest
-  # A wall of forest across the south, not an island of it. The blob is centred
-  # far off the map so only its northern margin is on the page — the interior is
-  # rumour, and stays unmapped.
+# High wet ground across the south, where the farms stop and the Squish rises.
+# Invented and unnamed. It has the outline the Sharp Forest had when this map
+# put the Forest in the south; see `moorShape` for why that was kept.
+moor:
+  # Centred far off the map, so only its northern margin is on the page.
   at: [3000, 70000]
   radius: 46500
   roughness: 0.055
+
+# The mountains between the Shire and the Sharp Forest. They run down the edge
+# of the sheet and off it, because how far away they are is not ruled.
+ranges:
+  - id: western
+    width: 4600
+    points:
+      - [-26900, -31000]
+      - [-26300, -25500]
+      - [-27300, -19000]
+      - [-27000, -12000]
+      - [-28300, -5000]
+      - [-32000, 500]
+
+lakes:
+  - id: goose-lake
+    label: Giant Geese
+    at: [-20900, -27900]
+    size: [2100, 1250]
+
+# What lies off the sheet, and which way.
+signposts:
+  - id: sharp-forest
+    name: Sharp Forest
+    at: [-20900, -23300]
+    bearing: 292.5          # west-northwest
+    note: a long way, over the mountains
 
 river:
   name: River Squish
@@ -74,7 +109,7 @@ river:
   # "A small bridge over the Brightwater": it is not a wide river in town.
   widthAtCity: 34
   widthAtMouth: 460
-  # Down off the Forest's boggy margin, round the foot of the hill the Castle
+  # Down off the boggy moor, round the foot of the hill the Castle
   # stands on, over the Falls, and north to the sea.
   approach:
     - [4200, 27500]
@@ -201,13 +236,6 @@ landmarks:
     name: Squirrel Tree
     kind: tree
     at: [1250, -3150]
-  # The cliff the Forest Fae are named for: a thousand feet down in thin
-  # waterfalls. It is at the far inner edge of their old range, toward the
-  # silicon interior, so it goes as deep as the page allows.
-  - id: razors-edge
-    name: Razor's Edge
-    kind: cliff
-    at: [11500, 31000]
 
 # Authored roads. `city` means "leave town by whichever arterial points the
 # right way"; everything else is a settlement id, a landmark id or a coordinate.
@@ -233,16 +261,17 @@ villages:
 
 # Coarse elevation, in metres. The relief shading interpolates between these
 # and lights the result from the north-west. Heights are constrained by the
-# water: the Squish rises on the Forest's margin in the south and reaches the
+# water: the Squish rises on the moor in the south and reaches the
 # sea in the north, so the land has to fall that way or the river runs uphill.
 relief:
-  # The high boggy margin of the Forest, where the Squish rises.
+  # The high boggy moor, where the Squish rises. The western mountains are not
+  # here: they are drawn as symbols, and 3,300 m would lift the whole field.
   - { at: [4000, 27000],    height: 310 }
   - { at: [-14000, 26000],  height: 285 }
   - { at: [20000, 25000],   height: 295 }
   - { at: [-28000, 20000],  height: 270 }
   - { at: [30000, 16000],   height: 250 }
-  # The Forest itself is sunken: it falls away south, toward the Razor's Edge.
+  # South of the watershed the land falls away again.
   - { at: [4000, 37000],    height: 215 }
   # The middle Shire.
   - { at: [0, 16000],       height: 215 }
@@ -271,16 +300,16 @@ relief:
 # Branches off the Squish. Settlements cluster where waters meet.
 tributaries: 6
 
-# Woods, coppice and waste beyond Sharp Forest. Unnamed — the vault describes
-# only the one forest, so these are implied landscape, not places.
+# Woods, coppice and waste. Unnamed: the vault describes only the Sharp Forest,
+# so these are implied landscape, not places.
 woods: 30
 
 # The munchkin candy forests. Canon that they grow in the Shire, that the Sour
 # Patch mushroom is native to them and to nowhere near the Sharp Forest, and
 # that Lark knew it only as a story until she reached the Red Line. Where they
 # are is not said, so these places are our guess: north and east, well away
-# from the Forest, and off the Hamlet road the party walked without meeting
-# one. Each grove draws from its own random stream.
+# from the Forest's side of the Shire, and off the Hamlet road the party walked
+# without meeting one. Each grove draws from its own random stream.
 groves:
   - { id: candy-north,     style: candy, at: [8800, -20500], radius: 2600 }
   - { id: candy-east,      style: candy, at: [17500, -9500], radius: 2300 }

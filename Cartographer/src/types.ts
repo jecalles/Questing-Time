@@ -27,6 +27,7 @@ export type LandmarkKind =
   | 'guild' | 'college' | 'library' | 'well' | 'board' | 'depot'
   | 'gate' | 'cave' | 'falls' | 'fort' | 'station' | 'house' | 'manor'
   | 'inn' | 'school' | 'ruin' | 'tree' | 'cliff' | 'port' | 'village'
+  | 'lake' | 'signpost'
 
 export interface DistrictSpec {
   id: string
@@ -210,7 +211,7 @@ export interface NarrowsSpec {
 
 export type LayerName =
   // Region
-  | 'wild' | 'farmland' | 'field' | 'forest' | 'canopy' | 'sea' | 'shallows'
+  | 'wild' | 'farmland' | 'field' | 'forest' | 'canopy' | 'sea' | 'shallows' | 'peak'
   | 'lane' | 'laneline' | 'waterline' | 'railbed' | 'rail' | 'railstop' | 'settlement'
   | 'place'
   // City
@@ -276,11 +277,37 @@ export interface CoastSpec {
   shallows: number
 }
 
-export interface ForestSpec {
-  name: string
+/** High, wet, unfarmed ground. Unnamed: the vault does not mention it. */
+export interface MoorSpec {
   at: Vec2
   radius: number
   roughness: number
+}
+
+/** Mountains, as a line of drawn peaks. `width` is the depth of the range. */
+export interface RangeSpec {
+  id: string
+  width: number
+  points: Vec2[]
+}
+
+/** A lake the story has stood beside. `label` describes it; it has no name. */
+export interface LakeSpec {
+  id: string
+  label?: string
+  at: Vec2
+  /** Half-axes, east-west and north-south. */
+  size: [number, number]
+}
+
+/** A place off the edge of the sheet, and the way to it. */
+export interface SignpostSpec {
+  id: string
+  name: string
+  at: Vec2
+  /** Compass bearing it lies on, in degrees. */
+  bearing: number
+  note?: string
 }
 
 export interface RegionRiverSpec {
@@ -364,7 +391,10 @@ export interface RegionSpec {
   settledRadius: number
   extent: number
   coast: CoastSpec
-  forest: ForestSpec
+  moor: MoorSpec
+  ranges: RangeSpec[]
+  lakes: LakeSpec[]
+  signposts: SignpostSpec[]
   river: RegionRiverSpec
   rail?: {
     name: string
@@ -388,7 +418,7 @@ export interface RegionSpec {
   villages: { towns: number; villages: number; farmsteads: number }
   /** How many tributaries branch off the main river. */
   tributaries: number
-  /** Scattered woodland beyond Sharp Forest. */
+  /** Scattered woodland. */
   woods: number
   /** Authored woods: the Munchkin candy forests. */
   groves: GroveSpec[]

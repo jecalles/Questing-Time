@@ -13,12 +13,12 @@ const escape = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&apos;')
 
 const LAYER_ORDER = [
-  'farmland', 'field', 'forest', 'canopy', 'sea', 'shallows',
+  'farmland', 'field', 'forest', 'canopy', 'peak', 'sea', 'shallows',
   'boundary', 'district', 'hollow', 'waterline', 'water', 'block', 'building',
   'precinct', 'court', 'range', 'keep', 'wall',
   'settlement', 'lane', 'laneline', 'roadway', 'railbed', 'rail',
 ]
-const PER_FEATURE_FILL = new Set(['building', 'field', 'laneline', 'shallows', 'farmland'])
+const PER_FEATURE_FILL = new Set(['building', 'field', 'laneline', 'shallows', 'farmland', 'peak'])
 
 function toPath(points: Vec2[], closed: boolean): string {
   if (points.length < 2) return ''

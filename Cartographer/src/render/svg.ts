@@ -26,7 +26,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg'
  */
 const LAYER_ORDER: LayerName[] = [
   // Region, from the ground up
-  'farmland', 'field', 'forest', 'canopy', 'sea', 'shallows',
+  'farmland', 'field', 'forest', 'canopy', 'peak', 'sea', 'shallows',
   // City, sitting on it
   'boundary', 'district', 'hollow', 'clifftick', 'cliff', 'waterline', 'water', 'falls',
   'block', 'building', 'precinct', 'court', 'range', 'keep', 'wall',
@@ -47,6 +47,8 @@ const PER_FEATURE_STYLE = new Set<LayerName>([
   'waterline',
   // Candy forests are not green, and the fire wizards' bowl is not a lawn.
   'canopy', 'court',
+  // A mountain is rock, shadow and snow.
+  'peak',
 ])
 
 /** Layers whose strokes are lines on the map rather than outlines of shapes. */
@@ -589,7 +591,11 @@ export class MapView {
       const capital = f.rank === 'capital'
       const town = f.rank === 'town'
       const size = (capital ? 19 : town ? 15 : 12.5) * LS
-      const text = capital ? (f.name ?? '').toUpperCase() : f.name ?? ''
+      // A lake is its own mark, and a signpost marks no point: it points.
+      const undotted = capital || f.kindHint === 'lake' || f.kindHint === 'signpost'
+      const west = f.kindHint === 'signpost' && !!f.along && f.along[1][0] < f.along[0][0]
+      const name = f.kindHint === 'signpost' ? (west ? `← ${f.name}` : `${f.name} →`) : f.name ?? ''
+      const text = capital ? name.toUpperCase() : name
       // Above the mark if there is room; failing that below, then either side.
       // Only when all four are taken is the name dropped.
       const half = text.length * size * 0.26
@@ -601,6 +607,8 @@ export class MapView {
             { x: px + 9 * LS, y: py + size * 0.34, anchor: 'start' },
             { x: px - 9 * LS, y: py + size * 0.34, anchor: 'end' },
           ]
+      // Under the water, not across it.
+      if (f.kindHint === 'lake') spots.unshift({ x: px, y: py + size * 2.1, anchor: 'middle' })
       const spot = spots.find((sp) =>
         claim(
           sp.anchor === 'start' ? sp.x + half : sp.anchor === 'end' ? sp.x - half : sp.x,
@@ -610,7 +618,7 @@ export class MapView {
 
       // The marker dot always draws; only the text needs clear space. A capital
       // needs no dot — the name is the mark.
-      if (!capital) {
+      if (!undotted) {
         landmarkParts.push(
           `<circle cx="${fmt(px)}" cy="${fmt(py)}" r="${fmt((town ? 5 : 4) * Math.sqrt(LS))}" fill="${st.fill}"` +
             ` stroke="${st.stroke}" stroke-width="${st.width}"/>`,

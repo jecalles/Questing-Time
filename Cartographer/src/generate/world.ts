@@ -2,7 +2,7 @@
  * Composes the Shire and the City into a single map.
  *
  * The order resolves a circular dependency. Water belongs to the region — the
- * Squish rises on the Forest's margin and its tributaries branch across the
+ * Squish rises on the moor and its tributaries branch across the
  * Shire — but the City must carve its streets around every one of them, while
  * the region needs the City's arterial bearings to know where its lanes go.
  *

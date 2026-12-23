@@ -1,16 +1,12 @@
 /**
- * Regional terrain: the coast, the sea, Sharp Forest, and the settled farmland.
- *
- * Note the forest deliberately uses a *strong* high-frequency octave on its
- * outline — the same thing that had to be removed from the city boundary, where
- * it read as an ornamental scallop. Around a wood it reads as tree canopy,
- * which is exactly what is wanted.
+ * Regional terrain: the coast, the sea, the high moor in the south, the
+ * mountains in the west, the lakes, and the settled farmland.
  */
 
 import { createNoise2D } from 'simplex-noise'
-import type { CoastSpec, ForestSpec, RegionSpec, Vec2 } from '../types'
+import type { CoastSpec, LakeSpec, MoorSpec, RangeSpec, RegionSpec, Vec2 } from '../types'
 import type { Rng } from './rng'
-import { TAU, bbox, pointInPolygon } from './geometry'
+import { TAU, dist } from './geometry'
 import { clipTo, cutOut } from './clip'
 
 export interface Coast {
@@ -68,9 +64,18 @@ export function shallowsBand(coast: Coast, width: number): Vec2[][] {
   return clipTo(band, coast.sea)
 }
 
-export function forestShape(spec: ForestSpec, rng: Rng): Vec2[] {
+/**
+ * The high ground across the south, where the Squish rises and the farms stop.
+ *
+ * Until Session Ten this shape was the Sharp Forest. The vault then put the
+ * Forest west-northwest, behind the mountains, and the ground here kept its
+ * outline and lost its trees: every village and wood in the Shire is placed by
+ * a random stream that steps round this edge, so removing it would have moved
+ * all of them on a map people already have in print.
+ */
+export function moorShape(spec: MoorSpec, rng: Rng): Vec2[] {
   const noise2D = createNoise2D(() => rng.next())
-  // One vertex every ~140 m of edge. The Forest is a wall across the south
+  // One vertex every ~140 m of edge. The moor is a band across the south
   // whose centre is far off the map, so a fixed vertex count would leave the
   // one stretch that is actually on the page faceted.
   const steps = Math.max(420, Math.round((TAU * spec.radius) / 140))
@@ -82,8 +87,6 @@ export function forestShape(spec: ForestSpec, rng: Rng): Vec2[] {
   for (let i = 0; i < steps; i++) {
     const a = (i / steps) * TAU
     const [c, s] = [Math.cos(a), Math.sin(a)]
-    // A heavy second octave is the point here: it is what makes an edge read as
-    // a canopy of individual crowns rather than as a smooth blob.
     const wobble =
       noise2D(c * 1.6 * k, s * 1.6 * k) * 0.55 +
       noise2D(c * 8.5 * k, s * 8.5 * k) * 0.3 +
@@ -94,36 +97,90 @@ export function forestShape(spec: ForestSpec, rng: Rng): Vec2[] {
   return pts
 }
 
-/** Individual crowns, for texture once the reader is close enough to see them. */
-export function canopyStamps(
-  forest: Vec2[],
-  spacing: number,
-  rng: Rng,
-  /** Do not stamp past this. The Forest runs off the map; its crowns need not. */
-  extent = Infinity,
-): Vec2[][] {
-  const raw = bbox(forest)
-  const bb = {
-    min: [Math.max(raw.min[0], -extent), Math.max(raw.min[1], -extent)] as Vec2,
-    max: [Math.min(raw.max[0], extent), Math.min(raw.max[1], extent)] as Vec2,
+/** One drawn mountain: the whole outline, and the parts of it that are not rock. */
+export interface Peak {
+  outline: Vec2[]
+  /** The face away from the light. */
+  shade: Vec2[]
+  snow: Vec2[]
+}
+
+/** How far a point is from a range's spine, as a fraction of its half-width. */
+export function rangeDepth(p: Vec2, range: RangeSpec): number {
+  let best = Infinity
+  for (let i = 1; i < range.points.length; i++) {
+    const [a, b] = [range.points[i - 1], range.points[i]]
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+    best = Math.min(best, dist(p, [a[0] + dx * t, a[1] + dy * t]))
   }
-  const stamps: Vec2[][] = []
-  for (let y = bb.min[1]; y < bb.max[1]; y += spacing) {
-    for (let x = bb.min[0]; x < bb.max[0]; x += spacing) {
-      const p: Vec2 = [x + rng.gauss(0, spacing * 0.34), y + rng.gauss(0, spacing * 0.34)]
-      if (!pointInPolygon(p, forest)) continue
-      const r = spacing * rng.range(0.32, 0.52)
-      const lobes = rng.int(7, 9)
-      const ring: Vec2[] = []
-      for (let i = 0; i < lobes; i++) {
-        const a = (i / lobes) * TAU
-        const rr = r * rng.range(0.78, 1.12)
-        ring.push([p[0] + Math.cos(a) * rr, p[1] + Math.sin(a) * rr])
+  return best / (range.width / 2)
+}
+
+/**
+ * A range as peaks in elevation, back to front, the way a pen map draws them.
+ *
+ * Symbols rather than landform: these are larger than life, and the relief
+ * field knows nothing of them. A 3,300 m control point in an inverse-distance
+ * field would lift the whole Shire.
+ */
+export function rangePeaks(range: RangeSpec, rng: Rng): Peak[] {
+  const spacing = 3100
+  const feet: { at: Vec2; h: number }[] = []
+  for (let i = 1; i < range.points.length; i++) {
+    const [a, b] = [range.points[i - 1], range.points[i]]
+    const d = dist(a, b)
+    const n: Vec2 = [-(b[1] - a[1]) / d, (b[0] - a[0]) / d]
+    for (let s = 0; s < d; s += spacing) {
+      for (const lane of [-0.75, 0, 0.75]) {
+        const off = lane * (range.width / 2) + rng.gauss(0, 900)
+        const t = Math.min(1, (s + rng.gauss(0, 900) + (lane === 0 ? spacing / 2 : 0)) / d)
+        // Tallest along the spine, foothills to either side.
+        const h = (lane === 0 ? 4300 : 2300) * rng.range(0.8, 1.16)
+        feet.push({ at: [a[0] + (b[0] - a[0]) * t + n[0] * off, a[1] + (b[1] - a[1]) * t + n[1] * off], h })
       }
-      stamps.push(ring)
     }
   }
-  return stamps
+  feet.sort((a, b) => a.at[1] - b.at[1])
+  return feet.map(({ at: [x, y], h }) => {
+    const w = h * rng.range(0.56, 0.7)
+    const top: Vec2 = [x + w * rng.range(-0.14, 0.14), y - h]
+    const side = (to: Vec2, bend: number, steps = 5): Vec2[] => {
+      const out: Vec2[] = []
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps
+        // Flanks sag, and are not smooth.
+        const sag = Math.sin(t * Math.PI) * bend + rng.gauss(0, w * 0.05)
+        out.push([top[0] + (to[0] - top[0]) * t + sag, top[1] + (to[1] - top[1]) * t])
+      }
+      return [...out, to]
+    }
+    const left = side([x - w, y], w * 0.12)
+    const right = side([x + w, y], -w * 0.12)
+    // The ridge down the middle that the light stops at.
+    const ridge = side([x + w * rng.range(-0.1, 0.2), y], w * 0.06)
+    const snowline = (q: Vec2) => q[1] < y - h * 0.56
+    const cap = h > 3000
+      ? [top, ...right.filter(snowline), ...[...ridge.filter(snowline)].reverse(), ...[...left.filter(snowline)].reverse()]
+      : []
+    return {
+      outline: [...[...left].reverse(), top, ...right],
+      shade: [top, ...right, ...[...ridge].reverse()],
+      snow: cap.length >= 3 ? cap : [],
+    }
+  })
+}
+
+/** An irregular shore round an ellipse. */
+export function lakeShape(spec: LakeSpec, rng: Rng): Vec2[] {
+  const noise2D = createNoise2D(() => rng.next())
+  const steps = 96
+  return Array.from({ length: steps }, (_, i): Vec2 => {
+    const a = (i / steps) * TAU
+    const [c, s] = [Math.cos(a), Math.sin(a)]
+    const k = 1 + noise2D(c * 1.1, s * 1.1) * 0.22 + noise2D(c * 3.2, s * 3.2) * 0.07
+    return [spec.at[0] + c * spec.size[0] * k, spec.at[1] + s * spec.size[1] * k]
+  })
 }
 
 /**
@@ -138,7 +195,7 @@ export function canopyStamps(
 export function farmlandShape(
   spec: RegionSpec,
   coast: Coast,
-  forest: Vec2[],
+  moor: Vec2[],
   rng: Rng,
   scale = 1,
 ): Vec2[][] {
@@ -152,8 +209,8 @@ export function farmlandShape(
     const r = spec.settledRadius * scale * (1 + wobble * 0.22)
     ring.push([c * r, s * r])
   }
-  // Farms stop at the waterline and at the forest edge.
+  // Farms stop at the waterline and at the edge of the moor.
   let pieces = cutOut(ring, coast.sea)
-  pieces = pieces.flatMap((p) => cutOut(p, forest))
+  pieces = pieces.flatMap((p) => cutOut(p, moor))
   return pieces.filter((p) => p.length >= 3)
 }

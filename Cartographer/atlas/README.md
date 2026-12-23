@@ -20,7 +20,7 @@ skia-python pyyaml reportlab`.
 |---|---|
 | `common.py` | Sheet geometry (the same frames as `src/render/print.ts`), colour, noise, Skia helpers |
 | `painter.py` | The paint engine: paper, laying a layer as paint, lettering, label placement, the print grade |
-| `symbols.py` | Trees, firs, cottages, towers, the Castle, ships, the whale, the compass rose, the six emblems |
+| `symbols.py` | Trees, geese, cottages, towers, the Castle, ships, the whale, the compass rose, the six emblems |
 | `furniture.py` | Border, title cartouche, scale bar, plates |
 | `region.py` | The Shire sheet |
 | `city.py` | The City sheet |

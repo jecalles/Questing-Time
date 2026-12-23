@@ -7,8 +7,7 @@ tags: [world-lore, gm-reference, extrapolation]
 
 *The source is the campaign vault that this folder sits in,
 [Questing Time!](../README.md), as built on
-2026-11-25 and brought up to Session Nine (2026-12-07, commit `a41a236`) on
-2026-12-09. This note separates what the vault **states** from what the map
+2026-12-21 (Session Eleven, commit `df3d0f6`). This note separates what the vault **states** from what the map
 **infers**. Nothing here is new lore; where the map had to choose, the choice
 and the reason are written down so that a GM who disagrees can move one thing
 in `data/` and regenerate.*
@@ -37,7 +36,10 @@ with it. It is in the git history if anyone wants it.*
   district's one fence round that depot.
 - The rail lines converge on the **Train Station** and run out radially.
 - The coast is north. **Hamlet** is a long day's walk north-west. The **Sharp
-  Forest** is at the Shire's edge, deeper into the continent.
+  Forest** is a long way west-northwest, in a basin behind a mountain range
+  3,300 m tall. How far, and where it all sits on the continent, is not ruled.
+- A few hours past the last farm, on the road there, giant geese nest by a
+  **lake**.
 - One of the College's six spires — **Evocation's** — faces the Castle, and
   Evocation's hallway runs on to the College's front, where the archway is. The
   **amphitheatre** is Evocation's, by the hallway. Between the College and the
@@ -62,7 +64,10 @@ with it. It is in the git history if anyone wants it.*
 | A third of the old district was ceded | An unlabelled quarter of Red Line streets between the Market and the ring, with Millbank Manor on the line |
 | The City was built over Munchkinland | It is assembled from a dozen old centres, each with its own street grain, rather than grown in rings |
 | Lines run radially and do not connect | Seven lines out of the Station, none meeting another. Hamlet is in the gap between two — the party walked |
-| The coast is north; the Forest is deeper in | The Forest is south, and the river rises on its margin and runs north to the sea |
+| The coast is north | The river rises in the south, on a moor nobody has named, and runs north to the sea |
+| The Forest is a long way west-northwest, over the mountains; the distance is not ruled | Mountains down the western edge, running off the sheet, and a signpost |
+| Giant geese at a lake past the last farm, on the way to the Forest | A lake north-west of Hamlet, between the farms, the coast and the mountains — a guess; the log gives no direction |
+| The College has a mess hall | On the west range, in the grey of the shared ground — a guess |
 
 ## What is deliberately left off
 
@@ -71,4 +76,4 @@ with it. It is in the git history if anyone wants it.*
 - **Old Squishnesta.** Nobody knows what happened to it.
 - **Names for the other towns and villages.** The vault calls Hamlet the only
   named village. They are drawn; they are not named.
-- **The Forest's interior.** The Razor's Edge is as deep as the sheet goes.
+- **The Forest itself**, and the Razor's Edge in it. They are off the sheet.

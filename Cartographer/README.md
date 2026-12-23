@@ -22,14 +22,18 @@ npm run dev
 
 The map follows the campaign vault that this folder sits in,
 [Questing Time!](../README.md), as built on
-2026-11-25 (Session Seven). `data/city.yaml` and `data/region.yaml` each open
+2026-12-21 (Session Eleven). `data/city.yaml` and `data/region.yaml` each open
 with the spatial facts the vault actually states and mark everything else as
 invented. [new-squishnesta-history.md](new-squishnesta-history.md) says how
 those facts were turned into a layout. The short version:
 
-- The coast is **north**, so "deeper in" is south: the **Sharp Forest** is a
-  wall across the south, and the **River Squish** (once Brightwater) rises on
-  its boggy margin and runs north through the City to the sea at **Seaside**.
+- The coast is **north**, so the **River Squish** (once Brightwater) rises on
+  high moor in the south and runs north through the City to the sea at
+  **Seaside**.
+- The **Sharp Forest** is off the sheet, a long way **west-northwest** behind a
+  mountain range. How far is not ruled, so the map draws mountains along its
+  western edge and a signpost, and commits to the direction only. The **giant
+  geese's lake** is on the way.
 - A **scarp** runs through the middle of town. The **Castle** stands on its lip,
   the river goes over it at the **Falls** beside the Castle, and the mouth of
   the **UKaves** is at its foot. The **College** — six spires round one quad —
@@ -189,9 +193,14 @@ along its own bearing, and about what a party covers in a long day. 300,000
 Shire folk across that country is a plausible density for farmland feeding a
 city.
 
-The rest of the compass is *derived*. The coast is north, so the continent's
-interior — where the Sharp Forest is, "deeper in" — is south; and rivers run to
-the sea, so the Squish rises by the Forest and flows north.
+One more bearing came with Session Ten: the Sharp Forest is **west-northwest**,
+"a long way", over the mountains. The rest of the compass is *derived*: rivers
+run to the sea and the sea is north, so the Squish rises in the south.
+
+Until then this map had the Forest across the south, reasoning that "deeper in"
+from a northern coast had to be south. That ground is now an unnamed moor with
+the same outline. The outline stayed because every village and wood is placed by
+a random stream that steps round it; removing it would have moved them all.
 
 Deliberately absent: **Old Squishnesta**. The source says nobody knows its fate
 and some doubt it existed at all. Placing ruins would invent a fact rather than
@@ -350,9 +359,9 @@ bucket count by seven and change nothing else. Measured: 70 -> 107 DOM buckets,
 and pan redraw unchanged. At runtime there is no lighting work at all — the
 colours were computed once. The toggle costs a redraw and nothing more.
 
-Heights are not free invention: the river rises on the Forest's margin in the
-south and reaches the sea in the north, so the land has to fall that way or the
-water runs uphill.
+Heights are not free invention: the river rises on the moor in the south
+and reaches the sea in the north, so the land has to fall that way or the water
+runs uphill.
 
 Light comes from the north-west because that is the cartographic convention —
 the eye reads north-west lighting as raised and anything else as sunken.
@@ -361,7 +370,7 @@ the eye reads north-west lighting as raised and anything else as sunken.
 
 The HUD carries a **Canon labels only** toggle. With it on, the map shows only
 names that appear in the campaign vault — the Castle, the Red Line, the
-Whitecourse, Sharp Forest, Hamlet, Seaside — and hides everything this project
+Whitecourse, the Sharp Forest, Hamlet, Seaside — and hides everything this project
 invented: the names given to unnamed quarters, the market towns, the parishes.
 The vault calls Hamlet "the only named village", so the print sheets are always
 canon-only: every other town and village is drawn, and none is named. It is a label filter, not a generation
@@ -440,12 +449,15 @@ pre-modern city.
   layer order, but nothing models a crossing.
 - **Territory follows the villages.** A district is however much ground its
   nuclei cover; to resize one, move or resize its villages.
-- **Sharp Forest has no interior.** That is deliberate — the source treats its
-  depths as rumour that no character has confirmed, so it stays unmapped.
+- **The Sharp Forest is not drawn.** It is off the sheet, and the vault says
+  where the City, the Shire and the Forest sit on the continent "is not ruled
+  yet". When it is, it wants a continent sheet, not a bigger Shire.
+- **The mountains are symbols, not landform.** The relief shading does not know
+  about them. See `rangePeaks` in `src/generate/terrain.ts`.
 - **Canopy crowns are one size** within a wood. They read well across the region
   but turn into flat blobs at close zoom; they want a finer second layer.
-- **Woodland is unnamed.** Sharp Forest is canon; the scattered woods are
-  implied landscape, deliberately left off the label pass.
+- **Woodland is unnamed.** The scattered woods are implied landscape,
+  deliberately left off the label pass.
 - **Roads do not detour around obstacles.** They meander, but the wander is not
   a response to terrain — a lane will cross a bog as readily as a course will,
   it just does so less straight. Real avoidance needs routing, not noise.
@@ -453,7 +465,7 @@ pre-modern city.
   ink wobble displaces vertices *after* the carving. Sub-pixel at any zoom.
 - **Rivers run where they are told.** Relief is shading from a couple of dozen
   control points, not a surface the water is routed over.
-- **Field strips ignore terrain.** They avoid sea and forest but otherwise sit
+- **Field strips ignore terrain.** They avoid sea, moor and mountains but otherwise sit
   wherever a settlement puts them.
 - **One theme.** `data/theme.json` is swappable but there is only the one.
 - **Bitmap textures.** The paper grain is procedural (`feTurbulence`); no bitmap

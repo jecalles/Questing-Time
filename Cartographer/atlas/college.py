@@ -881,7 +881,7 @@ def trees(p: Painter, L: dict, visible, F: Frame, rng: np.random.Generator) -> N
 
 # --------------------------------------------------------------- lettering --
 
-QUAD_STONE = "#7a7468"   # the Quad belongs to no school
+QUAD_STONE = "#7a7468"   # the Quad and the mess hall belong to no school
 
 
 def marks(sheet: dict, F: Frame, schools: dict) -> list[tuple[dict, int, str, str]]:
@@ -1054,7 +1054,7 @@ def underneath(p: Painter) -> None:
     c = p.letters.c
     draw_text(c, "BENEATH THE COLLEGE", x + w / 2, y + 66 * k, font(F_TITLE, 40 * k), colour="#2a2250", halo=None,
               tracking=3 * k)
-    draw_text(c, "as walked in Sessions Five, Eight and Nine; not to scale", x + w / 2, y + 98 * k,
+    draw_text(c, "as the party walked it, or Martha told it; not to scale", x + w / 2, y + 98 * k,
               font(F_ITALIC, 22 * k), halo=None)
     small = font(F_BOLD, 24 * k)
     note = font(F_ITALIC, 22 * k)
@@ -1078,7 +1078,8 @@ def underneath(p: Painter) -> None:
     draw_text(c, "a stair to each school's own", hx, hy + 168 * k, note, halo=None)
     draw_text(c, "Conjuration's: trapped things", hx, hy + 192 * k, note, halo=None)
 
-    # Reception, down the stairs, along the numbered hall, to Thornbush's room.
+    # Reception, down the stairs, along the numbered hall, to what was
+    # Thornbush's office until he was removed.
     rx, ry = x + 268 * k, y + 150 * k
     ev = top[0]
     c.drawLine(*ev, rx - 6 * k, ry + 10 * k, stroke(INK, 2 * k, dash=(6 * k, 5 * k)))
@@ -1101,6 +1102,17 @@ def underneath(p: Painter) -> None:
             c.drawLine(tx + 2 * k, hy2 + 9 * k, tx + 50 * k, hy2 + 25 * k, stroke("#c0392b", 2.4 * k))
             c.drawLine(tx + 2 * k, hy2 + 25 * k, tx + 50 * k, hy2 + 9 * k, stroke("#c0392b", 2.4 * k))
     draw_text(c, "the numbered hall", rx + 135 * k, hy2 + 58 * k, note, halo=None)
+    # The tube room, on the same floor: every chit in the College runs through.
+    bx, by = rx + 20 * k, hy2 + 74 * k
+    c.drawLine(rx + 47 * k, hy2 + 34 * k, rx + 47 * k, by, stroke(INK, 2 * k, dash=(5 * k, 4 * k)))
+    c.drawRect(skia.Rect.MakeXYWH(bx, by, 112 * k, 34 * k), fill("#fbf3dc"))
+    c.drawRect(skia.Rect.MakeXYWH(bx, by, 112 * k, 34 * k), ink)
+    draw_text(c, "tube room", bx + 56 * k, by + 24 * k, small, halo=None)
+    for i in range(4):
+        px = bx + (17 + i * 26) * k
+        c.drawLine(px, by + 35 * k, px, by + (50 + (i % 2) * 8) * k, stroke("#8a5a2c", 6 * k))
+        c.drawLine(px, by + 35 * k, px, by + (50 + (i % 2) * 8) * k, stroke("#e0a85a", 2.4 * k))
+    draw_text(c, "chits, by tube", bx + 56 * k, by + 82 * k, note, halo=None)
     tx, ty = rx + 238 * k, hy2 - 22 * k
     c.drawRect(skia.Rect.MakeXYWH(tx, ty, 86 * k, 78 * k), fill("#fbf3dc"))
     c.drawRect(skia.Rect.MakeXYWH(tx, ty, 86 * k, 78 * k), ink)
@@ -1108,7 +1120,7 @@ def underneath(p: Painter) -> None:
     for i in range(3):
         c.drawRect(skia.Rect.MakeXYWH(tx + 8 * k + i * 24 * k, ty + 6 * k, 18 * k, 12 * k), stroke(INK, 1.4 * k))
     draw_text(c, "Thornbush's", tx + 43 * k, ty + 96 * k, small, halo=None)
-    draw_text(c, "room", tx + 43 * k, ty + 118 * k, small, halo=None)
+    draw_text(c, "old office", tx + 43 * k, ty + 118 * k, small, halo=None)
     # The metal-framed door, and the stair that takes hours.
     dx, dy = tx + 43 * k, ty + 130 * k
     c.drawRect(skia.Rect.MakeXYWH(dx - 12 * k, dy, 24 * k, 12 * k), fill("#6f7480"))
@@ -1237,7 +1249,7 @@ def panel(p: Painter, sheet: dict, schools: dict, keyed: list) -> None:
     y += 3 * 44 * k
     sx_ = x0 + pad
     marker(c, sx_ + 14 * k, y + 8 * k, 0, u, r=14 * k, shape="circle", colour=QUAD_STONE)
-    draw_text(c, "the Quad, everyone's", sx_ + 40 * k, y + 18 * k, fo, colour="#4a3a2a", halo=None, align="left")
+    draw_text(c, "shared by all six", sx_ + 40 * k, y + 18 * k, fo, colour="#4a3a2a", halo=None, align="left")
     y += 10 * k
 
     # Scale, in the feet the table uses and the metres the map is drawn in.

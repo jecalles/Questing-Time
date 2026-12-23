@@ -75,6 +75,21 @@
       "stroke": "#2f5430",
       "width": 0.3
     },
+    "moor": {
+      "fill": "#8c9563",
+      "stroke": "none"
+    },
+    "peak": {
+      "fill": "#b9ab8d",
+      "stroke": "#4a3b29",
+      "width": 0.6
+    },
+    "peak-shade": {
+      "fill": "#82755f"
+    },
+    "peak-snow": {
+      "fill": "#fbfaf4"
+    },
     "candy": {
       "fill": "#c77aa8",
       "stroke": "#8a3f6e",

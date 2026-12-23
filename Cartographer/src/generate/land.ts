@@ -51,7 +51,7 @@ function canopyOutline(at: Vec2, radius: number, rng: Rng): Vec2[] {
 
 /**
  * Scatter woods across the poorer ground. Managed woodland, coppice and waste —
- * the bits of a parish nobody could plough — rather than more Sharp Forests.
+ * the bits of a parish nobody could plough — not forest.
  */
 export function scatterWoods(
   land: Land,

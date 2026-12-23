@@ -4,8 +4,9 @@
  * The City has no walls and no border, so this is not a second map: it is the
  * same coordinate space carried outward until it reaches the sea. The City's
  * arterials become country lanes, its density falloff keeps going as farmland
- * thinning out, and the river it straddles rises on the Sharp Forest's boggy
- * margin in the south and ends in an estuary on the one northern coast.
+ * thinning out, and the river it straddles rises on the boggy moor in the south
+ * and ends in an estuary on the one northern coast. West-northwest are the
+ * mountains, and the Sharp Forest a long way past them: off the map.
  */
 
 import type { Feature, RegionSpec, Vec2, Waypoint } from '../types'
@@ -13,7 +14,7 @@ import { makeRng, type Rng } from './rng'
 import { centroid, dist, pointInPolygon, polyArea, polygonArea, spline, thicken } from './geometry'
 import { makeRoughen } from './rough'
 import {
-  canopyStamps, farmlandShape, forestShape, shallowsBand, type Coast,
+  farmlandShape, lakeShape, moorShape, rangeDepth, rangePeaks, shallowsBand, type Coast,
 } from './terrain'
 import { populate, settlementBuildings, type Settlement } from './settlements'
 import { makeLand, plantWood, scatterWoods } from './land'
@@ -73,7 +74,7 @@ function toSea(line: Vec2[], coast: Coast | undefined, overrun = 2): Vec2[] {
   return line
 }
 
-/** Source on the Forest's margin, estuary at the sea — widening all the way. */
+/** Source on the moor, estuary at the sea — widening all the way. */
 export function buildRiver(spec: RegionSpec, coast?: Coast): River {
   const control: Vec2[] = [...spec.river.approach]
 
@@ -200,6 +201,11 @@ export interface RegionResult {
   extent: number
 }
 
+const centroidOf = (pts: Vec2[]): Vec2 => [
+  pts.reduce((a, p) => a + p[0], 0) / pts.length,
+  pts.reduce((a, p) => a + p[1], 0) / pts.length,
+]
+
 export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResult {
   const rng = makeRng(spec.seed)
   const rough = makeRoughen(rng.fork('ink'), 0.0022)
@@ -208,7 +214,16 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
 
   // ------------------------------------------------------------------ land --
   const coast = ctx.coast
-  const forest = forestShape(spec.forest, rng.fork('forest'))
+  // The fork keeps its old name, so the outline and all it shapes are unchanged.
+  const moor = moorShape(spec.moor, rng.fork('forest'))
+  const lakes = spec.lakes.map((lake) => ({ lake, shore: lakeShape(lake, rng.fork(`lake:${lake.id}`)) }))
+  // Mountains and lakes take whatever would have stood on them. Tested after
+  // each thing is placed, never while placing it: the scatter draws from one
+  // stream, and a candidate refused early moves every one that follows.
+  const cleared = (p: Vec2, room = 0): boolean =>
+    spec.ranges.some((r) => rangeDepth(p, r) < 1.15 + room) ||
+    lakes.some(({ lake }) =>
+      Math.hypot((p[0] - lake.at[0]) / lake.size[0], (p[1] - lake.at[1]) / lake.size[1]) < 1.35 + room)
 
   // Outermost and faintest first, so the tone steps up toward the settled core
   // and the Shire has no edge to it — only a place where it stops being obvious.
@@ -218,7 +233,7 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
     [1.08, 'farmland-inner'],
   ]
   for (const [scale, style] of HALOS) {
-    for (const piece of farmlandShape(spec, coast, forest, rng.fork(`halo:${style}`), scale)) {
+    for (const piece of farmlandShape(spec, coast, moor, rng.fork(`halo:${style}`), scale)) {
       features.push({
         layer: 'farmland', kind: 'polygon',
         points: rough.ring(piece, ROUGH.farmland.amp * 1.4, ROUGH.farmland.step * 1.5),
@@ -229,7 +244,7 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
     }
   }
 
-  const farmland = farmlandShape(spec, coast, forest, rng.fork('farmland'))
+  const farmland = farmlandShape(spec, coast, moor, rng.fork('farmland'))
   for (const piece of farmland) {
     features.push({
       layer: 'farmland', kind: 'polygon',
@@ -239,15 +254,20 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
   }
 
   features.push({
-    layer: 'forest', kind: 'polygon',
-    points: rough.ring(forest, ROUGH.forest.amp, ROUGH.forest.step),
-    style: 'forest', name: spec.forest.name, shade: relief.shadeAt(spec.forest.at),
+    layer: 'farmland', kind: 'polygon',
+    // Heath gives out gradually; the fine octave that shaped it is for trees.
+    points: moor.filter((_, i) => i % 8 === 0).map((_, i, ring) => {
+      const near = [-2, -1, 0, 1, 2].map((k) => ring[(i + k + ring.length) % ring.length])
+      return centroidOf(near)
+    }),
+    style: 'moor',
   })
-  for (const crown of canopyStamps(forest, 620, rng.fork('canopy'), spec.extent * 1.05)) {
-    features.push({
-      layer: 'canopy', kind: 'polygon', points: crown,
-      style: 'canopy', minZoom: REGION_LOD.canopy,
-    })
+  for (const range of spec.ranges) {
+    for (const peak of rangePeaks(range, rng.fork(`range:${range.id}`))) {
+      features.push({ layer: 'peak', kind: 'polygon', points: peak.outline, style: 'peak' })
+      features.push({ layer: 'peak', kind: 'polygon', points: peak.shade, style: 'peak-shade' })
+      if (peak.snow.length) features.push({ layer: 'peak', kind: 'polygon', points: peak.snow, style: 'peak-snow' })
+    }
   }
 
   // ----------------------------------------------------------------- water --
@@ -296,6 +316,9 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
       style: 'water',
     })
   }
+  for (const { shore } of lakes) {
+    features.push({ layer: 'water', kind: 'polygon', points: shore, style: 'lake' })
+  }
   const crossings = crossingPoints(streams, 2600, rng.fork('fords'))
 
   const nearWater = (p: Vec2) => streams.some((st) => st.line.some((q) => dist(q, p) < 700))
@@ -309,12 +332,12 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
     spec.woods,
     (p) =>
       pointInPolygon(p, coast.sea) ||
-      pointInPolygon(p, forest) ||
+      pointInPolygon(p, moor) ||
       Math.hypot(p[0], p[1]) < 2600 ||
       nearWater(p) ||
       nearGrove(p),
     rng.fork('woods'),
-  )
+  ).filter((w) => !cleared(centroid(w.outline)))
   for (const { g, wood } of groves) {
     features.push({
       layer: 'forest', kind: 'polygon',
@@ -371,7 +394,7 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
 
   const { settlements, lanes } = populate(
     { ...spec, settlements: authoredSettlements },
-    coast, forest, land, streams, crossings, ctx.exits, places, rng.fork('settle'),
+    coast, moor, land, streams, crossings, ctx.exits, places, rng.fork('settle'),
   )
 
   for (const l of lanes) {
@@ -490,7 +513,7 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
     ...woods.map((w) => w.outline),
     ...groves.map(({ wood }) => wood.outline),
     ctx.waters.river.band,
-    forest,
+    moor,
     coast.sea,
   ]
   for (const piece of farmland) {
@@ -515,11 +538,13 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
         // Poor ground is not ploughed. Leaving it unfielded is what puts belts
         // of rough grazing between the arable, instead of one uniform quilt.
         if (!frng.chance((0.25 + q * 0.85) * worked)) continue
+        const crop = frng.pick(q > 0.55 ? ARABLE : GRAZING)
+        if (cleared(here)) continue
         fieldCount++
         features.push({
           layer: 'field', kind: 'polygon',
           points: rough.ring(field, ROUGH.field.amp, ROUGH.field.step),
-          style: frng.pick(q > 0.55 ? ARABLE : GRAZING), minZoom: REGION_LOD.canopy,
+          style: crop, minZoom: REGION_LOD.canopy,
           shade: relief.shadeAt(here),
         })
       }
@@ -575,15 +600,23 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
     })
   }
 
-  // Area names: no dot, because there is no point they mark.
-  const forestLabel: Vec2 = [
-    spec.forest.at[0] * 0.02,
-    Math.min(spec.extent * 0.8, spec.forest.at[1] - spec.forest.radius * 0.84),
-  ]
-  features.push({
-    layer: 'landmark', kind: 'point', points: [forestLabel],
-    style: 'landmark', name: spec.forest.name, minZoom: 0, canon: true, rank: 'area',
-  })
+  // The story's lakes have no names of their own, only what was met there.
+  for (const { lake } of lakes) {
+    if (!lake.label) continue
+    features.push({
+      layer: 'landmark', kind: 'point', points: [lake.at],
+      style: 'landmark', name: lake.label, kindHint: 'lake', minZoom: 0, canon: true,
+    })
+  }
+  // A signpost names what lies off the sheet, and `along` is the way it points.
+  for (const s of spec.signposts) {
+    const a = (s.bearing * Math.PI) / 180
+    const tip: Vec2 = [s.at[0] + Math.sin(a) * 3000, s.at[1] - Math.cos(a) * 3000]
+    features.push({
+      layer: 'landmark', kind: 'point', points: [s.at], along: [s.at, tip],
+      style: 'landmark', name: `To the ${s.name}`, kindHint: 'signpost', minZoom: 0, canon: true,
+    })
+  }
   // The river is named twice: once in the lower valley, once above the City.
   const riverLine = ctx.waters.river.line
   // By distance, not by vertex: the vertices crowd together in the City, and a

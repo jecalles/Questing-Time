@@ -3,7 +3,7 @@
 #
 # SOURCE
 #   The campaign vault this folder sits in (the parent folder), as built on
-#   2026-12-07 (Session Nine, commit a41a236). The shapes come from
+#   2026-12-21 (Session Eleven and Alistrassa's side session, commit df3d0f6). The shapes come from
 #   `data/city.yaml` (the College's ring, wing and amphitheatre; the Castle) and
 #   the generated town around them, so this sheet and the City sheet agree.
 #
@@ -23,17 +23,17 @@
 #   coordinate, as in city.yaml.
 
 title: College of Mages
-subtitle: and the Castle on the hill, as the party knows them after Session Nine
+subtitle: and the Castle on the hill, as the party left them in Session Eleven
 
 # The six schools, corner by corner as city.yaml lists them. Colours are the
 # wing's on this sheet; `note` is what the vault says is there.
 schools:
   Evocation:     { colour: "#e2562b", note: "fire; Dean Victoria Ashburne" }
   Restoration:   { colour: "#4fa96a", note: "the clinic, and the Chair's study" }
-  Conjuration:   { colour: "#8a4fc4", note: "dungeons underneath" }
+  Conjuration:   { colour: "#8a4fc4", note: "an arena, and dungeons underneath" }
   Abjuration:    { colour: "#2f86c8", note: "the calmest room in the College" }
   Transmutation: { colour: "#d39a1c", note: "laboratories and furnaces" }
-  Divination:    { colour: "#33478f", note: "not yet walked" }
+  Divination:    { colour: "#33478f", note: "lamps, plants and incense" }
 
 key:
   - section: The College
@@ -48,10 +48,16 @@ key:
   - { name: Clinic, note: "Tim Aboul; surgery above", polar: [102, 42] }
   - { name: Dean's study, note: "up the spire; the dead wizard's library", polar: [138, 60] }
   - { name: Fey wellspring, note: "under the spire", polar: [116, 60] }
+  - { name: Arena, note: "larger than the room it is in; Fillibus", polar: [103, 104] }
   - { name: Writing room, note: "couches, tea, Snarfa's desk", polar: [102, 164] }
   - { name: Library, note: "where the lights went out", polar: [102, 196] }
   - { name: Alistrassa's rooms, note: "her office, upstairs", polar: [127, 180] }
+  # Shared by everyone, so it takes the Quad's grey, not a school's colour. The
+  # vault says only that the College has one, and that it was empty.
+  - { name: Mess hall, note: "mind the tea", polar: [102, 222], colour: "#7a7468", guess: true }
   - { name: Laboratories, note: "glass furnaces, a tool shop", polar: [103, 256] }
+  - { name: Front desk, note: "Lartha", polar: [102, 284] }
+  - { name: Hall of lamps, note: "Mirrorstone, and her mirror", polar: [127, 300] }
   - { name: Stone plug, note: "Ra's beam; what is left of Bob", polar: [52, 90] }
   - section: The Castle
     mark: shield

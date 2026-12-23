@@ -56,7 +56,7 @@ export function sheetFor(id: string, ir: MapIR, size: 'letter' | 'tabloid' = 'le
   const two = size === 'tabloid'
   if (id === 'region') {
     // Portrait, because the Shire's story runs north to south: the sea, the
-    // coast, the farm country, the City, the farms giving out, the Forest.
+    // coast, the farm country, the City, the farms giving out, the moor.
     //
     // On two pages there is a seam across the middle; the frame is set so that
     // it falls in open farm country six kilometres north of the City.
@@ -66,7 +66,7 @@ export function sheetFor(id: string, ir: MapIR, size: 'letter' | 'tabloid' = 'le
     return {
       id: 'region',
       title: 'Squishnestashire',
-      subtitle: 'The Shire, from the northern coast to the Sharp Forest',
+      subtitle: 'The farm country round the City, out to one northern coast',
       frame: { min: [-width / 2, -47900], max: [width / 2, -47900 + height] },
       inches,
       scaleBar: 10000,

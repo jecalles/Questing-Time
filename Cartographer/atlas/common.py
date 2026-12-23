@@ -106,7 +106,7 @@ class Sheet:
         # down less than that, because it still has to be read.
         self.u = dpi / 300.0 * (1.0 if two_page else 0.8)
         if kind == "region":
-            # Portrait: the sea at the top, the Forest at the bottom.
+            # Portrait: the sea at the top, the moor at the bottom.
             self.inches = (11, 17) if two_page else (8.5, 11)
             h = 84000.0
             w = h * self.inches[0] / self.inches[1]

@@ -1,7 +1,7 @@
 """Squishnestashire: the regional sheet.
 
 Painted back to front, the way it would be by hand: the land, the fields on
-it, the sea, the waters, the woods, the roads and rails, the places, and last
+it, the mountains, the sea, the waters, the woods, the roads and rails, the places, and last
 the lettering.
 
 The weights here answer the first proofs. At this scale a real road is a
@@ -24,7 +24,7 @@ from .common import (
     font, mix, offset_line, path_of, polyline_length, resample, ribbon, rgb, shade, smooth_line,
     smooth_path, soft, stroke, text_width,
 )
-from .furniture import border, plate, rose, scale_bar, title_plate
+from .furniture import _wrap, border, plate, rose, scale_bar, title_plate
 from .painter import (
     Painter, bow, claim_run, draw_text, draw_text_on, place_label, run_is_free,
 )
@@ -107,6 +107,31 @@ def paint(ir: dict, dpi: int = 300, seed: int = 11, size: str = "letter") -> Pai
     p.canvas = wild * (1 - m[..., None]) + land * m[..., None]
     del settled, land, wild
 
+    # The moor the Squish rises on: heath, with the wet showing through it.
+    Lm = p.layer()
+    moor = next((f for f in L.get("farmland", []) if f["style"] == "moor"), None)
+    if moor is not None:
+        moor_px = px_of(moor)
+        Lm.c.drawPath(smooth_path(moor_px, True), fill("#ffffff"))
+        m = blur(Lm.arr[..., 3].astype(np.float32) / 255, 26 * u)[..., None] * 0.7
+        heath = np.array(rgb("#8a8a4c"), np.float32) * (1 + (p.n_hi - 0.5) * 0.4)[..., None]
+        heath = heath + np.array([0.10, -0.02, 0.09], np.float32) * np.clip((p.n_mid - 0.52) * 5, 0, 1)[..., None]
+        p.canvas = p.canvas * (1 - m) + heath * m
+        del m, heath
+    del Lm
+
+    # The mountains stand on their own rough ground, which fades into the Shire.
+    peaks = L.get("peak", [])
+    rocks = [px_of(f) for f in peaks if f["style"] == "peak"]
+    if rocks:
+        Lm = p.layer()
+        for px in rocks:
+            Lm.c.drawCircle(float(px[:, 0].mean()), float(px[:, 1].max()), 62 * u, fill("#ffffff"))
+        m = blur(Lm.arr[..., 3].astype(np.float32) / 255, 34 * u)[..., None] * 0.62
+        stone = np.array(rgb("#a3946c"), np.float32) * (1 + (p.n_hi - 0.5) * 0.3)[..., None]
+        p.canvas = p.canvas * (1 - m) + stone * m
+        del Lm, m, stone
+
     # ---------------------------------------------------------------- fields --
     Lf = p.layer()
     for f in L.get("field", []):
@@ -161,6 +186,23 @@ def paint(ir: dict, dpi: int = 300, seed: int = 11, size: str = "letter") -> Pai
         p.lay(Lc, grain=0.05)
         del Ls, Lw, Lc
 
+    # ------------------------------------------------------------- mountains --
+    if peaks:
+        Lm = p.layer()
+        c = Lm.c
+        for f in peaks:
+            path = path_of(px_of(f))
+            if f["style"] == "peak":
+                c.drawPath(path, fill(mix("#c0ab84", "#a8987f", rng.random())))
+                c.drawPath(path, stroke(INK, 3.4 * u, jitter=0.7 * u))
+            elif f["style"] == "peak-shade":
+                c.drawPath(path, fill("#5f5570", 0.72))
+            else:
+                c.drawPath(path, fill("#fdfbf4", 0.94))
+                c.drawPath(path, stroke("#6d7690", 1.4 * u, 0.7))
+        p.lay(Lm, mottle=0.14, grain=0.07)
+        del Lm
+
     # ---------------------------------------------------------------- waters --
     Lr = p.layer()
     c = Lr.c
@@ -170,6 +212,12 @@ def paint(ir: dict, dpi: int = 300, seed: int = 11, size: str = "letter") -> Pai
             path = path_of(px_of(f))
             c.drawPath(path, fill(RIVER))
             c.drawPath(path, stroke(RIVER_EDGE, 2.2 * u))
+    lakes = [f for f in L.get("water", []) if f["style"] == "lake"]
+    for f in lakes:
+        path = smooth_path(px_of(f), True)
+        c.drawPath(path, stroke("#e9dca0", 9 * u))
+        c.drawPath(path, fill(RIVER))
+        c.drawPath(path, stroke(RIVER_EDGE, 3.4 * u))
     streams = [f for f in L.get("waterline", [])]
     for f in sorted(streams, key=lambda f: f["style"] == "riverline"):
         px = smooth_line(resample(px_of(f), 9 * u), 2)
@@ -186,16 +234,13 @@ def paint(ir: dict, dpi: int = 300, seed: int = 11, size: str = "letter") -> Pai
 
     # ----------------------------------------------------------------- woods --
     candy = [f for f in L.get("forest", []) if f["style"] == "candy"]
-    forests = sorted((f for f in L.get("forest", []) if f["style"] != "candy"), key=lambda f: -len(f["points"]))
-    sharp = next((f for f in forests if f.get("name")), None)
-    sharp_px = px_of(sharp) if sharp else None
+    forests = [f for f in L.get("forest", []) if f["style"] != "candy"]
     Lw = p.layer()
     for f in forests:
         px = px_of(f)
         if not sh.on_page(px):
             continue
-        is_sharp = f is sharp
-        Lw.c.drawPath(smooth_path(px, True), fill("#1f6a48" if is_sharp else "#3c8f3f"))
+        Lw.c.drawPath(smooth_path(px, True), fill("#3c8f3f"))
     p.lay(Lw, mottle=0.2, wet=0.45, wet_sigma=10, grain=0.06)
     del Lw
     # The Munchkin candy forests: sugar-pink ground under lollipops and gumdrops.
@@ -207,15 +252,6 @@ def paint(ir: dict, dpi: int = 300, seed: int = 11, size: str = "letter") -> Pai
             Lw.c.drawPath(smooth_path(px, True), stroke("#9c2f6a", 3.2 * u, 0.8, jitter=0.8 * u))
     p.lay(Lw, mottle=0.18, wet=0.5, wet_sigma=9, grain=0.06)
     del Lw
-    if sharp is not None:
-        # Deeper in is darker, and no one has drawn it.
-        edge_y = float(np.min(sharp_px[(sharp_px[:, 0] > 0) & (sharp_px[:, 0] < W), 1]))
-        ramp = np.clip((np.arange(H, dtype=np.float32) - edge_y) / max(1.0, H - sh.inset - edge_y), 0, 1)
-        mask = np.zeros((H, W), np.uint8)
-        cv2.fillPoly(mask, [np.round(sharp_px).astype(np.int32)], 255)
-        dark = (ramp[:, None] ** 1.3) * (mask.astype(np.float32) / 255) * 0.34
-        p.canvas *= (1 - dark)[..., None]
-        p.canvas[..., 2] += dark * 0.05
 
     sweets = []
     for f in L.get("canopy", []):
@@ -234,19 +270,12 @@ def paint(ir: dict, dpi: int = 300, seed: int = 11, size: str = "letter") -> Pai
         if cx < -40 or cx > W + 40 or cy < -40 or cy > H + 40:
             continue
         r = float(np.hypot(px[:, 0] - cx, px[:, 1] - cy).mean())
-        inside = sharp_px is not None and cv2.pointPolygonTest(sharp_px, (cx, cy), False) >= 0
-        crowns.append((cy, cx, r, inside))
+        crowns.append((cy, cx, r))
     crowns.sort()
     Lt = p.layer()
-    for cy, cx, r, inside in crowns:
-        if inside:
-            depth = np.clip((cy - edge_y) / max(1.0, H - edge_y), 0, 1) if sharp is not None else 0
-            green = mix(mix("#23875a", "#35a064", rng.random()), "#14504a", depth * 0.7)
-            sym.fir(Lt.c, cx + rng.uniform(-3, 3) * u, cy + r * 0.9, r * rng.uniform(1.5, 1.9),
-                    r * rng.uniform(2.7, 3.3), rng, green=green, ink_w=1.5 * u)
-        else:
-            green = mix("#3f9a3a", "#6fbf3f", rng.random())
-            sym.tree(Lt.c, cx, cy, r * rng.uniform(0.95, 1.15), rng, green=green, ink_w=1.6 * u)
+    for cy, cx, r in crowns:
+        green = mix("#3f9a3a", "#6fbf3f", rng.random())
+        sym.tree(Lt.c, cx, cy, r * rng.uniform(0.95, 1.15), rng, green=green, ink_w=1.6 * u)
     p.lay(Lt, mottle=0.06, grain=0.05)
     del Lt
     Lt = p.layer()
@@ -260,7 +289,29 @@ def paint(ir: dict, dpi: int = 300, seed: int = 11, size: str = "letter") -> Pai
         r = float(np.hypot(px[:, 0] - cx, px[:, 1] - cy).mean())
         p.labels.keep_clear(cx, cy, r * 0.9)
 
-    # Bog, where the Squish rises on the Forest's margin.
+    # The goose lake: ripples, reeds round the shore, and the geese.
+    for f in lakes:
+        px = px_of(f)
+        cx, cy = px.mean(0)
+        hw, hh = np.ptp(px[:, 0]) / 2, np.ptp(px[:, 1]) / 2
+        Lg = p.layer()
+        for dx, dy in ((-0.45, -0.3), (0.3, -0.42), (0.02, 0.05), (-0.3, 0.5), (0.5, 0.3)):
+            sym.waves(Lg.c, cx + dx * hw, cy + dy * hh, 10 * u, a=0.8, width=2.2 * u)
+        for q in px[::7]:
+            sym.marsh(Lg.c, q[0] + (q[0] - cx) * 0.1, q[1] + (q[1] - cy) * 0.12, 9 * u, rng, colour="#1f5a3a")
+        sym.goose(Lg.c, cx - hw * 0.7, cy + hh * 0.7, 104 * u, 1)
+        sym.goose(Lg.c, cx + hw * 0.72, cy + hh * 0.95, 122 * u, -1)
+        p.lay(Lg, grain=0.04)
+        p.labels.keep_clear(cx, cy, hw)
+
+    # Bog on the moor, thickest where the Squish rises.
+    if moor is not None:
+        Lb = p.layer()
+        for _ in range(900):
+            x, y = rng.uniform(sh.inset, W - sh.inset), rng.uniform(H * 0.72, H - sh.inset)
+            if cv2.pointPolygonTest(moor_px, (float(x), float(y)), True) > 18 * u and rng.random() < 0.3:
+                sym.marsh(Lb.c, x, y, rng.uniform(8, 13) * u, rng, colour="#3f5a34")
+        p.lay(Lb, opacity=0.8, grain=0.05)
     river = next((f for f in streams if f["style"] == "riverline"), None)
     if river is not None:
         Lb = p.layer()
@@ -383,40 +434,13 @@ def paint(ir: dict, dpi: int = 300, seed: int = 11, size: str = "letter") -> Pai
         for i in range(6):
             a, d = i / 6 * math.tau + rng.uniform(-0.3, 0.3), rng.uniform(52, 92) * u
             sym.sparkle(Lp.c, x + math.cos(a) * d, y + math.sin(a) * d * 0.75, rng.uniform(5, 8) * u)
-    # Deep in the Forest, things hum and glow. Travellers' tales.
-    for _ in range(9):
-        x, y = rng.uniform(sh.inset + 60 * u, W - sh.inset - 60 * u), H - sh.inset - rng.uniform(16, 120) * u
-        sym.sparkle(Lp.c, x, y, rng.uniform(6, 11) * u, colour="#8ff3ee", a=0.85)
     p.lay(Lp)
     del Lp
-
-    # Razor's Edge: a thousand feet, in thin waterfalls, into mist.
-    if "Razor's Edge" in marks:
-        x, y = marks["Razor's Edge"]
-        Le = p.layer()
-        c = Le.c
-        xs = np.linspace(x - 210 * u, x + 210 * u, 34)
-        lip = np.stack([xs, y + np.sin(np.linspace(0, 5, 34)) * 9 * u + rng.normal(0, 3 * u, 34)], 1)
-        c.drawPath(path_of(np.concatenate([lip, lip[::-1] + [0, 70 * u]])), fill("#0b2622", 0.85))
-        for i, q in enumerate(lip):
-            ln = (62 if i % 2 else 34) * u * math.sin((i + 0.5) / 34 * math.pi) ** 0.5
-            c.drawLine(q[0], q[1], q[0] + rng.normal(0, 2 * u), q[1] + ln, stroke("#c9d8c4", 1.8 * u, 0.7))
-        for fx in (0.22, 0.47, 0.71):
-            q = lip[int(fx * 33)]
-            c.drawLine(q[0], q[1], q[0], q[1] + 74 * u, stroke("#f2fbfa", 4.2 * u, 0.95))
-        c.drawPath(path_of(lip, False), stroke("#f1e8cf", 4.4 * u))
-        c.drawPath(path_of(lip, False), stroke(INK, 1.6 * u))
-        p.lay(Le)
-        Lm = p.layer()
-        Lm.c.drawOval(skia.Rect.MakeLTRB(x - 210 * u, y + 66 * u, x + 210 * u, y + 104 * u),
-                      soft(fill("#dff3ee", 0.5), 14 * u))
-        p.lay(Lm)
-        p.labels.keep_clear(x, y + 30 * u, 60 * u)
 
     # ------------------------------------------------------------- furniture --
     wx0, wy0, wx1, wy1 = sh.window()
     th = title_plate(p, wx0 + 40 * u, wy0 + 40 * u, 1330 * u, "Squishnestashire",
-                     "The Shire, from the northern coast to the Sharp Forest", size=122)
+                     "The farm country round the City, out to one northern coast", size=122)
     # Whales, because the coast goes whaling.
     Ld = p.layer()
     sym.whale(Ld.c, wx0 + 1700 * u, wy0 + 360 * u, 44 * u)
@@ -432,12 +456,12 @@ def paint(ir: dict, dpi: int = 300, seed: int = 11, size: str = "letter") -> Pai
     border(p, "vine")
 
     # -------------------------------------------------------------- lettering --
-    letter(p, L, marks, river, highs, sharp_px)
+    letter(p, L, marks, river, highs)
     return p
 
 
 def legend(p: Painter, x: float, bottom: float) -> None:
-    """The key, bottom left, over forest nobody has mapped anyway."""
+    """The key, bottom left, over moor nobody has mapped anyway."""
     u = p.u
     rows = ["Rail line and depot", "High road", "Lane", "Market town", "Village", "Munchkin candy forest"]
     w, rh = 660 * u, 62 * u
@@ -475,7 +499,7 @@ def legend(p: Painter, x: float, bottom: float) -> None:
         draw_text(c, row, x + 224 * u, cy + 13 * u, f, halo=None, align="left")
 
 
-def letter(p: Painter, L: dict, marks: dict, river, highs, sharp_px) -> None:
+def letter(p: Painter, L: dict, marks: dict, river, highs) -> None:
     sh, u = p.sh, p.u
     c = p.letters.c
     W, H = sh.W, sh.H
@@ -489,17 +513,36 @@ def letter(p: Painter, L: dict, marks: dict, river, highs, sharp_px) -> None:
     plate(p, bx, by, tw + 92 * u, 128 * u, notch=22 * u)
     draw_text(c, name, cx, by + 96 * u, f, colour="#3a1208", halo=None, tracking=6 * u)
 
-    # Sharp Forest, large, on a slow curve through the trees.
-    if sharp_px is not None:
-        f = font(F_TITLE, 150 * u)
-        y = H - sh.inset - 250 * u
-        line = bow(W * 0.36, y, W * 0.86, y - 30 * u, 44 * u)
-        cs = draw_text_on(c, "SHARP FOREST", line, f, colour="#f6efc9", halo="#0b241d",
-                          halo_w=20 * u, halo_a=0.9, tracking=30 * u)
-        claim_run(p, cs, 150 * u)
+    # What lies off the sheet: its name, how far, and an arrow the way it lies.
+    spec = yaml.safe_load((ROOT / "data" / "region.yaml").read_text())
+    for post in spec.get("signposts", []):
+        x, y = sh.p(post["at"])
+        fs, ft, fn = font(F_BOLD_ITALIC, 46 * u), font(F_TITLE, 78 * u), font(F_BOLD_ITALIC, 36 * u)
+        words = post["name"].upper().split(" ")
+        rows = [("to the", fs, 0)] + [(t, ft, 4 * u) for t in words]
+        rows += [(t, fn, 0) for t in _wrap(post.get("note", ""), fn, 300 * u)]
+        top = y
+        wide = max(text_width(t, f, k) for t, f, k in rows)
+        # The two-page sheet shows less of the west: bring the arrow in with it.
+        x = max(x, sh.window()[0] + wide / 2 + 170 * u)
+        for t, f, k in rows:
+            y += f.getSize() * (0.98 if f is ft else 1.1) + (6 * u if f is fn else 0)
+            draw_text(c, t, x, y, f, colour="#0f3d2e", halo=PAPER_LIGHT, halo_w=16 * u, tracking=k)
+        p.labels.claim((x - wide / 2, top, x + wide / 2, y + 10 * u))
+        a = math.radians(post["bearing"])
+        d = np.array([math.sin(a), -math.cos(a)])
+        n = np.array([-d[1], d[0]])
+        tail = np.array([x - wide / 2 - 12 * u, top + 118 * u])
+        tip = tail + d * 150 * u
+        shaft = np.array([tail + n * 5 * u, tip - d * 44 * u + n * 11 * u, tip - d * 52 * u + n * 32 * u, tip,
+                          tip - d * 52 * u - n * 32 * u, tip - d * 44 * u - n * 11 * u, tail - n * 5 * u])
+        path = path_of(shaft.astype(np.float32))
+        c.drawPath(path, stroke(PAPER_LIGHT, 15 * u, 0.93))
+        c.drawPath(path, fill("#1f7a55"))
+        c.drawPath(path, stroke(INK, 3.4 * u))
 
     # Named places.
-    order = [("Seaside", 76, "N"), ("Hamlet", 70, "W"), ("Squirrel Tree", 56, "E"), ("Razor's Edge", 60, "N")]
+    order = [("Seaside", 76, "N"), ("Hamlet", 70, "W"), ("Squirrel Tree", 56, "E"), ("Giant Geese", 50, "S")]
     for name, size, prefer in order:
         if name not in marks:
             continue

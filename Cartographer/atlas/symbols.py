@@ -94,40 +94,44 @@ def candy_tree(c: skia.Canvas, x: float, y: float, r: float, rng: np.random.Gene
         c.drawPath(drop, stroke(INK, ink_w))
 
 
-def fir(c: skia.Canvas, x: float, y: float, w: float, h: float, rng: np.random.Generator,
-        green="#1f6b4a", ink_w: float = 1.2) -> None:
-    """A conifer in elevation: the Sharp Forest is sharp."""
-    tiers = 3
-    left, right = skia.Path(), skia.Path()
-    whole = skia.Path()
-    whole.moveTo(x, y - h)
-    pts_r, pts_l = [], []
-    for i in range(1, tiers + 1):
-        t = i / tiers
-        ww = w * 0.5 * t * (1 + rng.uniform(-0.12, 0.12))
-        yy = y - h + h * t
-        pts_r += [(x + ww, yy), (x + ww * 0.52, yy - h * 0.045)]
-        pts_l += [(x - ww, yy), (x - ww * 0.52, yy - h * 0.045)]
-    pts_r[-1] = (x, y)
-    pts_l[-1] = (x, y)
-    for q in pts_r:
-        whole.lineTo(*q)
-    for q in reversed(pts_l[:-1]):
-        whole.lineTo(*q)
-    whole.close()
-    c.drawPath(whole, fill(green))
-    # Lit side.
-    left.moveTo(x, y - h)
-    for q in pts_l:
-        left.lineTo(*q)
-    left.close()
-    c.drawPath(left, fill(shade(green, 1.34), 0.85))
-    right.moveTo(x, y - h)
-    for q in pts_r:
-        right.lineTo(*q)
-    right.close()
-    c.drawPath(right, fill(shade(green, 0.7), 0.6))
-    c.drawPath(whole, stroke(shade(green, 0.3), ink_w, 0.95))
+def goose(c: skia.Canvas, x: float, y: float, s: float, facing: int = 1) -> None:
+    """A giant goose, standing. (x, y) is between its feet; `s` is its height.
+    Eleven to fourteen feet tall, with a serrated bill."""
+    c.save()
+    c.translate(x, y)
+    c.scale(facing * s, s)
+    ink = stroke(INK, 0.045)
+    for dx in (-0.1, 0.08):
+        c.drawLine(dx, -0.2, dx, 0.0, stroke("#d9741a", 0.055))
+        c.drawLine(dx, 0.0, dx + 0.1, 0.0, stroke("#d9741a", 0.055))
+    body = skia.Path()
+    body.moveTo(-0.56, -0.5)
+    body.quadTo(-0.36, -0.12, 0.04, -0.16)
+    body.quadTo(0.34, -0.2, 0.3, -0.48)
+    body.quadTo(0.2, -0.66, 0.3, -0.84)
+    body.quadTo(0.36, -1.02, 0.2, -1.02)
+    body.quadTo(0.04, -1.0, 0.09, -0.8)
+    body.quadTo(0.14, -0.62, -0.06, -0.56)
+    body.quadTo(-0.3, -0.52, -0.56, -0.5)
+    body.close()
+    c.drawPath(body, fill("#fbf7ea"))
+    c.drawPath(body, ink)
+    wing = skia.Path()
+    wing.moveTo(-0.46, -0.46)
+    wing.quadTo(-0.1, -0.56, 0.14, -0.42)
+    wing.quadTo(-0.06, -0.24, -0.46, -0.46)
+    wing.close()
+    c.drawPath(wing, fill("#b9b3a4"))
+    c.drawPath(wing, stroke(INK, 0.03))
+    bill = skia.Path()
+    bill.moveTo(0.29, -0.99)
+    for bx, by in ((0.55, -0.9), (0.48, -0.88), (0.45, -0.85), (0.4, -0.87), (0.36, -0.83), (0.3, -0.86)):
+        bill.lineTo(bx, by)
+    bill.close()
+    c.drawPath(bill, fill("#ee8a1c"))
+    c.drawPath(bill, stroke(INK, 0.026))
+    c.drawCircle(0.22, -0.94, 0.026, fill(INK))
+    c.restore()
 
 
 def house(c: skia.Canvas, x: float, y: float, w: float, h: float, roof="#c8402f",
