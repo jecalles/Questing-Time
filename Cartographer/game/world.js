@@ -82,60 +82,60 @@ window.QT_WORLD = (() => {
     merchants: { name: "The Merchants' Guild", kin: [],
       text: "Governs the City's legal trade, such as anyone does." },
     mechanics: { name: 'The Mechanics Guild', kin: ['dwarf'],
-      text: "The Dwarves' guild." },
+      text: "The dwarves' guild. They build and run the trains." },
   };
 
   // Mechanics/Items and Equipment.md for the canon ones. Prices in copper:
   // 1 gold = 10 silver = 1,000 copper.
   const items = {
     stick: { name: 'Walking stick', kind: 'weapon', made: true,
-      text: 'Short-ranged melee weapon, bludgeoning. Armed, so no disadvantage on the swing.' },
+      text: 'A weapon for fighting up close. With it, you don\'t have disadvantage when you swing.' },
     map: { learn: ['maps'], name: 'Official map', kind: 'gear', price: 50, made: true,
       text: 'The Shire on one side and the City on the other. "Complete and correct." Press M, or the Map button, to open it.' },
     lantern: { name: 'Lantern', kind: 'gear', price: 200, made: true,
-      text: 'Light is one of the ways out of a swarm. Lighting it is your object interaction.' },
+      text: 'You can see in the dark with it. In a fight, lighting it\'s one way to get out of a swarm.' },
     sunglasses: { name: 'Sunglasses', kind: 'gear', price: 100, src: 'Mechanics/Items and Equipment.md#sunglasses',
-      text: 'Tinted lenses. Unremarkable to anyone who is not a cave dweller.' },
+      text: 'Tinted lenses. They only make a difference if you come from a cave.' },
     giggle: { name: 'Giggle Juice', kind: 'candy', price: 20, src: 'Mechanics/Items and Equipment.md#giggle-juice',
-      text: 'A stimulant. Starts as a sugary drink. Only bites on Munchkin blood.' },
+      text: 'A sugary drink that wakes you up. It only has an effect on Munchkin blood.' },
     egg: { name: 'Goose egg', kind: 'job', made: true,
-      text: 'The size of a bucket. Warm, if you keep it inside your coat.' },
+      text: 'It\'s the size of a bucket. It stays warm if you keep it inside your coat.' },
     parcel: { name: 'Butcher\'s parcel', kind: 'job', made: true,
-      text: 'Good meat, in brown paper, with a bow. It will not be good tomorrow.' },
+      text: 'Good meat, in brown paper, with a bow. It won\'t be good tomorrow.' },
     drains: { name: 'Some Drains of the Lower Lawn', kind: 'job', made: true,
-      text: 'Volume two. Not what you asked for. A chit in the front says it is out to F. Sedge.' },
+      text: 'It\'s volume two. It isn\'t the book you asked for. A chit in the front says it\'s on loan to F. Sedge.' },
     quarto: { name: 'A clean quarto', kind: 'job', made: true,
-      text: 'One sheet of good paper, stamped by Procurement. Whatever is written on it will happen, so mind the wording.' },
+      text: 'One big sheet of good paper, stamped by Procurement. Whatever you write on it will happen, so be careful how you word it.' },
     petition: { name: 'Hamlet\'s petition', kind: 'job', made: true,
-      text: 'One sheet. Sixty-one names, eleven crosses and a paw. There is room at the bottom.' },
+      text: 'One sheet of paper, asking for Hamlet to be a township again. It has sixty-one names, eleven crosses and a paw print, and there\'s room for more at the bottom.' },
     oldletters: { name: 'Two old letters', kind: 'job', made: true,
-      text: 'Both stamped NO SUCH LINE. They were in the same pigeonhole for twenty years.' },
+      text: 'They\'re both stamped NO SUCH LINE. They sat in the same pigeonhole for twenty years.' },
     pill: { name: 'A sweet in a twist of paper', kind: 'job', made: true,
-      text: 'It is pressed, not boiled. Lil Mikey says do not. He said it twice.' },
+      text: 'It\'s a pill, made to look like a sweet. Lil Mikey says don\'t eat it. He said it twice.' },
     horn: { name: 'The farmer\'s dinner horn', kind: 'keep', made: true,
-      text: 'It carries a long way. Two geese believe that it means squash.' },
+      text: 'You can hear it a long way off. Two geese believe it means squash.' },
     lamp: { name: 'A College lamp', kind: 'keep', made: true,
-      text: 'One of Divination\'s. It came off a rope with a great many others, and it has a number on it. The number is very long.' },
+      text: 'It\'s one of Divination\'s. It used to hang from the ceiling with a great many others. It has a number on it, and the number\'s very long.' },
     sheet: { name: 'A clean sheet, on a board', kind: 'job', made: true,
-      text: 'For drawing the tunnels on. Under the ground, press M, or the Map button, to see how far you have got.' },
+      text: 'It\'s for drawing the tunnels on. When you\'re in them, press M, or the Map button, to see how much you\'ve drawn.' },
     tortoise: { name: 'A box of straw', kind: 'job', made: true,
-      text: 'KEEP LEVEL. DO NOT KNOCK. Admiral is in it, asleep. He weighs more than you would think.' },
+      text: 'KEEP LEVEL. DO NOT KNOCK. Admiral the tortoise is asleep in it. He weighs more than you\'d think.' },
     ticket: { name: 'A ticket', kind: 'job', made: true,
-      text: 'ONE TORTOISE. ASLEEP. COLLECT IN SPRING. The writing is small, and very square.' },
+      text: 'ONE TORTOISE. ASLEEP. COLLECT IN SPRING. The writing\'s small, and very square.' },
     ring: { name: 'A wedding ring', kind: 'job', made: true,
-      text: 'There is a tag on it. TANNERS, BY THE SECOND GRATE. A LONG TIME AGO.' },
+      text: 'There\'s a tag on it. TANNERS, BY THE SECOND GRATE. A LONG TIME AGO. It has BUCKLE written inside.' },
     receipt: { name: 'A receipt', kind: 'job', made: true,
-      text: 'RECEIVED. It has a number on it, and a very good stamp. It does not say what was received.' },
+      text: 'It says RECEIVED, with a number, and a very good stamp. It doesn\'t say what they received.' },
     specsmoke: { name: 'Spectacles that make it evening', kind: 'job', made: true,
-      text: 'You look at the sun through them. It looks back, and it seems tired.' },
+      text: 'Smoked lenses. Even the sun looks dim through them.' },
     specnear: { name: 'Spectacles that see your nose', kind: 'job', made: true,
-      text: 'You can read the grain in the wood of a table. You cannot find the table.' },
+      text: 'With these on, you can read the grain in the wood of a table. You can\'t find the table.' },
     specfar: { name: 'Spectacles that see the Castle', kind: 'job', made: true,
-      text: 'You can count the tiles on it. You have to hold on to something.' },
+      text: 'With these on, you can count the tiles on the Castle roof. You have to hold on to something.' },
     loupe: { name: 'A glass for one eye', kind: 'keep', made: true,
-      text: 'A loupe, from Ellis. Advantage when you look something over. You will notice things. He said that he was sorry about that.' },
+      text: 'A magnifying glass that fits in one eye, from Ellis. You have advantage when you look something over. He said he was sorry about that.' },
     squash: { name: 'Sack of squash', kind: 'job', made: true,
-      text: 'The one crop the last farm grows. A goose could eat a sack of it, and would like to.' },
+      text: 'It\'s what the last farm grows. A goose could eat a whole sack of it, and would like to.' },
   };
 
   // What you can fight. The dice are the vault's; `tricks` are the game's.
@@ -152,26 +152,26 @@ window.QT_WORLD = (() => {
       name: 'A swarm of toadstools', short: 'The swarm', kind: 'swarm', fx: { start: 'puff', turn: 'puff' },
       dice: { pro: 4, con: 10, int: 6, wis: 8, cha: 20, ins: 12 },
       drop: { at: 3, dice: { pro: 4, con: 8, int: 4, wis: 6, cha: 12, ins: 10 },
-        text: 'Half its bodies are gone. It drops an order.' },
+        text: 'Half the toadstools are gone. The swarm\'s weaker now, and rolls smaller dice.' },
       dead: 5,
       zones: ['By the bar', 'Round the hole'], zone: 1, start: 0,
       scene: { wall: 'wallface', near: 'floor', far: 'floor_broken', prop: 'bigmush', body: 'toadstools' },
-      states: ['Thick on the boards', 'Thinning', 'Thinning', 'Half gone', 'A few left', 'Finished'],
+      states: ['All over the boards', 'Thinning', 'Thinning', 'Half gone', 'Only a few left', 'Finished'],
       throw: { label: 'Throw a tankard' },
       lit: 'You light the lantern. The toadstools lean away from it.',
-      slow: true, moves: 'The toadstools creep across the boards toward you. It takes them all their turn.',
-      dazedLines: ['The toadstools sway, and do nothing.', 'The caps turn one way, then the other. Nothing comes of it.'],
+      slow: true, moves: 'The toadstools creep across the boards toward you. That takes their whole turn.',
+      dazedLines: ['The toadstools sway, and don\'t do anything.', 'The toadstools turn their caps one way, and then the other. Nothing comes of it.'],
       tricks: [
-        { stat: 'con', dc: 6, label: 'Jump on the soft boards', gain: 'Harms it.', effect: { clicks: 2 },
-          pass: 'A board goes, and a dozen of them go down with it.', fail: 'The board holds. Your knees complain.' },
-        { stat: 'int', dc: 5, label: 'Find where they join up', gain: 'It stops hampering you, and you hit harder next.', effect: { footing: true, edge: true },
-          pass: 'They all lean from one root. You know where to stand, and where to hit.', fail: 'They all look the same.' },
-        { stat: 'wis', dc: 5, label: 'Ignore the spores', gain: 'Advantage when it rolls at you, all fight.', effect: { shield: true },
-          pass: 'The floor is not breathing. Good. That helps.', fail: 'The floor is breathing.' },
-        { stat: 'cha', dc: 6, lie: true, label: 'Tell them last orders', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
-          pass: 'You say it like a tavern keep. They hesitate.', fail: 'They have not finished their drinks.' },
-        { stat: 'ins', dc: 6, label: 'Wait for them to lean', gain: 'It loses a turn, and you hit harder next.', effect: { dazed: 1, edge: true },
-          pass: 'Now.', fail: 'Not then, as it turns out.' },
+        { stat: 'con', dc: 6, label: 'Jump on the loose floorboards', gain: 'Harms them.', effect: { clicks: 2 },
+          pass: 'One of the boards breaks, and a dozen toadstools go down with it.', fail: 'The board doesn\'t break. Your knees nearly do.' },
+        { stat: 'int', dc: 5, label: 'Look for their root', gain: 'They stop hampering you, and your next attack has advantage.', effect: { footing: true, edge: true },
+          pass: 'They\'re all growing from one root. Now you know where to stand, and where to hit.', fail: 'You can\'t find it. They all look the same.' },
+        { stat: 'wis', dc: 5, label: 'Ignore the spores', gain: 'You have advantage whenever they attack you, all fight.', effect: { shield: true },
+          pass: 'You remind yourself that the floor isn\'t breathing. Good. That helps.', fail: 'You breathe some in. Now the floor\'s breathing.' },
+        { stat: 'cha', dc: 6, lie: true, label: 'Tell them the bar\'s closing', gain: 'They lose two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+          pass: 'You shout "Time, please!" like a tavern keep. The toadstools hesitate.', fail: 'You shout "Time, please!" The toadstools act as if they haven\'t finished their drinks.' },
+        { stat: 'ins', dc: 6, label: 'Wait for them to lean', gain: 'They lose a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+          pass: 'They lean, and they\'re off balance. Now you can hit them.', fail: 'You go too early. They hadn\'t started to lean yet.' },
       ],
       src: 'Mechanics/Stat Blocks.md#swarm',
     },
@@ -183,21 +183,21 @@ window.QT_WORLD = (() => {
       yield: 3, dead: 5,
       zones: ['Your end of the car', 'The middle', 'The coupling'], zone: 2, start: 0,
       scene: { sky: '#8fd0ee', wall: 'fence', near: 'yard', far: 'track', prop: 'cargocar', body: 'pirate', count: 3 },
-      states: ['All aboard', 'Hanging on', 'One fewer', 'Gone'],
+      states: ['All aboard', 'Hanging on', 'One of them\'s gone', 'Gone'],
       throw: { label: 'Throw a turnip' },
-      moves: 'The crew come along the edge of the car, one behind another, whistling.',
-      dazedLines: ['The crew are arguing about whose turn it is.', 'One of them has dropped a boot over the side. They all look at it go.'],
+      moves: 'The pirates come along the edge of the car, one behind another, whistling.',
+      dazedLines: ['The pirates are arguing about whose turn it is.', 'One pirate\'s dropped a boot over the side. They all watch it go.'],
       tricks: [
-        { stat: 'int', dc: 5, label: 'Lift the chain off', gain: 'Harms them.', effect: { clicks: 1 },
-          pass: 'The next car stays behind, with one of them standing on it.', fail: 'It is a very good chain.' },
-        { stat: 'con', dc: 6, label: 'Hold on through the bend', gain: 'They lose a turn, and you hit harder next.', effect: { dazed: 1, edge: true },
-          pass: 'The car leans. You had something to hold. They had each other.', fail: 'You were holding the sack.' },
-        { stat: 'wis', dc: 5, label: 'Watch their feet', gain: 'Advantage when they roll at you, all fight.', effect: { shield: true },
-          pass: 'They step on the same foot. You wait for the other one.', fail: 'There are a lot of feet.' },
-        { stat: 'cha', dc: 6, lie: true, label: 'Tell them this one is empty', gain: 'They lose two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
-          pass: 'They stop to look. It is empty. They look at each other.', fail: 'They know. They were going to put things in it.' },
-        { stat: 'ins', dc: 6, label: 'Duck for the signal', gain: 'Harms them.', effect: { clicks: 1 },
-          pass: 'You duck. There is a noise like a gong, and one fewer of them.', fail: 'There was no signal. Now you are on the floor.' },
+        { stat: 'int', dc: 5, label: 'Unhook the next car', gain: 'Harms them.', effect: { clicks: 1 },
+          pass: 'You lift the chain off. The next car gets left behind, with a pirate standing on it.', fail: 'It\'s a very good chain. It won\'t come off.' },
+        { stat: 'con', dc: 6, label: 'Hold on round the bend', gain: 'They lose a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+          pass: 'The car leans over. You were holding on to the side. They were holding on to each other.', fail: 'The car leans over. You were holding on to a sack.' },
+        { stat: 'wis', dc: 5, label: 'Watch their feet', gain: 'You have advantage whenever they attack you, all fight.', effect: { shield: true },
+          pass: 'They\'re all stepping in time. Now you can see each attack coming.', fail: 'There are too many feet. You lose track.' },
+        { stat: 'cha', dc: 6, lie: true, label: 'Tell them this car\'s empty', gain: 'They lose two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+          pass: 'They stop to look. It is empty. They look at each other.', fail: 'They know it\'s empty. They\'re stealing the car.' },
+        { stat: 'ins', dc: 6, label: 'Duck under a railway signal', gain: 'Harms them.', effect: { clicks: 1 },
+          pass: 'You duck, and the pirate behind you doesn\'t. There\'s a noise like a gong.', fail: 'There wasn\'t a signal. Now you\'re lying on the floor.' },
       ],
       src: 'Mechanics/Stat Blocks.md#skews',
     },
@@ -211,49 +211,49 @@ window.QT_WORLD = (() => {
       scene: { sky: '#8fd0ee', wall: 'fence', near: 'grass', far: 'grass2', prop: 'rick', sprite: 'goose' },
       states: ['Unbothered', 'Annoyed', 'Having doubts', 'Leaving'],
       throw: { label: 'Throw a turnip' },
-      moves: 'The goose comes at you across the yard, faster than something that size should.',
-      dazedLines: ['The goose is looking at something behind you. There is nothing behind you.', 'The goose has forgotten what it was doing.'],
+      moves: 'The goose comes at you across the yard, faster than something that size ought to move.',
+      dazedLines: ['The goose is staring at something behind you. There\'s nothing behind you.', 'The goose has forgotten what it was doing.'],
       // Mechanics, Conditions: Tripping. The DC is the game's.
-      trip: { stat: 'wis', dc: 4, lines: ['The goose bites the fence with great conviction.', 'The goose attacks its own shadow, and gets the worst of it.', 'The goose honks at the sky until the sky backs down.'] },
+      trip: { stat: 'wis', dc: 4, lines: ['The goose bites the fence with great conviction.', 'The goose attacks its own shadow, and loses.', 'The goose honks at the sky, and seems to think that it\'s won.'] },
       tricks: [
-        { stat: 'int', dc: 5, label: 'Lay a false trail', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
-          pass: 'You scatter some squash. The goose follows it round the yard, and round again.', fail: 'The goose eats the trail and looks at you for more.' },
-        { stat: 'con', dc: 6, label: 'Let it tire itself on you', gain: 'Harms it.', effect: { clicks: 1 },
-          pass: 'You hang on to its neck and refuse to be shaken off. It thinks less of all this.', fail: 'You are shaken off.' },
-        { stat: 'wis', dc: 5, label: 'Work out what it is seeing', gain: 'Advantage when it rolls at you, all fight.', effect: { shield: true },
-          pass: 'It thinks there are three of you. You stand behind the wrong one.', fail: 'You do not want to know what it is seeing.' },
-        { stat: 'cha', dc: 6, lie: true, label: 'Shout like a farmer', gain: 'It loses a turn, and you hit harder next.', effect: { dazed: 1, edge: true },
-          pass: 'Some part of the goose remembers being small, and being shouted at.', fail: 'The goose shouts back. It is better at it.' },
-        { stat: 'ins', dc: 6, label: 'Go when it blinks', gain: 'It loses a turn, and you hit harder next.', effect: { dazed: 1, edge: true },
-          pass: 'It blinks one eye at a time. You go on the second.', fail: 'It does not blink.' },
+        { stat: 'int', dc: 5, label: 'Lay a trail of squash', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+          pass: 'You scatter some squash. The goose follows it round the yard, and then round again.', fail: 'The goose eats the whole trail, and looks at you for more.' },
+        { stat: 'con', dc: 6, label: 'Hang on until it gets tired', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'You hang on to its neck, and it can\'t shake you off. The goose is beginning to regret this.', fail: 'The goose shakes you off.' },
+        { stat: 'wis', dc: 5, label: 'Work out what it can see', gain: 'You have advantage whenever it attacks you, all fight.', effect: { shield: true },
+          pass: 'The goose is seeing three of you. You stand behind one that isn\'t there.', fail: 'You look into its eyes. You decide that you don\'t want to know what it can see.' },
+        { stat: 'cha', dc: 6, lie: true, label: 'Shout at it like a farmer', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+          pass: 'You shout. Some part of the goose remembers being small, and being told off.', fail: 'You shout. The goose shouts back. It\'s better at it.' },
+        { stat: 'ins', dc: 6, label: 'Rush it when it blinks', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+          pass: 'It blinks one eye at a time. You go on the second one.', fail: 'You wait. It doesn\'t blink.' },
       ],
       src: 'Mechanics/Stat Blocks.md#beast',
     },
     // The Ward-guard, from Mechanics/Stat Blocks.md: "Swap Pro and Con. Slow and durable. It will not
     // leave its ward line." This one is not conjured. It is taffy, and it has been down there a long time.
     clog: {
-      name: 'The Clog', short: 'It', kind: 'conjured', fx: { start: 'clog', turn: 'clog' },
+      name: 'The Clog', short: 'The taffy', kind: 'conjured', fx: { start: 'clog', turn: 'clog' },
       dice: { pro: 8, con: 20, int: 4, wis: 6, cha: 10, ins: 12 },
       yield: 3, dead: 5,
       zones: ['The walkway', 'The wheel'], zone: 1, start: 0,
       scene: { wall: 'sewerface', near: 'sewerfloor', far: 'sewerfloor', prop: 'sluicewheelstuck', sprite: 'clog' },
-      rule: 'It is a great deal of taffy, and it is not going anywhere. Every time you harm it, it pulls thinner.',
-      cracks: 'It stretches, and a boot falls out of it.', slow: true,
+      rule: 'It\'s a huge lump of taffy, stuck to the wheel. Every time you harm it, it stretches thinner, and gets easier to hurt.',
+      cracks: 'The taffy stretches, and a boot falls out of it.', slow: true,
       states: ['Set', 'Tacky', 'Stringy', 'Syrup'],
       throw: { label: 'Throw a boot at it' },
-      moves: 'It leans. It takes a while, and then it is a good deal closer.',
-      dazedLines: ['It has found a spoon in itself, and is looking at it.', 'It has stuck to the wall. It thinks that this is the wall\'s idea.'],
+      moves: 'The taffy leans over. It takes a while, and then it\'s a good deal closer to you.',
+      dazedLines: ['The taffy has found a spoon in itself, and is looking at it.', 'The taffy has got itself stuck to the wall. It\'s blaming the wall.'],
       tricks: [
-        { stat: 'int', dc: 5, label: 'Find the end of it', gain: 'Harms it.', effect: { clicks: 1 },
-          pass: 'There is always an end. You wind it round a railing, and walk backwards.', fail: 'You find an end. It is the end of a scarf.' },
+        { stat: 'int', dc: 5, label: 'Find a loose end', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'You find a loose end, tie it to a railing, and walk away backwards.', fail: 'You find a loose end. It\'s the end of somebody\'s scarf.' },
         { stat: 'con', dc: 6, label: 'Pull, and keep pulling', gain: 'Harms it.', effect: { clicks: 1 },
-          pass: 'It comes, and it comes, and it is as long as the tunnel, and then it is two of them.', fail: 'You are now attached.' },
-        { stat: 'wis', dc: 5, label: 'Keep your boots wet', gain: 'Advantage when it rolls at you, all fight.', effect: { shield: true },
-          pass: 'It cannot get hold of anything wet. You stand in the gutter, and feel clever.', fail: 'One boot. You wet one boot.' },
-        { stat: 'cha', dc: 6, lie: true, label: 'Tell it that it is bath night', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
-          pass: 'It goes completely still. You have said something terrible.', fail: 'It does not know what a bath is. It would like to know what you are.' },
-        { stat: 'ins', dc: 6, label: 'Go when it sags', gain: 'It loses a turn, and you hit harder next.', effect: { dazed: 1, edge: true },
-          pass: 'Everything soft has to sag in the end.', fail: 'It was only breathing.' },
+          pass: 'You pull until it\'s as long as the tunnel. Then it snaps in half.', fail: 'You pull. Now you\'re stuck to it.' },
+        { stat: 'wis', dc: 5, label: 'Keep your boots wet', gain: 'You have advantage whenever it attacks you, all fight.', effect: { shield: true },
+          pass: 'Taffy can\'t stick to anything wet. You stand in the gutter, and feel clever.', fail: 'You only manage to wet one boot.' },
+        { stat: 'cha', dc: 6, lie: true, label: 'Tell it that it\'s bath time', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+          pass: 'The taffy goes completely still. It knows that water would dissolve it.', fail: 'The taffy doesn\'t know what a bath is.' },
+        { stat: 'ins', dc: 6, label: 'Wait for it to sag', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+          pass: 'It\'s soft, so sooner or later it sags. You\'re ready when it does.', fail: 'You go too early. It was only breathing.' },
       ],
       src: 'Mechanics/Stat Blocks.md#conjured-thing',
     },
@@ -263,109 +263,109 @@ window.QT_WORLD = (() => {
     // its own (see rules.js), and those are the game's. They give up at three clicks.
     // The mephit, by the block: "Swap Pro and Ins". It grows.
     ember: {
-      name: 'A fire elemental, small', short: 'It', kind: 'conjured', fx: { start: 'farfire', turn: 'farfire' },
+      name: 'A fire elemental, small', short: 'The fire', kind: 'conjured', fx: { start: 'farfire', turn: 'farfire' },
       dice: { pro: 6, con: 8, int: 8, wis: 4, cha: 6, ins: 20 },
       yield: 3, dead: 5,
       zones: ['Your end', 'The middle', 'The circle'], zone: 2, start: 0,
       scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'ember' },
-      rule: 'Leave it alone and it grows. Harm it and it shrinks back.',
-      grows: { up: 'Nobody has bothered it, and it is bigger.', down: 'It gutters, and shrinks back.' },
+      rule: 'If you don\'t harm the fire on your turn, it grows. If you do, it shrinks back.',
+      grows: { up: 'Nobody\'s hit the fire, and it\'s grown.', down: 'The fire flickers, and shrinks back.' },
       states: ['Crackling', 'Smoking', 'Low', 'Out'],
-      throw: { label: 'Throw a bucket' },
-      moves: 'It comes over the stone at you, in a hurry, leaving small black footprints.',
-      dazedLines: ['It has found a splinter, and is having it.', 'It is trying to burn a flagstone. It is very determined.'],
+      throw: { label: 'Throw a bucket of water' },
+      moves: 'The fire comes at you across the stone, in a hurry, leaving small black footprints.',
+      dazedLines: ['The fire has found a splinter of wood, and is busy eating it.', 'The fire\'s trying to burn a flagstone. It\'s very determined.'],
       tricks: [
-        { stat: 'int', dc: 5, label: 'Take its air away', gain: 'Harms it.', effect: { clicks: 1 },
-          pass: 'You drop the bucket over it. It goes very quiet in there.', fail: 'The bucket has a hole in it. You knew that.' },
-        { stat: 'con', dc: 6, label: 'Stand in the smoke', gain: 'It loses a turn, and you hit harder next.', effect: { dazed: 1, edge: true },
-          pass: 'You do not cough. It waits for you to cough. It is the only plan it had.', fail: 'You cough.' },
-        { stat: 'wis', dc: 5, label: 'Watch what it leans to', gain: 'Advantage when it rolls at you, all fight.', effect: { shield: true },
-          pass: 'It leans the way it is about to go. So does every fire.', fail: 'It leans at you.' },
-        { stat: 'cha', dc: 5, label: 'Tell it to go back', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
-          pass: 'You say it as if you had the right. It looks at the circle, and then at you, and is not sure.', fail: 'It has never been told anything in its life.' },
-        { stat: 'ins', dc: 6, label: 'Step in as it dips', gain: 'Harms it.', effect: { clicks: 1 },
-          pass: 'Every flame ducks. You were there when it did.', fail: 'It was not ducking. It was breathing in.' },
+        { stat: 'int', dc: 5, label: 'Put a bucket over it', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'You drop the bucket over the fire. Without any air, it goes very quiet in there.', fail: 'You drop the bucket over the fire. The bucket has a hole in it.' },
+        { stat: 'con', dc: 6, label: 'Stand in the smoke', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+          pass: 'The fire waits for you to cough. You don\'t. That was its whole plan.', fail: 'The fire waits for you to cough. You cough.' },
+        { stat: 'wis', dc: 5, label: 'Watch which way it leans', gain: 'You have advantage whenever it attacks you, all fight.', effect: { shield: true },
+          pass: 'A fire always leans the way it\'s about to go. Now you can see each attack coming.', fail: 'You watch which way it leans. It\'s leaning at you.' },
+        { stat: 'cha', dc: 5, label: 'Order it back into the circle', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+          pass: 'You sound as if you\'re in charge. The fire looks at the circle, and then at you. It isn\'t sure.', fail: 'You order it back. The fire has never done as it was told in its life.' },
+        { stat: 'ins', dc: 6, label: 'Step in when it burns low', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'Every flame dips now and then. You step in just as this one does.', fail: 'It wasn\'t burning low. It was breathing in.' },
       ],
       src: 'Mechanics/Stat Blocks.md#conjured-thing',
     },
     // The mephit again. You have to be next to it.
     puddle: {
-      name: 'A water elemental, small', short: 'It', kind: 'conjured', fx: { start: 'splash', turn: 'splash' },
+      name: 'A water elemental, small', short: 'The water', kind: 'conjured', fx: { start: 'splash', turn: 'splash' },
       dice: { pro: 6, con: 8, int: 8, wis: 4, cha: 6, ins: 20 },
       yield: 3, dead: 5,
       zones: ['Your end', 'The middle', 'The circle'], zone: 2, start: 0,
       scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'puddle' },
-      rule: 'Thrown things go straight through it. You will have to go and see it.',
-      through: 'It goes in one side and out of the other. The puddle watches it go.',
+      rule: 'Anything you throw goes straight through the water. You\'ll have to get close and hit it.',
+      through: 'It goes in one side of the water and out of the other. The elemental watches it go.',
       states: ['Standing up', 'Slopping', 'Leaning', 'A puddle'],
       throw: { label: 'Throw something at it' },
-      moves: 'It comes across the floor without lifting anything up.',
-      dazedLines: ['It has found the drain, and is thinking about it.', 'It has caught sight of itself in itself.'],
+      moves: 'The water slides across the floor toward you.',
+      dazedLines: ['The water has found the drain, and is thinking about it.', 'The water has noticed its own reflection. It\'s looking at it.'],
       tricks: [
-        { stat: 'int', dc: 5, label: 'Kick the drain open', gain: 'Harms it.', effect: { clicks: 1 },
-          pass: 'There is a long, rude noise. There is less of it.', fail: 'That was not the drain. That was a rune, and now your boot tingles.' },
-        { stat: 'con', dc: 5, label: 'Wade straight in', gain: 'Harms it.', effect: { clicks: 1 },
-          pass: 'You come out of the other side. It takes a moment to close up.', fail: 'It is colder than it looked. It looked cold.' },
-        { stat: 'wis', dc: 5, label: 'Find the still part', gain: 'Advantage when it rolls at you, all fight.', effect: { shield: true },
-          pass: 'There is a bit in the middle that never moves. You stand across from that.', fail: 'All of it is moving.' },
-        { stat: 'cha', dc: 5, label: 'Tell it to settle down', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
-          pass: 'It settles. It is what water wants, if you ask nicely.', fail: 'It does the other thing.' },
-        { stat: 'ins', dc: 6, label: 'Move with the slop', gain: 'It loses a turn, and you hit harder next.', effect: { dazed: 1, edge: true },
-          pass: 'It goes left, and then it all has to come back again. You wait for that.', fail: 'It does not all come back at once.' },
+        { stat: 'int', dc: 5, label: 'Open the drain', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'You kick the drain open. There\'s a long, rude noise, and now there\'s less of the water.', fail: 'That wasn\'t the drain. That was a rune, and now your boot tingles.' },
+        { stat: 'con', dc: 5, label: 'Wade straight through it', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'You walk right through, and out of the other side. It takes a moment to close up again.', fail: 'You get one foot in. It\'s even colder than it looked.' },
+        { stat: 'wis', dc: 5, label: 'Find the part that keeps still', gain: 'You have advantage whenever it attacks you, all fight.', effect: { shield: true },
+          pass: 'There\'s a bit in the middle that never moves. If you stay in line with that, it can\'t surprise you.', fail: 'All of it\'s moving.' },
+        { stat: 'cha', dc: 5, label: 'Tell it to settle down', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+          pass: 'It settles. That\'s what water wants to do, if you ask it nicely.', fail: 'It does the opposite.' },
+        { stat: 'ins', dc: 6, label: 'Move when it sloshes', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+          pass: 'The water sloshes to the left, and has to slosh all the way back. You wait for that.', fail: 'You wait for the water to slosh back. Only some of it does. The rest gets you.' },
       ],
       src: 'Mechanics/Stat Blocks.md#conjured-thing',
     },
     // The ward-guard: "Swap Pro and Con. Slow and durable."
     pebble: {
-      name: 'An earth elemental, small', short: 'It', kind: 'conjured', fx: { start: 'rumble', turn: 'rumble' },
+      name: 'An earth elemental, small', short: 'The stone', kind: 'conjured', fx: { start: 'rumble', turn: 'rumble' },
       dice: { pro: 8, con: 20, int: 8, wis: 4, cha: 6, ins: 12 },
       yield: 3, dead: 5,
       zones: ['Your end', 'The middle', 'The circle'], zone: 2, start: 0,
       scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'pebble' },
-      rule: 'It is very hard, and very slow. Every time you harm it, it cracks, and it is easier after that.',
-      cracks: 'Something in it goes, like a plate.', slow: true,
-      states: ['Solid', 'Chipped', 'In two minds, and two pieces', 'Gravel'],
+      rule: 'It\'s very hard, and very slow. Every time you harm it, it cracks, and the next hit\'s easier.',
+      cracks: 'Something inside the stone cracks, like a plate.', slow: true,
+      states: ['Solid', 'Chipped', 'In two pieces', 'Gravel'],
       throw: { label: 'Throw a rock at it' },
-      moves: 'It takes a step. It takes the whole of its turn, and you feel it in your teeth.',
-      dazedLines: ['It has stopped, to be a rock for a while.', 'A bit has fallen off. It is looking for the bit.'],
+      moves: 'The stone takes one step toward you. That takes its whole turn, and you feel it in your teeth.',
+      dazedLines: ['The stone has stopped moving. It\'s just being a rock for a while.', 'A bit\'s fallen off the stone. It\'s looking for the bit.'],
       tricks: [
-        { stat: 'int', dc: 5, label: 'Look for the seam', gain: 'Harms it.', effect: { clicks: 1 },
-          pass: 'Everything that was ever in two halves has a line. You put something in it.', fail: 'It is one half.' },
-        { stat: 'con', dc: 6, label: 'Push back', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
-          pass: 'For a moment you are both a wall. Then only one of you is.', fail: 'You are not a wall.' },
-        { stat: 'wis', dc: 5, label: 'Wait for the foot', gain: 'Advantage when it rolls at you, all fight.', effect: { shield: true },
-          pass: 'It lifts the left one first. It has only got the two.', fail: 'You wait for the wrong foot.' },
-        { stat: 'cha', dc: 6, label: 'Tell it to stay', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
-          pass: 'It is a rock. Staying is what it is best at.', fail: 'It has been told that all its life.' },
-        { stat: 'ins', dc: 6, label: 'Be behind it', gain: 'Harms it.', effect: { clicks: 1 },
-          pass: 'By the time it has turned round, you have been there for some time.', fail: 'It did not need to turn round. It has the same thing on the back.' },
+        { stat: 'int', dc: 5, label: 'Look for a crack', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'There\'s a line down the middle of it. You wedge something in, and push.', fail: 'There isn\'t a crack. It\'s solid all the way through.' },
+        { stat: 'con', dc: 6, label: 'Push it back', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+          pass: 'You push, and it pushes. Then it topples over backwards.', fail: 'You push, and it pushes. It weighs a good deal more than you do.' },
+        { stat: 'wis', dc: 5, label: 'Watch its feet', gain: 'You have advantage whenever it attacks you, all fight.', effect: { shield: true },
+          pass: 'It always lifts its left foot first. Now you can see each attack coming.', fail: 'You watch the wrong foot.' },
+        { stat: 'cha', dc: 6, label: 'Tell it to stay', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+          pass: 'You tell it to stay. It\'s a rock. Staying is what it\'s best at.', fail: 'You tell it to stay. It\'s been told that all its life, and it\'s tired of it.' },
+        { stat: 'ins', dc: 6, label: 'Get behind it', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'It turns round to look for you. By then, you\'ve had plenty of time to hit it.', fail: 'You get behind it. It turns out that it has fists on that side, too.' },
       ],
       src: 'Mechanics/Stat Blocks.md#conjured-thing',
     },
     // The servant: "Pro D6, Ins D20". It will not have you near it.
     draught: {
-      name: 'An air elemental, small', short: 'It', kind: 'conjured', fx: { start: 'gust', turn: 'gust' },
+      name: 'An air elemental, small', short: 'The wind', kind: 'conjured', fx: { start: 'gust', turn: 'gust' },
       dice: { pro: 6, con: 8, int: 8, wis: 4, cha: 6, ins: 20 },
       yield: 3, dead: 5,
       zones: ['Your end', 'The circle'], zone: 1, start: 0,
       scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'draught' },
-      rule: 'Every time it has a go at you, you end up somewhere else.',
-      blows: 'It puts you back where you started. Your hat takes a little longer.',
-      states: ['Blowing', 'Gusting', 'A draught', 'Shut'],
+      rule: 'Every time the wind attacks you, it blows you back to where you started.',
+      blows: 'The wind blows you back to where you started. Your hat takes a little longer to land.',
+      states: ['Blowing', 'Gusting', 'Only a draught', 'Shut'],
       throw: { label: 'Throw a chair' },
-      moves: 'It is over there. It is over here.',
-      dazedLines: ['It has gone to rattle something.', 'It has got hold of a paper, and is reading it very fast.'],
+      moves: 'The wind\'s over there. Now it\'s over here.',
+      dazedLines: ['The wind has gone off to rattle something.', 'The wind has got hold of a sheet of paper, and is reading it very fast.'],
       tricks: [
         { stat: 'int', dc: 5, label: 'Shut the far door', gain: 'Harms it.', effect: { clicks: 1 },
-          pass: 'You had not noticed there was a door. It had.', fail: 'It opens it again.' },
-        { stat: 'con', dc: 5, label: 'Lean into it', gain: 'Harms it.', effect: { clicks: 1 },
-          pass: 'You lean, and it leans, and you are heavier.', fail: 'It stops. You fall over.' },
-        { stat: 'wis', dc: 5, label: 'Watch the dust', gain: 'Advantage when it rolls at you, all fight.', effect: { shield: true },
-          pass: 'You cannot see it, but the dust can.', fail: 'You get the dust in your eye.' },
-        { stat: 'cha', dc: 6, label: 'Whistle for it', gain: 'It loses two turns, and you hit harder next.', effect: { dazed: 2, edge: true },
-          pass: 'It comes round behind you to hear where that came from.', fail: 'It whistles back. It is much better at it.' },
-        { stat: 'ins', dc: 6, label: 'Go in the lull', gain: 'It loses a turn, and you hit harder next.', effect: { dazed: 1, edge: true },
-          pass: 'There is always a lull. You are in it.', fail: 'That was not the lull.' },
+          pass: 'You shut a door that you hadn\'t noticed was open. The wind drops.', fail: 'You shut the door. The wind opens it again.' },
+        { stat: 'con', dc: 5, label: 'Lean into the wind', gain: 'Harms it.', effect: { clicks: 1 },
+          pass: 'You lean on the wind, and the wind leans on you. You\'re heavier.', fail: 'You lean into the wind. It stops, and you fall over.' },
+        { stat: 'wis', dc: 5, label: 'Watch the dust', gain: 'You have advantage whenever it attacks you, all fight.', effect: { shield: true },
+          pass: 'You can\'t see the wind, but you can see the dust it\'s blowing.', fail: 'You get the dust in your eye.' },
+        { stat: 'cha', dc: 6, label: 'Whistle for it', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+          pass: 'You whistle. The wind goes behind you, to hear where that came from.', fail: 'You whistle. The wind whistles back. It\'s much better at it.' },
+        { stat: 'ins', dc: 6, label: 'Go when the wind drops', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+          pass: 'The wind always drops for a moment. You\'re ready when it does.', fail: 'You go too early. The wind hadn\'t dropped.' },
       ],
       src: 'Mechanics/Stat Blocks.md#conjured-thing',
     },
@@ -601,20 +601,20 @@ window.QT_WORLD = (() => {
       .many('º', [[34, 17], [35, 17], [32, 18], [31, 19], [30, 20], [29, 21], [28, 22], [28, 23]])
       .done(),
     warps: {
-      '6,0': { to: 'road', x: 42, y: 12, dir: 2, travel: 'Out along the Hamlet road.' },
-      '7,0': { to: 'road', x: 42, y: 13, dir: 2, travel: 'Out along the Hamlet road.' },
-      '0,12': { to: 'quad', x: 44, y: 29, dir: 2, travel: 'Into the basin, across, and out the other side.' },
-      '35,8': { to: 'station', x: 21, y: 21, dir: 3, travel: 'Round the back of the store, and up Station Road.' },
-      '35,9': { to: 'station', x: 22, y: 21, dir: 3, travel: 'Round the back of the store, and up Station Road.' },
+      '6,0': { to: 'road', x: 42, y: 12, dir: 2, travel: 'You walk out along the Hamlet road.' },
+      '7,0': { to: 'road', x: 42, y: 13, dir: 2, travel: 'You walk out along the Hamlet road.' },
+      '0,12': { to: 'quad', x: 44, y: 29, dir: 2, travel: 'You climb down into the stone train car, walk across it, and climb out on the other side. It makes a good bridge.' },
+      '35,8': { to: 'station', x: 21, y: 21, dir: 3, travel: 'You go round the back of the store, and up Station Road.' },
+      '35,9': { to: 'station', x: 22, y: 21, dir: 3, travel: 'You go round the back of the store, and up Station Road.' },
       '15,6': { to: 'drum', x: 7, y: 8, dir: 3 },
       '25,6': { to: 'store', x: 5, y: 6, dir: 3 },
       '18,21': { to: 'ellis', x: 5, y: 6, dir: 3 },
       // "The bricks are a road, not a wall, and anyone may walk it."
-      ...Object.fromEntries(['34,17', '35,17', '32,18', '31,19', '30,20', '29,21', '28,22', '28,23'].map((k) => [k, { to: 'well', x: 2, y: 11, dir: 1, travel: 'Over the red brick.' }])),
+      ...Object.fromEntries(['34,17', '35,17', '32,18', '31,19', '30,20', '29,21', '28,22', '28,23'].map((k) => [k, { to: 'well', x: 2, y: 11, dir: 1, travel: 'You walk over the red brick.' }])),
     },
     signs: {
-      '25,18': { say: 'MILLBANK STREET. It is on this side of the red brick. Somebody has cleaned the sign.', learn: ['millbank'], src: 'Lore/Factions.md#the-millbanks' },
-      '20,22': { say: 'ELLIS. SPECTACLES. Under it, smaller: NEAR, FAR, AND BOTH. Under that, very small: YOU SHOULD COME IN.', mark: ['ellis'], made: true },
+      '25,18': { say: 'The sign says MILLBANK STREET. It\'s on the wrong side of the red brick, outside the Red Line. Somebody keeps it clean.', learn: ['millbank'], src: 'Lore/Factions.md#the-millbanks' },
+      '20,22': { say: 'ELLIS. SPECTACLES. Under that, in smaller letters: NEAR, FAR, AND BOTH. Under that, in tiny letters: YOU SHOULD COME IN.', mark: ['ellis'], made: true },
       '13,7': 'THE BATTERED DRUM. Formerly the Broken Drum. Formerly the Mended Drum.',
       '27,7': 'GENERAL STORE. A bit of everything.',
       '31,10': { say: 'STATION ROAD. Vegetables keep left.', mark: ['station'] },
@@ -623,7 +623,7 @@ window.QT_WORLD = (() => {
     },
     bumps: {
       redline: { say: 'The Red Line. The bricks are a road, not a wall, and anyone may walk it.', mark: ['redline'] },
-      bridge: { say: 'Bridge Street runs on to the river, and stops. Somebody dropped the bridge. Nobody has put it back.', mark: ['bridge'], src: 'Sessions/Session Six.md' },
+      bridge: { say: 'Bridge Street runs on to the river, and stops. Somebody blew up the bridge, and nobody\'s put it back.', mark: ['bridge'], src: 'Sessions/Session Six.md' },
       locked: 'Nobody answers.',
     },
   };
@@ -670,7 +670,7 @@ window.QT_WORLD = (() => {
   };
 
   maps.road = {
-    name: 'The Shire', sub: 'The Hamlet road', outdoor: true,
+    name: 'The Shire', sub: 'The road to Hamlet', outdoor: true,
     place: ['squirreltree'], music: 'shire', amb: 'fields',
     rows: mk(44, 16, '.')
       .fill(33, 2, 9, 8, 'g').fill(2, 6, 10, 8, 'g').fill(18, 10, 10, 5, 'f').fill(18, 0, 9, 2, 'f')
@@ -684,14 +684,14 @@ window.QT_WORLD = (() => {
       .put(32, 11, '$').put(13, 4, '$')
       .done(),
     warps: {
-      '43,12': { to: 'square', x: 6, y: 1, dir: 0, travel: 'Back to the City.' },
-      '43,13': { to: 'square', x: 7, y: 1, dir: 0, travel: 'Back to the City.' },
-      '0,2': { to: 'hamlet', x: 28, y: 8, dir: 2, travel: 'The rest of a long day\'s walk.' },
-      '0,3': { to: 'hamlet', x: 28, y: 9, dir: 2, travel: 'The rest of a long day\'s walk.' },
+      '43,12': { to: 'square', x: 6, y: 1, dir: 0, travel: 'You walk back to the City.' },
+      '43,13': { to: 'square', x: 7, y: 1, dir: 0, travel: 'You walk back to the City.' },
+      '0,2': { to: 'hamlet', x: 28, y: 8, dir: 2, travel: 'You walk for the rest of a long day.' },
+      '0,3': { to: 'hamlet', x: 28, y: 9, dir: 2, travel: 'You walk for the rest of a long day.' },
     },
     signs: {
-      '32,11': 'HAMLET, north-west. The City, behind you.',
-      '13,4': 'HAMLET. Fewer than a hundred. Mind the bridge.',
+      '32,11': 'HAMLET, north-west. The City is behind you.',
+      '13,4': 'HAMLET. Fewer than a hundred people. Mind the bridge.',
     },
   };
 
@@ -716,19 +716,19 @@ window.QT_WORLD = (() => {
       .done(),
     // Session Zero has only Iter hear it, and Iter is a Drau. That any Drau would is made up.
     enter: [{ if: (S) => S.race === 'drau' && !S.flags.heardLute, then: [
-      { who: '', say: 'There is lute music in the mist. It is a bad cover of itself.', src: 'Sessions/Session Zero.md' },
+      { who: '', say: 'You can hear lute music in the mist. It sounds like a bad copy of itself.', src: 'Sessions/Session Zero.md' },
       { who: '', say: 'Nobody else seems to hear it.', src: 'Sessions/Session Zero.md' },
       { do: (S) => { S.flags.heardLute = true; } },
     ] }],
     warps: {
-      '29,8': { to: 'road', x: 1, y: 2, dir: 1, travel: 'The long road back.' },
-      '29,9': { to: 'road', x: 1, y: 3, dir: 1, travel: 'The long road back.' },
+      '29,8': { to: 'road', x: 1, y: 2, dir: 1, travel: 'You walk the long road back.' },
+      '29,9': { to: 'road', x: 1, y: 3, dir: 1, travel: 'You walk the long road back.' },
       '11,6': { to: 'barley', x: 7, y: 8, dir: 3 },
-      '0,8': { to: 'lastfarm', x: 32, y: 9, dir: 2, travel: 'On, to where the farms give out.' },
-      '0,9': { to: 'lastfarm', x: 32, y: 10, dir: 2, travel: 'On, to where the farms give out.' },
+      '0,8': { to: 'lastfarm', x: 32, y: 9, dir: 2, travel: 'You walk on, to where the farms end.' },
+      '0,9': { to: 'lastfarm', x: 32, y: 10, dir: 2, travel: 'You walk on, to where the farms end.' },
     },
-    signs: { '12,7': 'THE TAVERN. M. Barley, keep.', '2,10': { say: 'THE LAST FARM. It is called that because it is.', mark: ['lastfarm'] } },
-    bumps: { locked: 'Shut.' },
+    signs: { '12,7': 'THE TAVERN. M. Barley, keep.', '2,10': { say: 'THE LAST FARM. There aren\'t any more after it.', mark: ['lastfarm'] } },
+    bumps: { locked: 'The door\'s shut.' },
   };
 
   maps.barley = {
@@ -764,13 +764,13 @@ window.QT_WORLD = (() => {
       .many(',', [[8, 7], [14, 7], [20, 11], [5, 11], [28, 12], [26, 2]])
       .done(),
     warps: {
-      '33,9': { to: 'hamlet', x: 1, y: 8, dir: 1, travel: 'Back to Hamlet.' },
-      '33,10': { to: 'hamlet', x: 1, y: 9, dir: 1, travel: 'Back to Hamlet.' },
-      '0,9': { to: 'lake', x: 34, y: 12, dir: 2, travel: 'A few hours past the last farm.' },
-      '0,10': { to: 'lake', x: 34, y: 13, dir: 2, travel: 'A few hours past the last farm.' },
+      '33,9': { to: 'hamlet', x: 1, y: 8, dir: 1, travel: 'You walk back to Hamlet.' },
+      '33,10': { to: 'hamlet', x: 1, y: 9, dir: 1, travel: 'You walk back to Hamlet.' },
+      '0,9': { to: 'lake', x: 34, y: 12, dir: 2, travel: 'You walk for a few hours past the last farm.' },
+      '0,10': { to: 'lake', x: 34, y: 13, dir: 2, travel: 'You walk for a few hours past the last farm.' },
     },
-    signs: { '30,8': 'THE LAST FARM. No hawkers. No recruiters. No geese.', '3,8': { say: 'The lake. After that, mind yourself.', mark: ['lake'] } },
-    bumps: { locked: 'Barred from the inside. Somebody has pushed a dresser against it too.' },
+    signs: { '30,8': 'THE LAST FARM. No salesmen. No army recruiters. No geese.', '3,8': { say: 'THIS WAY TO THE LAKE. If you go past the lake, take care.', mark: ['lake'] } },
+    bumps: { locked: 'The door\'s barred from the inside. It sounds as if somebody\'s pushed a dresser against it, too.' },
   };
 
   // Session Eleven, again: a lake, a nest, a tree line, and a clearing where
@@ -792,10 +792,10 @@ window.QT_WORLD = (() => {
       .many(',', [[14, 10], [22, 10], [31, 11], [20, 15], [26, 18], [8, 16], [8, 11]])
       .done(),
     warps: {
-      '35,12': { to: 'lastfarm', x: 1, y: 9, dir: 1, travel: 'Back to the last farm.' },
-      '35,13': { to: 'lastfarm', x: 1, y: 10, dir: 1, travel: 'Back to the last farm.' },
-      '0,12': { to: 'camp', x: 28, y: 12, dir: 2, travel: 'On along the road.' },
-      '0,13': { to: 'camp', x: 28, y: 13, dir: 2, travel: 'On along the road.' },
+      '35,12': { to: 'lastfarm', x: 1, y: 9, dir: 1, travel: 'You walk back to the last farm.' },
+      '35,13': { to: 'lastfarm', x: 1, y: 10, dir: 1, travel: 'You walk back to the last farm.' },
+      '0,12': { to: 'camp', x: 28, y: 12, dir: 2, travel: 'You walk on along the road.' },
+      '0,13': { to: 'camp', x: 28, y: 13, dir: 2, travel: 'You walk on along the road.' },
     },
   };
 
@@ -821,22 +821,22 @@ window.QT_WORLD = (() => {
       .many('Û', [[32, 9], [40, 10], [4, 9]]).put(11, 5, 'Ò')
       .many('T', [[1, 21], [6, 22], [12, 21], [30, 22], [36, 21], [42, 22]]).many('t', [[17, 21], [26, 21], [9, 21], [33, 21]])
       .done(),
-    warps: Object.fromEntries([20, 21, 22, 23].map((x) => [`${x},22`, { to: 'square', x: 34, y: 8, dir: 2, travel: 'Back down Station Road.' }])),
+    warps: Object.fromEntries([20, 21, 22, 23].map((x) => [`${x},22`, { to: 'square', x: 34, y: 8, dir: 2, travel: 'You walk back down Station Road.' }])),
     signs: {
-      '11,10': { say: 'WEST LINE. Cabbages in. Empties out.', mark: ['weststop'] },
-      '38,10': { say: 'NORTH LINE. Onions in. Empties out.', mark: ['northstop'] },
-      '25,10': { say: 'EAST LINE. Squash in. Empties out. The Sixth Stop is for the candy forest. Please wipe your feet before you come back.', mark: ['candywood'] },
-      '6,5': { say: 'SEASIDE. Passengers. Please have your ticket, and your hat.', mark: ['seaside'] },
-      '36,13': 'UNDELIVERED. Do not feed.',
+      '11,10': { say: 'WEST LINE. Cabbages come in. Empty cars go out.', mark: ['weststop'] },
+      '38,10': { say: 'NORTH LINE. Onions come in. Empty cars go out.', mark: ['northstop'] },
+      '25,10': { say: 'EAST LINE. Squash comes in. Empty cars go out. Get off at the sixth stop for the candy forest. Please wipe your feet before you come back.', mark: ['candywood'] },
+      '6,5': { say: 'SEASIDE TRAIN. Passengers only. Please have your ticket and your hat ready.', mark: ['seaside'] },
+      '36,13': 'UNDELIVERED LETTERS. Do not add to them.',
       '13,16': 'SEVEN LINES. ONE STATION. Under it, in pencil: "Why?" Under that, in ink: "Efficiency."',
     },
     enter: [{ do: (S) => { if (S.flags.netEnd && S.flags.wrenUp) S.flags.wrenBack = true; } }, { if: (S) => !S.flags.sawStation, then: [
       { do: (S) => { S.flags.sawStation = true; } },
-      { who: '', say: 'Everything here is polished, and most of it is polished stone. It smells of cabbage.', made: true },
+      { who: '', say: 'Everything here\'s made of stone, and all of it\'s been polished. It still smells of cabbage.', made: true },
     ] }],
   };
   maps.weststop = {
-    name: 'West Line, Last Stop', sub: 'It has no name', outdoor: true,
+    name: 'West Line, Last Stop', sub: 'It hasn\'t got a name', outdoor: true,
     place: ['weststop'], music: 'shire', amb: 'stop',
     rows: mk(34, 22, '.')
       .fill(11, 3, 23, 2, 'É').fill(9, 5, 20, 2, 'Í').put(17, 4, 'Ą').put(23, 4, 'Ą').put(27, 5, 'Ś').many('Ď', [[10, 7], [12, 7], [28, 7]]).put(13, 5, 'Ô')
@@ -849,19 +849,19 @@ window.QT_WORLD = (() => {
       .many('t', [[11, 11], [23, 11], [2, 12], [31, 12], [6, 5], [17, 16]]).many(',', [[13, 9], [20, 8], [12, 12], [5, 6], [30, 6], [22, 9], [18, 18], [3, 3]])
       .done(),
     warps: {
-      '0,13': { to: 'hamlet', x: 27, y: 9, dir: 2, travel: 'Over the fields to Hamlet. There is no road. You go round a great many cabbages.' },
-      '0,14': { to: 'hamlet', x: 27, y: 9, dir: 2, travel: 'Over the fields to Hamlet. There is no road. You go round a great many cabbages.' },
-      '33,13': { to: 'square', x: 6, y: 1, dir: 0, travel: 'The long way back to the City, on foot.' },
-      '33,14': { to: 'square', x: 7, y: 1, dir: 0, travel: 'The long way back to the City, on foot.' },
+      '0,13': { to: 'hamlet', x: 27, y: 9, dir: 2, travel: 'You walk over the fields to Hamlet. There\'s no road. You have to go round a great many cabbages.' },
+      '0,14': { to: 'hamlet', x: 27, y: 9, dir: 2, travel: 'You walk over the fields to Hamlet. There\'s no road. You have to go round a great many cabbages.' },
+      '33,13': { to: 'square', x: 6, y: 1, dir: 0, travel: 'You walk all the long way back to the City.' },
+      '33,14': { to: 'square', x: 7, y: 1, dir: 0, travel: 'You walk all the long way back to the City.' },
     },
     signs: {
-      '13,5': 'LAST STOP. The space above it is where a name would go. Somebody has dusted it.',
-      '16,15': { say: 'HAMLET, over the fields. NORTH LINE: no.', mark: ['hamlet'] },
+      '13,5': 'LAST STOP. There\'s a space above that for the village\'s name. It\'s empty, but somebody\'s dusted it.',
+      '16,15': { say: 'HAMLET, over the fields. NO WAY THROUGH TO THE NORTH LINE.', mark: ['hamlet'] },
     },
-    bumps: { locked: 'Out in the cabbages.' },
+    bumps: { locked: 'There\'s nobody in. They\'re all out in the cabbage fields.' },
   };
   maps.northstop = {
-    name: 'North Line, Fourth Stop', sub: 'It has no name either', outdoor: true,
+    name: 'North Line, Fourth Stop', sub: 'It hasn\'t got a name either', outdoor: true,
     place: ['northstop'], music: 'shire', amb: 'stop',
     rows: mk(34, 22, '.')
       .fill(0, 16, 34, 2, 'É').fill(8, 14, 18, 2, 'Í').put(14, 16, 'Ę').put(21, 16, 'Ę').put(11, 15, 'Ô').many('Û', [[24, 14], [25, 14]])
@@ -873,21 +873,21 @@ window.QT_WORLD = (() => {
       .many('t', [[2, 5], [19, 4], [31, 5], [20, 13], [14, 2]]).many(',', [[4, 6], [18, 5], [26, 6], [20, 9], [14, 10], [3, 15], [29, 15], [30, 6]])
       .done(),
     warps: {
-      '0,7': { to: 'hamlet', x: 27, y: 8, dir: 2, travel: 'Over the fields to Hamlet. There is no road. Your eyes stop watering about noon.' },
-      '0,8': { to: 'hamlet', x: 27, y: 9, dir: 2, travel: 'Over the fields to Hamlet. There is no road. Your eyes stop watering about noon.' },
-      '33,7': { to: 'square', x: 6, y: 1, dir: 0, travel: 'The long way back to the City, on foot.' },
-      '33,8': { to: 'square', x: 7, y: 1, dir: 0, travel: 'The long way back to the City, on foot.' },
+      '0,7': { to: 'hamlet', x: 27, y: 8, dir: 2, travel: 'You walk over the fields to Hamlet. There\'s no road. It\'s noon before you stop smelling onions.' },
+      '0,8': { to: 'hamlet', x: 27, y: 9, dir: 2, travel: 'You walk over the fields to Hamlet. There\'s no road. It\'s noon before you stop smelling onions.' },
+      '33,7': { to: 'square', x: 6, y: 1, dir: 0, travel: 'You walk all the long way back to the City.' },
+      '33,8': { to: 'square', x: 7, y: 1, dir: 0, travel: 'You walk all the long way back to the City.' },
     },
     signs: {
-      '11,15': 'FOURTH STOP. Somebody has tried to scratch in a name. They got as far as THE.',
-      '15,9': { say: 'HAMLET, over the fields. WEST LINE: no.', mark: ['hamlet'] },
+      '11,15': 'FOURTH STOP. Somebody\'s tried to scratch a name on it. They got as far as THE.',
+      '15,9': { say: 'HAMLET, over the fields. NO WAY THROUGH TO THE WEST LINE.', mark: ['hamlet'] },
     },
-    bumps: { locked: 'Nobody in. There is a note: "Onions."' },
+    bumps: { locked: 'There\'s nobody in. There\'s a note on the door: "Picking onions."' },
   };
 
   // "The munchkin candy forests grow here. The Sour Patch mushroom is local to them." How one is laid out is made up.
   maps.candywood = {
-    name: 'The Candy Forest', sub: 'A mile from the Sixth Stop, East', outdoor: true,
+    name: 'The Candy Forest', sub: 'A mile from the sixth stop on the East Line', outdoor: true,
     place: ['candywood', 'patch'], music: 'candywood', amb: 'candywood',
     rows: mk(38, 24, 'А')
       .fill(18, 0, 2, 9, '=').fill(6, 9, 26, 2, '=').fill(18, 11, 2, 1, '=')
@@ -901,10 +901,10 @@ window.QT_WORLD = (() => {
       .many('Е', [[8, 2], [18, 11], [26, 11], [30, 5], [9, 11], [21, 15], [16, 15], [30, 15], [8, 19], [36, 19], [24, 22], [33, 22]].filter(([x]) => x !== 18))
       .many('Б', [[10, 3], [21, 6], [14, 9], [12, 15], [25, 15], [20, 17], [12, 19], [26, 19], [22, 21], [30, 22], [3, 8], [33, 9]].filter(([, y]) => y !== 9))
       .done(),
-    warps: Object.fromEntries([18, 19].map((x) => [`${x},0`, { to: 'station', x: 28, y: 9, dir: 0, rail: true, travel: 'Up the lane to the Sixth, and home on top of the squash.' }])),
-    signs: { '20,4': 'CANDY FOREST. Working trees. Do not lick. If you must lick, lick one, and stand by it.' },
-    bumps: { locked: 'It is not locked. It is stuck. It is toffee.' },
-    enter: [{ if: (S) => !S.flags.sawCandy, then: [{ do: (S) => { S.flags.sawCandy = true; } }, { who: '', say: 'It smells like being six, and being told that you can have one, and having two.', made: true }] }],
+    warps: Object.fromEntries([18, 19].map((x) => [`${x},0`, { to: 'station', x: 28, y: 9, dir: 0, rail: true, travel: 'You walk up the lane to the sixth stop, and ride back to the City on top of a load of squash.' }])),
+    signs: { '20,4': 'CANDY FOREST. These trees are for work. Do not lick them. If you must lick one, tell somebody, because you\'ll be stuck to it.' },
+    bumps: { locked: 'The door isn\'t locked. It\'s stuck shut with toffee.' },
+    enter: [{ if: (S) => !S.flags.sawCandy, then: [{ do: (S) => { S.flags.sawCandy = true; } }, { who: '', say: 'It smells like being six years old, and being told that you can have one sweet, and taking two.', made: true }] }],
   };
   // "The sea, catching the late light, with a long train running out beside it." The rest of the place is made up.
   maps.seaside = {
@@ -923,10 +923,10 @@ window.QT_WORLD = (() => {
     signs: {
       '27,13': 'BEACH. Open all year. The sea is not included.',
       '18,18': 'SEASIDE. Under it, scratched with a key: "All right, it IS nice."',
-      '8,10': 'HARBOUR RULES. One: mind the edge. There is no two. There was somebody who was going to write a two.',
+      '8,10': 'HARBOUR RULES. Rule One: mind the edge. There\'s no Rule Two. The man who was writing it didn\'t mind the edge.',
     },
-    bumps: { locked: 'They are all down on the quay.', coast: 'This road only goes round the farms above the town. The City\'s much too far to walk. You\'ll have to go by rail.' },
-    enter: [{ if: (S) => !S.flags.netEnd && !S.flags.sawSea, then: [{ do: (S) => { S.flags.sawSea = true; } }, { who: '', say: 'There is a rope tied to the end of the railway. It goes over the road, and down the quay, and into the sea. It is tight.', made: true }] }],
+    bumps: { locked: 'There\'s nobody in. They\'re all down on the quay.', coast: 'This road only goes round the farms above the town. The City\'s much too far to walk. You\'ll have to go by rail.' },
+    enter: [{ if: (S) => !S.flags.netEnd && !S.flags.sawSea, then: [{ do: (S) => { S.flags.sawSea = true; } }, { who: '', say: 'There\'s a rope tied to the end of the railway. It goes over the road, and down the quay, and into the sea. Something\'s pulling it tight.', made: true }] }],
   };
 
   // ------------------------------------------------------- the Red Line
@@ -954,26 +954,26 @@ window.QT_WORLD = (() => {
       .put(3, 9, 'ζ').put(33, 9, 'ζ')
       .done(),
     warps: {
-      ...Object.fromEntries([10, 11, 12].map((y) => [`0,${y}`, { to: 'square', x: 33, y: 16, dir: 2, travel: 'Back over the red brick.' }])),
+      ...Object.fromEntries([10, 11, 12].map((y) => [`0,${y}`, { to: 'square', x: 33, y: 16, dir: 2, travel: 'You walk back over the red brick.' }])),
       '16,0': { to: 'manor', x: 14, y: 15, dir: 3 }, '17,0': { to: 'manor', x: 15, y: 15, dir: 3 },
       '17,23': { to: 'oldest', x: 16, y: 1, dir: 0 }, '18,23': { to: 'oldest', x: 17, y: 1, dir: 0 },
       '35,10': { to: 'block', x: 1, y: 7, dir: 1 }, '35,11': { to: 'block', x: 1, y: 8, dir: 1 }, '35,12': { to: 'block', x: 1, y: 8, dir: 1 },
     },
     enter: [
       { if: (S) => !S.flags.sawRedline, then: [
-        { who: '', say: 'The smell comes first. Sugar, a great deal of it, going off.', src: 'Lore/Places/The Red Line.md' },
-        { who: '', say: 'Then somebody waves you toward a table. It is Feast Week, and all the doors that open are open.', src: 'Lore/Factions.md#feast-week', learn: ['feast', 'candy'] },
+        { who: '', say: 'You notice the smell first. It\'s sugar, a great deal of it, starting to rot.', src: 'Lore/Places/The Red Line.md' },
+        { who: '', say: 'Then somebody waves you over to a table. It\'s Feast Week, and people have opened their doors to everybody.', src: 'Lore/Factions.md#feast-week', learn: ['feast', 'candy'] },
         { do: (S) => { S.flags.sawRedline = true; } },
       ] },
       { survey: 'well' },
       { if: (S) => S.flags.mapEnd === 'library' && !S.flags.sawPosters, then: [
-        { who: '', say: 'Your map is on the wall. It is on every wall. Somebody has written HELLO on it, and somebody else has corrected a street.', made: true },
+        { who: '', say: 'Your map\'s up on the wall. It\'s on every wall. Somebody\'s written HELLO on it, and somebody else has corrected a street.', made: true },
         { do: (S) => { S.flags.sawPosters = true; } },
       ] },
     ],
     doors: { '12,4': 'pickles', '28,4': 'grudge', '13,20': 'missed' },
-    signs: { '3,9': 'WELCOME TO MUNCHKINLAND. The bottom half has been painted over, and then painted back.', '33,9': { say: 'B. BUTCHERSON, HIGH CLASS BUTCHER. This way. Feast Week: do not bring money.', mark: ['bills'] } },
-    bumps: { locked: 'Shut, and from the look of the boards it has been for years.' },
+    signs: { '3,9': 'WELCOME TO MUNCHKINLAND. Somebody\'s painted over the word MUNCHKINLAND, and somebody else has painted it back.', '33,9': { say: 'B. BUTCHERSON, HIGH CLASS BUTCHER. This way. It\'s Feast Week, so don\'t bring money.', mark: ['bills'] } },
+    bumps: { locked: 'The door\'s boarded up. It looks as if it\'s been that way for years.' },
   };
 
   maps.block = {
@@ -1005,7 +1005,7 @@ window.QT_WORLD = (() => {
     },
     enter: [{ survey: 'bills' }],
     doors: { '4,4': 'eager', '14,15': 'polite', '34,15': 'dark' },
-    signs: { '3,7': { say: 'THE WELL. Mind the step. There is no step. Mind it anyway.', mark: ['well'] }, '17,21': { say: 'THE DEPOT. Not a short cut.', mark: ['depot'] }, '10,6': 'FEAST WEEK. Take what you need. Then take a bit more.' },
+    signs: { '3,7': { say: 'THE WELL. Mind the step. There is no step. Mind it anyway.', mark: ['well'] }, '17,21': { say: 'THE DEPOT. This is not a short cut.', mark: ['depot'] }, '10,6': 'FEAST WEEK. Take what you need. Then take a bit more.' },
     bumps: { locked: 'Nobody answers.' },
   };
 
@@ -1040,8 +1040,8 @@ window.QT_WORLD = (() => {
       '16,6': { to: 'parlour', x: 7, y: 8, dir: 3 }, '28,6': { to: 'library', x: 7, y: 8, dir: 3 },
     },
     enter: [{ survey: 'oldest' }],
-    signs: { '26,8': 'BOOKS MENDED. The word MENDED is in different paint.' },
-    bumps: { locked: 'There is a step here worn down in the middle. Nobody answers.' },
+    signs: { '26,8': 'BOOKS MENDED. The word MENDED is in newer paint than the rest.' },
+    bumps: { locked: 'The doorstep\'s worn down in the middle, it\'s so old. Nobody answers.' },
   };
   maps.parlour = {
     name: 'The Don\'s House', sub: 'Wipe your feet',
@@ -1078,7 +1078,7 @@ window.QT_WORLD = (() => {
       .done(),
     warps: { '14,16': { to: 'well', x: 16, y: 1, dir: 0 }, '15,16': { to: 'well', x: 17, y: 1, dir: 0 } },
     enter: [{ survey: 'manor' }],
-    bumps: { locked: 'A very clean door. You feel announced.' },
+    bumps: { locked: 'It\'s a very clean door. You feel as if somebody inside already knows you\'re here.' },
   };
   // "Rusted, half-disused", "about ten feet of wood", and "the warehouse walls are holed".
   maps.depot = {
@@ -1094,8 +1094,8 @@ window.QT_WORLD = (() => {
       .many('л', [[16, 7], [24, 12], [32, 19], [10, 12]]).put(22, 6, 'д').put(25, 18, 'д')
       .done(),
     warps: Object.fromEntries([18, 19, 20].map((x) => [`${x},0`, { to: 'block', x, y: 22, dir: 3 }])),
-    signs: { '22,6': 'NO ENTRY. NO CLIMBING. WE CAN HEAR YOU.', '25,18': 'THE DOCKS. There is no water. Do not mention it.' },
-    bumps: { locked: 'You can see in through the holes. It is mostly holes.' },
+    signs: { '22,6': 'NO ENTRY. NO CLIMBING. WE CAN HEAR YOU.', '25,18': 'THE DOCKS. There\'s no water here. Do not mention it.' },
+    bumps: { locked: 'Nobody answers. You can see in through the holes in the door. It\'s mostly holes.' },
   };
 
   // Where the last session left the party. After each session, change this,
@@ -1119,10 +1119,10 @@ window.QT_WORLD = (() => {
       .many(',', [[9, 8], [11, 11], [19, 11], [22, 7], [16, 5], [8, 14], [17, 15]])
       .done(),
     warps: {
-      '29,12': { to: 'lake', x: 1, y: 12, dir: 1, travel: 'Back to the lake.' },
-      '29,13': { to: 'lake', x: 1, y: 13, dir: 1, travel: 'Back to the lake.' },
+      '29,12': { to: 'lake', x: 1, y: 12, dir: 1, travel: 'You walk back to the lake.' },
+      '29,13': { to: 'lake', x: 1, y: 13, dir: 1, travel: 'You walk back to the lake.' },
     },
-    bumps: { coast: { say: 'The road goes on, to the coast and the mountains and the Sharp Forest. It is a long way, and it is not built yet.', mark: ['sharp'] } },
+    bumps: { coast: { say: 'The road goes on to the Sharp Forest. That part of the game isn\'t finished yet.', mark: ['sharp'] } },
   };
 
   // The College, after the party. "Six vertices round the quad, a spire at each. Picture the clock: Evocation at nine, Abjuration at three."
@@ -1151,29 +1151,29 @@ window.QT_WORLD = (() => {
       .many(',', [[6, 6], [22, 4], [38, 6], [4, 17], [39, 17], [6, 22], [38, 21], [16, 28], [26, 32], [33, 31], [18, 32]])
       .done(),
     warps: {
-      '47,29': { to: 'square', x: 2, y: 12, dir: 1, travel: 'Back over the river.' },
-      '47,30': { to: 'square', x: 2, y: 12, dir: 1, travel: 'Back over the river.' },
+      '47,29': { to: 'square', x: 2, y: 12, dir: 1, travel: 'You walk back over the river.' },
+      '47,30': { to: 'square', x: 2, y: 12, dir: 1, travel: 'You walk back over the river.' },
       '5,13': { to: 'hall', x: 3, y: 7, dir: 3 }, '14,6': { to: 'arena', x: 12, y: 13, dir: 3 },
       '30,6': { to: 'clinic', x: 6, y: 8, dir: 3 }, '14,23': { to: 'labs', x: 9, y: 10, dir: 3 }, '30,23': { to: 'divination', x: 11, y: 10, dir: 3 },
-      ...Object.fromEntries([21, 22, 23].map((x) => [`${x},33`, { to: 'tanners', x: 34, y: 9, dir: 2, travel: 'Up the hill.' }])),
+      ...Object.fromEntries([21, 22, 23].map((x) => [`${x},33`, { to: 'tanners', x: 34, y: 9, dir: 2, travel: 'You walk up the hill.' }])),
     },
     signs: {
-      '16,7': 'CONJURATION. There is a second door behind the first, and a third behind that. Please shut all three.',
-      '28,7': 'RESTORATION. "Bumps and bruises, ground floor. Surgery, up." Under it: "Karma, not here."',
-      '38,13': 'ABJURATION. The door is shut, and the step is warm. You feel a good deal safer for standing on it.',
-      '12,24': 'TRANSMUTATION. "We helped build the train lines." The rest of the sign has turned into a slightly different sign.',
-      '28,24': 'DIVINATION. A card under it says: WE KNOW. COME IN ANYWAY.',
-      '25,32': { say: 'THE TANNERS, ON THE HILL. Somebody has added: AND THE CAVES, IF YOU MUST.', mark: ['tanners', 'caves'] },
-      '19,24': { say: 'THE COLLEGE OF MAGES. VISITORS: the public reading room is in the long hall. Go in at Evocation, on your left. Kindly do not go on the plug.', mark: ['college'] },
-      '12,28': { say: 'ROAD CLOSED. The Castle is straight on. You cannot go straight on.', mark: ['castle'], src: 'Lore/The College of Mages.md' },
+      '16,7': 'CONJURATION. There\'s a second door behind this one, and a third behind that. Please shut all three.',
+      '28,7': 'RESTORATION. "Bumps and bruises, ground floor. Surgery, upstairs." Under that: "We don\'t do karma."',
+      '38,13': 'ABJURATION. The door\'s shut, and the step\'s warm. You feel a good deal safer while you\'re standing on it.',
+      '12,24': 'TRANSMUTATION. "We helped build the train lines." The rest of the sign keeps turning into a slightly different sign.',
+      '28,24': 'DIVINATION. There\'s a card under the sign: WE KNOW YOU\'RE HERE. COME IN.',
+      '25,32': { say: 'THE TANNERS, ON THE HILL. Somebody\'s added: AND THE CAVES, IF YOU MUST.', mark: ['tanners', 'caves'] },
+      '19,24': { say: 'THE COLLEGE OF MAGES. VISITORS: the public reading room is in the long hall. Go in at Evocation, on your left. Kindly keep off the new stone in the lawn.', mark: ['college'] },
+      '12,28': { say: 'ROAD CLOSED. The Castle is straight ahead. You can\'t go straight ahead.', mark: ['castle'], src: 'Lore/The College of Mages.md' },
     },
     enter: [{ if: (S) => !S.flags.sawQuad, then: [
       { do: (S) => { S.flags.sawQuad = true; } },
-      { who: '', say: 'You can still hear the square, over the water. You had not noticed it was loud.' },
+      { who: '', say: 'You can still hear the town square from here, over the water. You hadn\'t noticed how loud it was.' },
     ] }],
   };
   maps.hall = {
-    name: 'The long hall', sub: 'Evocation, and on past it',
+    name: 'The long hall', sub: 'Evocation, and the rooms beyond it',
     place: ['college'], music: 'college', amb: 'hall',
     rows: mk(30, 9, ' ').room(30, 9, 'ā').fill(1, 4, 28, 2, 'ē')
       .many('K', [[2, 1], [3, 1], [4, 1], [5, 1], [10, 1], [11, 1], [16, 1], [17, 1], [18, 1], [23, 1], [24, 1]])
@@ -1184,17 +1184,17 @@ window.QT_WORLD = (() => {
     warps: {
       '3,8': { to: 'quad', x: 5, y: 14, dir: 0 }, '4,8': { to: 'quad', x: 5, y: 14, dir: 0 },
       '7,1': { to: 'reading', x: 11, y: 11, dir: 3 }, '13,1': { to: 'procurement', x: 5, y: 6, dir: 3 },
-      '20,1': { to: 'mess', x: 9, y: 9, dir: 3 }, '26,1': { to: 'tuberoom', x: 8, y: 7, dir: 3, travel: 'Down one flight, and mind your head.' },
+      '20,1': { to: 'mess', x: 9, y: 9, dir: 3 }, '26,1': { to: 'tuberoom', x: 8, y: 7, dir: 3, travel: 'You go down one flight of stairs, minding your head.' },
     },
     signs: {
-      '8,1': { say: 'READING ROOM. Open to the public. Under it, in pencil: "Has anyone told the public?"' },
+      '8,1': { say: 'READING ROOM. Open to the public. Under that, in pencil: "Has anyone told the public?"' },
       '14,1': 'PROCUREMENT. "If you want it, I have a form for it. If you need it, I have two."',
-      '21,1': 'MESS HALL. Breakfast from eight. A second card has been pinned over the hours, and it is blank.',
-      '27,1': 'DOWN: TUBES, GROUNDSKEEPING. Please take the stairs if the stones are busy. The stones are not busy.',
+      '21,1': 'MESS HALL. Breakfast from eight. Somebody\'s pinned a blank card over the breakfast hours.',
+      '27,1': 'DOWNSTAIRS: TUBE ROOM, GROUNDSKEEPING. If the floating stones are busy, please take the stairs. The floating stones aren\'t busy.',
     },
   };
   maps.reading = {
-    name: 'The public reading room', sub: 'Nobody browses',
+    name: 'The public reading room', sub: 'You can\'t browse. You have to ask',
     place: ['college'], music: 'college', amb: 'reading',
     rows: mk(24, 13, ' ').room(24, 13, 'ā').fill(11, 3, 2, 9, 'ē')
       .fill(1, 2, 9, 1, 'ū').fill(14, 2, 9, 1, 'ū').put(10, 2, 'ă')
@@ -1216,7 +1216,7 @@ window.QT_WORLD = (() => {
   };
   // "A hub of tubes on the first basement level ... A few secretaries keep it."
   maps.tuberoom = {
-    name: 'The tube room', sub: 'It always arrives', weather: false,
+    name: 'The tube room', sub: 'Every chit gets where it\'s going', weather: false,
     place: ['college'], music: 'college', amb: 'tubes',
     rows: mk(18, 9, ' ').room(18, 9, 'ā')
       .fill(2, 2, 14, 1, 'ę')
@@ -1227,7 +1227,7 @@ window.QT_WORLD = (() => {
   };
   // "At 8 a.m. the mess hall is empty: oolong, fresh shortbread, nobody to eat it."
   maps.mess = {
-    name: 'The mess hall', sub: 'Laid for two hundred',
+    name: 'The mess hall', sub: 'The table\'s laid for two hundred',
     place: ['college'], music: 'college', amb: 'mess',
     rows: mk(20, 11, ' ').room(20, 11, 'ā')
       .many('ć', [[2, 5], [4, 5], [6, 5], [12, 5], [14, 5], [16, 5], [2, 8], [4, 8], [6, 8], [12, 8], [14, 8], [16, 8]])
@@ -1249,7 +1249,7 @@ window.QT_WORLD = (() => {
   };
   // "Reaction chambers, cauldrons, glass furnaces, glass boxes with something changing inside, a dark room behind black curtains."
   maps.labs = {
-    name: 'Transmutation', sub: 'Do not lean on anything', music: 'college', amb: 'labs', place: ['college'],
+    name: 'Transmutation', sub: 'Don\'t lean on anything', music: 'college', amb: 'labs', place: ['college'],
     rows: mk(20, 12, ' ').room(20, 12, 'ļ')
       .put(2, 3, 'ł').put(3, 3, 'ľ').many('ń', [[6, 3], [8, 3]]).fill(11, 2, 4, 1, 'ņ').put(17, 2, 'ŕ').put(18, 2, 'ř')
       .many('ň', [[2, 6], [2, 9], [17, 8]]).put(9, 6, 'ő').put(10, 6, 'ø').put(12, 7, 'œ')
@@ -1260,7 +1260,7 @@ window.QT_WORLD = (() => {
   };
   // "An arena larger than the room that held it, a football field of pocked and singed stone under curling bleachers."
   maps.arena = {
-    name: 'The Conjuration arena', sub: 'Larger than its room', music: 'college', amb: 'arena', place: ['college'],
+    name: 'The Conjuration arena', sub: 'It\'s bigger than the tower it\'s in', music: 'college', amb: 'arena', place: ['college'],
     rows: mk(26, 15, ' ').room(26, 15, 'ş')
       .fill(1, 2, 9, 1, 'ť').fill(16, 2, 9, 1, 'ť').put(12, 3, 'ţ').put(13, 3, 'ŧ').many('ŝ', [[2, 11], [3, 12], [23, 10], [22, 12]])
       .put(12, 14, 'e').put(13, 14, 'e')
@@ -1268,7 +1268,7 @@ window.QT_WORLD = (() => {
     warps: { '12,14': { to: 'quad', x: 14, y: 7, dir: 0 }, '13,14': { to: 'quad', x: 14, y: 7, dir: 0 } },
     enter: [{ if: (S) => !S.flags.sawArena, then: [
       { do: (S) => { S.flags.sawArena = true; } },
-      { who: '', say: 'Three doors, one behind another, in a tower thirty feet across. And then this. You go back and look at the tower. You come in again.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
+      { who: '', say: 'You go through three doors, one behind another, into a tower thirty feet across. The room inside is far bigger than that. You go back out, and look at the tower, and come in again.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
     ] }],
   };
 
@@ -1280,7 +1280,7 @@ window.QT_WORLD = (() => {
   // College "keeps archaeologists and geologists on the question without closing it". How far down it goes is John's.
   // "Divination smelled of sage, sandalwood and incense ... Lamps beyond counting hung from ropes and sat on shelves, and there were plants everywhere."
   maps.divination = {
-    name: 'Divination', sub: 'They know', music: 'college', amb: 'divination', place: ['college'],
+    name: 'Divination', sub: 'They knew you were coming', music: 'college', amb: 'divination', place: ['college'],
     rows: mk(24, 12, ' ').room(24, 12, 'ā')
       .fill(11, 3, 2, 8, 'ē').many('K', [[2, 1], [3, 1], [4, 1], [7, 1], [16, 1], [19, 1], [20, 1], [21, 1]])
       .many('ჵ', [[2, 2], [5, 2], [8, 2], [14, 2], [17, 2], [21, 2], [3, 5], [9, 5], [15, 5], [20, 5], [6, 8], [17, 8]])
@@ -1302,14 +1302,14 @@ window.QT_WORLD = (() => {
       .many(',', [[2, 4], [13, 3], [33, 4], [2, 14], [17, 15], [31, 18], [10, 20], [24, 20]])
       .done(),
     warps: {
-      ...Object.fromEntries([7, 8, 9, 10, 11].map((y) => [`35,${y}`, { to: 'quad', x: 22, y: 32, dir: 3, travel: 'Down the hill, to the College.' }])),
-      ...Object.fromEntries([7, 8, 9, 10, 11].map((y) => [`0,${y}`, { to: 'cliff', x: 17, y: 18, dir: 3, travel: 'Round under the Castle wall, and down a great many steps.' }])),
+      ...Object.fromEntries([7, 8, 9, 10, 11].map((y) => [`35,${y}`, { to: 'quad', x: 22, y: 32, dir: 3, travel: 'You walk down the hill to the College.' }])),
+      ...Object.fromEntries([7, 8, 9, 10, 11].map((y) => [`0,${y}`, { to: 'cliff', x: 17, y: 18, dir: 3, travel: 'You go round under the Castle wall, and down a great many steps.' }])),
     },
     signs: {
-      '12,7': 'THE TANNERS. Under it: "Nobody here has tanned anything for two hundred years. Kindly do not sniff."',
-      '2,11': { say: 'TO THE CAVES. 311 STEPS. Under it, scratched: "319."', mark: ['caves'] },
+      '12,7': 'THE TANNERS. Under that: "Nobody has tanned any leather here for two hundred years. Kindly do not sniff."',
+      '2,11': { say: 'TO THE CAVES. 311 STEPS. Under that, somebody\'s scratched "319."', mark: ['caves'] },
     },
-    bumps: { locked: 'A brass knocker, in the shape of a hand. It looks as if it would rather not.' },
+    bumps: { locked: 'The brass knocker\'s in the shape of a hand. You feel that it doesn\'t want to shake yours. Nobody answers.' },
   };
   maps.cliff = {
     name: 'Under the Castle', sub: 'The foot of the cliff', outdoor: true,
@@ -1321,8 +1321,8 @@ window.QT_WORLD = (() => {
       .many('T', [[1, 9], [30, 9], [32, 12], [2, 17], [28, 17], [25, 18], [10, 18]]).many('t', [[4, 9], [12, 8], [26, 8], [29, 14], [3, 15], [23, 15], [13, 16]])
       .many(',', [[7, 9], [24, 12], [20, 14], [9, 16], [27, 11], [31, 16], [14, 18]])
       .done(),
-    warps: { '17,7': { to: 'dig', x: 13, y: 14, dir: 3 }, '16,19': { to: 'tanners', x: 1, y: 9, dir: 1, travel: 'Up again. It is 319.' }, '17,19': { to: 'tanners', x: 1, y: 9, dir: 1, travel: 'Up again. It is 319.' }, '18,19': { to: 'tanners', x: 1, y: 9, dir: 1, travel: 'Up again. It is 319.' } },
-    signs: { '13,10': { say: 'THE UKAVES. PROPERTY OF THE COLLEGE, AS FAR AS THE ROPE GOES. Under it: "The name is not our fault."', mark: ['caves'], src: 'Lore/Places/The UKaves.md' } },
+    warps: { '17,7': { to: 'dig', x: 13, y: 14, dir: 3 }, '16,19': { to: 'tanners', x: 1, y: 9, dir: 1, travel: 'You climb back up all the steps. You count 319.' }, '17,19': { to: 'tanners', x: 1, y: 9, dir: 1, travel: 'You climb back up all the steps. You count 319.' }, '18,19': { to: 'tanners', x: 1, y: 9, dir: 1, travel: 'You climb back up all the steps. You count 319.' } },
+    signs: { '13,10': { say: 'THE UKAVES. PROPERTY OF THE COLLEGE, AS FAR AS THE ROPE GOES. Under that: "We didn\'t choose the name."', mark: ['caves'], src: 'Lore/Places/The UKaves.md' } },
   };
   maps.dig = {
     name: 'The UKaves', sub: 'The College\'s dig', lightless: true, echo: 0.2, weather: false,
@@ -1332,7 +1332,7 @@ window.QT_WORLD = (() => {
       .many('რ', [[4, 6], [23, 9], [10, 12]]).put(16, 4, 'ო').many('ს', [[3, 9], [22, 6], [17, 12], [24, 11]])
       .faces('გ').done(),
     warps: { '13,15': { to: 'cliff', x: 17, y: 8, dir: 0 }, '14,15': { to: 'cliff', x: 17, y: 8, dir: 0 }, '13,0': { to: 'tunnels', x: 23, y: 32, dir: 3 }, '14,0': { to: 'tunnels', x: 24, y: 32, dir: 3 } },
-    enter: [(S) => (S.flags.lightOut ? [{ do: () => { S.flags.lightOut = false; } }, { who: '', say: 'Light. There is so much of it. You stand and look at a wall for a while, because you can.', fx: 'match' }] : [])],
+    enter: [(S) => (S.flags.lightOut ? [{ do: () => { S.flags.lightOut = false; } }, { who: '', say: 'There are lamps here, and you can see again. You relight your own, and then you just look at a wall for a while, because you can.', fx: 'match' }] : [])],
   };
   // No map has this, so you draw it: see `plans`.
   maps.tunnels = {
@@ -1351,10 +1351,10 @@ window.QT_WORLD = (() => {
       .put(44, 32, 'ჺ').put(45, 32, 'ჺ').faces('გ').done(),
     warps: { '23,33': { to: 'dig', x: 13, y: 1, dir: 0 }, '24,33': { to: 'dig', x: 14, y: 1, dir: 0 }, '44,33': { to: 'sewer', x: 8, y: 20, dir: 3 }, '45,33': { to: 'sewer', x: 8, y: 20, dir: 3 } },
     tread: Object.fromEntries([[32, 21], [33, 21], [32, 22], [33, 22], [31, 21], [31, 22]].map(([x, y]) => [`${x},${y}`, 'hello'])),
-    bumps: { deep: 'It goes on down. There is a cold breath out of it, and a very long quiet. You have run out of rope, and paper, and it is not built yet.' },
+    bumps: { deep: 'The tunnel goes on down. The air coming up is cold, and there\'s no sound at all. You\'ve run out of rope, and paper. That part of the game isn\'t finished yet.' },
   };
   maps.sewer = {
-    name: 'Under the Tanners', sub: 'It was built for cows', lightless: true, echo: 0.24, weather: false,
+    name: 'Under the Tanners', sub: 'They built it for cows', lightless: true, echo: 0.24, weather: false,
     place: ['tanners'], music: null, amb: 'sewer',
     rows: mk(36, 24, 'ე')
       .fill(2, 3, 32, 4, 'ზ').fill(1, 7, 34, 3, 'თ').fill(1, 7, 17, 3, 'ი').fill(18, 7, 1, 3, 'ვ')
@@ -1362,80 +1362,80 @@ window.QT_WORLD = (() => {
       .fill(2, 17, 32, 4, 'ზ').fill(16, 17, 2, 2, 'ე').put(8, 21, 'წ').put(8, 22, 'ზ')
       .put(5, 3, 'შ').put(14, 3, 'ჩ').put(18, 11, 'ც').put(26, 17, 'ჭ').put(27, 17, 'ხ').put(31, 17, 'ჯ').put(30, 19, 'ჰ').put(24, 17, 'ჱ')
       .faces('ვ').many('ძ', [[10, 2], [22, 2], [29, 2]]).done(),
-    warps: { '8,22': { to: 'tunnels', x: 44, y: 31, dir: 3, travel: 'Down some steps that nobody built.' } },
-    enter: [(S) => (S.flags.lightOut ? [{ do: () => { S.flags.lightOut = false; } }, { who: '', say: 'There is a stove at the far end of here, and it is lit. You could cry. You go and light your lamp at it instead.', fx: 'match' }] : [])],
+    warps: { '8,22': { to: 'tunnels', x: 44, y: 31, dir: 3, travel: 'You go down some steps. They don\'t look as if anybody built them.' } },
+    enter: [(S) => (S.flags.lightOut ? [{ do: () => { S.flags.lightOut = false; } }, { who: '', say: 'There\'s a stove at the far end of the sewer, and it\'s lit. You\'re so glad to see it that you could cry. You light your lamp at it instead.', fx: 'match' }] : [])],
   };
 
   const places = {
     tanners: { sheet: 'city', name: 'The Tanners', at: [-420, -330], go: { map: 'tanners', x: 33, y: 9, dir: 2 }, src: 'Lore/Places/The Tanners.md',
-      text: 'Up on the hill, near the aristocracy. Do not sniff.', way: 'Go over the river to the College, and take the road up the hill, across from the arch.' },
+      text: 'It\'s up on the hill, near the aristocracy. Don\'t sniff.', way: 'Go over the river to the College, and take the road up the hill, across from the arch.' },
     caves: { sheet: 'city', name: 'The cave mouth', at: 'The UKaves', go: { map: 'cliff', x: 17, y: 17, dir: 3 }, src: 'Lore/Places/The UKaves.md',
-      text: 'At the foot of the Castle\'s cliff. They go deep, and nobody will say more than that.', way: 'Go through the Tanners, and down. There are 311 steps, or 319.' },
+      text: 'It\'s at the foot of the Castle\'s cliff. The caves go deep, and nobody will say more than that.', way: 'Go through the Tanners, and down the steps. There are 311 of them, or 319.' },
     city: { sheet: 'shire', name: 'New Squishnesta', at: 'New Squishnesta', go: { map: 'square', x: 15, y: 9, dir: 0 }, src: 'Lore/New Squishnesta.md',
-      text: 'The City. Every railway line there is starts here.' },
+      text: 'This is the City. Every railway line starts here.' },
     squirreltree: { sheet: 'shire', name: 'The squirrel tree', at: 'Squirrel Tree', go: { map: 'road', x: 22, y: 8, dir: 3 }, src: 'Lore/Places/The Squirrel Tree.md',
-      text: 'A landmark on the long walk to Hamlet.', way: 'Take the road out of the top of the square.' },
+      text: 'It\'s a landmark on the long walk to Hamlet.', way: 'Take the road out of the top of the square.' },
     hamlet: { sheet: 'shire', name: 'Hamlet', at: 'Hamlet', go: { map: 'hamlet', x: 24, y: 9, dir: 2 }, src: 'Lore/Places/Hamlet.md',
-      text: 'Fewer than a hundred people, under a shiny mist.', way: 'Take the road out of the top of the square, and keep on past the squirrel tree.' },
+      text: 'Fewer than a hundred people live here, under a shiny mist.', way: 'Take the road out of the top of the square, and keep on past the squirrel tree.' },
     // "A few hours past the last farm" to the lake (Session Eleven) puts the farm close to Hamlet. The exact spot is made up.
     lastfarm: { sheet: 'shire', name: 'The last farm', at: [-17500, -18600], go: { map: 'lastfarm', x: 30, y: 9, dir: 2 }, src: 'Sessions/Session Eleven.md',
-      text: 'It is called that because it is.', way: 'Go through Hamlet and out the far side.' },
+      text: 'There aren\'t any more farms after this one.', way: 'Go through Hamlet, and out the far side.' },
     lake: { sheet: 'shire', name: 'The goose lake', at: 'Giant Geese', go: { map: 'lake', x: 32, y: 12, dir: 2 }, src: 'Sessions/Session Eleven.md',
-      text: 'Giant geese nest by the water.', way: 'It is a few hours past the last farm.' },
+      text: 'Giant geese nest by the water.', way: 'It\'s a few hours past the last farm.' },
     // Session Eleven gives "at camp", on the road past the lake. The exact spot is made up.
     camp: { sheet: 'shire', name: 'The party\'s camp', at: [-21050, -26300], go: { map: 'camp', x: 27, y: 12, dir: 2 }, src: 'Sessions/Session Eleven.md',
-      text: 'A fire by the road, two horses and a goose.', way: 'Go on past the goose lake.' },
+      text: 'There\'s a fire by the road, with two horses and a goose.', way: 'Go on past the goose lake.' },
     sharp: { sheet: 'shire', name: 'To the Sharp Forest', at: 'To the Sharp Forest', src: 'Lore/Sharp Forest.md',
-      text: 'By the coast, and over the mountains.', way: 'It is a long way, and it is not built yet.' },
+      text: 'The road there goes by the coast, and over the mountains.', way: 'It\'s a long way. That part of the game isn\'t finished yet.' },
     // `rail`: hours by train. Nobody walks to a place that has it, there or back (Ash, 23 December).
     seaside: { sheet: 'shire', name: 'Seaside', at: 'Seaside', rail: 9, go: { map: 'seaside', x: 15, y: 19, dir: 3 }, src: 'Sessions/Session Five.md',
-      text: 'There is a beach. People save up for the ticket.', way: 'The train goes there, when it goes. Ask at the Station.' },
+      text: 'There\'s a beach here. People save up for the ticket.', way: 'The Seaside train goes there, when it\'s running. Ask at the Station.' },
     // The Cartographer has three candy forests, all guesses. This is the edge of the one the East Line goes by.
     candywood: { sheet: 'shire', name: 'The candy forest', at: [20300, 2400], go: { map: 'candywood', x: 18, y: 2, dir: 0 }, src: 'Lore/Places/Squishnestashire.md',
-      text: 'You smell it before you see it.', way: 'Ride out East on an empty, and get down at the Sixth.' },
+      text: 'You smell it before you see it.', way: 'Climb in an empty car on the East Line, and get down at the sixth stop.' },
     patch: { sheet: 'shire', survey: true, name: 'The sour patch', at: [20450, 3300], go: { map: 'candywood', x: 30, y: 19, dir: 0 }, made: true,
-      text: 'You do not look for it. Sour first, then sweet.' },
+      text: 'You can\'t find it by looking. Taste the sour tree, then the sweet tree.' },
 
     board: { sheet: 'city', name: 'The Questing Board', at: 'Questing Board', go: { map: 'square', x: 17, y: 12, dir: 3 }, src: 'Lore/Places/The Questing Board.md',
-      text: 'The town square. Jobs are pinned here.' },
+      text: 'It\'s in the town square. Jobs are pinned here.' },
     drum: { sheet: 'city', name: 'The Tavern', at: 'The Battered Drum', go: { map: 'drum', x: 7, y: 8, dir: 3 }, src: 'Lore/Places/The Tavern.md',
-      text: 'Formally, the Battered Drum. Robert\'s place.', way: 'It is on the square.' },
+      text: 'It\'s officially called the Battered Drum. Robert runs it.', way: 'It\'s on the square.' },
     store: { sheet: 'city', name: 'The General Store', at: 'General Store', go: { map: 'store', x: 5, y: 7, dir: 3 }, src: 'Lore/Places/The General Store.md',
-      text: 'A bit of everything.', way: 'It is on the square.' },
+      text: 'A bit of everything.', way: 'It\'s on the square.' },
     ellis: { sheet: 'city', name: 'Ellis\'s Shop', at: 'Ellis\'s Shop', go: { map: 'ellis', x: 5, y: 6, dir: 3 }, src: 'Lore/Places/Ellis\'s Shop.md',
-      text: 'Spectacles. Mind your head.', way: 'It is at the bottom of the square, on this side of the red brick.' },
+      text: 'He makes spectacles. Mind your head on the beams.', way: 'It\'s at the bottom of the square, on this side of the red brick.' },
     well: { sheet: 'city', survey: true, name: 'The Well', at: [1010, 985], go: { map: 'well', x: 17, y: 12, dir: 3 }, src: 'Player Materials/Player Primer.md',
-      text: 'A well, and whoever is sitting round it.', way: 'It is a little way in from the red brick.' },
+      text: 'A well, and whoever is sitting round it.', way: 'It\'s a little way in from the red brick.' },
     bills: { sheet: 'city', survey: true, name: 'Bill\'s block', at: [1570, 1185], go: { map: 'block', x: 12, y: 6, dir: 3 }, src: 'Lore/Places/The Red Line.md',
       text: 'A butcher, a baker and a candlestick maker, all in a row.', way: 'Go on east past the Well.' },
     oldest: { sheet: 'city', survey: true, name: 'The oldest street', at: [1185, 1125], go: { map: 'oldest', x: 16, y: 9, dir: 0 }, src: 'Lore/Places/The Don\'s House.md',
-      text: 'Old stone, older than the Castle\'s paper. The Don lives here.', way: 'Go south from the Well, between the houses.' },
+      text: 'This street\'s older than anything the Castle has written down. The Don lives here.', way: 'Go south from the Well, between the houses.' },
     library: { sheet: 'city', survey: true, name: 'The library', at: [1300, 1010], go: { map: 'library', x: 7, y: 8, dir: 3 }, src: 'Lore/Places/The Red Line.md',
-      text: 'It says it mends books.', way: 'It is at the end of the oldest street.' },
+      text: 'The sign says that it mends books.', way: 'It\'s at the end of the oldest street.' },
     manor: { sheet: 'city', survey: true, name: 'Millbank Manor', at: [852, 708], go: { map: 'manor', x: 14, y: 13, dir: 3 }, src: 'Lore/Places/The Red Line.md',
-      text: 'The only lawn in the Red Line.', way: 'Go north from the Well, between the houses.' },
+      text: 'It has the only lawn in the Red Line.', way: 'Go north from the Well, between the houses.' },
     lookout: { sheet: 'city', survey: true, name: 'Blink\'s corner', at: [1625, 1290], made: true,
-      text: 'You can see both ends of the street from here. That is what it is for.' },
+      text: 'You can see both ends of the street from here. A lookout uses it.' },
     kitchens: { sheet: 'city', survey: true, name: 'The back of Bill\'s', at: [1600, 1130], src: 'Lore/Factions.md#the-butcher',
-      text: 'There is a door behind the crates, and it is warm.' },
+      text: 'There\'s a door behind the crates, and warm air comes under it.' },
     college: { sheet: 'city', name: 'The College of Mages', at: 'College of Mages', src: 'Lore/The College of Mages.md',
-      text: 'Six schools, a spire each.', go: { map: 'quad', x: 22, y: 28, dir: 3 }, way: 'Down Bridge Street and over the river, once there is something in the gap.' },
+      text: 'It has six schools, with a spire each.', go: { map: 'quad', x: 22, y: 28, dir: 3 }, way: 'Go down Bridge Street and over the river, once somebody\'s mended the bridge.' },
     castle: { sheet: 'city', name: 'The Castle', at: 'Castle', src: 'Lore/Places/The Castle.md',
-      text: 'The seat of culture and power.', way: 'Over the river, and past the College. Somebody blew the road up. It is not built yet.' },
+      text: 'This is the seat of culture and power.', way: 'It\'s over the river, and past the College. Somebody blew up the road. That part of the game isn\'t finished yet.' },
     bridge: { sheet: 'city', name: 'The broken bridge', at: 'Broken Bridge', src: 'Sessions/Session Six.md',
-      text: 'There is a gap of fifteen feet in the middle of it.', way: 'Down Bridge Street, on the west side of the square.' },
+      text: 'There\'s a gap of fifteen feet in the middle of it.', way: 'Go down Bridge Street, on the west side of the square.' },
     station: { sheet: 'city', name: 'The Train Station', at: 'Train Station', src: 'Lore/Questing Time! Geography.md',
-      text: 'Where the lines meet.', go: { map: 'station', x: 21, y: 21, dir: 3 }, way: 'Up Station Road, on the east side of the square.' },
+      text: 'All the train lines meet here.', go: { map: 'station', x: 21, y: 21, dir: 3 }, way: 'Go up Station Road, on the east side of the square.' },
     // The Cartographer has a village at each of these, on its line, and no name on either. How the stops are counted is made up.
     weststop: { sheet: 'shire', name: 'West Line, last stop', at: 'Miller Fold', go: { map: 'weststop', x: 18, y: 7, dir: 0 }, made: true,
-      text: 'One crop, and it is cabbages. It has no name.', way: 'Ride out on an empty from the Train Station.' },
+      text: 'They grow cabbages here, and nothing else. The village has no name.', way: 'Climb in an empty car on the West Line, at the Train Station.' },
     northstop: { sheet: 'shire', name: 'North Line, fourth stop', at: 'Tallythorpe', go: { map: 'northstop', x: 17, y: 13, dir: 3 }, made: true,
-      text: 'One crop, and it is onions. It has no name either.', way: 'Ride out on an empty from the Train Station.' },
+      text: 'They grow onions here, and nothing else. The village has no name either.', way: 'Climb in an empty car on the North Line, at the Train Station.' },
     redline: { sheet: 'city', name: 'The Red Line', at: [1130, 1100], src: 'Lore/Places/The Red Line.md',
       go: { map: 'well', x: 2, y: 11, dir: 1 },
-      text: 'The official map has nothing here but three words. What goes in is up to you.', way: 'Go over the red brick, at the corner of the square.' },
+      text: 'The official map has nothing here but three words: "of no interest". You decide what goes in.', way: 'Go over the red brick, at the corner of the square.' },
     depot: { sheet: 'city', name: 'The Red Line Depot', at: 'Red Line Depot', src: 'Lore/Places/The Red Line Depot.md',
-      text: 'Rusted, and half disused.', go: { map: 'depot', x: 19, y: 1, dir: 0 }, way: 'It is on the far edge of the Red Line. Go on through Bill\'s block.' },
+      text: 'It\'s rusty, and half of it isn\'t used.', go: { map: 'depot', x: 19, y: 1, dir: 0 }, way: 'It\'s on the far edge of the Red Line. Go on through Bill\'s block.' },
   };
   // What the official sheet has printed where the Red Line should be: "to the College's mapmakers it's just a ghetto of no interest".
   const blanks = [{ sheet: 'city', at: [1130, 1240], text: 'of no interest', src: 'Lore/Places/The Red Line.md' }];
