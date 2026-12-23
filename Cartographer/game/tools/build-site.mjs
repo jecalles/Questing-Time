@@ -36,7 +36,8 @@ const head = `<!doctype html>
 <title>${title}</title>
 <meta name="description" content="${about}">
 <meta name="theme-color" content="#1a1224">
-<link rel="icon" type="image/png" href="icon.png">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="icon.png" sizes="512x512">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="canonical" href="${site}/">
 <meta property="og:type" content="website">
@@ -46,13 +47,13 @@ const head = `<!doctype html>
 <meta property="og:image" content="${site}/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Seven travellers round a fire on a hilltop at dusk, looking out over a city with a castle.">
+<meta property="og:image:alt" content="Six travellers round a fire on a hilltop at dusk, looking out over a city with a castle.">
 <meta name="twitter:card" content="summary_large_image">
 <style>:root{color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 `;
 const html = `${head}${page.slice(0, cut)}\n</head>\n<body>\n<noscript>This is a game, and it needs JavaScript.</noscript>\n${page.slice(cut).trim()}\n</body>\n</html>\n`;
 
-const files = [...page.matchAll(/<script src="([\w-]+\.js)"/g)].map((k) => k[1]).concat('share.png', 'icon.png');
+const files = [...page.matchAll(/<script src="([\w-]+\.js)"/g)].map((k) => k[1]).concat('share.png', 'icon.png', 'favicon.ico');
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'index.html'), html);
 mkdirSync(join(out, 'api'), { recursive: true });

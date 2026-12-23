@@ -148,6 +148,7 @@ node game/tools/check-world.mjs   # exits, signs, people and vault citations
 node game/tools/check-sound.mjs   # every tune adds up, every sound exists
 node game/tools/check-voice.mjs   # every line can be spoken, in the time there is
 node game/tools/build-pictures.mjs # share.png and icon.png again, from the drawing code. Needs Chrome
+node game/tools/build-icons.mjs    # favicon.ico, from icon.png. Run it after build-pictures.mjs
 node game/tools/build-site.mjs <folder>  # the folder for the public page. How to put it up is in EXPANSION.md
 node game/tools/check-saves.mjs   # an old saved game still loads, and nothing in it is lost
 node game/tools/sim-fights.mjs    # plays every fight thousands of times, per race
