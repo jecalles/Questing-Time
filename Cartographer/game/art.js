@@ -27,6 +27,14 @@ window.QT_ART = (() => {
       if (k <= 1) { const c = fn(x, y, k); if (c) R(g, x, y, 1, 1, c); }
     }
   }
+  /** A filled shape on a canvas n across, from its corners: x, y, x, y. No soft edges. */
+  function poly(g, n, col, pts) {
+    for (let y = 0; y < n; y++) {
+      const at = [], Y = y + 0.5;
+      for (let i = 0; i < pts.length; i += 2) { const x0 = pts[i], y0 = pts[i + 1], x1 = pts[(i + 2) % pts.length], y1 = pts[(i + 3) % pts.length]; if (y0 <= Y !== y1 <= Y) at.push(x0 + (Y - y0) / (y1 - y0) * (x1 - x0)); }
+      at.sort((a, b) => a - b); for (let i = 0; i + 1 < at.length; i += 2) for (let x = Math.ceil(at[i] - 0.5); x + 0.5 < at[i + 1]; x++) R(g, x, y, 1, 1, col);
+    }
+  }
 
   // ---------------------------------------------------------- the palette
   // Warm light, cool shadows. Every ramp runs dark to light, and its darkest
@@ -2730,6 +2738,7 @@ window.QT_ART = (() => {
   const faces = new Map(), triedFaces = new Map();
   /** A plain warm ground behind a face, darker to one side. */
   function backing(G, sp) {
+    if (sp.on) return BEHIND[sp.on](G, sp);
     const bg = mix('#f4dcae', sp.top, 0.22);
     for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x += 1) R(G, x, y, 1, 1, Math.hypot(x - 17, y - 15) < 21 + rnd2(x, y) * 3 ? mix(bg, '#fff6dc', 0.4) : x + y > 74 + rnd2(y, x) * 4 ? mix(bg, '#6a4a80', 0.2) : bg);
   }
@@ -2856,6 +2865,149 @@ window.QT_ART = (() => {
     G.drawImage(one, 0, 0);
     return shelve(kept, key, c, sp.face ? SHELF * 2 : Infinity);
   }
+
+  // -------------------------------------------------- faces for the Codex
+  // People the Codex lists who do not stand in the game. What the vault says of
+  // how somebody looks is drawn; where it says nothing they are kept plain. A look
+  // does for most of them, with a thing or two laid over it.
+  const CODEXFACES = (() => {
+    const DK = '#33204a', TIN = ['#5d5f74', '#8f93b0', '#c4c9de', '#ffffff'];
+    const own = (sp, mood) => { const c = cvs(48, 48); c.getContext('2d', { willReadFrequently: true }).drawImage(portrait(sp, mood), 0, 0); return c; };
+    const over = (c, fn, edged = true) => { const o = cvs(48, 48), g = o.getContext('2d', { willReadFrequently: true }); fn(g); c.getContext('2d').drawImage(edged ? selout(o) : o, 0, 0); return c; };
+    const onto = (c, fn) => over(c, fn, false);
+    const round = (T, cx, cy, rx, ry, base = 2.3) => (x, y, k) => (y > 47 ? null : pick4(T, base - ((x - cx) / rx) * 0.8 - ((y - cy) / ry) * 0.7 - (k > 0.86 && x > cx ? 0.5 : 0)));
+    const ball = (g, T, cx, cy, rx, ry, base) => blob(g, cx, cy, rx, ry, round(T, cx, cy, rx, ry, base));
+    /** Every stripe of a pinstripe, on whatever is showing of a coat, and a shirt and tie in the neck of it. */
+    const suit = (c, top, tie) => {
+      const g = c.getContext('2d', { willReadFrequently: true }), a = g.getImageData(0, 0, 48, 48).data, T = tones(top), cloth = new Set(T), L = mix(top, '#e8def8', 0.5), B = tones(tie);
+      for (let y = 39; y < 48; y++) for (let x = 0; x < 48; x++) { const k = (y * 48 + x) * 4; if (x % 3 === 1 && cloth.has(css([a[k], a[k + 1], a[k + 2]]))) R(g, x, y, 1, 1, L); }
+      for (let y = 39; y < 48; y++) { const q = Math.max(1, Math.round(6 - (y - 39) * 0.6)); R(g, 24 - q - 2, y, 2, 1, T[3]); R(g, 24 + q, y, 2, 1, T[0]); R(g, 24 - q, y, q * 2, 1, '#fff8ea'); R(g, 24 + q - 1, y, 1, 1, '#dccfd8'); }
+      R(g, 22, 40, 4, 2, B[2]); R(g, 22, 40, 2, 1, B[3]); R(g, 23, 42, 2, 6, B[2]); R(g, 24, 42, 1, 6, B[1]); return c;
+    };
+    const mug = (g, x, y, T) => { R(g, x, y, 9, 9, T[2]); R(g, x, y, 2, 9, T[3]); R(g, x + 7, y, 2, 9, T[1]); R(g, x, y, 9, 2, '#fff6e4'); R(g, x + 1, y + 1, 7, 1, '#7a4a34'); };
+    const steam = (c, x, y) => onto(c, (g) => { for (const [i, j] of [[0, 0], [1, -1], [1, -2], [0, -3], [0, -4], [1, -5], [4, -1], [5, -2], [5, -3], [4, -4]]) R(g, x + i, y + j, 1, 1, '#fffdf6'); });
+    return {
+      'Ada Crane'() { // a gentleman of another age, with her own moustache
+        const c = own({ size: 'm', skin: '#f0cdae', hair: '#6b3f2a', top: '#5a4a6e', cut: 'short', capped: true, bulk: -1 });
+        over(c, (g) => { const B = tones('#4a4258'); blob(g, 24, 15, 12, 12, (x, y) => (y > 14 ? null : pick4(B, 2.8 - ((x - 15) / 18) * 1.7))); R(g, 12, 12, 24, 3, '#a83a52'); R(g, 12, 12, 9, 1, '#d8607a'); blob(g, 24, 15.5, 17.5, 2.2, (x, y) => (y > 16 ? B[0] : x < 22 ? B[3] : B[2])); });
+        onto(c, (g) => {
+          for (let i = 0; i < 6; i++) { R(g, 18 + i, 38 + i, 3, 2, '#fff8ea'); R(g, 27 - i, 38 + i, 3, 2, '#e2d4dc'); } R(g, 22, 40, 4, 3, '#a83a52'); R(g, 22, 40, 2, 1, '#d8607a'); R(g, 17, 44, 14, 4, '#c98a3c'); R(g, 17, 44, 14, 1, '#f0bc68'); R(g, 24, 45, 1, 3, '#8a5a34'); for (const y of [45, 47]) R(g, 25, y, 1, 1, '#ffe6a0'); for (let i = 0; i < 6; i++) R(g, 26 + i, 46 + (i > 1 && i < 5 ? 1 : 0), 1, 1, '#ffe08a');
+          for (const x of [27, 32]) R(g, x, 21, 1, 7, GOLD); R(g, 28, 20, 4, 1, GOLD); R(g, 28, 28, 4, 1, '#b98f3c'); R(g, 32, 28, 1, 10, '#b98f3c'); R(g, 31, 22, 1, 2, '#e4fbff');
+          const M = tones('#6b3f2a'); for (const m of [-1, 1]) for (const [i, j, w] of [[0, 30, 5], [4, 31, 5], [8, 30, 3], [10, 27, 2], [8, 26, 3], [7, 27, 1], [8, 28, 1]]) R(g, m < 0 ? 24 - i - w : 24 + i, j, w, i < 5 ? 2 : i === 10 ? 3 : 1, M[m < 0 ? 2 : 1]); R(g, 21, 30, 3, 1, M[3]);
+        }); return c;
+      },
+      Dartha: () => own({ size: 's', skin: '#d8b8d8', hair: '#7fc48a', top: '#c8587a', wings: true, ears: true, cut: 'leafy' }),
+      'Dean Alistair': () => own({ size: 'm', skin: '#f0d4bc', hair: '#eceaf0', top: '#e6e4ee', robe: true, ears: true, cut: 'long', beard: '#f2f0f4', chin: 'long', hat: 'pointed', hatCol: '#dcdaf0' }),
+      'Evelyn Mirrorstone'() {
+        const c = own({ size: 'm', skin: '#d9a783', hair: '#a6a6ae', top: '#6a4a92', robe: true, cut: 'tail' });
+        return onto(c, (g) => { for (const x of [14, 27]) { R(g, x, 27, 7, 1, '#4a3a5c'); R(g, x - 1, 24, 1, 3, '#4a3a5c'); R(g, x + 7, 24, 1, 3, '#4a3a5c'); R(g, x + 5, 24, 1, 2, '#e4fbff'); } R(g, 22, 25, 4, 1, '#4a3a5c'); }); // rims on the lower half and none above
+      },
+      Jeremy: () => own({ size: 'm', skin: '#e2b08c', hair: '#5c4636', top: '#6d5a48', cut: 'swept' }, 'cross'), // it was a rude reply
+      'Mark Thornbush'() {
+        const c = own({ size: 's', skin: '#eec4a2', hair: '#8a5a3a', top: '#4f6a9e', robe: true, hat: 'pointed', hatCol: '#4f6a9e', cut: 'short' });
+        return onto(c, (g) => { for (const [x, y] of [[14, 23], [15, 22], [16, 22], [17, 21], [18, 21], [29, 21], [30, 21], [31, 22], [32, 22], [33, 23]]) R(g, x, y, 1, 1, '#6a4030'); R(g, 21, 34, 7, 1, '#eec4a2'); for (const [x, y] of [[20, 35], [21, 34], [22, 34], [23, 35], [24, 35], [25, 34], [26, 34], [27, 35]]) R(g, x, y, 1, 1, '#a04a58'); R(g, 37, 23, 1, 1, '#c8ecff'); R(g, 36, 24, 3, 3, '#8fd4f4'); R(g, 36, 24, 1, 2, '#f2fcff'); R(g, 37, 27, 1, 1, '#5aa4d4'); });
+      },
+      Munge() { // eight feet of him, so he does not all fit
+        const sp = { size: 'l', skin: '#c08e6c', hair: '#4a342c', top: '#3f3a48', cut: 'short', bulk: 2 }, K = tones(sp.skin), V = tones('#46414f'), c = cvs(48, 48), g = c.getContext('2d', { willReadFrequently: true }); backing(g, { top: '#9a6a8a' });
+        over(c, (q) => { for (const m of [-1, 1]) ball(q, K, 24 + m * 16, 45, 10, 9.5, m < 0 ? 2.5 : 1.7); blob(q, 24, 50, 19, 13, (x, y) => (y > 47 ? null : pick4(V, 2.4 - ((x - 10) / 28) * 1.6))); for (const [x, y] of [[8, 41], [7, 44], [8, 46], [40, 41], [41, 44], [40, 46]]) R(q, x, y, 1, 2, V[x < 24 ? 3 : 1]); });
+        const head = cvs(48, 48), hg = head.getContext('2d', { willReadFrequently: true }); // the head alone
+        ball(hg, K, 24, 24, 15, 15, 2.5); ball(hg, K, 24, 30, 14.6, 9.5, 2.3); for (const m of [-1, 1]) ball(hg, K, 24 + m * 15, 25, 3, 4, m < 0 ? 2.4 : 1.4);
+        const HR = tones(sp.hair); blob(hg, 24, 21, 16, 15, (x, y) => (y > (Math.abs(x - 24) > 12 ? 23 : 13 + ((x * 3) % 5) * 0.5) ? null : pick4(HR, 2.7 - ((x - 14) / 20) * 1.6))); selout(head); g.drawImage(head, 0, 0);
+        return onto(c, (q) => {
+          for (const x of [15, 28]) { R(q, x, 23, 5, 1, DK); R(q, x, 24, 5, 4, '#fffdf8'); R(q, x + 1, 24, 3, 4, '#6a4a34'); R(q, x + 2, 25, 1, 3, DK); R(q, x + 1, 24, 1, 1, '#ffffff'); } R(q, 14, 19, 6, 2, HR[1]); R(q, 28, 19, 6, 2, HR[1]); R(q, 14, 21, 2, 1, HR[1]); R(q, 32, 21, 2, 1, HR[1]); // soft-spoken, and careful with it
+          ball(q, K, 24, 29.5, 3.4, 2.2, 1.9); R(q, 20, 34, 8, 1, '#8a4a48'); R(q, 19, 33, 1, 1, '#8a4a48'); R(q, 28, 33, 1, 1, '#8a4a48'); for (const x of [15, 30]) R(q, x, 31, 3, 1, mix(sp.skin, '#ff6f7c', 0.3));
+          const B = tones('#d8323e'); R(q, 17, 40, 14, 6, B[0]); for (let i = 0; i < 5; i++) { R(q, 18 + i, 41 + (i >> 1), 1, 4 - (i >> 1), i < 2 ? B[3] : B[2]); R(q, 29 - i, 41 + (i >> 1), 1, 4 - (i >> 1), B[1]); } R(q, 23, 41, 2, 4, B[2]);
+        });
+      },
+      Penny() {
+        const H = tones('#7a4a34'), c = own({ size: 'm', skin: '#e8b892', hair: '#7a4a34', top: '#4a7ab0', robe: true, cut: 'long' });
+        onto(c, (g) => { for (let x = 13; x < 36; x++) { const n = 19 + ((x * 5) % 3 === 0 ? 1 : 0); for (let y = 13; y < n; y++) R(g, x, y, 1, 1, (x + (y >> 1)) % 5 === 0 ? H[1] : x < 21 && y < 17 ? H[3] : x > 30 ? H[1] : H[2]); } });
+        over(c, (g) => mug(g, 36, 38, tones('#e0627e'))); return steam(c, 37, 35); // the second of the day
+      },
+      'Red Lady'() { // one scarlet figure, and her face is her own business
+        const c = cvs(48, 48), G = c.getContext('2d', { willReadFrequently: true }), S = tones('#d8243c'), D = ['#4a1030', '#7a1630', '#a81c36', '#d8243c'];
+        for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) R(G, x, y, 1, 1, y < 33 ? mix('#7d879c', '#b4bccb', Math.min(1, Math.max(0, y / 33 + (rnd2(x, y) - 0.5) * 0.16))) : rnd2(x, y >> 1) > 0.7 ? '#8a96a8' : rnd2(x + 9, y) > 0.6 ? '#4f5a70' : '#647086');
+        over(c, (g) => {
+          blob(g, 24, 33, 13.5, 17, (x, y) => (y < 20 || y > 47 ? null : (x + (y >> 2)) % 5 === 0 ? D[0] : D[x < 20 ? 2 : 1])); blob(g, 24, 52, 15, 13, (x, y) => (y > 47 ? null : pick4(S, 2.6 - ((x - 13) / 22) * 1.8))); R(g, 21, 33, 7, 9, D[1]); R(g, 21, 33, 3, 9, D[2]);
+          blob(g, 24, 27, 9, 10.6, (x, y) => (y < 25 ? D[1] : y < 28 ? D[2] : x < 21 ? '#f04a5a' : x < 28 ? D[3] : D[2])); R(g, 21, 33, 6, 1, D[0]); R(g, 22, 34, 4, 1, '#ff8a8a'); R(g, 23, 30, 2, 1, D[2]);
+        });
+        over(c, (g) => { for (let y = 3; y < 21; y++) { const u = (y - 3) / 18, q = 1.4 + u * 11, x0 = 24 + (1 - u) ** 2.2 * 13; for (let x = Math.round(x0 - q); x <= x0 + q; x++) R(g, x, y, 1, 1, pick4(S, 2.6 - ((x - x0) / q) * 1.2)); } R(g, 12, 18, 24, 2, D[0]); blob(g, 24, 22, 23, 4, (x, y) => (y > 23 ? S[0] : y > 22 ? S[1] : x < 24 ? S[3] : S[2])); });
+        return over(c, (g) => { R(g, 39, 5, 1, 4, TIN[1]); ball(g, TIN, 39.5, 11.5, 2.9, 2.9, 2.2); R(g, 38, 10, 1, 1, '#ffffff'); });
+      },
+      Seamus() { // the face he was given
+        const K = tones('#f2c8a4'), c = own({ size: 's', skin: '#f2c8a4', hair: '#f0d070', top: '#7a8a5a', cut: 'swept' }, 'calm');
+        return onto(c, (g) => { R(g, 21, 29, 6, 3, K[2]); R(g, 20, 31, 8, 2, K[2]); R(g, 20, 31, 8, 1, K[3]); R(g, 20, 32, 8, 1, K[1]); R(g, 21, 32, 2, 1, K[0]); R(g, 25, 32, 2, 1, K[0]); });
+      },
+      'Slo Mo'() {
+        const top = '#4a4668', K = tones('#d09a72'), c = suit(own({ size: 's', skin: '#d09a72', hair: '#2f2630', top, cut: 'short', bulk: 3 }), top, '#c8a03c');
+        onto(c, (g) => { for (const x of [16, 28]) { R(g, x - 1, 25, 6, 2, K[2]); R(g, x - 1, 27, 6, 1, DK); } }); // in his own time
+        over(c, (g) => { mug(g, 37, 38, tones('#8fc4d8')); }); return steam(c, 38, 35);
+      },
+      Snarfa() { // he looks like a dog, and he is not a dog, and nobody asks
+        const c = cvs(48, 48), F = ['#8a5230', '#c98838', '#edb650', '#ffe09a'], E = ['#6e3f2c', '#a8682e', '#cf9040', '#eab860'], P = ['#5a4a86', '#7f6cb4', '#a592d8', '#cfc2f0'], C = tones('#2fa39a'); backing(c.getContext('2d'), { top: '#a592d8' });
+        over(c, (g) => { blob(g, 24, 51, 19, 13, (x, y, k) => (y > 47 ? null : P[clamp(Math.round(2.3 - ((x - 12) / 26) * 1.6 + ((x * 7 + y * 5) % 5 === 0 ? 0.8 : (x * 3 + y) % 4 === 0 ? -0.7 : 0)), 0, 3)])); for (const m of [-1, 1]) for (let i = 0; i < 6; i++) R(g, m < 0 ? 15 + i : 30 - i, 38 + (i >> 1), 4, 5, P[m < 0 ? 3 : 1]); R(g, 24, 42, 1, 6, '#e8e4f4'); R(g, 23, 43, 1, 2, TIN[2]); });
+        over(c, (g) => { ball(g, F, 24, 22, 12.6, 13, 2.5); ball(g, F, 24, 29, 10.4, 8.4, 2.4); for (const [x, y] of [[13, 31], [14, 33], [35, 30], [34, 33], [16, 35], [32, 35]]) R(g, x, y, 1, 2, F[1]); ball(g, ['#c9a070', '#eccf98', '#fff0cc', '#fffbe8'], 24, 30.5, 7.6, 5.8, 2.3); });
+        over(c, (g) => { for (const m of [-1, 1]) { for (let i = 0; i < 22; i++) { const u = i / 21, w = 3 + Math.sin(u * 2.7) * 5.4, x0 = 24 + m * (12 + Math.sin(u * 1.9) * 4.6); for (let x = Math.round(x0 - w / 2); x <= x0 + w / 2; x++) R(g, x, 14 + i, 1, 1, pick4(E, (m < 0 ? 2.5 : 1.7) - ((x - x0) / w) * 1.3 - ((x * 5 + i * 3) % 11 === 0 ? 0.8 : 0))); } } });
+        over(c, (g) => { blob(g, 24, 15, 13, 12.5, (x, y) => (y > 14 || (y > 9 && Math.hypot(x - 24, (y - 15) * 1.1) < 5.4) ? null : x === 24 || Math.abs(x - 24) === 8 ? C[1] : pick4(C, 2.8 - ((x - 14) / 20) * 1.6))); R(g, 11, 13, 26, 2, C[1]); R(g, 11, 13, 12, 1, C[3]); R(g, 23, 2, 3, 1, C[3]); }); // on backwards: the gap is at the front
+        return onto(c, (g) => {
+          blob(g, 24, 11.5, 4, 2, () => F[2]); R(g, 22, 10, 2, 2, F[3]); for (const x of [15, 28]) { R(g, x, 20, 5, 4, '#fffdf4'); R(g, x + 1, 21, 3, 3, '#7a4a2c'); R(g, x + 2, 21, 1, 3, DK); R(g, x + 1, 22, 1, 1, '#ffffff'); R(g, x - 1, 19, 7, 2, F[2]); R(g, x - 1, 21, 7, 1, F[0]); R(g, x, 24, 5, 1, F[1]); R(g, x + 1, 17, 4, 1, F[0]); }
+          blob(g, 24, 27.4, 3.4, 2, () => DK); R(g, 22, 26, 2, 1, '#8a76a4'); R(g, 24, 29, 1, 3, F[0]); R(g, 20, 32, 9, 1, '#8a4a38'); R(g, 19, 31, 1, 1, '#8a4a38'); R(g, 29, 31, 1, 1, '#8a4a38'); for (const [x, y] of [[19, 28], [18, 30], [29, 28], [30, 30]]) R(g, x, y, 1, 1, '#c99a68');
+        });
+      },
+      'Tommy Two Cheeks'() {
+        const top = '#5a4a5e', K = tones('#ecb48c'), c = suit(own({ size: 's', skin: '#ecb48c', hair: '#8a4a2c', top, cut: 'short' }), top, '#4f9a8a');
+        over(c, (g) => { for (const m of [-1, 1]) ball(g, K, 24 + m * 10, 33, 6, 5, m < 0 ? 2.8 : 2.1); });
+        onto(c, (g) => { R(g, 18, 30, 12, 7, K[2]); R(g, 22, 34, 5, 1, '#a04a58'); R(g, 23, 30, 3, 2, K[1]); for (const x of [12, 32]) R(g, x, 33, 4, 2, mix('#ecb48c', '#ff6f7c', 0.45)); R(g, 13, 31, 1, 1, '#fff2dc'); const Q = tones('#8a4a2c'); R(g, 12, 15, 7, 1, Q[3]); R(g, 11, 16, 8, 3, Q[0]); R(g, 12, 19, 6, 1, Q[0]); R(g, 13, 17, 5, 2, '#4a2430'); R(g, 12, 20, 6, 1, Q[3]); }); // the brick
+        return over(c, (g) => { const B = tones('#6a5870'), at = (x) => Math.round((x - 26) * 0.34); for (let x = 18; x < 40; x++) { const u = (x - 29) / 11.5, hh = Math.round(Math.sqrt(Math.max(0, 1 - u * u)) * 11); for (let y = 15 - hh; y < 15; y++) R(g, x, y + at(x), 1, 1, y > 11 ? '#2a2030' : Math.abs(x - 28) < 2 && y < 6 ? B[1] : pick4(B, 2.7 - ((x - 18) / 20) * 1.5)); } for (let x = 10; x < 47; x++) R(g, x, 15 + at(x) - (x < 14 ? 1 : 0), 1, 3, B[x < 26 ? 3 : 2]), R(g, x, 17 + at(x), 1, 1, B[0]); });
+      },
+      Ziggy() {
+        const top = '#3a3f66', c = suit(own({ size: 's', skin: '#e4ac84', hair: '#2a2430', top, cut: 'swept' }, 'cross'), top, '#d8323e');
+        return onto(c, (g) => { R(g, 32, 43, 4, 1, '#fff8ea'); R(g, 33, 42, 2, 1, '#fff8ea'); R(g, 32, 44, 4, 1, '#c8bcd0'); });
+      },
+      'Bartholomew Groundshaker': () => own({ size: 'd', skin: '#d9a07a', hair: '#7a5236', beard: '#8a5e3c', top: '#5a7288', apron: true, cut: 'short' }),
+      Calliope: () => onto(own({ size: 'm', skin: '#eccab0', hair: '#b2b0c6', top: '#eef0f8', cut: 'long', on: 'mist' }), (g) => { for (const x of [16, 28]) { R(g, x, 22, 4, 5, '#fffdf8'); const q = x < 20 ? x + 1 : x; ['#7a5ae0', '#3f8ee0', '#2fb8a0', '#8ccc4a', '#f0b83c'].forEach((col, i) => R(g, q, 22 + i, 3, 1, col)); R(g, x + 1, 23, 2, 3, DK); R(g, x + 1, 22, 1, 1, '#ffffff'); } for (let y = 38; y < 48; y++) for (let x = 0; x < 48; x++) { const v = low(x * 2 + 30, y * 4 + 9) * 0.6 + rnd2(x, y) * 0.16; if (v > 0.98 - (y - 37) * 0.066) R(g, x, y, 1, 1, v > 0.62 ? '#ffffff' : '#e6ebf6'); } }),
+      Hailey() { // light, in a woman's shape
+        const c = own({ size: 'm', skin: '#cdeeff', hair: '#f0fbff', top: '#dff6ff', cut: 'long', on: 'night' });
+        return onto(c, (g) => {
+          for (const x of [16, 28]) { R(g, x, 22, 4, 5, '#ffffff'); R(g, x, 23, 4, 4, '#5cc8f8'); R(g, x + 1, 24, 2, 2, '#1f7fd0'); R(g, x + 1, 23, 1, 1, '#ffffff'); R(g, x, 21, 4, 1, '#5a9cd0'); }
+          for (let y = 36; y < 48; y++) for (let x = 0; x < 48; x++) { const d = Math.hypot((x - 24) / 23, (y - 49) / 13); if (d < 1 && (d < 0.72 || (x + y) & 1)) R(g, x, y, 1, 1, d < 0.6 ? '#ffffff' : d < 0.85 ? '#eafaff' : '#bfe8ff'); }
+          for (const [x, y] of [[40, 10], [43, 15], [39, 5], [5, 30], [44, 27], [7, 12]]) { R(g, x, y - 1, 1, 3, '#dff6ff'); R(g, x - 1, y, 3, 1, '#dff6ff'); }
+        });
+      },
+      'Halvard Ironspur'() { // one in each hand
+        const c = own({ size: 'd', skin: '#c98a66', hair: '#8f3f2a', beard: '#8f3f2a', top: '#6a6f86', cut: 'short', on: 'swords' }), K = tones('#c98a66');
+        return over(c, (g) => { for (const m of [-1, 1]) { const X = (v, w = 1) => (m < 0 ? v : 48 - v - w); R(g, X(3, 9), 36, 9, 2, '#e2b456'); R(g, X(3, 9), 36, 9, 1, '#ffe6a0'); R(g, X(6, 3), 38, 3, 9, '#7a3040'); ball(g, K, m < 0 ? 7.5 : 39.5, 42, 4, 3.4, m < 0 ? 2.5 : 1.9); for (const y of [40, 42, 44]) R(g, X(4, 5), y, 5, 1, K[1]); R(g, X(6, 3), 46, 3, 2, '#e2b456'); } });
+      },
+      Jimmy() { // about twelve
+        const c = own({ size: 's', skin: '#efc09a', hair: '#5a3426', top: '#c8323e', cut: 'tuft' });
+        onto(c, (g) => { for (const x of [16, 28]) { const Q = '#241c2e'; R(g, x, 23, 4, 2, Q); R(g, x + 1, 21, 2, 2, Q); R(g, x - 1, 25, 1, 4, Q); R(g, x + 4, 25, 1, 4, Q); R(g, x, 30, 4, 1, Q); R(g, x + 1, 31, 2, 3, Q); R(g, x + 1, 34, 1, 2, Q); } }); // stage paint, round the eyes
+        return over(c, (g) => { for (let i = 0; i < 22; i++) { R(g, 46 - i * 0.16 | 0, 0, 0, 0, DK); R(g, 39, 14 + i, 4, 1, i % 4 === 0 ? TIN[2] : '#7a4a34'); R(g, 40, 14 + i, 1, 1, '#f4e8d4'); } R(g, 38, 6, 6, 8, '#a83a52'); R(g, 38, 6, 6, 1, '#e8788a'); for (const y of [7, 9, 11]) { R(g, 37, y, 1, 1, TIN[2]); R(g, 44, y, 1, 1, TIN[2]); } ball(g, tones('#e8b43c'), 42, 44, 9, 9, 2.3); R(g, 39, 36, 4, 8, '#7a4a34'); R(g, 40, 36, 1, 9, '#f4e8d4'); });
+      },
+      Ra() { // eagle-headed, golden
+        const c = cvs(48, 48), G = c.getContext('2d', { willReadFrequently: true }), F = ['#a05a20', '#dc9428', '#ffc83c', '#fff0a0'];
+        for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const d = Math.hypot(x - 23, y - 20), a = ((Math.atan2(y - 20, x - 23) / Math.PI * 8 + 16) % 1); R(G, x, y, 1, 1, d < 19 ? '#fff6cc' : d < 21 ? '#ffe28a' : a < 0.5 ? '#ffd46a' : '#ffbe58'); }
+        over(c, (g) => { blob(g, 23, 52, 19, 13, (x, y) => (y > 47 ? null : pick4(tones('#d89a4a'), 2.5 - ((x - 10) / 26) * 1.5))); for (let y = 37; y < 48; y++) for (let x = 0; x < 48; x++) { const d = Math.hypot(x - 23, (y - 32) * 1.25); if (d < 17.5 && d > 5) R(g, x, y, 1, 1, d < 8 ? '#ffd45a' : d < 11 ? ((x + y) % 4 ? '#2f7fd0' : '#8fd4ff') : d < 13 ? '#ffd45a' : d < 16 ? (x % 4 ? '#d8404a' : '#ff9a8a') : '#e0982c'); } });
+        over(c, (g) => {
+          poly(g, 48, F[1], [30, 8, 37, 20, 36, 35, 33, 38, 30, 36, 27, 40, 23, 37, 19, 40, 16, 36, 13, 37, 13, 26]); ball(g, F, 23, 18, 13.4, 12.6, 2.6); poly(g, 48, F[2], [12, 20, 25, 28, 26, 36, 23, 36, 19, 39, 16, 35, 13, 36]);
+          for (const [x, y] of [[16, 31], [21, 33], [26, 31], [30, 28], [29, 33], [32, 31], [31, 23], [33, 18], [27, 26]]) { R(g, x, y, 3, 1, F[1]); R(g, x + 1, y + 1, 1, 1, F[0]); R(g, x, y - 1, 2, 1, F[3]); } for (const [x, y] of [[34, 9], [36, 13], [37, 18]]) { R(g, x, y, 3, 2, F[1]); R(g, x + 2, y - 1, 2, 1, F[2]); }
+        });
+        over(c, (g) => { const B = ['#b8541e', '#ee8c2a', '#ffb23c', '#ffe08a']; poly(g, 48, B[2], [15, 15, 15, 26, 9, 26, 8, 29, 6, 34, 4, 34, 2, 28, 3, 21, 7, 16]); poly(g, 48, B[3], [15, 15, 15, 18, 8, 19, 4, 25, 3, 26, 3, 21, 7, 16]); poly(g, 48, B[1], [8, 25, 9, 27, 6, 34, 4, 34, 3, 30]); R(g, 8, 25, 8, 1, B[0]); poly(g, 48, B[1], [16, 26, 16, 29, 10, 28, 9, 26]); R(g, 9, 19, 2, 1, B[0]); });
+        return onto(c, (g) => { R(g, 17, 16, 6, 5, '#fff8d8'); R(g, 18, 16, 4, 5, '#ff8a2c'); R(g, 19, 17, 2, 3, DK); R(g, 19, 17, 1, 1, '#ffffff'); R(g, 14, 14, 10, 2, F[0]); R(g, 23, 15, 3, 2, F[0]); R(g, 13, 13, 8, 1, F[3]); R(g, 22, 21, 6, 1, DK); R(g, 27, 20, 3, 1, DK); R(g, 17, 21, 6, 1, DK); });
+      },
+    };
+  })();
+  /** What else can stand behind a face than a plain warm ground. */
+  const BEHIND = {
+    mist(G) { for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const v = low(x * 3 + 5, y * 2 + 40) - Math.abs(x - 24) * 0.012; R(G, x, y, 1, 1, v > 0.6 ? '#ffffff' : v > 0.42 ? '#f2f4fc' : v > 0.26 ? '#e4e8f6' : '#d2d9ee'); } },
+    night(G) { for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const d = Math.hypot(x - 24, y - 24) + rnd2(x, y) * 3; R(G, x, y, 1, 1, d < 19 ? '#6fb8ec' : d < 23 ? '#4a86cc' : d < 28 ? '#3a5fa8' : rnd2(x * 3, y + 7) > 0.985 ? '#e6f4ff' : '#2c3f82'); } },
+    swords(G, sp) {
+      backing(G, { top: sp.top }); const o = cvs(48, 48), g = o.getContext('2d', { willReadFrequently: true });
+      for (const m of [-1, 1]) for (let y = 3; y < 37; y++) { const u = (36 - y) / 33, x = 6 - Math.sin(u * 2.5) * 5 + u * u * 6, w = u > 0.94 ? 2 : u > 0.86 ? 4 : 3 + Math.round(u * 2.6); for (let k = 0; k < w; k++) { const p = Math.round(x) + k; R(g, m < 0 ? p : 47 - p, y, 1, 1, k === 0 ? '#ffffff' : k === w - 1 ? '#8f9ac0' : '#cfd8ee'); } } // twin, and curved
+      selout(o); G.drawImage(o, 0, 0);
+    },
+  };
+  /** The 48 by 48 bust of somebody the Codex names, by the name of their page. A new canvas each time; null for anybody it does not know. */
+  function codexFace(name) { return Object.prototype.hasOwnProperty.call(CODEXFACES, name) ? CODEXFACES[name]() : null; }
 
   // ================================================================ scenes
   const WETS = { road: 1, cobble: 1, cobble2: 1, brick: 1, rlstreet: 1, yard: 1, quadstone: 1, plug: 1, crater: 1, platform: 1, quay: 1 }, SNOWS = { ...TURF, road: 0.55, cobble: 0.7, cobble2: 0.55, brick: 0.6, rlstreet: 0.6, yard: 0.8, quadstone: 0.65, plug: 0.5, crater: 0.5, track: 0.45, crops: 0.5, cabbages: 0.4, onions: 0.45, platform: 0.65, wheat: 0.5, bridge: 0.7, candymoss: 0.9, candymoss2: 0.8, sand: 0.55, quay: 0.65, jetty: 0.6 };
@@ -3465,13 +3617,7 @@ window.QT_ART = (() => {
       r, e, cut: (cx, cy, rx, ry) => e(cx, cy, rx, ry, null),
       l(x0, y0, x1, y1, col, w = 1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) r(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w, w, col); },
       dots(x, y, rows, col) { rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === 'x') r(x + i, y + j, 1, 1, col); })); },
-      f(col, ...pts) {
-        for (let y = 0; y < 24; y++) {
-          const at = [], Y = y + 0.5;
-          for (let i = 0; i < pts.length; i += 2) { const x0 = pts[i], y0 = pts[i + 1], x1 = pts[(i + 2) % pts.length], y1 = pts[(i + 3) % pts.length]; if (y0 <= Y !== y1 <= Y) at.push(x0 + (Y - y0) / (y1 - y0) * (x1 - x0)); }
-          at.sort((a, b) => a - b); for (let i = 0; i + 1 < at.length; i += 2) for (let x = Math.ceil(at[i] - 0.5); x + 0.5 < at[i + 1]; x++) r(x, y, 1, 1, col);
-        }
-      },
+      f(col, ...pts) { poly({ set fillStyle(c) {}, fillRect: (x, y, w, hh) => r(x, y, w, hh, col) }, 24, col, pts); },
     });
     const a = g.getImageData(0, 0, 24, 24).data, on = (x, y) => x >= 0 && y >= 0 && x < 24 && y < 24 && a[(y * 24 + x) * 4 + 3] > 0, edge = [];
     for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (!on(x, y)) for (const [i, j] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) if (on(x + i, y + j)) { const k = ((y + j) * 24 + x + i) * 4; edge.push([x, y, mix(css([a[k], a[k + 1], a[k + 2]]), '#fff0d8', 0.66)]); break; }
@@ -3514,5 +3660,5 @@ window.QT_ART = (() => {
   // The brushes, for landing.js, so that the hilltop is painted with the same hand.
   const kit = { settle, cvs, rgb, mix, tones, selout, foliage, glow, drift, lay, fall, lightAt, lampsAt, rnd2, PAL, SLATE, ASHLAR, BONE };
 
-  return { art, buildArt, propAt, portrait, blitChar, lookFor, BODY, bodyFor, heroLook, drawGround, buildings, drawOver, darkness, drawFight, icon, emblem, emote, R, blob, hash, rngFrom, kit };
+  return { art, buildArt, propAt, portrait, blitChar, lookFor, BODY, bodyFor, heroLook, drawGround, buildings, drawOver, darkness, drawFight, icon, emblem, emote, codexFace, R, blob, hash, rngFrom, kit };
 })();
