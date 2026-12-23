@@ -509,7 +509,7 @@ windows come on.
 | Ember | Out at the edge, taking something to pieces | Her sheet: tools and reagents |
 | Iter | Under the parasol, sunglasses on, facing away from the light | Her sheet |
 | Lark | Counting squirrels. There are five. One is on Pudge | Her sheet |
-| Pudge | Standing very still, facing us, with the club on his shoulder | His sheet |
+| Pudge | On guard, facing us, with both hands on the club. Now and then he puts it over his shoulder, and looks about him | His sheet |
 | Winkel | Writing a note on the golem's leg | His sheet |
 
 Nobody speaks. All seven are here even though they are not together in the
