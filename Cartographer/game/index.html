@@ -172,6 +172,12 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
 .stat b { color: var(--butter); font-variant-numeric: tabular-nums; }
 
 .panel.check { max-width: 470px; height: fit-content; margin: auto; text-align: center; justify-items: center; }
+.panel.rune { max-width: 470px; height: fit-content; max-height: calc(100% - var(--top) - var(--bottom)); margin: auto; text-align: center; justify-items: center; gap: 8px; }
+.panel .runepad { position: static; display: block; height: auto; width: min(100%, 290px, 46vh); aspect-ratio: 1; image-rendering: pixelated; touch-action: none; cursor: crosshair; border: 3px solid #b9a078; border-radius: 4px; }
+.runepad:focus { outline: none; } .runepad:focus-visible { border-color: var(--gum); }
+.panel.rune .tip { min-height: 4.2em; display: grid; align-content: center; } .panel.rune .acts { justify-content: center; }
+@media (max-height: 470px) { .panel.rune { max-width: 640px; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; } .panel.rune h2 { grid-column: 2; } .panel.rune .runepad { width: min(290px, 62vh, 42vw); grid-column: 1; grid-row: 1 / span 3; } .panel.rune .tip, .panel.rune .acts { grid-column: 2; } .panel.rune .tip { min-height: 3em; } }
+.spell { align-items: center; } .panel .glyph { position: static; width: 40px; height: 40px; flex: none; image-rendering: pixelated; border: 2px solid #b9a078; border-radius: 3px; } .spell > div { flex: 1; }
 .lines { color: var(--dim); display: grid; gap: 2px; }
 .dbox { display: grid; justify-items: center; gap: 4px; min-width: 0; }
 .die-label { font: 15px var(--small); color: var(--dim); min-height: 1.2em; }
@@ -461,4 +467,5 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 <script src="bag.js"></script>
 <script src="arena.js"></script>
 <script src="table.js"></script>
+<script src="rune.js"></script>
 <script src="engine.js"></script>

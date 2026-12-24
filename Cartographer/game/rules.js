@@ -103,6 +103,7 @@ window.QT_RULES = (() => {
         o.push({ id: 'throw', label: def.throw.label, hint: def.through ? 'It would go straight through' : `${STAT[s]} d${s === 'pro' ? f.pro() : hero.dice.int} against Constitution d${f.dice.con}${edge}` });
       }
       if (f.tricks().length) o.push({ id: 'try', label: 'Try something', hint: 'One idea for each stat. Each works once.' });
+      if (hero.ward && !f.used.ward) o.push({ id: 'ward', label: 'Draw a ward', hint: `Intelligence d${hero.dice.int}, DC 5. If it works, you have advantage on every resistance roll in this fight. You can try once.` });
       o.push({ id: 'guard', label: 'Defend', hint: 'Advantage on your next resistance roll this round' });
       if (!f.moved) {
         if (f.near()) o.push({ id: 'back', label: 'Fall back', hint: 'Leave its zone. It may get a swing.' });
@@ -144,6 +145,13 @@ window.QT_RULES = (() => {
         else say = `${a.total} against ${b.total}, a margin of ${margin}. ${band(n)} ${n} click${n > 1 ? 's' : ''}.`;
         out.push({ roll: { la: `Your ${STAT[stat]}`, na: die, a, lb: `${def.short}: Constitution`, nb: f.dice.con, b }, say, hit: n });
         if (n) hurtFoe(n, out);
+        return { events: out, done: true };
+      }
+      if (id === 'ward') { // a rune from Penny, drawn on your own sleeve
+        f.used.ward = true;
+        const r = roll(hero.dice.int, hinder('int'), 5), ok = r.total >= 5;
+        if (ok) f.shield = true; else hero.tokens += 1;
+        out.push({ roll: { la: 'Your Intelligence', na: hero.dice.int, a: r, dc: 5 }, say: `${r.total} against DC 5. ${ok ? 'You draw a ward on your sleeve, and the ink takes. It\'ll hold until the fight\'s over.' : 'You draw a ward on your sleeve, and it smudges. Now you\'ve got ink on your sleeve, and a Determination Token.'}`, hit: ok ? 1 : 0 });
         return { events: out, done: true };
       }
       const t = def.tricks.find((k) => 'trick:' + k.stat === id);

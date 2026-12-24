@@ -93,6 +93,11 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
 - What the weather does, and what people say about it.
 - All NPC wording, Bill, the Don, Bramblebeard and both Millbanks included. The
   facts under it are the table's; the voices are the game's.
+- In the Abjuration library: that the salt and the mushroom from Session Eight are
+  still there, that a broken ward keeps out light, Mr Dunnage the porter, Bettina
+  Frisk, and what the porters' book says. Nobody in the game knows who came that
+  night, and the game says so. What Penny says is a draft.
+- The shapes of the three runes, and what each one does: light, mending and a ward.
 
 ## Rulings the game had to make
 
@@ -124,3 +129,8 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
   acts.
 - A beast off its own ground gives up at three clicks.
 - The slice stops at Incapacitated. Nobody dies.
+- A common rune costs nothing and uses no slot, because the magic is in the ink.
+  Drawing one is an Intelligence roll and a Planned Action, at DC 4 or 5. How well
+  the player draws it adds up to three.
+- A ward drawn in a fight takes the turn. If it works, it is advantage on every
+  resistance roll until the fight is over. It can be tried once.

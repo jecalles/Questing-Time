@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, RUNE = window.QT_RUNE;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   /** The dark, until art.js has its own: flat, with plain round holes in it. */
@@ -273,14 +273,17 @@
 
   // -------------------------------------------------- under the ground
   // A map with `lightless` is dark except for your lantern and for cells with `lit`, a radius in pixels, and perhaps `glow`, a colour.
+  // `lightless` can ask S, for somewhere that does not stay dark. A light rune is ink, so nothing blows it out, and it lasts half a day.
   // A map with `plan` is one that no map shows. You draw it yourself, as far as you can see, while you carry the sheet for it.
   const seesInDark = () => can('nightvision');
-  const lightOf = () => (S.flags.lightOut ? 15 : has('lantern') || has('lamp') ? 60 : 30);
+  const isDark = (m) => (typeof m.lightless === 'function' ? m.lightless(S) : !!m.lightless);
+  const runeLit = () => S.flags.runeLight > S.clock;
+  const lightOf = () => (runeLit() ? 88 : S.flags.lightOut ? 15 : has('lantern') || has('lamp') ? 60 : 30);
   function drawDark(m, cx, cy, t) {
-    if (!m.lightless || seesInDark()) return;
+    if (!isDark(m) || seesInDark()) return;
     const lights = [[P.px + 8 - cx, P.py + 6 - cy, lightOf()]], out = 110;
-    if (!m.lamps) { m.lamps = []; m.cells.forEach((row, y) => row.forEach((c, x) => { if (c.lit) m.lamps.push([x * TS + 8, y * TS + 6, c.lit, c.glow]); })); }
-    for (const [x, y, q, col] of m.lamps) if (x > cx - out && x < cx + VW + out && y > cy - out && y < cy + VH + out) lights.push(col ? [x - cx, y - cy, q, col] : [x - cx, y - cy, q]);
+    if (!m.lamps) { m.lamps = []; m.cells.forEach((row, y) => row.forEach((c, x) => { if (c.lit || (c.alt || []).some((a) => a.lit)) m.lamps.push([x * TS + 8, y * TS + 6, c]); })); }
+    for (const [x, y, c] of m.lamps) { const { lit: q, glow: col } = now(c); if (q && x > cx - out && x < cx + VW + out && y > cy - out && y < cy + VH + out) lights.push(col ? [x - cx, y - cy, q, col] : [x - cx, y - cy, q]); }
     darkness(ctx, lights, reduced ? 0 : t, { VW, VH });
   }
   const isRock = (c) => !c || /^(void|cavero|cavefa|wallca|wallfa)/.test(c.g);
@@ -288,7 +291,7 @@
   function sketch() {
     const m = cur, plan = m.plan && W.plans[m.id];
     if (!plan || !has(plan.item)) return;
-    const all = S.drawn = S.drawn || {}, on = (all[m.id] || '0'.repeat(m.w * m.h)).split(''), far = seesInDark() ? 6 : S.flags.lightOut ? 1 : has('lantern') || has('lamp') ? 4 : 2;
+    const all = S.drawn = S.drawn || {}, on = (all[m.id] || '0'.repeat(m.w * m.h)).split(''), far = seesInDark() ? 6 : runeLit() ? 5 : S.flags.lightOut ? 1 : has('lantern') || has('lamp') ? 4 : 2;
     let ring = [[P.x, P.y]]; const seen = new Set([P.y * m.w + P.x]);
     for (let k = 0; k <= far; k++) {
       const next = [];
@@ -398,7 +401,7 @@
     const c = cell(cur, fx, fy);
     if (!n && c && c.counter) n = npcAt(cur, fx + DIRS[P.dir][0], fy + DIRS[P.dir][1]);
     if (n) { if (!n.def.away) n.dir = 3 - P.dir; return script([...evening(n), ...weatherTalk(n.def), ...[].concat(n.def.talk)], n.def); }
-    const they = facing(); if (they) return greet(they);
+    const they = facing(), beside = c && c.use && !gone(c); if (they && !(beside && they.x === P.x && they.y === P.y)) return greet(they); // on the same spot as you, they don't get in the way of what's in front
     const door = behind(cur, fx, fy); if (door.length) return knock(door);
     if (c && c.use && !gone(c)) {
       if (c.use === 'sign') { const t = (cur.signs || {})[`${fx},${fy}`]; if (t) { S.heard[`sign:${S.map}:${fx},${fy}`] = 1; script([{ who: '', say: t.say || t, mark: t.mark, learn: t.learn }]); } return; }
@@ -439,7 +442,7 @@
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const c = now(m.cells[y][x]), dx = x * TS - cx, dy = y * TS - cy;
       drawGround(ctx, c, x, y, dx, dy, t, (i, j) => cell(m, x + i, y + j));
-      if (c.o && !gone(c)) { const a = propAt(c.o, x, y, t) || (c.os && propAt(c.os, x, y, t)) || unpainted(); things.push({ y: y * TS + 15, draw: () => ctx.drawImage(a, x * TS - cx - (a.width === 32 ? 0 : (a.width - 16) / 2), y * TS - cy + 16 - a.height) }); }
+      if (c.o && !gone(c)) { const a = propAt(c.o, x, y, t) || (c.os && propAt(c.os, x, y, t)) || unpainted(); things.push({ y: y * TS + (c.flat ? -1 : 15), draw: () => ctx.drawImage(a, x * TS - cx - (a.width === 32 ? 0 : (a.width - 16) / 2), y * TS - cy + 16 - a.height) }); }
       if (c.over && art[c.over]) over.push([dx, dy, c.over]);
     }
     // Houses stand among them, so that you can be behind one.
@@ -490,7 +493,7 @@
     else notes.push({ text, at, up: 0 });
   }
   function showNotes(dt) {
-    const el = $('#toast'), hide = mode === 'title' || mode === 'map' || !!chatting || $('#veil').classList.contains('on');
+    const el = $('#toast'), hide = mode === 'title' || mode === 'map' || !!chatting || !!pen || $('#veil').classList.contains('on');
     if (mode === 'title') notes = [];
     const n = hide ? null : notes[0];
     if (n && n === noteUp && n.shown === n.text) {
@@ -567,6 +570,7 @@
   function say(who, text, note, voice, whose = [null]) {
     return new Promise((res) => {
       showFace(...whose);
+      dlgText.textContent = ''; // or the last line shows until the first letter of this one
       dlg.hidden = false; dlgOpts.replaceChildren(); focusBox = null;
       dlgWho.textContent = (who || '') + (who && note ? `  ·  ${note}` : ''); dlgWho.hidden = !who;
       dlgMore.hidden = true;
@@ -650,12 +654,14 @@
         add(dc === spec.dc ? `${f.name} are ${TIERS[tier]} toward you. The DC stays ${dc}.` : `${f.name} are ${TIERS[tier]} toward you. DC ${spec.dc} becomes ${dc}.`);
       }
       if (fibber) add('Trickster: this is a lie, so you have advantage.');
+      if (spec.bonus && !auto) add(`Your rune adds ${spec.bonus} to the roll.`);
       if (md) add(md > 0 ? 'Rolled with advantage.' : 'Rolled with disadvantage.');
       else if (fibber) add('Something else is against you, so this is an ordinary roll.');
       el.append(h('h2', { text: spec.label }), h('p', { class: 'kicker', text: `${STAT[spec.stat]} check, DC ${dc}. ${planned ? 'A Planned Action.' : 'A Snap Decision.'}` }), lines, box.el, out, acts);
       const finish = (pass, total) => {
         SND.fx(pass ? 'pass' : 'fail');
-        if (!pass) { S.tokens += 1; out.append(h('p', { class: 'gain', text: 'You take a Determination Token.' })); }
+        const again = spec.once && S.flags[`tried:${spec.once}`]; if (spec.once) S.flags[`tried:${spec.once}`] = true; // something you can try all day teaches you something once
+        if (!pass && !again) { S.tokens += 1; out.append(h('p', { class: 'gain', text: 'You take a Determination Token.' })); }
         refreshHud(); save();
         acts.replaceChildren(h('button', { type: 'button', text: 'Continue', onclick: () => done({ pass, total, dc }) }));
         refocus();
@@ -669,7 +675,7 @@
         acts.replaceChildren();
         const r = roll(die, md, dc);
         await spin(box, r);
-        let total = r.total;
+        let total = r.total + (spec.bonus || 0);
         const settle = () => {
           const diff = total - dc;
           out.replaceChildren(h('p', { class: diff >= 0 ? 'win' : 'lose', text: diff >= 0
@@ -760,6 +766,8 @@
     reach(id, stage) { if (S.quests[id] > 0 && S.quests[id] < stage) S.quests[id] = stage; },
     take(id) { S.items[id] = Math.max(0, (S.items[id] || 0) - 1); },
     has: (id) => has(id),
+    /** Your light rune is still burning. */
+    runeLit: () => runeLit(),
     /** Night Vision: no lamp needed. */
     sees: () => seesInDark(),
     /** The night goes by, and mends nothing. */
@@ -782,6 +790,100 @@
       refreshHud(); save(); announce();
     }
   }
+  // ----------------------------------------------------------- runes
+  // rune.js knows the shapes, and how well one was drawn. Drawing is worth up to three on the roll, and nobody has to.
+  const knows = (id) => !!S.flags[`rune:${id}`];
+  let pen = null; // while a rune is being drawn, this has the arrow keys
+  const WAYS = ['down', 'right', 'left', 'up'];
+  function inkOn(g, pts, z, t) {
+    g.lineCap = 'round'; g.lineWidth = z * 0.042;
+    pts.forEach((p, i) => { if (!i) return; const w = reduced ? 0.4 : (Math.sin(i * 0.35 - t / 160) + 1) / 2; g.strokeStyle = w > 0.86 ? '#a9d4ff' : w > 0.5 ? '#4f86ea' : '#2f5cc4'; g.beginPath(); g.moveTo(pts[i - 1][0] * z / 100, pts[i - 1][1] * z / 100); g.lineTo(p[0] * z / 100, p[1] * z / 100); g.stroke(); });
+  }
+  /** A small picture of a rune, for a list. */
+  function glyph(id) {
+    const c = h('canvas', { class: 'glyph', width: 40, height: 40, 'aria-hidden': 'true' }), g = c.getContext('2d');
+    g.fillStyle = '#f2e3c0'; g.fillRect(0, 0, 40, 40); inkOn(g, RUNE.line(id), 40, 0); return c;
+  }
+  /** Draw one. Gives back how it went, or null if you put the pen down. `lesson` is with somebody to help you, and nothing hangs on it. */
+  function drawRune(id, lesson) {
+    const Z = 150, want = RUNE.line(id), ways = RUNE.keys(id), stops = RUNE.stops(id), touch = matchMedia('(pointer: coarse)').matches;
+    return openPanel('rune', (el, done, onClose) => {
+      const cv = h('canvas', { class: 'runepad', width: Z, height: Z, tabindex: 0, 'data-first': '1', role: 'img', 'aria-label': `The ${RUNE.RUNES[id].name.toLowerCase()} rune, to be drawn over` }), g = cv.getContext('2d');
+      const tip = h('p', { class: 'tip', 'aria-live': 'polite' }), acts = h('div', { class: 'acts' });
+      let ink = [], down = false, made = null, step = 0, blots = [], last = 0, gap = 9e9, heard = 0, over = false;
+      const end = (v) => { over = true; pen = null; done(v); };
+      const nib = () => (step ? stops[step] : ink.length ? null : 0);
+      const say = (text) => { if (tip.textContent !== text) tip.textContent = text; };
+      const next = () => WAYS.filter((_, d) => RUNE.fits(ways[step], d)).join(' or ');
+      const plain = () => {
+        acts.replaceChildren(h('button', { type: 'button', text: 'Start again', disabled: !(ink.length || step), onclick: clear }), // always there, so that nothing moves about under your hand
+          h('button', { type: 'button', class: 'quiet', text: lesson ? 'Let Penny guide your hand' : 'Roll without drawing', onclick: () => end({ bonus: 0, word: '', flick: false, led: true }) }),
+          h('button', { type: 'button', class: 'quiet', text: 'Not now', onclick: () => end(null) }));
+      };
+      const clear = () => { ink = []; made = null; step = 0; blots = []; gap = 9e9; say(touch ? 'Start at the red dot, and follow the line without lifting your finger. Finish fast. That\'s the flick.' : 'Start at the red dot. Drag along the line, or press the arrow keys the way that it goes. Finish fast. That\'s the flick.'); plain(); cv.focus({ preventScroll: true }); };
+      const finish = (v) => {
+        made = v; SND.fx(v.bonus > 1 ? 'shimmer' : 'ink');
+        say(`${v.word} ${lesson ? '' : v.bonus ? `It adds ${v.bonus} to your roll.` : 'It adds nothing to your roll.'}`.trim());
+        acts.replaceChildren(h('button', { type: 'button', text: lesson ? 'Show Penny' : 'Use this one', onclick: () => end(v) }), h('button', { type: 'button', class: 'quiet', text: 'Draw it again', onclick: clear }), h('button', { type: 'button', class: 'quiet', text: 'Not now', onclick: () => end(null) }));
+        acts.firstChild.focus({ preventScroll: true });
+      };
+      const at = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100, performance.now()]; };
+      const near = (a, b, n) => Math.hypot(a[0] - b[0], a[1] - b[1]) < n;
+      cv.addEventListener('pointerdown', (e) => {
+        if (made) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); cv.focus({ preventScroll: true });
+        const p = at(e); step = 0; blots = [];
+        if (!ink.length || !near(p, ink[ink.length - 1], 18)) { if (!near(p, want[0], 18)) { ink = []; plain(); return say('Start at the red dot.'); } ink = []; }
+        down = true; heard = 0; ink.push(p); SND.fx('ink');
+      });
+      cv.addEventListener('pointermove', (e) => {
+        if (!down) return; const p = at(e); if (near(p, ink[ink.length - 1], 0.8)) return;
+        ink.push(p); const n = RUNE.length(ink); if (n - heard > 60) { heard = n; SND.fx('ink'); }
+      });
+      const lift = () => {
+        if (!down) return; down = false;
+        if (RUNE.whole(id, ink) || RUNE.length(ink) > RUNE.length(want) * 1.5) return finish(RUNE.judge(id, ink));
+        plain(); say('You\'ve lifted the pen. Carry on from where you stopped, or start again.');
+      };
+      cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+      // With the arrow keys, the line keeps to its shape, and going the wrong way makes a blot.
+      pen = (dir, repeat) => {
+        if (made || document.activeElement !== cv) return false;
+        if (repeat || down) return true;
+        if (!step) ink = [];
+        const t = performance.now();
+        if (!RUNE.fits(ways[step], dir)) { blots.push(want[stops[step]]); SND.fx('blot'); say(`That made a blot. The line goes ${next()} from here.`); return true; }
+        gap = t - last; last = t; step += 1; if (step === 1) plain(); SND.fx(step % 2 ? 'ink' : 'pencil');
+        if (step === ways.length) finish(RUNE.judgeKeys(id, blots.length, gap < 260)); else say(`Next, the line goes ${next()}.`);
+        return true;
+      };
+      const paint = (t) => {
+        if (over || panel.hidden) { pen = null; return; }
+        g.fillStyle = '#f2e3c0'; g.fillRect(0, 0, Z, Z); g.fillStyle = '#e6d2a4'; for (let k = 15; k < Z; k += 15) { g.fillRect(k, 0, 1, Z); g.fillRect(0, k, Z, 1); }
+        g.fillStyle = '#a98f62'; want.forEach(([x, y], i) => { if (i % 2 === 0) g.fillRect(Math.round(x * Z / 100) - 1, Math.round(y * Z / 100) - 1, 2, 2); });
+        const [e, f] = [want[want.length - 1], want[want.length - 5]].map(([x, y]) => [x * Z / 100, y * Z / 100]), a = Math.atan2(e[1] - f[1], e[0] - f[0]); // which way it finishes
+        g.beginPath(); g.moveTo(e[0] + Math.cos(a) * 5, e[1] + Math.sin(a) * 5); for (const k of [2.4, -2.4]) g.lineTo(e[0] + Math.cos(a + k) * 6, e[1] + Math.sin(a + k) * 6); g.fill();
+        inkOn(g, step ? want.slice(0, stops[step] + 1) : ink, Z, t);
+        g.fillStyle = '#23305c'; for (const [x, y] of blots) { g.beginPath(); g.arc(x * Z / 100, y * Z / 100 + 3, 4, 0, 7); g.fill(); }
+        const n = made ? null : nib(), q = n === null ? null : want[n]; if (q) { g.fillStyle = '#d8434a'; g.beginPath(); g.arc(q[0] * Z / 100, q[1] * Z / 100, reduced ? 4 : 4 + Math.sin(t / 220), 0, 7); g.fill(); }
+        requestAnimationFrame(paint);
+      };
+      el.append(h('h2', { text: `The ${RUNE.RUNES[id].name.toLowerCase()} rune` }), cv, tip, acts);
+      onClose(() => end(null)); clear(); requestAnimationFrame(paint);
+    });
+  }
+  /** Draw it, and then roll for it. Null if you thought better of it. */
+  async function castRune(spec) {
+    const r = await drawRune(spec.id, spec.lesson); if (!r) return null;
+    if (spec.lesson) return { ...r, pass: true };
+    return { ...r, ...await check({ stat: 'int', dc: spec.dc, label: spec.label, planned: true, bonus: r.bonus, once: spec.once }) };
+  }
+  /** Some people have something broken. Once you can mend, you can offer. */
+  function withMending(menu, npc) {
+    const m = npc && W.mends.people[npc.id]; if (!m || !knows('mend') || S.flags[`mend:${npc.id}`] || !menu.some((o) => o.then && o.then[0] && o.then[0].ask)) return menu;
+    return [...menu.slice(0, -1), { label: m.label, if: () => !S.flags[`mend:${npc.id}`], then: [{ rune: { id: 'mend', dc: 5, label: m.roll, once: `mend:${npc.id}` },
+      pass: [{ do: () => { S.flags[`mend:${npc.id}`] = true; if (m.pay) api.earn(m.pay); } }, ...m.done], fail: [{ who: '', say: 'The ink runs, and the break stays where it is. You can wipe it off and try again.' }], away: [] }] }, menu[menu.length - 1]];
+  }
+
   async function run(steps, npc) {
     for (const st of steps || []) {
       if (typeof st === 'function') { const more = await st(S, api); if (Array.isArray(more)) await run(more, npc); continue; }
@@ -797,13 +899,14 @@
       }
       if (st.menu) {
         for (;;) {
-          const pick = await choose(st.menu.filter((o) => !o.if || o.if(S)));
+          const pick = await choose(withMending(st.menu, npc).filter((o) => !o.if || o.if(S)));
           await run(pick.then, npc);
           if (pick.leave) break;
           dlgText.textContent = '…';
         }
         continue;
       }
+      if (st.rune) { dlg.hidden = true; const r = await castRune(st.rune), more = !r ? st.away : r.pass ? st.pass : st.fail; await run(typeof more === 'function' ? more(r) : more, npc); continue; }
       if (st.check) { dlg.hidden = true; const r = await check(st.check); await run(r.pass ? st.pass : st.fail, npc); continue; }
       if (st.look) { dlg.hidden = true; await run((await look(st.look)).map((text) => ({ who: '', say: text, src: st.look.src })), npc); continue; }
       if (st.battle) { dlg.hidden = true; const r = await battle(st.battle); await run(r === 'win' ? st.win : st.lose, npc); continue; }
@@ -822,7 +925,7 @@
 
   // ---------------------------------------------------------------- battle
   let bat = null; // { f, t0 }: the fight being drawn
-  const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), trickster: can('trickster'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood') });
+  const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), trickster: can('trickster'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood'), ward: knows('ward') });
   function setDie(box, n) { box.n = n; box.face.dataset.d = n; box.face.lastChild.textContent = 'd' + n; box.face.firstChild.textContent = '?'; box.face.classList.remove('boom'); box.note.textContent = ''; }
 
   /** The parts a fight and a Roll Till You Sum share: dice, log, and playing events out. */
@@ -1486,7 +1589,11 @@
             save(); draw(); refocus();
           } }));
           return row;
-        }), ids.length ? null : h('p', { text: 'Empty.' })];
+        }), ids.length ? null : h('p', { text: 'Empty.' }),
+        ...(Object.keys(W.runes).some(knows) ? [h('h3', { text: 'Runes you can draw' }), ...Object.keys(W.runes).filter(knows).map((id) => {
+          const r = W.runes[id], can2 = r.cast && r.when(S, isDark(cur) && !seesInDark());
+          return h('div', { class: 'row spell' }, glyph(id), h('div', {}, h('strong', { text: r.name }), h('p', { text: r.text })), can2 ? h('button', { type: 'button', text: 'Draw it', onclick: () => { spell = id; closer(); } }) : null);
+        })] : [])];
       };
       const sound = () => {
         const row = (k, label, text) => {
@@ -2157,14 +2264,15 @@
     if (closer) return closer();
     openMenu();
   }
+  let spell = null; // a rune picked out of the Bag, to draw once the Sheet is shut
   function openMenu(tab) {
-    if (mode === 'world' && !busy && panel.hidden) { busy = true; menu(tab).finally(() => { busy = false; save(); }); }
+    if (mode === 'world' && !busy && panel.hidden) { busy = true; menu(tab).finally(() => { busy = false; save(); const id = spell; spell = null; if (id) script(W.runes[id].cast(S, api)); }); }
   }
   function pressMap() {
     if (mode === 'map' && closer) return closer();
     if (mode !== 'world' || busy || !panel.hidden) return;
     if (holdsPlan()) { busy = true; planScreen().finally(() => { busy = false; save(); }); return; }
-    if (cur.lightless) return toast('Your map doesn\'t show anything under the ground.');
+    if (isDark(cur)) return toast(typeof cur.lightless === 'function' ? 'It\'s too dark in here to read your map.' : 'Your map doesn\'t show anything under the ground.');
     if (!has('map')) return toast('You haven\'t got a map. The General Store sells them.');
     busy = true; mapScreen().finally(() => { busy = false; save(); });
   }
@@ -2178,6 +2286,7 @@
     if (k === 'f') { e.preventDefault(); if (!e.repeat) setFull(!isFull()); return; }
     if (k in KEYDIR) {
       e.preventDefault();
+      if (pen && pen(KEYDIR[k], e.repeat)) return;
       if (inSheet()) return turnSheet(KEYDIR[k], e.repeat);
       if (pager && (KEYDIR[k] === 1 || KEYDIR[k] === 2) && !document.activeElement.closest('.level')) { if (!e.repeat) pager.turn(KEYDIR[k] === 1 ? 1 : -1); return; }
       if (focusBox) { if (!e.repeat) moveFocus(KEYDIR[k] === 0 || KEYDIR[k] === 1 ? 1 : -1); return; }

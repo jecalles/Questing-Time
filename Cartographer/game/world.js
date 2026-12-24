@@ -92,6 +92,10 @@ window.QT_WORLD = (() => {
       text: 'A weapon for fighting up close. With it, you don\'t have disadvantage when you swing.' },
     map: { learn: ['maps'], name: 'Official map', kind: 'gear', price: 50, made: true,
       text: 'Squishnestashire on one side and the City on the other. "Complete and correct." Press M, or the Map button, to open it.' },
+    runeink: { name: 'A bottle of rune ink', kind: 'keep', made: true,
+      text: 'Penny gave you this in Abjuration. The ink\'s blue, and it shimmers while it\'s wet. The magic\'s in the ink, so all you have to do is draw the right shape.' },
+    saltthread: { name: 'A thread of salt', kind: 'keep', made: true,
+      text: 'It was a line of salt across the doorway of the Abjuration library. You mended it, and it came up in one piece. It holds together, as long as you don\'t think about it too hard.' },
     sockbag: { name: 'Bean bag made from a sock', kind: 'keep', made: true,
       text: 'Posy and Bess gave you this in the town square, for keeping it up for more than forty-one kicks. It\'s very well darned.' },
     beanbag: { name: 'Old bean bag', kind: 'keep', made: true,
@@ -646,6 +650,21 @@ window.QT_WORLD = (() => {
     'Գ': { g: 'floor', o: 'lenswheel', os: 'barrel', solid: true, use: 'lenswheel' }, 'Դ': { g: 'floor', solid: true, use: 'lenswheel' },
     'Ե': { g: 'floor', o: 'lenstray', os: 'table', solid: true, use: 'lenstray' }, 'Զ': { g: 'floor', solid: true, use: 'lenstray' },
     'Է': { g: 'floor', o: 'lowstool', os: 'stool', solid: true, use: 'lowstool' },
+    // Abjuration, and the library over it. More Armenian. `flat` is for something on the floor that people stand on top of.
+    'Ը': { g: 'carpet', or: 'rug', o: 'velvetcouch', os: 'couch', solid: true, use: 'velvetcouch' }, 'Թ': { g: 'carpet', or: 'rug', solid: true, use: 'velvetcouch' },
+    'Ժ': { g: 'woodhall', or: 'floor', o: 'runecouch', os: 'couch', solid: true, use: 'runecouch' }, 'Ի': { g: 'woodhall', or: 'floor', solid: true, use: 'runecouch' },
+    'Լ': { g: 'woodhall', or: 'floor', o: 'hearth', os: 'stove', solid: true, use: 'hearth' }, 'Խ': { g: 'woodhall', or: 'floor', solid: true, use: 'hearth' },
+    'Ծ': { g: 'woodhall', or: 'floor', o: 'writingdesk', os: 'readtable', solid: true, counter: true }, 'Կ': { g: 'woodhall', or: 'floor', solid: true, counter: true },
+    'Հ': { g: 'woodhall', or: 'floor', o: 'crumpled', os: 'leafflat', flat: true }, 'Ձ': { g: 'wallface', o: 'notice', solid: true, use: 'seminar' },
+    'Ղ': { g: 'woodhall', or: 'floor', o: 'visitordesk', solid: true, use: 'clerksdesk' }, 'Ճ': { g: 'woodhall', or: 'floor', solid: true, use: 'clerksdesk' },
+    'Մ': { g: 'woodhall', or: 'floor', o: 'mopbucket', os: 'barrel', solid: true, use: 'mopbucket' }, 'Յ': { g: 'carpet', or: 'rug', o: 'sign', solid: true, use: 'sign' },
+    'Ն': { g: 'woodhall', or: 'floor', o: 'runelamp', os: 'lamp', solid: true, use: 'landinglamp', alt: [{ flag: 'landingLit', g: 'woodhall', or: 'floor', o: 'runelamplit', os: 'lamp', solid: true, use: 'landinglamp', lit: 68, glow: '#5a90d8' }] },
+    'Շ': { g: 'woodhall', or: 'floor', o: 'runelamp', os: 'lamp', solid: true, use: 'farlamp', alt: [{ flag: 'stacksLit', g: 'woodhall', or: 'floor', o: 'runelamplit', os: 'lamp', solid: true, use: 'farlamp' }] },
+    'Ո': { g: 'woodhall', or: 'floor', o: 'saltline', os: 'feathers', flat: true, use: 'saltline', alt: [{ flag: 'warded', g: 'woodhall', or: 'floor', o: 'wardline', os: 'leafflat', flat: true, use: 'saltline' }, { flag: 'saltGone', g: 'woodhall', or: 'floor', use: 'saltline' }] },
+    'Չ': { g: 'woodhall', or: 'floor', o: 'saltgap', os: 'feathers', flat: true, use: 'saltline', alt: [{ flag: 'warded', g: 'woodhall', or: 'floor', o: 'wardline', os: 'leafflat', flat: true, use: 'saltline' }, { flag: 'saltGone', g: 'woodhall', or: 'floor', use: 'saltline' }] },
+    'Պ': { g: 'floor_broken', o: 'floorshroom', os: 'bigmush', solid: true, use: 'floorshroom', alt: [{ flag: 'shroomGone', g: 'woodhall', or: 'floor' }, { flag: 'shroomOut', g: 'floor_broken', solid: true, use: 'floorshroom' }] },
+    'Ջ': { g: 'floor_broken', solid: true, use: 'floorshroom', alt: [{ flag: 'shroomGone', g: 'woodhall', or: 'floor' }] },
+    'Ռ': { g: 'woodhall', or: 'floor', o: 'tallshelf', solid: true, use: 'stackshelf' }, 'Ս': { g: 'woodhall', or: 'floor', o: 'tallshelf', solid: true, use: 'acornshelf' },
     'ć': { g: 'woodhall', or: 'floor', o: 'messtable', solid: true }, 'ĉ': { g: 'woodhall', or: 'floor', o: 'teapot', solid: true, use: 'teapot' }, 'ċ': { g: 'woodhall', or: 'floor', o: 'shortbread', solid: true, use: 'shortbread' },
   };
 
@@ -1227,14 +1246,14 @@ window.QT_WORLD = (() => {
       .house(11, 1, 6, 4, 'à', { door: 3, doorCh: 'í', windows: [1, 5], win: 'é', wall: 'è' })
       .house(27, 1, 6, 4, 'à', { door: 3, doorCh: 'í', windows: [1, 5], win: 'é', wall: 'è' })
       .house(3, 8, 6, 4, 'à', { door: 2, doorCh: 'í', windows: [0, 4], win: 'é', wall: 'è' })
-      .house(35, 8, 6, 4, 'à', { door: 3, doorCh: 'ì', windows: [1, 5], win: 'é', wall: 'è' })
+      .house(35, 8, 6, 4, 'à', { door: 3, doorCh: 'í', windows: [1, 5], win: 'é', wall: 'è' })
       .house(11, 18, 6, 4, 'à', { door: 3, doorCh: 'í', windows: [1, 5], win: 'é', wall: 'è' })
       .house(27, 18, 6, 4, 'à', { door: 3, doorCh: 'í', windows: [1, 5], win: 'é', wall: 'è' })
       .fill(23, 11, 4, 3, 'ö').put(28, 12, 'ê').many('ĺ', [[13, 9], [30, 9], [13, 16], [30, 16], [18, 21], [25, 21]])
       .fill(0, 26, 48, 1, 't').fill(20, 26, 5, 1, 'ü').fill(21, 26, 3, 1, 'ä').put(22, 26, 'ò')
       .fill(21, 27, 3, 2, '=').fill(0, 29, 48, 2, '=')
       .many('F', [[10, 27], [10, 28], [10, 31], [10, 32], [10, 33]])
-      .fill(5, 28, 5, 4, 'ï').put(7, 30, 'î').put(12, 28, 'ô').many('ó', [[19, 24], [16, 7], [28, 7], [12, 24], [28, 24]])
+      .fill(5, 28, 5, 4, 'ï').put(7, 30, 'î').put(12, 28, 'ô').many('ó', [[19, 24], [16, 7], [28, 7], [12, 24], [28, 24], [40, 14]])
       .fill(21, 31, 3, 3, '=').put(25, 32, '$')
       .fill(45, 0, 3, 34, '~').fill(45, 29, 3, 2, 'b')
       .many('T', [[1, 2], [4, 1], [7, 4], [20, 1], [23, 2], [36, 2], [40, 4], [43, 1], [1, 9], [43, 11], [1, 17], [5, 20], [2, 23], [8, 24], [37, 19], [41, 22], [43, 17], [36, 24], [15, 33], [28, 33], [36, 32], [42, 33], [1, 32], [2, 28]])
@@ -1245,13 +1264,13 @@ window.QT_WORLD = (() => {
       '47,29': { to: 'square', x: 2, y: 12, dir: 1, travel: 'You walk back over the river.' },
       '47,30': { to: 'square', x: 2, y: 12, dir: 1, travel: 'You walk back over the river.' },
       '5,13': { to: 'hall', x: 3, y: 7, dir: 3 }, '14,6': { to: 'arena', x: 12, y: 13, dir: 3 },
-      '30,6': { to: 'clinic', x: 6, y: 8, dir: 3 }, '14,23': { to: 'labs', x: 9, y: 10, dir: 3 }, '30,23': { to: 'divination', x: 11, y: 10, dir: 3 },
+      '30,6': { to: 'clinic', x: 6, y: 8, dir: 3 }, '14,23': { to: 'labs', x: 9, y: 10, dir: 3 }, '30,23': { to: 'divination', x: 11, y: 10, dir: 3 }, '38,13': { to: 'abjuration', x: 11, y: 11, dir: 3 },
       ...Object.fromEntries([21, 22, 23].map((x) => [`${x},33`, { to: 'tanners', x: 34, y: 9, dir: 2, travel: 'You walk up the hill.' }])),
     },
     signs: {
       '16,7': 'CONJURATION. There\'s a second door behind this one, and a third behind that. Please shut all three.',
       '28,7': 'RESTORATION. "Bumps and bruises, ground floor. Surgery, upstairs." Under that: "We don\'t do karma."',
-      '38,13': 'ABJURATION. The door\'s shut, and the step\'s warm. You feel a good deal safer while you\'re standing on it.',
+      '40,14': 'ABJURATION. "Come in, and shut the door behind you." The step\'s warm. You feel a good deal safer while you\'re standing on it.',
       '12,24': 'TRANSMUTATION. "We helped build the train lines." The rest of the sign keeps turning into a slightly different sign.',
       '28,24': 'DIVINATION. There\'s a card under the sign: WE KNOW YOU\'RE HERE. COME IN.',
       '25,32': { say: 'THE TANNERS, ON THE HILL. Somebody\'s added: AND THE CAVES, IF YOU MUST.', mark: ['tanners', 'caves'] },
@@ -1361,6 +1380,47 @@ window.QT_WORLD = (() => {
       { do: (S) => { S.flags.sawArena = true; } },
       { who: '', say: 'You go through three doors, one behind another, into a tower thirty feet across. The room inside is far bigger than that. You go back out, and look at the tower, and come in again.', src: 'Sessions/Side Session - Alistrassa and the light elemental.md' },
     ] }],
+  };
+
+  // "The calmest room in the College. Rune-stone couches, tea, a writing room with ink and quills, intro texts, a seminar on the board."
+  maps.abjuration = {
+    name: 'Abjuration', sub: 'The calmest room in the College', music: 'college', amb: 'abjuration', place: ['college'],
+    rows: mk(24, 13, ' ').room(24, 13, 'ā')
+      .many('K', [[2, 1], [3, 1], [4, 1], [21, 1], [22, 1]]).put(20, 1, 'Ձ').put(16, 1, 'D').put(17, 1, 'ī')
+      .fill(9, 4, 6, 5, 'ē').fill(2, 8, 4, 3, 'ē').put(11, 2, 'Լ').put(12, 2, 'Խ').put(11, 6, 'Ը').put(12, 6, 'Թ')
+      .put(6, 9, 'Ժ').put(7, 9, 'Ի').put(15, 10, 'Ժ').put(16, 10, 'Ի')
+      .put(19, 5, 'Ծ').put(20, 5, 'Կ').put(19, 8, 'Ծ').put(20, 8, 'Կ').many('Հ', [[18, 6], [21, 6], [22, 4], [18, 9]])
+      .put(3, 5, 'Ղ').put(4, 5, 'Ճ').put(3, 9, 'Յ').many('ჶ', [[1, 11], [22, 11]]).put(13, 2, 'Մ')
+      .put(11, 12, 'e').put(12, 12, 'e')
+      .done(),
+    warps: { '11,12': { to: 'quad', x: 38, y: 14, dir: 0 }, '12,12': { to: 'quad', x: 38, y: 14, dir: 0 }, '16,1': { to: 'stacks', x: 10, y: 13, dir: 3, travel: 'You go up the stairs.' } },
+    signs: {
+      '17,1': { say: 'THE ABJURATION LIBRARY, UP THE STAIRS. Under that, on a card in very neat capitals: DAMP.' },
+      '3,9': { say: 'MIND THE CONE. The rug here covers a hole, thirty feet across at the top, that was melted into the floor. "RA, ONCE," says the sign. "PLEASE STOP ASKING HIM TO DO IT AGAIN."', src: 'Lore/The College of Mages.md' },
+    },
+    enter: [{ if: (S) => !S.flags.sawAbjuration, then: [
+      { do: (S) => { S.flags.sawAbjuration = true; } },
+      { who: '', say: 'The fire\'s lit, and there\'s a red velvet couch in front of it. There are runes on nearly everything else. If the College is ever attacked, this is the room that everybody runs to, and you can feel why.', src: 'Lore/The College of Mages.md' },
+    ] }],
+  };
+  // Session Eight: the lights went out in here, and there was a fight, with salt, spores and squirrels. Who came, and why, is the table's, and nobody here knows.
+  // That the salt and the mushroom are still here, and that a broken ward keeps out the light, is made up.
+  maps.stacks = {
+    name: 'The Abjuration library', sub: 'Up the stairs', music: 'college', amb: 'stacks', place: ['college'], weather: false,
+    lightless: (S) => !S.flags.stacksLit,
+    rows: mk(22, 15, ' ').room(22, 15, 'ā').fill(0, 9, 22, 1, 'V').fill(0, 10, 22, 1, 'W')
+      .fill(2, 2, 7, 1, 'Ռ').fill(13, 2, 7, 1, 'Ռ').fill(2, 7, 5, 1, 'Ռ').fill(15, 7, 5, 1, 'Ռ').put(16, 7, 'Ս').put(9, 2, 'ă')
+      .many('Շ', [[1, 5], [20, 5], [12, 2]]).put(10, 5, 'Պ').put(11, 5, 'Ջ')
+      .put(4, 4, 'ŏ').put(5, 4, 'ŭ').put(16, 4, 'ŏ').put(17, 4, 'ŭ').many('ď', [[4, 5], [17, 5]]).many('ą', [[7, 5], [14, 4]])
+      .put(10, 9, 'ā').put(11, 9, 'ā').put(10, 10, 'Ո').put(11, 10, 'Չ')
+      .put(8, 12, 'Ն').put(18, 12, 'ŏ').put(19, 12, 'ŭ').many('ŀ', [[1, 13], [2, 13]])
+      .put(10, 14, 'e').put(11, 14, 'e')
+      .done(),
+    warps: { '10,14': { to: 'abjuration', x: 16, y: 2, dir: 0, travel: 'You go back down the stairs.' }, '11,14': { to: 'abjuration', x: 16, y: 2, dir: 0, travel: 'You go back down the stairs.' } },
+    enter: [(S, api) => (S.flags.sawStacks || S.flags.stacksLit ? [] : [
+      { do: () => { S.flags.sawStacks = true; } },
+      { who: '', say: api.sees() ? 'There\'s no light in the library at all. You can see in the dark, so you can tell that the lamps are whole, and that nobody\'s been up here for a while.' : 'There\'s no light in the library at all. It smells of paper, and also of something else, which is a bit like a wood in the autumn.' },
+    ])],
   };
 
   // --------------------------------------------------------------- places
@@ -1540,6 +1600,8 @@ window.QT_WORLD = (() => {
   // hear of a thing before you can ask: a `learn` list on a line, a sign, a
   // flyer or a rumour. Each person's answers are under `about`, below.
   const topics = {
+    runes: { name: 'Runes', kind: 'things' },
+    darkroom: { name: 'The library that went dark', kind: 'things' },
     party: { name: 'The party', kind: 'people' },
     finnegan: { name: 'Finnegan Bramblebush', kind: 'people' },
     bartholomew: { name: 'Bartholomew Groundshaker', kind: 'people' },
@@ -1779,6 +1841,18 @@ window.QT_WORLD = (() => {
     ]), squareGame,
   ] };
   const askOr = (extra) => ({ menu: [{ label: 'Ask about...', then: [{ ask: true }] }, ...extra, { label: 'Leave.', leave: true }] });
+  // What Penny says about a rune that you have drawn: see rune.js for what `r` has in it.
+  const rated = (r) => [{ made: true, mood: r.bonus > 1 ? 'pleased' : undefined, say: r.led ? 'I did most of that one. It doesn\'t matter. Everybody starts with somebody else\'s hand on the pen.'
+    : r.bonus > 2 ? 'That\'s the flick! You did the flick! It took me weeks to get that!'
+      : r.bonus > 1 ? 'Oh, that\'s neat. If you finish the line faster, you\'ll have the flick as well.'
+        : r.flick ? 'The line wobbles, but the flick at the end is really good. You can\'t teach that. I\'ve tried.'
+          : r.bonus ? 'I can read that, and so will the ink. Go slowly round the bends, and then finish fast.' : 'Well, it\'s a rune. I\'ve handed in worse than that, and passed.' }];
+  const RUNENAMES = { light: 'The light rune', mend: 'The mending rune', ward: 'The ward' };
+  const practise = (S) => [{ say: 'Which rune do you want to practise? I\'ve got lots of paper.', made: true }, { menu: [
+    ...Object.keys(RUNENAMES).map((id) => ({ label: `${RUNENAMES[id]}.`, if: (S2) => !!S2.flags[`rune:${id}`], leave: true, then: [{ rune: { id, lesson: true }, pass: rated, away: [] }] })),
+    { label: 'Never mind.', leave: true }] }];
+  const dampEnd = (how) => [{ do: (S, api) => { S.flags.dampEnd = how; api.earn(300); api.setQuest('damp', 11); api.shift('college', 1, 'You put the Abjuration library right.'); } },
+    { who: '', say: 'He counts three silver into your hand. Then he picks up the bucket, looks round for somewhere to put it, and puts it back where it was.' }];
   // Ellis's three pairs. Each went to the wrong person, and each of them is being polite about it.
   const pairs = { specsmoke: 'The dark pair. (They make it look like evening)', specnear: 'The close-up pair. (You can see your own nose)', specfar: 'The far-off pair. (You can see the Castle)' };
   const wearers = ['decimal', 'blink', 'kathy'];
@@ -3556,6 +3630,153 @@ window.QT_WORLD = (() => {
         party: { src: 'Sessions/Session Eleven.md', say: ['The big one, in the leather, drank that tea. I never saw him do it. I only saw the chair. They say he got up again. I\'d like to have told him I\'m sorry.'] },
         college: { made: true, say: ['In term time there are two hundred of them in here, and you can\'t hear yourself think. I moan about it. Then they go home, and I lay the table for two hundred anyway.'] },
       } },
+    // ------------------------------------ Abjuration. Penny is canon. The porter and the second-year are made up.
+    { id: 'penny', map: 'abjuration', x: 19, y: 4, dir: 0, name: 'Penny', faction: 'college',
+      look: { size: 'm', skin: '#f0cfb0', hair: '#6a4030', top: '#5a78b4', legs: '#3a4668', robe: true, cut: 'swept' },
+      talk: [(S, api) => {
+        const q = S.quests.damp || 0, met = S.flags['met:penny']; S.flags['met:penny'] = true;
+        const hello = met ? [] : [
+          { say: 'Hi. I\'m Penny. I\'m a first-year, and this is my second cup of tea, so I can nearly talk.', src: 'NPC Sheets/Penny.md' },
+          { who: '', say: 'She has a pen behind each ear, and blue ink on her chin. All the crumpled paper on the floor seems to be hers.' },
+        ];
+        const more = [
+          { label: 'Practise a rune.', if: (S2) => !!S2.flags['rune:light'], then: [practise] },
+          { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true },
+        ];
+        if (q < 2) return [...hello,
+          { say: 'If you want the library, it\'s up the stairs, but it\'s been dark since the night the lights went out. Mr Dunnage is looking after it. He\'s the porter, by the stairs, with the bucket.', made: true, learn: ['darkroom'] },
+          { menu: more }];
+        if (q === 2) return [...hello,
+          { say: 'Did Mr Dunnage tell you that the library\'s damp? It isn\'t damp.', made: true },
+          { say: 'One night all the lights went out up there, and there was a lot of banging. In the morning the lamps wouldn\'t light. They still won\'t. Nobody\'s told us what happened.', src: 'Sessions/Session Eight.md', learn: ['darkroom'] },
+          { say: 'Our lamps are runes, and a rune works on light. So if a rune won\'t light, there\'s something in the way of it. I don\'t know what. I\'ve only looked from the top stair.', src: 'Lore/Magic System.md', learn: ['runes'] },
+          { say: 'I could teach you the rune, and you could go up and try it. You don\'t have to be magic. Runes are so easy.' },
+          { menu: [
+            { label: 'Teach me the rune for light.', leave: true, then: [
+              { say: 'This is the light rune. It starts in the middle, goes round once, and then it leaves. Draw it without lifting your pen.' },
+              { rune: { id: 'light', lesson: true }, away: [{ say: 'That\'s all right. Come back when you want to try it. I\'ll be here. I\'m always here.' }],
+                pass: (r) => [...rated(r),
+                  { say: 'Take this bottle of ink. I\'ve got nine. There\'s a lamp on the landing, at the top of the stairs. Try that one first.' },
+                  { do: () => { S.flags['rune:light'] = true; api.give('runeink'); api.setQuest('damp', 3); } },
+                  { who: '', say: 'You can draw the light rune now. It\'s in your Bag, with the ink.', fx: 'shimmer' }] },
+            ] },
+            { label: 'Can anybody do magic like this?', then: [
+              { say: 'Yes. The magic\'s in the ink. It isn\'t in you, so it doesn\'t cost you anything. If you copy the shape exactly, it works.', src: 'Lore/Magic System.md' },
+              { say: 'What takes years is the flick. That\'s the end of the line, when you let go of it. I couldn\'t do the flick for ages, and then I could, and I don\'t know what changed.' },
+            ] },
+            { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Not today.', leave: true },
+          ] }];
+        if (q === 4) return [
+          { who: '', say: 'You tell Penny that the lamp on the landing is lit, and that its light stops dead at a line of salt in the doorway.' },
+          { say: 'Salt? In a line? Does it go all the way across?', made: true },
+          { who: '', say: 'You say that there\'s a gap in the middle of it, and a scorch mark in the gap.' },
+          { say: 'Then it isn\'t a mess. It\'s a ward. Somebody put that salt down to keep something away from them, and they did it in a hurry.' },
+          { say: 'It\'s broken, but it hasn\'t stopped. A broken ward forgets what it\'s for. That one\'s keeping everything out, and our light\'s part of everything.' },
+          { say: 'You can\'t sweep it up, because the grains hold on to each other. But if you mend the gap, the line will be whole, and then you can lift it up in one go, like a thread.' },
+          { menu: [
+            { label: 'Teach me the rune for mending.', leave: true, then: [
+              { say: 'This is the mending rune. It\'s a stitch. It goes down through the cloth, back over itself, and out again.' },
+              { rune: { id: 'mend', lesson: true }, away: [{ say: 'It does look complicated. It\'s only one line, though. Come back when you want to try it.' }],
+                pass: (r) => [...rated(r),
+                  { do: () => { S.flags['rune:mend'] = true; api.setQuest('damp', 5); } },
+                  { say: 'You can mend all sorts of things with that. People will find out, and then they\'ll bring you teapots.' }] },
+            ] },
+            { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Not today.', leave: true },
+          ] }];
+        if (q === 8) return [
+          { who: '', say: S.flags.shroomStay ? 'You tell Penny that the library\'s light again, and that there was a mushroom in it. You tell her that it\'s staying.' : 'You tell Penny that the library\'s light again, and that there was a mushroom in it. You tell her that it\'s gone.' },
+          { say: S.flags.shroomStay ? 'Is it nice? I think it sounds nice. You could read under it.' : 'You pulled it up yourself? With your arms?', made: true, mood: 'pleased' },
+          { say: 'So now there\'s only the doorway. Everybody\'s going to be a bit frightened of that room. I am. Somebody needed that salt, and now it\'s gone.' },
+          { say: 'Salt\'s only good for one night, anyway. If you want a room to stay safe, you have to write it down.', src: 'Lore/Magic System.md' },
+          { menu: [
+            { label: 'Teach me the rune for a ward.', leave: true, then: [
+              { say: 'This is the ward, and it\'s my favourite. It\'s a wall, with somebody inside it. You go all the way round them, and then you shut the door.' },
+              { rune: { id: 'ward', lesson: true }, away: [{ say: 'I\'ll leave it out on the desk for you.' }],
+                pass: (r) => [...rated(r),
+                  { do: () => { S.flags['rune:ward'] = true; api.setQuest('damp', 9); } },
+                  { say: 'Draw it in the doorway, where the salt was. It\'ll ask you what you want to keep out. Think about that before you start.' },
+                  { say: 'If you\'re ever in a fight, you can draw it on your sleeve. I hope you\'re not ever in a fight.' }] },
+            ] },
+            { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Not today.', leave: true },
+          ] }];
+        const line = {
+          3: 'Have you tried the lamp on the landing? It\'s at the top of the stairs. Draw the light rune on the glass.',
+          5: 'Draw the mending rune on the salt, where the gap is. When the line\'s whole, it\'ll come up.',
+          6: 'It\'s lighter on the stairs already. Go and try one of the lamps in the far room. They\'re all one sentence, so if you light one, the others should follow it.',
+          7: 'There\'s a MUSHROOM? You don\'t get one that size by accident. Somebody grew it on purpose. If you mend the floor round it, it\'ll stop where it is. If you don\'t want it, pull it up first, and then mend the floor.',
+          9: 'Draw the ward in the doorway of the library, where the salt was.',
+          10: 'Is the ward done? I thought it was. I felt it from down here. Tell Mr Dunnage, so that he can stop holding that bucket.',
+        }[q] || (S.flags.dampEnd === 'fight' ? 'I looked in the porters\' book. It says FIGHT, with a line under it. I don\'t know why that makes me feel better, but it does.' : 'People have started going up to the library again. I can hear them being quiet.');
+        return [...hello, { say: line, made: true }, { menu: more }];
+      }],
+      shrug: 'I don\'t know about that. I only really know about runes.',
+      about: {
+        runes: { src: 'NPC Sheets/Penny.md', say: ['I like runes because they\'re pretty. You\'re meant to say that it\'s because they\'re the grammar of the universe. They are that as well.', 'A rune\'s a sort of filter. It lets one thing through, and it keeps everything else out. That\'s all magic is, if you write it down.'] },
+        darkroom: { src: 'Sessions/Session Eight.md', say: (S) => (S.flags.stacksLit ? ['The library\'s all right now. I still don\'t know what happened up there that night. I don\'t think anybody who does is going to tell a first-year.'] : ['I was asleep down here, under a blanket, the night that the library went dark. There was a bang, and then some more bangs. Then a lot of squirrels came down the stairs.']) },
+        party: { src: 'Sessions/Session Six.md', say: ['I did some runes for them. There\'s a parasol, and a cloak, and both of them keep out anything that would hurt you. It was physical harm they asked for. You have to choose.', 'They left for the forest. I hope the runes hold. I checked them four times.'] },
+        college: { src: 'Lore/The College of Mages.md', say: ['This is the calmest room in the College. People come here to calm down before exams. Then they fall asleep, and miss the exams.'] },
+        tea: { made: true, say: ['I drink a lot of tea. After what happened to the pot in the mess hall, I make my own.'] },
+        moon: { made: true, say: ['The older ones say that a ward holds better in some months than in others. Mine all seem to work about the same. Maybe I haven\'t made one that mattered yet.'] },
+      } },
+    { id: 'dunnage', map: 'abjuration', x: 14, y: 2, dir: 0, name: 'Mr Dunnage, the porter', faction: 'college',
+      look: { size: 'm', skin: '#b98560', hair: '#8f8a86', top: '#3f5566', legs: '#2f3a46', hat: 'cap', hatCol: '#3f5566', cut: 'short', beard: '#8f8a86' },
+      talk: [(S, api) => {
+        const q = S.quests.damp || 0;
+        if (q < 2) return [
+          { say: 'Mind the bucket. The library upstairs is closed, because of the damp.', made: true, learn: ['darkroom'] },
+          { say: 'I\'ve been a porter for thirty-one years, and it\'s the worst damp I\'ve ever had. You can\'t keep a lamp lit in there. You light it, and it goes straight out.' },
+          { menu: [
+            { label: 'I\'ll go up and have a look at it.', leave: true, then: [
+              { say: 'Will you? I\'d be obliged. I\'ve not been up there myself since it started. It\'s my knees.' },
+              { who: '', say: 'There doesn\'t seem to be anything wrong with his knees.' },
+              { say: 'Talk to young Penny first. She\'s at the writing desk. She has an idea about the lamps. I\'ve told her that it\'s damp, but she\'s young.' },
+              { do: () => api.setQuest('damp', 2) },
+            ] },
+            { label: 'Damp doesn\'t put lamps out.', then: [
+              { say: 'This damp does.' }, { who: '', say: 'He moves the bucket a little to the left. There\'s no water in it.' },
+            ] },
+            { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true },
+          ] }];
+        if (q === 10) return [
+          { who: '', say: 'You tell Mr Dunnage that the lamps are lit, the floor\'s mended, and there\'s a ward on the door.' },
+          { say: 'I\'ll have to write it in the porters\' book. There\'s a heading for the day, and a heading for the place, and then there\'s a heading for what it was. So. What was it?', made: true },
+          { menu: [
+            { label: '"It was damp."', leave: true, then: [
+              { who: '', say: 'He writes DAMP, SEEN TO, and blows on the ink. His shoulders come down about two inches.' },
+              { say: 'It\'s a great relief, is damp. There\'s a column for it.' }, ...dampEnd('damp')] },
+            { label: '"It was a mushroom."', leave: true, then: [
+              { say: 'There isn\'t a column for mushrooms. But a mushroom\'s what damp does when nobody\'s looking, so it can go under damp.' },
+              { who: '', say: 'He writes DAMP (MUSHROOM). He looks pleased with the brackets.' }, ...dampEnd('mushroom')] },
+            { label: '"There was a fight."', leave: true, then: [
+              { who: '', say: 'Mr Dunnage doesn\'t write anything for a while.' },
+              { say: 'I know there was. I was at the bottom of the stairs, with this bucket. I heard all of it. Then I went and wrote down "damp".' },
+              { say: 'There\'s a column for damp, you see. There\'s never been one for that. Not in thirty-one years.' },
+              { who: '', say: 'He lays a ruler down the page, and draws a new line, very straight. He writes FIGHT at the top of it. He leaves the space for who it was empty, because nobody\'s told him.' }, ...dampEnd('fight')] },
+          ] }];
+        const line = q > 10 ? { damp: 'We\'ve had no more damp. I keep the bucket by me, all the same.', mushroom: 'I\'ve put a second bracket in the book since you were here. It\'s a wonderful thing, a bracket.', fight: 'I went up to the library yesterday, on my own two knees. It\'s a nice room. I\'d forgotten.' }[S.flags.dampEnd]
+          : q === 2 ? 'Have you talked to young Penny? She\'s at the writing desk, on the right.' : q >= 8 ? 'There\'s light on the stairs. I haven\'t seen that for a good while.' : 'How is it up there? Is it... is it only the damp?';
+        return [{ say: line, made: true }, askOr([])];
+      }],
+      shrug: 'That isn\'t in the book, so I couldn\'t say.',
+      about: {
+        darkroom: { made: true, say: (S) => (S.flags.dampEnd === 'fight' ? ['It\'s written down as a fight now. There\'s nobody\'s name against it. If somebody ever tells me, I\'ve left room.'] : S.quests.damp > 10 ? ['The library\'s open again. You can go up and use it.'] : ['It\'s damp. It came on very suddenly, one night. It was quite a loud sort of damp.']) },
+        college: { made: true, say: ['There are twelve porters. We carry things in, and we carry things out, and we write it all in the book. The wizards do the rest.'] },
+        party: { src: 'Sessions/Session Eight.md', say: ['That lot with the squirrels were up in the library a good deal. One of them reads like other people eat. I used to take her a sandwich.'] },
+        runes: { made: true, say: ['I don\'t hold with runes on stairs. You can\'t mop them.'] },
+      } },
+    { id: 'bettina', map: 'abjuration', x: 19, y: 7, dir: 0, name: 'Bettina Frisk', faction: 'college',
+      look: { size: 'm', skin: '#8a5a3c', hair: '#241a1e', top: '#6a4a8c', legs: '#3a2c50', robe: true, cut: 'long' },
+      talk: meet('bettina', [
+        { say: 'Please don\'t bump the table. I\'m doing spirals.', made: true },
+        { who: '', say: 'She\'s drawn the same spiral about two hundred times. Each of them is very slightly different, and she\'s annoyed with all of them.' },
+        { say: 'There are five of us second-years who practise spirals together at night. We\'re always a bit out of step. I\'m getting ahead, so that they\'ll all be out of step with ME.', src: 'Sessions/Session Six.md' },
+      ], (S) => [{ say: S.flags.stacksLit ? 'The library\'s lit again! I\'ve had a book due back up there since the night it went dark. I\'d been hoping it would stay shut until I\'d finished it.' : 'I\'m on spiral two hundred and eleven. It\'s leaning.', made: true }]),
+      shrug: 'Can I tell you at the end of this spiral?',
+      about: {
+        runes: { src: 'Lore/Magic System.md', say: ['Go slowly round the bends, and fast at the end. That\'s all there is to it. It takes about nine years.'] },
+        darkroom: { made: true, say: (S) => (S.flags.stacksLit ? ['The library\'s open, and there\'s a proper ward on the door. It\'s not one of ours. It\'s a bit wobbly, but it means it.'] : ['The five of us were down here, doing spirals, when the library went dark. We all drew a straight line at the same moment. It\'s the only time we\'ve ever been in step.']) },
+        college: { made: true, say: ['First-years sleep on the couch. Second-years sleep on the table. In third year you get a chair.'] },
+      } },
     { id: 'hallow', map: 'mess', x: 16, y: 3, dir: 2, name: 'Mrs Hallow, the cook', faction: 'college',
       look: { size: 'm', skin: '#a8714e', hair: '#2f2430', top: '#e0d8c8', legs: '#5a5a6a', apron: true, cut: 'bun' },
       talk: meet('hallow', [
@@ -4010,6 +4231,68 @@ window.QT_WORLD = (() => {
     ])],
     tubes: [{ who: '', say: 'There are brass tubes from floor to ceiling, and they\'re warm. Something rattles past inside one, in a hurry, and it\'s gone before you\'ve turned your head.', fx: 'tube', src: 'Lore/The College of Mages.md#how-the-college-works' }],
     chitbasket: [{ who: '', say: 'It\'s a basket of chits. "One inkpot." "One book, short." "One book, shorter." "An apology, for D., in person if possible."', made: true, learn: ['chits'] }],
+    // Abjuration, and its library
+    velvetcouch: [{ who: '', say: 'It\'s a red velvet couch. It\'s so comfortable that there\'s a list of people who are waiting to sit on it. The list is on the couch, and so is a blanket.', src: 'Sessions/Session Six.md' }],
+    runecouch: [{ who: '', say: 'The couch is cut out of one block of stone, with runes along the back of it. You sit down, and it\'s soft. You press it with your thumb, and it\'s stone. You sit down again, and it\'s soft.', made: true }],
+    hearth: [{ who: '', say: 'The fire\'s roaring. There\'s a rune on each side of the hearth, so that the heat comes out and the sparks don\'t.', made: true }],
+    seminar: [{ who: '', say: 'There\'s a seminar on the board. The title is WHAT IS A WARD FOR? Under it somebody\'s written "keeping things out", and somebody else has written "keeping things IN". The two of them have gone on underneath, in smaller and smaller writing, as far as the skirting board.', made: true }],
+    clerksdesk: [{ who: '', say: 'This is the clerk\'s desk. Snarfa usually sits here, but he\'s over in the Restoration clinic, so there\'s a card on it that says BACK SOON. Somebody\'s put a flower next to the card.', src: 'Lore/The College of Mages.md' }],
+    mopbucket: [{ who: '', say: 'It\'s a mop and a bucket. They\'re both completely dry.', made: true }],
+    landinglamp: [(S, api) => {
+      const q = S.quests.damp || 0;
+      if (S.flags.landingLit) return [{ who: '', say: 'The lamp on the landing is lit. The light\'s a soft blue-white, and there\'s no heat in it at all.', made: true }];
+      if (q !== 3) return [{ who: '', say: 'It\'s a lamp, with a rune cut into the glass where the flame should be. It\'s out. You tap it, and it stays out.', made: true }];
+      return [{ who: '', say: 'The rune cut in the glass is the one that Penny showed you. You uncork the ink.', made: true }, { rune: { id: 'light', dc: 4, label: 'Light the lamp on the landing', once: 'landing' }, away: [],
+        pass: [{ do: () => { S.flags.landingLit = true; } }, { who: '', say: 'The ink shimmers, and the lamp lights without a sound.', fx: 'shimmer' },
+          { who: '', say: 'The light runs across the landing as far as the next doorway, and stops there, as if it had come to a wall. The room on the other side is as dark as it was before.' },
+          { who: '', say: 'There\'s a line of salt on the floor, right across that doorway.', src: 'Sessions/Session Eight.md' }, { do: () => api.setQuest('damp', 4) }],
+        fail: [{ who: '', say: 'The rune flickers, and goes out again. The ink wipes off with your sleeve, so you can have another go.' }] }];
+    }],
+    saltline: [(S, api) => {
+      const q = S.quests.damp || 0;
+      if (S.flags.warded) return [{ who: '', say: { harm: 'Your ward runs across the doorway, in small blue runes. It keeps out anybody who means harm. It let you through, so that\'s good to know.', damp: 'Your ward runs across the doorway, in small blue runes. It keeps out the damp. The library\'s the driest room in the College, and the books have started to crackle.', noise: 'Your ward runs across the doorway, in small blue runes. It keeps out noise. You say hello to it, and nothing comes out of your mouth until you\'ve stepped back.' }[S.flags.wardFor], made: true }];
+      if (S.flags.saltGone) return q !== 9 ? [{ who: '', say: 'This is where the salt was. The floorboards are cleaner here than anywhere else in the library.', made: true }] : [
+        { who: '', say: 'You kneel down in the doorway, and uncork the ink. What do you want the ward to keep out?', made: true },
+        { menu: [['harm', 'Anybody who means harm.'], ['damp', 'Damp.'], ['noise', 'Noise. (It\'s a library)']].map(([id, label]) => ({ label, leave: true, then: [{ rune: { id: 'ward', dc: 5, label: 'Ward the library door', once: 'warddoor' }, away: [],
+          pass: [{ do: () => { S.flags.warded = true; S.flags.wardFor = id; } }, { who: '', say: 'You go all the way round, and shut the door. The one rune becomes a row of small ones, running from wall to wall. They shimmer, and then they settle.', fx: 'sigil' },
+            { who: '', say: 'Nothing looks different. But you notice that you\'ve been holding your shoulders up round your ears since you came upstairs, and now you\'ve stopped.' }, { do: () => api.setQuest('damp', 10) }],
+          fail: [{ who: '', say: 'The last bit of the line doesn\'t meet the first bit, so it isn\'t a ward. It\'s a drawing of a snail. You wipe it off.' }] }] })).concat([{ label: 'Leave it for now.', leave: true }]) }];
+      if (q === 5) return [{ who: '', say: 'You find the gap in the line of salt, and uncork the ink.', made: true }, { rune: { id: 'mend', dc: 5, label: 'Mend the line of salt', once: 'salt' }, away: [],
+        pass: [{ who: '', say: 'You draw the stitch across the gap. The grains on each side of it lean towards each other, and then they\'re touching. The line\'s whole.', fx: 'shimmer' },
+          { who: '', say: 'You take hold of one end, and it lifts off the floor in one piece, like a thread out of a hem. You wind it up, and put it in your pocket.' },
+          { do: () => { S.flags.saltGone = true; api.give('saltthread'); api.setQuest('damp', 6); } }, { who: '', say: 'Behind you, the light from the landing walks straight into the far room.' }],
+        fail: [{ who: '', say: 'The grains shuffle about, and end up with the gap in a different place. You wipe off the ink, and wait for them to settle.' }] }];
+      if (!S.flags.landingLit && !api.sees() && !api.runeLit()) return [{ who: '', say: 'There\'s something gritty on the floor, all the way across the doorway. It\'s too dark to see what it is.', made: true }];
+      return [{ who: '', say: 'It\'s a line of salt, right across the doorway, laid by somebody in a hurry. There\'s a gap in it, and the floor\'s scorched in the gap. You try to sweep it up with your foot. It won\'t move.', src: 'Sessions/Session Eight.md' },
+        ...(q === 4 ? [{ who: '', say: 'Penny might know what to do about it. She\'s down the stairs, at the writing desk.' }] : [])];
+    }],
+    farlamp: [(S, api) => {
+      const q = S.quests.damp || 0;
+      if (S.flags.stacksLit) return [{ who: '', say: 'The lamp\'s lit. All the lamps in here are one long sentence, and you wrote the first word of it.', made: true }];
+      if (q < 6) return [{ who: '', say: S.flags['rune:light'] ? 'You draw the light rune on this lamp. It glimmers, once, and goes out. A rune needs a bit of light to work on, and none of it\'s getting past the salt in the doorway.' : 'It\'s another lamp with a rune cut into the glass, and it\'s out as well.', made: true }];
+      return [{ who: '', say: 'The light from the landing reaches this lamp now. You uncork the ink.', made: true }, { rune: { id: 'light', dc: 4, label: 'Light the library', once: 'stacks' }, away: [],
+        pass: [{ do: () => { S.flags.stacksLit = true; } }, { who: '', say: 'The lamp lights. The next lamp sees it, and lights too, and then so does the last one. All over the room, books shuffle back from the edges of their shelves.', fx: 'shimmer' },
+          { who: '', say: 'Now you can see what\'s in the middle of the floor. It\'s a mushroom. It\'s bigger than you are, and it\'s come up through the floorboards.', src: 'Sessions/Session Eight.md' }, { do: () => api.setQuest('damp', 7) }],
+        fail: [{ who: '', say: 'The lamp flickers, and goes out again. A book on the shelf behind you sighs. You wipe off the ink.' }] }];
+    }],
+    floorshroom: [(S, api) => {
+      const q = S.quests.damp || 0;
+      if (S.flags.shroomStay) return [{ who: '', say: 'The floorboards fit neatly round the foot of the mushroom, and it\'s stopped growing. Somebody\'s left a cushion under it, and a book, face down.', made: true }];
+      const mendFloor = (end) => ({ rune: { id: 'mend', dc: 5, label: 'Mend the library floor', once: 'floor' }, away: [],
+        pass: [{ do: () => { S.flags[end] = true; } }, { who: '', say: end === 'shroomStay' ? 'You draw the stitch on the boards. They creak, and close up round the foot of the mushroom, as neatly as a collar. It stops growing. It looks quite relieved.' : 'You draw the stitch across the hole. The boards creak, stretch, and lie down side by side again, as if nothing had ever come up between them.', fx: 'shimmer' }, { do: () => api.setQuest('damp', 8) }],
+        fail: [{ who: '', say: 'One board mends itself to the wrong board. You wipe off the ink, and they let go of each other.' }] });
+      if (S.flags.shroomOut) return [{ who: '', say: 'There\'s a hole in the floor, where the mushroom was. You uncork the ink.', made: true }, mendFloor('shroomGone')];
+      if (q !== 7) return [{ who: '', say: api.sees() || api.runeLit() ? 'There\'s an enormous mushroom in the middle of the room. It\'s come up through the floorboards. You\'d want some proper light before you did anything about it.' : 'There\'s something in the middle of the room. It\'s as big as a cow, and it\'s soft. It\'s too dark to see what it is, so you stop touching it.', made: true }];
+      return [{ who: '', say: 'The mushroom\'s pale, and taller than you are. Somebody must have grown it in a great hurry. There are split boards all round the foot of it, and it\'s still growing, very slowly.', made: true }, { menu: [
+        { label: 'Keep it. (Mend the floor round it, so that it stops growing)', leave: true, then: [mendFloor('shroomStay')] },
+        { label: 'Pull it up. (Then mend the hole in the floor)', leave: true, then: [{ check: { stat: 'con', dc: 6, label: 'Pull up the mushroom', planned: true, once: 'shroom' },
+          pass: [{ do: () => { S.flags.shroomOut = true; } }, { who: '', say: 'You put your arms round the mushroom, and lean back. It comes up with a noise like a boot coming out of mud, and you sit down with it in your lap.', fx: 'thunk' }, { who: '', say: 'Two books come and take it away. You don\'t ask. Now there\'s a hole in the floor.' }, mendFloor('shroomGone')],
+          fail: [{ who: '', say: 'You pull, and the mushroom pulls back. It lets out a puff of something that smells of autumn, and you sneeze eleven times.' }] }] },
+        { label: 'Leave it for now.', leave: true },
+      ] }];
+    }],
+    stackshelf: [(S, api) => [{ who: '', say: S.flags.stacksLit ? 'The books are nearly all theory, and nearly all about wards. There\'s a gap on the shelf, one book wide. The card in it says "Aspectual Harmonics", and then OUT.' : api.sees() || api.runeLit() ? 'The books are all pressed up against the back of the shelf. You get the feeling that they\'d like somebody to put the lights on.' : 'You run your hand along the shelf, in the dark. Some of the books run away from it.', made: true }]],
+    acornshelf: [(S, api) => [{ who: '', say: S.flags.stacksLit || api.sees() || api.runeLit() ? 'Somebody\'s left an acorn on this shelf, between two very large books. It\'s been there long enough for the library to give it a card of its own. The card says A.' : 'You run your hand along the shelf, in the dark. There\'s something small, round and hard on it, which isn\'t a book.', made: true }]],
     teapot: [(S) => [{ who: '', say: S.quests.pot > 3 ? 'It\'s the new teapot. Somebody\'s knitted a cosy for it, with ears.' : 'It\'s a blue and white teapot, very clean. There\'s a label tied to the handle: NEW POT. It\'s been written out more than once.', made: true, learn: ['tea'] }]],
     shortbread: [(S) => [{ who: '', say: S.flags.hadShortbread ? 'You\'ve had your piece. You have another.' : 'The shortbread\'s still warm. It\'s laid out for two hundred people. You\'re the first.', made: true }, { do: () => { S.flags.hadShortbread = true; } }]],
     sinkcard: [(S) => [
@@ -4301,6 +4584,9 @@ window.QT_WORLD = (() => {
     { id: 'chit', quest: 'chit', when: (S) => S.flags.bridged, mark: ['college'], learn: ['chits'], title: 'VISITORS WELCOME', from: 'The visitor desk, the public reading room, the College',
       body: 'The reading room is open to the public. We don\'t think the public knows. Come and ask us for a book, on any subject.',
       tag: 'New for the game', note: 'The reading room, its visitor desk and how chits work are canon. The mix-up, and everybody in it but Martha, are made up.' },
+    { id: 'damp', quest: 'damp', when: (S) => S.flags.bridged, mark: ['college'], learn: ['darkroom'], title: 'DAMP IN THE LIBRARY', from: 'The porters, Abjuration, the College',
+      body: 'We have damp in the Abjuration library. It puts the lamps out. Somebody is wanted to go up and look at it. It is only damp. Fair pay. Ask for Mr Dunnage, by the stairs. (It isn\'t damp. Ask for Penny. P.)',
+      tag: 'New for the game', note: 'The night that the lights went out in the Abjuration library is from Session Eight, and so are the salt and the mushroom. That they\'re still there, and the porter who calls it damp, are made up. The game doesn\'t say what happened that night, because nobody in it knows.' },
     { id: 'dragon', quest: 'dragon', when: (S) => S.flags.bridged, mark: ['college'], learn: ['dragon'], title: 'SECOND OPINION WANTED', from: 'The bench, Transmutation, the College',
       body: 'There\'s an invisible dragon in our crate. (There isn\'t. M.) There is. Come and tell us who\'s right. Fair pay from both of us. (It\'s empty. Bring a coat, it\'s cold in here at night. M.)',
       tag: 'New for the game', note: 'The crate, and what each of them thinks is in it, are from Alistrassa\'s side session. The lid, the bowl and the endings are made up. The game doesn\'t say what\'s in the crate, because it doesn\'t know.' },
@@ -4328,6 +4614,20 @@ window.QT_WORLD = (() => {
       'A very old chit makes the College send the wrong book to anyone who asks about the Red Line. Sedge has had the right one since autumn. Look for Sedge in the reading room.',
       'You can\'t cancel an old chit, but you can hang a new one on top of it. Get a clean quarto from Martha Woolsworth, in Procurement, and take it to Crisp in the tube room.',
       'Done. Anyone who asks about the Red Line will get an answer now.',
+    ] },
+    damp: { name: 'The library after dark', stages: [
+      '',
+      'The porters say that there\'s damp in the Abjuration library, and that it puts the lamps out. Go to the Abjuration spire, on the right-hand side of the College quad, and talk to Mr Dunnage, by the stairs.',
+      'Mr Dunnage says that the library\'s damp. Penny has a different idea. Talk to her at the writing desk, in the same room as Mr Dunnage.',
+      'Penny has taught you the light rune. Go up the stairs to the Abjuration library, and draw it on the lamp on the landing.',
+      'The lamp on the landing is lit, but its light stops at a line of salt in the next doorway. Go back down, and ask Penny about the salt. She\'s at the writing desk.',
+      'There\'s a gap in the line of salt. Go up to the library doorway, and draw the mending rune on the salt. When the line\'s whole, you\'ll be able to lift it.',
+      'The salt\'s gone from the library doorway. Go into the far room, and draw the light rune on one of the lamps in there.',
+      'The library\'s lit, and there\'s a giant mushroom in the middle of the floor. Decide whether to keep it or pull it up, and mend the floor.',
+      'The mushroom\'s seen to, and so is the floor. Go down and tell Penny, at the writing desk. She\'s worried about the doorway.',
+      'Penny has taught you the ward. Go up to the library, and draw it in the doorway where the salt was.',
+      'The library\'s light, dry and safe. Tell Mr Dunnage, by the stairs in Abjuration, so that he can write it in the porters\' book.',
+      'Done. The Abjuration library\'s open again, and you know three runes.',
     ] },
     dragon: { name: 'The invisible dragon', stages: [
       '',
@@ -4449,7 +4749,7 @@ window.QT_WORLD = (() => {
    */
   const same = (place, n) => ['', ...Array(n).fill(place), ''];
   const leads = {
-    chit: same('college', 4), dragon: same('college', 3), bouts: same('college', 1), pot: same('college', 3),
+    chit: same('college', 4), dragon: same('college', 3), damp: same('college', 10), bouts: same('college', 1), pot: same('college', 3),
     floor: same('hamlet', 3),
     doors: ['', 'bills', (S) => (fed(S) === 5 ? 'bills' : [['eager', 'polite', 'dark'].some((k) => !S.flags['fed:' + k]) && 'bills', ['pickles', 'grudge'].some((k) => !S.flags['fed:' + k]) && 'well']), ''],
     blank: ['', (S) => (ready(S) ? 'board' : ['well', 'bills', 'oldest', 'library', 'manor'].filter((k) => !S.marks[k])), ''],
@@ -4687,8 +4987,10 @@ window.QT_WORLD = (() => {
         { who: '', say: 'That\'s all four landmarks. Somewhere, a long way behind you, something goes twang. It was the rope you followed in.', fx: 'rope' },
         ...(api.sees() ? [{ who: '', say: 'You can see in the dark, so it makes no difference to you. Whoever was holding the other end of that rope may not be so lucky.' }] : [
           { who: '', say: id === 'crack' ? 'The music stops. A great warm breath comes up through the crack, as if a whole room had just laughed.' : 'You turn round too quickly, and there\'s a draught.', fx: 'blowout' },
-          { do: () => { S.flags.lightOut = true; } },
-          { who: '', say: 'Your light goes out. It\'s very dark. You\'d thought it was dark before.' },
+          ...(api.runeLit() ? [{ who: '', say: 'Your lamp goes out. Your light rune doesn\'t. It\'s only ink, so there\'s nothing to blow on. Whoever was holding the other end of that rope may not have one.' }] : [
+            { do: () => { S.flags.lightOut = true; } },
+            { who: '', say: 'Your light goes out. It\'s very dark. You\'d thought it was dark before.' },
+          ]),
           { who: '', say: 'You\'ve still got the map, and you can follow it by feel. Press M, or the Map button.' },
         ]),
       ] },
@@ -5143,6 +5445,9 @@ window.QT_WORLD = (() => {
     oldelf: { rain: 'It rained in chapter four, also.', storm: 'We used to make storms by hand.', wind: 'One does not get the winds one used to.', snow: 'Ah. This will be somebody\'s first snow. How nice for them.' },
     martha: { rain: 'Wipe your feet, darling, and then stand on that mat. No, on that one.', storm: 'I\'ve got eleven crates of glass coming over a river in this storm. I\'m not thinking about it.', wind: 'Everything in here has a paperweight. The paperweights have a page of their own in the ledger.', snow: 'I put in for salt for the paths in August. Nobody laughed at me to my face.' },
     alby: { rain: 'I swept that quad. Now it\'s swept and wet.', storm: 'It\'s all right in here. The College has thick walls. Sit by the oven till the storm\'s over.', wind: 'I sweep up the leaves at half past seven, and by nine the wind\'s brought them all back to work.', snow: 'I cleared a path. Then it snowed, and I cleared it again. It\'s a nice job, though. You can see where you\'ve been.' },
+    penny: { rain: 'I like the rain on this roof. There\'s a rune up there that makes it quieter. You can\'t make it stop. People have tried.', storm: 'You\'re safe from the storm in here. You\'re safe from nearly everything in here.', wind: 'Somebody left the door open, and the wind got in. That\'s where my homework went.', snow: 'Every snowflake\'s a tiny rune, if you look at it. They don\'t do anything. I think they\'re just practising.' },
+    dunnage: { rain: 'It\'s raining. You see? Damp.', storm: 'I\'ve got a bucket out for the storm. It\'s the same bucket.', wind: 'There\'s a draught on those stairs when the wind\'s up. I put it in the book.', snow: 'Wipe your feet, please. Snow\'s only damp that hasn\'t started yet.' },
+    bettina: { rain: 'I\'m drawing these spirals in time with the rain. The rain keeps speeding up.', storm: 'That thunder went right through number one hundred and ninety. It\'s got a corner now.', wind: 'The wind makes the candles lean, and then the spirals lean.', snow: 'It\'s snowing. I\'ll look at it when I\'ve finished this one.' },
     hallow: { rain: 'It\'s raining. Have some soup.', storm: 'There\'s a storm. Have some soup, and sit away from the window.', wind: 'The wind gets in the flue, and the bread comes out leaning. It\'s still bread.', snow: 'It\'s snowing, so there\'s soup, and there\'s a pudding, and I won\'t be argued with.' },
     oldmunchkin: { rain: 'Good, it\'s raining. The river was looking thin.', storm: 'You can hear the river from here. You\'re not meant to hear the river from here.', wind: 'The wind\'s blowing upstream. The river doesn\'t know which way to go.', snow: 'Snow doesn\'t settle on the river. The river\'s never once let it.' },
     student: { rain: 'I know there\'s a spell for rain. We do it next year.', storm: 'That bang was thunder. I think that one was thunder.', wind: 'Those were my notes that just blew past.', snow: 'The snow isn\'t magic. I checked. I was a little disappointed.' },
@@ -5261,6 +5566,26 @@ window.QT_WORLD = (() => {
     feywell: { not: [{ say: 'You want me to give you my name? And what would I use?' }] },
   } };
 
+  // Runes that you have been taught, as the Bag shows them. `cast` is for one that you can draw wherever you like, when `when` says so.
+  // That a common rune costs nothing to draw, and that the magic is in the ink, is canon (Lore/Magic System.md). What these three do is made up.
+  const runes = {
+    light: { name: 'The light rune', made: true, text: 'It makes light, from ink. Draw it on yourself when you\'re somewhere dark. You\'ll see further than you would with a lantern, nothing can blow it out, and it lasts for half a day.',
+      when: (S, dark) => dark && !(S.flags.runeLight > S.clock),
+      cast: () => [{ rune: { id: 'light', dc: 4, label: 'Draw the light rune', once: 'ownlight' }, away: [],
+        pass: [{ do: (S) => { S.flags.runeLight = S.clock + 12; S.flags.lightOut = false; } }, { who: '', say: 'You draw the light rune on the back of your hand. The ink shimmers, and then it shines, and the dark moves back a good long way.', fx: 'shimmer' }],
+        fail: [{ who: '', say: 'The rune glimmers on the back of your hand, and goes out. You lick your thumb, and rub it off.' }] }] },
+    mend: { name: 'The mending rune', made: true, text: 'It puts broken things back together. When you\'re talking to somebody who owns something broken, you can offer to mend it.' },
+    ward: { name: 'The ward', made: true, text: 'It keeps things out. In a fight, you can draw it on your sleeve, once. If it works, you have advantage on every resistance roll until the fight\'s over.' },
+  };
+  // Things that are broken, and who owns them. The offer is one of the choices when you talk to them, once you know the mending rune.
+  const mends = { made: true, people: {
+    alby: { label: 'That cup\'s lost its handle. I could mend it.', roll: 'Mend Alby\'s cup', done: [{ who: '', say: 'You draw the stitch on the cup, and the handle goes back on with a click.', fx: 'shimmer' }, { say: 'Would you look at that. I\'ve been drinking out of that cup sideways since the spring.', mood: 'pleased' }, { do: (S, api) => { if (S.health > 0) api.heal(1); } }, { who: '', say: 'He fills it for you, and has his own out of a jug. It\'s very good tea.' }] },
+    odda: { label: 'Your date stamp\'s cracked. I could mend it.', roll: 'Mend Odda\'s date stamp', pay: 60, done: [{ who: '', say: 'You draw the stitch on the stamp. She tries it on the counter, and it says today.', fx: 'stamp' }, { say: 'Every ticket I\'ve sold since August says it\'s August. Nobody\'s noticed. Here\'s sixty copper, out of the petty cash.', mood: 'pleased' }] },
+    prudence: { label: 'There\'s a crack in that blue bowl. I could mend it.', roll: 'Mend Prudence\'s bowl', pay: 40, done: [{ who: '', say: 'You draw the stitch on the bowl. The crack closes up from one end to the other, like an eye.', fx: 'shimmer' }, { say: 'That was my mother\'s bowl. I told her it was fine. Now I shan\'t have been lying. Take this, and don\'t argue.', mood: 'pleased' }] },
+    elder: { label: 'Your walking stick\'s split. I could mend it.', roll: 'Mend the old woman\'s stick', pay: 30, done: [{ who: '', say: 'You draw the stitch on the walking stick, and the split closes. She leans on it, hard, and it holds.', fx: 'shimmer' }, { say: 'It\'s as good as it was when I was sixty. That\'s more than I can say for the rest of me.', mood: 'pleased' }] },
+    dob: { label: 'That oar\'s got a bite out of it. I could mend it.', roll: 'Mend Dob\'s oar', pay: 50, done: [{ who: '', say: 'You draw the stitch on the oar. It grows back, a little at a time, and a bit paler than before.', fx: 'shimmer' }, { say: 'Huh.', mood: 'pleased' }, { who: '', say: 'He looks at the oar for a good while, and then gives you fifty copper. It\'s the most he\'s said all week.' }] },
+  } };
+
   // The picture beside each vault page in the Codex, by the page's name. `emblem()` in art.js draws them.
   // Somebody who is in the game has their own face instead, and nobody else is given one.
   const emblems = {
@@ -5272,5 +5597,5 @@ window.QT_WORLD = (() => {
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, rumours, smalltalk, plans, emblems, nights, names };
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
 })();

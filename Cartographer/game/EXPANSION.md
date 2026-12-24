@@ -782,19 +782,23 @@ The public page is up, so what comes next is the [roadmap](#the-roadmap).
 
 ## The roadmap
 
-*Asked for by Ash, 24 December.* Nothing in this section is built. The names of
+*Asked for by Ash, 24 December.* What is built says so. The names of
 jobs, and everything marked "made up", are drafts.
 
 **A suggested order:**
 
 1. **Safari, Firefox and a real phone.** Everything after this is easier to trust.
 2. **The library after dark.** One chapter that opens Abjuration, has Penny in it,
-   and teaches the first runes.
-3. **Setting out together,** and the first job for two or more.
-4. **People at home:** the Dean and Dartha, Jeremy, Munge, Slo Mo and Ziggy, and
+   and teaches the first runes. *Built, 24 December.*
+3. **Fewer ways out of the east side of the square** (Ash, 24 December, to do straight
+   after the library). The road to the Train Station goes north, between the
+   Battered Drum and the building to its right. The Red Line moves to the south of
+   the square, on a road between the two houses there.
+4. **Setting out together,** and the first job for two or more.
+5. **People at home:** the Dean and Dartha, Jeremy, Munge, Slo Mo and Ziggy, and
    Snarfa's bedside. Each is small, and they can go in one at a time.
-5. **The rest of the magic,** then Ada's job, then fights and trading.
-6. **The Sharp Forest, and further down the caves,** once the table has been there.
+6. **The rest of the magic,** then Ada's job, then fights and trading.
+7. **The Sharp Forest, and further down the caves,** once the table has been there.
 
 People have saved games that matter now. A new chapter must open for somebody who
 is halfway through, and `tools/check-saves.mjs` gets a save from before each one.
@@ -813,7 +817,7 @@ find is **what a bystander saw, what was left behind, and what people say.**
 | **C** | [Seven](../../Sessions/Session%20Seven.md) | **The man under the squirrel tree.** Three travellers saw a very large person carry a sleeping man away from it. Each tells it differently, and one of them has made it a love story | Talk |
 | **D** | [Seven](../../Sessions/Session%20Seven.md) | **Overdue.** Jeremy, the rude librarian, sends you after books that never came back. One is *Aspectual Harmonics*, and it left the City in somebody's pack | A job |
 | **E** | [Seven](../../Sessions/Session%20Seven.md) | **The figures that change.** Ada Crane, below | A job |
-| **F** | [Eight](../../Sessions/Session%20Eight.md) | **The library after dark.** *Canon:* the lights went out in the Abjuration library, and there was a fight with salt, spores and squirrels. *Made up:* the salt is still across the doorway, and the mushroom has got into the floorboards. The porters have it down as "damp". You help Penny put the room right, one rune at a time | A chapter |
+| **F** | [Eight](../../Sessions/Session%20Eight.md) | **The library after dark.** *Canon:* the lights went out in the Abjuration library, and there was a fight with salt, spores and squirrels. *Made up:* the salt is still across the doorway, and the mushroom has got into the floorboards. The porters have it down as "damp". You help Penny put the room right, one rune at a time. ***Built:*** *see `damp` in world.js* | A chapter |
 | **G** | [Nine](../../Sessions/Session%20Nine.md) | **A department from nothing.** *Canon:* Alistrassa has six weeks to build one. *Made up:* she left a list, and you find a desk, a chair, and a sign for the door. Whether the Dean gives her a seal is the table's | A job |
 | **H** | [Lenses](../../Sessions/Side%20Session%20-%20Alistrassa's%20Lenses.md) | **Fifty-one lenses.** Students still talk about the party where the sun god etched them. The rejects are in a drawer, and looking through one is a small puzzle | A room |
 
