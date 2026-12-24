@@ -792,12 +792,12 @@ window.QT_WORLD = (() => {
     'П': { g: 'candymoss', or: 'grass', o: 'sourpatch', os: 'toadstools', solid: true, use: 'patch', alt: [{ flag: 'patchPulled', g: 'candymoss', or: 'grass', o: 'patchbare', os: 'leafflat', solid: true, use: 'patch' }] },
     'Р': { g: 'candymoss', or: 'grass', o: 'sign', solid: true, use: 'sign' },
     'С': { g: 'sea', or: 'water', solid: true }, 'Т': { g: 'sand', or: 'road' }, 'У': { g: 'quay', or: 'cobble2' }, 'Ф': { g: 'jetty', or: 'bridge' },
-    'Х': { g: 'sea', or: 'water', o: 'whaleback', solid: true, alt: [{ flag: 'netEnd', g: 'sea', or: 'water', solid: true }] }, 'Ц': { g: 'sea', or: 'water', o: 'rowboat', os: 'crate', solid: true, use: 'rowboat' },
+    'Х': { g: 'sea', or: 'water', o: 'netfloats', os: 'whaleback', solid: true, alt: [{ flag: 'netEnd', g: 'sea', or: 'water', solid: true }, { when: (S) => S.quests.nets >= 3, g: 'sea', or: 'water', o: 'whaleback', solid: true }] }, 'Ц': { g: 'sea', or: 'water', o: 'rowboat', os: 'crate', solid: true, use: 'rowboat' },
     'Ч': { g: 'quay', or: 'cobble2', o: 'beacon', os: 'lamp', solid: true, use: 'beacon' }, 'Ш': { g: 'quay', or: 'cobble2', o: 'lobsterpots', os: 'crate', solid: true }, 'Щ': { g: 'quay', or: 'cobble2', o: 'sandbarrels', os: 'barrel', solid: true, use: 'sandbarrels' },
     'Ъ': { g: 'sand', or: 'road', o: 'icecart', os: 'handcart', solid: true, use: 'icecart' }, 'Ы': { g: 'sand', or: 'road', o: 'deckchair', os: 'stool', solid: true, use: 'deckchair' }, 'Ь': { g: 'sand', or: 'road', o: 'bathingcart', os: 'crate', solid: true, use: 'bathingcart' },
     'Э': { g: 'track', or: 'road', o: 'trolley', os: 'cargocar', solid: true, use: 'trolley', alt: [{ flag: 'netEnd', g: 'track', or: 'road', o: 'coach', os: 'cargocar', solid: true, use: 'seasidehome' }] },
     'Ю': { g: 'track', or: 'road', o: 'bufferrope', os: 'crate', solid: true, use: 'buffer', alt: [{ flag: 'netEnd', g: 'track', or: 'road', o: 'buffer', os: 'crate', solid: true, use: 'buffer' }] },
-    'Я': { g: 'quay', or: 'cobble2', o: 'fishrack', os: 'bread', solid: true, use: 'fishrack' }, 'в': { g: 'quay', or: 'cobble2', o: 'bollard', os: 'barrel', solid: true, use: 'bollard' }, 'г': { g: 'quay', or: 'cobble2', o: 'sign', solid: true, use: 'sign' }, 'з': { g: 'sand', or: 'road', o: 'sign', solid: true, use: 'sign' },
+    'Я': { g: 'quay', or: 'cobble2', o: 'fishrack', os: 'bread', solid: true, use: 'fishrack' }, 'в': { g: 'quay', or: 'cobble2', o: 'bollard', os: 'barrel', solid: true, use: 'bollard', alt: [{ flag: 'netEnd', g: 'quay', or: 'cobble2', o: 'bollardlean', os: 'barrel', solid: true, use: 'bollard' }] }, 'г': { g: 'quay', or: 'cobble2', o: 'sign', solid: true, use: 'sign' }, 'з': { g: 'sand', or: 'road', o: 'sign', solid: true, use: 'sign' },
     'к': { g: 'track', or: 'road', o: 'cargocar', solid: true, use: 'eastline' },
     'м': { g: 'water', solid: true, alt: [{ flag: 'eggSat', g: 'water', solid: true }, { flag: 'gooseUp', g: 'water', o: 'gooseswim', os: 'goosesleep', solid: true }] },
     'Ć': { g: 'cabbages', or: 'crops', solid: true }, 'Č': { g: 'onions', or: 'crops', solid: true },
@@ -867,6 +867,7 @@ window.QT_WORLD = (() => {
     'Ꮛ': { g: 'cobble', o: 'gatepost', os: 'lamp', solid: true }, 'Ꮜ': { g: 'rug', o: 'dontable', os: 'table', solid: true }, 'Ꮝ': { g: 'rug', o: 'donchair', os: 'stool', solid: true }, 'Ꮞ': { g: 'floor', o: 'gunstand', os: 'barrel', solid: true, use: 'gunstand' },
     'Ꮟ': { g: 'floor', o: 'sidetable', os: 'table', solid: true }, 'Ꮠ': { g: 'floor', o: 'hearthplain', os: 'stove', solid: true, lit: 60 }, 'Ꮡ': { g: 'floor', solid: true }, 'Ꮢ': { g: 'floor', o: 'stove', os: 'furnace', solid: true, lit: 50 },
     'Ꮣ': { g: 'wallface', o: 'meatrail', os: 'wallshelf', solid: true }, 'Ꮤ': { g: 'floor', o: 'counter', over: 'meatparcels', solid: true, counter: true }, 'Ꮥ': { g: 'floor', o: 'crate', over: 'warmcrack', solid: true, use: 'kitchens' },
+    'Ꮦ': { g: 'jetty', or: 'bridge', o: 'fogbell', os: 'lamp', solid: true, use: 'fogbell' }, 'Ꮧ': { g: 'track', or: 'road', solid: true, use: 'rails', alt: [{ when: (S) => S.flags.netEnd && S.flags.wrenUp && !S.flags.wrenBack, g: 'track', or: 'road', o: 'trolley', os: 'cargocar', solid: true, use: 'wrentrolley' }] },
   };
 
   const maps = {};
@@ -1235,6 +1236,7 @@ window.QT_WORLD = (() => {
       .put(16, 8, 'в').put(8, 8, 'Ш').put(5, 8, 'Ш').many('Я', [[1, 9], [19, 12], [21, 12]]).many('Щ', [[21, 8], [22, 8], [22, 9]])
       .put(34, 11, 'Ъ').put(32, 12, 'タ').many('Ы', [[30, 9], [32, 8], [39, 12]]).put(40, 9, 'Ь').put(27, 13, 'з').put(18, 18, '$').put(8, 10, 'г')
       .many('T', [[1, 18], [36, 18], [41, 20], [33, 21], [38, 23], [31, 24]]).many('t', [[8, 18], [22, 18], [30, 18], [35, 22], [42, 23]]).many(',', [[11, 17], [27, 17], [39, 18], [33, 19], [36, 21], [10, 23], [20, 24], [3, 24]])
+      .put(11, 3, 'Ꮦ').put(24, 21, 'Ꮧ')
       .done(),
     warps: {}, // the only way in or out is the railway: see `rail` on the place
     signs: {
@@ -5067,7 +5069,7 @@ window.QT_WORLD = (() => {
     beacon: [{ who: '', say: 'It\'s a light on a post, to warn boats. There\'s a sign underneath: IF YOU CAN READ THIS YOU ARE TOO CLOSE.', made: true }],
     fishrack: [{ who: '', say: 'Split fish, hung up to dry. Every one of them is facing out to sea.', made: true }],
     bollard: [(S) => [{ who: '', say: S.flags.netEnd ? 'It\'s a post for tying boats to. It still leans out toward the water, from when it held the whale.' : 'It\'s a post for tying boats to. The rope on it\'s as thick as your arm, and so tight that it hums.', made: true }]],
-    sandbarrels: [{ who: '', say: 'There\'s a row of barrels, and every one\'s marked SAND. One lid\'s loose. It\'s only sand. It shuffles over a little, to let you see.', src: 'Sessions/Session Four.md', learn: ['sand'] }],
+    sandbarrels: [{ who: '', say: 'There\'s a row of barrels, and every one\'s marked SAND. You look in the top of one. It\'s only sand. It shuffles over a little, to let you see.', src: 'Sessions/Session Four.md', learn: ['sand'] }],
     icecart: [{ who: '', say: 'The sign on the cart says ICES. Under that, in smaller letters, it says ALSO HOT WATER.', made: true }],
     deckchair: [{ who: '', say: 'You try the deckchair. You stay in it for some time. It isn\'t that it\'s comfortable. You just can\'t get out.', made: true }],
     bathingcart: [{ who: '', say: 'It\'s a hut on wheels, for changing in. You can go right down to the sea without the sea seeing you.', made: true }],
@@ -5208,6 +5210,8 @@ window.QT_WORLD = (() => {
     buckets: [{ who: '', say: 'There are two buckets, to catch what comes through the roof. The floor used to do that job.', made: true }],
     mapposter: [{ who: '', say: 'It\'s a copy of your map of the Red Line, pasted on the wall. Somebody\'s written HELLO on it.', made: true }],
     gunstand: [{ who: '', say: 'There are two umbrellas in the umbrella stand, and a Tommy gun. It\'s Feast Week, so the gun has to stay in there.', made: true }],
+    fogbell: [{ who: '', say: 'It\'s a big brass bell on a frame, for ringing in the fog. Little Dob\'s in charge of it. The rope\'s been tied up short, so that nobody falls in.', made: true }],
+    wrentrolley: [{ who: '', say: 'It\'s Wren\'s trolley. Wren\'s going to take it back to the City.', made: true }],
     warshelf: [{ who: '', say: 'The label on this shelf says THE WAR. It\'s a good shelf. There\'s nothing on it.', made: true }],
     ropeheap: [{ who: '', say: 'It\'s a heap of rope, as high as your chest. This is all the rope that the railway\'s got. Wren has to take it to Seaside.', made: true }],
     councilslot: [{ who: '', say: 'It\'s a brass slot in the wall of the ticket office. It\'s marked THE COUNCIL. Anything that you put in it goes to the Castle.', made: true }],
@@ -6024,7 +6028,7 @@ window.QT_WORLD = (() => {
       shrug: 'I know the sea, and I know boats. That isn\'t either.',
       about: {
         ra: { made: true, say: ['There\'s a man in a deckchair with a bird\'s head. He\'s no trouble. He dried all our nets by waving at them.'] },
-        nets: { made: true, say: (S) => (S.flags.netEnd ? ['I\'ve put Gran\'s harpoon over the door. I\'ve carved the date she lost it, and the date it came back.'] : ['Whatever\'s in that net has moved the quay by a yard. The quay\'s been there since they built the Station. I measured it twice.']) },
+        nets: { made: true, say: (S) => (S.flags.netEnd ? ['I\'ve put Gran\'s harpoon over my fireplace. I\'ve carved the date she lost it, and the date it came back.'] : ['Whatever\'s in that net has moved the quay by a yard. The quay\'s been there since they built the Station. I measured it twice.']) },
         seaside: { made: true, say: ['It\'s only called Seaside because the railway needed something to write on the front of the train. We always called it "home".'] },
         sand: { src: 'Sessions/Session Four.md', say: ['We don\'t touch the barrels of sand. They\'re on the quay when we get up, and Lugg sees them on to a train. It isn\'t our sand. We\'ve got plenty of our own.'] },
         trains: { made: true, say: ['The trains take our fish up to the City, and they bring visitors down here. By weight, it\'s about even.'] },
@@ -6114,7 +6118,7 @@ window.QT_WORLD = (() => {
         sky: { made: true, say: ['The night when the sky went white? People keep looking at me when they say that. I do DAYS.'] },
         college: { made: true, say: ['I like the College. I burned a hole in it once. They were very nice about it, and they\'ve asked me not to stand on the lawn.'] },
       } },
-    { id: 'pomfret', map: 'seaside', x: 35, y: 11, dir: 2, still: true, name: 'Mr Pomfret', faction: null,
+    { id: 'pomfret', map: 'seaside', x: 36, y: 11, dir: 2, still: true, name: 'Mr Pomfret', faction: null,
       look: { size: 'l', skin: '#f0cfae', hair: '#8a8f98', top: '#f0e6e6', legs: '#c86a7a', apron: true, hat: 'straw', beard: '#8a8f98' },
       talk: meet('pomfret', [
         { say: 'ICES! Yes, I know it\'s December. I\'ve sold two ices since October, and I bought one of them myself.', made: true },
