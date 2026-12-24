@@ -1913,7 +1913,7 @@ window.QT_WORLD = (() => {
   };
 
   const party = [
-    { id: 'pudge', name: 'Pudge', sheet: 'Player Sheets/Pudge.md',
+    { id: 'pudge', name: 'Pudge', voice: { pace: 0.86, loud: 0.95 }, sheet: 'Player Sheets/Pudge.md',
       look: { size: 'xl', skin: '#c99a78', hair: '#4a3428', top: '#8a5f3c', legs: '#5b4436', club: true, bandage: true },
       talk: meet('pudge', [
         tell('A half-giant sits by the fire with a bone as long as you are across his knees. There are leaves bound over a bite.'),
@@ -1931,7 +1931,7 @@ window.QT_WORLD = (() => {
         sharp: { steps: [quote('This is the farthest I\'ve stepped from the Shire.', s11), tell('He looks down the road, where there is more of it.')] },
         college: { steps: [said('They gave me the armour. It is good armour.', 'Alyssa')], src: 'Player Sheets/Pudge.md' },
       } },
-    { id: 'alistrassa', name: 'Alistrassa', sheet: 'Player Sheets/Alistrassa.md',
+    { id: 'alistrassa', name: 'Alistrassa', voice: { pitch: 1.45, throat: 1.1, pace: 1.05 }, sheet: 'Player Sheets/Alistrassa.md',
       look: { size: 'l', skin: '#f0d9c4', hair: '#e8dcb8', top: '#5a6fb0', legs: '#46568a', robe: true, ears: true, glasses: true, cut: 'long' },
       talk: meet('alistrassa', [
         tell('A six-foot high elf in College robes holds a lens up to the fire, and then a second lens behind it.'),
@@ -1953,7 +1953,7 @@ window.QT_WORLD = (() => {
         party: { steps: [quote('I\'m glad I have all of you.', s11)] },
         city: { steps: [tell('This is her first night outside the City since she moved there. She is looking up at the stars.'), said('There are more of them out here. I keep counting, and losing my place.', 'Athena')], src: 'Sessions/Session Eleven.md' },
       } },
-    { id: 'iter', name: 'Iter', sheet: 'Player Sheets/Iter Bravus.md',
+    { id: 'iter', name: 'Iter', voice: { pitch: 1.12, pace: 0.88, breath: 1.7 }, sheet: 'Player Sheets/Iter Bravus.md',
       look: { size: 'm', skin: '#6f6a8c', hair: '#1d1a24', top: '#f2ece0', legs: '#e3dacb', robe: true, ears: true, cut: 'long', shades: true, parasol: true, mould: true },
       talk: meet('iter', [
         tell('A dark elf in a long white dress, with sunglasses on, at night. Her parasol is dripping. It has not rained.'),
@@ -1978,7 +1978,7 @@ window.QT_WORLD = (() => {
         ], src: 'Sessions/Session Zero.md' },
         geese: { steps: [tell('She looks over at the horse with the scar. It is standing up.'), said('One of them got into the horse. I put back what I could.', 'Aera')], src: 'Sessions/Session Eleven.md' },
       } },
-    { id: 'lark', name: 'Lark', sheet: 'Player Sheets/Lark Myca Roux.md',
+    { id: 'lark', name: 'Lark', voice: { pace: 1.05 }, sheet: 'Player Sheets/Lark Myca Roux.md',
       look: { size: 's', skin: '#5a3328', hair: '#2b1c22', top: '#4b3a5c', legs: '#3a2c48', wings: true, cut: 'leafy', tattoo: '#a06be0', rig: true, cloak: '#8c6a5a' },
       talk: meet('lark', [
         tell('A small fae with purple markings is leaning on a giant goose. The goose is asleep. She is talking to it anyway.'),
@@ -2013,7 +2013,7 @@ window.QT_WORLD = (() => {
         sharp: { steps: [quote('Have you ever heard of the Sharp Forest, huh, buddy?', s11), tell('That was to the goose. Then she turns to you.'), said('My family are from there. No, I am not calling them. I know what they would say.', 'Robyn')], src: 'Player Sheets/Lark Myca Roux.md' },
         lake: { steps: [tell('There were three more, laid down in a clearing under leaves. She had put the leaves on herself.')], src: 'Sessions/Session Eleven.md' },
       } },
-    { id: 'bob', name: 'Bob', sheet: 'Player Sheets/Baeon "Bob" Oberoni.md',
+    { id: 'bob', name: 'Bob', voice: { pitch: 0.92, pace: 0.88, breath: 1.8 }, sheet: 'Player Sheets/Baeon "Bob" Oberoni.md',
       look: { size: 'l', skin: '#d0a184', hair: '#e8e4e2', beard: '#efebea', cut: 'bald', top: '#e4dcd8', legs: '#c4b8c0', robe: true, hunch: true, moth: true },
       talk: meet('bob', [
         tell('A very tall man in a ragged robe is standing outside the light, looking up. There is no moon tonight. A moth is going round his head.'),

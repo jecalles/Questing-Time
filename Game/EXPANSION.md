@@ -330,8 +330,8 @@ they own.
 **On h: make our own.** The page has no libraries and no audio files, and
 `animalese.js` needs a recording of the alphabet. `sound.js` can already make a
 voice, and vowels can be shaped in the browser. It needs a volume of its own
-under Sheet, then Sound, and an off switch. The party's characters stay silent
-unless their own player agrees to a voice, even a chattering one.
+under Sheet, then Sound, and an off switch. The party's characters
+have voices too, since 24 December.
 
 ### Full screen
 
@@ -434,7 +434,9 @@ day. Mood shifts it, using the `pleased` and `cross` that portraits have already
   can change their pitch, throat, pace, loudness and breath.
 - It should sound like talking, and never like words.
 - Quiet, and on its own slider in the Sound tab, with off among the choices.
-- The party have none, as now. Their voices are their players'.
+- The party have voices like everybody else. They had none until 24 December, because
+  their voices are their players', but it was odd to talk to them in silence. Each has
+  one to suit their sheet, and a player can ask for theirs to be changed.
 - The words on the screen go by the voice, so the two end together. A line with
   no voice is typed as before.
 

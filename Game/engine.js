@@ -566,9 +566,9 @@
     const named = W.npcs.filter((p) => p.name === st.who), near = named.length > 1 ? named.filter((p) => p.map === S.map) : named; // some people are listed once for each place they turn up in
     return near.length === 1 ? near[0] : null;
   }
-  /** The voice for a line, or null: narration has none, and nor do the party, whose voices are their players'. */
+  /** The voice for a line, or null for narration, which has none. */
   function voiceOf(st, who, npc) {
-    if (!who || (npc && npc.party) || W.npcs.some((p) => p.party && p.name === who)) return null;
+    if (!who) return null;
     const n = speaker(st, npc);
     return VOICE.who(hash(who), n && n.look ? n.look.size : 'm', n && n.voice);
   }
@@ -1792,13 +1792,13 @@
           const n = SND.levels()[k];
           const turn = (by) => h('button', { type: 'button', 'data-k': k + by, disabled: n + by < 0 || n + by > SND.MAX, 'aria-label': `${label} ${by > 0 ? 'louder' : 'quieter'}`, text: by > 0 ? '+' : '−', onclick: () => {
             SND.level(k, n + by); draw();
-            if (k === 'voice') { const s = W.npcs.filter((p) => !p.party && p.look), one = s[Math.floor(Math.random() * s.length)]; SND.speak('Is it louder now? It is a good deal louder.', VOICE.who(hash(one.name), one.look.size, one.voice), { room: 1.6 }); } else SND.fx('pick');
+            if (k === 'voice') { const s = W.npcs.filter((p) => p.look), one = s[Math.floor(Math.random() * s.length)]; SND.speak('Is it louder now? It is a good deal louder.', VOICE.who(hash(one.name), one.look.size, one.voice), { room: 1.6 }); } else SND.fx('pick');
             const again = body.querySelector(`[data-k="${k + by}"]:not([disabled])`) || body.querySelector(`[data-k="${k - by}"]`); again.focus({ preventScroll: true });
           } });
           return h('div', { class: 'row knob' }, h('div', {}, h('strong', { text: label }), h('p', { text })), h('div', { class: 'level' }, turn(-1), h('span', { text: n ? '●'.repeat(n) + '○'.repeat(SND.MAX - n) : 'Off' }), turn(1)));
         };
         const band = window.QT_SCORE.tunes.city.band.filter((b) => b.when(S)).map((b) => b.who);
-        return [h('h2', { text: 'Sound' }), h('div', { class: 'row' }, h('div', {}, h('strong', { text: 'All of it' }), h('p', { text: 'Nothing in the game is told by sound alone.' })), soundSwitch(again)), row('music', 'Music', `The tune of the place you're in, or of the fight.${band.length ? ` In the City's waltz: ${listed(band)}.` : ''}`), row('places', 'Background', 'Weather, water, birds, and other people\'s evenings.'), row('voice', 'Voices', 'People talking. You\'re not meant to make out the words. The party don\'t have voices.'), row('fx', 'Effects', 'Footsteps, dice, coins and geese.')];
+        return [h('h2', { text: 'Sound' }), h('div', { class: 'row' }, h('div', {}, h('strong', { text: 'All of it' }), h('p', { text: 'Nothing in the game is told by sound alone.' })), soundSwitch(again)), row('music', 'Music', `The tune of the place you're in, or of the fight.${band.length ? ` In the City's waltz: ${listed(band)}.` : ''}`), row('places', 'Background', 'Weather, water, birds, and other people\'s evenings.'), row('voice', 'Voices', 'People talking. You\'re not meant to make out the words.'), row('fx', 'Effects', 'Footsteps, dice, coins and geese.')];
       };
       const help = () => [h('h2', { text: 'Help' }), ...howTo(), h('div', { class: 'acts' }, APP ? null : fullSwitch(again), installSwitch()), ...credits()];
       const jobs = () => {

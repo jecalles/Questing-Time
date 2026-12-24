@@ -19,7 +19,7 @@ const no = (...a) => { if (bad++ < 20) console.log('  ' + a.join(' ')); };
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
 const lines = [...src.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1')).filter((t) => /[A-Za-z] [A-Za-z]|^[A-Z][a-z]+[.!?]$/.test(t));
-const people = W.npcs.filter((n) => n.look && !n.party), moods = ['calm', 'pleased', 'cross'];
+const people = W.npcs.filter((n) => n.look), moods = ['calm', 'pleased', 'cross'];
 lines.forEach((text, i) => {
   const n = people[i % people.length], who = V.who(hash(n.name), n.look.size, n.voice), room = V.room(text), P = V.plan(text, who, { room, mood: moods[i % 3] });
   said++; longest = Math.max(longest, P.dur); if (P.dur > room * 1.3 + 0.35) { over++; if (P.dur > room * 1.8 + 0.6) no('too long:', P.dur.toFixed(1), 's for', room.toFixed(1), JSON.stringify(text.slice(0, 60))); }
