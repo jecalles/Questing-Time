@@ -93,7 +93,10 @@ step in its map's `enter`. `S.marks` then holds `'ink'` or `'off'`.
 - `or` in the legend is what to draw until `art.js` has the first choice.
 - `when: (S) => ...` on a person says when they are there. The surveyor comes
   only if the College gets the map. On a flyer, it says when it is pinned up.
-- `alt` in the legend changes a tile once a flag is set, as the bridge does.
+- `alt` in the legend changes a tile once a flag is set, as the bridge does. Give it
+  `when: (S, weather) => ...` instead of `flag` if it depends on something else, as the snowmen do.
+- `looks: (S) => ...` on a person changes how they're drawn for a while, as Wren does by lying down.
+- If somebody says that a thing is there, draw it. If you can't, change what they say.
 - `S.flags.mapEnd` says who has the finished sheet: `college`, `library`, `don`
   or `winnie`. `S.flags.bridged` says the gap in the bridge is filled.
   `S.flags.chitTo` is where the College sends anybody who asks about the Red

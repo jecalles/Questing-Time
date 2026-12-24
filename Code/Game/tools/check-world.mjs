@@ -236,6 +236,13 @@ for (const [id, q] of Object.entries(W.quests)) {
 for (const id of Object.keys(W.leads)) if (!W.quests[id]) no('flags for a job that does not exist:', id);
 for (const [id, p] of Object.entries(W.places)) if (p.survey && p.go && W.places[W.maps[p.go.map].place[0]].survey) no(id, 'is not on the map, and neither is what it is part of');
 
+// Everything that a tile says is standing on it has been drawn, and everything drawn in frames says how fast it moves. Without that it isn't drawn at all.
+{
+  const paint = readFileSync(join(here, 'art.js'), 'utf8'), speeds = paint.match(/const MOVES = \{([\s\S]*?)\};/)[1];
+  for (const [ch, l] of Object.entries(W.legend)) for (const t of [l, ...(l.alt || [])]) for (const k of ['o', 'over']) if (t[k] && !new RegExp(`['.\\s{]${t[k]}\\b`).test(paint)) no('tile', ch, 'has a', t[k], 'on it, and nobody has drawn one');
+  for (const [, name] of paint.matchAll(/(?:moving|heaped)\('(\w+)'/g)) if (!new RegExp(`\\b${name}:`).test(speeds)) no(name, 'is drawn in frames, but is not in MOVES');
+}
+
 // The Codex names its pictures by page. codex.js is made again after each session, so a page can go or change its name.
 vm.runInNewContext(readFileSync(join(here, 'codex.js'), 'utf8'), box);
 const pages = [...box.window.QT_CODEX.places, ...box.window.QT_CODEX.people].map((e) => e.name);

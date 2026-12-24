@@ -872,6 +872,7 @@ window.QT_WORLD = (() => {
     'Ꮫ': { g: 'cavefloor', or: 'yard', o: 'sitstone', os: 'stool', solid: true, use: 'sitstone' }, 'Ꮬ': { g: 'sewerfloor', or: 'labfloor', alt: [{ when: (S) => S.flags.washEnd === 'down', g: 'sewerfloor', or: 'labfloor', o: 'oldchair', os: 'stool', solid: true, use: 'secondchair' }] },
     'Ꮭ': { g: 'yard', or: 'cobble2', o: 'complaints', os: 'barrel', solid: true, use: 'complaints' }, 'Ꮮ': { g: 'yard', or: 'cobble2', o: 'pointslever', os: 'barrel', solid: true, use: 'pointslever' }, 'Ꮯ': { g: 'track', or: 'road', o: 'chaincar', os: 'cargocar', solid: true, use: 'chaincar' },
     'Ꮰ': { g: 'cobble', alt: [{ when: (S, wx) => wx && wx.kind === 'snow' && wx.amount > 0.3, g: 'cobble', o: 'snowtortoise', solid: true, use: 'snowtortoise' }] },
+    'Ꮱ': { g: 'grass', o: 'bookdown', os: 'leafflat', flat: true }, // ASPECTUAL HARMONICS, on the ninth chapter
   };
 
   const maps = {};
@@ -1467,6 +1468,7 @@ window.QT_WORLD = (() => {
         [1, 16], [4, 17], [7, 16], [10, 18], [14, 17], [18, 18], [21, 16], [25, 17], [28, 16]])
       .many('t', [[3, 5], [7, 4], [25, 5], [27, 10], [12, 16], [23, 15], [5, 15]])
       .many(',', [[9, 8], [11, 11], [19, 11], [22, 7], [16, 5], [8, 14], [17, 15]])
+      .put(19, 8, 'Ꮱ')
       .done(),
     warps: {
       '0,12': { to: 'lake', x: 34, y: 12, dir: 2, travel: 'You walk back to the lake.' },
