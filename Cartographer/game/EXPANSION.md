@@ -119,8 +119,8 @@ Talking to them needs a rule that respects that:
    and one thing they would never discuss. Nothing goes in without a yes.
    *Drafts are in, 23 December.* The players asked Ash to put them in as written,
    so that they can talk to their own characters in the game and send back what
-   they want changed. In `world.js` those lines are `said(words, player)`. Bob
-   keeps his first line from the log, by Ash's choice.
+   they want changed. In `world.js` those lines are `said(words, player)`.
+   The logged quotes stay in beside them, by Ash's choice.
 3. **Until then, they stay in character by saying little.** A character with no
    approved lines gets the logged quotes, and narration of what they are doing.
 4. **They know what the log says they know**, and keep private what the table
@@ -630,9 +630,9 @@ Each step can be played when it is done.
 2. **Ask about.** *Built*, for the fifteen people who are already in the game.
    Places on your map can be asked about, and so can people and things you have
    heard of. Some answers change when a job is done or a faction warms to you.
-3. **The party's camp.** *Built.* The map, the characters, and logged quotes
-   only. Approved lines are added as players send them. No player has been
-   asked yet.
+3. **The party's camp.** *Built.* The map, the characters, the logged quotes,
+   and the drafted lines that the players asked to try. Their changes go in as
+   they send them.
 4. **The Red Line, first half.** *Built.* The game asks "draw it, or leave it
    off?" already. Bill's block, the Well and the corners, with
    "Open doors" and "The count".

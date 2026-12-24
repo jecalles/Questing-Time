@@ -1506,7 +1506,7 @@ window.QT_WORLD = (() => {
   const said = (say, player) => ({ say, approved: `${player}, through Ash, 23 December 2026, to try in the game` });
   /** The one thing somebody asks a stranger. Two answers, and what each does. */
   const asks = (line, ...answers) => ({ label: 'Do you want to ask me anything?', then: [
-    line, { menu: answers.map(([label, then]) => ({ label, leave: true, then: [then] })) },
+    line, { menu: answers.map(([label, ...then]) => ({ label, leave: true, then })) },
   ] });
   const s11 = 'Session Eleven';
 
@@ -1526,13 +1526,14 @@ window.QT_WORLD = (() => {
       look: { size: 'xl', skin: '#c99a78', hair: '#4a3428', top: '#8a5f3c', legs: '#5b4436', club: true, bandage: true },
       talk: meet('pudge', [
         tell('A half-giant sits by the fire with a bone as long as you are across his knees. There are leaves bound over a bite.'),
+        quote('I promise I\'m not scary.', 'Session Six'),
         said('You can sit. There is room. I checked.', 'Alyssa'),
       ], said('You are still in one piece. Good.', 'Alyssa'), [
         asks(said('Did you eat today?', 'Alyssa'), ['Yes.', tell('Pudge nods.')], ['Not yet.', tell('Pudge frowns. He clearly thinks you should.')]),
       ]),
       shrug: [tell('Pudge thinks about it for longer than you expected, and shakes his head.'), said('That is a question for the College.', 'Alyssa')],
       about: {
-        party: { steps: [said('I was told to watch them. Now I would do it anyway.', 'Alyssa')], src: 'Player Sheets/Pudge.md' },
+        party: { steps: [quote('Bob is a strategic resource.', 'Session Seven'), said('I was told to watch them. Now I would do it anyway.', 'Alyssa')], src: 'Player Sheets/Pudge.md' },
         geese: { steps: [tell('He puts a hand over the leaves on his bite.'), said('They were very big. I do not say that often.', 'Alyssa')], src: 'Sessions/Session Eleven.md' },
         sharp: { steps: [quote('This is the farthest I\'ve stepped from the Shire.', s11), tell('He looks down the road, where there is more of it.')] },
         college: { steps: [said('They gave me the armour. It is good armour.', 'Alyssa')], src: 'Player Sheets/Pudge.md' },
@@ -1541,14 +1542,20 @@ window.QT_WORLD = (() => {
       look: { size: 'l', skin: '#f0d9c4', hair: '#e8dcb8', top: '#5a6fb0', legs: '#46568a', robe: true, ears: true, glasses: true, cut: 'long' },
       talk: meet('alistrassa', [
         tell('A six-foot high elf in College robes holds a lens up to the fire, and then a second lens behind it.'),
+        tell('She tells you that her name is Alistrassa.'),
+        quote('Alice for short.', 'Session Two'),
         said('Hello. Sorry. Hold this lens. By the edge. Thank you. Who are you?', 'Athena'),
       ], said('You again. Good. You held it properly.', 'Athena'), [
+        { label: 'Could you help me with something?', then: [
+          quote('I will help you with this if you will help me with that.', 'Session Two'),
+          tell('Neither of you has anything that needs doing tonight. It is late.'),
+        ] },
         asks(said('How do you do that? Just sit down, and then be sitting?', 'Athena'),
           ['It takes practice.', tell('She nods, and does not look any more relaxed.')], ['I have never thought about it.', tell('She looks at you with open envy.')]),
       ]),
       shrug: [tell('She slides a different lens across, looks at you through it, and slides it back.'), said('That one is out of focus. Ask me another.', 'Athena')],
       about: {
-        geese: { steps: [tell('There is a blunderbuss on the grass beside her. She has worked out which end is which.'), said('I had it backwards. The gun, not the goose. I would like that written down correctly.', 'Athena')], src: 'Sessions/Session Eleven.md' },
+        geese: { steps: [tell('There is a blunderbuss on the grass beside her. She has worked out which end is which.'), quote('I cast Gun.', s11), said('I had it backwards. The gun, not the goose. I would like that written down correctly.', 'Athena')], src: 'Sessions/Session Eleven.md' },
         college: { steps: [said('I have a desk. I had just got it how I like it.', 'Athena')], src: 'Player Sheets/Alistrassa.md' },
         party: { steps: [quote('I\'m glad I have all of you.', s11)] },
         city: { steps: [tell('This is her first night outside the City since she moved there. She is looking up at the stars.'), said('There are more of them out here. I keep counting, and losing my place.', 'Athena')], src: 'Sessions/Session Eleven.md' },
@@ -1558,6 +1565,7 @@ window.QT_WORLD = (() => {
       talk: meet('iter', [
         tell('A dark elf in a long white dress, with sunglasses on, at night. Her parasol is dripping. It has not rained.'),
         { if: (S) => S.health > 0, then: [
+          quote('Are you okay? Are you hurt?', 'Session Six'),
           said('Hold still. This will smell of cellars, and then you will feel better.', 'Aera'),
           tell('She breathes a cloud of spores over you. It does smell of cellars, and you do feel better.', { src: 'Player Sheets/Iter Bravus.md' }),
           { do: (S, api) => { api.heal(1); } },
@@ -1565,7 +1573,7 @@ window.QT_WORLD = (() => {
         ], else: [said('Darling, you look dreadful. Sit. Mind the dress, it is alive in places.', 'Aera')] },
       ], [quote('We were attacked by basically nothing this whole time.', s11), quote('After that one time in the library. And the munchkins.', s11)], [
         asks(said('And who have you been disobeying lately?', 'Aera'),
-          ['Nobody.', tell('She looks disappointed in you, as far as you can tell through the sunglasses.')], ['Nearly everybody.', tell('She smiles, and makes room for you by the fire.')]),
+          ['Nobody.', tell('She looks disappointed in you, as far as you can tell through the sunglasses.'), quote('Oh, darling, that\'s ridiculous. Can\'t you give us a moment of your time to explain?', 'Her sheet', 'Player Sheets/Iter Bravus.md')], ['Nearly everybody.', tell('She smiles, and makes room for you by the fire.')]),
       ]),
       shrug: said('No, darling. Ask me something dull.', 'Aera'),
       about: {
@@ -1582,7 +1590,7 @@ window.QT_WORLD = (() => {
       talk: meet('lark', [
         tell('A small fae with purple markings is leaning on a giant goose. The goose is asleep. She is talking to it anyway.'),
         said('Oh, hello! This is my goose. We met today. We are taking it slowly.', 'Robyn'),
-      ], said('The goose remembers you. I can tell. It did not wake up.', 'Robyn'), [
+      ], [said('The goose remembers you. I can tell. It did not wake up.', 'Robyn'), quote('Karma\'s bent, because karma\'s mushrooms.', 'Session Six')], [
         { label: 'How many squirrels do you have?', then: [said('There are five. Count them for me? I keep getting a different number.', 'Robyn')] },
         asks(said('Have you got any mushrooms on you? Any kind. I am not fussy.', 'Robyn'),
           ['No, sorry.', tell('She does not seem to mind. She tells the goose.')], ['I am not sure.', tell('She looks at you with a great deal more interest.')]),

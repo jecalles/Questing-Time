@@ -44,7 +44,7 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
 - The exact spot of the last farm.
 - Where exactly the party's camp is, how it is laid out, and what the party do
   with their hands while you talk to them. What they say is quoted from the
-  logs.
+  logs, or is a drafted line that their players are trying out.
 - Everybody in the Red Line except Bill, Bambi, Kathy, Deuce and Lil Mikey. Both
   jobs there, the five doors and the one that was missed.
 - What is down the Well.
