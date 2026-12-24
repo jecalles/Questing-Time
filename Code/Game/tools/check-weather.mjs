@@ -10,7 +10,7 @@ import vm from 'node:vm';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = (files) => { const box = { window: {}, console }; for (const f of files) vm.runInNewContext(readFileSync(join(here, f), 'utf8'), box, { filename: f }); return box.window; };
-const one = load(['weather.js']).QT_WEATHER, two = load(['weather.js']).QT_WEATHER, { QT_WORLD: W } = load(['atlas.js', 'chart.js', 'score.js', 'world.js']);
+const one = load(['weather.js']).QT_WEATHER, two = load(['weather.js']).QT_WEATHER, { QT_WORLD: W } = load(['atlas.js', 'chart.js', 'score.js', 'world.js', 'heart.js']);
 const problems = new Set(), seen = {}, STEP = 0.1, DAYS = 2000;
 const out = { outdoor: true }, name = (w) => (w ? `${w.kind} ${w.amount.toFixed(4)}` : 'clear');
 let clear = 0, n = 0, last = null;

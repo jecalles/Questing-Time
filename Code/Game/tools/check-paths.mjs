@@ -6,7 +6,8 @@
  *   node Code/Game/tools/check-paths.mjs square     # and say what is on the best ways across one map
  *
  * A "small thing" is anything solid that stands on ground you could walk on:
- * a lamp, a barrel, a sign, a bush, a person. Exits non-zero if anything is wrong.
+ * a lamp, a barrel, a sign, a bush, a person. A tile marked `big` is a building,
+ * a tent or a heap of rubble, and counts as a wall. Exits non-zero if anything is wrong.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -15,7 +16,7 @@ import vm from 'node:vm';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const box = { window: {} };
-for (const f of ['atlas.js', 'chart.js', 'score.js', 'world.js']) vm.runInNewContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
+for (const f of ['atlas.js', 'chart.js', 'score.js', 'world.js', 'heart.js']) vm.runInNewContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
 const W = box.window.QT_WORLD, L = W.legend, show = process.argv.slice(2);
 let bad = 0, walks = 0, ways = 0;
 const no = (...a) => { bad++; console.log('  ' + a.join(' ')); };
@@ -32,8 +33,8 @@ for (const [id, m] of Object.entries(W.maps)) {
   const rows = m.rows.map((r) => [...r]), h = rows.length, w = rows[0].length, warps = m.warps || {}, at = (x, y) => L[(rows[y] || [])[x]];
   const people = new Map();
   for (const n of W.npcs) { if (n.map === id) people.set(`${n.x},${n.y}`, n.id); const k = W.nights.people[n.id]; if (k && k.map === id) people.set(`${k.x},${k.y}`, `${n.id} (at night)`); }
-  const small = (x, y) => { const c = at(x, y); return people.get(`${x},${y}`) || (c && c.solid && !(c.alt || []).some((a) => !a.solid) && ground.has(c.g) ? c.o || 'part of something' : null); };
-  const wall = (x, y) => { const c = at(x, y); if (!c) return true; if (!c.solid || (c.alt || []).some((a) => !a.solid)) return false; return !ground.has(c.g) || c.over || WALLS.test(c.o || '') || (!c.o && WALLS.test((at(x - 1, y) || {}).o || '')); };
+  const small = (x, y) => { const c = at(x, y); return people.get(`${x},${y}`) || (c && c.solid && !c.big && !(c.alt || []).some((a) => !a.solid) && ground.has(c.g) ? c.o || 'part of something' : null); };
+  const wall = (x, y) => { const c = at(x, y); if (!c) return true; if (!c.solid || (c.alt || []).some((a) => !a.solid)) return false; return c.big || !ground.has(c.g) || c.over || WALLS.test(c.o || '') || (!c.o && WALLS.test((at(x - 1, y) || {}).o || '')); };
 
   const outs = []; // cells side by side that go to the same place are one way out
   for (const [k, wp] of Object.entries(warps)) {

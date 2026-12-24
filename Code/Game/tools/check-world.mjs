@@ -1,5 +1,5 @@
 /**
- * Check world.js: can every map be walked, and does every citation exist?
+ * Check world.js and heart.js: can every map be walked, and does every citation exist?
  *
  *   node Code/Game/tools/check-world.mjs      # from the vault's folder
  *
@@ -12,10 +12,11 @@ import vm from 'node:vm';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const vault = join(here, '..', '..');
-const text = readFileSync(join(here, 'world.js'), 'utf8');
+const [upstairs, below] = ['world.js', 'heart.js'].map((f) => readFileSync(join(here, f), 'utf8')), text = upstairs + below;
 const box = { window: {} };
 for (const f of ['atlas.js', 'chart.js', 'score.js']) vm.runInNewContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
-vm.runInNewContext(text, box, { filename: 'world.js' });
+vm.runInNewContext(upstairs, box, { filename: 'world.js' });
+vm.runInNewContext(below, box, { filename: 'heart.js' });
 const W = box.window.QT_WORLD;
 
 let bad = 0;
@@ -96,13 +97,13 @@ for (const [id, m] of Object.entries(W.maps)) {
 
 // The map in your pack: every place is on the atlas, every mark is a place, every way in works.
 const { QT_CHART: chart, QT_SCORE: score } = box.window;
-for (const sheet of ['shire', 'city']) chart.open(sheet);
+for (const sheet of ['shire', 'city', 'heart']) chart.open(sheet);
 for (const [id, p] of Object.entries(W.places)) {
   const at = chart.where(p);
   if (!at) { no('place', id, `is not in atlas.js as "${p.at}"`); continue; }
   const [x, y] = chart.toSheet(p.sheet, at), s = chart.size(p.sheet);
   if (x < 0 || y < 0 || x >= s.w || y >= s.h) no('place', id, 'is off the edge of its sheet');
-  if (!p.src && !p.made) no('place', id, 'says neither src nor made');
+  if (!p.src && !p.made && !p.heart) no('place', id, 'says neither src nor made, nor heart');
   if (p.go) {
     const m = W.maps[p.go.map], c = m && W.legend[(m.rows[p.go.y] || '')[p.go.x]];
     if (!c || c.solid) no('place', id, 'arrives somewhere solid');
@@ -141,7 +142,7 @@ for (const n of W.npcs) {
   for (const [id, a] of Object.entries(n.about || {})) {
     answers++;
     if (!W.topics[id] && !W.places[id]) no(n.id, 'is asked about something that does not exist:', id);
-    if (!a.src && !a.made && !(a.steps || []).some((s) => s.quote)) no(n.id, 'on', id, 'says neither src nor made');
+    if (!a.src && !a.made && !a.heart && !(a.steps || []).some((s) => s.quote)) no(n.id, 'on', id, 'says neither src nor made');
     if (typeof a.say === 'function') for (const n2 of [0, 99]) {
       // a new game, and one where everything is finished and everybody likes you
       const S = { flags: {}, items: {}, marks: {}, known: {}, quests: Object.fromEntries(Object.keys(W.quests).map((q) => [q, n2])), align: Object.fromEntries(Object.keys(W.factions).map((f) => [f, Math.min(n2, 4)])) };
@@ -238,8 +239,9 @@ for (const [id, p] of Object.entries(W.places)) if (p.survey && p.go && W.places
 
 // Everything that a tile says is standing on it has been drawn, and everything drawn in frames says how fast it moves. Without that it isn't drawn at all.
 {
-  const paint = readFileSync(join(here, 'art.js'), 'utf8'), speeds = paint.match(/const MOVES = \{([\s\S]*?)\};/)[1];
-  for (const [ch, l] of Object.entries(W.legend)) for (const t of [l, ...(l.alt || [])]) for (const k of ['o', 'over']) if (t[k] && !new RegExp(`['.\\s{]${t[k]}\\b`).test(paint)) no('tile', ch, 'has a', t[k], 'on it, and nobody has drawn one');
+  const [art, deep] = ['art.js', 'heartart.js'].map((f) => readFileSync(join(here, f), 'utf8')), paint = art + deep, speeds = art.match(/const MOVES = \{([\s\S]*?)\};/)[1] + deep.match(/PACE = \{([\s\S]*?)\}/)[1];
+  const drawn = (name) => new RegExp(`['.\\s{]${name}\\b`).test(paint) || (/\d$/.test(name) && paint.includes(`'${name.replace(/\d$/, '')}' + `)); // some are drawn five at a time, and are numbered
+  for (const [ch, l] of Object.entries(W.legend)) for (const t of [l, ...(l.alt || [])]) for (const k of ['o', 'over']) if (t[k] && !drawn(t[k])) no('tile', ch, 'has a', t[k], 'on it, and nobody has drawn one');
   for (const [, name] of paint.matchAll(/(?:moving|heaped)\('(\w+)'/g)) if (!new RegExp(`\\b${name}:`).test(speeds)) no(name, 'is drawn in frames, but is not in MOVES');
 }
 

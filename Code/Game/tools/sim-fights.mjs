@@ -16,7 +16,7 @@ import vm from 'node:vm';
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const box = { window: {}, console };
 vm.createContext(box);
-for (const f of ['rules.js', 'world.js']) vm.runInContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
+for (const f of ['rules.js', 'world.js', 'heart.js']) vm.runInContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
 const { QT_RULES: R, QT_WORLD: W } = box.window;
 const N = Number(process.argv[2] || 4000);
 

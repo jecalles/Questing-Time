@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const box = { window: {} }; vm.createContext(box);
-for (const f of ['magic.js', 'world.js']) vm.runInContext(readFileSync(new URL('../' + f, import.meta.url), 'utf8'), box, { filename: f });
+for (const f of ['magic.js', 'world.js', 'heart.js']) vm.runInContext(readFileSync(new URL('../' + f, import.meta.url), 'utf8'), box, { filename: f });
 const M = box.window.QT_MAGIC, W = box.window.QT_WORLD, words = W.magic; let bad = 0; const no = (...a) => { bad++; console.log('  ' + a.join(' ')); };
 const spells = Object.keys(M.SCHOOL), ways = Object.keys(M.WAYS), clauses = Object.keys(words.clauses);
 // each way has two schools that suit it, and two that don't, so that no choice is the wrong one

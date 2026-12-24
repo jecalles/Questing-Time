@@ -10,7 +10,7 @@ import vm from 'node:vm';
 import { clean as serviceClean } from '../api/here.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..'), box = { window: { matchMedia: () => ({ matches: false }) }, console };
-for (const f of ['atlas.js', 'chart.js', 'score.js', 'world.js', 'bag.js']) vm.runInNewContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
+for (const f of ['atlas.js', 'chart.js', 'score.js', 'world.js', 'heart.js', 'bag.js']) vm.runInNewContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
 const { QT_WORLD: W, QT_BAG: B } = box.window, problems = new Set(), no = (...k) => problems.add(k.join(' '));
 
 function dice(a) { return () => { a = (a + 0x6D2B79F5) | 0; let k = Math.imul(a ^ (a >>> 15), 1 | a); k = (k + Math.imul(k ^ (k >>> 7), 61 | k)) ^ k; return ((k ^ (k >>> 14)) >>> 0) / 4294967296; }; }

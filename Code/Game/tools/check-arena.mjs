@@ -17,7 +17,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..'), box = { window: {}, console };
 vm.createContext(box);
-for (const f of ['rules.js', 'step.js', 'arena.js', 'magic.js', 'world.js']) vm.runInContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
+for (const f of ['rules.js', 'step.js', 'arena.js', 'magic.js', 'world.js', 'heart.js']) vm.runInContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
 const { QT_ARENA: A, QT_STEP: T, QT_MAGIC: M, QT_WORLD: W } = box.window, N = Number(process.argv[2] || 1500), races = Object.keys(W.races), any = (a) => a[Math.floor(Math.random() * a.length)];
 const said = []; let bad = 0; const no = (...a) => { bad++; if (bad < 20) said.push(a.join(' ')); };
 const hero = (race, more = {}) => ({ dice: W.races[race].dice, health: 0, grace: W.races[race].abilities.includes('grace'), trickster: W.races[race].abilities.includes('trickster'), armed: true, giggle: false, ...more });

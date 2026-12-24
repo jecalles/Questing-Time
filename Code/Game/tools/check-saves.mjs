@@ -17,7 +17,7 @@ const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 let kept = {}, full = false;
 const localStorage = { getItem: (k) => kept[k] ?? null, setItem(k, v) { if (full) throw new Error('no storage'); kept[k] = String(v); }, removeItem(k) { delete kept[k]; } };
 const load = (files) => { const box = { window: {}, console, localStorage }; for (const f of files) vm.runInNewContext(readFileSync(join(here, f), 'utf8'), box, { filename: f }); return box.window; };
-const { QT_WORLD: W } = load(['atlas.js', 'chart.js', 'score.js', 'world.js']), { QT_SAVE: K } = load(['save.js']);
+const { QT_WORLD: W } = load(['atlas.js', 'chart.js', 'score.js', 'world.js', 'heart.js']), { QT_SAVE: K } = load(['save.js']);
 let bad = 0;
 const no = (...a) => { bad++; console.log('  ' + a.join(' ')); };
 const bodyFor = (race, kit) => ({ cloth: kit % 6 }), copy = (x) => JSON.parse(JSON.stringify(x));

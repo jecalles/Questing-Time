@@ -202,6 +202,34 @@ window.QT_SCORE = (() => {
         A4 - C5 - F5 - C5 - | G4 - - - . . E4 G4 | F4 - A4 - D5 - A4 - | C#4 - E4 - A4 - . . |
         D4 - F4 - A4 - F4 - | D5 - - - . . A4 G4 | E4 - G4 - C5 - G4 - | D4 - - - - - . . |
         D5 - Bb4 - F4 - Bb4 - | C5 - G4 - E4 - G4 - | A4 - F4 - D4 - F4 - | D4 - - - - - . .` } },
+    // Down in the Heart. Each is for the town that it plays in, and the rest of the Heart has no tune at all.
+    moonbeneath: { level: 0.9, name: 'She Isn\'t Looking', per: 6, speed: 2.5, rest: 84, chords: 'Dm Bb F C Dm Gm A7 A7 F C Bb F Gm Dm A7 D', comp: 'roll', compWith: 'pluck', compV: 0.17,
+      lead: { with: 'bell', v: 0.3, notes: `D5 - - A5 - - | F5 - - D5 - - | C5 - F5 A5 - - | G5 - - - - . |
+        F5 - - A5 - - | Bb5 - A5 G5 - - | E5 - - A4 - - | C#5 - - - - . |
+        A5 - - C6 - - | G5 - - E5 - - | F5 - D5 Bb4 - - | C5 - - - - . |
+        D5 - - G5 - - | F5 - E5 D5 - - | C#5 - E5 A4 - - | D5 - - - - .` } },
+    hollow: { level: 0.95, name: 'Mud (a Love Song)', per: 6, speed: 3.9, rest: 48, chords: 'Gm Gm Cm D7 Gm Eb Cm D7 Bb F Cm Gm Eb Cm D7 Gm', comp: 'waltz', compWith: 'bass', compV: 0.3,
+      lead: { with: 'reed', v: 0.32, notes: `G4 - G4 Bb4 - G4 | D5 - - - Bb4 - | C5 - C5 Eb5 - C5 | A4 - - - . . |
+        G4 - G4 Bb4 - D5 | G5 - - Eb5 - - | C5 - D5 Eb5 - C5 | D5 - - - . . |
+        F5 - F5 D5 - Bb4 | C5 - A4 F4 - - | Eb5 - D5 C5 - Eb5 | D5 - Bb4 G4 - - |
+        G4 - Bb4 Eb5 - - | D5 - C5 G4 - . | F#4 - A4 C5 - A4 | G4 - - . G4 .` },
+      band: [{ who: 'Philip, on a lute', when: (S) => S.quests.hollowbar >= 3, with: 'lute', v: 0.36, notes: `G4 D4 Bb4 D4 G4 D4 | G4 D4 Bb4 D4 G4 D4 | C4 G4 Eb4 G4 C5 G4 | D4 F#4 A4 F#4 C5 A4 |
+          G4 D4 Bb4 D4 G4 D4 | Eb4 G4 Bb4 G4 Eb4 G4 | C4 G4 Eb4 G4 C5 G4 | D4 F#4 A4 F#4 C5 A4 |
+          Bb3 F4 D4 F4 Bb4 F4 | F4 A4 C5 A4 F4 A4 | C4 G4 Eb4 G4 C5 G4 | G4 D4 Bb4 D4 G4 D4 |
+          Eb4 G4 Bb4 G4 Eb4 G4 | C4 G4 Eb4 G4 C5 G4 | D4 F#4 A4 F#4 C5 A4 | G4 D4 Bb4 D4 G4 .` }] },
+    // The station's own five notes are the first five here: red, green, blue, purple, green. Until they're mended, there are only the chords.
+    gripair: { level: 0.9, name: 'Passengers Are Invited to Look Up', per: 8, speed: 2.7, rest: 72, chords: 'C F Am G C F G C Am Em F C F G C C', comp: 'pad', compWith: 'pad', compV: 0.24,
+      lead: { with: 'pad', v: 0.1, notes: `. . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . |
+        . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | C4 - - - - - - .` },
+      band: [{ who: 'the roof of Grip Station', when: (S) => S.quests.gripsong >= 2, with: 'bell', v: 0.36, notes: `G4 - C5 - D5 - G5 - | C5 - - - - - - - | E5 - D5 - C5 - A4 - | D5 - - - - - . . |
+        G4 - C5 - D5 - G5 - | A5 - - - G5 - F5 - | D5 - - - B4 - - - | C5 - - - - - . . |
+        E5 - - - C5 - A4 - | B4 - - - G4 - - - | A4 - C5 - F5 - - - | E5 - - - - - . . |
+        F5 - E5 - D5 - C5 - | B4 - - - D5 - - - | G4 - C5 - D5 - G5 - | C5 - - - - - . .` }] },
+    stepwell: { level: 0.85, name: 'A Shanty with One Word in It', per: 6, speed: 3.3, rest: 72, chords: 'Em Em D Em G D Am B7 Em G D Am Em D B7 Em', comp: 'roll', compWith: 'pluck', compV: 0.2,
+      lead: { with: 'whistle', v: 0.26, notes: `E5 - B4 E5 - F#5 | G5 - - F#5 E5 - | D5 - A4 D5 - F#5 | E5 - - - - . |
+        G5 - G5 B5 - G5 | A5 - F#5 D5 - - | C5 - E5 A5 - G5 | F#5 - - - - . |
+        G5 - E5 B4 - E5 | D5 - G5 B5 - - | A5 - F#5 D5 - F#5 | E5 - C5 A4 - - |
+        B4 - E5 G5 - - | F#5 - D5 A4 - - | B4 - D#5 F#5 - D#5 | E5 - - - - .` } },
     fight: { level: 0.85, name: 'Planned Actions Only', per: 8, speed: 5.1, rest: 0, chords: 'Dm Dm Bb C Dm Dm Gm A7 Bb C Dm F Gm Bb A7 A7', comp: 'drive', compWith: 'pluck', compV: 0.26, drums: 'drive',
       lead: { with: 'reed', v: 0.36, notes: `D5 . D5 F5 . E5 D5 . | A4 . A4 D5 . E5 F5 . | F5 . F5 D5 . F5 Bb5 . | G5 . E5 C5 . E5 G5 . |
         A5 . A5 F5 . E5 D5 . | F5 . D5 A4 . D5 F5 . | G5 . Bb5 A5 . G5 D5 . | E5 - C#5 - A4 - C#5 E5 |
@@ -266,6 +294,20 @@ window.QT_SCORE = (() => {
     dig: [{ n: 'brown', lp: 170, v: 0.16, sway: [0.05, 0.5] }, { fx: 'chisel', every: [3, 9], v: 0.5 }, { fx: 'drip', every: [3, 9], v: 0.45 }, { fx: 'crackle', every: [0.4, 1.6], v: 0.3 }],
     tunnels: [{ n: 'brown', lp: 130, v: 0.2, sway: [0.04, 0.7] }, { fx: 'drip', every: [2, 8], v: 0.6 }, { fx: 'pebble', every: [11, 32], v: 0.4 }, { fx: 'jazz', every: [5, 7.5], v: 0.4, when: (s) => s.near }, { fx: 'broom', every: [19, 40], v: 0.4, when: (s) => s.near }],
     sewer: [{ n: 'brown', lp: 480, v: 0.2, sway: [0.16, 0.5] }, { n: 'pink', bp: 760, q: 0.9, v: 0.06, sway: [0.31, 0.6] }, { fx: 'drip', every: [0.8, 3.2], v: 0.6 }, { fx: 'bubble', every: [2, 7], v: 0.4 }, { fx: 'lap', every: [3, 8], v: 0.35 }],
+    // The Heart. It's warm, and it's a long way down, and there's a sort of slow thud to it that you only notice when you stop.
+    waydown: [{ n: 'brown', lp: 140, v: 0.22, sway: [0.05, 0.7] }, { fx: 'thud', every: [2.6, 2.9], v: 0.3 }, { fx: 'pebble', every: [9, 26], v: 0.4 }, { fx: 'gust', every: [12, 30], v: 0.2 }],
+    divesse: [{ n: 'brown', lp: 420, v: 0.17, sway: [0.09, 0.5] }, { fx: 'drip', every: [0.8, 3], v: 0.6 }, { fx: 'lap', every: [3, 8], v: 0.4 }, { fx: 'creak', every: [8, 20], v: 0.35 }, { fx: 'heartbell', every: [30, 70], v: 0.12, when: (s) => !(s.quests && s.quests.lastorders >= 2) }],
+    drumcellar: [{ n: 'brown', lp: 360, v: 0.22, sway: [0.2, 0.7] }, { fx: 'swell', every: [4, 9], v: 0.4, when: (s) => !s.flags.waveEnd }, { fx: 'drip', every: [1, 4], v: 0.6 }, { fx: 'creak', every: [5, 13], v: 0.4 }],
+    sands: [wind, { n: 'pink', hp: 2400, v: 0.025, sway: [0.13, 0.8] }, { fx: 'canvas', every: [2, 8], v: 0.4 }, { fx: 'crackle', every: [0.2, 1], v: 0.4 }, { fx: 'clink', every: [6, 16], v: 0.4 }],
+    moontown: [{ n: 'pink', bp: 460, q: 0.8, v: 0.1, sway: [0.21, 0.5] }, { fx: 'moths', every: [7, 18], v: 0.35 }, { fx: 'handbell', every: [40, 90], v: 0.2 }, { fx: 'clink', every: [5, 14], v: 0.4 }],
+    moontemple: [{ n: 'brown', lp: 210, v: 0.13, sway: [0.05, 0.5] }, { fx: 'tone', every: [5, 12], v: 0.45, when: (s) => !(s.quests && s.quests.sixstones >= 2) }, { fx: 'broomsweep', every: [3, 7], v: 0.4 }, { fx: 'shimmer', every: [9, 24], v: 0.3 }, { fx: 'pebble', every: [14, 40], v: 0.4 }],
+    hollow: [{ n: 'brown', lp: 380, v: 0.16, sway: [0.16, 0.5] }, { fx: 'squelch', every: [2, 7], v: 0.4 }, { fx: 'bubble', every: [3, 9], v: 0.35 }, { fx: 'bleat', every: [16, 40], v: 0.35 }, { fx: 'hammer', every: [10, 26], v: 0.25 }],
+    pulse: [{ n: 'brown', lp: 170, v: 0.2, sway: [0.05, 0.7] }, { fx: 'thud', every: [2.6, 2.9], v: 0.35 }, { fx: 'gust', every: [6, 16], v: 0.35 }, { fx: 'chain', every: [11, 28], v: 0.35 }],
+    outpost: [{ n: 'brown', lp: 260, v: 0.14, sway: [0.09, 0.5] }, { fx: 'engine', every: [2.2, 2.4], v: 0.4, when: (s) => !(s.flags.engineEnd && s.flags.engineEnd !== 'left') }, { fx: 'chain', every: [8, 22], v: 0.4 }, { fx: 'pebble', every: [9, 28], v: 0.4 }],
+    grip: [{ n: 'brown', lp: 200, v: 0.13, sway: [0.06, 0.5] }, { fx: 'crystalfall', every: [6, 18], v: 0.4 }, { fx: 'shimmer', every: [5, 14], v: 0.35 }, { fx: 'bubble', every: [6, 16], v: 0.3 }],
+    stair: [{ n: 'brown', lp: 300, v: 0.18, sway: [0.09, 0.7] }, { fx: 'drip', every: [1, 4], v: 0.6 }, { fx: 'crabpop', every: [5, 14], v: 0.4 }, { fx: 'whale', every: [24, 55], v: 0.18 }],
+    stepwell: [{ n: 'brown', lp: 480, v: 0.2, sway: [0.09, 0.8] }, { fx: 'lap', every: [2, 6], v: 0.5 }, { fx: 'clack', every: [6, 15], v: 0.35 }, { fx: 'whale', every: [18, 40], v: 0.25 }],
+    corallibrary: [{ n: 'brown', lp: 220, v: 0.1, sway: [0.07, 0.5] }, { fx: 'page', every: [3, 9], v: 0.5 }, { fx: 'drip', every: [3, 10], v: 0.5 }, { fx: 'bubble', every: [7, 18], v: 0.3 }],
   };
 
   // Weather, laid over whatever background is playing. The same layers as above,
@@ -392,10 +434,31 @@ window.QT_SCORE = (() => {
     shimmer: [{ i: 'bell', f: 'B6', d: 0.9, v: 0.07 }, { i: 'bell', f: 'E7', t: 0.12, d: 0.9, v: 0.05 }, { i: 'bell', f: 'F#6', t: 0.3, d: 1, v: 0.06 }],
     badlute: [['E4', 0, 0], ['G4', 0.3, -25], ['C5', 0.62, 35], ['B4', 0.86, -40], ['G4', 1.3, 20], ['G4', 1.42, -30], ['C4', 1.95, -45]]
       .map(([f, t, off]) => ({ i: 'lute', f, off, t, d: 0.6, v: 0.24 })),
+    // the Heart
+    thud: [{ w: 'sine', f: [62, 40], d: 0.22, v: 0.5, a: 0.03 }, { w: 'sine', f: [54, 36], t: 0.34, d: 0.26, v: 0.32, a: 0.03 }],
+    swell: [{ n: 'brown', lp: [240, 1300], a: 0.5, d: 1.3, v: 0.6 }, { n: 'white', bp: [900, 2400], q: 0.6, t: 0.7, a: 0.25, d: 0.9, v: 0.16 }],
+    heartbell: [{ i: 'bell', f: 'D4', d: 3, v: 0.42 }, { i: 'bell', f: 'A4', t: 0.02, d: 2, v: 0.12 }, { w: 'sine', f: 146, a: 0.01, d: 2.4, v: 0.14 }],
+    crabclack: [0, 0.11, 0.3].map((t) => ({ n: 'white', bp: 2100, q: 6, t, d: 0.03, v: 0.5 })).concat([0, 0.11, 0.3].map((t) => ({ w: 'triangle', f: [420, 240], t, d: 0.05, v: 0.24 }))),
+    crabpop: [{ w: 'sine', f: [300, 1100], d: 0.05, v: 0.2 }, { n: 'white', bp: 3600, q: 3, t: 0.05, d: 0.02, v: 0.1 }],
+    clack: [0, 0.09, 0.16, 0.31].map((t, k) => ({ w: 'triangle', f: [900 - k * 90, 520], t, d: 0.03, v: 0.22 })),
+    clunk: [{ w: 'sine', f: [150, 62], d: 0.15, v: 0.55 }, { n: 'white', bp: 1300, q: 3, t: 0.02, d: 0.06, v: 0.22 }, { w: 'triangle', f: [520, 500], t: 0.03, d: 0.22, v: 0.06 }],
+    engine: [0, 0.28, 0.56, 0.84, 1.12, 1.4, 1.68, 1.96].map((t, k) => ({ w: 'sawtooth', f: [k % 2 ? 58 : 66, 48], lp: 420, t, d: 0.2, v: 0.2, a: 0.02 })),
+    moths: Array.from({ length: 14 }, (_, i) => ({ n: 'white', bp: 1500 + ((i * 5) % 7) * 190, q: 2, t: i * 0.055 + (i % 3) * 0.02, d: 0.04, v: 0.1, a: 0.01 })),
+    bleat: [{ w: 'sawtooth', f: [410, 380], bp: 1100, q: 2, d: 0.13, v: 0.22, a: 0.02 }, ...[0.13, 0.21, 0.29, 0.37].map((t) => ({ w: 'sawtooth', f: [395, 350], bp: 1000, q: 2, t, d: 0.07, v: 0.18, a: 0.015 }))],
+    canvas: [{ n: 'pink', bp: [500, 900], q: 1.2, d: 0.12, v: 0.3, a: 0.03 }, { n: 'pink', bp: [800, 400], q: 1.2, t: 0.16, d: 0.16, v: 0.22, a: 0.03 }],
+    squelch: [{ n: 'pink', bp: [260, 900], q: 3, d: 0.14, v: 0.4, a: 0.03 }, { w: 'sine', f: [140, 260], t: 0.08, d: 0.07, v: 0.16 }],
+    broomsweep: [0, 0.42].map((t) => ({ n: 'white', bp: [1800, 3000], q: 0.9, t, d: 0.26, v: 0.1, a: 0.08 })),
+    crystalfall: [['E6', 0], ['B6', 0.1], ['G6', 0.17], ['D7', 0.3]].map(([f, t], k) => ({ i: 'bell', f, t, d: 0.6, v: 0.1 - k * 0.018 })),
+    ...Object.fromEntries(['G4', 'A4', 'C5', 'D5', 'G5'].map((f, i) => ['gripnote' + i, [{ i: 'bell', f, d: 1.9, v: 0.42 }, { i: 'flute', f, d: 0.7, v: 0.1 }]])),
+    shanty: [['E5', 0], ['B4', 0.36], ['E5', 0.54], ['F#5', 0.9], ['G5', 1.08], ['F#5', 1.62], ['E5', 1.8]].map(([f, t]) => ({ i: 'whistle', f, t, d: 0.3, v: 0.24 })).concat([0.54, 1.08, 1.62, 2.1].map((t) => ({ w: 'triangle', f: [820, 500], t, d: 0.03, v: 0.24 }))),
+    'step-sand': [{ n: 'pink', bp: [1500, 700], q: 0.7, d: 0.09, v: 0.5 }],
+    'step-wet': [{ n: 'white', bp: [700, 1900], q: 0.9, d: 0.09, v: 0.26, a: 0.01 }, { w: 'sine', f: [260, 420], d: 0.05, v: 0.08 }],
+    'step-mud': [{ n: 'pink', bp: [280, 760], q: 2.2, d: 0.1, v: 0.55, a: 0.02 }],
   };
 
   // What the ground sounds like underfoot, by the art it is drawn with.
-  const ground = { cobble: 'step-stone', cobble2: 'step-stone', rlstreet: 'step-stone', yard: 'step-stone', brick: 'step-stone', bridge: 'step-wood', floor: 'step-wood', floor_broken: 'step-wood', door: 'step-wood', quadstone: 'step-stone', plug: 'step-stone', woodhall: 'step-wood', labfloor: 'step-stone', arenafloor: 'step-stone', cavefloor: 'step-stone', sewerfloor: 'step-stone', sewerbed: 'step-stone' };
+  const ground = { cobble: 'step-stone', cobble2: 'step-stone', rlstreet: 'step-stone', yard: 'step-stone', brick: 'step-stone', bridge: 'step-wood', floor: 'step-wood', floor_broken: 'step-wood', door: 'step-wood', quadstone: 'step-stone', plug: 'step-stone', woodhall: 'step-wood', labfloor: 'step-stone', arenafloor: 'step-stone', cavefloor: 'step-stone', sewerfloor: 'step-stone', sewerbed: 'step-stone',
+    blacksand: 'step-sand', soot: 'step-sand', moonpave: 'step-stone', moonfloor: 'step-stone', heartfloor: 'step-stone', viaduct: 'step-stone', pulserail: 'step-stone', gripfloor: 'step-stone', stepstone: 'step-stone', coralfloor: 'step-stone', shallows: 'step-wet', mud: 'step-mud', duckboard: 'step-wood' };
 
   return { instruments, tunes, places, weather, fx, ground };
 })();

@@ -58,7 +58,9 @@ window.QT_CHART = (() => {
     f: '#7a6650', z: '#e8c9b8', x: '#d08a78', i: '#f0dccb', e: '#c2452f',
   };
   const HIDDEN = { shire: 'wcovld', city: 'zxi' };
-  const rgb = Object.fromEntries(Object.entries(INK).map(([k, v]) => [k, [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16))]));
+  // A sheet may bring its own colours (`ink`), and say what is not on it until you have been near it (`hidden`).
+  const split = (ink) => Object.fromEntries(Object.entries(ink).map(([k, v]) => [k, [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16))]));
+  const plainInk = split(INK);
   const opened = {};
   /** One letter per pixel, unpacked once. */
   function open(id) {
@@ -78,7 +80,7 @@ window.QT_CHART = (() => {
    * metres: near = [[at, radius]], along = [[from, to, radius]].
    */
   function paint(id, data, known) {
-    const s = open(id), hidden = HIDDEN[id];
+    const s = open(id), hidden = s.hidden || HIDDEN[id], rgb = s.ink ? s.rgb || (s.rgb = split(s.ink)) : plainInk;
     const near = known.near.map(([at, r]) => [...toSheet(id, at), (r / s.m) ** 2]);
     const along = known.along.map(([a, b, r]) => [...toSheet(id, a), ...toSheet(id, b), (r / s.m) ** 2]);
     const seen = (x, y) => near.some(([a, b, r]) => (x - a) ** 2 + (y - b) ** 2 < r)

@@ -10,6 +10,7 @@
  */
 window.QT_ART = (() => {
   'use strict';
+  const DEEP_ART = window.QT_HEART_ART || null; // everything that is only seen in the Heart: heartart.js
   const TS = 16;
   function hash(str) { let x = 2166136261; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
   function rngFrom(seed) {
@@ -220,7 +221,7 @@ window.QT_ART = (() => {
     'crater', 'quadstone', 'plug', 'carpet', 'woodhall', 'labfloor', 'arenafloor', 'roof_spire', 'spirewall', 'spiredoor', 'spirewin',
     'stationfloor', 'platform', 'wall_station', 'stationglass', 'cabbages', 'onions',
     'candymoss', 'candymoss2', 'syrup', 'sea', 'sand', 'quay', 'jetty',
-    'cavefloor', 'caverock', 'caveface', 'cavepool', 'sewerfloor', 'sewercap', 'sewerface', 'sewerwater', 'sewerbed', 'cliffface', 'slategrass', 'slategrass2'];
+    'cavefloor', 'caverock', 'caveface', 'cavepool', 'sewerfloor', 'sewercap', 'sewerface', 'sewerwater', 'sewerbed', 'cliffface', 'slategrass', 'slategrass2', ...(DEEP_ART ? DEEP_ART.names : [])];
   const only = (...n) => Object.fromEntries(n.map((k) => [k, 1]));
   const allBut = (...n) => Object.fromEntries(NAMES.filter((k) => !n.includes(k)).map((k) => [k, 1]));
   const SAND = only('road'), BRIDGE = only('bridge'), WATER = only('water', 'syrup'), MOSSY = only('candymoss', 'candymoss2'), INWALL = only('wallface', 'wallshelf', 'specwall'), CAPS = only('wallcap', 'void'), STATION = only('wall_station', 'stationglass');
@@ -843,6 +844,7 @@ window.QT_ART = (() => {
     slategrass2: { id: 55, joins: only('slategrass'), paint: (g, wx, wy, m) => paintSlate(g, wx, wy, m, true) },
     crater: { id: 25, joins: allBut('crater'), also: TURF, paint: paintCrater },
   };
+  if (DEEP_ART) Object.assign(GROUND, DEEP_ART.ground({ R, blob, mix, rnd2, clamp, pick4, patch, grain, fine, low, wob, hash, rngFrom, only, allBut, NAMES, CAVE, paintWater }));
   const kept = new Map();
   function groundTile(kind, x, y, near, frame = 0) {
     const G = GROUND[kind], m = G.joins && near ? maskOf(near, G.joins) : 0;
@@ -2641,6 +2643,7 @@ window.QT_ART = (() => {
       };
       for (const [name, fn, wide] of [['clog', clog, 21], ['ember', ember, 15], ['puddle', puddle, 21], ['pebble', pebble, 19], ['draught', draught, 9]]) { sprite(name, 50, 58, (g) => fn(g, false), [26, 55, wide, 2.2]); sprite(name + 'lunge', 58, 58, (g) => { g.translate(8, 0); fn(g, true); g.translate(-8, 0); }, [34, 55, wide, 2.2]); }
     }
+    if (DEEP_ART) DEEP_ART.build({ R, blob, poly, mix, tones, rnd2, clamp, pick4, sprite, tile, moving, foliage, art, vary, cvs, wob, patch, grain, MOVES, LONG, OUT, PAL, BONE, SHADOW });
   }
 
   const KITS = ['#ff7ab8', '#7fe0b0', '#ffd166', '#7fc0ee', '#e8862e', '#b79cf0'];
@@ -3211,6 +3214,7 @@ window.QT_ART = (() => {
     if (sp.wisps) for (const [i, j] of [[[-4, 3], [13, -1], [-3, 13]], [[-5, 0], [14, 4], [12, 14]], [[-3, -3], [13, 1], [-5, 9]]][f]) { hp(i, j, 1, 2, '#ff9a3c'); hp(i, j - 1, 1, 1, '#ffe08a'); hp(i + 1, j + 1, 1, 1, '#e8542e'); }
     if (sp.face && sp.hat) hats(sp, dir, hp);
     kit.onHead(hp);
+    if (sp.deep) DEEP_ART.figure({ R, mix, tones, blob }, { g, sp, dir, side, hp, bp, bx, by, bw, hx, hy, ox, oy, dm, tall, shut, K, H, T });
   }
   const CW = 36, CH = 42, CX = 10, CY = 15;   // a frame, and where the 16 by 24 cell sits in it
   const sheets = new Map(), trying = new Map(), looks = new WeakMap(); // trying: made bodies, which come and go
@@ -3384,6 +3388,7 @@ window.QT_ART = (() => {
     if (sp.face && sp.hat) hatsOn(P);
     if (sp.glasses) { for (const x of [14, 27]) { R(g, x, ey - 2, 7, 1, GOLD); R(g, x, ey + 6, 7, 1, '#b98f3c'); R(g, x - 1, ey - 1, 1, 7, GOLD); R(g, x + 7, ey - 1, 1, 7, '#b98f3c'); R(g, x + 5, ey, 1, 2, '#e4fbff'); } R(g, 22, ey, 4, 1, GOLD); blob(g, 36, ey - 7, 4, 4, (x, y, k) => (k > 0.55 ? GOLD : x + y < 36 + ey - 7 ? '#d6f8ff' : '#6fd8f0')); R(g, 35, ey - 3, 1, 2, GOLD); } // and one of the spare lenses, slid up
     if (sp.horns) for (const m of [-1, 1]) for (let i = 0; i < 13; i++) { const x = 24 + m * (5 + Math.sin(i / 5) * 5), y = cy - 10 - i, n = i > 9 ? 2 : i > 5 ? 3 : 4; R(g, Math.round(x - n / 2), Math.round(y), n, 1, i % 3 === 0 ? BONE[0] : BONE[m < 0 ? 2 : 1]); if (i % 3) R(g, Math.round(x - n / 2), Math.round(y), 1, 1, BONE[3]); }
+    if (sp.deep) DEEP_ART.face({ R, mix, tones, blob, pick4 }, { g, sp, cy, ey, rx, ry, K, H, T, mood, shut });
     selout(one);
     if (sp.tattoo) { // the Forest's marks, each in its own small light
       const ink = mix(sp.tattoo, '#f4e0ff', 0.35); for (const [x, y, w, hh] of [[23, cy - 7, 2, 1], [22, cy - 6, 1, 2], [25, cy - 6, 1, 2], [23, cy - 4, 2, 1], [14, cy + 6, 1, 3], [15, cy + 8, 3, 1], [15, cy + 5, 2, 1], [33, cy + 6, 1, 3], [30, cy + 8, 3, 1], [31, cy + 5, 2, 1], [22, cy + 13, 1, 3], [25, cy + 12, 1, 3], [23, cy + 16, 2, 1]]) R(g, x, y, w, hh, ink);
@@ -3601,7 +3606,7 @@ window.QT_ART = (() => {
     }
     if (GROUND[c.g]) {
       const T = still ? 0 : t;
-      const f = c.g === 'water' ? Math.floor(T / 420 + ((x * 3 + y * 5) & 7) * 0.12) & 3 : c.g === 'syrup' ? Math.floor(T / 1300 + ((x * 3 + y * 5) & 7) * 0.12) & 3 : c.g === 'sea' ? Math.floor(T / 760) & 3 : c.g === 'sewerwater' ? Math.floor(T / 380) & 3 : c.g === 'wheat' ? 1 + Math.round(Math.sin(T / 640 - x * 0.45 + y * 0.2) * 0.9 * (0.6 + 0.4 * Math.sin(T / 2900))) : 0;
+      const f = c.g === 'water' ? Math.floor(T / 420 + ((x * 3 + y * 5) & 7) * 0.12) & 3 : c.g === 'syrup' ? Math.floor(T / 1300 + ((x * 3 + y * 5) & 7) * 0.12) & 3 : c.g === 'sea' ? Math.floor(T / 760) & 3 : c.g === 'sewerwater' ? Math.floor(T / 380) & 3 : GROUND[c.g].pace ? Math.floor(T / GROUND[c.g].pace) % GROUND[c.g].frames : c.g === 'wheat' ? 1 + Math.round(Math.sin(T / 640 - x * 0.45 + y * 0.2) * 0.9 * (0.6 + 0.4 * Math.sin(T / 2900))) : 0;
       ctx.drawImage(groundTile(c.g, x, y, near, f), dx, dy); mark(ctx, c.g, x, y, dx, dy);
       if ((c.g === 'water' || c.g === 'sea') && !still) { const b = Math.floor(T / 260), k = rnd2(x * 7 + y * 131, b >> 2); if (k > 0.94) { const px = dx + 3 + ((k * 7919) % 10 | 0), py = dy + 4 + ((k * 104729) % 9 | 0), n = b & 3; R(ctx, px, py, 1, 1, '#ffffff'); if (n === 1 || n === 2) { R(ctx, px - 1, py, 3, 1, '#ffffff'); R(ctx, px, py - 1, 1, 3, '#ffffff'); } } }
     } else ctx.drawImage(art[c.g], dx, dy);
@@ -3819,6 +3824,7 @@ window.QT_ART = (() => {
         ctx.globalAlpha = Math.min(1, (1 - life) * 2, life * 5) * 0.75; R(ctx, Math.round(sx - cx), Math.round(sy - cy), 1 + (i % 4 === 0), 1, i % 3 ? '#e0bdf6' : '#fff6fb');
       }
       ctx.globalAlpha = 1;
+      if (m.air && DEEP_ART) DEEP_ART.air({ R, lay, weather, glow, rnd2, wrap, mix, still }, ctx, m, T, v);
       ctx.drawImage(vignette(VW, VH), 0, 0);
       return;
     }
@@ -3952,6 +3958,9 @@ window.QT_ART = (() => {
       for (let y = far; y < VH + 16; y += 16) for (let x = 0; x < VW; x += 16) { const kind = x + 8 > split ? sc.far : sc.near; g.drawImage(ground(kind, x >> 4, (y - far) >> 4), x, y); mark(g, kind, x >> 4, (y - far) >> 4, x, y); }
       R(g, 0, far, VW, 4, 'rgba(20,12,44,.4)');
       { const cx = split + zw / 2, cy = far + Math.max(18, (VH - far) * 0.3), rx = zw * 0.46, ry = Math.min(15, (VH - far) * 0.3); for (let a = 0; a < 6.283; a += 0.012) for (const k of [1, 0.84]) if (k === 1 || Math.floor(a * 9) % 3) R(g, Math.round(cx + Math.cos(a) * rx * k), Math.round(cy + Math.sin(a) * ry * k), 1, 1, k === 1 ? '#e6def4' : '#a89ccc'); } // the chalk circle they come out of
+      g.drawImage(vignette(VW, VH), 0, 0);
+    } else if (sc.wall === 'heart' && DEEP_ART) {
+      DEEP_ART.backdrop({ R, blob, mix, rnd2, glow, ground, vary, art, cvs }, g, sc, { VW, VH, far, split, zw });
       g.drawImage(vignette(VW, VH), 0, 0);
     } else if (sc.wall === 'sewerface') { // a long brick tunnel, and where the others come into it
       for (let y = -16; y < far; y += 16) for (let x = 0; x < VW; x += 16) { const c2 = cvs(16, 16); oldBrick(c2.getContext('2d'), x & 127, (y + 16) & 127, 0, 16, y < far * 0.3 ? 1 : 0.4); g.drawImage(c2, x, y + (far & 15)); }

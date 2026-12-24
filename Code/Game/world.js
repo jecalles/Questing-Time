@@ -823,7 +823,7 @@ window.QT_WORLD = (() => {
     'ჱ': { g: 'sewerfloor', or: 'labfloor', o: 'strawbox', os: 'crate', solid: true, use: 'tortoisebox', alt: [{ flag: 'boxGone', g: 'sewerfloor', or: 'labfloor' }, { when: (S) => S.quests.washed >= 3, g: 'sewerfloor', or: 'labfloor', o: 'tortoisebox', os: 'crate', solid: true, use: 'tortoisebox' }] },
     'ჲ': { g: 'cobble', o: 'grate', os: 'leafflat', solid: true, use: 'tannergrate' }, 'ჳ': { g: 'grass', o: 'mugstall', os: 'stall', solid: true, counter: true }, 'ჴ': { g: 'grass', solid: true, counter: true },
     'ჵ': { g: 'woodhall', or: 'floor', over: 'hanglamps' }, 'ჶ': { g: 'woodhall', or: 'floor', o: 'potplant', os: 'toadstools', solid: true, use: 'potplant' },
-    'ჹ': { g: 'cavefloor', or: 'yard', solid: true, bump: 'deep' }, 'ჼ': { g: 'grass', o: 'tent', solid: true }, 'ჿ': { g: 'grass', solid: true },
+    'ჹ': { g: 'cavefloor', or: 'yard', solid: true, use: 'deepdown' }, 'ჼ': { g: 'grass', o: 'tent', solid: true }, 'ჿ': { g: 'grass', solid: true },
     // Ellis's shop. Armenian from here on.
     'Ա': { g: 'specwall', or: 'wallshelf', solid: true, use: 'specwall' }, 'Բ': { g: 'wallface', o: 'eyechart', os: 'notice', solid: true, use: 'eyechart' },
     'Գ': { g: 'floor', o: 'lenswheel', os: 'barrel', solid: true, use: 'lenswheel' }, 'Դ': { g: 'floor', solid: true, use: 'lenswheel' },
@@ -1794,7 +1794,6 @@ window.QT_WORLD = (() => {
       .put(44, 32, 'ჺ').put(45, 32, 'ჺ').faces('გ').put(9, 23, 'Ꮫ').done(),
     warps: { '23,33': { to: 'dig', x: 13, y: 1, dir: 0 }, '24,33': { to: 'dig', x: 14, y: 1, dir: 0 }, '44,33': { to: 'sewer', x: 8, y: 20, dir: 3 }, '45,33': { to: 'sewer', x: 8, y: 20, dir: 3 } },
     tread: Object.fromEntries([[32, 21], [33, 21], [32, 22], [33, 22], [31, 21], [31, 22]].map(([x, y]) => [`${x},${y}`, 'hello'])),
-    bumps: { deep: 'The tunnel goes on down. The air coming up is cold, and there\'s no sound at all. You\'ve run out of rope, and paper. That part of the game isn\'t finished yet.' },
   };
   maps.sewer = {
     name: 'Under the Tanners', sub: 'They built it for cows', lightless: true, echo: 0.24, weather: false,
@@ -7136,5 +7135,5 @@ window.QT_WORLD = (() => {
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, sides, group, helped, joins, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, cards, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
+  return { kit: { mk, meet, same, dept, asks }, asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, sides, group, helped, joins, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, cards, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
 })();

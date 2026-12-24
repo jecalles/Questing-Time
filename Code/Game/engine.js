@@ -190,7 +190,7 @@
     const pair = [from, to].sort().join('-'), been = rail ? (S.rode = S.rode || []) : S.walked;
     if (!been.includes(pair)) been.push(pair);
     drawMoonChip();
-    return (w.nights ? (w.nights > 1 ? ` You sleep ${w.nights} nights on the way.` : ' You sleep under a hedge on the way.') : '') + dusk;
+    return (w.nights ? (w.nights > 1 ? ` You sleep ${w.nights} nights on the way.` : below(from) || below(to) ? ' You sleep on a ledge on the way.' : ' You sleep under a hedge on the way.') : '') + dusk;
   }
 
   /** Some places you only ever come to after dark. */
@@ -365,6 +365,7 @@
   // When a line of the story moves the clock and then sends you somewhere in the same breath, the travel screen shows those hours too.
   const slept = { from: 0, to: -1, at: 0 };
   function skip(to) { slept.from = S.clock; slept.to = S.clock = to; slept.at = performance.now(); }
+  const below = (id) => !!id && W.places[id].sheet === 'heart'; // no hedges down there, and no sky
   const inTown = (id) => !!id && CHART.km(at(id), at('city')) < 3;
   async function cross(wp) {
     const veil = $('#veil'), sky = $('#veil-sky'), a = placeOf(S.map), b = placeOf(wp.to), set = slept.to === S.clock && performance.now() - slept.at < 100 ? slept.from : S.clock;
@@ -496,7 +497,7 @@
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = cell(m, x, y); if (c && c.use && !gone(c)) star(x * TS - cx + 8, y * TS - cy + 3, x * 3 + y); }
       for (const n of m.npcs) if (here(n)) star(n.x * TS - cx + 8, n.y * TS - cy - 12, n.x * 5 + n.y);
     }
-    drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, ...(m.id === 'quad' && S.flags.greatLight > S.clock ? { night: false, hour: 18.6 } : { night: CHART.isNight(S.clock), hour: S.clock % 24 }), weather: weatherNow(), home: homes(m), day: Math.floor((S.clock - 4.5) / 24), covered: $('#veil').classList.contains('on') }); // a greater light rune makes the quad's night look like late afternoon
+    drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, now, props: m.air ? m.npcs.filter((n) => n.def.prop && here(n)) : [], ...(m.id === 'quad' && S.flags.greatLight > S.clock ? { night: false, hour: 18.6 } : { night: CHART.isNight(S.clock), hour: S.clock % 24 }), weather: weatherNow(), home: homes(m), day: Math.floor((S.clock - 4.5) / 24), covered: $('#veil').classList.contains('on') }); // a greater light rune makes the quad's night look like late afternoon
     drawDark(m, cx, cy, t);
     drawBag(cx, cy);
     for (const [em, d, x, y] of bubbles) if (showing(em) && ART.emote) { const c = ART.emote(em.kind === 'point' ? `point-${d}` : em.kind); if (c) ctx.drawImage(c, x + 8 - (c.width >> 1), y - 13 - c.height); }
@@ -826,6 +827,8 @@
     runeLit: () => runeLit(),
     /** Play a song on a piano with so many keys. The ones that are gone are always the same ones. */
     song(keys, key = 'pianokey') { W.haul.song.forEach((n, i) => { if (n !== null) setTimeout(() => SND.fx(hash(`key ${n}`) % HAUL.KEYS < keys ? key : 'pianothunk', 0.9, 2 ** (n / 12)), i * 230); }); },
+    /** Sounds, one after another. */
+    notes(ids, gap = 420) { ids.forEach((id, i) => setTimeout(() => SND.fx(id, 0.9), i * gap)); },
     /** Everything worth looking at has a bright edge to it, for so many seconds. */
     glow(secs) { glowing = performance.now() + secs * 1000; },
     /** Up to three things that whoever you are casting at could tell you, and you have not asked. */
@@ -1519,6 +1522,7 @@
   // The sheet is drawn on the stage, and a panel beside it lists what is on
   // it. `chart` is what is on screen; null when the map is folded away.
   let chart = null;
+  const SHEETS = { shire: 'Squishnestashire', city: 'The City', heart: 'The Heart' };
   const pinBox = $('#pins');
   const NEAR = 3600, BESIDE = 2300; // metres you can see round a place, and either side of a road you walked
   const BLOCK = 230; // metres of street you can draw from one spot
@@ -1540,8 +1544,8 @@
     const g = c.getContext('2d'), img = g.createImageData(w, hh);
     // Only Squishnestashire fills in as you walk it. What the City sheet leaves out, the Red Line, has to be drawn by hand.
     CHART.paint(sheet, img.data, {
-      near: Object.keys(S.marks).filter((id) => S.marks[id] === 'ink' && W.places[id].sheet === sheet && (sheet === 'shire' || W.places[id].survey)).map((id) => [at(id), sheet === 'shire' ? NEAR : BLOCK]),
-      along: S.walked.concat(S.rode || []).map((k) => k.split('-')).filter(([a, b]) => W.places[a] && W.places[b] && (W.places[a].sheet === sheet || W.places[b].sheet === sheet && sheet === 'shire')).map(([a, b]) => [at(a), at(b), BESIDE]),
+      near: Object.keys(S.marks).filter((id) => S.marks[id] === 'ink' && W.places[id] && W.places[id].sheet === sheet && (sheet !== 'city' || W.places[id].survey)).map((id) => [at(id), W.places[id].wide || (sheet === 'city' ? BLOCK : NEAR)]),
+      along: S.walked.concat(S.rode || []).map((k) => k.split('-')).filter(([a, b]) => W.places[a] && W.places[b] && (W.places[a].sheet === sheet || W.places[b].sheet === sheet && sheet !== 'city')).map(([a, b]) => [at(a), at(b), BESIDE]),
     });
     g.putImageData(img, 0, 0);
     const ids = Object.keys(W.places).filter((id) => W.places[id].sheet === sheet && S.marks[id] && S.marks[id] !== 'off');
@@ -1571,8 +1575,8 @@
     R(ctx, -cx - 3, -cy - 3, m.w + 6, m.h + 6, '#3f2a17'); R(ctx, -cx - 2, -cy - 2, m.w + 4, m.h + 4, '#d3bf8e');
     ctx.drawImage(m.pic, -cx, -cy);
     const spot = (at2) => { const [x, y] = CHART.toSheet(m.sheet, at2); return [Math.round(x) - cx, Math.round(y) - cy]; };
-    if (m.sheet === 'shire') for (const k of S.walked) { // where you have walked, dotted
-      const [a, b] = k.split('-'); if (!W.places[a] || !W.places[b]) continue;
+    if (m.sheet !== 'city') for (const k of S.walked) { // where you have walked, dotted
+      const [a, b] = k.split('-'); if (!W.places[a] || !W.places[b] || below(a) !== (m.sheet === 'heart') && below(b) !== (m.sheet === 'heart')) continue;
       const [x0, y0] = spot(at(a)), [x1, y1] = spot(at(b)), n = Math.floor(Math.hypot(x1 - x0, y1 - y0) / 4);
       for (let i = 1; i < n; i++) R(ctx, Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), 2, 1, '#c2452f');
     }
@@ -1604,11 +1608,12 @@
           place(id).name, h('small', { text: cur.place.includes(id) ? 'You are here' : S.marks[id] === 'ink' ? 'Inked' : 'Pencilled in' }), jobsAt(id).map((t) => h('small', { class: 'lead', text: t })));
         const over = [...new Set(chart.jobs.map((j) => j.place))].filter((id) => W.places[id].sheet !== sheet); // the other side of the map
         const rows = [...chart.ids.filter((id) => jobsAt(id).length).map(row),
-          ...over.map((id) => h('button', { type: 'button', class: S.marks[id], onclick: () => { SND.fx('paper'); openSheet(W.places[id].sheet); detail(id); } }, place(id).name, h('small', { text: 'On the other side of the map' }), jobsAt(id).map((t) => h('small', { class: 'lead', text: t })))),
+          ...over.map((id) => h('button', { type: 'button', class: S.marks[id], onclick: () => { SND.fx('paper'); openSheet(W.places[id].sheet); detail(id); } }, place(id).name, h('small', { text: below(id) ? 'On your map of the Heart' : sheet === 'heart' ? 'On the official map' : 'On the other side of the map' }), jobsAt(id).map((t) => h('small', { class: 'lead', text: t })))),
           ...chart.ids.filter((id) => !jobsAt(id).length).map(row)];
-        el.replaceChildren(topbar(sheet === 'shire' ? 'Squishnestashire' : 'The City', done), h('p', { class: 'small', text: `${today()}. Places in ink are where you've been. Places in pencil are only what you've been told.${chart.jobs.length ? ' A pink flag is where a job goes next.' : ''}` }),
+        const turn = (to, text) => h('button', { type: 'button', class: 'quiet', text, onclick: () => { SND.fx('paper'); list(to); } }), deep = Object.keys(S.marks).some(below);
+        el.replaceChildren(topbar(SHEETS[sheet], done), h('p', { class: 'small', text: `${today()}. Places in ink are where you've been. Places in pencil are only what you've been told.${chart.jobs.length ? ' A pink flag is where a job goes next.' : ''}` }),
           h('div', { class: 'marks' }, rows), h('div', { class: 'acts' },
-            h('button', { type: 'button', class: 'quiet', text: 'Turn it over', onclick: () => { SND.fx('paper'); list(sheet === 'shire' ? 'city' : 'shire'); } })));
+            sheet === 'heart' ? turn('shire', 'Back to the official map') : turn(sheet === 'shire' ? 'city' : 'shire', 'Turn it over'), deep && sheet !== 'heart' ? turn('heart', 'Unfold the Heart') : null));
         onClose(() => done());
         (el.querySelector(`[data-id="${open || chart.sel}"]`) || el.querySelector('.acts button')).focus({ preventScroll: true });
       };
@@ -1624,10 +1629,10 @@
         else if (far) lines.push('Nobody\'s told you how long it takes to walk.');
         else if (km < 1) lines.push('A few minutes from here.');
         else lines.push(`${sure ? '' : 'Something like '}${sure ? km.toFixed(1) : Math.round(km)} km. On foot, ${CHART.spell(need)}.`);
-        const can = sure && !here && !byRail && p.go && cur.outdoor;
+        const roam = cur.outdoor || cur.roam, can = sure && !here && !byRail && p.go && roam;
         if (can && km >= 1) { const w = CHART.walk(S.clock, need); lines.push(`If you set out now, you'll be there on day ${CHART.dayOf(w.clock)}, ${CHART.partOf(w.clock)}.`); }
         if (!sure) lines.push(`${p.sheet === 'shire' && !far ? 'You\'ve only been told about it, so it may not be quite here. ' : ''}${p.way || ''}`);
-        if (sure && !here && !byRail && !cur.outdoor) lines.push('You\'ll have to go outside before you can set off.');
+        if (sure && !here && !byRail && !roam) lines.push('You\'ll have to go outside before you can set off.');
         const jobs = chart.jobs.filter((j) => j.place === id).map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), W.quests[j.job].stages[S.quests[j.job]]));
         const inCity = id === 'city' ? chart.jobs.filter((j) => W.places[j.place].sheet === 'city').map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), `${place(j.place).name}, on the other side of the map.`)) : [];
         el.replaceChildren(h('h2', { text: p.name }), ...lines.map((t) => h('p', { text: t })), ...jobs, ...inCity, h('div', { class: 'acts' },
@@ -1638,7 +1643,7 @@
         refocus();
       };
       pinBox.onclick = (e) => { const b = e.target.closest('[data-id]'); if (b) detail(b.dataset.id); };
-      list('shire');
+      list(below(cur.place[0]) ? 'heart' : 'shire');
     });
     pinBox.replaceChildren(); pinBox.onclick = null; chart = null; mode = 'world'; $('#hud').hidden = false; refreshHud();
     if (!go) return SND.fx('paper');

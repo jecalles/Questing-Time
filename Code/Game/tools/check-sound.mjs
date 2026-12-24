@@ -39,7 +39,7 @@ for (const [g, name] of Object.entries(score.ground)) if (!score.fx[name]) no('g
 
 const asked = new Set();
 for (const m of read('engine.js').matchAll(/SND\.fx\(([^)]*)\)/g)) for (const q of m[1].matchAll(/'([\w-]+)'/g)) asked.add(q[1]);
-for (const m of read('world.js').matchAll(/fx: (?:'([\w-]+)'|\{([^}]*)\})/g)) for (const q of (m[1] ? `'${m[1]}'` : m[2]).matchAll(/'([\w-]+)'/g)) asked.add(q[1]);
+for (const m of (read('world.js') + read('heart.js')).matchAll(/fx: (?:'([\w-]+)'|\{([^}]*)\})/g)) for (const q of (m[1] ? `'${m[1]}'` : m[2]).matchAll(/'([\w-]+)'/g)) asked.add(q[1]);
 // One for each emote. The service lets through only what is on its list, so the game's list has to be the same.
 asked.delete('em-');
 const theirs = read('api/here.mjs').match(/EMOTES = \[([^\]]*)\]/)[1].match(/\w+/g), ours = [...read('engine.js').match(/const EMOTES = ([\s\S]*?\]\]);/)[1].matchAll(/\['(\w+)'/g)].map((m) => m[1]);

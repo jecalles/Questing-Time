@@ -15,7 +15,7 @@ import vm from 'node:vm';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..'), box = { window: {}, console };
 vm.createContext(box);
-for (const f of ['rules.js', 'table.js', 'world.js']) vm.runInContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
+for (const f of ['rules.js', 'table.js', 'world.js', 'heart.js']) vm.runInContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
 const { QT_TABLE: T, QT_RULES: R, QT_WORLD: W } = box.window, any = (a) => a[Math.floor(Math.random() * a.length)];
 let bad = 0; const no = (...a) => { bad++; if (bad < 20) console.log(...a); };
 const races = Object.keys(W.races), dieOf = (race, s) => W.races[race].dice[s];

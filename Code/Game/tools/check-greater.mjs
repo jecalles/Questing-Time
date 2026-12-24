@@ -14,7 +14,7 @@ import vm from 'node:vm';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..'), box = { window: {}, console };
 vm.createContext(box);
-for (const f of ['rules.js', 'step.js', 'rune.js', 'greater.js', 'world.js']) vm.runInContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
+for (const f of ['rules.js', 'step.js', 'rune.js', 'greater.js', 'world.js', 'heart.js']) vm.runInContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
 const { QT_STEP: T, QT_GREATER: G, QT_RUNE: P, QT_WORLD: W } = box.window, N = Number(process.argv[2] || 3000), races = Object.keys(W.races), any = (a) => a[Math.floor(Math.random() * a.length)];
 let bad = 0; const no = (...a) => { bad++; if (bad < 20) console.log(...a); };
 const hero = (race) => ({ dice: W.races[race].dice, health: 0, grace: false, trickster: false, armed: false, giggle: false }), spare = T.sheet(0, W.greater.spare), best = (m) => any(G.WAYS.filter((s) => m.dice[s] === Math.max(...G.WAYS.map((k) => m.dice[k]))));

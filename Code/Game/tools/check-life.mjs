@@ -11,7 +11,7 @@ import vm from 'node:vm';
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = (calm) => {
   const box = { window: { matchMedia: () => ({ matches: calm }) }, console };
-  for (const f of ['atlas.js', 'chart.js', 'score.js', 'world.js', 'life.js']) vm.runInNewContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
+  for (const f of ['atlas.js', 'chart.js', 'score.js', 'world.js', 'heart.js', 'life.js']) vm.runInNewContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
   return box.window;
 };
 const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]];

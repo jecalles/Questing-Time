@@ -11,9 +11,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-const here = join(dirname(fileURLToPath(import.meta.url)), '..'), src = readFileSync(join(here, 'world.js'), 'utf8');
+const here = join(dirname(fileURLToPath(import.meta.url)), '..'), src = ['world.js', 'heart.js'].map((f) => readFileSync(join(here, f), 'utf8')).join('\n');
 const load = (files) => { const box = { window: {}, console }; for (const f of files) vm.runInNewContext(readFileSync(join(here, f), 'utf8'), box, { filename: f }); return box.window; };
-const { QT_VOICE: V, QT_WORLD: W } = load(['atlas.js', 'chart.js', 'score.js', 'voice.js', 'world.js']);
+const { QT_VOICE: V, QT_WORLD: W } = load(['atlas.js', 'chart.js', 'score.js', 'voice.js', 'world.js', 'heart.js']);
 let bad = 0, longest = 0, over = 0, said = 0;
 const no = (...a) => { if (bad++ < 20) console.log('  ' + a.join(' ')); };
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
