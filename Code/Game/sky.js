@@ -4,11 +4,15 @@
  * after it in tonight's phase, and the weather is whatever it was on the way.
  * It is painted with the landing screen's own sky, clouds and moon.
  *
+ * On the way down to the Heart, and all through it, there's no sky. There it is a
+ * candle in a cave, which burns down as the hours go, one candle to twelve hours.
+ *
  *   QT_SKY.play(canvas, { from, to, ms, moon, town, still, tell })
  *       from, to   hours on the game's clock
  *       ms         how long to take over it
  *       moon       (clock) => the phase of that night's moon, 0 to 3
  *       town       true for a way that never leaves the City: roofs, not fields
+ *       deep       true underground: the candle
  *       still      show only when you arrive, with nothing moving
  *       tell       (clock), called as it goes, so the words can keep up
  *     gives back a function that stops it.
@@ -84,6 +88,32 @@ window.QT_SKY = (() => {
     if (L.wx && !o.still) fall(ctx, T, L.wx, W, H, 0);
   }
 
+  // ========================================================= where there's no sky
+  const LASTS = 12; // hours to a candle
+  function cave(W, H) {
+    const c = cvs(W, H), g = c.getContext('2d'), mid = W / 2, shelf = H - Math.max(6, Math.round(H * 0.14));
+    for (let y = 0; y < H; y++) R(g, 0, y, W, 1, mix('#120a16', '#34101c', (y / H) ** 2));
+    const teeth = (n, seed, long, col, edge) => { for (let i = 0; i < n; i++) {
+      const x = Math.round(((i + rnd2(i, seed)) / n) * W), away = Math.min(1, Math.abs(x - mid) / (W * 0.3)), h = Math.round(H * long * (0.25 + rnd2(i, seed + 1) * 0.75) * (0.35 + 0.65 * away)), w = 2 + h * 0.2, up = rnd2(i, seed + 2) < 0.4;
+      for (let j = 0; j < h; j++) { const q = Math.max(0, Math.round(w * (1 - j / h))), y = up ? H - 1 - j : j; R(g, x - q, y, q * 2 + 1, 1, col); R(g, x < mid ? x + q : x - q, y, 1, 1, edge); } // the side towards the light
+    } };
+    teeth(Math.ceil(W / 11), 3, 0.62, '#241019', '#3a1a24'); teeth(Math.ceil(W / 19), 8, 0.78, '#170b12', '#5a2a2c');
+    for (let x = 0; x < W; x++) { const y = shelf + Math.round(Math.sin(x / 13) * 1.2 + Math.abs(x - mid) / (W * 0.16)); R(g, x, y, 1, H - y, '#3a2028'); R(g, x, y, 1, 1, Math.abs(x - mid) < W * 0.24 ? '#a8684c' : '#5e3238'); if (rnd2(x, 5) > 0.8) R(g, x, y + 3, 2, 1, '#2a161e'); }
+    return { c, shelf, mid: Math.round(mid) };
+  }
+  function burning(ctx, W, H, clock, o, T) {
+    const { c, shelf, mid } = B.once(`cave${W}/${H}`, () => cave(W, H)), gone = Math.max(0, clock - o.from) / LASTS, used = Math.floor(gone), tall = Math.min(34, shelf - 14), h = Math.max(2, Math.round(tall * (1 - (gone - used)))), top = shelf - h;
+    const flick = o.still ? 0 : Math.sin(T / 90) * 0.5 + Math.sin(T / 37 + 2) * 0.5, lean = Math.round(flick * 0.8);
+    ctx.globalAlpha = 1; ctx.drawImage(c, 0, 0);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8 + flick * 0.08; ctx.drawImage(B.once('candle', () => B.bloom(70, '#e0702c', 0.5)), mid - 70, top - 75); ctx.globalAlpha = 1; ctx.drawImage(B.once('candle2', () => B.bloom(18, '#ffc870', 0.6)), mid - 18, top - 23); ctx.globalCompositeOperation = 'source-over';
+    const wax = (x, y, w, n) => { R(ctx, x, y, w, n, '#ecd9b0'); R(ctx, x, y, 2, n, '#fff3d2'); R(ctx, x + w - 2, y, 2, n, '#c09a78'); };
+    for (let i = 0; i < used; i++) { const x = mid - 17 - i * 11; wax(x, shelf - 2, 7, 3); R(ctx, x - 1, shelf, 9, 1, '#d8bf98'); R(ctx, x + 3, shelf - 4, 1, 2, '#2a161e'); } // the ones that have burned out
+    wax(mid - 4, top, 8, h + 1); R(ctx, mid - 6, shelf, 12, 1, '#d8bf98'); R(ctx, mid - 4, top, 8, 1, '#fffbe8');
+    for (let q = 1; q < LASTS / 2; q++) { const y = shelf - Math.round((tall * q) / (LASTS / 2)); if (y > top + 1) R(ctx, mid - 4, y, 8, 1, '#a83440'); } // a ring for every two hours
+    R(ctx, mid + 3, top + 2, 1, Math.min(5, h - 1), '#fff3d2'); R(ctx, mid - 1, top - 2, 1, 2, '#2a161e');
+    blob(ctx, mid - 0.5 + lean * 0.4, top - 5, 2.4, 4, () => '#ff9a3c'); blob(ctx, mid - 0.5, top - 4, 1.4, 2.4, () => '#fff0a8'); R(ctx, mid - 1 + lean, top - 10, 1, 2, '#ff8a34');
+  }
+
   function play(canvas, o) {
     const W = Math.max(40, Math.round(canvas.clientWidth / PX)), H = Math.max(20, Math.round(canvas.clientHeight / PX)), ctx = canvas.getContext('2d');
     canvas.width = W; canvas.height = H; ctx.imageSmoothingEnabled = false;
@@ -92,7 +122,8 @@ window.QT_SKY = (() => {
     const frame = (now) => {
       if (!on) return;
       const k = o.still ? 1 : clamp((now - began - 200) / o.ms, 0, 1), clock = o.from + (o.to - o.from) * ease(k); // a moment to see when you set out
-      L = light(W, H, clock, o.town, L); paint(ctx, W, H, clock, L, o, now); o.tell(clock);
+      if (o.deep) burning(ctx, W, H, clock, o, now); else { L = light(W, H, clock, o.town, L); paint(ctx, W, H, clock, L, o, now); }
+      o.tell(clock);
       if (!o.still) requestAnimationFrame(frame);
     };
     frame(began);

@@ -376,7 +376,7 @@
     if (words || long) {
       const again = crossed.has(wp.travel), pace = again ? 0.4 : 0.7, when = $('#veil-when'), all = long ? `${words} ${today()}.` : words; crossed.add(wp.travel); // a road you know needs only a glance
       $('#veil-text').textContent = words; $('#veil-said').textContent = long ? `${today()}.` : ''; $('#veil-more').hidden = false; sky.hidden = when.hidden = !long;
-      const stop = long && SKY.play(sky, { from: Math.max(set, S.clock - 48), to: S.clock, ms: timeFor(all) * pace * 0.66, town: inTown(a) && inTown(b), still: reduced,
+      const stop = long && SKY.play(sky, { from: Math.max(set, S.clock - 48), to: S.clock, ms: timeFor(all) * pace * 0.66, town: inTown(a) && inTown(b), deep: below(a) || below(b), still: reduced,
         moon: (clock) => moonNow({ clock, map: wp.to }).phase, tell: (clock) => { const t = dayPart(clock); if (when.textContent !== t) when.textContent = t; } });
       await reading(all, veil, pace);
       if (stop) stop();
