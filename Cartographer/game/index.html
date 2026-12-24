@@ -179,7 +179,7 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
 .runepad:focus { outline: none; } .runepad:focus-visible { border-color: var(--gum); }
 .panel.rune .tip { min-height: 4.2em; display: grid; align-content: center; } .panel.rune .acts { justify-content: center; }
 .lensview { display: flex; gap: 12px; align-items: center; justify-content: center; width: 100%; } .lensview > div { width: 96px; } .lensview .small { margin: 4px 0 0; } .panel.lens .runepad { width: min(56%, 210px, 32vh); cursor: default; } .panel .lensgoal { position: static; display: block; width: 64px; height: 64px; margin: 0 auto; border: 3px solid #b9a078; border-radius: 4px; }
-.panel.lens { max-width: 560px; } .panel.lens .tip { min-height: 3em; margin: 0; } .acts.lenses { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; } .acts.lenses button { text-align: left; } .acts.lenses small { display: block; font-size: .8em; opacity: .85; white-space: normal; } .acts.lenses button.in { outline: 3px solid var(--gum); outline-offset: -3px; } .acts.lenses button:only-child { grid-column: 1 / -1; text-align: center; }
+.panel.lens { max-width: 560px; } .panel.lens .tip { min-height: 3em; margin: 0; } .acts.lenses { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; } .acts.lenses button { text-align: left; } .acts.lenses small { display: block; font-size: .8em; opacity: .85; white-space: normal; } .acts.lenses button.in { outline: 3px solid var(--gum); outline-offset: -3px; } .panel.cast { max-width: 560px; } .acts.lenses button[aria-pressed="true"]:not(.in) { outline: 3px solid var(--gum); outline-offset: -3px; } .acts.lenses button:only-child { grid-column: 1 / -1; text-align: center; }
 @media (max-height: 470px) { .panel.rune { max-width: 640px; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; } .panel.rune h2 { grid-column: 2; } .panel.rune .runepad { width: min(290px, 62vh, 42vw); grid-column: 1; grid-row: 1 / span 3; } .panel.rune .tip, .panel.rune .acts { grid-column: 2; } .panel.rune .tip { min-height: 3em; } }
 .spell { align-items: center; } .panel .glyph { position: static; width: 40px; height: 40px; flex: none; image-rendering: pixelated; border: 2px solid #b9a078; border-radius: 3px; } .spell > div { flex: 1; }
 .lines { color: var(--dim); display: grid; gap: 2px; }
@@ -379,7 +379,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
   .knob .level { grid-area: 1 / 2; }
   .panel.mapp { inset: auto 0 0 0; width: auto; max-height: 52%; border-radius: 0; border-width: 2px 0 0; padding-bottom: max(10px, var(--safe-b)); }
   .topbar { gap: 6px; }
-  .topbar .tabs { display: grid; grid-template-columns: repeat(6, auto); gap: 4px; }
+  .topbar .tabs { display: grid; grid-template-columns: repeat(var(--tabs, 6), auto); gap: 4px; }
   .topbar .tabs button { padding: 9px 0; text-align: center; font: 17px/1 var(--small); }
   .panel.battle { max-height: 70%; padding: 7px 10px max(9px, var(--safe-b)); gap: 5px; }
   .panel.battle h2 { font-size: 15px; }
@@ -476,5 +476,6 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 <script src="table.js"></script>
 <script src="rune.js"></script>
 <script src="lens.js"></script>
+<script src="magic.js"></script>
 <script src="company.js"></script>
 <script src="engine.js"></script>

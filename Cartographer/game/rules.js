@@ -60,7 +60,7 @@ window.QT_RULES = (() => {
   function fight(def, hero) {
     const f = {
       def, hero, dice: { ...def.dice }, clicks: 0, dropped: false,
-      ez: def.zone, pz: def.start, used: {}, guard: false, edge: false, footing: false, shield: false, dazed: 0, lit: false,
+      ez: def.zone, pz: def.start, used: {}, guard: false, edge: false, footing: false, shield: !!hero.warded, dazed: 0, lit: false,
       moved: false, handled: false, stung: true,
     };
     // Four rules a thing can bring with it, each one line in world.js:
@@ -103,7 +103,8 @@ window.QT_RULES = (() => {
         o.push({ id: 'throw', label: def.throw.label, hint: def.through ? 'It would go straight through' : `${STAT[s]} d${s === 'pro' ? f.pro() : hero.dice.int} against Constitution d${f.dice.con}${edge}` });
       }
       if (f.tricks().length) o.push({ id: 'try', label: 'Try something', hint: 'One idea for each stat. Each works once.' });
-      if (hero.ward && !f.used.ward) o.push({ id: 'ward', label: 'Draw a ward', hint: `Intelligence d${hero.dice.int}, DC 5. If it works, you have advantage on every resistance roll in this fight. You can try once.` });
+      if (hero.spark && (f.used.spark || 0) < 2) o.push({ id: 'spark', label: 'Throw a spark', hint: `${STAT[hero.spark.stat]} d${hero.dice[hero.spark.stat]} against ${STAT[hero.spark.resist]} d${f.dice[hero.spark.resist]}${hero.spark.tier > 0 ? ', with advantage' : hero.spark.tier < 0 ? ', with disadvantage' : ''}. It reaches any zone. You can do it ${f.used.spark ? 'once more' : 'twice'}.` });
+      if (hero.ward && !f.used.ward && !f.shield) o.push({ id: 'ward', label: 'Draw a ward', hint: `Intelligence d${hero.dice.int}, DC 5. If it works, you have advantage on every resistance roll in this fight. You can try once.` });
       if (hero.pal && !f.used.pal) o.push({ id: 'pal', label: `Send in ${hero.pal}`, hint: `Charisma d${hero.dice.cha}, DC 5. ${def.plural ? 'They lose' : 'It loses'} a turn, and your next attack has advantage. You can ask once.` });
       o.push({ id: 'guard', label: 'Defend', hint: 'Advantage on your next resistance roll this round' });
       if (!f.moved) {
@@ -146,6 +147,14 @@ window.QT_RULES = (() => {
         else say = `${a.total} against ${b.total}, a margin of ${margin}. ${band(n)} ${n} click${n > 1 ? 's' : ''}.`;
         out.push({ roll: { la: `Your ${STAT[stat]}`, na: die, a, lb: `${def.short}: Constitution`, nb: f.dice.con, b }, say, hit: n });
         if (n) hurtFoe(n, out);
+        return { events: out, done: true };
+      }
+      if (id === 'spark') { // the small spell: your way's die, against what resists it
+        f.used.spark = (f.used.spark || 0) + 1;
+        const { stat, resist, tier } = hero.spark, a = roll(hero.dice[stat], netMode([tier, hinder(stat)])), b = roll(f.dice[resist]), margin = a.total - b.total, n = clicksFor(margin);
+        if (margin < 0) hero.tokens += 1;
+        out.push({ roll: { la: `Your ${STAT[stat]}`, na: hero.dice[stat], a, lb: `${def.short}: ${STAT[resist]}`, nb: f.dice[resist], b }, hit: Math.max(0, n), say: margin < 0 ? `${a.total} against ${b.total}. The spark goes wide, and you take a Determination Token.` : !n ? `${a.total} against ${b.total}. The spark lands, and goes out.` : `${a.total} against ${b.total}, a margin of ${margin}. The spark lands. ${band(n)} ${n} click${n > 1 ? 's' : ''}.` });
+        if (n > 0) hurtFoe(n, out);
         return { events: out, done: true };
       }
       if (id === 'ward') { // a rune from Penny, drawn on your own sleeve

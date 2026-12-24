@@ -22,6 +22,8 @@ let bad = 0;
 const no = (...a) => { bad++; console.log('  ' + a.join(' ')); };
 // The rest of the game is never run here, so at least see that every file of it can be read.
 for (const f of readdirSync(here).filter((n) => n.endsWith('.js'))) { try { new vm.Script(readFileSync(join(here, f), 'utf8'), { filename: f }); } catch (e) { no(f, 'will not start:', e.message); } }
+// Two functions with one name at the same depth: the second quietly takes the place of the first.
+{ const seen = new Set(); for (const [, f] of readFileSync(join(here, 'engine.js'), 'utf8').matchAll(/^  (?:async )?function (\w+)/gm)) { if (seen.has(f)) no('engine.js has two functions called', f); seen.add(f); } }
 const AROUND = [[0, 1], [1, 0], [0, -1], [-1, 0]];
 const xy = (k) => k.split(',').map(Number);
 const warps = Object.values(W.maps).flatMap((m) => Object.values(m.warps || {}));

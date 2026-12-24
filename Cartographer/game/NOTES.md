@@ -87,6 +87,10 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
 - That Tommy Two Cheeks is at the last farm, that he writes instead of talking, and his
   letter to the Don. That he travels with the party, and reports back, is canon. The
   letter tells the Don nothing.
+- The six small spells, what they do, who teaches them, and what a clause does. That
+  there are three ways to do magic, what each one rolls, which schools suit it, and what
+  the moon's sign does to a cast are the table's own rules. That the Red Lady will be
+  somebody else's patron, besides Iter's, is made up.
 - What is down the Well.
 - Using a cargo car as a bridge, and all three ways to get one. Rivet, Errata,
   the doorman, and the assistant mapmaker.

@@ -5295,8 +5295,11 @@ window.QT_WORLD = (() => {
 
   // ------------------------------------------------------------ the Board
   const flyers = [
+    { id: 'spells', quest: 'spells', when: (S) => S.flags.bridged, mark: ['college', 'candywood'], learn: ['runes', 'redlady'], title: 'YOU, TOO, COULD DO MAGIC', from: 'The six schools of the College of Mages, jointly, after some argument',
+      body: 'Every school will teach one small spell to any member of the public who can already do a bit. There are three ways to do a bit. You can understand it: see Penny, in Abjuration. You can overwhelm it: see Jeff, in the long hall. You can ask somebody for it. We don\'t know who you\'d see about that. People come back from the candy forest talking about a woman in red.',
+      tag: 'New for the game', note: 'The three ways, and what each one rolls, are canon (Lore/Magic System.md), and so is the Red Lady. The six small spells are made up. Casting is something that anybody can learn, whatever they are.' },
     { id: 'depart', quest: 'depart', when: (S) => S.flags.bridged, mark: ['college', 'camp'], learn: ['dean', 'lenses'], title: 'HELP WANTED, WITH A DEPARTMENT', from: 'Alistrassa, Underdean of Karmic Restoration, the College (away)',
-      body: 'I have six weeks to build a department, and I am not there. Penny, in Abjuration, has my list. It is a short list. There is no danger, except from the stairs. Please do not touch the lenses in the drawer, unless you are going to be careful.',
+      body: 'I have six weeks to build a department, and I am not there. My list is on the back of this, and Penny, in Abjuration, has a copy. It is a short list. There is no danger, except from the stairs. Please do not touch the lenses in the drawer, unless you are going to be careful.',
       tag: 'New for the game', note: 'It\'s canon that Alistrassa is an underdean, and has six weeks to build a department from nothing (Session Nine). The list is made up. Whether the Dean gives her a seal, so that she can hire somebody, is for the table to find out.' },
     { id: 'overdue', quest: 'overdue', when: (S) => S.flags.bridged, mark: ['college', 'camp'], learn: ['snarfa'], title: 'OVERDUE', from: 'Jeremy, a librarian, the public reading room, the College',
       body: 'Four of our books are late. Two of the people who have them are no use to me: one\'s asleep, and one\'s left the City. Somebody go and get them. I\'m not asking nicely. I\'m not asking at all. It says so on the card.',
@@ -5360,6 +5363,12 @@ window.QT_WORLD = (() => {
   const shops = { general: { name: 'The General Store', stock: ['map', 'lantern', 'sunglasses'], faction: 'merchants', haggle: 'lantern', haggleDC: 9 } };
 
   const quests = {
+    spells: { name: 'Six small spells', stages: [
+      '',
+      'There are three ways to do magic, and you can only choose one. To understand it, ask Penny, in Abjuration. To overwhelm it, ask Jeff, in the long hall. To ask for it, find the pale mushrooms at the south-east end of the candy forest, on the East Line.',
+      'You can do magic. Every school at the College has one small spell that it\'ll teach you. Ask Penny in Abjuration, Fillibus in the Conjuration arena, Lartha in Divination, Tim Aboul in the Restoration clinic, Jeff in the long hall, and Muriel in Transmutation. The Magic page of your Sheet shows which ones you know.',
+      'Done. You know all six of the small spells.',
+    ] },
     tommy: { name: 'Nothing to report', stages: [
       '',
       'The Don is waiting for a letter from Tommy Two Cheeks. Tommy travels with the party, and he sends reports home. Find him by the lane at the last farm, on the Forest road, east of the City.',
@@ -5546,7 +5555,7 @@ window.QT_WORLD = (() => {
   const same = (place, n) => ['', ...Array(n).fill(place), ''];
   const leads = {
     chit: same('college', 4), dragon: same('college', 3), damp: same('college', 10), bouts: same('college', 1), pot: same('college', 3),
-    floor: same('hamlet', 3), figures: same('college', 2), depart: same('college', 4), tommy: ['', 'lastfarm', 'oldest', ''], ices: same('seaside', 2),
+    floor: same('hamlet', 3), figures: same('college', 2), depart: same('college', 4), tommy: ['', 'lastfarm', 'oldest', ''], spells: ['', (S) => ['college', 'candywood'], 'college', ''], ices: same('seaside', 2),
     overdue: ['', (S) => [!S.flags['book:harmonics'] && 'camp', !(S.flags['book:waves'] && S.flags['book:keel'] && S.flags['book:lost']) && 'college'], 'college', ''],
     piano: same('well', 1),
     hours: ['', (S) => [!(S.flags['saw:blink'] && S.flags['saw:bambi']) && 'bills', !S.flags['saw:mrsmillbank'] && 'manor'], 'depot', ''],
@@ -6491,6 +6500,99 @@ window.QT_WORLD = (() => {
   // What somebody can also be asked, in the menu that has "Ask about...": mostly parts of jobs that began somewhere else.
   const seen = ['blink', 'bambi', 'mrsmillbank'], saw = (k) => ({ do: (S, api) => { S.flags['saw:' + k] = true; if (seen.every((x) => S.flags['saw:' + x])) api.setQuest('hours', 2); } });
   const moonAsk = (k, ...then) => ({ label: 'Did you see the moon stand still, in October?', if: (S) => S.quests.hours === 1 && !S.flags['saw:' + k], leave: true, then: [...then, saw(k)] });
+  /*
+   * The words for magic.js. `ways` is what it looks like when you cast; `spells` is what happens at a person, at a thing, or at nothing;
+   * `clause` is what each addition says; `at` is for the people and things that answer in their own way, by id or by `use`.
+   * Everything here is made up, except the three ways themselves, and what each of them feels like (Lore/Magic System.md).
+   * In a spell, `t` is { name, plus }: who or what it was cast at, and whether there was a clause.
+   */
+  const today = (S) => Math.floor(S.clock / 24), firstToday = (S, k) => { if (S.flags[k] === today(S)) return false; S.flags[k] = today(S); return true; };
+  const NONSENSE = ['a leaf into a moth. It\'s a brown one, and it looks surprised', 'a pebble into a smaller pebble. It\'s harder than it sounds', 'a feather into a spoon', 'a bit of fluff into a bit of better fluff', 'a twig into a pencil. It still has a bud on it', 'your own shadow into somebody taller'];
+  const magic = {
+    ways: {
+      derived: { name: 'Understanding it', made: true, text: 'You know how a spell is put together, so you put it together. You roll Intelligence.',
+        miss: 'You get one line of it wrong. The ink thinks about it, and then it slides off and makes a small blue puddle.',
+        how: { ward: 'You draw it in the air with one finger, all the way round, and shut the door at the end.', fetch: 'You work out where you are, and where it is, and then you cross out the part in between.', notice: 'You write down a question, very small, and then you read the answer.', mend: 'You draw the break as it was before it was a break.', spark: 'You write out a very short sentence about heat. It gets to the full stop, and catches.', turn: 'You find the part of it that says what it is, and you change one letter.' } },
+      innate: { name: 'Overwhelming it', made: true, text: 'You feel something, and you let it out. You roll Prowess.',
+        miss: 'You let go of it too soon. It goes off somewhere behind you, and there\'s a smell of burnt hair.',
+        how: { ward: 'You think NO, as hard as you can. The air in front of you gets the message.', fetch: 'You want it. You want it so much that the room leans.', notice: 'You stop thinking, and look. Things that matter are louder.', mend: 'You\'re so sorry for it that it\'s embarrassed, and it pulls itself together.', spark: 'You think about something that made you furious. Your fingers light up.', turn: 'You stare at it until it isn\'t sure of itself.' } },
+      gifted: { name: 'Asking for it', made: true, text: 'You ask the Red Lady, and she decides. You roll Charisma.',
+        miss: 'You ask, and nobody answers. It isn\'t a no. She\'s busy, or she\'s worrying about somebody.',
+        how: { ward: 'You ask for a bit of shelter. For a moment, there\'s a wide red hat between you and everything else.', fetch: 'You say please. Something small and pale grows up out of the floor, passes it to you, and goes back down.', notice: 'You ask what you\'ve missed. Something turns your chin, very gently, the right way.', mend: 'You ask, quite quietly, if somebody could help. Fine white threads come up, and take hold of both sides.', spark: 'You ask if you could borrow a light. You get one, and a feeling that you\'re to bring it back.', turn: 'You ask if it would mind being something else. There\'s a pause, while somebody checks with it.' } },
+    },
+    clauses: {
+      who: { name: 'Add: but only for whoever needs it', text: 'A clause about who.' },
+      when: { name: 'Add: and not until it\'s needed', text: 'A clause about when.' },
+      all: { name: 'Add: and everything like it', text: 'A clause about how many.' },
+    },
+    spells: {
+      ward: { name: 'Ward', rune: 'ward', text: 'It keeps harm out of one small place. If there\'s nothing in front of you, you cast it on yourself, and it\'ll still be there if you get into a fight today.',
+        person: (S, api, t) => [{ who: '', say: `For a minute or so, nothing bad can get to ${t.name}. Their shoulders come down a little. They don't know why.` }],
+        thing: () => [{ who: '', say: 'It\'s safe now. It won\'t be dropped, or rained on, or sat on, until tomorrow at the earliest.' }],
+        air: (S) => [{ do: () => { S.flags.warded = S.clock + (S.flags.castPlus ? 72 : 24); } }, { who: '', say: 'You\'ve got a ward on you now. It feels like having a coat on. If you get into a fight before it wears off, you\'ll start behind it.' }],
+        clause: { who: 'It lets friends in. You can tell, because a draught comes through it, and the draught\'s a friendly one.', when: 'It folds itself up small, and waits. It\'ll keep for days like that.', all: 'It goes on going round. Everybody within ten feet has a little of it.' } },
+      fetch: { name: 'Fetch', text: 'It brings you something small, from somewhere that you can\'t reach. If there\'s nothing in front of you, it finds something that\'s been lost.',
+        person: (S, api, t) => [{ who: '', say: `Something small jumps out of a pocket and into your hand. It's a button. It belongs to ${t.name}, and you give it back.` }],
+        thing: () => [{ who: '', say: 'It comes the width of a finger towards you. Then it remembers how heavy it is, and stops.' }],
+        air: (S, api) => (firstToday(S, `fetch:${S.map}`) ? [{ who: '', say: S.flags.castPlus ? 'Coins come rolling out of every crack, one after another, and fall over in a row by your foot. They\'ve all been lost for years.' : 'Two or three coins roll out of a crack, and fall over by your foot. They\'ve been lost for years.' }, { do: () => api.earn(S.flags.castPlus ? 24 : 12) }] : [{ who: '', say: 'You get a dead leaf, and then you get the same leaf again. There\'s nothing else lost here today.' }]),
+        clause: { who: 'It goes past two things that somebody would miss, and brings you the one that nobody will.', when: 'It waits politely until you\'ve got a hand free.', all: 'It brings its friends.' } },
+      notice: { name: 'Notice', text: 'It shows you what matters. Cast it at a person to find out what they\'d like to be asked. Cast it anywhere else, and everything worth looking at will shine for a while.',
+        person: (S, api, t) => { const q = api.unasked(); return [{ who: '', say: q.length ? `${t.name} would like to be asked about ${q.map((k) => `"${k}"`).join(', or ')}. It's on the tip of their tongue.` : `You've already asked ${t.name} about everything that you could think of. They liked it. Hardly anybody asks.` }]; },
+        thing: (S, api) => [{ do: () => api.glow(S.flags.castPlus ? 60 : 20) }, { who: '', say: 'You look at it, and it gets clearer, and so does everything else. Everything here that\'s worth a look has a bright edge to it.' }],
+        air: (S, api) => [{ do: () => api.glow(S.flags.castPlus ? 60 : 20) }, { who: '', say: 'Everything here that\'s worth a look has a bright edge to it. It won\'t last very long.' }],
+        clause: { who: 'It leaves out anything that somebody would rather you didn\'t see.', when: 'It takes its time, so it lasts a good deal longer.', all: 'It goes on noticing things long after you\'ve stopped.' } },
+      mend: { name: 'Mend', rune: 'mend', text: 'It puts a small thing back as it was. If there\'s nothing in front of you, you cast it on yourself, and once a day it\'ll mend a little of what hurts.',
+        person: (S, api, t) => [{ who: '', say: `A hem goes up, a loose thread goes in, and a button that ${t.name} had given up on sews itself back on.` }],
+        thing: () => [{ who: '', say: 'A scratch closes, and a corner goes back to being a corner. It looks a year younger.' }],
+        air: (S, api) => (S.health === 0 ? [{ who: '', say: 'It looks you over, and can\'t find anything wrong with you. It does your bootlaces.' }] : firstToday(S, 'mendDay') ? [{ do: () => api.heal(S.flags.castPlus ? 2 : 1) }, { who: '', say: 'It hurts, and then it itches, and then it\'s better than it was.' }] : [{ who: '', say: 'You\'ve had your mending for today. The rest has to be done with sleep.' }]),
+        clause: { who: 'It sees to the part that hurts most, and leaves the parts that are only sulking.', when: 'It leaves a little of itself behind, in case.', all: 'It does the other scratches, too, including the one that you were fond of.' } },
+      spark: { name: 'Spark', text: 'It makes a spark at the ends of your fingers. If there\'s nothing in front of you, you get a small light to carry. You can also throw it at something, in a fight.',
+        person: (S, api, t) => [{ who: '', say: `A very small spark lands on ${t.name}'s sleeve. You both watch it go out. You say sorry.` }],
+        thing: () => [{ who: '', say: 'It gets nicely warm. It doesn\'t catch fire. You\'re nearly sure that it doesn\'t catch fire.' }],
+        air: (S) => [{ do: () => { S.flags.runeLight = Math.max(S.flags.runeLight || 0, S.clock + (S.flags.castPlus ? 12 : 4)); } }, { who: '', say: 'A light the size of a hazelnut hangs over your shoulder. It\'ll see you through the next few hours.' }],
+        clause: { who: 'It\'s warm for you, and not for anybody\'s eyebrows.', when: 'It goes to sleep, and it\'ll wake up when it gets dark.', all: 'There are six of them, and they\'re holding hands.' } },
+      turn: { name: 'Turn', text: 'It turns one small thing into another, for about a minute.',
+        person: (S, api, t) => [{ who: '', say: `Something that ${t.name} is wearing turns into a cabbage leaf, and then it turns back. You both decide not to mention it.` }],
+        thing: () => [{ who: '', say: 'For about a minute, it\'s made of gingerbread. Then it isn\'t, but it still smells of it.' }],
+        air: (S) => { S.flags.turned = (S.flags.turned || 0) + 1; return [{ who: '', say: `You turn ${NONSENSE[S.flags.turned % NONSENSE.length]}.` }]; },
+        clause: { who: 'It asks first. The answer\'s yes.', when: 'It\'ll do it once more, on its own, when nobody\'s looking.', all: 'So does the one next to it, and the one next to that.' } },
+    },
+    at: {
+      shelfgap: { fetch: (S) => (S.quests.overdue === 1 && !S.flags['book:lost'] ? [{ who: '', say: 'There\'s a scraping noise, a long way down the gap. Then HOW TO GET LOST comes out of it like a cork, with four quills and a slipper behind it.' }, book('lost', 'back')] : [{ who: '', say: 'You get a quill, and a good deal of dust.' }]) },
+      olddesk: { mend: () => [{ who: '', say: 'The spell goes along the last line of the ledger until it gets to the splatter. It goes carefully round the splatter. Some things aren\'t broken. They\'re only finished.' }] },
+      snarfa: { mend: () => [{ who: '', say: 'The spell looks for a break, and it can\'t find one. He isn\'t broken. He\'s only a very long way down. It tucks the blanket in, and stops.' }],
+        ward: (S, api) => [{ who: '', say: 'The smoke over the bed stops. It makes your ward, exactly, line for line, and hangs it over the bed-head. He\'s fast asleep, and he\'s marking your work.' }, ...(S.flags.snarfaWard ? [] : [{ do: () => { S.flags.snarfaWard = true; api.token('You put a ward over Snarfa.'); } }])] },
+      dragoncrate: { notice: () => [{ who: '', say: 'The spell looks at the crate for a very long time. Then it looks at you, and it won\'t say.' }], spark: () => [{ who: '', say: 'The spark goes in between two of the slats. After a moment, it\'s blown out.' }] },
+      squirreltree: { fetch: (S) => [{ who: '', say: `A squirrel lands in your hands, looking furious. It gives you a nut, as if that had been the plan, and goes home.${S.flags.squirrel ? ` ${S.flags.squirrel} doesn't look at you for some time.` : ''}` }] },
+      specwall: { fetch: () => [{ who: '', say: 'Forty pairs of spectacles all lean towards you at once, and look at you. You put your hand down.' }] },
+      jeremy: { turn: () => [{ who: '', say: 'For one second, Jeremy\'s frown turns into a smile. He puts both hands to his face. It\'s gone by the time they get there.' }, { say: 'I felt that. Don\'t EVER do that again.' }] },
+      munge: { turn: (S, api) => [{ who: '', say: 'The blunderbuss turns into a bunch of flowers. Munge holds it a long way away from him. Then he holds it a bit closer.' }, { say: 'Can it stay like that?' }, { who: '', say: 'It can\'t. But he had it for a whole minute, and he keeps one petal.' }, ...(S.flags.mungeFlowers ? [] : [{ do: () => { S.flags.mungeFlowers = true; api.token('You gave Munge a minute off.'); } }])] },
+      brow: { mend: () => [{ who: '', say: 'One eyebrow comes back. It\'s a very good one. The other one\'s thinking about it.' }, { say: 'Is it back? Which one? Don\'t tell me. No, tell me.' }], spark: () => [{ who: '', say: 'You raise one finger, and the student is on the other side of the room.' }] },
+      ra: { spark: () => [{ say: 'Oh, that\'s ADORABLE. Do it again! Look at it! It thinks that it\'s me!', mood: 'pleased' }], ward: () => [{ say: 'Is that for me? Nobody ever makes ME one. I\'ll stand behind it. ... It\'s melted. It was a lovely thought.' }] },
+      redlady: { ward: () => [{ say: 'You\'re asking me for a ward, so that you can put it on me. That\'s the nicest thing to happen in this field all week.' }], mend: () => [{ say: 'No. It isn\'t that sort of broken. But thank you for looking.' }] },
+      jeff: { spark: () => [{ say: 'YES! That was a FEELING! I felt that from HERE! What was it? Was it breakfast?', mood: 'pleased' }] },
+      penny: { ward: () => [{ who: '', say: 'Penny looks at your ward from the front, and then she goes round and looks at it from the back.' }, { say: 'You shut the door properly! Nobody shuts the door!', mood: 'pleased' }] },
+      dunnage: { mend: () => [{ who: '', say: 'You mend the bucket. It hadn\'t been holding anything for months, and now it could.' }, { say: 'Well, now I\'ll have to find something to put in it.' }] },
+      ziggy: { ward: () => [{ say: 'What\'s that? Is it a wall? I can\'t stand still behind a WALL! I can hardly stand still in FRONT of one!' }] },
+      slomo: { spark: () => [{ who: '', say: 'A spark lands on Slo Mo\'s sleeve. A good while later, he looks down at it.' }, { say: 'Ow.' }] },
+      eustace: { turn: () => [{ who: '', say: 'You turn his pencil into a carrot. He watches it turn back, with tears in his eyes.' }, { say: 'It went BOTH WAYS! Did you see the join? There WASN\'T a join!', mood: 'pleased' }] },
+      doorman: { fetch: () => [{ who: '', say: 'His hat lands in your hands. He looks at the hat, and he looks at you. You put it back. You have to stand on your toes.' }] },
+      kathy: { spark: () => [{ who: '', say: 'You light one of Kathy\'s candles from across the table. She turns the candlestick round, so that you can see its best side.' }] },
+      carver: { mend: () => [{ who: '', say: 'You mend a chip in his chisel. He tries the edge on his thumb.' }, { say: 'That chip was from an R, in the spring. I was sort of keeping it. No, it\'s better. Thanks.' }] },
+      lastfarmer: { notice: () => [{ who: '', say: 'You look at him, and the spell shows you what matters to him. It\'s the lane, in the direction of the lake. He hasn\'t taken his eyes off it.' }] },
+      goosefriend: { ward: () => [{ who: '', say: 'You put a ward round the giant goose. She steps through it, and eats it.' }] },
+    },
+  };
+  // Who teaches which, once you have a way of your own. Each of them has something to say about how you do it.
+  const lesson = (id, first, by, label) => ({ label: label || `Teach me your small spell. (${magic.spells[id].name})`, if: (S) => S.quests.spells === 2 && !S.flags[`spell:${id}`], leave: true, then: [
+    ...first, (S) => [].concat(by[S.flags.way]),
+    { do: (S, api) => { S.flags[`spell:${id}`] = true; api.learned(id); const n = Object.keys(magic.spells).filter((k) => S.flags[`spell:${k}`]).length; if (n === 6) { api.setQuest('spells', 3); api.token('You know all six of the small spells.'); } } },
+  ] });
+  const WAYDICE = { derived: ['int', 'Intelligence', 'If you understand it'], innate: ['pro', 'Prowess', 'If you overwhelm it'], gifted: ['cha', 'Charisma', 'If you ask for it'] };
+  const way = (id, steps) => [(S) => Object.keys(WAYDICE).sort((a, b) => (b === id) - (a === id)).map((k) => WAYDICE[k]).map(([stat, name, how], n) => ({ who: '', say: `${n ? `${how}, you roll ${name} instead, and yours is` : `${how}, you roll ${name}, and yours is`} a d${S.dice[stat]}.` })), { menu: [
+    { label: 'Yes. This is my way of doing it. (You can only choose one)', leave: true, then: [{ do: (S, api) => { S.flags.way = id; if (!S.quests.spells) api.setQuest('spells', 1); api.setQuest('spells', 2); } }, ...steps] },
+    { label: 'I\'d like to think about it.', leave: true, then: [{ who: '', say: 'You don\'t have to decide today. There are two other ways to do magic, and you can only choose one of the three.' }] },
+  ] }];
   const asides = {
     don: [{ label: 'Give him the letter from Tommy.', if: (S) => S.quests.tommy === 2, leave: true, then: [(S) => [
       ...(S.flags.tommyRead ? [{ who: '', say: 'The Don looks at the boiled sweet on the back of the letter. It isn\'t quite where Tommy put it. He looks at you, and he does not say anything about it.', made: true }] : []),
@@ -6506,7 +6608,18 @@ window.QT_WORLD = (() => {
       { do: (S, api) => { api.give('rasice'); api.reach('ices', 2); } },
     ] }],
     penny: [
-      { label: 'I\'m here about Alistrassa\'s list.', if: (S) => !S.quests.depart, leave: true, then: [
+      { label: 'Could you teach me to do magic?', if: (S) => !S.flags.way, then: [(S) => (!S.flags['rune:light'] ? [
+        { say: 'I\'d love to! You should learn one rune first, though, to see if you like it. Ask Mr Dunnage about the library upstairs. There\'s a lamp up there that you can practise on.', made: true },
+      ] : [
+        { say: 'You\'ve already drawn a rune, and it worked. So you know my way. You find out how a thing\'s put together, and then you put it together. If you understand it, you can do it.', src: 'Lore/Magic System.md' },
+        { say: 'It isn\'t the only way. Jeff just FEELS things at it. And there are people who ask somebody, and that works, too. Nobody here can explain that. It makes the professors go quiet.', made: true },
+        ...way('derived', [{ say: 'Oh, good! Then you\'re a wizard. You\'re quite a small one, but so am I. There\'s one little spell in every school that they\'ll teach to anybody. I\'ve got the first one here.', mood: 'pleased' }]),
+      ])] },
+      lesson('ward', [{ say: 'This is the small ward. It\'s for one door, or one person, or one sandwich.', made: true }], {
+        derived: { say: 'You\'ve drawn a big one already, so this will be easy. It\'s the same shape, but it\'s got less to say.' },
+        innate: { say: 'You\'re going to do it by FEELING it? All right. Um. Think of something that you don\'t want to happen. ... Oh! It worked! That isn\'t how it works!' },
+        gifted: { say: 'So you just ask? And she says yes? And that\'s a ward? I\'ve got a whole folder on this.' } }),
+      { label: 'I\'m here about Alistrassa\'s list.', if: (S) => !S.quests.depart || (S.quests.depart === 1 && !S.items.deptlist), leave: true, then: [
         { say: 'Oh, good! She left it with me, and I\'ve got exams. She\'s an underdean now. She\'s got six weeks to make a whole department, and at the moment it\'s one room, and somebody died in it.', src: 'Sessions/Session Nine.md', learn: ['dean', 'lenses'] },
         { do: (S, api) => { api.give('deptlist'); api.setQuest('depart', 1); } },
         { say: 'It\'s a desk, a chair, and a sign for the door. You\'ll need Dean Alistair to sign for the desk. He\'s at the top of the Restoration spire, and you have to get past Dartha first.', made: true },
@@ -6575,7 +6688,10 @@ window.QT_WORLD = (() => {
       { say: 'It\'s a very OPEN-MINDED chair!' },
       { do: (S, api) => api.give('deptchair') }, dept('deptChair', 'labs'),
     ] }],
-    lartha: [{ label: 'I need a chair.', if: (S) => S.quests.depart === 2 && !S.flags.deptChair, leave: true, then: [
+    lartha: [lesson('notice', [{ say: 'I\'ve written this out for you already. It\'s the small seeing. It shows you whatever\'s worth looking at. Most people find that there\'s more of it than they thought.', made: true }], {
+      derived: { say: 'You put the question on this line, and the answer comes up underneath. Don\'t write the answer yourself. People do.' },
+      innate: { say: 'You won\'t need the paper. Just stop talking to yourself in there for a moment. ... There. That was all that was in the way.' },
+      gifted: { say: 'You\'ll be told what you\'re looking for, but not always by when. I have the same trouble with my sister.' } }), { label: 'I need a chair.', if: (S) => S.quests.depart === 2 && !S.flags.deptChair, leave: true, then: [
       { say: 'It\'s behind you. I put it out for you on Tuesday.', made: true },
       { who: '', say: 'There\'s a chair behind you. There\'s a label tied to it, in a sealed envelope.' },
       { say: 'The label has the name of the person who\'s going to sit in it. Please don\'t open it. If I told people that sort of thing, they\'d only try to be early.' },
@@ -6587,6 +6703,38 @@ window.QT_WORLD = (() => {
       { do: (S) => { S.flags.ellisNo = true; } },
       { say: 'You keep it. If anybody ever tells you that I don\'t make mistakes, you can show them.' },
     ] }],
+    jeff: [
+      { label: 'Could you teach me to do magic?', if: (S) => !S.flags.way, then: [
+        { say: 'You don\'t learn it! You\'ve GOT it! You feel something, and you let it out, and it\'s fire! Or it\'s something else! It\'s mostly fire!', src: 'Lore/Magic System.md' },
+        { say: 'What did you have for breakfast? No, doesn\'t matter! Think about the last time that you were really, really cross! Now hold your hand away from your face!', made: true },
+        { who: '', say: 'You think about it. There\'s a pop. For a moment, every finger on your hand has a small flame on it, like a cake.', fx: 'crackle' },
+        ...way('innate', [{ say: 'THAT\'S IT! You\'re a sorcerer! There isn\'t a certificate! Go round the other schools, they\'ve all got one little spell that they\'ll show you! They\'ll tell you to read something! Don\'t!', made: true, mood: 'pleased' }]),
+      ] },
+      lesson('spark', [{ say: 'The spark! It\'s the best one! It\'s the first thing that anybody ever did!', made: true }], {
+        derived: { say: 'You want to write it DOWN? Okay! Wow! Write it down fast, though, because it\'s fire!' },
+        innate: { say: 'You did it already! With the fingers! Now do it with just one finger, and don\'t shout! ... You can shout a bit!' },
+        gifted: { say: 'You ask for it? And somebody just GIVES you it? That\'s so KIND! I never thought of asking!' } }),
+    ],
+    redlady: [
+      { label: 'Could you teach me to do magic?', if: (S) => !S.flags.way, then: [
+        { say: 'I can\'t teach it. But you could ask me for things, and I could say yes. That\'s all that it is. You don\'t have to understand it, and you don\'t have to be strong. You have to be able to ask.', src: 'Lore/Magic System.md' },
+        { say: 'I won\'t always answer. I\'m not at my best. And I\'m not going to ask you for your soul, or anything like that. I\'d like you to be kind to somebody, now and then, when I\'m not looking.', made: true },
+        ...way('gifted', [{ who: '', say: 'She takes your hand, and holds it for a moment. When she lets go, there\'s a dot of red in the middle of your palm, no bigger than a ladybird. It fades, but not altogether.', made: true },
+          { say: 'There. Now I\'ll know that it\'s you. The schools at that College each have one small spell that they give away. Go and collect them. They\'ll be very confused by you.' }]),
+      ] },
+    ],
+    fillibus: [lesson('fetch', [{ say: 'A little fetching charm, darling. You point at what you want, and you have it. I use it for biscuits.', made: true }], {
+      derived: { say: 'You\'ll want to work out the distance. Do, darling. By the time you\'ve finished, I\'ll have had the biscuit.' },
+      innate: { say: 'You\'re an Evocation sort of person, aren\'t you? Then WANT it, darling. But only a little. I\'ve seen somebody want a piano.' },
+      gifted: { say: 'You ask nicely, and it comes? Darling, that\'s conjuring. That\'s what it\'s always been. Don\'t tell the others.' } })],
+    tim: [lesson('mend', [{ say: 'I\'ve got one that\'s good for buttons, bruises and teapots. It isn\'t any good for people who won\'t rest. Nothing is.', src: 'NPC Sheets/Tim Aboul.md' }], {
+      derived: { say: 'You\'ll find that it\'s fiddly. You need to know how it was before. With people, I find it helps to ask them.' },
+      innate: { say: 'Gently. Whatever you\'re feeling at it, feel half as much. ... Yes. That\'s got it. And you\'ve ironed my coat.' },
+      gifted: { say: 'You\'ll be good at this. Asking for help is most of it. It\'s the part that my patients never manage.' } })],
+    muriel: [lesson('turn', [{ say: 'Transmutation\'s small spell turns one thing into another, for a minute. It has to be about the same size, or somebody has to pay the difference.', made: true }], {
+      derived: { say: 'You\'ll like this one. It\'s mostly bookkeeping. Find out what it is, change one part of that, and write down what you did.' },
+      innate: { say: 'Please don\'t stare at it like that. ... It\'s a turnip now. I don\'t know how you did that. I\'d rather that you didn\'t tell Eustace.' },
+      gifted: { say: 'You asked the CUP? And it agreed? I\'ll have to sit down. I\'ve been forcing them.' } })],
     jeremy: [
       { label: 'I\'ll find your overdue books.', if: (S) => !S.quests.overdue, leave: true, then: [{ do: (S, api) => api.setQuest('overdue', 1) },
         { say: 'You will? Four of them. Write this down. Alistrassa\'s got ASPECTUAL HARMONICS, and she\'s taken it camping. Snarfa\'s got THE THEORY OF WAVES. He\'s asleep in the clinic, which is no excuse.', made: true, mark: ['camp'], learn: ['snarfa'] },
@@ -6664,5 +6812,5 @@ window.QT_WORLD = (() => {
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, haul, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, asides, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, haul, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
 })();

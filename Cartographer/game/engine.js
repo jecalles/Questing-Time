@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, LENS = window.QT_LENS, RUNE = window.QT_RUNE, COMPANY = window.QT_COMPANY, STEP = window.QT_STEP, HAUL = window.QT_HAUL;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, LENS = window.QT_LENS, MAGIC = window.QT_MAGIC, RUNE = window.QT_RUNE, COMPANY = window.QT_COMPANY, STEP = window.QT_STEP, HAUL = window.QT_HAUL;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   /** The dark, until art.js has its own: flat, with plain round holes in it. */
@@ -473,6 +473,11 @@
     things.sort((a, b) => a.y - b.y);
     for (const th of things) th.draw();
     for (const [dx, dy, name] of over) ctx.drawImage(art[name], dx, dy);
+    if (performance.now() < glowing) { // the Notice spell
+      const star = (sx, sy, k) => { const on = reduced ? 1 : Math.sin(t / 170 + k) * 0.5 + 0.5, r = on > 0.5 ? 4 : 3; for (const [col, b] of [['#6a3a12', 1], ['#ffd23a', 0]]) { R(ctx, sx - r - b, sy - b, r * 2 + 1 + b * 2, 1 + b * 2, col); R(ctx, sx - b, sy - r - b, 1 + b * 2, r * 2 + 1 + b * 2, col); R(ctx, sx - 1 - b, sy - 1 - b, 3 + b * 2, 3 + b * 2, col); } R(ctx, sx - 1, sy - 1, 3, 3, '#fffbe0'); };
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = cell(m, x, y); if (c && c.use && !gone(c)) star(x * TS - cx + 8, y * TS - cy + 3, x * 3 + y); }
+      for (const n of m.npcs) if (here(n)) star(n.x * TS - cx + 8, n.y * TS - cy - 12, n.x * 5 + n.y);
+    }
     drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, night: CHART.isNight(S.clock), hour: S.clock % 24, weather: weatherNow(), home: homes(m) });
     drawDark(m, cx, cy, t);
     if (inRing) drawBag(cx, cy);
@@ -672,7 +677,7 @@
         add(dc === spec.dc ? `${f.name} are ${TIERS[tier]} toward you. The DC stays ${dc}.` : `${f.name} are ${TIERS[tier]} toward you. DC ${spec.dc} becomes ${dc}.`);
       }
       if (fibber) add('Trickster: this is a lie, so you have advantage.');
-      if (spec.bonus && !auto) add(`Your rune adds ${spec.bonus} to the roll.`);
+      if (spec.bonus && !auto) add(`${spec.why || 'Your rune'} adds ${spec.bonus} to the roll.`);
       if (pal && !auto) add(`${S.flags.squirrel} ${spec.pal}. That adds ${pal} to the roll.`);
       if (md) add(md > 0 ? 'Rolled with advantage.' : 'Rolled with disadvantage.');
       else if (fibber) add('Something else is against you, so this is an ordinary roll.');
@@ -765,7 +770,7 @@
       api.give(id);
       return [{ who: '', say: `You buy the ${W.items[id].name}.` }];
     },
-    rest() { if (S.health <= 2) S.health = 0; S.clock = CHART.morning(S.clock); goIn(); SND.fx('sleep'); drawMoonChip(); refreshHud(); },
+    rest() { S.flags.slots = 0; if (S.health <= 2) S.health = 0; S.clock = CHART.morning(S.clock); goIn(); SND.fx('sleep'); drawMoonChip(); refreshHud(); },
     night: () => CHART.isNight(S.clock),
     hour: () => S.clock % 24,
     heal(n) { S.health = Math.max(0, S.health - n); refreshHud(); },
@@ -791,6 +796,12 @@
     runeLit: () => runeLit(),
     /** Play a song on a piano with so many keys. The ones that are gone are always the same ones. */
     song(keys, key = 'pianokey') { W.haul.song.forEach((n, i) => { if (n !== null) setTimeout(() => SND.fx(hash(`key ${n}`) % HAUL.KEYS < keys ? key : 'pianothunk', 0.9, 2 ** (n / 12)), i * 230); }); },
+    /** Everything worth looking at has a bright edge to it, for so many seconds. */
+    glow(secs) { glowing = performance.now() + secs * 1000; },
+    /** Up to three things that whoever you are casting at could tell you, and you have not asked. */
+    unasked: () => { const n = target && target.npc, a = (n && n.about) || {}; return Object.keys(a).filter((k) => (S.known[k] || S.marks[k]) && !S.heard[`${n.id}:${k}`]).slice(0, 3).map(subject); },
+    /** You have been taught a spell. */
+    learned(id) { SND.fx('shimmer'); toast(`You can cast ${W.magic.spells[id].name}. It's on the Magic page of your Sheet.`); },
     /** Night Vision: no lamp needed. */
     sees: () => seesInDark(),
     /** The night goes by, and mends nothing. */
@@ -900,6 +911,52 @@
     if (spec.lesson) return { ...r, pass: true };
     return { ...r, ...await check({ stat: 'int', dc: spec.dc, label: spec.label, planned: true, bonus: r.bonus, once: spec.once }) };
   }
+  // ---------------------------------------------------------------- magic
+  // magic.js knows how hard a spell is. What it looks like, and what it does, is `magic` in world.js.
+  let glowing = 0, target = null;
+  const canCast = (id) => !!S.flags.way && !!S.flags[`spell:${id}`], spellIds = () => Object.keys(W.magic.spells).filter(canCast);
+  const nightMoon = () => (CHART.isNight(S.clock) ? moonNow() : null), slotsLeft = () => MAGIC.SLOTS - (S.flags.slots || 0);
+  /** Who or what is in front of you. */
+  function inFront() {
+    const fx = P.x + DIRS[P.dir][0], fy = P.y + DIRS[P.dir][1], c = cell(cur, fx, fy);
+    let n = npcAt(cur, fx, fy); if (!n && c && c.counter) n = npcAt(cur, fx + DIRS[P.dir][0], fy + DIRS[P.dir][1]);
+    if (n) return { kind: 'person', npc: n.def, id: n.def.id, name: called(n.def) };
+    if (c && !gone(c) && (c.use || c.o)) return { kind: 'thing', id: c.use, name: 'whatever is in front of you' };
+    return { kind: 'air', name: 'yourself' };
+  }
+  /** Why it is as hard as it is, in words. */
+  function whyDC(id) {
+    const f = MAGIC.fit(id, S.flags.way), m = MAGIC.moonFor(id, nightMoon()), out = [];
+    out.push(f > 0 ? 'It comes easily to you.' : f < 0 ? 'It doesn\'t come easily to you.' : 'It suits you well enough.');
+    if (m) out.push(m > 0 ? 'Tonight\'s moon is helping.' : 'Tonight\'s moon is against it.');
+    return out.join(' ');
+  }
+  /** Cast one of the small spells at what is in front of you. Gives back what there is to say. */
+  async function castSpell(id) {
+    const sp = W.magic.spells[id], way = S.flags.way, words = W.magic.ways[way], t = target = inFront(), left = slotsLeft(), stat = MAGIC.WAYS[way].stat;
+    const how = await openPanel('check cast', (el, done, onClose) => {
+      onClose(() => done(null)); let hard = false;
+      const row = (k, name, small) => h('button', { type: 'button', disabled: k && !left, onclick: () => done({ clause: k, hard }) }, name, h('small', { text: small }));
+      const dcOf = (plus) => `DC ${MAGIC.dc(id, way, nightMoon(), plus)}`;
+      const let2 = way === 'innate' ? h('button', { type: 'button', class: 'quiet', 'aria-pressed': 'false', onclick: (e) => { hard = !hard; e.currentTarget.setAttribute('aria-pressed', String(hard)); e.currentTarget.textContent = hard ? 'Letting all of it out' : 'Let all of it out'; tip.textContent = hard ? 'It adds 3 to the roll. If it goes wrong, it\'ll go wrong at you.' : ''; } }, 'Let all of it out') : null, tip = h('p', { class: 'small', 'aria-live': 'polite' });
+      el.append(h('h2', { text: `Cast ${sp.name}` }), h('p', { class: 'kicker', text: `At ${t.name}. ${whyDC(id)}` }), h('p', { text: sp.text }),
+        h('div', { class: 'acts lenses' }, row(null, 'Cast it', `${STAT[stat]}, ${dcOf(false)}. It costs nothing.`), ...Object.entries(W.magic.clauses).map(([k, c]) => row(k, c.name, `${c.text} ${dcOf(true)}, and one slot.`)), let2, h('button', { type: 'button', class: 'quiet', text: 'Not now', onclick: () => done(null) })), tip,
+        h('p', { class: 'small', text: left ? `A clause makes a spell stronger. You have ${left} ${left === 1 ? 'slot' : 'slots'} left. They come back when you sleep in a bed.` : 'You have no slots left, so you can\'t add a clause. They come back when you sleep in a bed.' }));
+    });
+    if (!how) return [];
+    let bonus = 0, why = '';
+    if (way === 'derived' && sp.rune && S.flags[`rune:${sp.rune}`]) { const r = await drawRune(sp.rune); if (!r) return []; bonus = r.bonus; }
+    if (way === 'innate' && how.hard) { bonus = 3; why = 'Letting all of it out'; }
+    if (way === 'gifted' && S.flags.prayed !== Math.floor(S.clock / 24)) { S.flags.prayed = Math.floor(S.clock / 24); bonus = 2; why = 'She likes to hear from you once a day. That'; }
+    if (how.clause) S.flags.slots = (S.flags.slots || 0) + 1;
+    const r = await check({ stat, dc: MAGIC.dc(id, way, nightMoon(), !!how.clause), label: `Cast ${sp.name}`, planned: true, bonus, why, once: `spell:${id}` });
+    if (!r.pass) { if (how.hard) { S.health = Math.min(2, Math.max(S.health, 1)); refreshHud(); } return [{ who: '', say: how.hard ? 'All of it goes off at once, and most of it goes off at you. You\'re singed.' : words.miss, fx: 'puff' }]; }
+    S.flags.castPlus = !!how.clause;
+    const own = t.id && W.magic.at[t.id] && W.magic.at[t.id][id], about = { name: t.name, plus: !!how.clause };
+    const party = t.npc && t.npc.party, went = party ? [{ who: '', say: `Your spell gets as far as ${t.name}, and goes politely round. You have a feeling that it was noticed.` }] : (own || sp[t.kind])(S, api, about);
+    return [{ who: '', say: words.how[id], fx: way === 'innate' ? 'crackle' : 'shimmer' }, ...went, ...(how.clause && !party ? [{ who: '', say: sp.clause[how.clause] }] : []), { do: () => { S.flags.castPlus = false; target = null; } }];
+  }
+
   /** The lens rig: a rune on a slide, up to three lenses, and what they do to it on the wall. True once it stands the right way up. */
   function lensRig() {
     const from = LENS.begin((S.seed || 0) + (S.flags.lensTry || 0)), rune = 'light', known = S.heard, base = LENS.see([1, 0, 0, 1], []);
@@ -985,7 +1042,7 @@
 
   // ---------------------------------------------------------------- battle
   let bat = null; // { f, t0 }: the fight being drawn
-  const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), trickster: can('trickster'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood'), ward: knows('ward'), pal: has('squirrel') ? S.flags.squirrel : '' });
+  const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), trickster: can('trickster'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood'), ward: knows('ward'), warded: S.flags.warded > S.clock, spark: canCast('spark') ? { ...MAGIC.WAYS[S.flags.way], tier: MAGIC.tier('spark', S.flags.way, nightMoon()) } : null, pal: has('squirrel') ? S.flags.squirrel : '' });
   function setDie(box, n) { box.n = n; box.face.dataset.d = n; box.face.lastChild.textContent = 'd' + n; box.face.firstChild.textContent = '?'; box.face.classList.remove('boom'); box.note.textContent = ''; }
 
   /** The parts a fight and a Roll Till You Sum share: dice, log, and playing events out. */
@@ -1587,6 +1644,7 @@
 
   // ---------------------------------------------------------------- menu
   const TABS = [['sheet', 'Sheet'], ['bag', 'Bag'], ['jobs', 'Jobs'], ['codex', 'Codex'], ['sound', 'Sound'], ['help', 'Help']];
+  const tabsNow = () => (S && S.flags.way ? [...TABS, ['magic', 'Magic']] : TABS);
   /** One switch, with its state in its name. `after` redraws whatever it sits in. */
   const soundSwitch = (after) => h('button', { type: 'button', 'data-k': 'mute', 'aria-pressed': String(SND.playing().on), text: SND.playing().on ? 'Sound on' : 'Sound off', onclick: () => { SND.toggle(); after('mute'); } });
   SND.watch(() => { const { on } = SND.playing(); for (const b of document.querySelectorAll('[data-k="mute"]')) { b.textContent = on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(on)); } });
@@ -1609,7 +1667,7 @@
   const howTo = () => [
     h('dl', { class: 'keys' }, [
       ['Arrows or WASD', 'Walk. In a list, move up and down it. In the Sheet, up and down scroll.'], ['Space or Enter', 'Talk, read, say yes, and skip to the end of a journey.'], ['X or Esc', 'Open the Sheet, or go back.'],
-      ['M', 'Your map, once you\'ve bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map. If you\'ve set out with somebody, it also takes you to them.'], ['T', 'Talk to another player who\'s next to you. You type, and it shows over your head.'],
+      ['M', 'Your map, once you\'ve bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help. Once you can do magic, G is the Magic page.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map. If you\'ve set out with somebody, it also takes you to them.'], ['T', 'Talk to another player who\'s next to you. You type, and it shows over your head.'],
     ].flatMap(([k, t]) => [h('dt', { text: k }), h('dd', { text: t })])),
     h('p', { text: 'On a phone, the arrows walk, A is yes and B is the Sheet.' }),
     h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and press Space to wave at them, to say something, or to set out together. Then you share a clock, and you can go wherever they go. Up to six of you can keep a bean bag up together: ask Posy or Bess, by the stalls in the square.' }),
@@ -1626,14 +1684,14 @@
     return openPanel('menu', (el, done, onClose) => {
       onClose(() => done());
       const body = h('div', { class: 'tabbody' });
-      const tabs = h('div', { class: 'tabs', role: 'tablist' }, TABS.map(([id, label], i) => h('button', { type: 'button', role: 'tab', 'data-tab': id, 'data-first': id === tab, 'aria-label': label, onclick: () => show(id) }, h('kbd', { text: String(i + 1) }), ' ' + label)));
+      const tabs = h('div', { class: 'tabs', role: 'tablist', style: `--tabs: ${tabsNow().length}` }, tabsNow().map(([id, label], i) => h('button', { type: 'button', role: 'tab', 'data-tab': id, 'data-first': id === tab, 'aria-label': label, onclick: () => show(id) }, h('kbd', { text: String(i + 1) }), ' ' + label)));
       const bar = h('div', { class: 'topbar' }, tabs, shut(done));
       const show = (id) => { tab = id; SND.fx('next'); draw(); el.scrollTop = 0; bar.querySelector(`[data-tab="${id}"]`).focus({ preventScroll: true }); };
       const again = (k) => { draw(); body.querySelector(`[data-k="${k}"]`).focus({ preventScroll: true }); };
       el.append(bar, body);
       const draw = () => {
         for (const b of tabs.children) b.setAttribute('aria-selected', b.dataset.tab === tab);
-        body.replaceChildren(...({ sheet, bag, jobs, codex, sound, help }[tab])().filter(Boolean)); // an empty place would be written out as "null"
+        body.replaceChildren(...({ sheet, bag, jobs, codex, sound, help, magic }[tab])().filter(Boolean)); // an empty place would be written out as "null"
       };
       const sheet = () => [
         h('div', { class: 'who' }, headshot(S), h('div', {}, h('h2', { text: S.name }), h('p', { class: 'kicker', text: `${race().name}. ${race().blurb}` }))),
@@ -1664,6 +1722,14 @@
           const r = W.runes[id], can2 = r.cast && r.when(S, isDark(cur) && !seesInDark());
           return h('div', { class: 'row spell' }, glyph(id), h('div', {}, h('strong', { text: r.name }), h('p', { text: r.text })), can2 ? h('button', { type: 'button', text: 'Draw it', onclick: () => { spell = id; closer(); } }) : null);
         })] : [])];
+      };
+      const magic = () => {
+        const words = W.magic.ways[S.flags.way], left = slotsLeft(), all = Object.keys(W.magic.spells), missing = all.length - spellIds().length;
+        return [h('h2', { text: 'Magic' }), h('p', {}, h('strong', { text: words.name + '. ' }), words.text),
+          h('p', { class: 'kicker', text: `Slots: ${'●'.repeat(left)}${'○'.repeat(MAGIC.SLOTS - left)}. ${nightMoon() ? moonNow().text + '.' : 'By day, the moon makes no difference.'}` }),
+          ...spellIds().map((id) => { const sp = W.magic.spells[id]; return h('div', { class: 'row' }, h('div', {}, h('strong', { text: sp.name }), h('p', { text: sp.text }), h('p', { class: 'small', text: whyDC(id) })), h('button', { type: 'button', text: 'Cast it', 'aria-label': `Cast ${sp.name}`, onclick: () => { spell = `cast:${id}`; closer(); } })); }),
+          h('p', { text: missing ? `There ${missing === 1 ? 'is one more small spell' : `are ${missing} more small spells`} to learn. Ask in each of the College's six schools.` : 'You know all six of the small spells.' }),
+          h('p', { class: 'small', text: 'You cast a spell at whoever or whatever you\'re facing. If you aren\'t facing anything, you cast it on yourself. A small spell costs nothing. A clause makes it stronger, and uses up a slot.' })];
       };
       const sound = () => {
         const row = (k, label, text) => {
@@ -1709,7 +1775,7 @@
         ...list('The story so far', 'story', CODEX.sessions, 'd20'), ...list('Places', 'place', CODEX.places, 'house'), ...list('People', 'folk', CODEX.people, 'person'),
       ];
       draw();
-      pager = { show, turn: (by) => show(TABS[(TABS.findIndex(([id]) => id === tab) + by + TABS.length) % TABS.length][0]) };
+      pager = { show, turn: (by) => { const all = tabsNow(); show(all[(all.findIndex(([id]) => id === tab) + by + all.length) % all.length][0]); } };
     }).then((v) => { if (v === 'restart') title(true); });
   }
 
@@ -2536,7 +2602,7 @@
   }
   let spell = null; // a rune picked out of the Bag, to draw once the Sheet is shut
   function openMenu(tab) {
-    if (mode === 'world' && !busy && panel.hidden) { busy = true; menu(tab).finally(() => { busy = false; save(); const id = spell; spell = null; if (id) script(W.runes[id].cast(S, api)); }); }
+    if (mode === 'world' && !busy && panel.hidden) { busy = true; menu(tab).finally(() => { busy = false; save(); const id = spell; spell = null; if (id) script(id.startsWith('cast:') ? [() => castSpell(id.slice(5))] : W.runes[id].cast(S, api)); }); }
   }
   function pressMap() {
     if (mode === 'map' && closer) return closer();
@@ -2551,7 +2617,7 @@
     if (typing) { if (e.key === 'Escape') e.target.blur(); if (e.key === 'Enter') { e.preventDefault(); moveFocus(1); } return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return; // the browser's own
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    const page = (/^[1-9]$/.test(k) && TABS[k - 1] && TABS[k - 1][0]) || { b: 'bag', j: 'jobs', c: 'codex', h: 'help' }[k];
+    const page = (/^[1-9]$/.test(k) && tabsNow()[k - 1] && tabsNow()[k - 1][0]) || { b: 'bag', j: 'jobs', c: 'codex', h: 'help', g: S && S.flags.way ? 'magic' : '' }[k];
     if (page) { e.preventDefault(); if (!e.repeat) { if (pager) pager.show(page); else openMenu(page); } return; }
     if (k === 'f') { e.preventDefault(); if (!e.repeat) setFull(!isFull()); return; }
     if (k in KEYDIR) {

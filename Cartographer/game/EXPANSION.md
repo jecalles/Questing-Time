@@ -911,6 +911,11 @@ You choose one. By the rules, casting is an ability that you are given and not
 something a race has, so anybody can choose any. Two people casting the same
 spell should look and sound different.
 
+***Built, 24 December,*** *points 1 to 4 below. `magic.js` has the rules, and `magic` in
+world.js has the words. Two things changed on the way. By the table's rules a small
+spell costs nothing, so it is a clause that costs a slot. And each school teaches its
+own spell, so learning all six is a walk round the College.*
+
 1. **Runes first.** *Canon:* the magic is in the ink, and somebody who copies a rune
    exactly is doing magic. What takes years is the flick. So you draw it: trace the
    shape with a finger, a mouse or the arrow keys, and how well you draw it is a

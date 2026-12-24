@@ -35,6 +35,7 @@ There is no build step and nothing to install. These files make the page:
 | `haul.js` | Carrying the piano: what goes wrong, and what it costs. The way there, and all of its words, are `haul` in `world.js`. Checked by `tools/check-haul.mjs`, which also says how much of the piano gets there | When it's too hard or too easy |
 | `rune.js` | The shapes of the runes you draw, and how well one was drawn: worth up to three on the roll. The arrow keys can do as well as a hand, and nobody has to draw. Checked by `tools/check-rune.mjs` | Rarely |
 | `lens.js` | The lens rig in Karmic Restoration: what each rejected lens does to a rune on the wall, and the four ways it can begin. Checked by `tools/check-lens.mjs`, which tries every way of filling the slots |
+| `magic.js` | The six small spells, and the three ways to cast them: what you roll, which school suits which way, and what the moon does. The words, and who answers in their own way, are `magic` in `world.js`. Checked by `tools/check-magic.mjs` |
 | `api/here.mjs` | The small service that answers it, everywhere but in the artifact. Checked by `tools/check-here.mjs` | Rarely |
 | `engine.js` | Movement, dialogue, the map screen, and running a fight | Only when the game needs a new verb |
 | `index.html` | The page and its styles | Rarely |
@@ -204,6 +205,14 @@ A job often needs somebody who already stands in the world and has their own tal
 Put what you can ask them in `asides` in `world.js`, under their id: a list of menu
 choices, each with an `if`. They turn up under "Ask about...", and the person's own
 entry stays as it is.
+
+### Magic
+
+`magic` in `world.js` has the words for the six small spells. To give somebody, or
+something, an answer of its own, add it to `magic.at` under the person's id or the
+thing's `use`: `munge: { turn: (S, api, t) => [steps] }`. The party are left out on
+purpose, because nobody but their players says what a spell does to them. A spell may
+be another way to get something done, but a job must never need one.
 
 ### How people talk
 
