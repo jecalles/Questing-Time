@@ -79,6 +79,20 @@ kbd { font: 15px var(--small); color: var(--dim); }
 
 .dlg { position: absolute; left: var(--left); right: var(--right); bottom: var(--bottom); z-index: 3; min-height: 72px; padding: 9px 12px 10px;
   background: rgba(42, 28, 56, .96); border: 2px solid var(--gum); border-radius: 6px; cursor: pointer; max-width: 980px; margin-inline: auto; }
+/* What another player types: a bubble over their head. #chat is where you type yours. */
+#says { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.bubble { position: absolute; left: 0; top: 0; width: max-content; max-width: min(calc(230px * var(--ui, 1)), 80%); padding: 4px 9px 5px; font-size: calc(18px * var(--ui, 1)); line-height: 1.15; overflow-wrap: anywhere;
+  color: #3b2a1e; background: #fffaf0; border: 2px solid #3b2a1e; border-radius: 8px; text-align: center; }
+.bubble::before, .bubble::after { content: ''; position: absolute; left: calc(50% + var(--tail, 0px)); top: 100%; border: solid transparent; transform: translateX(-50%); }
+.bubble::before { border-width: 9px 7px 0; border-top-color: #3b2a1e; }
+.bubble::after { border-width: 6px 4px 0; border-top-color: #fffaf0; margin-top: -1px; }
+.bubble.up::before { content: attr(data-who) ': '; position: static; border: 0; transform: none; color: #8a3d2e; } .bubble.up::after { display: none; } /* moved up, out of the way of another, so it says whose it is */
+.bubble.mine { background: #ffe3f0; } .bubble.mine::after { border-top-color: #ffe3f0; }
+#chat { cursor: auto; display: grid; gap: 7px; z-index: 4; }
+.chat-top { display: flex; align-items: center; justify-content: space-between; } #chat-who { color: var(--gum); }
+#chat-log { display: grid; gap: 2px; max-height: 5.2em; overflow-y: auto; overflow-wrap: anywhere; }
+#chat-log b { color: var(--mint); } #chat-log .note { color: var(--dim); }
+.chat-say { display: flex; gap: 8px; } .chat-say input { flex: 1; min-width: 0; } .chat-say button { flex: none; }
 .dlg .who { color: var(--gum); font: 15px var(--small); letter-spacing: .06em; text-transform: uppercase; }
 #dlg-face { position: absolute; left: 8px; top: 8px; width: 96px; height: 96px; image-rendering: pixelated; border: 2px solid var(--plum-3); border-radius: 4px; }
 .dlg.faced { padding-left: 118px; min-height: 120px; }
@@ -301,6 +315,8 @@ button.pin.job { box-shadow: 0 2px 0 #ff4fa0; }
 html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; border: 0; border-radius: 0; }
 @media (max-width: 620px), (pointer: coarse) { .pad { display: flex; } kbd { display: none; } }
 @media (max-width: 620px), (pointer: coarse) and (max-height: 620px) { .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; border: 0; border-radius: 0; } }
+/* a phone's keyboard comes up from below, so there you type at the top */
+@media (max-width: 620px), (pointer: coarse) { #chat { top: var(--top); bottom: auto; } }
 @media (max-width: 620px) {
   .panel.creator { grid-template-columns: minmax(0, 1fr); }
   .mirror { grid-template-columns: auto auto; align-items: center; justify-content: center; }
@@ -358,6 +374,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
   <canvas id="cv" aria-label="The game world"></canvas>
   <div id="tags"></div>
   <div id="pins"></div>
+  <div id="says"></div>
   <div class="hud" id="hud" hidden>
     <div class="where"><b id="place"></b><span id="place-sub"></span></div>
     <div class="me">
@@ -377,6 +394,11 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
     <div class="opts" id="dlg-opts"></div>
     <span id="dlg-more" aria-hidden="true" hidden>▼</span>
   </div>
+  <form class="dlg" id="chat" autocomplete="off" hidden>
+    <div class="chat-top"><b id="chat-who"></b><button type="button" class="shut" id="chat-shut" aria-label="Close" title="Close (Esc)">×</button></div>
+    <div id="chat-log" role="log"></div>
+    <div class="chat-say"><input type="text" id="chat-text" maxlength="80" enterkeyhint="send" aria-label="What you say" placeholder="Say something"><button type="submit">Say it</button></div>
+  </form>
   <div class="panel" id="panel" hidden></div>
   <div class="pad" id="pad">
     <div class="dpad">

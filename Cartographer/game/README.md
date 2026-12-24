@@ -28,7 +28,7 @@ There is no build step and nothing to install. These files make the page:
 | `save.js` | The one saved game, and filling in old ones. Checked by `tools/check-saves.mjs` | When a save gains something |
 | `here.js` | Asks who else is playing, and says where you are | Rarely |
 | `bag.js` | The bean bag on the quad, for one to six players. Checked by `tools/check-bag.mjs` | Rarely |
-| `api/here.mjs` | The small service that answers it, everywhere but in the artifact | Rarely |
+| `api/here.mjs` | The small service that answers it, everywhere but in the artifact. Checked by `tools/check-here.mjs` | Rarely |
 | `engine.js` | Movement, dialogue, the map screen, and running a fight | Only when the game needs a new verb |
 | `index.html` | The page and its styles | Rarely |
 

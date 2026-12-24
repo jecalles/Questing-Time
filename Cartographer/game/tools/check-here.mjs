@@ -1,0 +1,43 @@
+/**
+ * Try the service that players hear each other through, with awkward players:
+ *
+ *   node game/tools/check-here.mjs
+ *
+ * It runs api/here.mjs with its own memory, so nothing goes on the internet.
+ */
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { POST, clean, plain } from '../api/here.mjs';
+
+let bad = 0;
+const no = (...a) => { bad++; console.log(...a); }, same = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) no(what, 'gave', JSON.stringify(a), 'not', JSON.stringify(b)); };
+const box = { window: { addEventListener() {} }, document: { addEventListener() {} } };
+vm.runInNewContext(readFileSync(new URL('../here.js', import.meta.url), 'utf8'), box);
+const page = box.window.QT_HERE.plain;
+
+// What is typed: the service and the page must agree, and neither lets through what could break a bubble.
+for (const [from, to] of [
+  ['hello', 'hello'], ['  two   words \n here ', 'two words here'], ['', ''], ['   ', ''], [null, ''], [{ a: 1 }, ''], [12, ''],
+  ['<b onclick=x>hi</b>', '<b onclick=x>hi</b>'], // it is only ever written as text, so this is just an odd thing to say
+  ['a\u202Eb\u200Bc\u0000d', 'a b c d'], ['e' + '\u0301'.repeat(40), 'é\u0301\u0301'], ['🐿️ ok', '🐿️ ok'], ['x'.repeat(300), 'x'.repeat(80)], ['🐿'.repeat(90), '🐿'.repeat(80)], ['Привет, 你好', 'Привет, 你好'],
+]) { same(plain(from), to, `the service, with ${JSON.stringify(from)},`); same(page(from), plain(from), `the page, with ${JSON.stringify(from)},`); }
+
+const me = { m: 'square', r: 'human', n: 'Pip', x: 3, y: 4, d: 1 };
+same(clean({ ...me, w: [[1, 'one'], [2, 'two'], [3, 'three'], [4, 'four']] }).w, [[2, 'two'], [3, 'three'], [4, 'four']], 'four lines at once');
+same(clean({ ...me, w: ['x', [1], [2, ''], [-5, 'odd']] }).w, [[0, 'odd']], 'broken lines');
+same(clean({ ...me, w: 'x', t: 'yes' }).w, undefined, 'a line that is not a list');
+
+// Two on one map and one on another.
+const ask = async (k, p, extra = {}) => { const r = await POST(new Request('http://x/api/here', { method: 'POST', body: JSON.stringify({ id: String(k).repeat(24), p, ...extra }), headers: { host: 'x' } })); return { status: r.status, ...(await r.json()) }; };
+await ask(1, { ...me, w: [[7, 'can you hear me']], t: 1 });
+const near = await ask(2, { ...me, n: 'Moss' }), far = await ask(3, { ...me, n: 'Fern', m: 'quad' }), looking = await ask(4);
+const pip = (r) => r.here.find((k) => k.p.n === 'Pip').p;
+same(pip(near).w, [[7, 'can you hear me']], 'somebody beside them'); same(pip(near).t, 1, 'somebody beside them');
+same(pip(far).w, undefined, 'somebody on another map'); same(pip(looking).w, undefined, 'somebody who has not come in');
+if ('at' in pip(near)) no('it says when somebody was last heard from');
+if (JSON.stringify(near).includes('1'.repeat(24))) no('it gives away an id');
+await ask(1, me); same(pip(await ask(2, me)).w, undefined, 'once it has been said');
+if ((await ask(1, { ...me, w: [[1, 'x'.repeat(2100)]] })).status !== 413) no('it takes something enormous');
+await ask(1, null, { gone: 1 }); same((await ask(2, me)).here.some((k) => k.p.n === 'Pip'), false, 'after they have gone');
+console.log(`${bad} problem${bad === 1 ? '' : 's'}`);
+process.exit(bad ? 1 : 0);

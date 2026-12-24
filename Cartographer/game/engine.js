@@ -461,7 +461,7 @@
     drawDark(m, cx, cy, t);
     if (inRing) drawBag(cx, cy);
     for (const [em, d, x, y] of bubbles) if (showing(em) && ART.emote) { const c = ART.emote(em.kind === 'point' ? `point-${d}` : em.kind); if (c) ctx.drawImage(c, x + 8 - (c.width >> 1), y - 13 - c.height); }
-    placeTags(cx, cy);
+    placeTags(cx, cy); placeSays(cx, cy);
   }
 
   // =================================================================== ui
@@ -483,7 +483,7 @@
     else notes.push({ text, at, up: 0 });
   }
   function showNotes(dt) {
-    const el = $('#toast'), hide = mode === 'title' || mode === 'map' || $('#veil').classList.contains('on');
+    const el = $('#toast'), hide = mode === 'title' || mode === 'map' || !!chatting || $('#veil').classList.contains('on');
     if (mode === 'title') notes = [];
     const n = hide ? null : notes[0];
     if (n && n === noteUp && n.shown === n.text) {
@@ -1098,7 +1098,7 @@
     mode = 'map'; SND.fx('paper'); $('#hud').hidden = true;
     for (const id of cur.place) if (S.marks[id] !== 'ink' && !W.places[id].survey) S.marks[id] = 'ink';
     for (const { place } of leads()) if (!S.marks[place]) S.marks[place] = 'pencil'; // whoever gave you the job said where
-    tagBox.replaceChildren();
+    tagBox.replaceChildren(); sayBox.replaceChildren();
     const go = await openPanel('mapp', (el, done, onClose) => {
       onClose(() => done());
       const list = (sheet, open) => {
@@ -1231,10 +1231,10 @@
   const howTo = () => [
     h('dl', { class: 'keys' }, [
       ['Arrows or WASD', 'Walk. In a list, move up and down it. In the Sheet, up and down scroll.'], ['Space or Enter', 'Talk, read, say yes, and skip to the end of a journey.'], ['X or Esc', 'Open the Sheet, or go back.'],
-      ['M', 'Your map, once you\'ve bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map.'],
+      ['M', 'Your map, once you\'ve bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map.'], ['T', 'Talk to another player who\'s next to you. You type, and it shows over your head.'],
     ].flatMap(([k, t]) => [h('dt', { text: k }), h('dd', { text: t })])),
     h('p', { text: 'On a phone, the arrows walk, A is yes and B is the Sheet.' }),
-    h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and press Space. On the College quad, up to six of you can keep the bean bag up together: ask Tibb or Orsa.' }),
+    h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and press Space to wave at them, or to say something. On the College quad, up to six of you can keep the bean bag up together: ask Tibb or Orsa.' }),
   ];
   /** Who is behind it, as Ash asked for it to be put. */
   const credits = () => [
@@ -1465,18 +1465,20 @@
 
   // ============================================================= presence
   // Whoever else is in the world right now. here.js finds them, and nothing is kept.
-  const peers = new Map(), me = { em: null, n: Math.floor(Math.random() * 1e5) };
+  const peers = new Map(), me = { em: null, n: Math.floor(Math.random() * 1e5), words: [], typing: false };
   let room = null, lastSent = '';
   function announce() {
     if (!room) return;
     if (!S || mode === 'title') { if (lastSent) { lastSent = ''; room.leave(); } return; }
     const p = { m: S.map, x: P.x, y: P.y, d: P.dir, n: S.name, r: S.race, k: S.kit, o: S.body, b: mode === 'battle' ? 1 : 0, g: ring && ringSeat !== null ? ring.state().mine : 0, e: me.em ? [me.em.kind, me.n] : 0 };
+    if (me.words.length) p.w = me.words.map((k) => [k.n, k.text]);
+    if (me.typing) p.t = 1;
     const key = JSON.stringify(p);
     if (key === lastSent) return;
     lastSent = key;
     room.tell(p);
   }
-  // What you can say to another player: a picture over your head, and no words. `api/here.mjs` has the same list.
+  // What you can do at another player: a picture over your head. `api/here.mjs` has the same list. For words, see `chat`.
   const EMOTES = [['wave', 'Wave', 'waves', 'waves at you'], ['bow', 'Bow', 'bows', 'bows to you'], ['laugh', 'Laugh', 'laughs', 'laughs with you'], ['dance', 'Dance', 'dances', 'dances with you'],
     ['point', 'Point', 'points', 'points at you'], ['sweet', 'Offer a sweet', 'holds out a sweet', 'offers you a sweet']];
   const SHOWN = 4000, showing = (em) => (em && performance.now() - em.at < SHOWN ? em : null);
@@ -1485,15 +1487,69 @@
   const facing = () => [...peers.values()].find((p) => p.m === S.map && !p.b && ((p.x === P.x + DIRS[P.dir][0] && p.y === P.y + DIRS[P.dir][1]) || (p.x === P.x && p.y === P.y)));
   async function greet(p) {
     if (busy || mode !== 'world' || ![...peers.values()].some((q) => q.m === S.map)) return;
-    busy = true; letGo(); let join = false;
+    busy = true; letGo(); let join = false, talk = false;
     try {
       showFace(p ? heroLook(p.r, p.o, false) : null);
       dlgWho.textContent = p ? p.n : ''; dlgWho.hidden = !p; dlgText.textContent = p ? 'Somebody else who is playing.' : 'Everybody here can see you.';
-      const o = await choose([...(p && p.g && S.map === 'quad' ? [{ label: 'Join in with the bean bag', join: true }] : []), ...EMOTES.map(([kind, label]) => ({ kind, label })), { label: 'Never mind' }]);
-      join = !!o.join;
+      const o = await choose([...(p && p.g && S.map === 'quad' ? [{ label: 'Join in with the bean bag', join: true }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...EMOTES.map(([kind, label]) => ({ kind, label })),
+        ...(p ? [{ label: p.quiet ? 'Listen to them again' : 'Stop listening to them', hush: true }] : []), { label: 'Never mind' }]);
+      join = !!o.join; talk = !!o.talk;
+      if (o.hush) { const on = !p.quiet, id = p.id; if (on) hushed.add(id); else hushed.delete(id); const q = peers.get(id); if (q) { q.quiet = on; q.say = null; } toast(on ? `You won't see what ${p.n} says until you listen to them again.` : `You can see what ${p.n} says again.`); }
       if (o.kind) { me.n = (me.n + 1) % 1e6; me.em = { kind: o.kind, at: performance.now() }; SND.fx('em-' + o.kind); }
     } finally { dlg.hidden = true; focusBox = null; busy = false; announce(); }
+    if (talk) return chat(p.id);
     if (join) script(W.uses.beanbag, W.npcs.find((n) => n.id === 'tibb'));
+  }
+  // Talking: you type, and it shows in a bubble over your head, for anybody on the same map. Nothing is kept.
+  // `me.words` are the last few things you said, each until everybody has had time to hear it.
+  const hushed = new Set(); // whoever you have stopped listening to, until you close the page
+  const chatBox = $('#chat'), chatText = $('#chat-text'), chatLog = $('#chat-log');
+  let chatting = null, mySay = null; // who you are talking to, and the bubble over you
+  const HEARD = 8000, EAR = 2; // how long words are passed on, and how many steps away people can be
+  const playerVoice = (name, look) => VOICE.who(hash(name), look.size);
+  const inEar = (q) => q.m === S.map && Math.max(Math.abs(q.x - P.x), Math.abs(q.y - P.y)) <= EAR;
+  const bubble = (text) => ({ text, at: performance.now(), until: performance.now() + timeFor(text) + 2500 });
+  function chatNote(who, text) {
+    chatLog.append(who ? h('p', {}, h('b', { text: `${who}: ` }), text) : h('p', { class: 'note', text }));
+    while (chatLog.children.length > 30) chatLog.firstChild.remove();
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+  function typing(on) { if (me.typing !== on) { me.typing = on; announce(); } }
+  function chat(id) {
+    const p = peers.get(id);
+    if (!p || busy || mode !== 'world') return null;
+    busy = true; letGo(); chatting = id;
+    $('#chat-who').textContent = p.n; chatLog.replaceChildren(); chatText.value = '';
+    if (p.say) chatNote(p.n, p.say.text); else chatNote('', 'Anybody on this map can see what you say.');
+    notes = notes.filter((n) => !n.text.startsWith(`${p.n} is talking to you.`));
+    chatBox.hidden = false; chatText.focus({ preventScroll: true });
+    return new Promise((res) => {
+      closer = () => { chatBox.hidden = true; chatting = null; closer = null; busy = false; chatText.blur(); typing(false); res(); };
+    });
+  }
+  function sayIt() {
+    const text = HERE.plain(chatText.value);
+    if (!text) return;
+    if (!room || ![...peers.values()].some(inEar)) return chatNote('', 'There\'s nobody near enough to hear you.');
+    const w = { n: me.n = (me.n + 1) % 1e6, text };
+    me.words = [...me.words, w].slice(-3); me.em = null; mySay = bubble(text); chatText.value = ''; me.typing = false;
+    chatNote('You', text); SND.speak(text, playerVoice(S.name, myLook()), { room: 1.2 }); announce();
+    setTimeout(() => { me.words = me.words.filter((k) => k !== w); announce(); }, HEARD);
+  }
+  chatBox.addEventListener('submit', (e) => { e.preventDefault(); sayIt(); });
+  chatText.addEventListener('input', () => typing(!!chatText.value.trim()));
+  chatText.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape' && closer) { e.preventDefault(); closer(); } });
+  $('#chat-shut').addEventListener('click', () => { if (closer) closer(); });
+  /** Somebody said something. `id` is who, and `q` is what we know of them. */
+  function heard(id, q, text) {
+    q.say = bubble(text); q.em = null;
+    if (q.m !== S.map || mode !== 'world') return;
+    const [i, j] = DIRS[q.d], toYou = (q.x + i === P.x && q.y + j === P.y) || (q.x === P.x && q.y === P.y);
+    if (chatting && inEar(q)) chatNote(q.n, text);
+    if (!busy || chatting) SND.speak(text, playerVoice(q.n, heroLook(q.r, q.o, false)), { room: inEar(q) ? 1.2 : 0.5 });
+    if (!toYou || busy) return;
+    if (!P.moving) { P.dir = 3 - q.d; S.dir = P.dir; announce(); }
+    if (performance.now() - (q.told || -1e9) > 60000) { q.told = performance.now(); toast(`${q.n} is talking to you. Press ${matchMedia('(pointer: coarse)').matches ? 'A' : 'T'} to answer.`); }
   }
   /** Somebody did something. If it was to you, you turn round. */
   function noticed(q) {
@@ -1517,14 +1573,18 @@
       if (typeof q.m !== 'string' || !Object.hasOwn(W.maps, q.m) || !Object.hasOwn(W.races, q.r) || !Number.isFinite(q.x) || !Number.isFinite(q.y)) continue;
       seen.add(id);
       const old = peers.get(id);
-      const next = { m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, g: BAG.clean(q.g), em: old ? old.em : null, en: 0, f: 0 };
+      const next = { id, quiet: hushed.has(id), t: q.t ? 1 : 0, say: old ? old.say : null, told: old ? old.told : 0, wn: [], m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, g: BAG.clean(q.g), em: old ? old.em : null, en: 0, f: 0 };
       if (old && old.m === next.m && Math.abs(old.px / TS - next.x) + Math.abs(old.py / TS - next.y) < 9) { next.px = old.px; next.py = old.py; next.walked = old.walked; } else { next.px = next.x * TS; next.py = next.y * TS; next.walked = 0; }
       if (Array.isArray(q.e) && says(q.e[0]) && Number.isInteger(q.e[1])) {
         next.en = q.e[1];
         if (old && old.en !== next.en) { next.em = { kind: q.e[0], at: performance.now() }; if (S) noticed(next); } // whatever they did before you came is over
       }
+      const words = (Array.isArray(q.w) ? q.w.slice(-3) : []).filter((k) => Array.isArray(k) && Number.isInteger(k[0])).map(([n, s]) => [n, HERE.plain(s)]).filter(([, s]) => s);
+      next.wn = words.map(([n]) => n);
       peers.set(id, next);
+      if (old && !next.quiet && S) for (const [n, text] of words) if (!old.wn.includes(n)) heard(id, next, text); // whatever they said before you came is over
     }
+    if (chatting && !(peers.has(chatting) && inEar(peers.get(chatting)))) { if (!chatBox.dataset.gone) { chatBox.dataset.gone = 1; chatNote('', `${$('#chat-who').textContent} has walked off.`); } } else delete chatBox.dataset.gone;
     for (const k of [...peers.keys()]) if (!seen.has(k)) peers.delete(k);
     ringNews();
     const n = peers.size;
@@ -1632,7 +1692,31 @@
     for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; R(ctx, Math.round(x + Math.cos(a) * rx), Math.round(y + Math.sin(a) * ry), ok ? 2 : 1, ok ? 2 : 1, ok ? '#ffd95e' : '#fdf6ec'); }
   }
 
-  const tagBox = $('#tags');
+  const tagBox = $('#tags'), sayBox = $('#says');
+  /** The bubbles: one for everybody on this map who is saying something, or typing, and one for you. */
+  function placeSays(cx, cy) {
+    const now = performance.now(), want = [], on = (k) => (k && now < k.until ? k.text : '');
+    if (mode === 'world' || mode === 'bag') {
+      for (const p of peers.values()) if (p.m === cur.id && !p.quiet) { const text = on(p.say) || (p.t ? '...' : ''); if (text) want.push([text, p.px, p.py, 26, p.say ? p.say.at : 0, p.n]); }
+      if (on(mySay)) want.push([mySay.text, P.px, P.py, 14, mySay.at, 'You']);
+    }
+    want.sort((a, b) => b[4] - a[4]); // the newest sits over its speaker, and an older one in its way moves up
+    const down = [];
+    while (sayBox.children.length > want.length) sayBox.lastChild.remove();
+    while (sayBox.children.length < want.length) sayBox.append(h('div', { class: 'bubble' }));
+    want.forEach(([text, px, py, up, , who], i) => {
+      const el = sayBox.children[i], wide = VW * SC;
+      el.dataset.who = who;
+      if (el.textContent !== text) el.textContent = text;
+      el.classList.toggle('mine', who === 'You' && text === on(mySay)); el.classList.remove('up');
+      const w = el.offsetWidth, x = Math.round((px - cx + 8) * SC), at = Math.max(w / 2 + 6, Math.min(wide - w / 2 - 6, x));
+      let y = Math.max(el.offsetHeight + 14, Math.round((py - cy - up) * SC));
+      for (const b of down) if (at - w / 2 < b.r && at + w / 2 > b.l && y > b.t && y - el.offsetHeight < b.b) { el.classList.add('up'); y = b.t - 2; }
+      down.push({ l: at - w / 2, r: at + w / 2, t: y - el.offsetHeight - 8, b: y });
+      el.style.setProperty('--tail', `${Math.max(14 - w / 2, Math.min(w / 2 - 14, x - at))}px`);
+      el.style.transform = `translate(${Math.round(at - w / 2)}px, ${y - 8}px) translateY(-100%)`;
+    });
+  }
   function placeTags(cx, cy) {
     const want = [];
     if (mode === 'world' || mode === 'bag') for (const [id, p] of peers) if (p.m === cur.id) want.push([id, p]);
@@ -1728,6 +1812,7 @@
       return;
     }
     if (k === 'e') { e.preventDefault(); if (!e.repeat) greet(facing()); return; }
+    if (k === 't') { e.preventDefault(); const q = facing() || [...peers.values()].find((p) => !p.b && !p.quiet && inEar(p)); if (!e.repeat && q && !busy) { if (q.quiet) greet(q); else chat(q.id); } return; }
     if (k === 'm') { e.preventDefault(); if (!e.repeat) pressMap(); return; }
     if (k === 'x' || k === 'Escape') { e.preventDefault(); if (!e.repeat) pressB(); }
   });

@@ -544,7 +544,7 @@ the colours of his clothes, are guesses.
 ### Playing together
 
 Asked for by Ash, 23 December. Simple for the first pass: you see the other
-players' characters walking about, and you can wave at them.
+players' characters walking about, and you can wave at them. Talking came the day after.
 
 **Built.** You see everybody else who is playing, walking about on the same map,
 with their name over them, and the status bar counts them. Walk up to one and
@@ -552,8 +552,14 @@ press Space, or press E anywhere near them, for the emotes: wave, bow, laugh,
 dance, point, offer a sweet. It shows over your head for four seconds with a
 small sound, and if it was meant for somebody, they are told, and turn round.
 
-- **No typing.** The only words anybody else can put on your screen are the name
-  of their character.
+- **Talking.** Asked for by Ash, 24 December. Stand next to another player, press
+  Space and choose "Say something", or press T. You type a line of up to eighty
+  letters, and it shows in a bubble over your head, in a voice of your own.
+  Everybody on the same map sees it, and "..." while you are typing. On a phone the box is at
+  the top, clear of the keyboard.
+- **Nothing you type is kept.** It is passed on for eight seconds, to players on the
+  same map, and then it is gone. Nothing checks what it says, as with names. In its
+  place, "Stop listening to them" hides one player's words until you close the page.
 - **`here.js` is the one place that asks** who else is here. In the artifact, the
   page's own room answers. Anywhere else, `api/here.mjs` does: a small service
   that takes a position, gives back everybody else's, and forgets people twenty
