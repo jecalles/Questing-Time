@@ -833,7 +833,9 @@ jobs, and everything marked "made up", are drafts.
    lost letters, the tube room, the whale, the taffy and the mushroom, and in fights.*
 5. **Setting out together,** and the first job for two or more, the piano. *Both built, 24 December.*
 6. **People at home:** the Dean and Dartha, Jeremy, Munge, Slo Mo and Ziggy, and
-   Snarfa's bedside. Each is small, and they can go in one at a time.
+   Snarfa's bedside. *Built, 24 December.* The Dean is up the stairs from the clinic,
+   once Dartha lets you in. Snarfa is behind the curtain, with Jimmy. Jeremy is in the
+   reading room, and the other three are at the Don's.
 7. **The rest of the magic,** then Ada's job, then fights and trading.
 8. **The Sharp Forest, and further down the caves,** once the table has been there.
 

@@ -25,8 +25,8 @@ for (const f of readdirSync(here).filter((n) => n.endsWith('.js'))) { try { new 
 const AROUND = [[0, 1], [1, 0], [0, -1], [-1, 0]];
 const xy = (k) => k.split(',').map(Number);
 const warps = Object.values(W.maps).flatMap((m) => Object.values(m.warps || {}));
-// The trains put you down as well: fare('map', x, y) and api.ride('map', x, y).
-for (const k of text.matchAll(/(?:fare|api\.ride)\('(\w+)', (\d+), (\d+)/g)) warps.push({ to: k[1], x: +k[2], y: +k[3] });
+// The trains put you down as well, and so does a curtain: fare('map', x, y), api.ride('map', x, y) and api.travel('map', x, y).
+for (const k of text.matchAll(/(?:fare|api\.ride|api\.travel)\('(\w+)', (\d+), (\d+)/g)) warps.push({ to: k[1], x: +k[2], y: +k[3] });
 
 const ids = W.npcs.map((n) => n.id);
 for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) no('two people have the id', id);

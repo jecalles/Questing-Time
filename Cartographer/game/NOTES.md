@@ -56,6 +56,10 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
 - The piano, Minnie Crotchet who teaches one song on it, Barrow who carries things,
   and the song. That Mrs Hallow bought it for the mess hall. The hall, laid for two
   hundred with nobody in it, is canon, and so is a door you can talk to.
+- What Dartha, Dean Alistair, Jeremy, Munge, Slo Mo, Ziggy and Jimmy say, and what is
+  in their rooms. That Munge would like a cork in his blunderbuss, that waiting is
+  how you get on with Slo Mo, and that Snarfa's ears move when somebody plays to him.
+  He stays asleep in the game until the table wakes him.
 - What is down the Well.
 - Using a cargo car as a bridge, and all three ways to get one. Rivet, Errata,
   the doorman, and the assistant mapmaker.

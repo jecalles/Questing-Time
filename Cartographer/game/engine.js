@@ -784,10 +784,12 @@
     reach(id, stage) { if (S.quests[id] > 0 && S.quests[id] < stage) S.quests[id] = stage; },
     take(id) { S.items[id] = Math.max(0, (S.items[id] || 0) - 1); },
     has: (id) => has(id),
+    /** Something that did you good. */
+    token(why) { S.tokens += 1; refreshHud(); SND.fx('token'); toast(`${why} You feel more determined: you have a new Determination Token.`); },
     /** Your light rune is still burning. */
     runeLit: () => runeLit(),
     /** Play a song on a piano with so many keys. The ones that are gone are always the same ones. */
-    song(keys) { W.haul.song.forEach((n, i) => { if (n !== null) setTimeout(() => SND.fx(hash(`key ${n}`) % HAUL.KEYS < keys ? 'pianokey' : 'pianothunk', 0.9, 2 ** (n / 12)), i * 230); }); },
+    song(keys, key = 'pianokey') { W.haul.song.forEach((n, i) => { if (n !== null) setTimeout(() => SND.fx(hash(`key ${n}`) % HAUL.KEYS < keys ? key : 'pianothunk', 0.9, 2 ** (n / 12)), i * 230); }); },
     /** Night Vision: no lamp needed. */
     sees: () => seesInDark(),
     /** The night goes by, and mends nothing. */

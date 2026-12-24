@@ -594,6 +594,9 @@ window.QT_WORLD = (() => {
     'Տ': { g: 'rlstreet', or: 'cobble2', solid: true, use: 'yardpiano', alt: [{ flag: 'pianoUp', g: 'rlstreet', or: 'cobble2' }, { flag: 'pianoDone', g: 'rlstreet', or: 'cobble2' }] },
     'Ր': { g: 'woodhall', or: 'floor', alt: [{ flag: 'pianoGaps', g: 'woodhall', or: 'floor', o: 'pianogaps', os: 'crate', solid: true, use: 'messpiano' }, { flag: 'pianoDone', g: 'woodhall', or: 'floor', o: 'piano', os: 'crate', solid: true, use: 'messpiano' }] },
     'Ց': { g: 'woodhall', or: 'floor', alt: [{ flag: 'pianoDone', g: 'woodhall', or: 'floor', solid: true, use: 'messpiano' }] },
+    // up the Restoration spire, and behind the curtain in the clinic
+    'Ւ': { g: 'woodhall', or: 'floor', o: 'deandesk', os: 'readtable', solid: true, counter: true }, 'Փ': { g: 'woodhall', or: 'floor', solid: true, counter: true }, 'Ք': { g: 'woodhall', or: 'floor', o: 'fairydesk', os: 'visitordesk', solid: true, counter: true },
+    'Օ': { g: 'door', solid: true, use: 'deandoor', alt: [{ flag: 'darthaOk', g: 'woodhall', or: 'floor' }] }, 'ア': { g: 'door', solid: true, use: 'karmicdoor' }, 'Ֆ': { g: 'woodhall', or: 'floor', o: 'snarfabed', os: 'bed', solid: true, use: 'snarfa' },
     'Q': { g: 'grass', o: 'rickgoose', solid: true, use: 'rick', alt: [{ flag: 'gooseGone', g: 'grass', o: 'rick', solid: true, use: 'rick' }] },
     'j': { g: 'grass', solid: true, use: 'rick' },
     'N': { g: 'grass', o: 'nest', solid: true, use: 'nest', alt: [
@@ -1406,9 +1409,31 @@ window.QT_WORLD = (() => {
     name: 'The Restoration clinic', sub: 'Bumps and bruises', music: 'college', amb: 'clinic', place: ['college'],
     rows: mk(14, 10, ' ').room(14, 10, 'ā')
       .fill(1, 2, 5, 1, 'ż').many('ž', [[8, 3], [10, 3], [8, 7]]).put(12, 3, 'ź').put(2, 6, 'ŏ').put(3, 6, 'ŭ').put(3, 7, 'ď')
-      .put(6, 9, 'e').put(7, 9, 'e')
+      .put(7, 1, 'D').put(8, 1, 'ī').put(6, 9, 'e').put(7, 9, 'e')
       .done(),
-    warps: { '6,9': { to: 'quad', x: 30, y: 7, dir: 0 }, '7,9': { to: 'quad', x: 30, y: 7, dir: 0 } },
+    warps: { '6,9': { to: 'quad', x: 30, y: 7, dir: 0 }, '7,9': { to: 'quad', x: 30, y: 7, dir: 0 }, '7,1': { to: 'study', x: 8, y: 11, dir: 3, travel: 'You go up the stairs. There are a great many stairs.' } },
+    signs: { '8,1': { say: 'UP THE STAIRS, FIRST DOOR: SURGERY. ALL THE WAY UP: THE DEAN. PLEASE DON\'T MIX THEM UP.', learn: ['dean'] } },
+  };
+  // "The dean's study, Restoration. Up the spire. A small vestibule, a fairy at a desk. The dean reads." The next room is where the last
+  // person at the karmic-restoration desk worked. It is Alistrassa's now, so it stays shut.
+  maps.study = {
+    name: 'The Dean\'s study', sub: 'Up the Restoration spire', music: 'college', amb: 'reading', place: ['college'],
+    rows: mk(18, 13, ' ').room(18, 13, 'ā').fill(0, 6, 18, 1, 'V').fill(0, 7, 18, 1, 'W').put(8, 6, 'ā').put(8, 7, 'Օ')
+      .fill(1, 2, 5, 1, 'ū').fill(13, 2, 4, 1, 'ū').put(11, 1, 'ア').put(12, 1, 'ī').fill(6, 4, 6, 2, 'ē').put(8, 3, 'Ւ').put(9, 3, 'Փ')
+      .put(2, 4, 'ŏ').put(3, 4, 'ŭ').put(14, 4, 'ŏ').put(15, 4, 'ŭ').many('ď', [[4, 5], [2, 10], [2, 11]]).many('ą', [[5, 3], [13, 5]])
+      .put(11, 9, 'Ք').put(12, 9, 'Փ').many('ჶ', [[1, 9], [16, 9], [16, 11]])
+      .put(8, 12, 'e').put(9, 12, 'e')
+      .done(),
+    warps: { '8,12': { to: 'clinic', x: 7, y: 2, dir: 0, travel: 'You go back down all the stairs.' }, '9,12': { to: 'clinic', x: 7, y: 2, dir: 0, travel: 'You go back down all the stairs.' } },
+    signs: { '12,1': { say: 'KARMIC RESTORATION. Somebody has pinned a clean card under it: "The new underdean is away. Please don\'t tidy anything."', src: 'Lore/Places/Restoration.md' } },
+  };
+  // Behind the curtain. "Snarfa is stable, and incapacitated." When he wakes at the table, he wakes here.
+  maps.bedside = {
+    name: 'Behind the curtain', sub: 'Somebody\'s asleep', music: 'college', amb: 'clinic', place: ['college'],
+    rows: mk(10, 8, ' ').room(10, 8, 'ā').put(1, 2, 'ż').put(2, 2, 'ż').put(5, 3, 'Ֆ').put(4, 4, 'ď').put(8, 2, 'ჶ')
+      .put(4, 7, 'e').put(5, 7, 'e')
+      .done(),
+    warps: { '4,7': { to: 'clinic', x: 12, y: 4, dir: 0 }, '5,7': { to: 'clinic', x: 12, y: 4, dir: 0 } },
   };
   // "Reaction chambers, cauldrons, glass furnaces, glass boxes with something changing inside, a dark room behind black curtains."
   maps.labs = {
@@ -1657,6 +1682,8 @@ window.QT_WORLD = (() => {
     darkroom: { name: 'The library that went dark', kind: 'things' },
     squirrel: { name: 'Your squirrel', kind: 'things' },
     piano: { name: 'The piano', kind: 'things' },
+    snarfa: { name: 'Snarfa', kind: 'people' },
+    dean: { name: 'Dean Alistair', kind: 'people' },
     party: { name: 'The party', kind: 'people' },
     finnegan: { name: 'Finnegan Bramblebush', kind: 'people' },
     bartholomew: { name: 'Bartholomew Groundshaker', kind: 'people' },
@@ -2347,6 +2374,7 @@ window.QT_WORLD = (() => {
         { say: 'Sit. You want candy spaghetti, or peppermint pasta?', src: 'Player Materials/People You\'ve Met.md#nonna' },
         { say: 'There isn\'t a third answer.', made: true },
       ], { say: 'You\'re thinner than you were.' }, [
+        { label: 'Could Munge have a cork?', if: (S) => S.flags.corkWanted && !S.flags.corkGot, then: [{ say: 'For the big one\'s blunderbuss? At last. Here\'s a good one, it\'s from the cognac. And tell him to eat something.', made: true }, { do: (S) => { S.flags.corkGot = true; } }] },
         { label: 'I\'ll have the spaghetti.', then: [{ who: '', say: 'It\'s spaghetti in every way, except that it\'s candy. You finish it. With Nonna watching, you don\'t see how you could have done anything else.', src: 'Player Materials/People You\'ve Met.md#nonna' }] },
       ]),
       shrug: 'Eat.',
@@ -2356,8 +2384,79 @@ window.QT_WORLD = (() => {
         bill: { made: true, say: ['Bill sends us sausages. I send them back with a sauce on.'] },
         candy: { src: 'Sessions/Session One.md', say: ['Candy\'s an ingredient. It was always an ingredient.'] },
       } },
+    { id: 'munge', map: 'parlour', x: 14, y: 4, dir: 2, name: 'Munge', faction: 'families',
+      look: { size: 'l', skin: '#c08e6c', hair: '#4a342c', top: '#3f3a48', legs: '#4a4038', cut: 'short', bow: '#d8323e', vest: true, hold: 'blunderbuss' },
+      talk: [(S, api) => {
+        const met = S.flags['met:munge']; S.flags['met:munge'] = true;
+        const cork = [
+          { check: { stat: 'ins', dc: 5, label: 'Put the cork in very, very gently', planned: true }, pass: [
+            { who: '', say: 'You push the cork into the wide end of the blunderbuss. It fits. Munge breathes out, and all the curtains move.', made: true },
+            { do: () => { S.flags.mungeCork = true; } }, { say: 'Now it looks different at each end. Thank you. I was going to save this, but I\'d like you to have half.', mood: 'pleased' },
+            { who: '', say: 'He snaps a candy bar in two with enormous care, and gives you the bigger half.' }, { do: () => { api.heal(1); api.shift('families', 1, 'You put a cork in Munge\'s blunderbuss.'); } },
+          ], fail: [{ who: '', say: 'There\'s a loud pop, and the cork hits the ceiling. Everybody in the room lies down on the floor, except Slo Mo. Munge finds the cork, and holds it out to you in the palm of his hand.', made: true, fx: 'thunk' }] },
+        ];
+        return [
+          ...(met ? [{ say: S.flags.mungeCork ? 'It\'s still got the cork in. I check it every morning.' : 'Hello again. I haven\'t broken anything today.', made: true }] : [
+            { who: '', say: 'An enormous man is standing in the corner, with his elbows in, so that he won\'t knock anything over. He\'s wearing a very small red bow tie.', src: 'NPC Sheets/Munge.md' },
+            { say: 'Hello. I\'m Munge. Please mind the little table. I\'ve been minding it all morning.', made: true, learn: ['finnegan'] },
+          ]),
+          askOr([
+            { label: 'Ask about the blunderbuss he\'s holding.', if: () => !S.flags.mungeCork && !S.flags.corkWanted, then: [
+              { say: 'I picked it up at the depot. I don\'t know how it works. I found out which end\'s the bad one, because I had it the wrong way round.', src: 'NPC Sheets/Munge.md' },
+              { say: 'I don\'t like to give it to anybody, in case they find out the same way. I\'d just like the bad end to have something in it. Nonna\'s got corks.', made: true }, { do: () => { S.flags.corkWanted = true; } },
+            ] },
+            { label: 'Put Nonna\'s cork in the blunderbuss.', if: () => S.flags.corkGot && !S.flags.mungeCork, leave: true, then: cork },
+          ]),
+        ];
+      }],
+      shrug: 'I don\'t know. Sorry. I\'d tell you if I did.',
+      about: {
+        finnegan: { src: 'Sessions/Session One.md', say: ['I was meant to be minding Finnegan. A lot of people came in at the back, with guns and hammers, and I couldn\'t stop them. They took him. I think about it when I\'m trying to sleep.'] },
+        party: { src: 'NPC Sheets/Munge.md', say: ['When I was hurt, one of them mended me. Her name\'s Iter. She had very kind... is it warm in here? I think it\'s warm in here.'] },
+        don: { src: 'NPC Sheets/Munge.md', say: ['I got lost when I was a boy, and the Don let me stay. That was seven years ago. I\'ve got bigger since then. He\'s never said anything about the food.'] },
+        feast: { made: true, say: ['I help to carry the long table out. I carry it by myself, because then nobody\'s fingers get pinched.'] },
+      } },
+    { id: 'slomo', map: 'parlour', x: 3, y: 6, dir: 2, name: 'Slo Mo', faction: 'families',
+      look: { size: 's', skin: '#d09a72', hair: '#2f2630', top: '#4a4668', legs: '#4a4668', cut: 'short', bulk: 3, tie: '#c8a03c', pin: true },
+      talk: [(S, api) => {
+        const met = S.flags['met:slomo']; S.flags['met:slomo'] = true;
+        const waited = S.flags.slomoOk;
+        return [
+          { who: '', say: waited ? 'Slo Mo nods at you. It takes a while.' : met ? 'Slo Mo\'s still drinking the same cup of tea.' : 'A broad man in a pinstripe suit is drinking tea. He\'s seen you. He doesn\'t say anything.', src: 'Player Materials/People You\'ve Met.md#slo-mo' },
+          { menu: [
+            { label: 'Say hello.', then: [{ say: 'Hello.' }, { say: 'People always go first. I\'ve never had to.', made: true }] },
+            { label: 'Wait for him to go first.', if: () => !S.flags.slomoOk, leave: true, then: [
+              { who: '', say: 'You wait. Slo Mo waits. Behind you, Ziggy says "Oh, come ON."', made: true }, { who: '', say: 'You go on waiting. The cat gets up, walks all the way round the room, and sits down again.' },
+              { who: '', say: 'Slo Mo puts his cup down. He breaks a candy bar in half, and slides one of the halves over to you.' }, { say: 'Not bad.' },
+              { do: () => { S.flags.slomoOk = true; api.token('You waited longer than Slo Mo did.'); } },
+            ] },
+            { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true },
+          ] },
+        ];
+      }],
+      shrug: 'Hm.',
+      about: {
+        don: { made: true, say: ['The Don asks somebody a question. I stand behind them, and I don\'t say anything. They answer it.'] },
+        party: { src: 'Sessions/Session One.md', say: ['One of those travellers took a tea bag of mine, and made something with it. I\'m not angry. I\'d like the tea bag back.'] },
+        candy: { made: true, say: ['You don\'t bite a candy bar. You wait for it.'] },
+        feast: { made: true, say: ['It\'s Feast Week. Nobody has to be anywhere. I\'ve been like that since I was born.'] },
+      } },
+    { id: 'ziggy', map: 'parlour', x: 6, y: 6, dir: 1, name: 'Ziggy', faction: 'families',
+      look: { size: 's', skin: '#e4ac84', hair: '#2a2430', top: '#3a3f66', legs: '#3a3f66', cut: 'swept', tie: '#d8323e', pin: true },
+      talk: meet('ziggy', [
+        { say: 'What? Who are you? You want the Don? That\'s the Don, there, in the white suit. I\'m Ziggy. I\'m his son. Are we done?', src: 'Player Materials/People You\'ve Met.md#ziggy', learn: ['don'] },
+      ], { say: 'Is it still Feast Week? It was Feast Week the last time I asked. How long is a WEEK?', made: true }, [
+        { label: 'Ask where his Tommy gun is.', then: [{ say: 'It\'s in the umbrella stand. It\'s Feast Week, so it has to stay in the umbrella stand. I go and look at it sometimes.', made: true }] },
+      ]),
+      shrug: 'I don\'t know! Ask somebody! I\'d go and ask them for you, but I\'m not allowed out!',
+      about: {
+        don: { src: 'Player Materials/People You\'ve Met.md#ziggy', say: ['When my father starts a sentence, I\'m out of the door before he\'s finished it. It saves time. Sometimes I have to come back and ask how it ended.'] },
+        finnegan: { src: 'Sessions/Session One.md', say: ['We brought Finnegan in here in the autumn. I did the talking, and Slo Mo did the walking, and we got here in the end. Then somebody took him off us. If it weren\'t Feast Week, I\'d be out looking.'] },
+        feast: { made: true, say: ['Nobody can be hurt in Feast Week, and nobody can be hurried. I don\'t mind the first one.'] },
+        candy: { made: true, say: ['I eat it while I\'m walking. I do everything while I\'m walking. I\'m only standing here because he told me to stand here.'] },
+      } },
     { id: 'don', map: 'parlour', x: 10, y: 5, dir: 2, name: 'The Don', codex: 'Don Aldo Zuccaro', faction: 'families',
-      look: { size: 's', skin: '#d29a72', hair: '#d8d2d0', top: '#f4efe6', legs: '#f4efe6', tie: '#231d28', cigar: '#8a4a78' },
+      look: { size: 's', skin: '#d29a72', hair: '#d8d2d0', top: '#f4efe6', legs: '#f4efe6', bow: '#231d28', cigar: '#8a4a78' },
       talk: [(S, api) => {
         const met = S.flags['met:don']; S.flags['met:don'] = true;
         const q = S.quests.blank || 0;
@@ -2923,6 +3022,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I couldn\'t tell you. Now, if you held it a bit closer...',
       about: {
+        snarfa: { src: 'NPC Sheets/Snarfa.md', say: ['I taught Snarfa to blow glass. He made me a bowl, the first week, and it leaned. I\'ve still got it. I\'ve built a shelf that leans the other way.'] },
         ellis: { src: 'Lore/Places/Ellis\'s Shop.md', say: ['My shop\'s at the south end of town, right by the red bricks. People ask me which side I\'m on. I\'m on the ground floor.'] },
         college: { src: 'NPC Sheets/Snarfa.md', say: ['I taught one of the College\'s people to blow glass, once. That was Snarfa. Glass is all breathing, and he was the best I ever had at breathing out.'] },
         party: { src: 'Sessions/Side Session - Alistrassa\'s Lenses.md', say: ['One of those four came to me about some lenses, for the College. She\'d brought a drawing. I\'ll do a great deal for somebody with a drawing.'] },
@@ -3853,6 +3953,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I don\'t know about that. I only really know about runes.',
       about: {
+        snarfa: { made: true, say: ['I take my notes down to the clinic, and read them to Snarfa. He\'s taken my course eleven times. If I get something wrong, I\'m sure his ear twitches.'] },
         squirrel: { made: true, say: ['Oh, it\'s got into the ink. No, don\'t move it. Those are quite good, actually. That one\'s nearly a rune.'] },
         runes: { src: 'NPC Sheets/Penny.md', say: ['I like runes because they\'re pretty. You\'re meant to say that it\'s because they\'re the grammar of the universe. They are that as well.', 'A rune\'s a sort of filter. It lets one thing through, and it keeps everything else out. That\'s all magic is, if you write it down.'] },
         darkroom: { src: 'Sessions/Session Eight.md', say: (S) => (S.flags.stacksLit ? ['The library\'s all right now. I still don\'t know what happened up there that night. I don\'t think anybody who does is going to tell a first-year.'] : ['I was asleep down here, under a blanket, the night that the library went dark. There was a bang, and then some more bangs. Then a lot of squirrels came down the stairs.']) },
@@ -4031,12 +4132,105 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I couldn\'t say. I only know what\'s wrong with people. It\'s quite enough.',
       about: {
+        snarfa: { src: 'Sessions/Session Eleven.md', say: ['Snarfa\'s behind the curtain, in the far corner. He\'s stable, and he isn\'t waking up. Do go in and sit with him. I think it helps, and I can\'t prove it.'] },
+        dean: { made: true, say: ['The Dean\'s at the very top of the stairs. He\'s kind, he\'s honest, and I never send him to talk to a patient.'] },
         college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['We\'re Restoration. We mend bodies. If there\'s something wrong with your karma, we can\'t help. We\'re humans, you see.', 'People are very disappointed about the karma. You can see it in their shoulders. I can do something about shoulders.'] },
         tea: { src: 'Sessions/Session Eleven.md', say: ['The tea was full of sleeping-willow bark. It would\'ve knocked out an elephant, and it knocked out one man for a morning. I\'d like to write that up. I\'ve been asked not to.'] },
         sky: { made: true, say: ['The night the sky went white, I had forty people in here with sunburn. In December. At night.'] },
         moon: { src: 'NPC Sheets/Tim Aboul.md', say: ['I\'ve had one patient who was hurt by whatever happened with the Moon. You couldn\'t have walked up to the thing that did it. That\'s all I can say, and it\'s all I know.'] },
         party: { src: 'NPC Sheets/Tim Aboul.md', say: ['I gave one of that party something to help them sleep. I hope they\'re using it. I don\'t think they are.'] },
         elementals: { made: true, say: ['Elementals send me burns, chills and bruises. And one young man who was just very, very windswept. We put him in the corner till it stopped.'] },
+      } },
+    { id: 'dartha', map: 'study', x: 10, y: 9, dir: 0, name: 'Dartha', faction: 'college',
+      look: { size: 's', skin: '#d8b8d8', hair: '#7fc48a', top: '#c8587a', legs: '#8a3a5a', wings: true, ears: true, cut: 'leafy' },
+      talk: [(S) => {
+        if (S.flags.darthaOk) return [{ say: 'The Dean\'s door is open. That means you can go in. I don\'t know how to make it any plainer.', made: true }, askOr([])];
+        const met = S.flags['met:dartha']; S.flags['met:dartha'] = true;
+        const shut = { menu: [
+          { label: 'I was wondering whether it might possibly be a good time to...', then: [{ say: 'You ran out of breath before you got to the point. Start at the end next time.' }] },
+          { label: 'What a lovely desk you have.', then: [{ say: 'Yes, it is. Nobody climbs all those stairs to say so. What do you want?' }] },
+          { label: 'I want to talk to the Dean.', leave: true, then: [{ say: 'Good. You wanted a thing, and you said it. Most people take a quarter of an hour.' }, { do: (S2) => { S2.flags.darthaOk = true; }, fx: 'door' }, { say: 'Go in. He\'s reading. If he tells you that you\'re going to die, he means it kindly.' }] },
+          { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true },
+        ] };
+        return [met ? { say: 'You\'re back. What do you want?', made: true } : { say: 'I\'m Dartha. I sit here, and the Dean sits in there. You\'re not on the list, because I threw the list away. What do you want?', src: 'NPC Sheets/Dartha.md', learn: ['dean'] }, shut];
+      }],
+      shrug: 'I don\'t know. There. That\'s how you say it.',
+      about: {
+        dean: { src: 'NPC Sheets/Dean Alistair.md', say: ['His name is Dean, and he\'s the Dean, so he\'s Dean Dean. People laugh. Then they go quiet, because he\'s old and he\'s nice. Then they come out and laugh again.'] },
+        college: { made: true, say: ['There are a great many clever people in this College. I\'ve asked all of them what they want, and nine of them knew.'] },
+        snarfa: { made: true, say: ['Snarfa\'s asleep at the bottom of these stairs. He may wake up, and he may not. I say that because everybody else down there says "Well..."'] },
+        party: { made: true, say: ['One of that party works for us. She came up these stairs, she said what she wanted, and she got it. That\'s how it\'s meant to go.'] },
+      } },
+    { id: 'alistair', map: 'study', x: 10, y: 3, dir: 0, name: 'Dean Alistair', faction: 'college',
+      look: { size: 'm', skin: '#f0d4bc', hair: '#eceaf0', top: '#e6e4ee', legs: '#d8d6e4', robe: true, ears: true, cut: 'long', beard: '#f2f0f4', hat: 'pointed', hatCol: '#dcdaf0' },
+      talk: [(S, api) => {
+        const met = S.flags['met:alistair'], day = Math.floor(S.clock / 24); S.flags['met:alistair'] = true;
+        return [
+          ...(met ? [{ say: 'Come in, come in. Move a book, and sit down.', made: true }] : [
+            { who: '', say: 'A very old elf looks up from a book. He leaves one finger on the page, so that he can find his place again.', src: 'NPC Sheets/Dean Alistair.md' },
+            { say: 'My name\'s Dean, and I\'m also the Dean. My mother had a great deal of faith in me. What can I do for you?', made: true },
+          ]),
+          askOr([
+            { label: 'Is it true that you tell people they\'re going to die?', then: [{ say: 'I\'m afraid it is. I told somebody so in the autumn, on the day that I hired her. I said that whatever I did, she was very likely to die of it. I was sorry then, and I\'m sorry now, and she\'s been marvellous.', src: 'NPC Sheets/Dean Alistair.md' }, { say: 'It\'s true of everybody, you know. I only mention it when I think that somebody would rather be told.', made: true }] },
+            { label: 'What are you reading?', then: [{ say: 'The same book that I was reading last winter. By the time I get to the end of it, I\'ve forgotten the beginning. It\'s saved me a fortune.', made: true }] },
+            { label: 'I\'ve had a bad day.', if: () => S.flags.deanDay !== day, then: [
+              { say: 'Then I\'m glad you came up. I\'m a great deal older than you, and I\'ve had some very bad days. I can\'t remember a single one of them properly. I remember who I had tea with afterwards.', made: true },
+              { who: '', say: 'He pours you a cup of tea. It\'s gone cold. Neither of you mentions it, and you do feel better.', made: true }, { do: () => { S.flags.deanDay = day; api.token('You had tea with Dean Alistair.'); } },
+            ] },
+          ]),
+        ];
+      }],
+      shrug: 'Do you know, I haven\'t the least idea. Isn\'t that nice, at my age?',
+      about: {
+        college: { src: 'Lore/The College of Mages.md', say: ['There are six deans, one for each school, and nobody above us. The others voted for me to be the one who talks to the City. I think it was because I was asleep.'] },
+        snarfa: { made: true, say: ['Snarfa\'s been a student here for fifty years. He writes to me each autumn, to ask for one more, and I sign it. I\'d very much like to be asked again.'] },
+        tea: { made: true, say: ['Somebody put a poison in a teapot in my College, and I don\'t know who it was, or who it was meant for. I still drink the tea. At my age, one has to choose what to be afraid of.'] },
+        party: { src: 'NPC Sheets/Dean Alistair.md', say: ['I sent somebody after those travellers, because I\'d heard that they had one of the College\'s runes. I didn\'t know very much about it. I ought to have said so.'] },
+        dean: { made: true, say: ['Please don\'t ask people about me. They\'ll be polite, and then you won\'t have learned anything.'] },
+      } },
+    { id: 'jimmy', map: 'bedside', x: 7, y: 4, dir: 2, name: 'Jimmy', faction: null,
+      look: { size: 's', skin: '#efc09a', hair: '#5a3426', top: '#c8323e', legs: '#2f2a3a', cut: 'tuft', hold: 'guitar' },
+      talk: [(S, api) => {
+        const met = S.flags['met:jimmy'], day = Math.floor(S.clock / 24); S.flags['met:jimmy'] = true;
+        const tune = { label: S.flags.pianoDone ? 'Hum Minnie Crotchet\'s song, and see if he joins in.' : 'Hum something, and see if he joins in.', if: () => !S.flags.jimmyPlayed && S.flags.humDay !== day, leave: true, then: [
+          { check: { stat: 'cha', dc: S.flags.pianoDone ? 4 : 6, label: 'Hum in tune', planned: true }, pass: [
+            { who: '', say: 'Jimmy listens to you, with his head on one side. Then his left hand moves by itself, and he\'s playing.', made: true },
+            { do: () => { S.flags.jimmyPlayed = true; api.song(88, 'pluck'); } },
+            { who: '', say: 'He plays the whole song, very quietly. The smoke over the bed stops making runes. It makes a longboard, and then a small wave for it to ride on.', made: true },
+            { say: 'Did you see that? He heard me! He\'s asleep, and he HEARD me!', mood: 'pleased' }, { do: () => api.token('Jimmy played for Snarfa.') },
+          ], fail: [{ do: () => { S.flags.humDay = day; } }, { say: 'That\'s flat. And it\'s in two keys. Snarfa would like that, but I can\'t play along with it. Try me again tomorrow.', made: true }] },
+        ] };
+        return [met ? { say: S.flags.jimmyPlayed ? 'I play to him every morning now. He hasn\'t woken up. But his ears go.' : 'He\'s the same as he was. So am I.', made: true } : { say: 'I\'m Jimmy. I play the guitar in Snarfa\'s band. I\'m not playing it now. I\'m only holding it, so that it\'s here if he wants it.', src: 'NPC Sheets/Jimmy.md', learn: ['snarfa'] }, askOr([tune])];
+      }],
+      shrug: 'I don\'t know. I\'m twelve.',
+      about: {
+        snarfa: { src: 'Player Materials/People You\'ve Met.md#jimmy', say: ['He was passing through our town, and he heard me play. He didn\'t ask how old I was. He asked if I had any other songs. So now I\'m in a band with him, and a goblin, and a drow.'] },
+        moon: { made: true, say: ['When I come in, people stop talking about the Moon. So I know that it\'s something to do with the Moon. Nobody\'ll tell me any more than that.'] },
+        college: { made: true, say: ['We played on the lawn here, and the grass danced. I didn\'t know that grass could do that. The people who cut it were furious.'] },
+        piano: { made: true, say: (S) => (S.flags.pianoDone ? ['I\'ve tried the piano in the mess hall. I like the keys that don\'t work best. You can put anything you want in there.'] : ['A piano? In the mess hall? Snarfa\'ll go mad. He\'s always wanted to ride one down some stairs.']) },
+      } },
+    { id: 'jeremy', map: 'reading', x: 12, y: 3, dir: 0, name: 'Jeremy', faction: 'college',
+      look: { size: 'm', skin: '#e2b08c', hair: '#5c4636', top: '#6d5a48', legs: '#4a3f38', cut: 'swept' },
+      talk: [(S) => {
+        const met = S.flags['met:jeremy']; S.flags['met:jeremy'] = true;
+        return [
+          ...(met ? [{ say: S.flags.jeremyOk ? 'Oh, it\'s you. You may stand there, if you don\'t touch the shelf.' : 'It\'s you again. I\'d hoped that it was a draught.', made: true }] : [
+            { say: 'No.', made: true }, { who: '', say: 'You haven\'t asked him anything yet.' },
+            { say: 'The answer\'s nearly always no, so I like to get it over with. I\'m Jeremy. I\'m a librarian. I look after the books, and people come in and look at them.', src: 'NPC Sheets/Jeremy.md' },
+          ]),
+          askOr([
+            { label: 'Ask him for a book.', then: [{ say: 'Ask Ottoline, at the desk. She enjoys visitors. We\'ve tried to talk to her about it.', made: true }] },
+            { label: 'Be rude back.', if: () => !S.flags.jeremyOk, then: [{ who: '', say: 'You tell Jeremy that you\'ve met friendlier toadstools, and that they were better read.', made: true }, { say: 'Hm. "Better read". That\'s not bad. People usually just go red. You may come back.', mood: 'pleased' }, { do: (S2) => { S2.flags.jeremyOk = true; } }] },
+          ]),
+        ];
+      }],
+      shrug: 'If you want to know that, there\'s a building full of books. You\'re standing in it.',
+      about: {
+        chits: { src: 'Sessions/Session Seven.md', say: ['Somebody in the College sent me a chit that was so badly worded, I had to sit down. I wrote back and told her so. It\'s the only thing I\'ve enjoyed writing all year.'] },
+        redline: { made: true, say: ['The map says that the Red Line\'s "of no interest". I didn\'t write that. When I\'m rude about somebody, I sign it.'] },
+        snarfa: { made: true, say: ['Snarfa took a book out of this library before I was born, and he says that he\'s nearly finished it. I want him to wake up. I want that book.'] },
+        darkroom: { made: true, say: (S) => (S.flags.stacksLit ? ['The Abjuration library\'s lit again, I hear. So now people can go in there and move things. Thank you very much.'] : ['The Abjuration library\'s been dark for weeks. Nobody\'s borrowed a thing. It\'s the best-kept library in the College.']) },
+        college: { made: true, say: ['The semester\'s over, and the students have all gone home. If you listen, you can hear the books relaxing.'] },
       } },
     { id: 'brow', map: 'clinic', x: 9, y: 7, dir: 2, name: 'Student with no eyebrows', faction: 'college',
       look: { size: 'm', skin: '#e09a80', hair: '#4a3a30', top: '#b8543a', legs: '#b8543a', robe: true, cut: 'tuft' },
@@ -4346,7 +4540,24 @@ window.QT_WORLD = (() => {
     onionrack: [{ who: '', say: 'There are strings of onions hanging on a rack in the sun. They look like somebody\'s washing.', made: true }],
     postbox: [(S) => [{ who: '', say: S.flags['pet:north'] ? 'It\'s a post box. Somebody\'s painted over ALL PLACES, and put HAMLET, BY HAND.' : 'It\'s a post box. It says COLLECTED DAILY. ALL PLACES. It\'s been painted so many times that the slot\'s nearly closed up.', made: true }]],
     // the College
-    bedcurtain: [{ who: '', say: 'There\'s a curtain drawn all the way round a bed. Under it there\'s a pair of flip-flops, side by side, very neatly. Somebody\'s tidied them for whoever\'s asleep in there.', src: 'NPC Sheets/Snarfa.md' }],
+    bedcurtain: [{ who: '', say: 'There\'s a curtain drawn all the way round a bed. Under it there\'s a pair of flip-flops, side by side, very neatly. Somebody\'s tidied them for whoever\'s asleep in there.', src: 'NPC Sheets/Snarfa.md', learn: ['snarfa'] }, { menu: [
+      { label: 'Go behind the curtain, quietly.', leave: true, then: [(S, api) => api.travel('bedside', 5, 6, 3)] },
+      { label: 'Leave them in peace.', leave: true },
+    ] }],
+    snarfa: [(S, api) => {
+      const day = Math.floor(S.clock / 24), first = !S.flags['met:snarfa']; S.flags['met:snarfa'] = true;
+      return [
+        first ? { who: '', say: 'It\'s Snarfa. He\'s been a student at the College for fifty years. He looks like a dog, and he isn\'t a dog, and nobody\'s ever explained it. All of his golden fur is scorched at the ends. He\'s asleep, and nobody can wake him.', src: 'NPC Sheets/Snarfa.md', learn: ['snarfa'] } : { who: '', say: 'Snarfa\'s still asleep. His ears are spread out on the pillow. Somebody\'s brushed them.', made: true },
+        { who: '', say: 'There\'s a little smoke over the bed, and no fire. It drifts into the shape of a rune, holds it for a moment, and then forgets it.', made: true },
+        { menu: [
+          { label: 'Sit with him for a while.', if: () => S.flags.satDay !== day, then: [{ who: '', say: 'You sit on the stool, and tell Snarfa about your day. You leave out the boring parts, and then you put them back in, because he might like them. One of his ears moves.', made: true }, { do: () => { S.flags.satDay = day; api.token('You sat with Snarfa for a while.'); } }] },
+          { label: 'Read the card at the end of the bed.', then: [{ who: '', say: 'The card says: "Asleep. Stable. Not to be woken by shouting, water, or frying bacon. We have tried bacon. T. Aboul."', made: true }] },
+          { label: 'Leave him to sleep.', leave: true },
+        ] },
+      ];
+    }],
+    deandoor: [{ who: 'Dartha', say: 'That\'s a door. It\'s shut. Talk to me first.', made: true }],
+    karmicdoor: [{ who: '', say: 'The door\'s locked. Through the keyhole, you can see a very untidy desk with a ledger open on it.', src: 'Lore/The College of Mages.md#places-inside' }],
     medshelf: [{ who: '', say: 'There are jars on the shelf, all labelled in the same handwriting. "For bruises." "For worse bruises." "For people who say it\'s only a bruise."', made: true }],
     furnace: [{ who: '', say: 'This furnace hasn\'t been out since they were making parts for the railway. Somebody\'s put a pie on top of it.', made: true }],
     cauldron: [{ who: '', say: 'The cauldron\'s full of something green. As you look, it turns a slightly different green, to be polite.', made: true }],
@@ -4384,7 +4595,7 @@ window.QT_WORLD = (() => {
     runecouch: [{ who: '', say: 'The couch is cut out of one block of stone, with runes along the back of it. You sit down, and it\'s soft. You press it with your thumb, and it\'s stone. You sit down again, and it\'s soft.', made: true }],
     hearth: [{ who: '', say: 'The fire\'s roaring. There\'s a rune on each side of the hearth, so that the heat comes out and the sparks don\'t.', made: true }],
     seminar: [{ who: '', say: 'There\'s a seminar on the board. The title is WHAT IS A WARD FOR? Under it somebody\'s written "keeping things out", and somebody else has written "keeping things IN". The two of them have gone on underneath, in smaller and smaller writing, as far as the skirting board.', made: true }],
-    clerksdesk: [{ who: '', say: 'This is the clerk\'s desk. Snarfa usually sits here, but he\'s over in the Restoration clinic, so there\'s a card on it that says BACK SOON. Somebody\'s put a flower next to the card.', src: 'Lore/The College of Mages.md' }],
+    clerksdesk: [{ who: '', say: 'This is the clerk\'s desk. Snarfa usually sits here, but he\'s over in the Restoration clinic, so there\'s a card on it that says BACK SOON. Somebody\'s put a flower next to the card.', learn: ['snarfa'], src: 'Lore/The College of Mages.md' }],
     mopbucket: [{ who: '', say: 'It\'s a mop and a bucket. They\'re both completely dry.', made: true }],
     landinglamp: [(S, api) => {
       const q = S.quests.damp || 0;
@@ -5228,6 +5439,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I do know. I don\'t think you want me to say.',
       about: {
+        dean: { made: true, say: ['Dean Alistair came to ask us how he\'d die. We told him. He said that it sounded very peaceful, and went back upstairs.'] },
         dig: { made: true, say: (S) => (doneRope(S) ? [S.flags.ropeEnd === 'open' ? 'The dig\'s open. It\'ll be open next year as well. I haven\'t even had to look.' : 'The dig was open for six years. I didn\'t expect to miss it, and I do expect things.'] : ['Hester says that somebody made the caves, and Osric says that they grew. As long as they can\'t agree, it\'s research. If they ever do agree, it\'s only a hole.']) },
         caves: { src: 'Lore/Places/The UKaves.md', say: ['The caves go deep. We don\'t say how deep. It isn\'t a secret. It\'s just that we\'d have to know.', 'People come in and ask me what\'s at the bottom of the caves. I ask them which bottom.'] },
         college: { src: 'Lore/The College of Mages.md', say: ['We\'re across from Conjuration. They bring things into the world, and we ask the things how they are.'] },
@@ -5599,6 +5811,7 @@ window.QT_WORLD = (() => {
   // their lines are their players'. Snow never outlasts the fall, so nobody
   // talks about yesterday's.
   const smalltalk = { made: true, lines: {
+    ziggy: { rain: 'It\'s raining. I\'d run between the drops, if I was allowed to run.', storm: 'That was thunder. Was that a job? That sounded like a job.', wind: 'Even the WIND\'s going somewhere.', snow: 'It\'s snowing. It\'s so SLOW. Look at it.' },
     minnie: { rain: 'Rain makes the high notes go flat. It makes everything go flat, if you leave it out.', storm: 'Thunder comes in too early. It always has.', wind: 'Hold on to your music, if you have any.', snow: 'Put your gloves on. A pianist looks after her fingers, and so should everybody.' },
     barrow: { rain: 'Things are heavier when they\'re wet.', storm: 'I don\'t carry metal in this.', wind: 'I was carrying a mattress on a day like this. I ended up in Hamlet.', snow: 'You can slide things, in snow. It feels like cheating.' },
     lartha: { rain: 'You left your window open in this rain. It\'s all right. You closed it.', storm: 'That was the fourth thunderclap. There\'ll be eleven.', wind: 'Your hat\'s in the river. Or it will be. Hold on to it, or don\'t. It comes to the same.', snow: 'We foresaw this snow for the ninth. The ninth has written to apologise.' },
