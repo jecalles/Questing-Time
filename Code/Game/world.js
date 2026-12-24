@@ -224,7 +224,7 @@ window.QT_WORLD = (() => {
       dice: { pro: 12, con: 10, int: 6, wis: 8, cha: 20, ins: 4 },
       yield: 3, dead: 5,
       zones: ['Your end of the car', 'The middle', 'The coupling'], zone: 2, start: 0,
-      scene: { sky: '#8fd0ee', wall: 'fence', near: 'yard', far: 'track', prop: 'cargocar', body: 'pirate', count: 3 },
+      scene: { sky: '#8fd0ee', wall: 'fence', rim: true, near: 'quay', far: 'quay', prop: 'crate', body: 'pirate', count: 3 },
       states: ['All aboard', 'Hanging on', 'One of them\'s gone', 'Gone'],
       throw: { label: 'Throw a turnip' },
       moves: 'The pirates come along the edge of the car, one behind another, whistling.',
@@ -402,8 +402,8 @@ window.QT_WORLD = (() => {
           pass: 'You shut a door that you hadn\'t noticed was open. The wind drops.', fail: 'You shut the door. The wind opens it again.' },
         { stat: 'con', dc: 5, label: 'Lean into the wind', gain: 'Harms it.', effect: { clicks: 1 },
           pass: 'You lean on the wind, and the wind leans on you. You\'re heavier.', fail: 'You lean into the wind. It stops, and you fall over.' },
-        { stat: 'wis', dc: 5, label: 'Watch the dust', gain: 'You have advantage whenever it attacks you, all fight.', effect: { shield: true },
-          pass: 'You can\'t see the wind, but you can see the dust it\'s blowing.', fail: 'You get the dust in your eye.' },
+        { stat: 'wis', dc: 5, label: 'Watch your sleeves', gain: 'You have advantage whenever it attacks you, all fight.', effect: { shield: true },
+          pass: 'You can\'t see the wind, but you can see which way it\'s blowing your sleeves.', fail: 'Your sleeve blows up into your face.' },
         { stat: 'cha', dc: 6, label: 'Whistle for it', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
           pass: 'You whistle. The wind goes behind you, to hear where that came from.', fail: 'You whistle. The wind whistles back. It\'s much better at it.' },
         { stat: 'ins', dc: 6, label: 'Go when the wind drops', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
@@ -450,7 +450,7 @@ window.QT_WORLD = (() => {
       swing: ['The mixed one hits you.', 'The mixed one hits {o}.'], dodge: ['The mixed one attacks you, and misses.', 'The mixed one attacks {o}, and misses.'],
       down: ['The mixed one knocks you down. Somebody has to help you up.', 'The mixed one knocks {o} down. Somebody has to help them up.'],
       jasper: 'The mixed one knocks Sir Jasper into several pieces. Every one of them apologises. Somebody has to help him up.',
-      win: 'The mixed one comes apart. Four small elementals look at each other, and then walk back to the cage without a word.',
+      win: 'The mixed one comes apart. Four small elementals look at each other, and then walk back into the circle without a word.',
       lose: 'Nobody is left standing.', time: 'Fillibus claps his hands. That was twenty rounds, and he\'s stopping the fight.',
       lost: 'The others have finished the round without you, because they hadn\'t heard from you for a while.',
     },
@@ -741,7 +741,7 @@ window.QT_WORLD = (() => {
     'Ŵ': { g: 'yard', or: 'cobble2', o: 'tablecar', os: 'cargocar', solid: true, use: 'cartable', alt: [{ flag: 'tableGone', g: 'yard', or: 'cobble2' }, { flag: 'tableBare', g: 'yard', or: 'cobble2', o: 'yardcar', os: 'cargocar', solid: true, use: 'cartable' }] },
     'ŵ': { g: 'yard', or: 'cobble2', solid: true, use: 'cartable', alt: [{ flag: 'tableGone', g: 'yard', or: 'cobble2' }] },
     'й': { g: 'roof_ware', or: 'roof_faded', solid: true }, 'и': { g: 'wall_ware', or: 'wall_boarded', solid: true },
-    'ы': { g: 'yard', or: 'cobble2', o: 'crate', solid: true, use: 'mug' }, 'б': { g: 'yard', or: 'cobble2', o: 'barrel', solid: true },
+    'ы': { g: 'yard', or: 'cobble2', o: 'mugcrate', os: 'crate', solid: true, use: 'mug' }, 'б': { g: 'yard', or: 'cobble2', o: 'barrel', solid: true },
     'л': { g: 'yard', or: 'cobble2', o: 'lamp', solid: true }, 'д': { g: 'yard', or: 'cobble2', o: 'sign', solid: true, use: 'sign' },
     // the party's camp. Out of letters, so Greek from here on.
     'λ': { g: 'grass', o: 'campfire', solid: true, use: 'campfire' }, 'ι': { g: 'grass', o: 'log', solid: true },
@@ -809,8 +809,8 @@ window.QT_WORLD = (() => {
     'ე': { g: 'sewercap', or: 'wallcap', solid: true }, 'ვ': { g: 'sewerface', or: 'wallface', solid: true }, 'ზ': { g: 'sewerfloor', or: 'labfloor' }, 'თ': { g: 'sewerwater', or: 'water', solid: true },
     'ი': { g: 'sewerwater', or: 'water', solid: true, alt: [{ flag: 'sluice', g: 'sewerbed', or: 'yard' }] }, 'კ': { g: 'sewerbed', or: 'yard', alt: [{ flag: 'sluice', g: 'sewerwater', or: 'water', solid: true }] },
     'ლ': { g: 'cliffface', or: 'wallcap', solid: true }, 'მ': { g: 'cavefloor', or: 'yard', o: 'cavemouth', os: 'archway' },
-    'ნ': { g: 'cavefloor', or: 'yard', o: 'ropelamp', os: 'lamp', solid: true, lit: 74 }, 'ო': { g: 'cavefloor', or: 'yard', o: 'ropecoil', os: 'barrel', solid: true, use: 'ropecoil' },
-    'პ': { g: 'cavefloor', or: 'yard', o: 'trestle', os: 'readtable', solid: true, use: 'trestle' }, 'ჟ': { g: 'cavefloor', or: 'yard', solid: true, use: 'trestle' }, 'რ': { g: 'cavefloor', or: 'yard', o: 'spoil', os: 'crate', solid: true, use: 'spoil' },
+    'ნ': { g: 'cavefloor', or: 'yard', o: 'ropelamp', os: 'lamp', solid: true, lit: 74 }, 'ო': { g: 'cavefloor', or: 'yard', o: 'ropecoil', os: 'barrel', solid: true, use: 'ropecoil', alt: [{ when: (S) => S.flags.buntLost && !S.flags.buntFound, g: 'cavefloor', or: 'yard', o: 'cleanpatch', os: 'leafflat', flat: true, solid: true, use: 'ropecoil' }] },
+    'პ': { g: 'cavefloor', or: 'yard', o: 'trestle', os: 'readtable', solid: true, use: 'trestle', alt: [{ when: (S) => S.quests.rope >= 6 && S.flags.ropeEnd !== 'open' && Math.floor(S.clock / 24) > S.flags.ropeDay, g: 'cavefloor', or: 'yard', o: 'trestlebare', os: 'readtable', solid: true, use: 'trestle' }] }, 'ჟ': { g: 'cavefloor', or: 'yard', solid: true, use: 'trestle' }, 'რ': { g: 'cavefloor', or: 'yard', o: 'spoil', os: 'crate', solid: true, use: 'spoil' },
     'ს': { g: 'cavefloor', or: 'yard', o: 'stalagmite', os: 'bush', solid: true }, 'ტ': { g: 'cavefloor', or: 'yard', o: 'glowshrooms', os: 'toadstools', solid: true, use: 'blueroom', lit: 44, glow: '#406080' },
     'უ': { g: 'cavefloor', or: 'yard', o: 'wetstair', os: 'crate', solid: true, use: 'longstair' }, 'ფ': { g: 'cavefloor', or: 'yard', solid: true, use: 'longstair' },
     'ქ': { g: 'cavefloor', or: 'yard', o: 'waypost', os: 'lectern', solid: true, use: 'waypost' }, 'ღ': { g: 'cavefloor', or: 'yard', o: 'floorcrack', os: 'feathers', solid: true, use: 'floorcrack', lit: 26 }, 'ყ': { g: 'cavefloor', or: 'yard', solid: true, use: 'floorcrack' },
@@ -819,8 +819,8 @@ window.QT_WORLD = (() => {
     'ძ': { g: 'sewerface', or: 'wallface', o: 'drainpipe', os: 'notice', solid: true, use: 'drainpipe' }, 'წ': { g: 'sewerfloor', or: 'labfloor', o: 'sewergate', os: 'chains', solid: true, use: 'sumpgate', alt: [{ flag: 'gateOpen', g: 'sewerfloor', or: 'labfloor' }] },
     'ჺ': { g: 'cavefloor', or: 'yard', o: 'sewergate', os: 'chains', solid: true, use: 'sumpgate', alt: [{ flag: 'gateOpen', g: 'cavefloor', or: 'yard' }] },
     'ჭ': { g: 'sewerfloor', or: 'labfloor', o: 'lostshelf', os: 'crystalpile', solid: true, use: 'lostshelf' }, 'ხ': { g: 'sewerfloor', or: 'labfloor', solid: true, use: 'lostshelf' },
-    'ჯ': { g: 'sewerfloor', or: 'labfloor', o: 'stove', os: 'furnace', solid: true, use: 'stove', lit: 78 }, 'ჰ': { g: 'sewerfloor', or: 'labfloor', o: 'armchair', os: 'stool', solid: true, use: 'armchair' },
-    'ჱ': { g: 'sewerfloor', or: 'labfloor', o: 'tortoisebox', os: 'crate', solid: true, use: 'tortoisebox', alt: [{ flag: 'boxGone', g: 'sewerfloor', or: 'labfloor' }] },
+    'ჯ': { g: 'sewerfloor', or: 'labfloor', o: 'stove', os: 'furnace', solid: true, use: 'stove', lit: 78 }, 'ჰ': { g: 'sewerfloor', or: 'labfloor', o: 'armchair', os: 'stool', solid: true, use: 'armchair', alt: [{ when: (S) => S.flags.washEnd === 'down', g: 'sewerfloor', or: 'labfloor', o: 'armchairnew', os: 'stool', solid: true, use: 'armchair' }] },
+    'ჱ': { g: 'sewerfloor', or: 'labfloor', o: 'strawbox', os: 'crate', solid: true, use: 'tortoisebox', alt: [{ flag: 'boxGone', g: 'sewerfloor', or: 'labfloor' }, { when: (S) => S.quests.washed >= 3, g: 'sewerfloor', or: 'labfloor', o: 'tortoisebox', os: 'crate', solid: true, use: 'tortoisebox' }] },
     'ჲ': { g: 'cobble', o: 'grate', os: 'leafflat', solid: true, use: 'tannergrate' }, 'ჳ': { g: 'grass', o: 'mugstall', os: 'stall', solid: true, counter: true }, 'ჴ': { g: 'grass', solid: true, counter: true },
     'ჵ': { g: 'woodhall', or: 'floor', over: 'hanglamps' }, 'ჶ': { g: 'woodhall', or: 'floor', o: 'potplant', os: 'toadstools', solid: true, use: 'potplant' },
     'ჹ': { g: 'cavefloor', or: 'yard', solid: true, bump: 'deep' }, 'ჼ': { g: 'grass', o: 'tent', solid: true }, 'ჿ': { g: 'grass', solid: true },
@@ -868,6 +868,10 @@ window.QT_WORLD = (() => {
     'Ꮟ': { g: 'floor', o: 'sidetable', os: 'table', solid: true }, 'Ꮠ': { g: 'floor', o: 'hearthplain', os: 'stove', solid: true, lit: 60 }, 'Ꮡ': { g: 'floor', solid: true }, 'Ꮢ': { g: 'floor', o: 'stove', os: 'furnace', solid: true, lit: 50 },
     'Ꮣ': { g: 'wallface', o: 'meatrail', os: 'wallshelf', solid: true }, 'Ꮤ': { g: 'floor', o: 'counter', over: 'meatparcels', solid: true, counter: true }, 'Ꮥ': { g: 'floor', o: 'crate', over: 'warmcrack', solid: true, use: 'kitchens' },
     'Ꮦ': { g: 'jetty', or: 'bridge', o: 'fogbell', os: 'lamp', solid: true, use: 'fogbell' }, 'Ꮧ': { g: 'track', or: 'road', solid: true, use: 'rails', alt: [{ when: (S) => S.flags.netEnd && S.flags.wrenUp && !S.flags.wrenBack, g: 'track', or: 'road', o: 'trolley', os: 'cargocar', solid: true, use: 'wrentrolley' }] },
+    'Ꮨ': { g: 'cavefloor', or: 'yard', o: 'ropeacross', os: 'leafflat', flat: true, alt: [{ flag: 'buntLost', g: 'cavefloor', or: 'yard' }] }, 'Ꮩ': { g: 'cavefloor', or: 'yard', o: 'ropebend', os: 'leafflat', flat: true, alt: [{ flag: 'buntLost', g: 'cavefloor', or: 'yard' }] }, 'Ꮪ': { g: 'cavefloor', or: 'yard', o: 'ropeup', os: 'leafflat', flat: true, alt: [{ flag: 'buntLost', g: 'cavefloor', or: 'yard' }] },
+    'Ꮫ': { g: 'cavefloor', or: 'yard', o: 'sitstone', os: 'stool', solid: true, use: 'sitstone' }, 'Ꮬ': { g: 'sewerfloor', or: 'labfloor', alt: [{ when: (S) => S.flags.washEnd === 'down', g: 'sewerfloor', or: 'labfloor', o: 'oldchair', os: 'stool', solid: true, use: 'secondchair' }] },
+    'Ꮭ': { g: 'yard', or: 'cobble2', o: 'complaints', os: 'barrel', solid: true, use: 'complaints' }, 'Ꮮ': { g: 'yard', or: 'cobble2', o: 'pointslever', os: 'barrel', solid: true, use: 'pointslever' }, 'Ꮯ': { g: 'track', or: 'road', o: 'chaincar', os: 'cargocar', solid: true, use: 'chaincar' },
+    'Ꮰ': { g: 'cobble', alt: [{ when: (S, wx) => wx && wx.kind === 'snow' && wx.amount > 0.3, g: 'cobble', o: 'snowtortoise', solid: true, use: 'snowtortoise' }] },
   };
 
   const maps = {};
@@ -1426,6 +1430,7 @@ window.QT_WORLD = (() => {
       .put(17, 8, 'ы').many('щ', [[14, 9], [25, 9], [6, 18]]).many('б', [[27, 18], [28, 18], [33, 18], [12, 19]])
       .many('л', [[16, 7], [24, 12], [32, 19], [10, 12]]).put(22, 6, 'д').put(25, 18, 'д').put(23, 8, 'エ').put(24, 8, 'オ')
       .fill(29, 19, 3, 2, 'ŵ').put(30, 20, 'Ŵ')
+      .put(16, 8, 'Ꮭ').put(17, 16, 'Ꮮ').put(33, 14, 'Ꮯ')
       .done(),
     warps: { ...Object.fromEntries([18, 19, 20].map((x) => [`${x},0`, { to: 'block', x, y: 22, dir: 3 }])), '7,10': { to: 'warehouse', x: 6, y: 8, dir: 3 } },
     signs: { '22,6': 'NO ENTRY. NO CLIMBING. WE CAN HEAR YOU.', '25,18': 'THE DOCKS. There\'s no water here. Do not mention it.' },
@@ -1735,6 +1740,7 @@ window.QT_WORLD = (() => {
       .put(18, 9, 'ჲ').put(29, 8, 'ჲ').many('L', [[6, 8], [15, 11], [25, 8], [29, 11]]).put(12, 7, 'S').put(2, 12, '$')
       .many('t', [[2, 6], [12, 5], [22, 5], [34, 5], [4, 13], [14, 13], [18, 13], [30, 13]]).many('T', [[1, 1], [12, 1], [22, 1], [34, 2], [3, 16], [16, 17], [32, 16], [1, 20], [15, 20], [30, 20], [34, 19]])
       .many(',', [[2, 4], [13, 3], [33, 4], [2, 14], [17, 15], [31, 18], [10, 20], [24, 20]])
+      .put(16, 10, 'Ꮰ')
       .done(),
     warps: {
       ...Object.fromEntries([7, 8, 9, 10, 11].map((y) => [`35,${y}`, { to: 'quad', x: 22, y: 32, dir: 3, travel: 'You walk down the hill to the College.' }])),
@@ -1765,7 +1771,7 @@ window.QT_WORLD = (() => {
     rows: mk(28, 16, 'ა').fill(3, 4, 22, 9, 'ბ').fill(6, 3, 9, 1, 'ბ').fill(5, 13, 14, 1, 'ბ').fill(13, 13, 2, 3, 'ბ').fill(13, 0, 2, 4, 'ბ').fill(24, 4, 1, 3, 'ა').fill(3, 11, 2, 2, 'ა')
       .many('ნ', [[7, 4], [20, 4], [6, 11], [21, 11], [12, 7], [16, 13]]).put(7, 8, 'პ').put(8, 8, 'ჟ').put(18, 8, 'პ').put(19, 8, 'ჟ')
       .many('რ', [[4, 6], [23, 9], [10, 12]]).put(16, 4, 'ო').many('ს', [[3, 9], [22, 6], [17, 12], [24, 11]])
-      .faces('გ').done(),
+      .faces('გ').put(15, 4, 'Ꮨ').put(14, 4, 'Ꮩ').put(14, 3, 'Ꮪ').put(14, 2, 'Ꮪ').put(14, 1, 'Ꮪ').put(14, 0, 'Ꮪ').done(),
     warps: { '13,15': { to: 'cliff', x: 17, y: 8, dir: 0 }, '14,15': { to: 'cliff', x: 17, y: 8, dir: 0 }, '13,0': { to: 'tunnels', x: 23, y: 32, dir: 3 }, '14,0': { to: 'tunnels', x: 24, y: 32, dir: 3 } },
     enter: [(S) => (S.flags.lightOut ? [{ do: () => { S.flags.lightOut = false; } }, { who: '', say: 'There are lamps here, and you can see again. You relight your own, and then you just look at a wall for a while, because you can.', fx: 'match' }] : [])],
   };
@@ -1783,7 +1789,7 @@ window.QT_WORLD = (() => {
       .fill(5, 21, 2, 2, 'დ').many('ტ', [[8, 20], [10, 21], [4, 24], [9, 25], [7, 23]])
       .put(8, 7, 'უ').put(9, 7, 'ფ').put(39, 7, 'ქ').put(40, 21, 'ღ').put(41, 21, 'ყ').many('დ', [[43, 18], [44, 18], [44, 19]])
       .many('ს', [[5, 10], [13, 8], [36, 10], [42, 6], [37, 23], [19, 5], [29, 28], [10, 30], [12, 10], [33, 24], [42, 10]])
-      .put(44, 32, 'ჺ').put(45, 32, 'ჺ').faces('გ').done(),
+      .put(44, 32, 'ჺ').put(45, 32, 'ჺ').faces('გ').put(9, 23, 'Ꮫ').done(),
     warps: { '23,33': { to: 'dig', x: 13, y: 1, dir: 0 }, '24,33': { to: 'dig', x: 14, y: 1, dir: 0 }, '44,33': { to: 'sewer', x: 8, y: 20, dir: 3 }, '45,33': { to: 'sewer', x: 8, y: 20, dir: 3 } },
     tread: Object.fromEntries([[32, 21], [33, 21], [32, 22], [33, 22], [31, 21], [31, 22]].map(([x, y]) => [`${x},${y}`, 'hello'])),
     bumps: { deep: 'The tunnel goes on down. The air coming up is cold, and there\'s no sound at all. You\'ve run out of rope, and paper. That part of the game isn\'t finished yet.' },
@@ -1796,7 +1802,7 @@ window.QT_WORLD = (() => {
       .fill(2, 10, 32, 4, 'ზ').fill(1, 14, 34, 3, 'თ').fill(19, 14, 16, 3, 'კ').fill(18, 14, 1, 3, 'ვ')
       .fill(2, 17, 32, 4, 'ზ').fill(16, 17, 2, 2, 'ე').put(8, 21, 'წ').put(8, 22, 'ზ')
       .put(5, 3, 'შ').put(14, 3, 'ჩ').put(18, 11, 'ც').put(26, 17, 'ჭ').put(27, 17, 'ხ').put(31, 17, 'ჯ').put(30, 19, 'ჰ').put(24, 17, 'ჱ')
-      .faces('ვ').many('ძ', [[10, 2], [22, 2], [29, 2]]).done(),
+      .faces('ვ').many('ძ', [[10, 2], [22, 2], [29, 2]]).put(32, 19, 'Ꮬ').done(),
     warps: { '8,22': { to: 'tunnels', x: 44, y: 31, dir: 3, travel: 'You go down some steps. They don\'t look as if anybody built them.' } },
     enter: [(S) => (S.flags.lightOut ? [{ do: () => { S.flags.lightOut = false; } }, { who: '', say: 'There\'s a stove at the far end of the sewer, and it\'s lit. You\'re so glad to see it that you could cry. You light your lamp at it instead.', fx: 'match' }] : [])],
   };
@@ -2943,7 +2949,7 @@ window.QT_WORLD = (() => {
         if (q === 1) return [{ say: `Have you found anybody who saw it? ${[!S.flags['saw:blink'] && 'Try Blink, the lookout on Bill\'s block.', !S.flags['saw:bambi'] && 'Try Bambi, the baker. She\'s up all night.', !S.flags['saw:mrsmillbank'] && 'Try Mrs Millbank, up at the Manor. She doesn\'t sleep. She sits up and disapproves.'].filter(Boolean).join(' ')}`, made: true }, askOr([])];
         return [
           { say: met ? 'We\'re still on shift. Do you have any news about our six hours?' : 'Talk quietly. That\'s Ottar, and he\'s asleep. He\'s asleep standing up, because if he lies down, that means we\'ve knocked off.', made: true, learn: ['hours'] },
-          { say: 'One night in October, the moon stopped. We knock off when it goes behind that chimney, and it didn\'t go behind that chimney for six hours. So we went on working.', src: 'Sessions/Session Two.md' },
+          { say: 'One night in October, the moon stopped. We knock off when it goes behind the warehouse, and it didn\'t go behind the warehouse for six hours. So we went on working.', src: 'Sessions/Session Two.md' },
           { say: 'The pay office says there weren\'t any extra hours. So we haven\'t knocked off. We\'ve been on the same shift since October.', made: true },
           askOr([{ label: 'I\'ll find you some people who saw it.', leave: true, then: [{ do: () => api.setQuest('hours', 1) }, { say: 'Three should do it. Ask people who were up all night. There\'s Blink, the lookout on Bill\'s block, and Bambi, the baker. And there\'s Mrs Millbank, up at the Manor. She doesn\'t sleep. She sits up and disapproves.' }] }]),
         ];
@@ -4955,12 +4961,12 @@ window.QT_WORLD = (() => {
             { who: '', say: 'You can also see the back of the pay office. There\'s a card pinned up where Mr Tock can read it: SET CLOCK BY MOON.' },
             { who: '', say: 'There\'s one long golden hair on the top crate. Whoever was up here was enjoying themselves.' },
             { do: () => { S.flags.clockSeen = true; if (!S.flags.cratesUp) { S.flags.cratesUp = true; api.token('You climbed the staircase of crates.'); } } },
-          ], fail: [{ who: '', say: 'The sixth step isn\'t joined to the fifth one. You find that out from above, and then from below. A sack of flour breaks your fall.', made: true, fx: 'thunk' }] }] },
+          ], fail: [{ who: '', say: 'The third step isn\'t joined to the second one. You find that out from above, and then from below. A sack of flour breaks your fall.', made: true, fx: 'thunk' }] }] },
           { label: 'Stay on the ground.', leave: true },
         ] },
       ];
     }],
-    payclock: [{ who: '', say: 'It\'s the depot\'s pay office: a hatch, a counter, and a very large clock. Under the clock it says THIS IS THE TIME.', made: true }],
+    payclock: [{ who: '', say: 'It\'s the depot\'s pay office: a hatch, a counter, and a very large clock. The sign says PAY. Under that, in smaller letters, somebody\'s written THIS IS THE TIME.', made: true }],
     yardpiano: [{ who: '', say: 'It\'s an upright piano, standing in the street on a clean sheet. Somebody\'s tied a label to it that says "MESS HALL".', made: true, learn: ['piano'] }, (S) => (S.quests.piano === 1 ? [{ menu: [carryIt, { label: 'Leave the piano here for now.', leave: true }] }] : [{ who: '', say: 'Minnie Crotchet is watching you, to see if you have jam on your hands.', made: true }])],
     messpiano: [(S, api) => { api.song(S.flags.pianoKeys); return [{ who: '', say: `You play the only song that Minnie Crotchet teaches. ${S.flags.pianoKeys >= 70 ? 'It comes out nearly perfect, and somebody at the far end of the hall hums the last part.' : S.flags.pianoKeys >= 45 ? 'It has a few holes in it, and you hum those bits yourself.' : 'Most of the keys only go "thunk". It\'s still better than listening to people chew.'}`, made: true }]; }],
     // the smooth stone in the quad
@@ -5212,6 +5218,12 @@ window.QT_WORLD = (() => {
     gunstand: [{ who: '', say: 'There are two umbrellas in the umbrella stand, and a Tommy gun. It\'s Feast Week, so the gun has to stay in there.', made: true }],
     fogbell: [{ who: '', say: 'It\'s a big brass bell on a frame, for ringing in the fog. Little Dob\'s in charge of it. The rope\'s been tied up short, so that nobody falls in.', made: true }],
     wrentrolley: [{ who: '', say: 'It\'s Wren\'s trolley. Wren\'s going to take it back to the City.', made: true }],
+    sitstone: [{ who: '', say: 'It\'s a flat stone, at a good height for sitting on. The middle of it\'s worn smooth.', made: true }],
+    secondchair: [{ who: '', say: 'It\'s a wooden chair, for visitors. There\'s a tag on it: CHAIR, SECOND. It says which drain the chair came down.', made: true }],
+    complaints: [{ who: '', say: 'It\'s a bucket. The label says COMPLAINTS. It\'s full, and none of the envelopes have been opened.', made: true }],
+    pointslever: [{ who: '', say: 'It\'s the lever for the points. It moves the rails over, so that a car goes on the other track. You leave it alone.', made: true }],
+    chaincar: [{ who: '', say: 'It\'s an open stone car, and it\'s chained to the ground at both ends. It leans on the chain, a little, as if it\'d like to go up.', made: true }],
+    snowtortoise: [{ who: '', say: 'It\'s a tortoise, made out of snow. Tuck made it. It\'s got a very kind face.', made: true }],
     warshelf: [{ who: '', say: 'The label on this shelf says THE WAR. It\'s a good shelf. There\'s nothing on it.', made: true }],
     ropeheap: [{ who: '', say: 'It\'s a heap of rope, as high as your chest. This is all the rope that the railway\'s got. Wren has to take it to Seaside.', made: true }],
     councilslot: [{ who: '', say: 'It\'s a brass slot in the wall of the ticket office. It\'s marked THE COUNCIL. Anything that you put in it goes to the Castle.', made: true }],
@@ -5375,7 +5387,7 @@ window.QT_WORLD = (() => {
       { who: '', say: 'This one has a scar the length of its belly, and the scar is writing.', fx: 'whicker', src: 'Sessions/Session Eleven.md' },
       { who: '', say: 'It is alive, and it has opinions about being ridden.', src: 'Sessions/Session Eleven.md' },
     ],
-    goosefriend: [{ who: '', say: 'Twelve feet of goose, more or less, with its head under its wing. The part of the bill you can see has teeth.', fx: 'goosesnore', src: 'NPC Sheets/Untitled Goose Friend.md' }],
+    goosefriend: [{ who: '', say: 'Twelve feet of goose, more or less, with its head half under its wing. The part of the bill you can see has teeth.', fx: 'goosesnore', src: 'NPC Sheets/Untitled Goose Friend.md' }],
     rick: [(S, api) => {
       if (S.flags.gooseGone) return [{ who: '', say: 'The hayrick has a dent in the top the size of a cart. It\'s still warm.' }];
       const q = S.quests.goose || 0;
@@ -6307,7 +6319,7 @@ window.QT_WORLD = (() => {
           { do: () => { api.take('tortoise'); } },
         ], ticket: [
           { who: '', say: 'You give Tuck the ticket for his tortoise. He reads it twice. The second time, his lips move.' }, { say: 'He\'s asleep. He\'s only asleep.' }, { say: '"Collect in spring." That\'s a REAL ticket. It\'s got a line you tear along.' },
-          { say: 'How many days is it until spring?' }, { who: '', say: 'You work it out together, on your fingers, and then on his, and then on the railings. He goes indoors to start crossing them off.' }, { do: () => { api.take('ticket'); } },
+          { say: 'How many days is it until spring?' }, { who: '', say: 'You work it out together, on your fingers, and then on his, and then on the bars of the grate. He goes indoors to start crossing them off.' }, { do: () => { api.take('ticket'); } },
         ], down: [
           { who: '', say: 'You tell Tuck that Admiral\'s asleep, and warm, and being looked after by somebody who\'d really like a visitor.' }, { say: 'I can go down THERE? Me?' }, { who: '', say: 'Tuck looks at his front door. So do you. His mother\'s been standing in it for some time.' },
           { who: 'Prudence Welt', say: 'Down the sewer.' },
@@ -6470,7 +6482,7 @@ window.QT_WORLD = (() => {
         const settle = (plan, item, steps) => ({ leave: true, then: [...steps, { do: () => { S.flags.washPlan = plan; if (item) api.give(item); if (plan === 'up') S.flags.boxGone = true; api.setQuest('washed', 4); } }] });
         return [
           ...(met ? [{ say: q >= 5 && S.flags.washEnd === 'down' ? 'I\'ve got a second chair now, for visitors. I had to go and find one. I haven\'t needed a second chair in forty years.' : 'Wipe your feet. Yes, I know it\'s a sewer. Wipe them.', made: true, learn: ['halfway'] }] : [
-            { say: 'Mind the box.', made: true }, { who: '', say: 'She hasn\'t turned round.' },
+            { say: 'Mind the box.', made: true }, { who: '', say: 'She hasn\'t looked up.' },
             { say: 'I\'m Halfway. It isn\'t my real name. It\'s how far I got.', learn: ['halfway'] },
             { say: 'I was on my way up to the City, to see what all the fuss was about, and I stopped here for a sit-down. That was forty years ago. I like it here. It isn\'t too bright, and I still hear the news.' },
             ...(api.sees() ? [{ who: '', say: 'She looks at you, then. She sees that you aren\'t carrying a lamp.' }, { say: 'Oh, you never. You\'re from down below, too. You came all the way UP? And was it worth it?' }] : [{ say: 'I light the stove for visitors. I don\'t need it to see by. You\'re the first visitor I\'ve had, so it\'s been a long time warming up.' }]),
@@ -6552,7 +6564,7 @@ window.QT_WORLD = (() => {
       ...nameIt('blue', () => ['The Blue Room', 'Breathe Out', 'Good Night']),
     ],
     waypost: [
-      { who: '', say: 'It\'s a post, carved out of stone, as high as your chest. The corners are still sharp, and there are three neat lines round the top, like the band on a hat.', made: true },
+      { who: '', say: 'It\'s a post, carved out of stone, and it\'s taller than you are. The corners are still sharp, and there\'s a neat gold fan near the top.', made: true },
       (S, api) => (api.sees() ? [{ who: '', say: 'There\'s small square writing on it, and you can read it. You haven\'t seen that writing since you were little. It says how far it is to somewhere, in a measure nobody uses up here. It\'s a long way. Under that, it says: MIND THE STEP.', fx: 'page' }] : [{ who: '', say: 'There\'s writing on it. It\'s small, and very square, and it isn\'t in any language you can read. Somebody\'s been keeping the moss off it.' }]),
       { look: { id: 'post', label: 'Look over the post', none: 'It\'s a post. It\'s a much better post than you were expecting.',
         tiers: [[5, 'It isn\'t the same stone as the wall. Somebody brought it here, and that can\'t have been easy.'], [10, 'It\'s facing the other way, toward somebody coming up. You\'re looking at the back.'], [15, 'There\'s a hole in the top, to hold a lamp. There\'s a little soot in it, and the soot isn\'t old.']] } },
@@ -6567,7 +6579,7 @@ window.QT_WORLD = (() => {
     ],
     hello: [(S) => (S.flags.buntLost && !S.flags.buntFound && !S.flags.heardBunt ? [{ do: () => { S.flags.heardBunt = true; } }, { who: '', say: 'Somebody says, "Hello?"' }, { who: '', say: 'It\'s a small voice, trying to sound like a bigger one. It came from somewhere below you on the map. There must be another passage down there.' }] : [])],
     ropecoil: [(S) => [{ who: '', say: S.flags.buntFound ? 'It\'s the rope, all of it, in a neat coil. Somebody\'s tied the end to a very large rock.' : S.flags.buntLost ? 'There\'s no rope here, and no Bunt. There\'s just a clean patch in the dust, where they both used to be.' : 'It\'s a coil of rope. One end goes off into the dark. You give it a small tug. After a while, very gently, something tugs back.', made: true, fx: 'rope' }]],
-    trestle: [{ who: '', say: 'It\'s a table of things they\'ve dug up, each with a label. Most of the labels say TOOL. Under that, in different ink, somebody\'s written ROCK. Under one of those, somebody\'s written TOOL again, so hard that the pencil\'s gone through.', made: true }],
+    trestle: [(S) => (S.quests.rope >= 6 && S.flags.ropeEnd !== 'open' && Math.floor(S.clock / 24) > S.flags.ropeDay ? [{ who: '', say: 'It\'s a bare table. They\'ve packed up everything that they found.', made: true }] : [{ who: '', say: 'It\'s a table of things they\'ve dug up, each with a label. Most of the labels say TOOL. Under that, in different ink, somebody\'s written ROCK. Under one of those, somebody\'s written TOOL again, so hard that the pencil\'s gone through.', made: true }])],
     spoil: [{ who: '', say: 'It\'s the earth they\'ve dug out. Somebody\'s sorted it into two heaps, and then somebody else has sorted it back again.', made: true }],
     potplant: [{ who: '', say: 'It\'s a potted plant. It leans over to read your palm. You get the feeling that it\'s seen better, and that it\'s too polite to say so.', made: true }],
     // the sewer
@@ -6642,8 +6654,8 @@ window.QT_WORLD = (() => {
     lartha: { rain: 'You left your window open in this rain. It\'s all right. You closed it.', storm: 'That was the fourth thunderclap. There\'ll be eleven.', wind: 'Your hat\'s in the river. Or it will be. Hold on to it, or don\'t. It comes to the same.', snow: 'We foresaw this snow for the ninth. The ninth has written to apologise.' },
     tuck: { rain: 'It was raining like this when Admiral went down the drain. It was raining more. It was raining UP.', storm: 'Admiral doesn\'t like bangs. I hope he\'s got something over his head.', wind: 'My flag blew down the hole. So Admiral\'s got a flag now.', snow: 'I made a tortoise out of snow. It\'s a good one. It\'s not as good as Admiral.' },
     prudence: { rain: 'I am so sorry about the smell. There is no smell.', storm: 'We are the highest street in the City. My husband was very pleased about that when we bought it.', wind: 'At least the wind blows the smell toward the Castle.', snow: 'It\'s the one week of the year when we live on a hill and nobody can smell a thing.' },
-    buckle: { rain: 'Here comes the rain. Breathe in. That smell\'s history, that is.', storm: 'Great-grandad used to say that thunder was the cows, coming back.', wind: 'I haven\'t got a hat. I had one. You see how that went.', snow: 'The snow melts first over the old vats. You can see where all four of them are. Look.' },
-    nib: { rain: 'It\'s dry in the cave! Candles! It\'s lovely and dry!', storm: 'There\'s a bit of the Castle on the ground there that wasn\'t there yesterday.', wind: 'I\'m going to sell a lit candle to a man in a gale. Watch this.', snow: 'Mugs! For hot drinks! We\'ve only got candles, haven\'t we? I see that now.' },
+    buckle: { rain: 'Here comes the rain. Breathe in. That smell\'s history, that is.', storm: 'Great-grandad used to say that thunder was the cows, coming back.', wind: 'I haven\'t got a hat. I had one. You see how that went.', snow: 'The snow melts first over the old vats. There are four of them. I could walk round them with my eyes shut.' },
+    nib: { rain: 'It\'s dry in the cave! Candles! It\'s lovely and dry!', storm: 'I heard a bit of the Castle come down just now. It sounded expensive.', wind: 'I\'m going to sell a lit candle to a man in a gale. Watch this.', snow: 'Mugs! For hot drinks! We\'ve only got candles, haven\'t we? I see that now.' },
     odda: { rain: 'Wet cabbages weigh more. Everybody thinks I don\'t know that.', storm: 'Thunder makes the runes jumpy. I\'ve told the squash to hold on.', wind: 'Somebody opened both doors at once, and the wind took a whole roll of single tickets.', snow: 'The train\'s on time. Whatever the snow does to it, we\'re saying that it\'s on time.' },
     punt: { rain: 'It is raining outside the station. We do not have it in here.', storm: 'We shall be running normally. Do not touch anything metal, or anything normal.', wind: 'A following wind makes no difference whatever. We put it on the board, all the same.', snow: 'The right kind. I went out and had a word with it.' },
     plume: { rain: 'It\'ll be nice at the seaside. It\'s always nice there. It is in the picture.', storm: 'I expect the storm\'s worse at home. I expect they\'re thinking of me.', wind: 'I\'ve pinned my hat on. I\'ve pinned it to me.', snow: 'I\'ve brought the wrong shoes for snow, and I don\'t care.' },
@@ -6717,7 +6729,7 @@ window.QT_WORLD = (() => {
     doorman: { rain: 'Wipe your feet. Especially today.', storm: 'You may shelter on the step. The step is as far as you go.', wind: 'I\'m holding the door against the wind. The door\'s also holding me.', snow: 'Wipe your feet. And your hat. And whatever that is on your shoulder.' },
     nonna: { rain: 'You\'re wet. Sit. Eat. Then you\'ll be wet and full.', storm: 'Thunder\'s only noise. Eat.', wind: 'Shut the door. Now shut it properly.', snow: 'You came out in the snow, in that coat? Sit. I\'m not asking.' },
     errata: { rain: 'People come in to get dry, and go out with a pamphlet. I\'m in favour of rain.', storm: 'We lend umbrellas. We\'ve never seen one come back, and we\'ve never run out.', wind: 'The wind got in, and now the pamphlets are all in a different order. I think I prefer it.', snow: 'We had a snowball fight with the people across the road. Nobody won. That was the idea.' },
-    phineas: { rain: 'The rain fills the cars until they\'re baths. Then somebody asks me why they\'re late.', storm: 'Nothing runs in a storm. Nothing runs in fine weather either, but today I\'ve got a reason.', wind: 'The cars sway in the wind. They\'re supposed to sway. Not like that.', snow: 'Snow lands on the sigils, and the sigils throw it back. So it\'s snowing upward, on platform two.' },
+    phineas: { rain: 'The rain fills the cars until they\'re baths. Then somebody asks me why they\'re late.', storm: 'Nothing runs in a storm. Nothing runs in fine weather either, but today I\'ve got a reason.', wind: 'The cars sway in the wind. They\'re supposed to sway. Not like that.', snow: 'Snow lands on the sigils, and the sigils throw it back. So it\'s snowing upward, on track two.' },
     rivet: { rain: 'You call it rain. I call it rust, falling.', storm: 'Don\'t touch the chain while there\'s lightning. I mean it, today.', wind: 'Hear that rattling? That\'s every bolt I haven\'t got to yet.', snow: 'Snow makes everything quiet. I don\'t like it quiet. I can\'t hear what\'s loose.' },
     bill: { rain: 'The awning leaks on one side. Stand on the other side, love. No, that side.', storm: 'Sit in the back till the storm\'s over. There\'s soup. There\'s always soup.', wind: 'The wind\'s had my sign off twice. I hung it back up both times. It\'s a nice sign.', snow: 'Everybody gets a bone for the pot when it snows. Everybody. Tell them I said.' },
     don: { rain: 'It rains on everybody. I have never heard anyone say that was fair.', storm: 'The storm will pass. Things that shout generally do.', wind: 'That draught means somebody has left a window open. Somebody will close it.', snow: 'Snow covers everything, and nobody can say who was where. I have always liked it.' },
