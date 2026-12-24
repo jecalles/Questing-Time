@@ -46,6 +46,11 @@ same(clean({ ...me, a: claim }).a, claim, 'an honest fight');
 same(clean({ ...me, a: [5, 1, 77, 2, 99, Array(900).fill(1), Array(900).fill('x')] }).a.map((k) => (k.length === undefined ? k : k.length)), [5, 1, 77, 2, 99, 36, 80], 'a fight that is far too long');
 for (const a2 of ['x', [], [1, 2, 3, 4, 5, 6, 7], { length: 7 }]) same(clean({ ...me, a: a2 }).a, undefined, 'a fight that is not one');
 
+// Who you have set out with: four whole numbers, and one of them may be a no.
+same(clean({ ...me, u: [5, 77, -9, 1250] }).u, [5, 77, -9, 1250], 'an honest company');
+same(clean({ ...me, u: [5, 'x', 1.5, 1e12] }).u, [5, 0, 0, 0], 'a company of nonsense');
+for (const u of ['x', [], [1, 2, 3], { length: 4 }]) same(clean({ ...me, u }).u, undefined, 'a company that is not one');
+
 // The Feast Week table, and a plate with no end to it.
 const plate = [2, 77, 0, 5, 1, 0, 4, 2, 1, 0, [1, 4, 1]];
 same(clean({ ...me, f: plate }).f, plate, 'an honest plate');

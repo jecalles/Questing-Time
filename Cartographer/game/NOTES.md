@@ -117,7 +117,7 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
 - Is haggling a Planned Action? The slice says yes, so tokens can be spent on
   it.
 - The Moon is shown but does not touch any roll yet. She is rolled once for each
-  night in the game.
+  night in the game, and she is the same for everybody on that night, like the weather.
 - Walking is 3.5 kilometres an hour, by daylight. A night under a hedge mends
   nothing.
 - May you spend your own tokens on your own roll in a fight? The Mechanics page

@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, RUNE = window.QT_RUNE;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, RUNE = window.QT_RUNE, COMPANY = window.QT_COMPANY;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   /** The dark, until art.js has its own: flat, with plain round holes in it. */
@@ -180,11 +180,11 @@
   const named = (id) => place(id).name.replace(/^The /, 'the ');
   const listed = (a) => (a.length < 2 ? a[0] : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
   /** Let the time a journey takes go by. Returns what to say about it. */
-  function journey(from, to, map, rail) {
+  function journey(from, to, map, rail, free) {
     if (from === to) return '';
     const km = CHART.km(at(from), at(to));
     if (km < 1) return '';
-    const w = rail ? { clock: S.clock + (W.places[from].rail || W.places[to].rail || CHART.byRail(km)), nights: 0 } : CHART.walk(S.clock, CHART.hours(km));
+    const w = free ? { clock: S.clock, nights: 0 } : rail ? { clock: S.clock + (W.places[from].rail || W.places[to].rail || CHART.byRail(km)), nights: 0 } : CHART.walk(S.clock, CHART.hours(km));
     S.clock = w.clock;
     const dusk = nightfall(map);
     const pair = [from, to].sort().join('-'), been = rail ? (S.rode = S.rode || []) : S.walked;
@@ -239,7 +239,7 @@
   function placePlayer(mapId, x, y, dir) {
     cur = maps[mapId];
     Object.assign(P, { x, y, px: x * TS, py: y * TS, dir, moving: false });
-    S.map = mapId; S.x = x; S.y = y; S.dir = dir;
+    S.map = mapId; S.x = x; S.y = y; S.dir = dir; S.been[mapId] = 1;
     goIn();
     $('#place').textContent = cur.name;
     $('#place-sub').textContent = cur.sub || '';
@@ -251,6 +251,7 @@
   function updateWorld(dt) {
     if (busy) { stroll(dt, true); return; }
     if (!P.moving) {
+      if (troopTick()) return;
       const dir = [0, 1, 2, 3].find((k) => held[k]);
       if (dir != null) tryStep(dir);
     }
@@ -357,7 +358,7 @@
   async function warp(wp) { busy = true; await cross(wp); save(); busy = false; if (cur.enter) script(cur.enter); }
   const crossed = new Set();
   async function cross(wp) {
-    const veil = $('#veil'), note = journey(placeOf(S.map), placeOf(wp.to), W.maps[wp.to], wp.rail), words = (wp.travel || '') + note;
+    const veil = $('#veil'), note = journey(placeOf(S.map), placeOf(wp.to), W.maps[wp.to], wp.rail, wp.free), words = (wp.travel || '') + note;
     SND.fx(wp.rail ? 'depart' : words ? 'road' : 'door');
     veil.classList.add('on');
     await wait(220);
@@ -1553,10 +1554,10 @@
   const howTo = () => [
     h('dl', { class: 'keys' }, [
       ['Arrows or WASD', 'Walk. In a list, move up and down it. In the Sheet, up and down scroll.'], ['Space or Enter', 'Talk, read, say yes, and skip to the end of a journey.'], ['X or Esc', 'Open the Sheet, or go back.'],
-      ['M', 'Your map, once you\'ve bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map.'], ['T', 'Talk to another player who\'s next to you. You type, and it shows over your head.'],
+      ['M', 'Your map, once you\'ve bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map. If you\'ve set out with somebody, it also takes you to them.'], ['T', 'Talk to another player who\'s next to you. You type, and it shows over your head.'],
     ].flatMap(([k, t]) => [h('dt', { text: k }), h('dd', { text: t })])),
     h('p', { text: 'On a phone, the arrows walk, A is yes and B is the Sheet.' }),
-    h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and press Space to wave at them, or to say something. Up to six of you can keep a bean bag up together: ask Posy or Bess, by the stalls in the square.' }),
+    h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and press Space to wave at them, to say something, or to set out together. Then you share a clock, and you can go wherever they go. Up to six of you can keep a bean bag up together: ask Posy or Bess, by the stalls in the square.' }),
   ];
   /** Who is behind it, as Ash asked for it to be put. */
   const credits = () => [
@@ -1712,7 +1713,7 @@
     const tick = setInterval(() => { if (!figure.isConnected) return clearInterval(tick); turned++; paint(); }, 170);
   }
   function title(again) {
-    mode = 'title'; S = null; cur = maps.square; $('#hud').hidden = true;
+    mode = 'title'; S = null; troop = null; cur = maps.square; $('#hud').hidden = true;
     const saved = load();
     view = saved ? { hour: saved.clock % 24, weather: WX.at(saved.clock, maps.square), moon: moonNow(saved), bridged: !!saved.flags.bridged } : { moon: moonNow() };
     SND.wake();
@@ -1752,6 +1753,7 @@
   function begin() {
     drawMoonChip();
     mode = 'world'; $('#hud').hidden = false;
+    muster();
     const at = footing(S.map, S.x, S.y);
     placePlayer(S.map, at.x, at.y, S.dir);
     refreshHud(); save();
@@ -1772,7 +1774,7 @@
   const realNight = () => { const hr = new Date().getHours(); return hr >= 19 || hr < 6; };
   /** Tonight's moon: one roll for each night of your own journey, or for each real night on the title page. */
   function moonNow(S0 = S) {
-    const r = rngFrom(hash(S0 ? `moon-${S0.seed}-${Math.floor((S0.clock - 6) / 24)}` : `moon-${new Date().toDateString()}`));
+    const r = rngFrom(hash(S0 ? `moon-${Math.floor((S0.clock - 6) / 24)}` : `moon-${new Date().toDateString()}`));
     const sign = Math.floor(r() * 12), rolled = Math.floor(r() * 4), here = S0 && W.maps[S0.map].moon, phase = here != null ? here : rolled;
     return { phase, text: `${PHASES[phase]} moon in ${SIGNS[sign]}`, gives: `The moon gives: ${GIVES[sign]}` };
   }
@@ -1805,9 +1807,11 @@
   function announce() {
     if (!room) return;
     if (!S || mode === 'title') { if (lastSent) { lastSent = ''; room.leave(); } return; }
+    if (!troop) muster();
     const p = { m: S.map, x: P.x, y: P.y, d: P.dir, n: S.name, r: S.race, k: S.kit, o: S.body, b: mode === 'battle' ? 1 : 0, g: ring && ringSeat !== null ? ring.state().mine : 0, e: me.em ? [me.em.kind, me.n] : 0 };
     if (me.words.length) p.w = me.words.map((k) => [k.n, k.text]);
     if (me.typing) p.t = 1;
+    troop.time(S.clock); p.u = troop.claim();
     if (match) p.a = match.b.claim();
     if (mySeat() !== null) p.f = feast.claim();
     const key = JSON.stringify(p);
@@ -1823,20 +1827,104 @@
   /** The one you are facing, or standing on. They do not get in your way, so it could be either. */
   const facing = () => [...peers.values()].find((p) => p.m === S.map && !p.b && ((p.x === P.x + DIRS[P.dir][0] && p.y === P.y + DIRS[P.dir][1]) || (p.x === P.x && p.y === P.y)));
   async function greet(p) {
-    if (busy || mode !== 'world' || ![...peers.values()].some((q) => q.m === S.map)) return;
-    busy = true; letGo(); let join = null, talk = false;
+    const some = [...peers.values()].some((q) => q.m === S.map), mates = troop ? troop.men().map(mate).filter((q) => q && q.m !== S.map) : [], mine = p && p.u && troop.has(p.u[0]);
+    if (busy || mode !== 'world' || !(some || (troop && troop.band()))) return;
+    busy = true; letGo(); let join = null, talk = false, go = null;
     try {
       showFace(p ? heroLook(p.r, p.o, false) : null);
-      dlgWho.textContent = p ? p.n : ''; dlgWho.hidden = !p; dlgText.textContent = p ? 'Somebody else who is playing.' : 'Everybody here can see you.';
-      const o = await choose([...(p && p.g && BAG.PLACES[S.map] ? [{ label: 'Join in with the bean bag', join: BAG.PLACES[S.map].use }] : []), ...(p && p.a && !p.a[2] && S.map === 'arena' ? [{ label: `Fight the mixed one with ${p.n}`, join: 'mixed' }] : []), ...(p && p.plate && S.map === 'block' ? [{ label: 'Sit down at the table', join: 'feasttable' }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...EMOTES.map(([kind, label]) => ({ kind, label })),
-        ...(p ? [{ label: p.quiet ? 'Listen to them again' : 'Stop listening to them', hush: true }] : []), { label: 'Never mind' }]);
+      dlgWho.textContent = p ? p.n : ''; dlgWho.hidden = !p; dlgText.textContent = mine ? 'You\'ve set out together.' : p ? 'Somebody else who is playing.' : some ? 'Everybody here can see you.' : `You've set out with ${listed(troop.men().map(mateName))}.`;
+      const o = await choose([...(p ? [] : mates.map((q) => ({ label: `Go to ${q.n} (${W.maps[q.m].name})`, go: q.u[0] }))), ...(p && p.g && BAG.PLACES[S.map] ? [{ label: 'Join in with the bean bag', join: BAG.PLACES[S.map].use }] : []), ...(p && p.a && !p.a[2] && S.map === 'arena' ? [{ label: `Fight the mixed one with ${p.n}`, join: 'mixed' }] : []), ...(p && p.plate && S.map === 'block' ? [{ label: 'Sit down at the table', join: 'feasttable' }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...(p && p.u && !p.quiet && !mine ? [{ label: 'Set out together', ask: true }] : []), ...(!some ? [] : EMOTES).map(([kind, label]) => ({ kind, label })),
+        ...(p ? [{ label: p.quiet ? 'Listen to them again' : 'Stop listening to them', hush: true }] : []), ...(mine || (!p && troop.band() && troop.men().length) ? [{ label: troop.men().length > 1 ? 'Leave the others, and go your own way' : 'Go your own way', part: true }] : []), { label: 'Never mind' }]);
+      go = o.go; if (o.ask) { troop.invite(p.u[0], performance.now()); toast(`You've asked ${p.n} to set out with you.`); }
+      if (o.part) { const n = listed(troop.men().map(mateName)); troop.part(performance.now()); toast(`You and ${n} have gone your own ways. It's still ${dayAt(S.clock)}, for you.`); }
       join = o.join; talk = !!o.talk;
       if (o.hush) { const on = !p.quiet, id = p.id; if (on) hushed.add(id); else hushed.delete(id); const q = peers.get(id); if (q) { q.quiet = on; q.say = null; } toast(on ? `You won't see what ${p.n} says until you listen to them again.` : `You can see what ${p.n} says again.`); }
       if (o.kind) { me.n = (me.n + 1) % 1e6; me.em = { kind: o.kind, at: performance.now() }; SND.fx('em-' + o.kind); }
     } finally { dlg.hidden = true; focusBox = null; busy = false; announce(); }
     if (talk) return chat(p.id);
+    if (go) return follow(go);
     if (join) script(W.uses[join], W.npcs.find((n) => n.id === { beanbag: 'tibb', squarebag: 'posy', mixed: 'fillibus' }[join]));
   }
+  // ------------------------------------------------------ setting out together
+  // company.js knows who is in it, and what time it is. This part asks you, tells you, and takes you after them.
+  const dayAt = (c) => `day ${CHART.dayOf(c)}, ${CHART.partOf(c)}`;
+  let joinedAt = -1e9, troop = null, wants = []; // your company, and what there is to ask you when you have a moment
+  const names = new Map(), mate = (tag) => [...peers.values()].find((q) => q.u && q.u[0] === tag), mateName = (tag) => { const q = mate(tag); if (q) names.set(tag, q.n); return names.get(tag) || 'Somebody'; };
+  const TROOP = () => `qt-band-${S.seed}`; // so that loading the page again does not part you
+  function muster() {
+    let from = {}; try { from = JSON.parse(sessionStorage.getItem(TROOP())) || {}; } catch (e) { /* a private window */ }
+    if (!(Date.now() - from.at < 20 * 60000)) from = {};
+    wants = []; troop = COMPANY.company({ tag: from.tag, band: from.band, on: troopNews, tell: ([tag, band]) => { try { sessionStorage.setItem(TROOP(), JSON.stringify({ tag, band, at: Date.now() })); } catch (e) { /* a private window */ } if (troop) announce(); } });
+    troop.time(S.clock);
+  }
+  function troopNews(what, tag) {
+    const n = mateName(tag);
+    if (what === 'asked') { if (!mate(tag) || mate(tag).quiet) troop.answer(tag, false, performance.now()); else { SND.fx('joined'); wants.push({ ask: tag }); } }
+    if (what === 'together') { SND.fx('joined'); wants = wants.filter((k) => k.ask !== tag); joinedAt = performance.now(); toast(`You and ${n} have set out together. You're sharing a clock now: it's ${dayAt(troop.time(S.clock))}.`); }
+    if (what === 'no') toast(`${n} can't set out with you just now.`);
+    if (what === 'silent') toast(`${n} hasn't answered. You can ask them again.`);
+    if (what === 'full') toast(`Only ${COMPANY.MOST} people can set out together.`);
+    if (what === 'parted') toast(`${n} has gone their own way.`);
+    if (what === 'away') toast(`${n} has stopped playing for now. If they come back, you'll still be together.`);
+    if (what === 'back') toast(`${n} is back. You're still together.`);
+  }
+  /** Can you get to a map by yourself? You have been there, or could walk to it from here as things are now. */
+  function canReach(to) {
+    if (S.been[to]) return true;
+    const seen = new Set(), q = [[S.map, S.x, S.y]];
+    while (q.length) {
+      const [m, x, y] = q.pop(), k = `${m} ${x},${y}`; if (seen.has(k)) continue; seen.add(k);
+      if (m === to) return true;
+      const wp = (maps[m].warps || {})[`${x},${y}`]; if (wp && (m !== S.map || x !== S.x || y !== S.y)) { q.push([wp.to, wp.x, wp.y]); continue; }
+      for (const [i, j] of DIRS) if (!solid(cell(maps[m], x + i, y + j))) q.push([m, x + i, y + j]);
+    }
+    return false;
+  }
+  const far = (a, b) => placeOf(a) !== placeOf(b) && CHART.km(at(placeOf(a)), at(placeOf(b))) >= 1;
+  /** Somebody you set out with has gone to another map. */
+  function mateMoved(q, from) {
+    if (!S || !troop || !troop.has(q.u[0]) || !far(from, q.m) || S.map === q.m || placeOf(S.map) !== placeOf(from)) return;
+    if (canReach(q.m)) wants = [...wants.filter((k) => k.go !== q.u[0]), { go: q.u[0] }]; else toast(`${q.n} has gone to ${W.maps[q.m].name}. You don't know a way there yet.`);
+  }
+  /** Go after them. The time it takes has gone by already, because they have done the walking. */
+  async function follow(tag) {
+    const q = mate(tag); if (!q || busy || mode !== 'world') return;
+    if (q.m === S.map) return;
+    if (!canReach(q.m)) return toast(`${q.n} is at: ${W.maps[q.m].name}. You don't know a way there yet, so you'll have to find one by yourself first.`);
+    const m = maps[q.m], spot = [...DIRS.map(([i, j]) => [q.x + i, q.y + j]), [q.x, q.y]].find(([x, y]) => !solid(cell(m, x, y)) && !(m.warps || {})[`${x},${y}`] && !m.npcs.some((n) => here(n) && n.x === x && n.y === y)) || [q.x, q.y], on = footing(q.m, ...spot);
+    catchUp(); await warp({ to: q.m, ...on, dir: q.x > on.x ? 1 : q.x < on.x ? 2 : q.y < on.y ? 3 : 0, free: true, travel: far(S.map, q.m) ? `You go with ${q.n} to ${W.maps[q.m].name}.` : '' });
+  }
+  /** The company's clock, if it is ahead of yours. */
+  function catchUp(tell) {
+    const was = S.clock, now2 = troop.time(was); if (now2 === was) return;
+    S.clock = now2; goIn(); drawMoonChip(); refreshHud(); save();
+    if (tell && now2 - was >= 1 && performance.now() - joinedAt > 6000) { const q = troop.men().map(mate).find((k) => k && k.u[3] / 100 >= now2 - 0.02); toast(`Time has gone by for you and ${q ? q.n : 'the others'}. It's ${dayAt(now2)}.`); }
+  }
+  /** When you are standing about with nothing to do. True if there was something to ask you. */
+  function troopTick() {
+    if (!troop) return false;
+    troop.tick(performance.now());
+    const next = wants.shift();
+    if (next && next.ask) { const q = mate(next.ask); if (q && q.u[2] === troop.tag()) { asked(q); return true; } return false; }
+    catchUp(!next);
+    if (next) { const q = mate(next.go); if (q && troop.has(next.go) && q.m !== S.map) { setOut(q); return true; } }
+    return false;
+  }
+  /** Put something to you, about another player. Gives back whether you said yes. */
+  async function putTo(q, text, yes, no) {
+    busy = true; letGo();
+    try { showFace(heroLook(q.r, q.o, false)); dlgWho.textContent = q.n; dlgWho.hidden = false; dlgText.textContent = text; return !!(await choose([{ label: yes, yes: true }, { label: no }])).yes; } finally { dlg.hidden = true; focusBox = null; busy = false; }
+  }
+  async function asked(q) {
+    const tag = q.u[0], gap = q.u[3] / 100 - S.clock;
+    const yes = await putTo(q, `${q.n} is asking you to set out together. You'd share a clock, and when one of you goes somewhere, the other can go too.${gap >= 1 ? ` It's ${dayAt(q.u[3] / 100)} for them, so it would be for you as well.` : ''}`, `Set out with ${q.n}`, 'Not now');
+    troop.answer(tag, yes, performance.now()); announce();
+  }
+  async function setOut(q) {
+    const tag = q.u[0], yes = await putTo(q, `${q.n} has set out for ${W.maps[q.m].name}. Do you want to go with them?`, `Go with ${q.n}`, 'Stay here');
+    if (yes) follow(tag); else toast(`You can go to ${q.n} later. ${matchMedia('(pointer: coarse)').matches ? 'Tap the number of players at the top.' : 'Press E.'}`);
+  }
+
   // Talking: you type, and it shows in a bubble over your head, for anybody on the same map. Nothing is kept.
   // `me.words` are the last few things you said, each until everybody has had time to hear it.
   const hushed = new Set(); // whoever you have stopped listening to, until you close the page
@@ -1914,13 +2002,13 @@
     toast(one ? `${one.n} has joined the game. ${one.m === S.map ? 'They\'re here with you.' : `You can find them at: ${W.maps[one.m].name}.`}` : `${listed(names)} have joined the game.`);
   }
   function hearPeers(list, back) {
-    const seen = new Set();
+    const seen = new Set(), moved = [];
     for (const { id, p } of list) {
       const q = p || {};
       if (typeof q.m !== 'string' || !Object.hasOwn(W.maps, q.m) || !Object.hasOwn(W.races, q.r) || !Number.isFinite(q.x) || !Number.isFinite(q.y)) continue;
       seen.add(id);
       const old = peers.get(id);
-      const next = { id, quiet: hushed.has(id), t: q.t ? 1 : 0, say: old ? old.say : null, told: old ? old.told : 0, wn: [], m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, g: BAG.clean(q.g), a: ARENA.clean(q.a), plate: TABLE.clean(q.f), em: old ? old.em : null, en: 0, f: 0 };
+      const next = { id, quiet: hushed.has(id), t: q.t ? 1 : 0, say: old ? old.say : null, told: old ? old.told : 0, wn: [], m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, g: BAG.clean(q.g), a: ARENA.clean(q.a), u: COMPANY.clean(q.u), plate: TABLE.clean(q.f), em: old ? old.em : null, en: 0, f: 0 };
       if (old && old.m === next.m && Math.abs(old.px / TS - next.x) + Math.abs(old.py / TS - next.y) < 9) { next.px = old.px; next.py = old.py; next.walked = old.walked; } else { next.px = next.x * TS; next.py = next.y * TS; next.walked = 0; }
       if (Array.isArray(q.e) && says(q.e[0]) && Number.isInteger(q.e[1])) {
         next.en = q.e[1];
@@ -1928,18 +2016,20 @@
       }
       const words = (Array.isArray(q.w) ? q.w.slice(-3) : []).filter((k) => Array.isArray(k) && Number.isInteger(k[0])).map(([n, s]) => [n, HERE.plain(s)]).filter(([, s]) => s);
       next.wn = words.map(([n]) => n);
-      peers.set(id, next);
+      peers.set(id, next); if (next.u) names.set(next.u[0], next.n); if (old && next.u && old.m !== next.m) moved.push([next, old.m]);
       if (old && !next.quiet && S) for (const [n, text] of words) if (!old.wn.includes(n)) heard(id, next, text); // whatever they said before you came is over
     }
     if (chatting && chatting !== 'table' && !(peers.has(chatting) && inEar(peers.get(chatting)))) { if (!chatBox.dataset.gone) { chatBox.dataset.gone = 1; chatNote('', `${$('#chat-who').textContent} has walked off.`); } } else delete chatBox.dataset.gone;
     for (const k of [...peers.keys()]) if (!seen.has(k)) peers.delete(k);
+    if (S && troop && mode !== 'title') { troop.hear([...peers.values()].map((q) => q.u).filter(Boolean), performance.now()); for (const [q, from] of moved) mateMoved(q, from); }
     ringNews(); matchNews(); feastNews();
     const came = newcomers([...peers.values()], back, performance.now());
     if (S && mode !== 'title') welcome(came);
     const n = peers.size;
     const chip = $('#here');
-    chip.hidden = !n;
-    item(chip, `${n} other${n === 1 ? '' : 's'} in the world`, [['people', undefined, n]]);
+    const mates = troop && S ? troop.men().filter((k) => !troop.away(k)).map(mateName) : [];
+    chip.hidden = !n; chip.classList.toggle('with', mates.length > 0);
+    item(chip, `${n} other${n === 1 ? '' : 's'} in the world${mates.length ? `. You've set out with ${listed(mates)}` : ''}`, [['people', undefined, n]]);
   }
   // ------------------------------------------------------ the bean bag
   // bag.js knows the rules and where the bag is. This part shows it, and passes the news on.
@@ -2234,6 +2324,7 @@
     want.forEach(([, p], i) => {
       const em = showing(p.em), el = tagBox.children[i], label = p.b ? `${p.n} (in a fight)` : em && !ART.emote ? `${p.n} ${says(em.kind)[2]}` : p.n;
       if (el.textContent !== label) el.textContent = label;
+      el.classList.toggle('with', !!(troop && p.u && troop.has(p.u[0])));
       el.style.transform = `translate(${Math.round((p.px - cx + 8) * SC)}px, ${Math.round((p.py - cy + (p.plate && p.y > 9 ? 17 : em && ART.emote ? -34 : -12)) * SC)}px) translate(-50%, ${p.plate && p.y > 9 ? 0 : -100}%)`; // under the ones on the near side of the table
     });
   }
@@ -2342,6 +2433,7 @@
   $('#btn-b').addEventListener('click', (e) => { e.currentTarget.blur(); pressB(); });
   $('#btn-menu').addEventListener('click', (e) => { e.currentTarget.blur(); pressB(); });
   dlg.addEventListener('click', (e) => { if (advance && !e.target.closest('button')) advance(); });
+  $('#here').addEventListener('click', () => greet(facing()));
   $('#btn-map').addEventListener('click', (e) => { e.currentTarget.blur(); pressMap(); });
 
   // ================================================================= boot

@@ -65,6 +65,7 @@ export function clean(p) {
     out.a = [...p.a.slice(0, 5).map((n) => whole(n, 1e6)), party, log];
   }
   if (Array.isArray(p.f) && p.f.length === 11 && Array.isArray(p.f[10])) out.f = [...p.f.slice(0, 10).map((n) => whole(n, 1e6)), p.f[10].slice(0, 40).map((n) => whole(n, 99))]; // the Feast Week table: see table.js, which looks at it again
+  if (Array.isArray(p.u) && p.u.length === 4) out.u = p.u.map((n) => (Number.isInteger(n) && Math.abs(n) <= 1e9 ? n : 0)); // who they have set out with: see company.js, which looks at it again
   if (p.t) out.t = 1; // typing
   if (Array.isArray(p.w)) { // the last few things they said, each with a number, so that none is missed or heard twice
     const w = p.w.slice(-3).filter(Array.isArray).map(([n, s]) => [whole(n, 1e6), plain(s)]).filter(([, s]) => s);

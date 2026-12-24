@@ -656,10 +656,26 @@ six. Sit down at it, or walk up to somebody who is sitting there.
 It is made up, on top of what the vault says about
 [Feast Week](../../Lore/Factions.md#feast-week).
 
-**Next:** shared jobs, trading, fighting side by side anywhere, and a shared clock.
-They are on the roadmap, under [More to do together](#more-to-do-together). Until
-then each player has their own day and weather, so two people on one map can be
-there on different days. That is fine for waving.
+**Setting out together.** Built, 24 December. Walk up to another player and choose
+"Set out together". If they say yes, you share a clock, up to six of you.
+
+- The clock is the furthest on of everybody's. Nobody's day goes backwards, so
+  nothing that waits until tomorrow waits twice. A night's sleep, or a long walk,
+  goes by for all of you. When you part, you keep the day you have.
+- When somebody sets out on a long walk or a train, the others are asked if they
+  want to go too. Nobody is moved without being asked. Going takes no more time,
+  because the clock has moved already. You can also go to them later: press E, or
+  tap the number of players.
+- You can only go where you have been, or could walk to. A bridge that you have not
+  mended is still down for you.
+- Loading the page again does not part you, and neither does a phone going to sleep.
+- The Moon is now the same for everybody on the same night, as the weather was.
+- How it works is at the top of `company.js`, and `tools/check-company.mjs` plays it
+  with slow lines.
+
+**Next:** shared jobs, trading, and fighting side by side anywhere. They are on the
+roadmap, under [More to do together](#more-to-do-together). Two people who have not
+set out together can still be on one map on different days. That is fine for waving.
 
 ### The public page
 
@@ -798,7 +814,7 @@ jobs, and everything marked "made up", are drafts.
    tree, you can try to adopt one. It rides in your bag, a job or two has a use for
    it, and Lark has something to say about it. *Built, 24 December: it helps with the
    lost letters, the tube room, the whale, the taffy and the mushroom, and in fights.*
-5. **Setting out together,** and the first job for two or more.
+5. **Setting out together,** *(built, 24 December)* and the first job for two or more.
 6. **People at home:** the Dean and Dartha, Jeremy, Munge, Slo Mo and Ziggy, and
    Snarfa's bedside. Each is small, and they can go in one at a time.
 7. **The rest of the magic,** then Ada's job, then fights and trading.

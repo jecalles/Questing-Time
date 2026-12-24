@@ -55,6 +55,8 @@ a { color: var(--gum); }
   border: 3px solid var(--plum-3); border-radius: 6px; }
 .stage canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 #tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#tags .tag.with { color: #ffe9a8; border-bottom: 2px solid #f0b54a; }
+#here.with { color: var(--butter); } #here { cursor: pointer; }
 #tags .tag { position: absolute; left: 0; top: 0; font: calc(15px * var(--ui, 1)) var(--small); white-space: nowrap; padding: 0 5px;
   background: rgba(18, 13, 22, .78); border-radius: 3px; color: var(--mint); }
 
@@ -468,4 +470,5 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 <script src="arena.js"></script>
 <script src="table.js"></script>
 <script src="rune.js"></script>
+<script src="company.js"></script>
 <script src="engine.js"></script>

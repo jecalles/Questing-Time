@@ -30,6 +30,7 @@ There is no build step and nothing to install. These files make the page:
 | `bag.js` | The bean bag, on the quad and in the town square, for one to six players in each. To put one somewhere else, add it to `PLACES`. Checked by `tools/check-bag.mjs` | Rarely |
 | `arena.js` | The rules of the mixed one, the group fight in Fillibus's arena, for two to four. How hard it is, is four numbers near the top. Checked by `tools/check-arena.mjs`, which also says how often people win | When it's too hard or too easy |
 | `table.js` | The rules of the Feast Week table on Bill's block, for one to six. The foods, and how hard each one is, are near the top. Checked by `tools/check-table.mjs`, which also says how often a plate gets sent | When it's too hard or too easy |
+| `company.js` | Setting out together: who is with whom, and what time it is for them. Nobody is in charge of it. Checked by `tools/check-company.mjs` |
 | `rune.js` | The shapes of the runes you draw, and how well one was drawn: worth up to three on the roll. The arrow keys can do as well as a hand, and nobody has to draw. Checked by `tools/check-rune.mjs` |
 | `api/here.mjs` | The small service that answers it, everywhere but in the artifact. Checked by `tools/check-here.mjs` | Rarely |
 | `engine.js` | Movement, dialogue, the map screen, and running a fight | Only when the game needs a new verb |
