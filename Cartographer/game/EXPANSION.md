@@ -89,7 +89,7 @@ and the Cartographer's sheet that was drawn to it. The last farm, the lake and
 the party's camp moved from beyond Hamlet to the Forest road, which leaves the
 City to the east. Seaside is off the sheet to the south-west and the Forest off it
 to the east, so each has a mark where the way there leaves the paper. Everybody
-says "Squishnestashire" in full, except Pudge, whose "Squishnestashire" is in the log.
+says "Squishnestashire" in full, except Pudge, whose "the Shire" is in the log.
 Ash kept the mountains and the sea on the title screen. They aren't canon, and
 they look good.
 
@@ -304,7 +304,10 @@ December, so the first two rows are now both free to use. The other two stand:
 | **Free to use**, small parts | Phineas, Bambi, Kathy, Deuce, Lil Mikey, Ellis, Nonna, Robert, Eustace, Muriel, Lartha, Jeremy |
 | **Ask first**, larger or not yet met at the table | Bill, the Don, Ruby, Bramblebeard, Winnie and Mrs Millbank, Martha Woolsworth, Tim Aboul, Fillibus |
 | **By their player's leave** | The party. See [The party](#the-party) |
-| **Offstage**, talked about only | Ada, Ember, Finnegan, Thornbush, Snarfa, Hailey, Ra, the Moon, Yuhai |
+| **Offstage**, talked about only | Ember, Finnegan, Thornbush, Hailey, the Moon, Yuhai |
+
+Ada, Snarfa and Ra were offstage too, until Ash asked on 24 December for ways to
+meet the main people. See [The people at the middle of it](#the-people-at-the-middle-of-it).
 
 Nothing in the game changes where a canon person is, what they know or what
 they own.
@@ -653,9 +656,10 @@ six. Sit down at it, or walk up to somebody who is sitting there.
 It is made up, on top of what the vault says about
 [Feast Week](../../Lore/Factions.md#feast-week).
 
-**Not in the first pass:** trading, fighting side by side anywhere else, shared jobs, and one
-clock for everybody. Each player has their own day and weather, so two people on
-one map can be there on different days. That is fine for waving.
+**Next:** shared jobs, trading, fighting side by side anywhere, and a shared clock.
+They are on the roadmap, under [More to do together](#more-to-do-together). Until
+then each player has their own day and weather, so two people on one map can be
+there on different days. That is fine for waving.
 
 ### The public page
 
@@ -774,16 +778,149 @@ and the chapters are added while they do.
 5. **Other machines.** A real phone, Safari and Firefox.
 6. **[The public page](#the-public-page).** Up, at qt.aeldritch.com.
 
-**After it, one at a time, as the table gets there:** the Sharp Forest, and
-further down the caves. From then on people have saved games that matter, so a
-new chapter must open for somebody who is halfway through, and
-`tools/check-saves.mjs` gets a save from before each one. The party's places are
-brought up to date after each session, as now.
+The public page is up, so what comes next is the [roadmap](#the-roadmap).
+
+## The roadmap
+
+*Asked for by Ash, 24 December.* Nothing in this section is built. The names of
+jobs, and everything marked "made up", are drafts.
+
+**A suggested order:**
+
+1. **Safari, Firefox and a real phone.** Everything after this is easier to trust.
+2. **The library after dark.** One chapter that opens Abjuration, has Penny in it,
+   and teaches the first runes.
+3. **Setting out together,** and the first job for two or more.
+4. **People at home:** the Dean and Dartha, Jeremy, Munge, Slo Mo and Ziggy, and
+   Snarfa's bedside. Each is small, and they can go in one at a time.
+5. **The rest of the magic,** then Ada's job, then fights and trading.
+6. **The Sharp Forest, and further down the caves,** once the table has been there.
+
+People have saved games that matter now. A new chapter must open for somebody who
+is halfway through, and `tools/check-saves.mjs` gets a save from before each one.
+The party's places are brought up to date after each session, as now.
+
+### From Sessions Two, Seven, Eight and Nine
+
+These four, and the side session about Alistrassa's lenses, had a summary in the
+Codex and almost nothing in the world. The player was not there, so what they can
+find is **what a bystander saw, what was left behind, and what people say.**
+
+| | From | What it could be | Size |
+|---|---|---|---|
+| **A** | [Two](../../Sessions/Session%20Two.md) | **Six hours owed.** *Canon:* one night at the depot, the moon did not move for six hours. *Made up:* the night shift wants paying for them, and the pay office says that the clock says otherwise. You find people who saw the moon stand still, and decide what goes on the timesheet. Nobody knows why it happened | A job |
+| **B** | [Two](../../Sessions/Session%20Two.md) | **The staircase of crates** is still standing in a warehouse. Nobody at the depot built it, and nobody will take it down | A room |
+| **C** | [Seven](../../Sessions/Session%20Seven.md) | **The man under the squirrel tree.** Three travellers saw a very large person carry a sleeping man away from it. Each tells it differently, and one of them has made it a love story | Talk |
+| **D** | [Seven](../../Sessions/Session%20Seven.md) | **Overdue.** Jeremy, the rude librarian, sends you after books that never came back. One is *Aspectual Harmonics*, and it left the City in somebody's pack | A job |
+| **E** | [Seven](../../Sessions/Session%20Seven.md) | **The figures that change.** Ada Crane, below | A job |
+| **F** | [Eight](../../Sessions/Session%20Eight.md) | **The library after dark.** *Canon:* the lights went out in the Abjuration library, and there was a fight with salt, spores and squirrels. *Made up:* the salt is still across the doorway, and the mushroom has got into the floorboards. The porters have it down as "damp". You help Penny put the room right, one rune at a time | A chapter |
+| **G** | [Nine](../../Sessions/Session%20Nine.md) | **A department from nothing.** *Canon:* Alistrassa has six weeks to build one. *Made up:* she left a list, and you find a desk, a chair, and a sign for the door. Whether the Dean gives her a seal is the table's | A job |
+| **H** | [Lenses](../../Sessions/Side%20Session%20-%20Alistrassa's%20Lenses.md) | **Fifty-one lenses.** Students still talk about the party where the sun god etched them. The rejects are in a drawer, and looking through one is a small puzzle | A room |
+
+**What stays out,** because the table has not finished with it, or it is private:
+the glowing sand; the pouch and the crate it was in; who came for Alistrassa in the
+library, and who sent him; the numbered rooms, the stair and the hall under the
+College, and the man in the chair; Yuhai, the locket, and what is wrong between him
+and the Moon; where Seamus went; anything Ember did, because she has left the
+campaign; and the sleeping potions, which the party has not settled.
+
+### The people at the middle of it
+
+A canon person is met **where the log last left them, doing what they were doing.**
+Nothing the player does moves them, changes what they know, or settles what the
+table has open. They come into a job as somebody you help or somebody you ask.
+
+| Who | Last seen | How you could meet them | Needs |
+|---|---|---|---|
+| **Penny** | Abjuration, tired, midterms | She teaches the first runes, in **F** | Nothing |
+| **Dean Alistair**, and **Dartha** | Up the Restoration spire | You get past Dartha, who is very direct. He is kind, blunt about death, and good to talk to. He signs what you need for **G**, or explains why not | Nothing |
+| **Jeremy** | The College library | He gives you **D**, and is rude about it | Nothing |
+| **Munge** | Gone to the Don, since Session Four | At the Don's house, being careful with the furniture. He would like somebody to show him how a blunderbuss works, or better, to take it away | Nothing |
+| **Slo Mo** and **Ziggy** | The Don's house | One will not hurry, and the other cannot wait. They are the way in to the Don for somebody the Families do not know yet | Nothing |
+| **Snarfa** | Incapacitated, in the Restoration clinic | You can sit with him. He is asleep, and the smoke over the bed still makes runes. Jimmy from his band is there with a guitar, not playing it. When the table wakes him, he wakes here | Nothing, asleep. The table, awake |
+| **Ada Crane** | At the College, in Session Seven | In the reading room, in a very bad disguise. In **E** you copy out a page of her figures, and check it the next day. It has changed. You can prove that it changes, and never why | John: is she still there? |
+| **Ra** | An aspect of him, at the College | On the beach at Seaside, by the water, with a drink. He has many aspects, so one more moves nobody. He is good company, and will not discuss the Moon | John |
+| **The Red Lady** | A slate-grey meadow, in visions | A mushroom from the candy forest, if you want it, puts you in the meadow for one short talk. She could be a patron, in the magic below | Iter's player, and John |
+| **Tommy Two Cheeks** | With the party, since Session One | Nobody has said where he went | John |
+
+**Not to be met:** Seamus, who is missing, and is only wanted by people who mean him
+harm. Thornbush, who was not in his room. Bartholomew, who is on another plane; his
+mug is at the depot. Hailey, who is gone. The Moon and Yuhai, who are Bob's story;
+the Moon can still be seen, and will touch magic. Gaia, because nothing has been
+said about her at the table.
+
+### Magic
+
+Now, magic in the game is something that other people do. The vault has
+[a whole system](../../Lore/Magic%20System.md), and
+[rules for casting](../../Mechanics/Questing%20Time!%20Mechanics.md#casting). This is
+how a player could learn it.
+
+**There are three ways to do magic, and you learn from somebody who does it.**
+
+| Way | You | Teacher | You roll | They resist with |
+|---|---|---|---|---|
+| **Derived** | understand it | Penny, with runes | Intelligence | Wisdom |
+| **Innate** | overwhelm it | Jeff, in Evocation, with fire | Prowess | Constitution |
+| **Gifted** | ask for it | A patron, once somebody has one to offer | Charisma | Instinct |
+
+You choose one. By the rules, casting is an ability that you are given and not
+something a race has, so anybody can choose any. Two people casting the same
+spell should look and sound different.
+
+1. **Runes first.** *Canon:* the magic is in the ink, and somebody who copies a rune
+   exactly is doing magic. What takes years is the flick. So you draw it: trace the
+   shape with a finger, a mouse or the arrow keys, and how well you draw it is a
+   bonus to the roll. Anybody who can't or doesn't want to draw can roll without.
+2. **Six small spells, one from each school,** that are useful outside a fight: a ward
+   on a door, fetching something from across a room, seeing what matters in a
+   place, mending, a spark, and turning one small thing into another.
+3. **Elaborations.** A clause added to a rune changes who it touches, when, or where.
+   Three or four clauses across six spells is a lot to play with, from very little.
+4. **The Moon.** The game already rolls her sign and phase each night, and they do
+   nothing. By the rules each sign favours two schools, and makes the opposite one
+   harder.
+5. **Big spells take more than one person.** *Canon:* a serious working is
+   countersigned by other wizards. So a greater rune needs a second player, or one
+   of your teachers, to draw part of it with you.
+
+Old jobs gain a way through with magic, but none may come to need it. A spell costs
+a slot, and slots come back with sleep, as in the rules. Nobody in the game explains
+karma, the sand, or how to become a god.
+
+### More to do together
+
+*Ash wants all four of these, 24 December.*
+
+1. **Setting out together, with one clock.** You ask somebody beside you to set out
+   with you. While you are together you share a day, an hour and the weather, and
+   travelling takes both of you. When you part, each keeps their own day. *One clock
+   for everybody in the world* would be simpler to explain, but nights would pass
+   while you were away, and a job that waits until tomorrow would not wait for you. So
+   the plan is a clock for each group. **Ash decides.**
+2. **Jobs for two or more.** Everybody in the group has the same job, and each does
+   a part of it. The first is made for it, instead of an old one stretched: a big
+   rune that takes two, or a piano that has to go from the Red Line to the College
+   by way of the bridge. If somebody leaves, one person can still finish.
+3. **Fighting side by side,** anywhere there is a fight. `arena.js` already runs one
+   for two to four people with nobody in charge, so it grows to take other enemies.
+4. **Trading.** You offer, they offer, and both say yes. Things for a job, and
+   keepsakes, can't be traded. The service keeps nothing, so it can't stop somebody
+   who sets out to cheat. The game is among friends, and there is nothing to win.
 
 ## Decisions
 
 **Decided by Ash, 23 December:** the map is the spine, and the Red Line comes
 first.
+
+**Still to decide, for the [roadmap](#the-roadmap):**
+
+- *Ash:* which of **A** to **H** to build, and whether the shared clock is for each
+  group or for everybody.
+- *John:* where Ada and Tommy are now, whether Ra may be met at Seaside, and
+  whether a player may have a patron.
+- *Iter's player:* whether a stranger may meet the Red Lady. *Bob's and Pudge's players:* **C**.
+  *Alistrassa's player:* the list she left, in **G**, and the book in **D**.
 
 **For the players**
 
