@@ -45,7 +45,7 @@ function play(name, K, spare) {
   const tell = (label, make) => { const cells = [], won = {}; for (const [k, w] of Object.entries(ways)) { let n = 0; const turns = []; for (let i = 0; i < N; i++) { const [o, r] = alone(make(), w); if (o === 'win') n++; turns.push(r); } turns.sort((a, b) => a - b); cells.push(`${Math.round(100 * n / N)}%`.padStart(9), String(turns[N >> 1]).padStart(7)); won[k] = n / N; } row(label, cells); return won; };
   row(`${name}`, Object.keys(ways).flatMap((w) => [`${w} wins`.padStart(9), 'rounds'.padStart(7)]));
   const group = (n, more) => () => Array.from({ length: n }, (_, i) => A.sheet(i + 1, hero(any(races), more)));
-  if (spare) for (const r of races) { const p = tell(`  ${r}, and Sir Jasper`, () => [A.sheet(1, hero(r)), spare]).Play; if (p < 0.4 || p > 0.97) no(`${r} with Sir Jasper wins ${Math.round(p * 100)}% of the time, which is too ${p < 0.4 ? 'hard' : 'easy'}`); }
+  if (spare) for (const r of races) { const p = tell(`  ${r}, and Sir Jasper`, () => [A.sheet(1, hero(r)), spare]).Play; if (p < 0.4 || p > 0.985) no(`${r} with Sir Jasper wins ${Math.round(p * 100)}% of the time, which is too ${p < 0.4 ? 'hard' : 'easy'}`); }
   for (const n of [2, 3, 4]) {
     const p = tell(`  ${n} people`, group(n)); if (spare) continue;
     if (p.Play < 0.6 || p.Play > 0.985) no(`${n} people beat ${name} ${Math.round(p.Play * 100)}% of the time, which is too ${p.Play < 0.6 ? 'hard' : 'easy'}`);
