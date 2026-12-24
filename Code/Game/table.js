@@ -126,7 +126,7 @@ window.QT_TABLE = (() => {
   }
   /** An empty chair, or -1. */
   const seatFor = (claims, from = 0) => { const got = claims.map(clean).filter(Boolean).map((c) => c[0]); for (let i = 0; i < SEATS.length; i++) { const k = (from + i) % SEATS.length; if (!got.includes(k)) return k; } return -1; };
-  /** How many neighbours come. */
-  const folkFor = (lively) => (lively < 0 ? 0 : Math.min(FOLK.length, 2 + Math.ceil(lively * 1.2)));
+  /** How many neighbours come. The first two are there all of Feast Week, whoever else is, and pass the salt. */
+  const folkFor = (lively) => (lively < 0 ? 2 : Math.min(FOLK.length, 2 + Math.ceil(lively * 1.2)));
   return { SEATS, FOLK, FOODS, ATE, SENT, FELL, PASS, READY, LIVELY, clean, offers, dcOf, high, after, table, seatFor, folkFor, food };
 })();

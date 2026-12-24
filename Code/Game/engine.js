@@ -2607,7 +2607,7 @@
     if (feast) feast.tick(t);
     if (!S || S.map !== 'block') { for (const f of folks) { f.on = false; f.at = -1e9; f.say = null; } return; }
     const lively = feast ? feast.lively(t) : -1, want = TABLE.folkFor(lively);
-    folks.forEach((f, i) => { const on = i < want; if (on !== f.on && t > f.at + 1200) { f.on = on; f.at = t + (on ? i * 260 : 0); f.say = null; } });
+    folks.forEach((f, i) => { const on = i < want; if (on !== f.on && t > f.at + 1200) { f.on = on; f.at = on && i < 2 && f.at < 0 ? -1e8 : t + (on ? i * 260 : 0); f.say = null; } });
     if (feastUi) feastUi.tick(t);
     if (want < 2 || t < feastTalk) return;
     if (!feastTalk) { feastTalk = t + 4000; return; }

@@ -1117,8 +1117,8 @@ window.QT_ART = (() => {
     const n = LONG[name] ? slant() : 0;
     return n && c.width !== 32 ? withShadow(c, n) : c;
   }
-  const MOVES = { campfire: 130, candles: 240, cargocar: 620, cabbagecar: 620, onioncar: 620, coach: 700, departures: 850, departuresall: 850, gooseswim: 900, whaleback: 1500, rowboat: 900, trolley: 700, pails: 520, ropelamp: 1300, glowshrooms: 1100, floorcrack: 640, drainpipe: 420, stove: 240, tortoisebox: 1900, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110, hearth: 120, hearthplain: 120, runecouch: 1500, writingdesk: 420, wardline: 300, snarfabed: 380, lensdrawer: 700, radeck: 260 }; // the ones that move, and how long each picture is up
-  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1, cliphedge: 1, hedgeladder: 1, snowman: 1, stallsquash: 1, oldchair: 1, chairaway: 1, cabbageheap: 1, luggage: 1, scales: 1, candyhedge: 1, stump: 1, bollard: 1, lobsterpots: 1, sandbarrels: 1, cavemouth: 1, spoil: 1, mugstall: 1, deckchair: 1, buffer: 1, bufferrope: 1, rowboat: 1, piano: 1, dustsheet: 1, tablecar: 1, yardcar: 1 };
+  const MOVES = { campfire: 130, candles: 240, cargocar: 620, cabbagecar: 620, cabbagehalf: 620, onioncar: 620, coach: 700, departures: 850, departuresall: 850, gooseswim: 900, whaleback: 1500, rowboat: 900, trolley: 700, pails: 520, ropelamp: 1300, glowshrooms: 1100, floorcrack: 640, drainpipe: 420, stove: 240, tortoisebox: 1900, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110, hearth: 120, hearthplain: 120, runecouch: 1500, writingdesk: 420, wardline: 300, snarfabed: 380, lensdrawer: 700, radeck: 260 }; // the ones that move, and how long each picture is up
+  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1, cliphedge: 1, hedgeladder: 1, snowman: 1, stallsquash: 1, oldchair: 1, chairaway: 1, ropeheap: 1, palering: 1, stumpbare: 1, bellpost: 1, rickdent: 1, cabbageheap: 1, luggage: 1, scales: 1, candyhedge: 1, stump: 1, bollard: 1, lobsterpots: 1, sandbarrels: 1, cavemouth: 1, spoil: 1, mugstall: 1, deckchair: 1, buffer: 1, bufferrope: 1, rowboat: 1, piano: 1, dustsheet: 1, tablecar: 1, yardcar: 1 };
   function pose(name, x, y, t) {
     if (name === 'fence') return fences[fenceRun] || art.fence;
     if (name === 'stall' && vary.stallshut && (sky.hour >= 20.5 || sky.hour < 6.5)) return vary.stallshut[0][0];
@@ -1533,9 +1533,10 @@ window.QT_ART = (() => {
       const Q = ['#7a3830', '#b8522a', '#e2783a', '#f8b06a'];
       for (const [x, y, m] of [[8, 6, 1], [17, 6, -1], [5, 13, 1], [21, 13, -1], [13, 13, 1]]) {
         const b = f && m > 0 ? -1 : 0;
-        blob(g, x, y + b, 4.8, 4, (i, j, k) => (k > 0.74 ? Q[0] : pick4(Q, 2.2 - (j - y) * 0.4)));
-        for (let a = 0; a < 5; a += 0.35) R(g, Math.round(x + m * Math.cos(a) * 2.6), Math.round(y + b - Math.sin(a) * 1.9), 1, 1, Q[3]);
-        R(g, x - m * 3 - (m < 0 ? 0 : 1), y + b, 2, 2, '#fbe3c0'); R(g, x - m * 2, y + b, 1, 1, '#4a2434'); R(g, x - m * 2, y - 3 + b, 1, 1, Q[2]);
+        const Z = x === 17 ? ['#b87a74', '#e0a698', '#f4c8b8', '#ffe4d6'] : Q; // one of them is bald
+        blob(g, x, y + b, 4.8, 4, (i, j, k) => (k > 0.74 ? Z[0] : pick4(Z, 2.2 - (j - y) * 0.4)));
+        for (let a = 0; a < 5; a += 0.35) R(g, Math.round(x + m * Math.cos(a) * 2.6), Math.round(y + b - Math.sin(a) * 1.9), 1, 1, Z[3]);
+        R(g, x - m * 3 - (m < 0 ? 0 : 1), y + b, 2, 2, '#fbe3c0'); R(g, x - m * 2, y + b, 1, 1, '#4a2434'); R(g, x - m * 2, y - 3 + b, 1, 1, Z[2]);
       }
     }, [13, 17, 12, 1.8]);
 
@@ -2188,6 +2189,33 @@ window.QT_ART = (() => {
     sprite('buckets', 30, 18, (g) => { for (const [x, y] of [[1, 3], [16, 5]]) { for (let j = 0; j < 10; j++) { const q = j >> 2; R(g, x + (q >> 1), y + j, 11 - (q >> 1) * 2, 1, j === 2 || j === 7 ? '#5a4a56' : '#a87a50'); R(g, x + (q >> 1), y + j, 2, 1, '#d8ac78'); R(g, x + 9 - (q >> 1), y + j, 2, 1, '#7a5238'); } blob(g, x + 5, y, 5.4, 2, (i, j, k) => (k > 0.72 ? '#d8ac78' : '#7fc4dc')); R(g, x + 3, y, 3, 1, '#eafcff'); } }, [15, 15.6, 14, 1.6]);
     tile('hoofprints', 16, 16, (g) => { g.globalAlpha = 0.62; for (const [x, y] of [[1, 9], [6, 12], [9, 5], [13, 8]]) { R(g, x, y, 1, 3, '#5a3a38'); R(g, x + 3, y, 1, 3, '#5a3a38'); R(g, x + 1, y - 1, 2, 1, '#5a3a38'); } g.globalAlpha = 1; });
     tile('gooseprints', 16, 16, (g) => { g.globalAlpha = 0.62; for (const [x, y] of [[1, 9], [8, 2]]) { R(g, x + 3, y, 1, 6, '#4a3a38'); for (const m of [-1, 1]) for (let k = 0; k < 4; k++) R(g, x + 3 + m * k, y + 4 - k, 1, 1, '#4a3a38'); R(g, x + 1, y + 2, 5, 1, '#4a3a38'); } g.globalAlpha = 1; });
+
+    sprite('printpress', 34, 36, (g) => { // still warm
+      wood(g, 2, 22, 28, 6); for (const x of [3, 26]) post(g, x, 26, 3, 8); R(g, 2, 21, 28, 1, topL);
+      R(g, 5, 3, 3, 19, IRON[1]); R(g, 5, 3, 1, 19, IRON[3]); R(g, 24, 3, 3, 19, IRON[1]); R(g, 24, 3, 1, 19, IRON[3]); R(g, 3, 1, 26, 4, IRON[2]); R(g, 3, 1, 26, 1, IRON[3]); R(g, 3, 4, 26, 1, IRON[0]); // the frame
+      R(g, 14, 5, 4, 7, BRASS[2]); for (const y of [6, 8, 10]) R(g, 14, y, 4, 1, BRASS[0]); R(g, 14, 5, 1, 7, BRASS[3]); R(g, 17, 8, 13, 2, T[2]); R(g, 17, 8, 13, 1, topL); R(g, 29, 7, 3, 4, T[1]); // the screw, and the bar you pull
+      R(g, 8, 12, 16, 3, IRON[1]); R(g, 8, 12, 16, 1, IRON[3]); R(g, 7, 17, 18, 5, '#3a2a40'); R(g, 7, 17, 18, 1, '#6a5678'); R(g, 9, 16, 15, 3, '#fff8e8'); for (const y of [17]) for (let x = 10; x < 23; x += 2) R(g, x, y, 1, 1, '#6a5a72'); // the last sheet
+      R(g, 10, 27, 11, 3, '#fff8e8'); R(g, 10, 29, 11, 1, '#d8c4a0'); R(g, 11, 28, 8, 1, '#a89ab0'); R(g, 23, 27, 1, 5, '#3a2a40');
+    }, [17, 33.4, 14, 2]);
+    sprite('shelfbare', 16, 28, (g) => { R(g, 0, 0, 16, 28, T[0]); R(g, 1, 0, 14, 27, '#5a3648'); R(g, 0, 0, 16, 3, T[2]); R(g, 0, 0, 16, 1, T[3]); R(g, 0, 3, 1, 25, T[2]); R(g, 15, 3, 1, 25, T[1]); for (const y of [10, 17, 24]) { R(g, 1, y, 14, 2, T[2]); R(g, 1, y, 14, 1, T[3]); } R(g, 5, 1, 6, 2, '#fff3d6'); R(g, 6, 1, 4, 1, '#c8503f'); R(g, 1, 26, 14, 2, T[1]); }); // a good shelf, with a label
+    sprite('ropeheap', 30, 24, (g) => { // all the rope there is
+      const Q = ['#7a5238', '#a87a50', '#d0a870', '#f0d8a4']; for (const [x, y, rx, ry] of [[14, 17, 13, 4.6], [14, 12.5, 10.5, 4], [15, 8, 7.5, 3.2]]) { blob(g, x, y + 2, rx, ry, () => Q[0]); blob(g, x, y, rx, ry, (i, j, k) => (k < 0.16 ? '#4a3040' : Math.floor(Math.sqrt(k) * rx / 1.7) & 1 ? Q[1] : (i * 2 + j) % 5 === 0 ? Q[3] : Q[2])); }
+      for (let i = 0; i < 9; i++) R(g, 20 + i, 19 - (i >> 2) + (i > 5 ? i - 5 : 0), 2, 2, Q[i & 1 ? 1 : 2]);
+    }, [15, 21, 13, 2]);
+    sprite('councilslot', 16, 20, (g) => { R(g, 2, 5, 12, 11, BRASS[1]); R(g, 2, 5, 12, 1, BRASS[3]); R(g, 2, 5, 1, 11, BRASS[2]); R(g, 13, 5, 1, 11, BRASS[0]); R(g, 2, 15, 12, 1, BRASS[0]); R(g, 4, 7, 8, 2, '#1f1428'); R(g, 4, 9, 8, 1, BRASS[3]); for (let x = 4; x < 12; x += 2) R(g, x, 11, 1, 2, '#5a3a24'); R(g, 5, 14, 6, 1, '#1f1428'); });
+    [['diner1', { size: 's', skin: '#f0c9a8', hair: '#8d8a9a', top: '#6a5a8c', legs: '#3f3650', beard: '#c9c4d0', cut: 'bald' }], ['diner2', { size: 's', skin: '#d99e78', hair: '#c9c4d0', top: '#a8455a', legs: '#4a3448', cut: 'bun' }]].forEach(([name, look], k) => // the two who can't stand each other
+      sprite(name, 22, 34, (g) => { R(g, 4, 25, 13, 3, '#7d4f3c'); R(g, 4, 25, 13, 1, '#b5764c'); R(g, 5, 28, 2, 4, '#5a3630'); R(g, 14, 28, 2, 4, '#5a3630'); drawChar(g, 3, 7, look, k ? 2 : 1, 0); }, [11, 31.4, 7, 1.7]));
+    heaped('cabbagehalf', cabbage, [[29, 13, 5, 4]]);
+    sprite('bellpost', 30, 38, (g) => { R(g, 13, 3, 5, 32, T[2]); R(g, 13, 3, 1, 32, T[3]); R(g, 17, 3, 1, 32, T[1]); R(g, 12, 1, 7, 3, T[3]); R(g, 12, 1, 7, 1, topL); R(g, 12, 33, 7, 2, T[1]); R(g, 3, 6, 11, 2, T[2]); R(g, 3, 6, 11, 1, topL); for (let k = 0; k < 4; k++) R(g, 9 + k, 8 + k, 2, 1, T[1]); R(g, 5, 8, 1, 3, IRON[3]); R(g, 6, 10, 2, 1, IRON[3]); for (const y of [19, 26]) { R(g, 13, y, 4, 3, T[0]); R(g, 13, y, 3, 2, '#2f1c30'); R(g, 13, y + 3, 5, 1, topL); } }, [16, 35, 7, 1.8]); // she takes the bell in at night
+    sprite('palering', 30, 22, (g) => { // small, and pale, and a long way from the others
+      const P = ['#8d869a', '#bdb6c6', '#e2dde6', '#ffffff']; for (let i = 0; i < 9; i++) { const n = i / 9 * 6.283 - 1.2, x = Math.round(14 + Math.cos(n) * 11), y = Math.round(12 + Math.sin(n) * 6), q = 1.8 + (i % 3) * 0.4; R(g, x, y, 1, 4, P[2]); R(g, x + 1, y, 1, 4, P[1]); blob(g, x + 0.5, y, q + 0.6, q * 0.75, (u, v) => (v > y ? P[1] : u + v < x + y ? P[3] : P[2])); }
+    }, [15, 18.4, 12, 1.8]);
+    sprite('stumpbare', 28, 23, (g) => {
+      const W = ['#7a4a4a', '#a87258', '#d8a87c', '#f2d0a4', '#ffecca']; for (let y = 9; y < 20; y++) { const w = 11 + (y > 17 ? y - 17 : 0); for (let x = -w; x < w; x++) R(g, 13 + x, y, 1, 1, pick4(W, 2 - (x + w) / w * 1 + (rnd2(x >> 1, y >> 3) - 0.5) * 1.1)); }
+      blob(g, 12.5, 9, 11.5, 5, (x, y, k) => (k > 0.86 ? W[1] : Math.floor(Math.sqrt(k) * 5.2) & 1 ? W[3] : W[4])); for (const [y, xs] of [[7, [5, 6, 8, 10, 11, 13, 15, 16, 18]], [9, [4, 6, 7, 9, 11, 12, 14, 17, 19]], [11, [7, 9, 10, 12, 14, 15]]]) for (const x of xs) R(g, x, y, 1, 1, '#8a7ac0'); // chalk
+    }, [15, 20.6, 12.5, 2]);
+    sprite('rickdent', 68, 36, (g) => { rick(g, 5); g.save(); g.globalCompositeOperation = 'destination-out'; blob(g, 34, 4, 17, 6.5, () => '#000'); g.restore(); for (let x = 18; x < 51; x++) { const y = Math.round(4 + 6.5 * Math.sqrt(Math.max(0, 1 - ((x - 34) / 17) ** 2))); R(g, x, y, 1, 2, PAL.thatch[0]); } for (const [x, y] of [[25, 11], [40, 10]]) { R(g, x, y, 5, 1, '#ffffff'); R(g, x + 1, y + 1, 3, 1, '#d8d0e6'); } }, [36, 33.5, 31, 2.4]);
+    tile('bigfeather', 16, 16, (g) => { for (let k = 0; k < 12; k++) { const x = 2 + k, y = 11 - (k >> 1); R(g, x, y - (k > 2 && k < 11 ? 2 : 0), 1, k > 2 && k < 11 ? 4 : 1, '#f4f0fa'); R(g, x, y + 1, 1, 1, '#c4bcd8'); R(g, x, y, 1, 1, '#a89ec0'); } });
 
     // -------------------------------------------------- the railway
     { // Three by five, for the one board in the City that has to be read. Each row of a letter is three bits.
@@ -3588,7 +3616,7 @@ window.QT_ART = (() => {
   const known = new WeakMap();
   /** What on a map smokes or shines, found once. */
   // Things that give light after dark: [x and y of the light from the cell, reach, colour, how much it flickers].
-  const LIGHTS = { campfire: [8, 6, 84, '#d8743c', 1], candles: [8, 6, 30, '#c98440', 0.6], cargocar: [8, 12, 30, '#2f6fd0', 0], cabbagecar: [8, 12, 30, '#2f6fd0', 0], onioncar: [8, 12, 30, '#2f6fd0', 0], coach: [8, -14, 44, '#d8a050', 0], trolley: [8, 12, 30, '#2f6fd0', 0], beacon: [8, -28, 92, '#d8a050', 0.4] };
+  const LIGHTS = { campfire: [8, 6, 84, '#d8743c', 1], candles: [8, 6, 30, '#c98440', 0.6], cargocar: [8, 12, 30, '#2f6fd0', 0], cabbagecar: [8, 12, 30, '#2f6fd0', 0], cabbagehalf: [8, 12, 30, '#2f6fd0', 0], onioncar: [8, 12, 30, '#2f6fd0', 0], coach: [8, -14, 44, '#d8a050', 0], trolley: [8, 12, 30, '#2f6fd0', 0], beacon: [8, -28, 92, '#d8a050', 0.4] };
   function about(m) {
     let a = known.get(m);
     if (a) return a;
