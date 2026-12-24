@@ -26,6 +26,14 @@ window.QT_RUNE = (() => {
     // A wall with somebody inside it: up, over, down, and shut.
     ward: { name: 'Ward', path: [[22, 84], [18, 50], [30, 22], [54, 14], [76, 28], [82, 56], [70, 80], [50, 74], [44, 56], [56, 44], [92, 42]] },
   };
+  // The greater light rune, which takes two people (greater.js). These are the left half of each of its three
+  // strokes, and the right half is the same thing in a mirror. The middle of the whole rune is at x = MID.
+  const MID = 90, HALVES = {
+    ring: { name: 'The ring', path: [[90, 86], [64, 83], [42, 70], [33, 49], [40, 28], [62, 15], [90, 12]] },
+    lamp: { name: 'The lamp', path: [[90, 76], [62, 70], [44, 52], [52, 32], [74, 28], [82, 46], [66, 58], [34, 60]] },
+    flick: { name: 'The flick', path: [[90, 50], [74, 62], [60, 52], [68, 36], [56, 24], [34, 26], [10, 10]] },
+  };
+  for (const [id, h] of Object.entries(HALVES)) { RUNES[`${id}L`] = { name: `${h.name}, on the left`, path: h.path }; RUNES[`${id}R`] = { name: `${h.name}, on the right`, path: h.path.map(([x, y]) => [100 - x, y]) }; }
   const N = 72; // points along a line
   const MOST = 3;
   const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -89,5 +97,5 @@ window.QT_RUNE = (() => {
   const fits = ([dx, dy], dir) => (DIRS[dir][0] * dx + DIRS[dir][1] * dy) / Math.hypot(dx, dy) > 0.38;
   const judgeKeys = (id, blots, flick) => verdict(clamp(1 - blots * 0.2), flick);
 
-  return { RUNES, MOST, line, stops, whole, judge, keys, fits, judgeKeys, length };
+  return { RUNES, MOST, MID, line, stops, whole, judge, keys, fits, judgeKeys, length };
 })();

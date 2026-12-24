@@ -930,7 +930,10 @@ own spell, so learning all six is a walk round the College.*
    harder.
 5. **Big spells take more than one person.** *Canon:* a serious working is
    countersigned by other wizards. So a greater rune needs a second player, or one
-   of your teachers, to draw part of it with you.
+   of your teachers, to draw part of it with you. ***Built, 24 December.*** *Penny
+   wants to write a greater light rune, on the smooth stone in the quad. Two people
+   draw half of each stroke, at the same time, and she does it with you if nobody
+   else comes. It lights up the quad until morning.*
 
 Old jobs gain a way through with magic, but none may come to need it. A spell costs
 a slot, and slots come back with sleep, as in the rules. Nobody in the game explains

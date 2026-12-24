@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, LENS = window.QT_LENS, MAGIC = window.QT_MAGIC, RUNE = window.QT_RUNE, COMPANY = window.QT_COMPANY, STEP = window.QT_STEP, HAUL = window.QT_HAUL;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, LENS = window.QT_LENS, MAGIC = window.QT_MAGIC, RUNE = window.QT_RUNE, COMPANY = window.QT_COMPANY, STEP = window.QT_STEP, HAUL = window.QT_HAUL, GREATER = window.QT_GREATER;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   /** The dark, until art.js has its own: flat, with plain round holes in it. */
@@ -431,8 +431,8 @@
     const m = cur;
     // In the ring you look at all of it, a little below the count, and not at yourself.
     // At the table you look at the whole length of it, in what the panel leaves.
-    const under = mode === 'table' ? panel.getBoundingClientRect().height / SC : 0;
-    const [fx, fy] = mode === 'bag' ? [ringAt().middle[0] * TS + 8, ringAt().middle[1] * TS - 8] : mode === 'table' ? [17 * TS, 9 * TS + under / 2 - 4] : [P.px + 8, P.py + 4];
+    const under = mode === 'table' || (writing && !panel.hidden && panel.classList.contains('battle')) ? panel.getBoundingClientRect().height / SC : 0;
+    const [fx, fy] = mode === 'bag' ? [ringAt().middle[0] * TS + 8, ringAt().middle[1] * TS - 8] : mode === 'table' ? [17 * TS, 9 * TS + under / 2 - 4] : writing ? [STONE[0], STONE[1] + under / 2 - 8] : [P.px + 8, P.py + 4];
     cam.x = m.w * TS <= VW ? (m.w * TS - VW) / 2 : Math.max(0, Math.min(m.w * TS - VW, fx - VW / 2));
     cam.y = m.h * TS <= VH ? (m.h * TS - VH) / 2 : Math.max(0, Math.min(m.h * TS - VH + under, fy - VH / 2));
     if (carry) { // the piano stays in the middle of what the bar and the panel leave
@@ -463,6 +463,8 @@
       things.push({ y: p.py + 13, draw: () => { ctx.globalAlpha = 0.92; blitChar(ctx, heroLook(p.r, p.o, false), going == null ? turning(p.em, p.d, t) : going, going == null ? (p.g ? kicking(p.g[0]) : 0) : [1, 0, 2, 0][Math.floor(p.walked) % 4], px, py); ctx.globalAlpha = 1; } });
       bubbles.push([p.em, p.d, px, py]);
     }
+    if (writing || S.flags.greatLight > S.clock) drawGreater(cx, cy, t);
+    if (writing && writing.other) { const o = writing.other; things.push({ y: 12 * TS + 14, draw: () => blitChar(ctx, o.look, o.d, 0, o.x * TS - cx, 12 * TS - cy) }); }
     if (carry) drawHaul(things, cx, cy, t); else {
       const f = P.moving ? [1, 0, 2, 0][Math.floor(P.step) % 4] : ringSeat !== null ? kicking(ringSeat) : 0;
       things.push({ y: P.py + 14, draw: () => blitChar(ctx, myLook(), P.moving ? P.dir : turning(me.em, P.dir, t), f, P.px - cx, P.py - cy) });
@@ -478,7 +480,7 @@
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = cell(m, x, y); if (c && c.use && !gone(c)) star(x * TS - cx + 8, y * TS - cy + 3, x * 3 + y); }
       for (const n of m.npcs) if (here(n)) star(n.x * TS - cx + 8, n.y * TS - cy - 12, n.x * 5 + n.y);
     }
-    drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, night: CHART.isNight(S.clock), hour: S.clock % 24, weather: weatherNow(), home: homes(m) });
+    drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, ...(m.id === 'quad' && S.flags.greatLight > S.clock ? { night: false, hour: 18.6 } : { night: CHART.isNight(S.clock), hour: S.clock % 24 }), weather: weatherNow(), home: homes(m) }); // a greater light rune makes the quad's night look like late afternoon
     drawDark(m, cx, cy, t);
     if (inRing) drawBag(cx, cy);
     for (const [em, d, x, y] of bubbles) if (showing(em) && ART.emote) { const c = ART.emote(em.kind === 'point' ? `point-${d}` : em.kind); if (c) ctx.drawImage(c, x + 8 - (c.width >> 1), y - 13 - c.height); }
@@ -772,6 +774,8 @@
     },
     rest() { S.flags.slots = 0; if (S.health <= 2) S.health = 0; S.clock = CHART.morning(S.clock); goIn(); SND.fx('sleep'); drawMoonChip(); refreshHud(); },
     night: () => CHART.isNight(S.clock),
+    /** When it next gets light. */
+    dawn: () => CHART.morning(S.clock),
     hour: () => S.clock % 24,
     heal(n) { S.health = Math.max(0, S.health - n); refreshHud(); },
     setQuest(id, stage) {
@@ -838,11 +842,12 @@
     const c = h('canvas', { class: 'glyph', width: 40, height: 40, 'aria-hidden': 'true' }), g = c.getContext('2d');
     g.fillStyle = '#f2e3c0'; g.fillRect(0, 0, 40, 40); inkOn(g, RUNE.line(id), 40, 0); return c;
   }
-  /** Draw one. Gives back how it went, or null if you put the pen down. `lesson` is with somebody to help you, and nothing hangs on it. */
-  function drawRune(id, lesson) {
+  /** Draw one. Gives back how it went, or null if you put the pen down. `lesson` is with somebody to help you, and nothing hangs on it.
+   *  `half` is { name, text, leave }, for part of a rune that somebody else is drawing with you. */
+  function drawRune(id, lesson, half) {
     const Z = 150, want = RUNE.line(id), ways = RUNE.keys(id), stops = RUNE.stops(id), touch = matchMedia('(pointer: coarse)').matches;
     return openPanel('rune', (el, done, onClose) => {
-      const cv = h('canvas', { class: 'runepad', width: Z, height: Z, tabindex: 0, 'data-first': '1', role: 'img', 'aria-label': `The ${RUNE.RUNES[id].name.toLowerCase()} rune, to be drawn over` }), g = cv.getContext('2d');
+      const cv = h('canvas', { class: 'runepad', width: Z, height: Z, tabindex: 0, 'data-first': '1', role: 'img', 'aria-label': `${half ? RUNE.RUNES[id].name : `The ${RUNE.RUNES[id].name.toLowerCase()} rune`}, to be drawn over` }), g = cv.getContext('2d');
       const tip = h('p', { class: 'tip', 'aria-live': 'polite' }), acts = h('div', { class: 'acts' });
       let ink = [], down = false, made = null, step = 0, blots = [], last = 0, gap = 9e9, heard = 0, over = false;
       const end = (v) => { over = true; pen = null; done(v); };
@@ -851,14 +856,14 @@
       const next = () => WAYS.filter((_, d) => RUNE.fits(ways[step], d)).join(' or ');
       const plain = () => {
         acts.replaceChildren(h('button', { type: 'button', text: 'Start again', disabled: !(ink.length || step), onclick: clear }), // always there, so that nothing moves about under your hand
-          h('button', { type: 'button', class: 'quiet', text: lesson ? 'Let Penny guide your hand' : 'Roll without drawing', onclick: () => end({ bonus: 0, word: '', flick: false, led: true }) }),
-          h('button', { type: 'button', class: 'quiet', text: 'Not now', onclick: () => end(null) }));
+          h('button', { type: 'button', class: 'quiet', text: lesson ? 'Let Penny guide your hand' : half ? `Roll without drawing (DC ${GREATER.dc(0)})` : 'Roll without drawing', onclick: () => end({ bonus: 0, word: '', flick: false, led: true }) }),
+          h('button', { type: 'button', class: 'quiet', text: half ? half.leave : 'Not now', onclick: () => end(null) }));
       };
       const clear = () => { ink = []; made = null; step = 0; blots = []; gap = 9e9; say(touch ? 'Start at the red dot, and follow the line without lifting your finger. Finish fast. That\'s the flick.' : 'Start at the red dot. Drag along the line, or press the arrow keys the way that it goes. Finish fast. That\'s the flick.'); plain(); cv.focus({ preventScroll: true }); };
       const finish = (v) => {
         made = v; SND.fx(v.bonus > 1 ? 'shimmer' : 'ink');
-        say(`${v.word} ${lesson ? '' : v.bonus ? `It adds ${v.bonus} to your roll.` : 'It adds nothing to your roll.'}`.trim());
-        acts.replaceChildren(h('button', { type: 'button', text: lesson ? 'Show Penny' : 'Use this one', onclick: () => end(v) }), h('button', { type: 'button', class: 'quiet', text: 'Draw it again', onclick: clear }), h('button', { type: 'button', class: 'quiet', text: 'Not now', onclick: () => end(null) }));
+        say(`${v.word} ${lesson ? '' : half ? `That makes it DC ${GREATER.dc(v.bonus)}.` : v.bonus ? `It adds ${v.bonus} to your roll.` : 'It adds nothing to your roll.'}`.trim());
+        acts.replaceChildren(h('button', { type: 'button', text: lesson ? 'Show Penny' : 'Use this one', onclick: () => end(v) }), h('button', { type: 'button', class: 'quiet', text: 'Draw it again', onclick: clear }), h('button', { type: 'button', class: 'quiet', text: half ? half.leave : 'Not now', onclick: () => end(null) }));
         acts.firstChild.focus({ preventScroll: true });
       };
       const at = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100, performance.now()]; };
@@ -901,7 +906,7 @@
         const n = made ? null : nib(), q = n === null ? null : want[n]; if (q) { g.fillStyle = '#d8434a'; g.beginPath(); g.arc(q[0] * Z / 100, q[1] * Z / 100, reduced ? 4 : 4 + Math.sin(t / 220), 0, 7); g.fill(); }
         requestAnimationFrame(paint);
       };
-      el.append(h('h2', { text: `The ${RUNE.RUNES[id].name.toLowerCase()} rune` }), cv, tip, acts);
+      el.append(h('h2', { text: half ? half.name : `The ${RUNE.RUNES[id].name.toLowerCase()} rune` }), half ? h('p', { class: 'small', text: half.text }) : '', cv, tip, acts);
       onClose(() => end(null)); clear(); requestAnimationFrame(paint);
     });
   }
@@ -1031,6 +1036,7 @@
       if (st.bag) { dlg.hidden = true; const r = await beanBag(); await run(st.bag(S, api, r), npc); continue; }
       if (st.table) { dlg.hidden = true; const r = await feastTable(); await run(st.table(S, api, r), npc); continue; }
       if (st.haul) { dlg.hidden = true; const r = await haul(); await run(st.haul(S, api, r), npc); continue; }
+      if (st.greater) { dlg.hidden = true; const r = await greater(); await run(st.greater(S, api, r), npc); continue; }
       if (st.bout) { dlg.hidden = true; const r = await bout(); await run(st.bout(S, api, r), npc); continue; }
       if (st.ask) { dlg.hidden = true; await askAbout(npc); dlg.hidden = false; continue; }
       if (st.survey) { await survey(st.survey); continue; }
@@ -1184,10 +1190,17 @@
   // that anybody who is behind can still hear how it went.
   let match = null; // { b, folk, until, news }
   const haulGame = HAUL.game(W.haul.stretches);
-  /** Somebody's claim, if it is about this: 0 is the mixed one, and 1 is the piano. */
-  const jointly = (c, kind) => (Array.isArray(c) && (c[7] || 0) === kind ? (kind ? STEP.clean(c.slice(0, 7), haulGame) : ARENA.clean(c.slice(0, 7))) : null);
-  const mixedClaims = () => [...peers.values()].filter((p) => p.a).map((p) => p.a), haulClaims = () => [...peers.values()].filter((p) => p.h).map((p) => p.h);
-  function matchNews(t = performance.now()) { if (match) { match.b.hear(match.kind ? haulClaims() : mixedClaims(), t); if (match.news) match.news(); } }
+  // What two or more people can be doing together. Their claims say which, by its place in this list, so add to the end.
+  const JOINT = ['mixed', 'haul', 'greater'], gameOf = (kind) => ({ haul: haulGame, greater: GREATER.game }[JOINT[kind]] || null);
+  /** Somebody's claim, with what it is about: { kind, c }, or null if it is not one. */
+  function jointly(c) {
+    const kind = Array.isArray(c) ? c[7] || 0 : -1; if (!JOINT[kind]) return null;
+    const got = kind ? STEP.clean(c.slice(0, 7), gameOf(kind)) : ARENA.clean(c.slice(0, 7)); return got && { kind, c: got };
+  }
+  const claimsOf = (kind) => [...peers.values()].filter((p) => p.j && p.j.kind === kind).map((p) => p.j.c);
+  /** Are they waiting for people to join them in this? */
+  const waitingFor = (p, what) => !!p && !!p.j && JOINT[p.j.kind] === what && !p.j.c[2];
+  function matchNews(t = performance.now()) { if (match) { match.b.hear(claimsOf(match.kind), t); if (match.news) match.news(); } }
   function matchTick(t) {
     if (!match) return;
     if (match.until && t > match.until) { match = null; return announce(); }
@@ -1198,7 +1211,7 @@
   const ownWay = (text) => text[0].toLowerCase() + text.slice(1);
 
   /** Whoever a number belongs to. Somebody who drops out keeps their name. */
-  const whoIs = (own) => (k) => { const p = [...peers.values()].find((q) => (q.a && q.a[0] === k) || (q.h && q.h[0] === k)); if (p) own.folk.set(k, { n: p.n, look: heroLook(p.r, p.o, false), id: p.id }); return own.folk.get(k) || { n: 'Somebody', look: heroLook('human', bodyFor('human', 0), false) }; };
+  const whoIs = (own) => (k) => { const p = [...peers.values()].find((q) => q.j && q.j.c[0] === k); if (p) own.folk.set(k, { n: p.n, look: heroLook(p.r, p.o, false), id: p.id }); return own.folk.get(k) || { n: 'Somebody', look: heroLook('human', bodyFor('human', 0), false) }; };
   const one = (n, what, cls = '') => h('span', { class: cls }, h('b', { text: n }), h('small', { text: what }));
   /** Before it starts: who is in it, and whether they are ready. `spare` joins in if there are fewer than `least`. */
   async function gather(el, onClose, own, person, X, spare, least) {
@@ -1224,7 +1237,7 @@
 
   function bout() {
     const X = W.mixed, says = X.says;
-    if (S.map !== 'arena' || !ARENA.room(mixedClaims())) return Promise.resolve({ over: 'full' });
+    if (S.map !== 'arena' || !ARENA.room(claimsOf(0))) return Promise.resolve({ over: 'full' });
     const who = 1 + Math.floor(Math.random() * 999999), before = S.tokens;
     const own = { kind: 0, b: null, until: 0, news: null, folk: new Map([[who, { n: S.name, look: myLook() }], [0, { n: X.jasper.name, look: W.npcs.find((n) => n.id === X.jasper.npc).look }]]) };
     own.b = ARENA.bout({ mine: ARENA.sheet(who, heroNow()), jas: ARENA.sheet(0, X.jasper), tricks: tricksOf, tell: () => announce() });
@@ -1954,7 +1967,7 @@
     try {
       showFace(p ? heroLook(p.r, p.o, false) : null);
       dlgWho.textContent = p ? p.n : ''; dlgWho.hidden = !p; dlgText.textContent = mine ? 'You\'ve set out together.' : p ? 'Somebody else who is playing.' : some ? 'Everybody here can see you.' : `You've set out with ${listed(troop.men().map(mateName))}.`;
-      const o = await choose([...(p ? [] : mates.map((q) => ({ label: `Go to ${q.n} (${W.maps[q.m].name})`, go: q.u[0] }))), ...(p && p.g && BAG.PLACES[S.map] ? [{ label: 'Join in with the bean bag', join: BAG.PLACES[S.map].use }] : []), ...(p && p.a && !p.a[2] && S.map === 'arena' ? [{ label: `Fight the mixed one with ${p.n}`, join: 'mixed' }] : []), ...(p && p.h && !p.h[2] && S.quests.piano ? [{ label: `Carry the piano with ${p.n}`, join: 'haul' }] : []), ...(p && p.plate && S.map === 'block' ? [{ label: 'Sit down at the table', join: 'feasttable' }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...(p && p.u && !p.quiet && !mine ? [{ label: 'Set out together', ask: true }] : []), ...(!some ? [] : EMOTES).map(([kind, label]) => ({ kind, label })),
+      const o = await choose([...(p ? [] : mates.map((q) => ({ label: `Go to ${q.n} (${W.maps[q.m].name})`, go: q.u[0] }))), ...(p && p.g && BAG.PLACES[S.map] ? [{ label: 'Join in with the bean bag', join: BAG.PLACES[S.map].use }] : []), ...(waitingFor(p, 'mixed') && S.map === 'arena' ? [{ label: `Fight the mixed one with ${p.n}`, join: 'mixed' }] : []), ...(waitingFor(p, 'haul') && S.quests.piano ? [{ label: `Carry the piano with ${p.n}`, join: 'haul' }] : []), ...(waitingFor(p, 'greater') ? [{ label: `Draw the other half of the rune with ${p.n}`, join: 'plugjoin' }] : []), ...(p && p.plate && S.map === 'block' ? [{ label: 'Sit down at the table', join: 'feasttable' }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...(p && p.u && !p.quiet && !mine ? [{ label: 'Set out together', ask: true }] : []), ...(!some ? [] : EMOTES).map(([kind, label]) => ({ kind, label })),
         ...(p ? [{ label: p.quiet ? 'Listen to them again' : 'Stop listening to them', hush: true }] : []), ...(mine || (!p && troop.band() && troop.men().length) ? [{ label: troop.men().length > 1 ? 'Leave the others, and go your own way' : 'Go your own way', part: true }] : []), { label: 'Never mind' }]);
       go = o.go; if (o.ask) { troop.invite(p.u[0], performance.now()); toast(`You've asked ${p.n} to set out with you.`); }
       if (o.part) { const n = listed(troop.men().map(mateName)); troop.part(performance.now()); toast(`You and ${n} have gone your own ways. It's still ${dayAt(S.clock)}, for you.`); }
@@ -2129,7 +2142,7 @@
       if (typeof q.m !== 'string' || !Object.hasOwn(W.maps, q.m) || !Object.hasOwn(W.races, q.r) || !Number.isFinite(q.x) || !Number.isFinite(q.y)) continue;
       seen.add(id);
       const old = peers.get(id);
-      const next = { id, quiet: hushed.has(id), t: q.t ? 1 : 0, say: old ? old.say : null, told: old ? old.told : 0, wn: [], m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, g: BAG.clean(q.g), a: jointly(q.a, 0), h: jointly(q.a, 1), u: COMPANY.clean(q.u), plate: TABLE.clean(q.f), em: old ? old.em : null, en: 0, f: 0 };
+      const next = { id, quiet: hushed.has(id), t: q.t ? 1 : 0, say: old ? old.say : null, told: old ? old.told : 0, wn: [], m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, g: BAG.clean(q.g), j: jointly(q.a), u: COMPANY.clean(q.u), plate: TABLE.clean(q.f), em: old ? old.em : null, en: 0, f: 0 };
       if (old && old.m === next.m && Math.abs(old.px / TS - next.x) + Math.abs(old.py / TS - next.y) < 9) { next.px = old.px; next.py = old.py; next.walked = old.walked; } else { next.px = next.x * TS; next.py = next.y * TS; next.walked = 0; }
       if (Array.isArray(q.e) && says(q.e[0]) && Number.isInteger(q.e[1])) {
         next.en = q.e[1];
@@ -2175,7 +2188,7 @@
   }
   function haul() {
     const X = W.haul, says = X.says;
-    if (S.map !== X.stretches[0].map || !STEP.room(haulClaims(), haulGame)) return Promise.resolve({ over: 'full' });
+    if (S.map !== X.stretches[0].map || !STEP.room(claimsOf(1), haulGame)) return Promise.resolve({ over: 'full' });
     const who = 1 + Math.floor(Math.random() * 999999), before = S.tokens;
     const own = { kind: 1, b: null, until: 0, news: null, folk: new Map([[who, { n: S.name, look: myLook() }], [0, { n: X.spare.name, look: W.npcs.find((n) => n.id === X.spare.npc).look }]]) };
     own.b = STEP.together({ game: haulGame, mine: STEP.sheet(who, heroNow()), spare: STEP.sheet(0, X.spare), tell: () => announce() });
@@ -2251,6 +2264,72 @@
         });
       }
     });
+  }
+
+  // -------------------------------------------------- the greater rune
+  // greater.js has the rules, rune.js the shapes, and world.js the words, in `greater`. This part shows it, on the stone in the quad.
+  let writing = null; // { held: [[left, right], ...], at, other: how to draw whoever is not on this map }
+  const STONE = [25 * TS, 12.5 * TS]; // the middle of it
+  function drawGreater(cx, cy, t) {
+    const lit = S.flags.greatLight > S.clock, held = writing ? writing.held : lit ? [[1, 1], [1, 1], [1, 1]] : []; if (!held.length || cur.id !== 'quad') return;
+    held.forEach((two, k) => two.forEach((ok, side) => {
+      if (!ok) return; const fresh = writing && k === held.length - 1 ? Math.min(1, (performance.now() - writing.at) / 900) : 1, line = RUNE.line(GREATER.half(k, side)), n = reduced ? line.length : Math.ceil(line.length * fresh);
+      for (let i = 0; i < n; i++) { const [x, y] = line[i], w = reduced ? 0.5 : (Math.sin(i * 0.3 - t / 200 + k) + 1) / 2, X = Math.round(STONE[0] + (side ? x - (100 - RUNE.MID) : x - RUNE.MID) * 0.36) - cx, Y = Math.round(STONE[1] + (y - 49) * 0.52) - cy; R(ctx, X - 1, Y - 1, 3, 3, lit ? '#ffb84a' : '#3f74dc'); R(ctx, X, Y, 2, 2, w > 0.7 ? '#fffbe0' : lit ? '#ffe89a' : '#a9d4ff'); }
+    }));
+    if (lit && !reduced) for (let i = 0; i < 16; i++) { const k = (t / 4200 + i * 0.377) % 1, x = STONE[0] + Math.sin(i * 2.4 + k * 3) * 30 - cx, y = STONE[1] + Math.cos(i * 1.9) * 18 - k * 46 - cy; ctx.globalAlpha = Math.min(1, (1 - k) * 1.6); R(ctx, Math.round(x), Math.round(y), 1 + (i % 3 === 0), 1 + (i % 3 === 0), i % 2 ? '#fff6cf' : '#ffd36a'); ctx.globalAlpha = 1; }
+  }
+  async function greater() {
+    const X = W.greater, says = X.says, kind = JOINT.indexOf('greater');
+    if (S.map !== 'quad' || !STEP.room(claimsOf(kind), GREATER.game)) return { over: 'full' };
+    const who = 1 + Math.floor(Math.random() * 999999), before = S.tokens, penny = W.npcs.find((n) => n.id === X.spare.npc), stat = S.flags.way ? MAGIC.WAYS[S.flags.way].stat : 'int';
+    const own = { kind, b: null, until: 0, news: null, folk: new Map([[who, { n: S.name, look: myLook() }], [0, { n: X.spare.name, look: penny.look }]]) };
+    own.b = STEP.together({ game: GREATER.game, mine: STEP.sheet(who, heroNow()), spare: STEP.sheet(0, X.spare), tell: () => announce() });
+    match = own; const { b } = own, person = whoIs(own); matchNews(); announce();
+    const end = (r) => { own.news = null; if (r.over && r.over !== 'full') own.until = performance.now() + LINGER; else match = null; writing = null; refreshHud(); announce(); return r; };
+    const begun = await openPanel('battle bout', async (el, done, onClose) => { const g = await gather(el, onClose, own, person, X, X.spare.name, GREATER.TWO); own.news = null; done(g.begun); });
+    if (begun !== 'on') return end({ over: begun });
+
+    const me = b.me(), men = b.state().men.map((m) => ({ ...person(m.who), who: m.who })), it = 1 - me, name = (i) => men[i].n;
+    const fill = (pair, i) => pair[i === me ? 0 : 1].replace('{n}', name(i)), f = { hero: { health: S.health, tokens: S.tokens } };
+    placePlayer('quad', me ? 27 : 22, 12, me ? 2 : 1); writing = { held: [], at: 0, other: men[it].who ? null : { look: men[it].look, x: me ? 22 : 27, d: me ? 1 : 2 } }; announce();
+    const result = (over) => end({ over, held: GREATER.count(b.state().held), lit: over === 'done' && GREATER.works(b.state().held), spare: !men[it].who, name: name(it) });
+    for (let k = 0; k < X.strokes.length; k++) {
+      const w = X.strokes[k], num = k;
+      // Your half. If you take too long about it, the other one goes on without you, and then the paper is taken away.
+      let late = false; own.news = () => { if ((b.rounds().length > num || b.left()) && closer && !late) { late = true; closer(); } };
+      const ink = b.rounds().length > num ? null : await drawRune(GREATER.half(k, me), false, { name: RUNE.RUNES[GREATER.half(k, me)].name, text: `${k ? '' : `${me ? says.right : says.left} `}${w.text}`, leave: 'Put down the brush' });
+      own.news = null; late = late || b.rounds().length > num;
+      if (!ink && !late) { b.choose(GREATER.GONE, performance.now()); return end({ over: 'left' }); }
+      if (!late) b.choose(GREATER.act(ink.bonus, stat), performance.now());
+      const more = await openPanel('battle bout', async (el, done) => {
+        const what = h('div', { class: 'foe' }), list = h('div', { class: 'folk' }), T = fightTable(f, () => refreshHud());
+        const head = () => what.replaceChildren(h('span', { text: w.name }), h('small', { text: `${says.held[GREATER.count(writing.held)]}.` }));
+        const folk = (tell) => list.replaceChildren(...men.map((m, i) => one(i === me ? 'You' : m.n, tell(i), tell(i) === says.drawn ? 'set' : '')));
+        el.append(what, list, T.tray, T.logEl, T.acts); head(); folk((i) => (i === me ? says.drawn : says.drawing));
+        await new Promise((res) => {
+          let shown = false;
+          own.news = () => {
+            if (b.rounds().length > num || b.left()) { own.news = null; return res(); }
+            if (!shown) { shown = true; T.acts.replaceChildren(h('p', { class: 'small', text: `Waiting for ${name(it)} to finish the other half.` }), h('button', { type: 'button', class: 'quiet', text: 'Put down the brush', onclick: () => { b.choose(GREATER.GONE, performance.now()); own.news = null; res(); } })); refocus(); }
+          };
+          own.news();
+        });
+        const r = b.rounds()[num]; if (!r) return done('left');
+        folk(() => says.drawn); T.acts.replaceChildren(); writing.held.push([false, false]); writing.at = performance.now();
+        for (const e of r.events) {
+          await T.read(0.45);
+          if (e.k !== 'drew') { await T.play([{ say: fill(says[e.k], e.i) }]); continue; }
+          if (e.i === me && !e.ok) f.hero.tokens = before + b.state().men[me].tokens;
+          await T.play([{ roll: { la: `${e.i === me ? 'Your' : `${name(e.i)}'s`} ${STAT[e.roll.stat]}`, na: e.roll.die, a: e.roll.a, dc: e.roll.dc }, say: fill(e.ok ? w.pass : w.fail, e.i) }]);
+          if (e.ok) { writing.held[num][e.i] = true; writing.at = performance.now(); SND.fx('shimmer'); }
+          head();
+        }
+        await T.read(0.6); return done('on');
+      });
+      if (more === 'left' || b.left()) return end({ over: 'left' });
+      if (b.rounds()[num].over) return result(b.rounds()[num].over);
+    }
+    return result('half');
   }
 
   // ------------------------------------------------------ the bean bag

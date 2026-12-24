@@ -127,6 +127,7 @@ window.QT_WORLD = (() => {
       text: 'Tibb and Orsa gave you this for beating their record on the College quad. It isn\'t good for anything, and you wouldn\'t swap it.' },
     feastspoon: { name: 'Somebody else\'s spoon', kind: 'keep', made: true,
       text: 'An old woman gave you this at the Feast Week table, for a plate twenty inches high. There\'s no record that you have it.' },
+    folio: { name: 'A countersigned sheet', kind: 'keep', made: true, text: (S) => `It's a drawing of the greater light rune. You've signed it, and so has ${S.flags.greaterWith || 'Penny'}. It means that either of you would have written the same thing.` },
     rosette: { name: 'Singed rosette', kind: 'keep', made: true,
       text: 'Fillibus gave you this for beating all four of his elementals at once. It says BEST IN SHOW. It was singed before you got it.' },
     squirrel: { name: (S) => `${S.flags.squirrel}, your squirrel`, kind: 'friend', made: true,
@@ -453,6 +454,25 @@ window.QT_WORLD = (() => {
     gains: { clicks: 'Harms it.', edge: 'Everybody attacks with advantage for two rounds.', shield: 'Everybody defends with advantage for two rounds.', dazed: ['', 'It loses a turn.', 'It loses two turns.'] },
   };
 
+  // The greater light rune, on the smooth stone in the quad. greater.js has the rules, and rune.js the shapes. The first of two is when it was you.
+  const greater = {
+    made: true, name: 'The greater light rune',
+    spare: { name: 'Penny', npc: 'penny', dice: { pro: 4, con: 6, int: 10, wis: 8, cha: 6, ins: 6 }, health: 0, armed: false, grace: false, trickster: false, giggle: false },
+    gather: 'It takes two people to draw this rune. There are three strokes: the ring, the lamp, and the flick. You each draw half of every stroke, at the same time. Six halves have to be drawn, and four of them have to hold.',
+    alone: 'Another player can join you if they look at the stone, or walk up to you. If nobody comes, Penny will draw the other half.',
+    when: 'You\'ll start drawing when you\'re both ready.',
+    strokes: [
+      { name: 'The ring', text: 'This is the wall of the lamp. It goes all the way round, to keep the light in one place.', pass: ['Your half of the ring holds. The ink sinks into the stone, and shines.', '{n}\'s half of the ring holds. The ink sinks into the stone, and shines.'], fail: ['Your half of the ring dries up before it\'s finished.', '{n}\'s half of the ring dries up before it\'s finished.'] },
+      { name: 'The lamp', text: 'This is the part that burns. It\'s the light rune that Penny teaches, with somebody else\'s half in the way.', pass: ['Your half of the lamp holds. It\'s warm, for a drawing.', '{n}\'s half of the lamp holds. It\'s warm, for a drawing.'], fail: ['Your half of the lamp smokes a little, and goes out.', '{n}\'s half of the lamp smokes a little, and goes out.'] },
+      { name: 'The flick', text: 'This is where the light gets out. Finish it fast, and let go.', pass: ['You let go of the line at exactly the right moment, and it keeps going without you.', '{n} lets go of the line at exactly the right moment, and it keeps going.'], fail: ['You hold on to the line for a moment too long, and it stops where you stopped.', '{n} holds on to the line for a moment too long, and it stops there.'] },
+    ],
+    says: {
+      left: 'You each take a brush, and kneel down on one side of the stone. You have the left half.', right: 'You each take a brush, and kneel down on one side of the stone. You have the right half.',
+      none: ['You didn\'t finish your half in time.', '{n} didn\'t finish their half in time.'], gone: ['You\'ve put down your brush, and gone.', '{n} has put down the brush, and gone.'],
+      drawing: 'Drawing', drawn: 'Finished this one', held: ['Nothing has held yet', 'One half holds', 'Two halves hold', 'Three halves hold', 'Four halves hold. That\'s enough', 'Five halves hold', 'All six halves hold'],
+    },
+  };
+
   // The piano, from the yard by the Well to the College's mess hall. haul.js has the rules. Minnie, Barrow and the piano are the game's.
   // `path` is where its left end goes, in cells. `none` is what happens when nobody does a thing. The first of two is when it was you.
   const NUMS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
@@ -672,7 +692,7 @@ window.QT_WORLD = (() => {
     'Η': { g: 'grass', o: 'horsescar', solid: true, use: 'horsescar' }, 'Θ': { g: 'grass', solid: true, use: 'horsescar' },
     'γ': { g: 'grass', o: 'goosesleep', solid: true, use: 'goosefriend' }, 'Γ': { g: 'grass', solid: true, use: 'goosefriend' },
     // the College, outside. Accented letters from here on.
-    'ä': { g: 'quadstone', or: 'cobble' }, 'ö': { g: 'plug', or: 'cobble2' }, 'ü': { g: 'quadstone', or: 'cobble', solid: true },
+    'ä': { g: 'quadstone', or: 'cobble' }, 'ö': { g: 'plug', or: 'cobble2', use: 'plugstone' }, 'ü': { g: 'quadstone', or: 'cobble', solid: true },
     'ï': { g: 'crater', or: 'road', solid: true, use: 'crater' }, 'î': { g: 'crater', or: 'road', o: 'fallenbeam', solid: true, use: 'crater' },
     'ê': { g: 'quadstone', or: 'cobble', o: 'bobsbones', solid: true, use: 'bobsbones' }, 'ò': { g: 'quadstone', or: 'cobble', o: 'archway' },
     'à': { g: 'roof_spire', or: 'roof_drum', solid: true }, 'è': { g: 'spirewall', or: 'wall', solid: true }, 'é': { g: 'spirewin', or: 'wall_window', solid: true },
@@ -1749,6 +1769,7 @@ window.QT_WORLD = (() => {
     darkroom: { name: 'The library that went dark', kind: 'things' },
     squirrel: { name: 'Your squirrel', kind: 'things' },
     piano: { name: 'The piano', kind: 'things' },
+    greater: { name: 'The greater rune', kind: 'things' },
     figures: { name: 'The figures that change', kind: 'things' },
     lenses: { name: 'The night of the lenses', kind: 'things' },
     ra: { name: 'The sun god', kind: 'people' },
@@ -1965,6 +1986,49 @@ window.QT_WORLD = (() => {
   const fed = (S) => list.filter((id) => S.flags['fed:' + id]).length;
   const hands = ['decimal', 'blink', 'later'];
   const counted = (S) => hands.filter((id) => S.flags['hand:' + id]).length;
+  // The greater light rune. `r` is { over, held, lit, spare, name }, from the engine: how it went, how many of the six halves held, and who drew the rest.
+  const greaterEnd = (S, api, r) => {
+    const again = 'The ink\'s still wet, so you can start again whenever you like.', her = (say, mood) => ({ who: 'Penny', say, made: true, mood });
+    if (r.over === 'full') return [{ who: '', say: 'There are already two people kneeling on the stone with brushes. A greater rune only takes two. You can have a go when they\'ve finished.', made: true }];
+    if (!r.over) return [];
+    if (r.over === 'left') return [{ who: '', say: `You put down your brush, and get up. Half a rune doesn't do anything, so it fades. ${again}`, made: true }];
+    if (r.over === 'lost' || r.over === 'half') return [{ who: '', say: `${r.over === 'half' ? `${r.name} has put down the other brush, and gone` : `${r.name} hadn't heard from you for a while, and has finished without you`}. Half a rune doesn't do anything, so it fades. ${again}`, made: true }];
+    if (!r.lit) return [
+      { who: '', say: `${r.held > 2 ? 'The rune shines for about as long as it takes to say "oh". Then it goes out, one line at a time.' : 'The lines sit there on the stone, looking wet. Nothing else happens, and then they fade.'} ${r.held === 1 ? 'Only one of the six halves held' : r.held ? `${['', '', 'Two', 'Three'][r.held]} of the six halves held` : 'None of the six halves held'}, and it needs four.`, made: true, fx: 'back' },
+      r.spare ? her(r.held > 2 ? 'That was NEARLY it. Did you see it? Do you want to go again? I want to go again.' : 'That\'s all right. Mine wobbled as well. Do you want to go again?') : { who: '', say: again, made: true },
+    ];
+    const first = !S.flags.greaterDone, job = S.quests.bigrune && S.quests.bigrune < 3;
+    return [
+      { do: () => { S.flags.greaterDone = true; S.flags.greatLight = api.dawn(); S.flags.runeLight = Math.max(S.flags.runeLight || 0, api.dawn()); S.flags.lightOut = false; if (first) { S.flags.greaterWith = r.name; api.give('folio'); } } },
+      { who: '', say: `${r.held === 6 ? 'All six halves hold, and they close up without a gap.' : 'It isn\'t perfect, but it holds.'} The light starts in the middle of the stone, and goes out along every line that you and ${r.name} drew. Then it goes on, over the lawn, and up the spires, and in at all the windows.`, made: true, fx: 'shimmer' },
+      { who: '', say: 'For one night, nobody on the quad needs a lamp. Somebody opens a window, and shouts to ask if it\'s morning. Somebody else shouts back that it isn\'t, but not to waste it.', made: true },
+      ...(r.spare ? [her('It worked. It WORKED. That\'s the biggest thing I\'ve ever written, and I only wrote half of it!', 'pleased')] : []),
+      ...(first ? [{ who: '', say: `A greater rune is signed by both of the people who drew it. You sign the sheet, under ${r.name}'s name. There's a little of the light left on your hands. It'll last until morning, and you can see by it anywhere.`, made: true }]
+        : [{ who: '', say: 'There\'s a little of the light left on your hands. It\'ll last until morning, and you can see by it anywhere.', made: true }]),
+      ...(job ? [
+        r.spare ? her('Here\'s one silver and fifty copper. It\'s the prize money I got for coming third in Handwriting. I was going to buy a lamp with it.') : { who: '', say: 'Penny has come out on to the step of the Abjuration spire, with a blanket round her, to look at it. She gives you one silver and fifty copper, and goes on looking.', made: true },
+        { do: () => { api.earn(150); api.setQuest('bigrune', 3); api.shift('college', 1, 'You lit up the College\'s quad for a night.'); } },
+      ] : first ? [{ do: () => { api.earn(50); } }, { who: '', say: 'Somebody has left a cup of squash and fifty copper at the edge of the stone. There\'s a note under the cup. It says "THANK YOU, I FOUND MY OTHER SHOE".', made: true }] : []),
+    ];
+  };
+  const drawGreater = { greater: greaterEnd };
+  const brushUp = (S, api) => (api.night() ? [] : [{ do: () => { api.untilDark(); } }, { who: '', say: 'You wait on the grass until it\'s dark, and mix the ink.', made: true }]);
+  const RUNEJOB = [
+    { label: 'Do you ever draw bigger ones?', if: (S) => !!S.flags['rune:light'] && !S.quests.bigrune, leave: true, then: [(S, api) => bigIdea(S, api)] },
+  ];
+  const bigIdea = (S, api) => [
+    { say: 'I want to. There\'s a greater rune for light. It\'s the same rune as ours, but it\'s as big as a room, and it would light up the whole quad for a night.', made: true },
+    { learn: ['greater'], say: 'It takes two people. You each draw half of every line, at the same time. Then you both sign it, and that\'s called countersigning. It means that if it goes wrong, it\'s both of you.', src: 'Lore/Magic System.md' },
+    { say: 'The lines can\'t cross a join, or the light gets out through it. The new stone in the lawn is all one piece, so it hasn\'t got any joins. There\'s a sign that says to keep off it. I thought that we could be quick.', made: true },
+    { menu: [
+      { label: 'I\'ll draw the other half.', leave: true, then: [
+        { do: () => api.setQuest('bigrune', 2) },
+        { say: 'Really? Then meet me at the stone, in the middle of the quad, when it\'s dark. You wouldn\'t see if it had worked in the daytime.', made: true, mood: 'pleased' },
+        { say: 'If you\'ve got a friend who wants to do it with you, that\'s fine. I\'ll watch from the step. If you haven\'t, it\'s me.' }] },
+      { label: 'Not today.', leave: true, then: [{ do: () => { if (!S.quests.bigrune) api.setQuest('bigrune', 1); } }, { say: 'All right. It\'s been a stone for a year. It\'ll still be a stone tomorrow.', made: true }] },
+    ] },
+  ];
+
   // The bean bag on the quad (bag.js, and beanBag in engine.js). `r` is how it went: { played, best, last, full }.
   // The record is forty-one kicks, which is what Tibb has always said. Everything here is made up.
   // The piano. `r` is { over, keys, men }, from the engine: how it went, how many keys still work, and the names of the other players.
@@ -3789,6 +3853,7 @@ window.QT_WORLD = (() => {
       ])],
       shrug: 'Orsa might know. Orsa did the reading.',
       about: {
+        greater: { made: true, say: (S) => (S.flags.greaterDone ? ['That was you? We were out here all night! Fifty-three kicks! I counted some of them twice.'] : ['Somebody should put a light out here. You wouldn\'t believe how many bean bags are on that roof.']) },
         dragon: { made: true, say: ['The invisible dragon\'s real. I went and stood next to it. I didn\'t see it at all!'] },
         chits: { made: true, say: ['I wrote a chit once, asking for "something good". I got a pear. It was a really good pear.'] },
         tea: { src: 'Lore/The College of Mages.md', say: ['Somebody poisoned a whole pot of tea, with enough to knock out an elephant, and somebody drank it. We don\'t know who did it. We only drink squash now.'] },
@@ -3803,6 +3868,7 @@ window.QT_WORLD = (() => {
       ])],
       shrug: 'I took that class. That never came up.',
       about: {
+        greater: { made: true, say: (S) => (S.flags.greaterDone ? ['I got the whole of next week\'s reading done by it. Then I remembered that it\'s the holidays.'] : ['It\'s on the syllabus for third years. You have to bring a friend. Tibb says that\'s the hard part.']) },
         elementals: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['Elementals hum. If you know the note, you know which kind it is. I\'m not supposed to like Conjuration, but I like that.'] },
         sky: { src: 'Lore/The College of Mages.md', say: ['A beam of light came down through the lawn, right into Conjuration\'s dungeons. Transmutation filled the hole afterwards. It\'s one piece of stone, all the way down.', 'If you jump on the stone, you can hear that it\'s hollow underneath. We aren\'t allowed to jump.'] },
         chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['A chit\'s an IOU. Everybody lends books and borrows books, and it all goes into one big account. Then you ask for a book, and it comes.', 'It works because nobody\'s ever checked the account.'] },
@@ -4157,6 +4223,9 @@ window.QT_WORLD = (() => {
         ];
         const more = [
           { label: 'Practise a rune.', if: (S2) => !!S2.flags['rune:light'], then: [practise] },
+          ...RUNEJOB,
+          { label: 'About that greater rune.', if: (S2) => S2.quests.bigrune === 1 && !!S2.flags['rune:light'], leave: true, then: [(S2) => bigIdea(S2, api)] },
+          { label: 'When do we draw the greater rune?', if: (S2) => S2.quests.bigrune === 2, then: [{ say: 'As soon as you like. Go to the smooth stone in the middle of the quad, after dark. I\'ll see you from the window, and come out.', made: true }] },
           { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true },
         ];
         if (q < 2) return [...hello,
@@ -4227,6 +4296,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I don\'t know about that. I only really know about runes.',
       about: {
+        greater: { made: true, say: (S) => (S.flags.greaterDone ? ['I asked the older ones if it was any good. They said that you aren\'t supposed to draw on the lawn. Then they asked me how we did the join.'] : ['Everybody who signs a rune is saying that they\'d have written the same thing. If it isn\'t true, the ink doesn\'t take. I think that\'s lovely.']) },
         ra: { made: true, say: ['He\'s really nice. He asked me what I was drawing, and he waited for the whole answer. The table was on fire, but he did wait.'] },
         lenses: { src: 'Sessions/Side Session - Alistrassa\'s Lenses.md', say: ['Snarfa phoned the sun god, and the sun god came to our writing room. I couldn\'t do the flick, before that week. Then I could. I\'ve still got a bit of the paper.', 'He did fifty-one lenses in a row, and he didn\'t miss once. And there was a party going on the whole time, and the music was his heart.'] },
         snarfa: { made: true, say: ['I take my notes down to the clinic, and read them to Snarfa. He\'s taken my course eleven times. If I get something wrong, I\'m sure his ear twitches.'] },
@@ -4734,6 +4804,15 @@ window.QT_WORLD = (() => {
     payclock: [{ who: '', say: 'It\'s the depot\'s pay office: a hatch, a counter, and a very large clock. Under the clock it says THIS IS THE TIME.', made: true }],
     yardpiano: [{ who: '', say: 'It\'s an upright piano, standing in the street under a clean sheet. Somebody\'s tied a label to it that says "MESS HALL".', made: true, learn: ['piano'] }, (S) => (S.quests.piano === 1 ? [{ menu: [carryIt, { label: 'Leave the piano here for now.', leave: true }] }] : [{ who: '', say: 'Minnie Crotchet is watching you, to see if you have jam on your hands.', made: true }])],
     messpiano: [(S, api) => { api.song(S.flags.pianoKeys); return [{ who: '', say: `You play the only song that Minnie Crotchet teaches. ${S.flags.pianoKeys >= 70 ? 'It comes out nearly perfect, and somebody at the far end of the hall hums the last part.' : S.flags.pianoKeys >= 45 ? 'It has a few holes in it, and you hum those bits yourself.' : 'Most of the keys only go "thunk". It\'s still better than listening to people chew.'}`, made: true }]; }],
+    // the smooth stone in the quad
+    plugstone: [(S, api) => {
+      const q = S.quests.bigrune || 0;
+      if (S.flags.greatLight > S.clock) return [{ who: '', say: 'The greater light rune is shining on the stone. You can read the sign from here. It says to keep off the stone.', made: true }];
+      if (q < 2 && !S.flags.greaterDone) return [{ who: '', say: 'This is the new stone in the lawn. It\'s one enormous piece, and there isn\'t a joint in it anywhere. There\'s a sign by the path that says to keep off it.', src: 'Lore/The College of Mages.md' }];
+      return [{ who: '', say: api.night() ? 'The stone\'s all one piece, so there\'s nothing for the lines to cross. It\'s dark enough now to see if a rune has worked.' : 'The stone\'s all one piece, so there\'s nothing for the lines to cross. You\'ll have to wait until it\'s dark to see if the rune has worked.', made: true },
+        { menu: [{ label: `${api.night() ? 'Draw' : 'Wait until dark, and draw'} the greater light rune. (Another player can help)`, leave: true, then: [brushUp, drawGreater] }, { label: 'Leave it for now.', leave: true }] }];
+    }],
+    plugjoin: [brushUp, drawGreater], // somebody else's, from walking up to them
     feasttable: [tableGame], // and at the table on Bill's block
     // Ellis's shop
     specwall: [{ who: '', say: 'There are rows and rows of spectacles, all looking at you. Every pair is about the right size for a doll, or for a busy Munchkin.', src: 'Lore/Places/Ellis\'s Shop.md' }],
@@ -5298,6 +5377,9 @@ window.QT_WORLD = (() => {
     { id: 'spells', quest: 'spells', when: (S) => S.flags.bridged, mark: ['college', 'candywood'], learn: ['runes', 'redlady'], title: 'YOU, TOO, COULD DO MAGIC', from: 'The six schools of the College of Mages, jointly, after some argument',
       body: 'Every school will teach one small spell to any member of the public who can already do a bit. There are three ways to do a bit. You can understand it: see Penny, in Abjuration. You can overwhelm it: see Jeff, in the long hall. You can ask somebody for it. We don\'t know who you\'d see about that. People come back from the candy forest talking about a woman in red.',
       tag: 'New for the game', note: 'The three ways, and what each one rolls, are canon (Lore/Magic System.md), and so is the Red Lady. The six small spells are made up. Casting is something that anybody can learn, whatever they are.' },
+    { id: 'bigrune', quest: 'bigrune', when: (S) => !!S.flags['rune:light'], mark: ['college'], learn: ['runes'], title: 'WANTED: SOMEBODY\'S OTHER HAND', from: 'Penny, the writing desk, Abjuration, the College',
+      body: 'I want to write a greater rune, and it takes two people. I\'m one. You don\'t have to be a wizard. You do have to be able to draw a line and then let go of it. It would light up the whole quad for a night. I\'ve got the ink.',
+      tag: 'New for the game', note: 'It\'s canon that a serious working is countersigned by other wizards (Lore/Magic System.md). The greater light rune, and that it takes two people to draw one, are made up.' },
     { id: 'depart', quest: 'depart', when: (S) => S.flags.bridged, mark: ['college', 'camp'], learn: ['dean', 'lenses'], title: 'HELP WANTED, WITH A DEPARTMENT', from: 'Alistrassa, Underdean of Karmic Restoration, the College (away)',
       body: 'I have six weeks to build a department, and I am not there. My list is on the back of this, and Penny, in Abjuration, has a copy. It is a short list. There is no danger, except from the stairs. Please do not touch the lenses in the drawer, unless you are going to be careful.',
       tag: 'New for the game', note: 'It\'s canon that Alistrassa is an underdean, and has six weeks to build a department from nothing (Session Nine). The list is made up. Whether the Dean gives her a seal, so that she can hire somebody, is for the table to find out.' },
@@ -5411,6 +5493,12 @@ window.QT_WORLD = (() => {
       '',
       'Mrs Hallow has bought a piano for the College\'s mess hall. Go to the yard by the Well, on the Red Line, and talk to Minnie Crotchet or Barrow when you\'re ready to carry it. Other players can help, and it goes better if they do.',
       'Done. There\'s a piano in the College\'s mess hall. Anybody can play it.',
+    ] },
+    bigrune: { name: 'Somebody\'s other hand', stages: [
+      '',
+      'Penny wants to write a greater light rune, and it takes two people to draw one. Talk to her at the writing desk in Abjuration, on the right-hand side of the College quad.',
+      'After dark, go to the smooth stone in the middle of the College quad, and draw the greater light rune. Another player can draw the other half. If nobody does, Penny will come out and draw it with you.',
+      'Done. The greater light rune worked, and it lit up the whole quad until morning. You can draw it again on any night.',
     ] },
     chit: { name: 'A visitor\'s chit', stages: [
       '',
@@ -5557,7 +5645,7 @@ window.QT_WORLD = (() => {
     chit: same('college', 4), dragon: same('college', 3), damp: same('college', 10), bouts: same('college', 1), pot: same('college', 3),
     floor: same('hamlet', 3), figures: same('college', 2), depart: same('college', 4), tommy: ['', 'lastfarm', 'oldest', ''], spells: ['', (S) => ['college', 'candywood'], 'college', ''], ices: same('seaside', 2),
     overdue: ['', (S) => [!S.flags['book:harmonics'] && 'camp', !(S.flags['book:waves'] && S.flags['book:keel'] && S.flags['book:lost']) && 'college'], 'college', ''],
-    piano: same('well', 1),
+    piano: same('well', 1), bigrune: same('college', 2),
     hours: ['', (S) => [!(S.flags['saw:blink'] && S.flags['saw:bambi']) && 'bills', !S.flags['saw:mrsmillbank'] && 'manor'], 'depot', ''],
     doors: ['', 'bills', (S) => (fed(S) === 5 ? 'bills' : [['eager', 'polite', 'dark'].some((k) => !S.flags['fed:' + k]) && 'bills', ['pickles', 'grudge'].some((k) => !S.flags['fed:' + k]) && 'well']), ''],
     blank: ['', (S) => (ready(S) ? 'board' : ['well', 'bills', 'oldest', 'library', 'manor'].filter((k) => !S.marks[k])), ''],
@@ -6812,5 +6900,5 @@ window.QT_WORLD = (() => {
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, haul, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
 })();
