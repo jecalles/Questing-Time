@@ -1774,7 +1774,16 @@
     if (!q.o || typeof q.o !== 'object') return plain;
     return Object.fromEntries(Object.keys(BODY).map((k) => [k, Number.isInteger(q.o[k]) && q.o[k] >= 0 && q.o[k] < 99 ? q.o[k] : plain[k] || 0]));
   }
-  function hearPeers(list) {
+  const newcomers = HERE.door();
+  /** Tell everybody who has come in, and where to find them. */
+  function welcome(came) {
+    if (!came.length) return;
+    const one = came.length === 1 && came[0], names = came.slice(0, 3).map((q) => q.n);
+    if (came.length > 3) names.push(`${came.length - 3} more`);
+    SND.fx('joined');
+    toast(one ? `${one.n} has joined the game. ${one.m === S.map ? 'They\'re here with you.' : `You can find them at: ${W.maps[one.m].name}.`}` : `${listed(names)} have joined the game.`);
+  }
+  function hearPeers(list, back) {
     const seen = new Set();
     for (const { id, p } of list) {
       const q = p || {};
@@ -1795,6 +1804,8 @@
     if (chatting && chatting !== 'table' && !(peers.has(chatting) && inEar(peers.get(chatting)))) { if (!chatBox.dataset.gone) { chatBox.dataset.gone = 1; chatNote('', `${$('#chat-who').textContent} has walked off.`); } } else delete chatBox.dataset.gone;
     for (const k of [...peers.keys()]) if (!seen.has(k)) peers.delete(k);
     ringNews(); matchNews(); feastNews();
+    const came = newcomers([...peers.values()], back, performance.now());
+    if (S && mode !== 'title') welcome(came);
     const n = peers.size;
     const chip = $('#here');
     chip.hidden = !n;

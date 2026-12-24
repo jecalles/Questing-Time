@@ -22,6 +22,19 @@ for (const [from, to] of [
   ['a\u202Eb\u200Bc\u0000d', 'a b c d'], ['e' + '\u0301'.repeat(40), 'é\u0301\u0301'], ['🐿️ ok', '🐿️ ok'], ['x'.repeat(300), 'x'.repeat(80)], ['🐿'.repeat(90), '🐿'.repeat(80)], ['Привет, 你好', 'Привет, 你好'],
 ]) { same(plain(from), to, `the service, with ${JSON.stringify(from)},`); same(page(from), plain(from), `the page, with ${JSON.stringify(from)},`); }
 
+// Who has just come in: told once, and not again when they load the page again or look at another tab.
+const door = box.window.QT_HERE.door(), min = 60000, moss = { id: 'a', n: 'Moss', r: 'human', o: { hair: 1 } }, fern = { id: 'b', n: 'Fern', r: 'human', o: { hair: 1 } };
+const names = (...a) => door(...a).map((q) => q.n);
+same(names([moss], true, 0), [], 'the first answer');
+same(names([moss, fern], false, 5000), ['Fern'], 'somebody new');
+same(names([moss, fern], false, 10000), [], 'the same two again');
+same(names([moss], false, min), [], 'somebody leaving');
+same(names([moss, { ...fern, id: 'c' }], false, 2 * min), [], 'somebody loading the page again');
+same(names([moss, { ...fern, id: 'd', o: { hair: 2 } }], false, 3 * min), ['Fern'], 'somebody else with the same name');
+same(names([moss], false, 9 * min), [], 'somebody who has stood still for a long time');
+same(names([moss, { ...fern, id: 'e' }], false, 15 * min), ['Fern'], 'somebody back after a long time');
+same(names([moss, { ...fern, id: 'f', n: 'Pip' }], true, 16 * min), [], 'whoever came while you were away');
+
 const me = { m: 'square', r: 'human', n: 'Pip', x: 3, y: 4, d: 1 };
 same(clean({ ...me, w: [[1, 'one'], [2, 'two'], [3, 'three'], [4, 'four']] }).w, [[2, 'two'], [3, 'three'], [4, 'four']], 'four lines at once');
 same(clean({ ...me, w: ['x', [1], [2, ''], [-5, 'odd']] }).w, [[0, 'odd']], 'broken lines');

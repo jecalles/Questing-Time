@@ -838,10 +838,10 @@ table has open. They come into a job as somebody you help or somebody you ask.
 | **Munge** | Gone to the Don, since Session Four | At the Don's house, being careful with the furniture. He would like somebody to show him how a blunderbuss works, or better, to take it away | Nothing |
 | **Slo Mo** and **Ziggy** | The Don's house | One will not hurry, and the other cannot wait. They are the way in to the Don for somebody the Families do not know yet | Nothing |
 | **Snarfa** | Incapacitated, in the Restoration clinic | You can sit with him. He is asleep, and the smoke over the bed still makes runes. Jimmy from his band is there with a guitar, not playing it. When the table wakes him, he wakes here | Nothing, asleep. The table, awake |
-| **Ada Crane** | At the College, in Session Seven | In the reading room, in a very bad disguise. In **E** you copy out a page of her figures, and check it the next day. It has changed. You can prove that it changes, and never why | John: is she still there? |
-| **Ra** | An aspect of him, at the College | On the beach at Seaside, by the water, with a drink. He has many aspects, so one more moves nobody. He is good company, and will not discuss the Moon | John |
-| **The Red Lady** | A slate-grey meadow, in visions | A mushroom from the candy forest, if you want it, puts you in the meadow for one short talk. She could be a patron, in the magic below | Iter's player, and John |
-| **Tommy Two Cheeks** | With the party, since Session One | Nobody has said where he went | John |
+| **Ada Crane** | At the College, in Session Seven | In the reading room, in a very bad disguise. In **E** you copy out a page of her figures, and check it the next day. It has changed. You can prove that it changes, and never why | Nothing |
+| **Ra** | An aspect of him, at the College | On the beach at Seaside, by the water, with a drink. He has many aspects, so one more moves nobody. He is good company, and will not discuss the Moon | Nothing |
+| **The Red Lady** | A slate-grey meadow, in visions | A mushroom from the candy forest, if you want it, puts you in the meadow for one short talk. She could be a patron, in the magic below | Nothing |
+| **Tommy Two Cheeks** | With the party, since Session One | Nobody has said where he went, so the game may put him somewhere | Nothing |
 
 **Not to be met:** Seamus, who is missing, and is only wanted by people who mean him
 harm. Thornbush, who was not in his room. Bartholomew, who is on another plane; his
@@ -897,7 +897,7 @@ karma, the sand, or how to become a god.
    travelling takes both of you. When you part, each keeps their own day. *One clock
    for everybody in the world* would be simpler to explain, but nights would pass
    while you were away, and a job that waits until tomorrow would not wait for you. So
-   the plan is a clock for each group. **Ash decides.**
+   it is **a clock for each group**, decided by Ash on 24 December.
 2. **Jobs for two or more.** Everybody in the group has the same job, and each does
    a part of it. The first is made for it, instead of an old one stretched: a big
    rune that takes two, or a piano that has to go from the Red Line to the College
@@ -913,14 +913,11 @@ karma, the sand, or how to become a god.
 **Decided by Ash, 23 December:** the map is the spine, and the Red Line comes
 first.
 
-**Still to decide, for the [roadmap](#the-roadmap):**
-
-- *Ash:* which of **A** to **H** to build, and whether the shared clock is for each
-  group or for everybody.
-- *John:* where Ada and Tommy are now, whether Ra may be met at Seaside, and
-  whether a player may have a patron.
-- *Iter's player:* whether a stranger may meet the Red Lady. *Bob's and Pudge's players:* **C**.
-  *Alistrassa's player:* the list she left, in **G**, and the book in **D**.
+**Decided by Ash, 24 December, for the [roadmap](#the-roadmap):** all of **A** to
+**H**, starting with **F**, and a shared clock for each group. John and all the
+players have given the game full creative freedom, passed on by Ash the same day.
+So Ada, Tommy, Ra at Seaside, the Red Lady, patrons for players, and the party's
+part in **C**, **D** and **G** can all go ahead. "What stays out" still stays out.
 
 **For the players**
 

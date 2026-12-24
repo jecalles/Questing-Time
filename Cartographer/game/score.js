@@ -301,6 +301,7 @@ window.QT_SCORE = (() => {
     next: [{ w: 'triangle', f: [560, 640], d: 0.04, v: 0.25 }],
     pick: [{ w: 'triangle', f: [660, 880], d: 0.06, v: 0.28 }],
     // what players do to each other: small, because somebody else decides when you hear them
+    joined: [{ i: 'bell', f: 'G5', d: 0.5, v: 0.09 }, { i: 'bell', f: 'C6', t: 0.13, d: 0.8, v: 0.09 }],
     'em-wave': [{ w: 'triangle', f: [587, 740], d: 0.08, v: 0.22 }, { w: 'triangle', f: [740, 880], t: 0.12, d: 0.12, v: 0.22 }],
     'em-bow': [{ w: 'triangle', f: [587, 392], d: 0.22, v: 0.22 }, { n: 'pink', bp: 900, q: 1, t: 0.02, d: 0.12, v: 0.12 }],
     'em-laugh': [0, 0.1, 0.2, 0.3].map((t, k) => ({ w: 'triangle', f: [760 - k * 55, 600 - k * 50], t, d: 0.07, v: 0.22 })),
