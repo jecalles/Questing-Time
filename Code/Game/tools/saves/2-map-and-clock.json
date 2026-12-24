@@ -1,0 +1,53 @@
+{
+ "v": 1,
+ "race": "munchkin",
+ "dice": {
+  "pro": 4,
+  "con": 10,
+  "int": 6,
+  "wis": 8,
+  "cha": 20,
+  "ins": 12
+ },
+ "health": 1,
+ "tokens": 2,
+ "copper": 640,
+ "items": {
+  "stick": 1,
+  "lantern": 1,
+  "map": 1
+ },
+ "align": {
+  "homesteaders": 2,
+  "families": 2,
+  "college": 1,
+  "merchants": 1,
+  "mechanics": 2
+ },
+ "dir": 1,
+ "ale": 0,
+ "kit": 3,
+ "lit": false,
+ "giggle": false,
+ "name": "Second",
+ "map": "square",
+ "x": 15,
+ "y": 9,
+ "flags": {
+  "started": true
+ },
+ "quests": {
+  "floor": 5,
+  "goose": 2
+ },
+ "clock": 57.5,
+ "seed": 123456,
+ "marks": {
+  "city": "ink",
+  "board": "ink",
+  "hamlet": "pencil"
+ },
+ "walked": [
+  "city|hamlet"
+ ]
+}

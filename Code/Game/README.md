@@ -1,0 +1,353 @@
+# Questing Time!, the video game
+
+A top-down, turn-based RPG that runs in a browser tab, set in the campaign's world
+and played by its rules. You make an adventurer, take a flyer off the Questing Board
+in New Squishnesta, and go wherever the job is. Friends who are playing at the same
+time are in the world with you. It is live at <https://qt.aeldritch.com>.
+
+```bash
+node Code/Game/tools/serve.mjs        # http://localhost:5210
+```
+
+There is no build step and nothing to install. These files make the page:
+
+| File | What it is | Who changes it |
+|---|---|---|
+| `world.js` | The world pack: maps, people, lines, flyers, jobs, the rules numbers | Whoever is adding to the game |
+| `heart.js` | Everything below Osric's rope: the maps, people, jobs and map sheet of [the Heart](#the-heart). It adds itself to the world pack, so it loads straight after `world.js`. Checked by `tools/check-heart.mjs` | Whoever is adding to the Heart |
+| `heartart.js` | What the Heart is drawn with. `art.js` asks it, so it loads first | Whoever is working on the look |
+| `codex.js` | The in-game Codex | Nobody. `tools/build-codex.mjs` writes it from the vault |
+| `rules.js` | Dice, checks and the zone fight, with no drawing in them | When the vault's Mechanics change |
+| `art.js` | Every picture, drawn in code | Whoever is working on the look |
+| `landing.js` | The view behind the title: the city from a hilltop, and the party | Whoever is working on the look |
+| `score.js` | Every tune, background and sound effect, as data | Whoever is adding a place |
+| `sound.js` | Plays the score | Rarely |
+| `voice.js` | People's voices, made from the letters of what they say. Checked by `tools/check-voice.mjs` | Rarely |
+| `atlas.js` | The Cartographer's map, small | Nobody. `tools/build-atlas.mjs` writes it |
+| `chart.js` | Distances, days, and painting the map | Rarely |
+| `life.js` | People turning round and strolling. Checked by `tools/check-life.mjs` | Rarely |
+| `weather.js` | What the sky is doing, from the game's clock. Checked by `tools/check-weather.mjs` | Rarely |
+| `sky.js` | The picture on the travel screen: the sun and the moon going over while you walk, or, in the Heart, a candle burning down. It borrows its brushes from `landing.js` | Whoever is working on the look |
+| `save.js` | The one saved game, and filling in old ones. Checked by `tools/check-saves.mjs` | When a save gains something |
+| `here.js` | Asks who else is playing, and says where you are | Rarely |
+| `bag.js` | The bean bag, on the quad and in the town square, for one to six players in each. To put one somewhere else, add it to `PLACES`. Checked by `tools/check-bag.mjs` | Rarely |
+| `arena.js` | The rules of any fight for two to four people: the mixed one, in Fillibus's arena, and the enemies in `sides` in `world.js`, wherever their fights are. How hard they are is the numbers near the top, and `tough` for one enemy. Checked by `tools/check-arena.mjs`, which also says how often people win | When it's too hard or too easy |
+| `table.js` | The rules of the Feast Week table on Bill's block, for one to six. The foods, and how hard each one is, are near the top. Checked by `tools/check-table.mjs`, which also says how often a plate gets sent | When it's too hard or too easy |
+| `company.js` | Setting out together: who is with whom, and what time it is for them. Nobody is in charge of it. Checked by `tools/check-company.mjs` | Rarely |
+| `trade.js` | Two players swapping things, so that nothing can be lost, and which picture card is in a packet of sweets. Nobody is in charge of it. The cards themselves are `cards` in `world.js`. Checked by `tools/check-trade.mjs`, which also says how many packets a full set takes | Rarely |
+| `step.js` | Doing something together, a round at a time: who is in it, who has chosen, and what everybody agrees happened. Nobody is in charge of it. `arena.js`, `haul.js` and `greater.js` are all played on it | Rarely |
+| `haul.js` | Carrying the piano: what goes wrong, and what it costs. The way there, and all of its words, are `haul` in `world.js`. Checked by `tools/check-haul.mjs`, which also says how much of the piano gets there | When it's too hard or too easy |
+| `rune.js` | The shapes of the runes you draw, and how well one was drawn: worth up to three on the roll. The arrow keys can do as well as a hand, and nobody has to draw. Checked by `tools/check-rune.mjs` | Rarely |
+| `greater.js` | The greater light rune, which two people draw, half each: how hard it is, and how much of it has to hold. The words are `greater` in `world.js`, and the shapes are in `rune.js`. Checked by `tools/check-greater.mjs`, which also says how often it works | When it's too hard or too easy |
+| `lens.js` | The lens rig in Karmic Restoration: what each rejected lens does to a rune on the wall, and the four ways it can begin. Checked by `tools/check-lens.mjs`, which tries every way of filling the slots |
+| `magic.js` | The six small spells, and the three ways to cast them: what you roll, which school suits which way, and what the moon does. The words, and who answers in their own way, are `magic` in `world.js`. Checked by `tools/check-magic.mjs` |
+| `api/here.mjs` | The small service that answers it, everywhere but in the artifact. Checked by `tools/check-here.mjs` | Rarely |
+| `engine.js` | Movement, dialogue, the map screen, and running a fight | Only when the game needs a new verb |
+| `index.html` | The page and its styles | Rarely |
+
+## Canon and what is made up
+
+Canon is the campaign vault that this folder sits in, [Questing Time!](../../README.md).
+Every entry in `world.js` carries either `src:` (a vault path: the fact is the
+table's) or `made: true` (it was invented for the game, and is the GM's to
+keep, rewrite or strike). NPC wording is always a draft; the facts under it
+are cited. [NOTES.md](NOTES.md) has the same split in words, for the GM, with the
+rulings that the game had to make.
+
+You can ask most people about things. A subject is a place on your map, or one
+of the `topics` in world.js that a line, sign, flyer or rumour has taught you
+(`learn: ['id']`). Each person's answers are in their `about` list, and `shrug`
+is what they say to everything else.
+
+What people say about the weather is in `smalltalk`, one line for each kind.
+Where they go after dark is in `nights`, and what they are called once they have
+told you is in `names`. Both are only for people who were made up for the game.
+They say it once a day, before anything else.
+
+## The party
+
+The party's characters are in the world where the last session left them. For
+now that is a camp past the goose lake. They belong to their players, so:
+
+- They say only what the logs say they said. Each quote shows its session, and
+  `check-world.mjs` looks every one up in the file it cites.
+- A line that a player writes or passes goes in as
+  `{ say: '...', approved: 'the player, the date' }`.
+- Everything else is narration (`who: ''`) of what the logs show. Nothing gives
+  away what the table kept private, and nothing you do changes them.
+
+**After a session,** open world.js, change where people are in `stands`, and
+bring `maps.camp` (or a new map) and the `party` list up to date.
+
+## Flags on the map
+
+A pink flag stands wherever a job you have goes next. `leads` in world.js says where:
+one entry for each stage of each job, in the same order as the job's `stages`, and
+`check-world.mjs` complains if a stage has none. Somewhere in the Red Line that you
+have not drawn, or have left off, gets its flag on the Red Line as a whole.
+
+## The Red Line
+
+Nobody has mapped it, so walking there does not ink it. A place with
+`survey: true` asks you to draw it or leave it off, through a `{ survey: 'id' }`
+step in its map's `enter`. `S.marks` then holds `'ink'` or `'off'`.
+
+- A map's `doors` says who is behind each door tile.
+- `or` in the legend is what to draw until `art.js` has the first choice.
+- `when: (S) => ...` on a person says when they are there. The surveyor comes
+  only if the College gets the map. On a flyer, it says when it is pinned up.
+- `alt` in the legend changes a tile once a flag is set, as the bridge does. Give it
+  `when: (S, weather) => ...` instead of `flag` if it depends on something else, as the snowmen do.
+- `looks: (S) => ...` on a person changes how they're drawn for a while, as Wren does by lying down.
+- If somebody says that a thing is there, draw it. If you can't, change what they say.
+- `S.flags.mapEnd` says who has the finished sheet: `college`, `library`, `don`
+  or `winnie`. `S.flags.bridged` says the gap in the bridge is filled.
+  `S.flags.chitTo` is where the College sends anybody who asks about the Red
+  Line: `book`, `sedge` or `people`.
+- An enemy can bring one rule of its own: `grows`, `through`, `cracks` or
+  `blows`. They are explained in `rules.js`, and `rule` is the line that tells
+  the player.
+- `{ drink: { foe, die, target, label }, win, lose }` is a drinking match.
+
+## The railway
+
+`fare(map, x, y, dir, text)` in world.js is a menu option that sells a ride.
+`api.ride(...)` is the journey itself. Trips by rail are kept in `S.rode`, apart
+from `S.walked`, so the map can show both. `S.flags.petEnd` says who has
+Hamlet's petition: `home`, `council` or `press`. `S.flags.netEnd` says what was
+done at Seaside: `cut`, `float`, `geese` or `landed`. Once it is set, the
+Seaside train runs.
+
+In the legend, `os` is an object to draw until `art.js` has the first choice, as
+`or` is for ground. `away: true` on a person means they do not turn round.
+
+## Under the City
+
+These can be set on any map in world.js:
+
+- `lightless: true` makes it dark, apart from what you carry and any legend entry
+  with `lit` (a radius in pixels) and perhaps `glow` (a colour). A Drau sees all
+  of it. `S.flags.lightOut` puts the lamp out.
+- `plan: true` is for a map that nobody has drawn. The player draws it by walking,
+  while they hold the item that `plans` in world.js names. The Map button shows
+  it. What has been drawn is in `S.drawn`.
+- Somebody drawn as a piece of scenery (Ra, in his deckchair) has `prop: 'name'` as well
+  as a `look`. The look is still used for their face and voice
+- `tread: { 'x,y': 'id' }` runs `uses.id` when somebody steps there. Return `[]`
+  when there is nothing to say.
+- `echo` is how many seconds a footstep takes to come back.
+- `near: [x, y, radius]` turns on the background layers marked `when: (s) => s.near`.
+- `music: null` is a place with no tune.
+
+`S.flags.ropeEnd` is the word that went in the College's box: `made`, `grew` or
+`open`. The names of the four places are in `S.flags['spot:...']`.
+`S.flags.washEnd` is where the tortoise is wintering: `up`, `ticket` or `down`.
+
+The rope runs from Bunt's coil in the dig, through the tunnels, to a hole at the far end, and that is the way
+down to the Heart. It's gone while Bunt is lost (`ropeGone`), and there for good once he's been found.
+Bob and Iter came up it. What the City and the College know is still narrow: they
+have been told that there's a country down there, and only Osric's sister has gone
+to look. What the caves are, and who made them, is the GM's to show.
+
+## The Heart
+
+This is where the campaign before this one was set, a few weeks after its last page.
+It isn't in the vault, so it can't be cited the way the rest is. `heart.js` has a third mark:
+
+- `heart: 'chapter 7'` is the chapter of *The Drowning Heart* that says so. `'the epilogue'` is the end of it.
+- `heart: 'the table'` is in the recordings, or on Ash's printed map, and not in the book.
+- `made: true` means what it means everywhere else.
+
+**Medulla, Pamplemouse and Ynneth belong to the people who played them.** They say only
+what the book says that they said, marked `drowned: true`, and all the rest is narration.
+They have no `about` and no `shrug`. With the book to hand, this looks up every line:
+
+```bash
+QT_HEART_TEXT="…/The Drowning Heart.txt" node Code/Game/tools/check-heart.mjs
+```
+
+**It's much darker than the rest of the game, and it's meant to be.** That's how the campaign was, and Ash asked
+for it. There's blood, body horror, grief, swearing, drink, and a lot of dead people, some of them children. The jokes
+are still there, and they're how people down there cope. Three rules go with it:
+
+- The board at the way down (`U.deepdown`) says so before anybody can see any of it, and nothing upstairs needs you to go.
+  None of it comes back up: the rest of the game stays fit for everybody.
+- Say it plainly, and then stop. Nobody lingers over a wound, and no child's death is shown or described.
+- There's nothing sexual in it.
+
+A map is drawn there with names, and not letters: `plot(w, h, ground).cave(…).put(x, y, 'bell').done()`.
+What each name means is in `things`, near the top, and each pair of a ground and a thing gets a letter of its own.
+`.big()` stands something large in the middle of the room that it takes up, and `check-paths.mjs` counts it as a wall.
+
+- `air: 'moon'` on a map is what's floating in the light, from `AIRS` in `heartart.js`.
+- `sheet: 'heart'` on a place puts it on the third map, which is drawn from the side. `under(x, deep)` is in kilometres.
+- `deep: { antlers: true }` in a `look` is anything that people upstairs don't have. `figure()` and `face()` in `heartart.js` each draw it: `fur`, `veins`, `scars`, `sling`, `glyphhat`, `drowned`, `bone`, `burned` and so on.
+- `api.notes(['gripnote0', …])` plays sounds one after another.
+
+The names of flags, for a job that wants to know how things ended: `waveEnd` (`fought`, `told`, `drained`),
+`engineEnd` (`right`, `wrong`, `left`), `signEnd` (`told`, `read`), `mothEnd` (`free`, `robert`, `frumious`),
+`grisholm` (`with`, `off`, `said`), `nineTold`, `shedOpen`, `heartTold` (has read the board at the top), `gripSings`, `toast`, `aliveMine`, `seventh` (`left`, `lamp`, `empty`), and `sky:up` and the other three.
+
+Do not write a line that settles any of these: what happened to Rabbit, whose ash lay by the pillar and where it went,
+where Medulla came from, whether Aramos is still about, or why the Queen's hands tie knots.
+
+## After each session
+
+```bash
+git pull                          # the vault and Cartographer come down together
+node Code/Game/tools/build-codex.mjs   # reads the vault that this folder is in
+```
+
+That brings the Codex up to the new session with no writing. Anything more is
+optional and lives in `world.js`: bump `asOf`, add a rumour with the session
+that made it public, pin a flyer.
+
+## After the map changes
+
+```bash
+(cd Code/Cartographer && npm run ir)    # writes Code/Cartographer/out/ir.json
+node Code/Game/tools/build-atlas.mjs
+```
+
+A place goes on the player's map through `places` in `world.js`, by its name on
+the Cartographer's map. Anything the Cartographer marks secret is left out. The
+country side covers the same ground as the Cartographer's own sheet, so if that
+frame changes, change the numbers in `build-atlas.mjs`. The Sharp Forest and
+Seaside are off the edge: their marks sit where the way there leaves the sheet,
+and `far` in `places` says how many kilometres off they are.
+
+## Checking a change
+
+```bash
+node Code/Game/tools/check-world.mjs   # exits, signs, people and vault citations
+node Code/Game/tools/check-paths.mjs   # every way out is easy to see, and nothing small stands in the way
+node Code/Game/tools/check-heart.mjs   # the old party say only what they said, and all six stones can be lit
+node Code/Game/tools/check-sound.mjs   # every tune adds up, every sound exists
+node Code/Game/tools/check-voice.mjs   # every line can be spoken, in the time there is
+node Code/Game/tools/build-pictures.mjs # share.png and icon.png again, from the drawing code. Needs Chrome
+node Code/Game/tools/build-icons.mjs    # favicon.ico and icon-app.png, from icon.png. Run it after build-pictures.mjs
+node Code/Game/tools/build-site.mjs <folder>  # the folder for the public page. How to put it up is in EXPANSION.md
+node Code/Game/tools/check-saves.mjs   # an old saved game still loads, and nothing in it is lost
+node Code/Game/tools/sim-fights.mjs    # plays every fight thousands of times, per race
+```
+
+The first says whether a new map can be walked, whether the map in the pack is
+right, and whether every `src:` still points at a real vault page. The last says who can win a fight and how long
+it takes. It runs the same `rules.js` the game does.
+
+## Rules
+
+The engine implements the vault's Mechanics as written: exploding dice,
+advantage and disadvantage, Planned Actions, Determination Tokens, alignment
+DCs, zones, the margin bands and the Health track, swarms, Roll Till You Sum.
+Its dice were checked against the vault's Play Card: opposed-roll odds for all
+36 matchups, the DC 5/10/15 odds, the advantage medians and the 20-row
+alignment table all come out the same.
+
+Words that go away by themselves (travel, pop-ups, lines in a fight) stay up for
+as long as they take to read, and Space or a tap moves on. In engine.js use
+`reading()` or `toast()` for them, never `wait()`, which is for movement.
+
+Mark a check or a fight trick `lie: true` if what you say in it is not true. That
+is what Trickster looks for.
+
+Where the rules leave a number to the GM, the slice had to pick one. Those
+picks are listed in [NOTES.md](NOTES.md).
+
+### Asking somebody for a job that isn't theirs
+
+A job often needs somebody who already stands in the world and has their own talk.
+Put what you can ask them in `asides` in `world.js`, under their id: a list of menu
+choices, each with an `if`. They turn up under "Ask about...", and the person's own
+entry stays as it is.
+
+### Fighting side by side
+
+A fight in `world.js` is `{ battle: 'goose', win: [...], lose: [...] }`. If the enemy
+is in `sides`, and another player is on the same map, they can join in. Nothing in
+the job has to change: whoever has the job gets its `win` or `lose`, and somebody who
+only came to help gets `thanks`. To let people fight something else together, add it to
+`sides`, and to the end of `JOINT` in `engine.js`.
+
+### Trading
+
+Two players who are next to each other can swap things: "Trade" is in the menu you get
+from facing somebody. Only `gear`, `weapon`, `candy` and `card` can change hands (`TRADED`
+in `engine.js`), so give a new item one of those kinds only if it can be spared. Things
+for a job, keepsakes and friends can't be traded. The service passes offers on and keeps
+nothing, so it can't stop somebody who sets out to cheat.
+
+### Magic
+
+`magic` in `world.js` has the words for the six small spells. To give somebody, or
+something, an answer of its own, add it to `magic.at` under the person's id or the
+thing's `use`: `munge: { turn: (S, api, t) => [steps] }`. The party are left out on
+purpose, because nobody but their players says what a spell does to them. A spell may
+be another way to get something done, but a job must never need one.
+
+### How people talk
+
+Ash approved these on 2026-12-23. Every line a player can read follows them,
+except what the party's characters say and do: those lines are their players'.
+
+1. Every line makes sense by itself. Name the person or thing before using "it",
+   "he" or "that". The box shows only who is talking and what they say, so an
+   answer has to name what it's about.
+2. Give the information first, then the joke. If the line means nothing without
+   the joke, rewrite it.
+3. Write whole sentences. Use a fragment only when somebody would really say it
+   that way.
+4. Use contractions. The formal speakers don't: the Don, Mrs Millbank, the old
+   elf, Sir Jasper and Mr Punt.
+5. Give each person their own way of talking. Decimal counts, Eustace shouts, and
+   Mr Crome worries about forms. Don't give two people the same joke.
+6. Say who you mean, or remind the player, when a line is about another
+   conversation or an earlier day.
+7. Jobs say where to go, who to see and what to do. Choices say what will happen.
+8. Pop-ups say what you did, in words that still make sense a minute later, and
+   that are true for every ending that shows them.
+9. Keep it short, but never by leaving out the subject.
+10. Leave the campaign's open mysteries open, in a clear sentence. "Nobody knows
+    who poured it" is fine.
+
+### Runes
+
+A script step of `{ rune: { id, dc, label, once }, pass, fail, away }` puts up the
+paper, and then rolls Intelligence with what the drawing was worth. `away` is for
+somebody who puts the pen down. With `lesson: true` there is no roll. `once` is a
+name for the thing being tried: failing it gives a Determination Token the first
+time, and not after that.
+
+What you have learned is a flag, `rune:light`, and `runes` in world.js is how the
+Bag shows it. `mends` is people who own something broken. The engine adds the offer
+to their choices once you know the mending rune.
+
+### Your squirrel
+
+You can adopt a squirrel at the top of the squirrel tree, and name it. The name is
+the flag `squirrel`, and the animal is an item in the Bag. Put `pal: 'what it does'`
+on a check, and somebody who has a squirrel gets two on the roll, or three once Lark
+has met it. The words follow its name: "Biscuit *goes in and out of the
+pigeonholes*." In a fight it can be sent in once. A script step of
+`{ name: { title, text, idea }, then: (S, name) => [...] }` asks for a name.
+
+## What comes next
+
+[EXPANSION.md](EXPANSION.md) is the plan: areas, jobs, people, and how the
+Cartographer's maps become part of play.
+
+## Playing together
+
+Everyone who has the page open can see each other walking around the same maps,
+and wave. Space next to somebody, or E near them, opens the emotes. When somebody
+comes in, everybody else is told who, and where they are (`door` in `here.js`
+decides who counts as new). Nothing is
+shared but where you are, how you look, the name you typed, the last emote, what
+you last said, your last kick if you are playing with the bean bag (`bag.js`), what
+you have chosen if you are doing something together, such as a fight (`step.js`), and what is on the
+plate if you are sitting at the Feast Week table (`table.js`), and what you're
+offering if you are trading (`trade.js`).
+In the Claude artifact the page's own room does it. Anywhere else it is
+`api/here.mjs`, which `tools/serve.mjs` also runs, so two windows on a local copy
+can meet. If neither answers, the game is for one. How it was decided is
+in [EXPANSION.md](EXPANSION.md#playing-together).

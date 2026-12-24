@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Questing Time!",
+  "short_name": "Questing Time!",
+  "description": "A city that runs on magic, money and candy. Somebody has to clean up after the party.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "background_color": "#1a1224",
+  "theme_color": "#1a1224",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-app.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
