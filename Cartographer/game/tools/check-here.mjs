@@ -43,6 +43,7 @@ same(clean({ ...me, w: 'x', t: 'yes' }).w, undefined, 'a line that is not a list
 // The fight in the arena: whole numbers, and no more of them than a fight has.
 const claim = [5, 1, 77, 2, 99, Array(18).fill(1), Array(4).fill(1)];
 same(clean({ ...me, a: claim }).a, claim, 'an honest fight');
+same(clean({ ...me, a: [...claim, 1] }).a, [...claim, 1], 'an honest piano');
 same(clean({ ...me, a: [5, 1, 77, 2, 99, Array(900).fill(1), Array(900).fill('x')] }).a.map((k) => (k.length === undefined ? k : k.length)), [5, 1, 77, 2, 99, 36, 80], 'a fight that is far too long');
 for (const a2 of ['x', [], [1, 2, 3, 4, 5, 6, 7], { length: 7 }]) same(clean({ ...me, a: a2 }).a, undefined, 'a fight that is not one');
 

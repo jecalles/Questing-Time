@@ -15,7 +15,7 @@ import vm from 'node:vm';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..'), box = { window: {}, console };
 vm.createContext(box);
-for (const f of ['rules.js', 'arena.js', 'world.js']) vm.runInContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
+for (const f of ['rules.js', 'step.js', 'arena.js', 'world.js']) vm.runInContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
 const { QT_ARENA: A, QT_WORLD: W } = box.window, N = Number(process.argv[2] || 1500), races = Object.keys(W.races);
 const tricks = Object.fromEntries(A.FORMS.map((f) => [f, W.enemies[f].tricks])), any = (a) => a[Math.floor(Math.random() * a.length)];
 let bad = 0; const no = (...a) => { bad++; if (bad < 20) console.log(...a); };

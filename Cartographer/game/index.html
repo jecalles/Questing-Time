@@ -216,6 +216,7 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
 .folk small { font: 15px/1.15 var(--small); color: var(--dim); }
 .folk .set { border: 1px solid var(--mint); } .folk .set small { color: var(--mint); }
 .folk .out { opacity: .6; }
+.panel.haul { max-height: 58%; } .panel.haul .acts button small { display: block; }
 .zone { flex: 1; text-align: center; font: 15px var(--small); color: var(--dim); padding: 2px 4px; border: 1px dashed var(--plum-3); border-radius: 4px; }
 .zone.here { color: var(--night); background: var(--mint); border-style: solid; border-color: var(--mint); }
 .zone.here::after { content: ' (you)'; }
@@ -467,7 +468,9 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 <script src="save.js"></script>
 <script src="here.js"></script>
 <script src="bag.js"></script>
+<script src="step.js"></script>
 <script src="arena.js"></script>
+<script src="haul.js"></script>
 <script src="table.js"></script>
 <script src="rune.js"></script>
 <script src="company.js"></script>

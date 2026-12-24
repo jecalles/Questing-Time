@@ -393,6 +393,7 @@ window.QT_WORLD = (() => {
     // Sir Jasper stands in for anybody who comes alone. He is armour, so he is hard to hurt.
     jasper: { name: 'Sir Jasper', npc: 'jasper', dice: { pro: 10, con: 12, int: 6, wis: 8, cha: 8, ins: 6 }, health: 0, armed: true, grace: false, trickster: false, giggle: false },
     zones: ['', '', ''], zone: 2, scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate' },
+    when: 'The fight starts when everybody is ready.',
     gather: 'The mixed one is all four elementals at once. It changes into a different one every round. Everybody chooses what to do at the same time, and then the round happens.',
     alone: 'Another player can join you if they talk to Fillibus, or walk up to you. If nobody comes, Sir Jasper will fight beside you.',
     forms: {
@@ -425,6 +426,57 @@ window.QT_WORLD = (() => {
       lost: 'The others have finished the round without you, because they hadn\'t heard from you for a while.',
     },
     gains: { clicks: 'Harms it.', edge: 'Everybody attacks with advantage for two rounds.', shield: 'Everybody defends with advantage for two rounds.', dazed: ['', 'It loses a turn.', 'It loses two turns.'] },
+  };
+
+  // The piano, from the yard by the Well to the College's mess hall. haul.js has the rules. Minnie, Barrow and the piano are the game's.
+  // `path` is where its left end goes, in cells. `none` is what happens when nobody does a thing. The first of two is when it was you.
+  const NUMS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
+  const haul = {
+    made: true, name: 'The piano',
+    spare: { name: 'Barrow', npc: 'barrow', dice: { pro: 8, con: 10, int: 6, wis: 6, cha: 4, ins: 6 }, health: 0, armed: false, grace: false, trickster: false, giggle: false },
+    gather: 'You\'re carrying a piano to the College. There are six stretches, and three things need doing in each. Everybody chooses one at the same time. If nobody does a thing, it goes wrong, and keys fall out. If two people do the same thing, they do it better.',
+    alone: 'Another player can join you if they talk to Barrow, or walk up to you. Barrow makes up the numbers until there are three of you.',
+    when: 'You\'ll lift the piano when everybody is ready.',
+    stretches: [
+      { name: 'Out of the yard', map: 'well', path: [[28, 9], [28, 8], [16, 8], [16, 1]], text: 'The piano has to go past the Well, and up between the houses. There\'s washing hanging across the street.', tasks: [
+        { stat: 'con', dc: 5, label: 'Lift the heavy end', doing: 'Lifting', pass: ['You lift the heavy end. Both ends are the heavy end.', '{n} lifts the heavy end. Both ends are the heavy end.'], fail: ['You lift the heavy end, and then you put it down again very suddenly.', '{n} lifts the heavy end, and then puts it down again very suddenly.'], none: 'Nobody lifts the heavy end, so it drags along the street.' },
+        { stat: 'pro', dc: 5, label: 'Steer it round the Well', doing: 'Steering', pass: ['You steer the piano round the Well, with an inch to spare.', '{n} steers the piano round the Well, with an inch to spare.'], fail: ['You steer the piano round most of the Well.', '{n} steers the piano round most of the Well.'], none: 'Nobody steers, and the Well doesn\'t move out of the way.' },
+        { stat: 'cha', dc: 5, label: 'Ask people to move their washing', doing: 'Asking', pass: ['You ask nicely, and somebody lifts a whole line of shirts for you with a broom.', '{n} asks nicely, and somebody lifts a whole line of shirts with a broom.'], fail: ['You ask about the washing. You get a long story about the washing, and a wet sheet in the face.', '{n} asks about the washing, and gets a long story about the washing. The piano gets a wet sheet.'], none: 'Nobody asks about the washing, so the piano is wearing some of it.' },
+      ] },
+      { name: 'Over the red brick', map: 'square', path: [[13, 26], [13, 18]], text: 'It\'s a narrow road between two houses, and the bricks are old. Some of them are loose.', tasks: [
+        { stat: 'con', dc: 5, label: 'Take the weight', doing: 'Taking the weight', pass: ['You take the weight, and your boots sink a little way into the road.', '{n} takes the weight, and sinks a little way into the road.'], fail: ['You take the weight for eleven steps. It\'s twelve steps.', '{n} takes the weight for eleven steps. It\'s twelve steps.'], none: 'Nobody takes the weight, and the piano bounces up the road one brick at a time.' },
+        { stat: 'wis', dc: 5, label: 'Watch for loose bricks', doing: 'Watching the bricks', pass: ['You call out every loose brick before anybody treads on it.', '{n} calls out every loose brick before anybody treads on it.'], fail: ['You find a loose brick, by standing on it.', '{n} finds a loose brick, by standing on it.'], none: 'Nobody watches the ground, and somebody finds a loose brick with the whole piano.' },
+        { stat: 'ins', dc: 5, label: 'Catch it when it tips', doing: 'Ready to catch it', pass: ['The piano tips over, and you\'re already there.', 'The piano tips over, and {n} is already there.'], fail: ['The piano tips one way, and you jump the other way.', 'The piano tips one way, and {n} jumps the other way.'], none: 'The piano tips over, and everybody shouts "Got it!" Nobody\'s got it.' },
+      ] },
+      { name: 'Across the square', map: 'square', path: [[13, 17], [14, 17], [14, 12], [1, 12]], text: 'Posy and Bess are playing with their bean bag, right where the piano needs to go. They\'re on thirty-eight kicks.', tasks: [
+        { stat: 'pro', dc: 5, label: 'Kick the bean bag back', doing: 'Watching the bean bag', pass: ['The bean bag comes at the piano, and you kick it back over the top. Posy counts it as thirty-nine.', 'The bean bag comes at the piano, and {n} kicks it back over the top. Posy counts it as thirty-nine.'], fail: ['You kick at the bean bag, and it goes inside the piano. Bess has to reach in for it.', '{n} kicks at the bean bag, and it goes inside the piano. Bess has to reach in for it.'], none: 'The bean bag hits the piano, and plays a high note. Posy counts it.' },
+        { stat: 'cha', dc: 5, label: 'Shout for room', doing: 'Shouting', pass: ['You shout "Piano!", and the whole square gets out of the way.', '{n} shouts "Piano!", and the whole square gets out of the way.'], fail: ['You shout "Piano!", and everybody comes closer to look at it.', '{n} shouts "Piano!", and everybody comes closer to look at it.'], none: 'Nobody warns anybody, and a man walks into the piano while he\'s reading a flyer.' },
+        { stat: 'con', dc: 6, label: 'Keep it moving', doing: 'Pushing on', pass: ['You keep the piano moving. It would be much harder to start it again.', '{n} keeps the piano moving. It would be much harder to start it again.'], fail: ['You stop for a rest, and the piano doesn\'t.', '{n} stops for a rest, and the piano doesn\'t.'], none: 'Everybody slows down at once, and the piano sits down in the road.' },
+      ] },
+      { name: 'Over the bridge', map: 'quad', path: [[45, 29], [36, 29]], text: 'The way over the river is through a stone train car, and the train car is nearly as narrow as the piano.', tasks: [
+        { stat: 'int', dc: 6, label: 'Work out which way up it goes', doing: 'Working it out', pass: ['You work out that the piano fits if it goes in on its back.', '{n} works out that the piano fits if it goes in on its back.'], fail: ['You work out that the piano fits upside down. It fits upside down, but it doesn\'t like it.', '{n} works out that the piano fits upside down. It fits upside down, but it doesn\'t like it.'], none: 'Nobody works out which way up the piano goes, so it goes through every way up.' },
+        { stat: 'con', dc: 6, label: 'Lift it over the step', doing: 'Lifting', pass: ['You lift the piano over the step, and make a noise like a goose.', '{n} lifts the piano over the step, and makes a noise like a goose.'], fail: ['You lift the piano nearly as high as the step.', '{n} lifts the piano nearly as high as the step.'], none: 'Nobody lifts the piano over the step, and it takes the step with its face.' },
+        { stat: 'ins', dc: 5, label: 'Let go at the right moment', doing: 'Waiting to let go', pass: ['You let go at just the right moment, and the piano slides out on to the bank by itself.', '{n} lets go at just the right moment, and the piano slides out on to the bank by itself.'], fail: ['You let go one moment before everybody else.', '{n} lets go one moment before everybody else.'], none: 'Everybody waits for somebody else to let go, and then everybody lets go.' },
+      ] },
+      { name: 'Across the College lawns', map: 'quad', path: [[36, 29], [22, 29], [22, 15], [5, 15]], text: 'There are signs all over the grass. The grass gets up when it\'s annoyed.', tasks: [
+        { stat: 'wis', dc: 5, label: 'Read the signs', doing: 'Reading the signs', pass: ['You read all the signs, and one of them says "NOT TODAY". You go round that lawn.', '{n} reads all the signs, and one of them says "NOT TODAY". You go round that lawn.'], fail: ['You read the sign that says "KEEP OFF", and you\'re standing on it.', '{n} reads the sign that says "KEEP OFF", and is standing on it.'], none: 'Nobody reads the signs, and the piano goes over three separate rules.' },
+        { stat: 'pro', dc: 6, label: 'Go fast, before the grass notices', doing: 'Going fast', pass: ['You go fast, and the grass only gets hold of one shoelace.', '{n} goes fast, and the grass only gets hold of one shoelace.'], fail: ['You go fast, but the grass was already awake.', '{n} goes fast, but the grass was already awake.'], none: 'Nobody hurries, and the grass has time to grow up through the pedals.' },
+        { stat: 'int', dc: 5, label: 'Find a way round', doing: 'Finding a way round', pass: ['You find a gravel path. It goes where you want to go, which isn\'t usual here.', '{n} finds a gravel path. It goes where you want to go, which isn\'t usual here.'], fail: ['You find a way round, and it brings you back to the same spire.', '{n} finds a way round, and it brings you back to the same spire.'], none: 'Nobody finds a way round, so the piano goes through a flower bed.' },
+      ] },
+      { name: 'The mess hall door', map: 'hall', path: [[3, 7], [3, 4], [19, 4], [19, 2]], text: 'The piano is two fingers wider than the door of the mess hall. The door is very old, and it\'s proud of its width.', tasks: [
+        { stat: 'int', dc: 6, label: 'Measure it again', doing: 'Measuring', pass: ['You measure it again. If the piano leans a little, it\'s only one finger too wide.', '{n} measures it again. If the piano leans a little, it\'s only one finger too wide.'], fail: ['You measure it again. Now it\'s three fingers too wide.', '{n} measures it again. Now it\'s three fingers too wide.'], none: 'Nobody measures the piano, and it finds out how wide it is from the door.' },
+        { stat: 'con', dc: 6, label: 'Push', doing: 'Pushing', pass: ['You push, and the piano goes in like a cork.', '{n} pushes, and the piano goes in like a cork.'], fail: ['You push, and the piano pushes back.', '{n} pushes, and the piano pushes back.'], none: 'Nobody pushes, so the piano stays in the doorway until somebody inside pulls it.' },
+        { stat: 'cha', dc: 6, lie: true, label: 'Tell the door that it\'s wider than it thinks', doing: 'Talking to the door', pass: ['You tell the door that everybody says how wide it is. The door breathes in.', '{n} tells the door that everybody says how wide it is. The door breathes in.'], fail: ['You tell the door that it\'s very wide, and the door is offended.', '{n} tells the door that it\'s very wide, and the door is offended.'], none: 'Nobody says anything to the door, and the door doesn\'t help.' },
+      ] },
+    ],
+    says: {
+      idle: 'Choosing', first: 'Everybody takes hold of the piano. What will you do for the first stretch?',
+      left: (n) => `${n} of the 88 keys still work`, chosen: (t) => `You've chosen: ${t}.`,
+      lost: (n) => (n > 1 ? `${NUMS[n]} keys fall out.` : n ? 'One key falls out.' : 'There are no more keys to fall out.'),
+      gone: ['You\'ve put your end down, and gone.', '{n} has put the piano down, and gone.'], helped: ['You helped {o} with that.', '{n} helped {o} with that.'],
+    },
+    // The one song that Minnie teaches, in steps up from the first note. null is a rest. It was written for this.
+    song: [0, 4, 7, 4, 9, 7, 4, null, 2, 5, 9, 5, 7, 4, 0, null, 0, 4, 7, 12, 11, 9, 7, null, 5, 4, 2, 7, 0, null, 0, 0],
   };
 
   // The Feast Week table on Bill's block. table.js has the rules. The week is canon: "a village fed itself and its neighbours out
@@ -537,6 +589,11 @@ window.QT_WORLD = (() => {
     '*': { g: 'floor_broken', o: 'toadstools', solid: true, use: 'swarm', unless: 'swarmCleared' },
     'e': { g: 'mat' },
     // the goose job. `alt` takes over once its flag is set.
+    // the piano, in the yard by the Well and then in the mess hall. It is two cells wide, and the first one draws it
+    'Վ': { g: 'rlstreet', or: 'cobble2', o: 'piano', os: 'crate', solid: true, use: 'yardpiano', alt: [{ flag: 'pianoUp', g: 'rlstreet', or: 'cobble2' }, { flag: 'pianoDone', g: 'rlstreet', or: 'cobble2', o: 'dustsheet', os: 'leafflat', flat: true }] },
+    'Տ': { g: 'rlstreet', or: 'cobble2', solid: true, use: 'yardpiano', alt: [{ flag: 'pianoUp', g: 'rlstreet', or: 'cobble2' }, { flag: 'pianoDone', g: 'rlstreet', or: 'cobble2' }] },
+    'Ր': { g: 'woodhall', or: 'floor', alt: [{ flag: 'pianoGaps', g: 'woodhall', or: 'floor', o: 'pianogaps', os: 'crate', solid: true, use: 'messpiano' }, { flag: 'pianoDone', g: 'woodhall', or: 'floor', o: 'piano', os: 'crate', solid: true, use: 'messpiano' }] },
+    'Ց': { g: 'woodhall', or: 'floor', alt: [{ flag: 'pianoDone', g: 'woodhall', or: 'floor', solid: true, use: 'messpiano' }] },
     'Q': { g: 'grass', o: 'rickgoose', solid: true, use: 'rick', alt: [{ flag: 'gooseGone', g: 'grass', o: 'rick', solid: true, use: 'rick' }] },
     'j': { g: 'grass', solid: true, use: 'rick' },
     'N': { g: 'grass', o: 'nest', solid: true, use: 'nest', alt: [
@@ -1057,7 +1114,7 @@ window.QT_WORLD = (() => {
       .many('ψ', [[5, 6], [19, 6], [33, 7], [7, 13], [27, 21], [15, 22]])
       .many('ε', [[11, 7], [33, 13]]).many('ν', [[12, 7], [34, 6]])
       .put(29, 12, 'ω').put(30, 12, 'Ω')
-      .put(15, 6, 'ζ').put(33, 9, 'ζ')
+      .put(15, 6, 'ζ').put(33, 9, 'ζ').put(28, 9, 'Վ').put(29, 9, 'Տ')
       .done(),
     warps: {
       ...Object.fromEntries([16, 17].map((x) => [`${x},0`, { to: 'square', x: x - 3, y: 26, dir: 3, travel: 'You walk back over the red brick.' }])),
@@ -1338,7 +1395,7 @@ window.QT_WORLD = (() => {
     rows: mk(20, 11, ' ').room(20, 11, 'ā')
       .many('ć', [[2, 5], [4, 5], [6, 5], [12, 5], [14, 5], [16, 5], [2, 8], [4, 8], [6, 8], [12, 8], [14, 8], [16, 8]])
       .many('ŭ', [[3, 5], [5, 5], [7, 5], [13, 5], [15, 5], [17, 5], [3, 8], [5, 8], [7, 8], [13, 8], [15, 8], [17, 8]])
-      .put(9, 2, 'ĉ').put(10, 2, 'ċ').put(14, 1, 'ĩ').many('K', [[3, 1], [4, 1], [5, 1]])
+      .put(9, 2, 'ĉ').put(10, 2, 'ċ').put(14, 1, 'ĩ').many('K', [[3, 1], [4, 1], [5, 1]]).put(6, 2, 'Ր').put(7, 2, 'Ց')
       .put(9, 10, 'e').put(10, 10, 'e')
       .done(),
     warps: { '9,10': { to: 'hall', x: 20, y: 2, dir: 0 }, '10,10': { to: 'hall', x: 20, y: 2, dir: 0 } },
@@ -1599,6 +1656,7 @@ window.QT_WORLD = (() => {
     runes: { name: 'Runes', kind: 'things' },
     darkroom: { name: 'The library that went dark', kind: 'things' },
     squirrel: { name: 'Your squirrel', kind: 'things' },
+    piano: { name: 'The piano', kind: 'things' },
     party: { name: 'The party', kind: 'people' },
     finnegan: { name: 'Finnegan Bramblebush', kind: 'people' },
     bartholomew: { name: 'Bartholomew Groundshaker', kind: 'people' },
@@ -1804,6 +1862,40 @@ window.QT_WORLD = (() => {
   const counted = (S) => hands.filter((id) => S.flags['hand:' + id]).length;
   // The bean bag on the quad (bag.js, and beanBag in engine.js). `r` is how it went: { played, best, last, full }.
   // The record is forty-one kicks, which is what Tibb has always said. Everything here is made up.
+  // The piano. `r` is { over, keys, men }, from the engine: how it went, how many keys still work, and the names of the other players.
+  const haulJob = { haul: (S, api, r) => {
+    const again = 'If you want to carry it, the piano and Barrow are in the yard by the Well.';
+    if (r.over === 'full') return [{ who: 'Barrow', say: 'There are four people on this piano. It\'s only got four corners. Wait for the next go.', made: true }];
+    if (!r.over) return [];
+    if (r.over === 'left') return [{ who: '', say: `You put your end of the piano down, and walk away. ${again}`, made: true }];
+    if (r.over === 'lost') return [{ who: '', say: `The others have carried the piano on without you, because they hadn't heard from you for a while. ${again}`, made: true }];
+    const n = r.keys, crew = r.men.length ? `You and ${r.men.length > 1 ? `${r.men.slice(0, -1).join(', ')} and ${r.men[r.men.length - 1]}` : r.men[0]}` : 'You and Barrow';
+    if (S.flags.pianoDone) return [
+      { do: () => api.travel('mess', 8, 3, 1) },
+      { who: '', say: `${crew} have got the piano to the mess hall. ${n} of its keys still work.`, made: true },
+      { who: 'Mrs Hallow, the cook', say: 'You did this once already, and you came back to help. Here\'s fifty copper, and don\'t argue.', made: true }, { do: () => api.earn(50) },
+    ];
+    return [
+      { do: async () => { S.flags.pianoDone = true; S.flags.pianoKeys = n; if (n < 60) S.flags.pianoGaps = true; await api.travel('mess', 8, 3, 1); } },
+      { who: '', say: `${crew} put the piano down in the mess hall. ${n} of its 88 keys still work.`, made: true },
+      ...(n >= 70 ? [
+        { who: 'Mrs Hallow, the cook', say: 'Look at that. It\'s still a piano. The last thing I had brought over that river was a dresser, and it came as firewood.', made: true },
+        { who: 'Mrs Hallow, the cook', say: 'There are two hundred places laid in this hall, and at breakfast you can hear every single person chew. Now I\'ll have a tune on instead.' },
+      ] : n >= 45 ? [
+        { who: 'Mrs Hallow, the cook', say: 'Well, most of it\'s here. I\'ve had worse things than that arrive with a bow on.', made: true },
+        { who: 'Mrs Hallow, the cook', say: 'There are two hundred places laid in this hall, and at breakfast you can hear every single person chew. A tune with some holes in it will still cover that.' },
+      ] : [
+        { who: 'Mrs Hallow, the cook', say: 'I ordered a piano, and you\'ve brought me a sideboard that hums.', made: true },
+        { who: 'Mrs Hallow, the cook', say: 'Never mind. There are two hundred places laid in this hall, and at breakfast you can hear every single person chew. If somebody hits that hard enough, I won\'t.' },
+      ]),
+      { who: 'Mrs Hallow, the cook', say: `I said I'd pay two silver, and five copper more for every key that works. That's ${200 + 5 * n} copper. Go on, play something.`, made: true },
+      { do: () => { api.earn(200 + 5 * n); api.setQuest('piano', 2); api.shift('college', 1, 'You brought a piano to the College\'s mess hall.'); } },
+    ];
+  } };
+  const carryIt = { label: 'Carry the piano to the College. (Other players can help)', if: (S) => S.quests.piano === 1 && S.flags.bridged, leave: true, then: [haulJob] };
+  const carryAgain = { label: 'Help somebody else to carry a piano. (Other players can help)', if: (S) => S.quests.piano === 2, leave: true, then: [haulJob] };
+  const takePiano = { label: 'I\'ll carry your piano.', if: (S) => !S.quests.piano && S.flags.bridged, then: [{ do: (S, api) => api.setQuest('piano', 1) }, { say: 'Good. Barrow will help you, and you should bring a friend if you have one. Talk to either of us when you\'re ready to lift it.' }] };
+
   const bagGame = { bag: (S, api, r) => {
     if (r.full) return [{ who: '', say: 'There are six people playing with the bean bag already. There isn\'t room for one more, but you can watch.' }];
     if (!r.played) return [];
@@ -2045,6 +2137,33 @@ window.QT_WORLD = (() => {
         ruby: { src: 'Lore/Factions.md#the-corner-crew', say: ['I hand the bag in at Ruby\'s door, and I hear a pencil. That\'s as near to her as I get.'] },
         count: { made: true, say: ['The bag weighs the same at both ends. I\'ve carried it every night for a year. My arm would know.'] },
         bills: { made: true, say: ['Bill\'s is four minutes from here. Three if there are pies.'] },
+      } },
+    { id: 'minnie', map: 'well', x: 27, y: 9, dir: 0, name: 'Minnie Crotchet', faction: 'families', made: true,
+      look: { size: 's', skin: '#e8b896', hair: '#d8d4dc', top: '#7a4a6a', legs: '#4a3a52', cut: 'bun' },
+      talk: [(S) => {
+        const q = S.quests.piano || 0, met = S.flags['met:minnie']; S.flags['met:minnie'] = true;
+        const menu = { menu: [takePiano, carryIt, carryAgain, { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] };
+        if (q === 2) return [{ say: S.flags.pianoKeys >= 70 ? 'I hear that my piano got to the College with nearly all its keys. Sit up straight. That was very nicely done.' : S.flags.pianoKeys >= 45 ? 'I hear that my piano lost a few keys on the way. So did my last pupil, and he\'s playing in public now.' : `I hear that my piano has ${S.flags.pianoKeys} keys left. My song only needs nine of them. I hope they're the right nine.`, made: true }, menu];
+        if (q === 1) return [{ say: 'The piano goes to Mrs Hallow, in the mess hall at the College. Lift with your knees, and don\'t let anybody lean on the high notes.', made: true }, menu];
+        return [
+          ...(met ? [] : [{ say: 'I teach the piano. I\'ve taught everybody on the Red Line to play the same song. It\'s the only one I know, but they all know it very well.', made: true, learn: ['piano'] }]),
+          { say: S.flags.bridged ? 'I\'m moving up two flights of stairs, and my piano isn\'t. Mrs Hallow has bought it, for the mess hall at the College. All it needs is somebody to carry it there.' : 'I\'m moving up two flights of stairs, and my piano isn\'t. Mrs Hallow at the College has bought it, but it can\'t get over the river until somebody mends the bridge.', made: true }, menu];
+      }],
+      shrug: 'I couldn\'t tell you. Have you been practising?',
+      about: {
+        piano: { made: true, say: (S) => (S.flags.pianoDone ? ['It\'s gone to a good home. I keep putting my tea down where it used to be.'] : ['It\'s older than I am, and it\'s been dropped less often. Eighty-eight keys, and I\'ve wiped jam off every one.']) },
+        feast: { made: true, say: ['In Feast Week, somebody always asks me to play, and everybody always joins in. They have to. It\'s the only song we\'ve all got.'] },
+        bill: { made: true, say: ['Bill was a pupil of mine. He had a lovely heart, and hands like two hams. I told him to do something with that.'] },
+      } },
+    { id: 'barrow', map: 'well', x: 30, y: 9, dir: 2, name: 'Barrow', faction: 'families', made: true, when: (S) => !S.flags.pianoUp,
+      look: { size: 'm', skin: '#8a5a3c', hair: '#231a22', top: '#8a7a4a', legs: '#3f3a34', hat: 'cap', hatCol: '#5a4a3a', beard: '#231a22' },
+      talk: meet('barrow', (S) => [{ say: 'I\'m Barrow. I carry things. I haven\'t got a barrow. People ask.', made: true, learn: ['piano'] }, { say: S.flags.pianoDone ? 'The piano\'s gone. I\'m waiting for the next heavy thing.' : S.flags.bridged ? 'This is a two-man piano. I\'m one man.' : 'I\'m here for the piano. The bridge is broken. I get paid by the day.', made: true }],
+        (S) => [{ say: S.quests.piano === 1 ? 'I\'ll take the heavy end. You do the thinking.' : S.flags.pianoDone ? 'I\'ve still got the shape of that piano in my shoulder.' : 'I\'m still here. So is the piano. Ask Minnie about it.', made: true }], [carryIt, carryAgain]),
+      shrug: 'I don\'t know. I could lift it.',
+      about: {
+        piano: { made: true, say: (S) => (S.flags.pianoDone ? ['It was a good piano. I\'ve dropped better.'] : ['It\'s heavy at one end. I\'ve looked at both ends. It\'s that one.']) },
+        college: { made: true, say: ['I took a wardrobe to the College once. They asked me which school it was for. I said it was for clothes.'] },
+        bridge: { made: true, say: (S) => (S.flags.bridged ? ['There\'s a train car in the gap now. I\'d like to meet whoever lifted that.'] : ['There\'s a gap of fifteen feet in the bridge. I can throw a chair fifteen feet. I can\'t throw a piano.']) },
       } },
     { id: 'deuce', map: 'well', x: 11, y: 12, dir: 1, name: 'Deuce', faction: 'families',
       look: { size: 's', skin: '#a9714a', hair: '#2a1f2b', top: '#3a3f5c', legs: '#2c2a3a', cut: 'swept' },
@@ -2609,6 +2728,7 @@ window.QT_WORLD = (() => {
       ], { say: 'The lamps are all looked after, so we\'re playing with the bean bag. Do you want a go?', made: true }, [playSquare]),
       shrug: 'I don\'t know about that. I only know about lamps.',
       about: {
+        piano: { made: true, say: (S) => (S.flags.pianoDone ? ['You brought that piano right through the middle of our game! Bess won\'t let me count the kick that hit it. I think it was the best one.'] : ['If a piano\'s going to the College, it\'ll have to come through here. It can go round us. We\'re busy.']) },
         college: { made: true, say: ['There are two students at the College who play with a bean bag too. They say their best is forty-one kicks. When they get past ten, you can hear them shouting from here.'] },
         board: { made: true, say: ['Our lamps are bright enough to read the Board by at night. That was meant to be a good thing. Now people stand there all night, reading it.'] },
         redline: { made: true, say: ['We only do the lamps on this side of the red brick. I asked Bess why, and she said that\'s as far as she wants to carry the ladder.'] },
@@ -2640,6 +2760,7 @@ window.QT_WORLD = (() => {
       ]),
       shrug: 'Who wants to know?',
       about: {
+        piano: { made: true, say: ['Miss Crotchet taught me that song, on a table, because my hands were sticky. I can still play it on any table you like.'] },
         candy: { src: 'Lore/Places/The Red Line.md', say: ['That smell\'s candy. The sugar rots in the street. You stop noticing.', 'You haven\'t been selling any, have you? If you have, don\'t tell me about it.'] },
         redline: { src: 'Lore/Factions.md#the-corner-crew', say: ['This is my corner. The next one\'s somebody else\'s. It matters where mine stops.'] },
         maps: { src: 'Lore/Places/The Red Line.md', say: ['Show me your map. Ha! There\'s nothing on it.', 'That\'s where I live. Right there, in the nothing.'] },
@@ -3645,6 +3766,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I just wash the pots.',
       about: {
+        piano: { made: true, say: (S) => (S.flags.pianoDone ? ['Somebody\'s already put a teacup down on the piano. I\'ve moved it. I\'ll be moving it for the rest of my life.'] : ['Mrs Hallow\'s bought a piano for in here. I\'ve been told I\'m not to wash it.']) },
         squirrel: { made: true, say: ['It can have the crust off this. Mrs Hallow doesn\'t allow animals in the mess, so if she asks, it\'s a hat.'] },
         tea: { src: 'Sessions/Session Eleven.md', say: (S) => (S.quests.pot > 2 ? ['The form says "Not known", so it doesn\'t say me. I\'ve got used to it. It\'s a funny thing to be glad about.'] : ['There\'s a pot of oolong here at eight every morning. There always has been. I don\'t know who it\'s for. I keep thinking about that.']) },
         party: { src: 'Sessions/Session Eleven.md', say: ['The big one, in the leather, drank that tea. I never saw him do it. I only saw the chair. They say he got up again. I\'d like to have told him I\'m sorry.'] },
@@ -3794,6 +3916,7 @@ window.QT_WORLD = (() => {
       ], (S) => [{ say: S.flags.stacksLit ? 'The library\'s lit again! I\'ve had a book due back up there since the night it went dark. I\'d been hoping it would stay shut until I\'d finished it.' : 'I\'m on spiral two hundred and eleven. It\'s leaning.', made: true }]),
       shrug: 'Can I tell you at the end of this spiral?',
       about: {
+        piano: { made: true, say: (S) => (S.flags.pianoDone ? ['You can hear the mess hall piano from here, if the wind\'s right. It\'s very good for spirals. It goes round and round.'] : ['Mrs Hallow says there\'s going to be a piano in the mess hall. I hope whoever plays it can keep in step. We can\'t.']) },
         runes: { src: 'Lore/Magic System.md', say: ['Go slowly round the bends, and fast at the end. That\'s all there is to it. It takes about nine years.'] },
         darkroom: { made: true, say: (S) => (S.flags.stacksLit ? ['The library\'s open, and there\'s a proper ward on the door. It\'s not one of ours. It\'s a bit wobbly, but it means it.'] : ['The five of us were down here, doing spirals, when the library went dark. We all drew a straight line at the same moment. It\'s the only time we\'ve ever been in step.']) },
         college: { made: true, say: ['First-years sleep on the couch. Second-years sleep on the table. In third year you get a chair.'] },
@@ -3806,6 +3929,7 @@ window.QT_WORLD = (() => {
       ], { say: 'You\'re back. Then you\'ll have another piece.' }),
       shrug: 'If it isn\'t in my kitchen, it isn\'t my business.',
       about: {
+        piano: { made: true, say: (S) => (S.flags.pianoDone ? ['Six people have played it since it came. It was the same song every time, and not one of them could tell me who taught it to them.', 'I\'d know, if they asked me.'] : ['I\'ve bought a piano, from Minnie Crotchet on the Red Line. She\'s in the yard by the Well. It\'s paid for, and all I need now is somebody to carry it here.']) },
         dragon: { made: true, say: ['Somebody from Transmutation comes for one piece of shortbread, every evening. She says it\'s for a friend. She doesn\'t say which friend. I give her a corner piece.'] },
         tea: { made: true, say: ['I made the shortbread that morning, not the tea. The shortbread was fine. I\'ve told that to four people with notebooks.', 'Alby cries in the pantry. He thinks I think it\'s onions.'] },
         college: { src: 'Lore/The College of Mages.md', say: ['There are six deans in this College, and not one of them\'s ever brought a plate back.'] },
@@ -4094,6 +4218,9 @@ window.QT_WORLD = (() => {
   const uses = {
     beanbag: [bagGame], squarebag: [squareGame], // joining somebody else who is playing
     mixed: [mixedFight], // the same, in the arena
+    haul: [haulJob], // and with the piano
+    yardpiano: [{ who: '', say: 'It\'s an upright piano, standing in the street under a clean sheet. Somebody\'s tied a label to it that says "MESS HALL".', made: true, learn: ['piano'] }, (S) => (S.quests.piano === 1 ? [{ menu: [carryIt, { label: 'Leave the piano here for now.', leave: true }] }] : [{ who: '', say: 'Minnie Crotchet is watching you, to see if you have jam on your hands.', made: true }])],
+    messpiano: [(S, api) => { api.song(S.flags.pianoKeys); return [{ who: '', say: `You play the only song that Minnie Crotchet teaches. ${S.flags.pianoKeys >= 70 ? 'It comes out nearly perfect, and somebody at the far end of the hall hums the last part.' : S.flags.pianoKeys >= 45 ? 'It has a few holes in it, and you hum those bits yourself.' : 'Most of the keys only go "thunk". It\'s still better than listening to people chew.'}`, made: true }]; }],
     feasttable: [tableGame], // and at the table on Bill's block
     // Ellis's shop
     specwall: [{ who: '', say: 'There are rows and rows of spectacles, all looking at you. Every pair is about the right size for a doll, or for a busy Munchkin.', src: 'Lore/Places/Ellis\'s Shop.md' }],
@@ -4586,6 +4713,9 @@ window.QT_WORLD = (() => {
 
   // ------------------------------------------------------------ the Board
   const flyers = [
+    { id: 'piano', quest: 'piano', when: (S) => S.flags.bridged, mark: ['redline', 'college'], learn: ['piano'], title: 'TWO PEOPLE WANTED. ONE PIANO.', from: 'Mrs Hallow, the mess hall, the College',
+      body: 'I\'ve bought a piano on the Red Line, and it needs carrying to the College. See Minnie Crotchet, in the yard by the Well. Two silver, and five copper more for every key that still works when it gets here. I\'ll count them.',
+      tag: 'New for the game', note: 'The mess hall, laid for two hundred with nobody in it, is canon. The cook, the piano, and everybody who carries it are made up. You can do this job by yourself, but it goes better with other players.' },
     { id: 'floor', quest: 'floor', mark: ['hamlet'], learn: ['floor'], title: 'FLOOR', from: 'M. Barley, the tavern, Hamlet',
       body: 'Help wanted. There are toadstools coming up through my tavern floor. Not the giant mushroom, I can live with that. Fair pay. No wizards.',
       tag: 'New for the game', note: 'Grown from one line in the vault: "the tavern floor has not recovered."' },
@@ -4636,6 +4766,11 @@ window.QT_WORLD = (() => {
   const shops = { general: { name: 'The General Store', stock: ['map', 'lantern', 'sunglasses'], faction: 'merchants', haggle: 'lantern', haggleDC: 9 } };
 
   const quests = {
+    piano: { name: 'Two people, one piano', stages: [
+      '',
+      'Mrs Hallow has bought a piano for the College\'s mess hall. Go to the yard by the Well, on the Red Line, and talk to Minnie Crotchet or Barrow when you\'re ready to carry it. Other players can help, and it goes better if they do.',
+      'Done. There\'s a piano in the College\'s mess hall. Anybody can play it.',
+    ] },
     chit: { name: 'A visitor\'s chit', stages: [
       '',
       'The College\'s reading room is open to visitors. Go over the river, go in at Evocation, and ask at the desk for a book.',
@@ -4779,7 +4914,7 @@ window.QT_WORLD = (() => {
   const same = (place, n) => ['', ...Array(n).fill(place), ''];
   const leads = {
     chit: same('college', 4), dragon: same('college', 3), damp: same('college', 10), bouts: same('college', 1), pot: same('college', 3),
-    floor: same('hamlet', 3),
+    floor: same('hamlet', 3), piano: same('well', 1),
     doors: ['', 'bills', (S) => (fed(S) === 5 ? 'bills' : [['eager', 'polite', 'dark'].some((k) => !S.flags['fed:' + k]) && 'bills', ['pickles', 'grudge'].some((k) => !S.flags['fed:' + k]) && 'well']), ''],
     blank: ['', (S) => (ready(S) ? 'board' : ['well', 'bills', 'oldest', 'library', 'manor'].filter((k) => !S.marks[k])), ''],
     bridge: same('depot', 2),
@@ -5464,6 +5599,8 @@ window.QT_WORLD = (() => {
   // their lines are their players'. Snow never outlasts the fall, so nobody
   // talks about yesterday's.
   const smalltalk = { made: true, lines: {
+    minnie: { rain: 'Rain makes the high notes go flat. It makes everything go flat, if you leave it out.', storm: 'Thunder comes in too early. It always has.', wind: 'Hold on to your music, if you have any.', snow: 'Put your gloves on. A pianist looks after her fingers, and so should everybody.' },
+    barrow: { rain: 'Things are heavier when they\'re wet.', storm: 'I don\'t carry metal in this.', wind: 'I was carrying a mattress on a day like this. I ended up in Hamlet.', snow: 'You can slide things, in snow. It feels like cheating.' },
     lartha: { rain: 'You left your window open in this rain. It\'s all right. You closed it.', storm: 'That was the fourth thunderclap. There\'ll be eleven.', wind: 'Your hat\'s in the river. Or it will be. Hold on to it, or don\'t. It comes to the same.', snow: 'We foresaw this snow for the ninth. The ninth has written to apologise.' },
     tuck: { rain: 'It was raining like this when Admiral went down the drain. It was raining more. It was raining UP.', storm: 'Admiral doesn\'t like bangs. I hope he\'s got something over his head.', wind: 'My flag blew down the hole. So Admiral\'s got a flag now.', snow: 'I made a tortoise out of snow. It\'s a good one. It\'s not as good as Admiral.' },
     prudence: { rain: 'I am so sorry about the smell. There is no smell.', storm: 'We are the highest street in the City. My husband was very pleased about that when we bought it.', wind: 'At least the wind blows the smell toward the Castle.', snow: 'It\'s the one week of the year when we live on a hill and nobody can smell a thing.' },
@@ -5649,5 +5786,5 @@ window.QT_WORLD = (() => {
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, haul, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
 })();

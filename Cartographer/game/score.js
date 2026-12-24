@@ -279,6 +279,10 @@ window.QT_SCORE = (() => {
   // `f` pitch, or [from, to]; `bp`/`lp`/`hp` a filter, or [from, to];
   // `t` when it starts, `d` how long, `v` how loud, `a` how slowly it arrives.
   const fx = {
+    // the piano: one key, a key that is not there, and the whole of it meeting a wall
+    pianokey: [{ w: 'triangle', f: 262, a: 0.004, d: 0.8, v: 0.34 }, { w: 'sine', f: 524, a: 0.004, d: 0.45, v: 0.12 }, { w: 'sine', f: 786, a: 0.004, d: 0.2, v: 0.05 }],
+    pianothunk: [{ w: 'sine', f: [120, 80], d: 0.06, v: 0.22 }, { n: 'pink', bp: 600, q: 2, d: 0.03, v: 0.1 }],
+    pianobump: [{ w: 'sine', f: [110, 60], d: 0.16, v: 0.45 }, ...[131, 139, 185, 233, 277].map((f, k) => ({ w: 'triangle', f, t: 0.02 + k * 0.012, a: 0.004, d: 0.9, v: 0.09 }))],
     // hands and feet
     'step-soft': [{ n: 'pink', bp: 900, q: 0.8, d: 0.06, v: 0.7 }],
     'step-stone': [{ n: 'white', bp: 2300, q: 1.4, d: 0.03, v: 0.16 }, { w: 'sine', f: [170, 110], d: 0.03, v: 0.12 }],

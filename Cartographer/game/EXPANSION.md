@@ -673,7 +673,24 @@ It is made up, on top of what the vault says about
 - How it works is at the top of `company.js`, and `tools/check-company.mjs` plays it
   with slow lines.
 
-**Next:** shared jobs, trading, and fighting side by side anywhere. They are on the
+**The piano.** Built, 24 December: the first job for two or more. Mrs Hallow has
+bought a piano on the Red Line, and it has to get to the College's mess hall. The
+flyer is on the board once the bridge is mended.
+
+- One to four people carry it, over six stretches, on the real streets. Each stretch
+  has three things that need doing, and everybody chooses one at the same time. You
+  can see what the others have chosen. What nobody does goes wrong by itself, and two
+  people at one thing have advantage.
+- It always gets there. What is at stake is how many of its 88 keys still work: about
+  49 if you are alone, 63 with a friend, and 72 with four, if you choose well. The pay is by the key.
+- Barrow, a porter, helps until there are three of you, so one person can finish. If
+  somebody leaves, the others go on.
+- It stays in the mess hall, and anybody can play it, with the holes in the song where
+  the keys are gone. You can go back and help somebody else with theirs.
+- `haul.js` has the rules, and `step.js` keeps everybody together. The mixed one is
+  played on `step.js` too, so the next thing to do together has less to build.
+
+**Next:** trading, and fighting side by side anywhere. They are on the
 roadmap, under [More to do together](#more-to-do-together). Two people who have not
 set out together can still be on one map on different days. That is fine for waving.
 
@@ -814,7 +831,7 @@ jobs, and everything marked "made up", are drafts.
    tree, you can try to adopt one. It rides in your bag, a job or two has a use for
    it, and Lark has something to say about it. *Built, 24 December: it helps with the
    lost letters, the tube room, the whale, the taffy and the mushroom, and in fights.*
-5. **Setting out together,** *(built, 24 December)* and the first job for two or more.
+5. **Setting out together,** and the first job for two or more, the piano. *Both built, 24 December.*
 6. **People at home:** the Dean and Dartha, Jeremy, Munge, Slo Mo and Ziggy, and
    Snarfa's bedside. Each is small, and they can go in one at a time.
 7. **The rest of the magic,** then Ada's job, then fights and trading.
@@ -925,7 +942,8 @@ karma, the sand, or how to become a god.
 2. **Jobs for two or more.** Everybody in the group has the same job, and each does
    a part of it. The first is made for it, instead of an old one stretched: a big
    rune that takes two, or a piano that has to go from the Red Line to the College
-   by way of the bridge. If somebody leaves, one person can still finish.
+   by way of the bridge. If somebody leaves, one person can still finish. *The piano is
+   built.*
 3. **Fighting side by side,** anywhere there is a fight. `arena.js` already runs one
    for two to four people with nobody in charge, so it grows to take other enemies.
 4. **Trading.** You offer, they offer, and both say yes. Things for a job, and

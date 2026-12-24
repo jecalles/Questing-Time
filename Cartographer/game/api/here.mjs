@@ -60,9 +60,9 @@ export function clean(p) {
   if (p.o && typeof p.o === 'object') out.o = Object.fromEntries(Object.entries(p.o).slice(0, 12).filter(([k]) => word(k, 12)).map(([k, v]) => [k, whole(v, 98)]));
   if (Array.isArray(p.e) && EMOTES.includes(p.e[0])) out.e = [p.e[0], whole(p.e[1], 1e6)];
   if (Array.isArray(p.g) && p.g.length === 6) out.g = p.g.map((n) => whole(n, 1e6)); // the bean bag: see bag.js, which looks at it again
-  if (Array.isArray(p.a) && p.a.length === 7 && [p.a[5], p.a[6]].every(Array.isArray)) { // the fight in the arena: see arena.js, which looks at it again
+  if (Array.isArray(p.a) && (p.a.length === 7 || p.a.length === 8) && [p.a[5], p.a[6]].every(Array.isArray)) { // something done together, a round at a time: see step.js, which looks at it again
     const [party, log] = [p.a[5].slice(0, 36), p.a[6].slice(0, 80)].map((l) => l.map((n) => whole(n, 1e6)));
-    out.a = [...p.a.slice(0, 5).map((n) => whole(n, 1e6)), party, log];
+    out.a = [...p.a.slice(0, 5).map((n) => whole(n, 1e6)), party, log, ...(p.a.length === 8 ? [whole(p.a[7], 99)] : [])]; // the last is what they are doing: the arena, or the piano
   }
   if (Array.isArray(p.f) && p.f.length === 11 && Array.isArray(p.f[10])) out.f = [...p.f.slice(0, 10).map((n) => whole(n, 1e6)), p.f[10].slice(0, 40).map((n) => whole(n, 99))]; // the Feast Week table: see table.js, which looks at it again
   if (Array.isArray(p.u) && p.u.length === 4) out.u = p.u.map((n) => (Number.isInteger(n) && Math.abs(n) <= 1e9 ? n : 0)); // who they have set out with: see company.js, which looks at it again
