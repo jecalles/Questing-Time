@@ -490,7 +490,7 @@
     }
     drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, ...(m.id === 'quad' && S.flags.greatLight > S.clock ? { night: false, hour: 18.6 } : { night: CHART.isNight(S.clock), hour: S.clock % 24 }), weather: weatherNow(), home: homes(m), day: Math.floor((S.clock - 4.5) / 24), covered: $('#veil').classList.contains('on') }); // a greater light rune makes the quad's night look like late afternoon
     drawDark(m, cx, cy, t);
-    if (inRing) drawBag(cx, cy);
+    drawBag(cx, cy);
     for (const [em, d, x, y] of bubbles) if (showing(em) && ART.emote) { const c = ART.emote(em.kind === 'point' ? `point-${d}` : em.kind); if (c) ctx.drawImage(c, x + 8 - (c.width >> 1), y - 13 - c.height); }
     placeTags(cx, cy); placeSays(cx, cy);
   }
@@ -2486,7 +2486,7 @@
   // bag.js knows the rules and where the bag is. This part shows it, and passes the news on.
   let ring = null, ringSeat = null, ringOver = null, ringBeat = false, ringWas = '';
   const kicks = {}; // who kicked last, and when: a seat or a host's id
-  const kicking = (who) => (ring && performance.now() - (kicks[who] || 0) < 170 ? 1 : 0);
+  const kicking = (who) => (performance.now() - (kicks[who] || 0) < 170 ? 1 : 0);
   const ringAt = () => BAG.PLACES[ring ? ring.map : S.map]; // where it is, or where there could be one
   const ringClaims = () => [...peers.values()].filter((p) => p.m === (ring ? ring.map : S.map) && p.g).map((p) => p.g);
   const inSeat = (seat) => (seat === ringSeat ? 'you' : ([...peers.values()].find((p) => p.m === S.map && p.g && p.g[0] === seat) || { n: 'somebody' }).n);
@@ -2720,9 +2720,18 @@
     });
   }
 
+  /** With nobody else playing, the two who are always at it kick it to each other. */
+  const PAIRS = { square: ['posy', 'bess'], quad: ['tibb', 'orsa'] };
+  function passing(t) {
+    const two = cur && PAIRS[cur.id] && PAIRS[cur.id].map((id) => cur.npcs.find((n) => n.def.id === id && here(n))); if (!two || !two[0] || !two[1]) return null;
+    const long = 1300, k = Math.floor(t / long) % 2, u = reduced ? 0 : (t % long) / long, a = two[k], b = two[1 - k], [ax, ay, bx, by] = [a.px / TS, a.py / TS, b.px / TS, b.py / TS];
+    if (Math.abs(ax - bx) + Math.abs(ay - by) > 7) return null;
+    if (u < 0.12) kicks[a.def.id] = t;
+    return { x: ax + (bx - ax) * u, y: ay + (by - ay) * u, up: 4 * u * (1 - u) * 26 };
+  }
   /** The bag, and its shadow on the grass under it. */
   function drawBag(cx, cy) {
-    const b = ring && ring.where(performance.now()); if (!b) return;
+    const b = ring ? ring.where(performance.now()) : passing(performance.now()); if (!b) return;
     const x = Math.round(b.x * TS + 8 - cx), y = Math.round(b.y * TS + 14 - cy), up = Math.round(b.up), w = up > 40 ? 1 : up > 16 ? 2 : 3;
     ctx.globalAlpha = 0.35; R(ctx, x - w, y, w * 2, 2, '#120d16'); ctx.globalAlpha = 1;
     const top = y - up - 4, turn = Math.floor(performance.now() / 110) % 2;

@@ -307,13 +307,13 @@ window.QT_ART = (() => {
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const X = wx + x, Y = wy + y, k = Y & 7, v = fine(X, Y); R(g, x, y, 1, 1, k === 7 || k === 0 ? SOIL[0] : k === 1 ? SOIL[v > 0.5 ? 1 : 0] : k < 5 ? SOIL[v > 0.62 ? 3 : 2] : SOIL[v > 0.7 ? 2 : 1]); }
     creep(g, m, wx, wy, SOIL[0], SOIL[1]);
     const L = PAL.leaf;
-    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { // a turnip to a space, all the same: it is that kind of farm
-      const x = i * 8, y = j * 8, big = rnd2(wx + x, wy + y) > 0.3 ? 1 : 0;
+    const V = [['#c65a1c', '#ee8a30', '#ffc070'], ['#c65a1c', '#ee8a30', '#ffc070'], ['#c08a1c', '#f2c040', '#fff0a0'], ['#4f7a3a', '#88b050', '#d0e088']];
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { // a squash to a space, lying among its leaves
+      const x = i * 8, y = j * 8, k = rnd2(wx + x, wy + y), C = V[(k * 4) | 0], s = k * 10 % 1 > 0.5 ? 1 : 0;
       if (m && depth(m, x + 4, y + 3, wx, wy) < 2.5) continue;
       R(g, x + 1, y + 6, 6, 1, SOIL[0]);
-      R(g, x + 3, y + 4, 3, 2, '#e58fb4'); R(g, x + 3, y + 5, 2, 1, '#f8e2dc'); R(g, x + 5, y + 4, 1, 2, '#b8689a');
-      R(g, x + 1, y + 2, 6, 2, L[2]); R(g, x + 2, y + 1, 4, 1, L[3]); R(g, x, y + 3, 2, 2, L[1]); R(g, x + 6, y + 3, 2, 2, L[1]); R(g, x + 3, y, 2, 2, L[4]); R(g, x + 1, y + 1, 1, 1, L[3]);
-      if (big) { R(g, x + 6, y + 1, 1, 1, L[3]); R(g, x + 3, y + 3, 2, 1, L[3]); } else R(g, x + 4, y + 3, 1, 1, L[1]);
+      R(g, x, y + 1, 3, 3, L[2]); R(g, x, y + 1, 2, 1, L[3]); R(g, x + 5, y, 3, 3, L[2]); R(g, x + 5, y, 2, 1, L[4]); R(g, x + 6, y + 3, 1, 2, L[1]); R(g, x, y + 4, 1, 1, L[1]); // broad leaves
+      R(g, x + 1 + s, y + 3, 5, 3, C[1]); R(g, x + 2 + s, y + 2, 3, 1, C[1]); R(g, x + 1 + s, y + 5, 5, 1, C[0]); R(g, x + 5 + s, y + 3, 1, 2, C[0]); R(g, x + 2 + s, y + 3, 1, 1, C[2]); R(g, x + 3 + s, y + 3, 1, 3, C[0]); R(g, x + 3 + s, y + 1, 1, 1, L[1]);
     }
   }
   function paintWheat(g, wx, wy, m, _, f) {
@@ -465,7 +465,7 @@ window.QT_ART = (() => {
   }
   /** Sand, poured down a hole and set on the way: a round of stone the wrong colour. */
   function paintPlug(g, wx, wy, m) {
-    paintQuadstone(g, wx, wy, 0);
+    paintTurf(g, wx, wy, false);
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
       const d = depth(m, x, y, wx, wy, 12), X = wx + x, Y = wy + y; if (d <= 0) continue;
       const run = (patch(X, Y) * 5 + low(X + 20, Y) * 3 + Y * 0.12) % 1, lit = depth(m, x, y - 1, wx, wy, 12) <= 0;
@@ -1117,11 +1117,12 @@ window.QT_ART = (() => {
     const n = LONG[name] ? slant() : 0;
     return n && c.width !== 32 ? withShadow(c, n) : c;
   }
-  const MOVES = { campfire: 130, candles: 240, cargocar: 620, cabbagecar: 620, onioncar: 620, coach: 700, departures: 850, departuresall: 850, gooseswim: 900, whaleback: 1500, rowboat: 900, trolley: 700, pails: 520, ropelamp: 1300, glowshrooms: 1100, floorcrack: 640, drainpipe: 420, stove: 240, tortoisebox: 1900, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110, hearth: 120, runecouch: 1500, writingdesk: 420, wardline: 300, snarfabed: 380, lensdrawer: 700, radeck: 260 }; // the ones that move, and how long each picture is up
-  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1, cabbageheap: 1, luggage: 1, scales: 1, candyhedge: 1, stump: 1, bollard: 1, lobsterpots: 1, sandbarrels: 1, cavemouth: 1, spoil: 1, mugstall: 1, deckchair: 1, buffer: 1, bufferrope: 1, rowboat: 1, piano: 1, dustsheet: 1, tablecar: 1, yardcar: 1 };
+  const MOVES = { campfire: 130, candles: 240, cargocar: 620, cabbagecar: 620, onioncar: 620, coach: 700, departures: 850, departuresall: 850, gooseswim: 900, whaleback: 1500, rowboat: 900, trolley: 700, pails: 520, ropelamp: 1300, glowshrooms: 1100, floorcrack: 640, drainpipe: 420, stove: 240, tortoisebox: 1900, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110, hearth: 120, hearthplain: 120, runecouch: 1500, writingdesk: 420, wardline: 300, snarfabed: 380, lensdrawer: 700, radeck: 260 }; // the ones that move, and how long each picture is up
+  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1, cliphedge: 1, hedgeladder: 1, snowman: 1, stallsquash: 1, oldchair: 1, chairaway: 1, cabbageheap: 1, luggage: 1, scales: 1, candyhedge: 1, stump: 1, bollard: 1, lobsterpots: 1, sandbarrels: 1, cavemouth: 1, spoil: 1, mugstall: 1, deckchair: 1, buffer: 1, bufferrope: 1, rowboat: 1, piano: 1, dustsheet: 1, tablecar: 1, yardcar: 1 };
   function pose(name, x, y, t) {
     if (name === 'fence') return fences[fenceRun] || art.fence;
     if (name === 'stall' && vary.stallshut && (sky.hour >= 20.5 || sky.hour < 6.5)) return vary.stallshut[0][0];
+    if (name === 'lamp' && art.lampout && lampsAt(sky.hour) === 0) return art.lampout; // Posy and Bess put them out in the morning
     if (MOVES[name] && vary[name]) return vary[name][still ? 0 : Math.floor(t / MOVES[name] + rnd2(x * 7, y * 5 + x) * vary[name].length) % vary[name].length];
     const v = vary[name];
     if (!v) return art[name];
@@ -1229,10 +1230,10 @@ window.QT_ART = (() => {
     // Wood, in one hand: a lit top edge, a dark foot, and grain.
     const T = PAL.timber, wood = (g, x, y, w, hh) => { R(g, x, y, w, hh, T[2]); R(g, x, y, w, 1, T[3]); if (hh > 2) R(g, x, y + hh - 1, w, 1, T[1]); };
     const post = (g, x, y, w, hh) => { R(g, x, y, w, hh, T[2]); R(g, x, y, 1, hh, T[3]); R(g, x + w - 1, y, 1, hh, T[1]); };
-    sprite('lamp', 18, 36, (g) => {
+    for (const [name, on] of [['lamp', 1], ['lampout', 0]]) sprite(name, 18, 36, (g) => {
       const I = ['#3d3560', '#5a5288', '#8179ae'];
       R(g, 8, 14, 2, 18, I[1]); R(g, 8, 14, 1, 18, I[2]); R(g, 6, 32, 6, 2, I[1]); R(g, 7, 30, 4, 2, I[1]); R(g, 6, 32, 6, 1, I[2]); R(g, 7, 15, 4, 1, I[0]); R(g, 7, 23, 4, 1, I[0]);
-      R(g, 5, 5, 8, 9, '#ffe08a'); R(g, 6, 6, 3, 5, '#fffbe0'); R(g, 11, 5, 2, 9, '#f7b95c'); R(g, 5, 13, 8, 1, I[0]); R(g, 4, 3, 10, 2, I[1]); R(g, 4, 3, 10, 1, I[2]); R(g, 6, 1, 6, 2, I[1]); R(g, 6, 1, 3, 1, I[2]);
+      R(g, 5, 5, 8, 9, on ? '#ffe08a' : '#a9bccc'); R(g, 6, 6, 3, 5, on ? '#fffbe0' : '#dcebf2'); R(g, 11, 5, 2, 9, on ? '#f7b95c' : '#7f94aa'); if (!on) R(g, 8, 10, 2, 3, '#5a5288'); R(g, 5, 13, 8, 1, I[0]); R(g, 4, 3, 10, 2, I[1]); R(g, 4, 3, 10, 1, I[2]); R(g, 6, 1, 6, 2, I[1]); R(g, 6, 1, 3, 1, I[2]);
     }, [10, 33, 7, 2]);
     sprite('sign', 18, 20, (g) => {
       post(g, 8, 11, 3, 8); wood(g, 2, 2, 14, 9); R(g, 3, 3, 12, 7, '#e8bf80'); R(g, 3, 3, 12, 1, '#fbe0a8'); R(g, 3, 9, 12, 1, '#c08c58');
@@ -1667,6 +1668,7 @@ window.QT_ART = (() => {
       for (const x of [2, 16]) { R(g, x, 12, 2, 6, B[2]); R(g, x + (x < 9 ? 0 : 0), 18, 2, 1, B[0]); R(g, x + (x < 9 ? -1 : 1), 19, 2, 6, B[1]); for (const k of [0, 1, 2]) R(g, x + (x < 9 ? -1 : 0) + k, 25, 1, 2, B[2]); }
       blob(g, 9.5, 5.6, 5, 4.8, (x, y, k) => (x + y < 13 ? B[3] : k > 0.72 && x > 10 ? B[1] : B[2])); R(g, 7, 9, 6, 2, B[1]); for (const x of [7, 9, 11]) R(g, x, 9, 1, 2, B[3]);
       R(g, 6, 5, 3, 3, '#3d2f42'); R(g, 11, 5, 3, 3, '#3d2f42'); R(g, 9, 8, 1, 1, '#6b5560');
+      R(g, 12, 15, 1, 6, PAL.leaf[2]); R(g, 13, 18, 2, 1, PAL.leaf[3]); for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) R(g, 12 + i, 14 + j, 1, 1, '#ff6f8c'); R(g, 12, 14, 1, 1, '#ffe08a'); // somebody comes and changes it
       for (const [x, y] of [[1, 41], [17, 40], [3, 42], [15, 42]]) R(g, x, y, 3, 1, SET[3]); // sand
     }, [11, 41.6, 8.5, 1.9]);
 
@@ -1748,6 +1750,7 @@ window.QT_ART = (() => {
         R(g, 5, 14, 22, 1, V[0]); R(g, 5, 15, 22, 6, V[2]); R(g, 5, 15, 22, 2, V[3]); R(g, 7, 15, 6, 1, V[4]); R(g, 18, 15, 5, 1, V[4]); R(g, 16, 15, 1, 6, V[1]); R(g, 5, 20, 22, 1, V[1]);
         for (const m of [0, 1]) { const x = m ? 26 : 1; R(g, x, 12, 5, 10, V[m ? 1 : 2]); R(g, m ? 26 : 5, 12, 1, 10, V[m ? 2 : 1]); blob(g, x + 2, 11, 2.6, 2.6, (i, j, k) => (k < 0.2 ? BRASS[2] : i + j < x + 12 ? V[4] : i + j < x + 14 ? V[3] : V[1])); } // the arms roll over
         R(g, 1, 22, 30, 2, T[2]); R(g, 1, 22, 30, 1, T[3]); for (let x = 3; x < 30; x += 3) R(g, x, 22, 1, 1, BRASS[2]); for (const x of [2, 27]) { R(g, x, 24, 3, 1, T[1]); R(g, x + (x < 9 ? 0 : 1), 25, 2, 1, BRASS[1]); }
+        for (let x = 20; x < 28; x++) { const n = 9 + ((x >> 1) & 1); R(g, x, 6, 1, n, x % 4 < 2 ? '#5fa8c4' : '#8fd0dc'); R(g, x, 6, 1, 1, '#d8f4f8'); R(g, x, 5 + n, 1, 1, '#fff8e2'); } R(g, 9, 13, 5, 6, '#fff8e2'); for (const y of [14, 16]) R(g, 10, y, 3, 1, '#8d7aa0'); R(g, 9, 18, 5, 1, '#d8c4a0'); // a blanket over the back, and the list
       }, [16, 25.4, 14.4, 2]);
       moving('runecouch', 4, 32, 26, (g, f, r) => { // cut from one stone. It is a great deal softer than it looks
         const S = ASHLAR, on = [0, 1, 2, 1][f], INKS = [mix(RUNE[0], S[1], 0.72), mix(RUNE[1], S[1], 0.62), mix(RUNE[1], S[1], 0.34)];
@@ -1758,7 +1761,7 @@ window.QT_ART = (() => {
         for (const x of [1, 26]) { slab(x, 9, 5, 14); R(g, x, 9, 5, 2, S[4]); glyph(g, x < 9 ? 4 : 5, x + 1, 13, INKS[on]); }
         for (let i = 0; i < 9; i++) R(g, 3 + ((r() * 26) | 0), 16 + ((r() * 7) | 0), 1, 1, S[1]); R(g, 20, 19, 1, 2, S[0]); R(g, 21, 21, 1, 2, S[0]);
       }, [16, 23.4, 14.8, 2]);
-      moving('hearth', 4, 32, 46, (g, f) => { // it roars. Somebody has left the kettle where it will stay hot
+      for (const [name, runes] of [['hearth', true], ['hearthplain', false]]) moving(name, 4, 32, 46, (g, f) => { // it roars. Somebody has left the kettle where it will stay hot
         const S = PAL.stone, W = ['#5e566f', '#857d92', '#a8a0b0', '#c8c0c8'];
         for (let y = 0; y < 42; y++) for (let x = y < 13 ? 4 : 1; x < (y < 13 ? 28 : 31); x++) { const row = Math.floor(y / 5), a = x + (row & 1) * 4, i = a & 7, j = y % 5, t = rnd2((a >> 3) + 3, row + 11); R(g, x, y, 1, 1, i === 7 || j === 4 ? W[0] : pick4(W, 2 + (j === 0 ? 0.8 : 0) + (t - 0.5) * 1.5 - (x > 25 ? 0.8 : 0))); }
         R(g, 0, 13, 32, 4, T[2]); R(g, 0, 13, 32, 1, T[3]); R(g, 0, 16, 32, 1, T[0]); for (const x of [2, 27]) { R(g, x, 17, 3, 3, T[1]); R(g, x, 17, 1, 3, T[2]); } // the mantel, and what lives on it
@@ -1772,6 +1775,7 @@ window.QT_ART = (() => {
         flame(16, 5.4, h[0], w, '#e8542e'); flame(11.4, 2.8, h[1], -w * 0.4, '#e8542e'); flame(20.6, 2.8, h[2], w * 0.4, '#e8542e'); flame(16, 4, h[0] - 4, w, '#ff9a3c'); flame(11.5, 1.9, h[1] - 3, -w * 0.4, '#ff9a3c'); flame(20.5, 1.9, h[2] - 3, w * 0.4, '#ff9a3c'); flame(16, 2.6, h[0] - 7, w, '#ffd95e'); flame(11.6, 1.2, h[1] - 6, 0, '#ffd95e'); flame(20.4, 1.2, h[2] - 6, 0, '#ffd95e'); flame(16, 1.4, 4, 0, '#fffbe0');
         const [sx, sy] = [[12, 27], [19, 25], [14, 24], [20, 28]][f]; R(g, sx, sy, 1, 1, '#ffd95e');
         for (const [x, y, n] of [[8, 38, 16], [11, 36, 10]]) { R(g, x, y, n, 2, PAL.trunk[1]); R(g, x, y, n, 1, '#e8763a'); R(g, x, y, 2, 2, PAL.trunk[3]); R(g, x + n - 2, y, 2, 2, PAL.trunk[2]); } for (const x of [7, 23]) { R(g, x, 34, 2, 7, '#453f5e'); R(g, x, 33, 2, 2, BRASS[2]); }
+        if (runes) for (const [x, n] of [[1, 2], [28, 5]]) { R(g, x - 1, 22, 5, 9, S[1]); glyph(g, n, x, 24, '#7fd0ff'); } // one rune on each side
         R(g, 0, 41, 32, 4, S[2]); R(g, 0, 41, 32, 1, S[3]); R(g, 0, 44, 32, 1, S[0]); R(g, 7, 41, 18, 1, ['#ffd9a0', '#ffc890', '#ffd9a0', '#ffc890'][f]); R(g, 10, 42, 12, 1, '#e8b494'); for (const x of [10, 21]) R(g, x, 43, 1, 1, S[1]);
       });
       moving('writingdesk', 4, 32, 32, (g, f) => { // the ink is the magic. The rest is handwriting
@@ -1779,7 +1783,7 @@ window.QT_ART = (() => {
         const quill = (x, y, lean, a, b) => { for (let k = 0; k < 9; k++) { const X = x + Math.round(lean * k * 0.62), w = k < 3 || k > 7 ? 0 : 1; R(g, X, y - k, 1, 1, k < 3 ? '#efe0ba' : b); if (w) R(g, X - (lean < 0 ? 0 : 1) + (lean < 0 ? 1 : 0), y - k, 1, 1, a); if (w && k > 4) R(g, X + (lean < 0 ? -1 : 1), y - k + 1, 1, 1, a); } }; // one feather, leaning
         const bottle = (x, y, w, n) => { R(g, x, y, w, 5, INK[1]); R(g, x, y, w, 1, '#c8e4f4'); R(g, x, y + 1, 1, 4, INK[2]); R(g, x + w - 1, y + 1, 1, 4, INK[0]); R(g, x + 1, y - 2, w - 2, 2, '#c8e4f4'); const q = (f + n) & 3; if (q < 3) R(g, x + 1 + (q % (w - 2)), y + 3 - q, 1, 1, INK[3]); };
         desk(g, 32, 12, 18);
-        quill(5, 9, 1, '#ffffff', '#b4c0d8'); bottle(3, 10, 5, 0); bottle(9, 13, 4, 2);
+        quill(7, 10, -1, '#ffffff', '#b4c0d8'); bottle(3, 10, 5, 0); bottle(9, 13, 4, 2);
         R(g, 15, 12, 7, 6, PAPER[1]); R(g, 14, 12, 7, 5, PAPER[2]); R(g, 14, 17, 8, 1, PAPER[0]); R(g, 15, 13, 5, 1, INK[1]); R(g, 15, 15, 4, 1, INK[(f & 1) + 1]);
         for (const [k, w] of [[0, 8], [1, 8], [2, 7]]) { R(g, 23, 14 - k * 2, w, 2, PAPER[k & 1 ? 1 : 2]); R(g, 23, 15 - k * 2, w, 1, PAPER[0]); } R(g, 24, 10, 5, 1, '#a99ab4');
         R(g, 24, 5, 4, 4, BRASS[1]); R(g, 24, 5, 1, 4, BRASS[2]); R(g, 24, 5, 4, 1, BRASS[3]); { const P = '#4f8a6a', Q = '#8cc49a'; for (let k = 0; k < 4; k++) { R(g, 27 + (k >> 1), 4 - k, 1, 1, P); if (k > 0) R(g, 26 + (k >> 1), 4 - k, 1, 1, Q); } } // and one in a pot
@@ -1832,7 +1836,8 @@ window.QT_ART = (() => {
       }, [16.5, 42.4, 15, 2.8]);
       sprite('mopbucket', 20, 36, (g) => { // nobody has admitted to it
         const K = ['#4a5c7c', '#6f86a6', '#9db4cc', '#d4e4f0'];
-        blob(g, 9.5, 23, 6.4, 2.2, (x, y) => (y < 23 ? K[1] : K[2])); blob(g, 9.5, 23.4, 5, 1.5, () => '#7fb4c8'); R(g, 6, 23, 3, 1, '#d8f0f4');
+        blob(g, 9.5, 23, 6.4, 2.2, (x, y) => (y < 23 ? K[1] : K[2])); blob(g, 9.5, 23.4, 5, 1.5, () => '#2c2540'); R(g, 5, 23, 3, 1, '#4a5c7c'); // dry, all the way down
+       
         for (let k = 0; k < 21; k++) { const x = 15 - Math.round(k * 0.24); R(g, x, 1 + k, 2, 1, T[3]); R(g, x + 1, 1 + k, 1, 1, T[2]); } // the handle leans
         for (let i = 0; i < 6; i++) { const n = [3, 5, 4, 5, 4, 3][i]; R(g, 6 + i, 20, 1, n, i & 1 ? '#fff8e2' : '#d8cbbb'); } R(g, 8, 19, 4, 2, '#c45a5e');
         for (let y = 24; y < 34; y++) { const w = 6 - (y - 24) * 0.17; for (let x = Math.round(9.5 - w); x <= 9.5 + w; x++) { const s = (x - 9.5) / w; if (y === 24 && Math.abs(s) < 0.75) continue; R(g, x, y, 1, 1, s < -0.6 ? K[3] : s < 0.15 ? K[2] : s < 0.7 ? K[1] : K[0]); } }
@@ -1922,6 +1927,7 @@ window.QT_ART = (() => {
       const plain = (g, y) => { const P = ['#9a7458', '#c49a70', '#dcb688', '#f4d8a8']; R(g, 0, y, 32, 7, P[2]); R(g, 0, y, 32, 1, P[3]); R(g, 0, y + 6, 32, 1, P[0]); R(g, 4, y + 3, 9, 1, P[1]); R(g, 19, y + 4, 8, 1, P[1]); R(g, 1, y + 7, 30, 11, P[1]); R(g, 1, y + 7, 30, 1, P[0]); for (const [x, w] of [[3, 8], [21, 8]]) for (const j of [9, 13]) { R(g, x, y + j, w, 3, P[2]); R(g, x, y + j, w, 1, P[3]); R(g, x + 3, y + j + 1, 2, 1, BRASS[1]); } R(g, 12, y + 8, 8, 9, P[0]); R(g, 13, y + 9, 7, 8, '#7a5a48'); R(g, 1, y + 17, 30, 1, P[0]); }; // so new that it still smells of the shop
       sprite('emptydesk', 32, 34, (g) => { plain(g, 14); const L = ['#a8968e', '#d2c2ae', '#efe4cf', '#fffaf0']; for (const [y, x, w] of [[15, 9, 15], [12, 10, 13]]) { R(g, x, y, w, 3, L[2]); R(g, x + 1, y, w - 2, 1, L[3]); R(g, x + 1, y + 2, w - 1, 1, L[1]); R(g, x + w - 4, y, 1, 3, '#7fa6cc'); g.clearRect(x, y === 12 ? y : -9, 1, 1); } }, [17, 32.4, 15, 1.6]);
       sprite('deptdesk', 32, 40, (g) => { // a department
+        R(g, 11, 6, 12, 15, T[1]); R(g, 11, 5, 12, 2, T[3]); R(g, 11, 6, 2, 15, T[2]); R(g, 21, 6, 2, 15, T[0]); for (const x of [14, 17]) R(g, x, 8, 2, 12, T[2]); // the chair, behind it
         plain(g, 20); R(g, 5, 9, 2, 12, BRASS[2]); R(g, 6, 9, 1, 12, BRASS[1]); R(g, 3, 21, 6, 1, BRASS[1]); shade2(g, 1, 3, '#d87a4a');
         R(g, 12, 16, 11, 5, BRASS[1]); R(g, 12, 16, 11, 1, BRASS[3]); R(g, 13, 17, 9, 3, BRASS[2]); R(g, 14, 18, 7, 1, '#5a3048'); R(g, 11, 21, 13, 1, BRASS[0]); // whose it is
         R(g, 26, 18, 4, 5, '#2f6fd0'); R(g, 26, 18, 1, 5, '#5fb4ff'); R(g, 26, 17, 4, 1, '#c8e4f4'); R(g, 27, 15, 2, 2, '#c8e4f4'); for (let k = 0; k < 8; k++) { R(g, 28 + (k >> 2), 16 - k, 1, 1, '#b4c0d8'); if (k > 2) R(g, 27 + (k >> 2), 16 - k, 1, 1, '#ffffff'); }
@@ -1937,6 +1943,7 @@ window.QT_ART = (() => {
       sprite('lensrig', 32, 34, (g) => { // light goes in at one end
         for (const x of [1, 28]) { post(g, x, 4, 3, 26); R(g, x - (x < 9 ? 1 : 0), 29, 4, 2, T[1]); R(g, x - (x < 9 ? 1 : 0), 29, 4, 1, T[3]); } wood(g, 0, 3, 32, 3); wood(g, 2, 22, 28, 3); for (const x of [1, 29]) R(g, x + (x > 9 ? 1 : 0), 1, 1, 2, BRASS[2]);
         for (const x of [8, 16, 24]) { R(g, x - 1, 6, 1, 4, BRASS[1]); R(g, x - 1, 18, 1, 4, BRASS[1]); lens(g, x - 0.5, 13.5, 4.2, false); R(g, x - 3, 11, 2, 1, '#ffffff'); R(g, x - 3, 11, 1, 2, '#ffffff'); }
+        R(g, 0, 17, 5, 5, BRASS[1]); R(g, 0, 17, 5, 1, BRASS[3]); R(g, 1, 11, 3, 6, '#ffe08a'); R(g, 1, 11, 2, 4, '#fffbe0'); R(g, 0, 10, 5, 1, BRASS[2]); g.globalAlpha = 0.35; for (let i = 0; i < 26; i++) R(g, 5 + i, 13, 1, 2, '#fff2b0'); g.globalAlpha = 1; // the lamp, and where the light goes
       }, [17, 31, 14.6, 1.7]);
       moving('radeck', 4, 32, 40, (g, f) => { // the sun, on his day off
         const F = ['#a05a20', '#dc9428', '#ffc83c', '#fff0a0'], K = ['#a8642c', '#d08a3c', '#ecae54', '#ffd888'], B = ['#b8541e', '#ee8c2a', '#ffb23c'], S = ['#e0605a', '#fff4e0'];
@@ -1980,7 +1987,7 @@ window.QT_ART = (() => {
         for (const [x, y] of [[6, 5], [8, 4], [9, 4], [11, 5]]) R(g, x, y, 1, 1, BURNT); // singed at the tips
         for (const x of [5, 10]) { R(g, x, 7, 1, 1, '#6e3f2c'); R(g, x + 1, 8, 1, 1, '#6e3f2c'); R(g, x + 2, 7, 1, 1, '#6e3f2c'); } R(g, 8, 10, 2, 1, '#3a2034'); R(g, 6, 11, 1, 1, '#b0784a'); R(g, 7, 12, 4, 1, '#b0784a'); R(g, 11, 11, 1, 1, '#b0784a'); // shut eyes, a nose, and a smile
         R(g, 2, 16 - up, 14, 13 + up, MINT[1]); R(g, 2, 15 - up, 14, 2, MINT[3]); R(g, 2, 16, 1, 13, MINT[2]); R(g, 15, 17, 1, 12, MINT[0]); blob(g, 8.5, 21 - up * 0.6, 4.6, 4.4 + up * 0.6, (x, y) => (x + y < 27 ? MINT[2] : null)); R(g, 5, 26, 3, 2, MINT[2]); R(g, 10, 26, 3, 2, MINT[2]); for (const [x, y] of [[4, 23], [13, 20], [12, 25], [7, 25]]) R(g, x, y, 1, 1, MINT[0]); // the shape of him
-        R(g, 1, 27, 16, 5, T[2]); R(g, 1, 27, 16, 1, T[3]); R(g, 1, 31, 16, 1, T[0]); R(g, 5, 29, 8, 1, T[1]); g.setTransform(1, 0, 0, 1, 0, 0);
+        R(g, 1, 27, 16, 5, T[2]); R(g, 1, 27, 16, 1, T[3]); R(g, 1, 31, 16, 1, T[0]); R(g, 5, 26, 8, 5, '#fff8e2'); R(g, 5, 30, 8, 1, '#d8c4a0'); R(g, 6, 27, 5, 1, '#8d7aa0'); R(g, 6, 29, 3, 1, '#8d7aa0'); g.setTransform(1, 0, 0, 1, 0, 0);
       }, [OX + 10, OY + 32, 8.5, 1.5]);
       const RING = [[2, 0], [1, 1], [3, 1], [0, 2], [4, 2], [0, 3], [2, 3], [4, 3], [1, 4], [3, 4], [2, 5], [2, 6], [1, 7], [2, 7], [3, 7]]; // a smoke ring that has thought about it
       const thread = (k) => [12 + Math.sin(k * 0.62) * 2.2, 25 - k];
@@ -2016,7 +2023,8 @@ window.QT_ART = (() => {
     sprite('bedcurtain', 22, 46, (g) => { // drawn right round, and still
       R(g, 0, 2, 22, 2, BRASS[1]); R(g, 0, 2, 22, 1, BRASS[3]); for (let x = 2; x < 21; x += 4) R(g, x, 3, 1, 3, BRASS[0]);
       for (let x = 1; x < 21; x++) { const k = (x + 1) % 5, end = 41 + (k === 2 ? 1 : k === 0 ? -1 : 0); R(g, x, 5, 1, end - 5, k === 0 ? MINT[0] : k === 1 ? MINT[1] : k === 3 ? MINT[3] : MINT[2]); R(g, x, end - 4, 1, 1, LINEN[3]); R(g, x, end - 1, 1, 1, MINT[0]); }
-    }, [12, 42.4, 10, 1.7]);
+      for (const x of [5, 11]) { R(g, x, 42, 5, 3, '#ffd166'); R(g, x, 44, 5, 1, '#c08a3c'); R(g, x + 2, 42, 1, 2, '#e85a8a'); R(g, x + 1, 43, 3, 1, '#e85a8a'); } // side by side
+    }, [12, 43.6, 10, 1.7]);
     vary.medshelf = [0, 1].map((n) => { // everything labelled, in the same hand
       const c = cvs(16, 30), g = c.getContext('2d'), r = rngFrom(hash('medshelf' + n)), W = ['#8c9ab6', '#b9c6d8', '#dfe8f0', '#ffffff'];
       R(g, 0, 0, 16, 30, W[0]); R(g, 1, 3, 14, 26, '#5d6a8a'); R(g, 0, 0, 16, 3, W[2]); R(g, 0, 0, 16, 1, W[3]);
@@ -2038,6 +2046,7 @@ window.QT_ART = (() => {
     }, [14, 25.4, 11, 1.9]);
     moving('furnace', 3, 32, 46, (g, f) => { // for glass. It has not been let go out since the trains
       const B = BRICK; for (let y = 8; y < 44; y++) for (let x = 1; x < 31; x++) { if (y < 14 && (x < 14 - y + 1 || x > 16 + y)) continue; const row = y >> 2, a = x + (row & 1) * 3; R(g, x, y, 1, 1, (y & 3) === 3 || a % 7 === 0 ? B[0] : (y & 3) === 0 ? B[3] : rnd2(Math.floor(a / 7), row) > 0.7 ? B[3] : x > 24 ? B[1] : B[2]); }
+      blob(g, 26, 10, 4.6, 2.6, (x, y) => (y > 10 ? '#b98448' : x + y < 34 ? '#fbe2a8' : '#e8bc74')); R(g, 21, 11, 10, 2, '#c8d4e4'); R(g, 21, 12, 10, 1, '#8ea0ba'); R(g, 25, 9, 1, 1, '#a86a3a'); R(g, 27, 10, 1, 1, '#a86a3a'); // somebody's lunch
       R(g, 11, 0, 10, 10, B[1]); R(g, 11, 0, 3, 10, B[2]); R(g, 10, 0, 12, 3, PAL.stone[1]); R(g, 10, 0, 12, 1, PAL.stone[3]);
       blob(g, 15.5, 25, 9, 9, () => PAL.stone[1]); R(g, 7, 25, 18, 8, PAL.stone[1]); blob(g, 15.5, 25, 7, 7, () => '#7c2338'); R(g, 9, 25, 14, 8, '#7c2338');
       const w = [0, 1, -1][f]; blob(g, 15.5 + w, 28, 5.6, 5.5, () => '#e8542e'); blob(g, 15.5, 29, 4.4, 4, () => '#ff9a3c'); blob(g, 15.5 - w, 30, 3, 2.8, () => '#ffe08a'); R(g, 14, 30, 3, 2, '#fffbe0'); R(g, 7, 33, 18, 2, PAL.stone[2]); R(g, 7, 33, 18, 1, PAL.stone[3]);
@@ -2066,7 +2075,9 @@ window.QT_ART = (() => {
       R(g, 0, 18, 32, 2, IRON[1]); R(g, 0, 18, 32, 1, IRON[3]); R(g, 13, 16, 6, 7, BRASS[1]); R(g, 13, 16, 6, 1, BRASS[3]); R(g, 15, 18, 2, 3, IRON[0]);
       for (const [x, y] of [[5, 33], [10, 34], [22, 34], [26, 33], [18, 33]]) { R(g, x, y, 3, 1, PAL.thatch[3]); R(g, x + 1, y - 1, 2, 1, PAL.thatch[4]); }
       R(g, 21, 10, 6, 5, PAPER[1]); R(g, 21, 10, 6, 1, PAPER[2]); R(g, 23, 12, 2, 1, '#7d5f86'); R(g, 23, 9, 1, 2, '#e0483e');
+      blob(g, 7.5, 8, 3, 3, (x, y) => (x + y < 14 ? '#ff7a6c' : x + y > 17 ? '#8e2030' : '#d23c40')); R(g, 7, 8, 2, 1, '#8e2030'); R(g, 6, 11, 1, 2, '#b03038'); // wax, across the lid
     }, [17, 34, 15.5, 1.7]);
+    { const from = art.dragoncrate; sprite('dragoncushion', 32, 40, (g) => { g.drawImage(from, 0, 0); blob(g, 25, 36, 6, 3, (x, y, k) => (k > 0.8 ? '#8e2f58' : x + y < 59 ? '#f08aa8' : '#d2587e')); for (const x of [19, 31]) R(g, x, 35, 1, 2, '#ffe08a'); R(g, 25, 35, 1, 1, '#8e2f58'); }); }
 
     // the tube room, and breakfast
     moving('tubes', 6, 16, 46, (g, f) => { // brass and glass, floor to ceiling, and a chit going past
@@ -2089,17 +2100,94 @@ window.QT_ART = (() => {
       for (let y = 8; y < 18; y++) { const q = y < 10 ? 7 : 6 - ((y - 10) >> 2); for (let x = -q; x < q; x++) R(g, 9 + x, y, 1, 1, y < 10 ? (y === 8 ? '#f0cb8f' : T[3]) : ((x >> 1) + (y >> 1)) & 1 ? '#d8a868' : x > 3 ? T[1] : T[2]); }
       R(g, 1, 17, 3, 1, PAPER[2]); R(g, 14, 18, 3, 1, PAPER[1]);
     }, [10, 17.6, 7.5, 1.6]);
-    sprite('messtable', 32, 26, (g) => { // scrubbed. Nobody at it
+    for (const [name, prop] of [['messtable', 0], ['messtablebook', 1]]) sprite(name, 32, 26, (g) => { // laid for two hundred. Nobody at it
       for (const x of [2, 26]) { R(g, x, 13, 4, 11, T[1]); R(g, x, 13, 1, 11, T[2]); } R(g, 0, 4, 32, 9, topT); R(g, 0, 4, 32, 1, topL); for (const y of [7, 10]) R(g, 0, y, 32, 1, '#d09a62'); R(g, 0, 12, 32, 2, T[2]); R(g, 0, 14, 32, 1, T[0]);
       R(g, 4, 18, 24, 3, T[3]); R(g, 4, 18, 24, 1, topL); R(g, 4, 21, 24, 1, T[0]); for (const x of [6, 24]) R(g, x, 21, 2, 4, T[1]);
+      for (const x of [5, 15, 26]) { blob(g, x, 9, 3.4, 1.9, (i, j, k) => (k > 0.6 ? '#a9c4e4' : '#ffffff')); R(g, x - 1, 8, 3, 1, '#fbe2a8'); R(g, x - 1, 9, 3, 1, '#d8a458'); } for (const x of [10, 21]) { R(g, x - 1, 5, 3, 3, '#7fb4e0'); R(g, x - 1, 5, 3, 1, '#ffffff'); R(g, x + 2, 6, 1, 1, '#5a86b4'); } // a plate, a cup, and a piece of shortbread each
+      if (prop) { R(g, 24, 22, 8, 3, '#3f7a62'); R(g, 24, 22, 8, 1, '#8cc49a'); R(g, 31, 22, 1, 3, '#fff8e2'); } // THE EVEN KEEL
     }, [17, 24.4, 15.5, 1.7]);
     const stand = (g) => { R(g, 8, 17, 3, 7, T[1]); R(g, 8, 17, 1, 7, T[2]); R(g, 5, 23, 9, 2, T[1]); blob(g, 9.5, 15, 8.4, 3.6, () => T[1]); blob(g, 9.5, 14, 8.4, 3.6, (x, y, k) => (k > 0.76 && x + y < 22 ? topL : topT)); blob(g, 9.5, 14, 6.6, 2.6, () => '#f4ecdc'); };
     sprite('teapot', 20, 28, (g) => { // on a table of its own. Washed, dried and put back
       stand(g); const P = ['#3f6a9c', '#6fa0d0', '#a8d0ee', '#eaf8ff']; blob(g, 9, 9.6, 5, 4.4, (x, y, k) => (x + y < 15 ? P[3] : k > 0.7 && x > 9 ? P[0] : y > 11 ? P[1] : P[2])); R(g, 6, 5, 6, 1, P[1]); R(g, 8, 3, 2, 2, P[2]); R(g, 13, 9, 2, 2, P[1]); R(g, 15, 7, 1, 3, P[2]); R(g, 16, 6, 1, 1, P[3]); R(g, 2, 7, 2, 1, P[1]); R(g, 1, 8, 1, 3, P[1]); R(g, 2, 11, 2, 1, P[0]); for (const [x, y] of [[8, 9], [10, 10]]) R(g, x, y, 1, 1, '#ffd95e'); R(g, 13, 13, 4, 2, P[3]); R(g, 13, 15, 3, 1, P[1]);
     }, [10.5, 25, 7, 1.5]);
+    sprite('teapotcosy', 20, 28, (g) => { // the same pot, in wool, with ears
+      stand(g); const C = ['#a8424e', '#d8606a', '#f08a86', '#ffc0b0']; R(g, 14, 8, 2, 2, '#6fa0d0'); R(g, 15, 7, 1, 2, '#a8d0ee'); R(g, 16, 6, 1, 1, '#eaf8ff'); R(g, 2, 8, 1, 3, '#6fa0d0'); R(g, 3, 7, 1, 1, '#6fa0d0'); for (const x of [4, 11]) { R(g, x, 1, 3, 4, C[1]); R(g, x + 1, 2, 1, 2, C[3]); }
+      blob(g, 9, 9, 5.8, 5.2, (x, y) => (y % 3 === 0 ? '#fff0dc' : (x + y) & 1 ? C[x + y < 16 ? 3 : 2] : C[x > 11 ? 0 : 1])); R(g, 6, 8, 1, 2, '#3a2040'); R(g, 11, 8, 1, 2, '#3a2040'); R(g, 8, 10, 2, 1, '#3a2040');
+    }, [10.5, 25, 7, 1.5]);
     sprite('shortbread', 20, 28, (g) => { // fresh, and nobody to eat it
       stand(g); blob(g, 9.5, 12.6, 6.6, 2.6, (x, y, k) => (k > 0.7 ? '#c3d2ea' : '#ffffff')); for (const [x, y] of [[5, 10], [9, 10], [13, 10], [7, 8], [11, 8], [9, 6]]) { R(g, x - 1, y, 4, 3, '#e8bc74'); R(g, x - 1, y, 4, 1, '#fbe2a8'); R(g, x - 1, y + 2, 4, 1, '#b98448'); R(g, x, y + 1, 1, 1, '#b98448'); R(g, x + 2, y + 1, 1, 1, '#b98448'); }
     }, [10.5, 25, 7, 1.5]);
+
+    // Things that somebody in the College talks about.
+    sprite('oldchair', 18, 28, (g) => { // seen from the front
+      for (const x of [3, 13]) { post(g, x, 3, 2, 15); R(g, x, 20, 2, 7, T[1]); R(g, x, 20, 1, 7, T[2]); } wood(g, 3, 2, 12, 3); wood(g, 4, 8, 10, 2); R(g, 2, 15, 14, 5, topT); R(g, 2, 15, 14, 1, topL); R(g, 2, 19, 14, 2, T[1]); R(g, 5, 23, 8, 1, T[1]);
+    }, [10, 26, 7.5, 1.6]);
+    sprite('chairaway', 18, 28, (g) => { // seen from the side, looking left
+      R(g, 3, 20, 2, 7, T[1]); R(g, 3, 20, 1, 7, T[2]); post(g, 12, 2, 3, 25); wood(g, 11, 2, 4, 2); for (const y of [7, 11]) R(g, 11, y, 2, 1, T[1]); R(g, 2, 15, 12, 4, topT); R(g, 2, 15, 12, 1, topL); R(g, 2, 18, 12, 2, T[1]);
+    }, [10, 26, 7.5, 1.6]);
+    vary.hookwall = [0, 1].map((n) => { // standing chits, as thick as your hand is wide. Every one of them is still doing what it says
+      const c = cvs(16, 46), g = c.getContext('2d'), r = rngFrom(hash('hookwall' + n)); R(g, 0, 0, 16, 46, '#5a3a40'); R(g, 0, 0, 16, 2, T[2]);
+      for (let row = 0; row < 7; row++) for (let i = 0; i < 3; i++) { const x = i * 5 + (r() < 0.5 ? 0 : 1), y = 3 + row * 6; R(g, x + 2, y, 1, 2, BRASS[3]); for (let k = 3; k >= 0; k--) { const h = 6 + ((r() * 4) | 0) - k; R(g, x + (k & 1), y + 2 + k, 5, h, k ? PAPER[k & 1] : PAPER[r() < 0.6 ? 2 : 1]); } R(g, x + 1, y + 4, 3, 1, r() < 0.3 ? '#c8503f' : '#8a6ac0'); R(g, x + 1, y + 6, 2, 1, '#8d7aa0'); }
+      R(g, 0, 44, 16, 2, T[1]); return [c];
+    });
+    art.hookwall = vary.hookwall[0][0];
+    sprite('sink', 32, 27, (g) => { // stone, with a pump, and every pot in the College
+      R(g, 1, 8, 30, 17, PAL.stone[1]); R(g, 1, 8, 1, 17, PAL.stone[3]); R(g, 0, 6, 32, 7, PAL.stone[3]); R(g, 0, 6, 32, 1, '#f0ecf2'); R(g, 0, 12, 32, 1, PAL.stone[0]); R(g, 3, 7, 18, 4, '#4a4260'); R(g, 4, 9, 16, 2, '#7fc4dc'); R(g, 6, 9, 5, 1, '#eafcff'); for (const [x, y] of [[8, 8], [13, 9], [11, 7]]) R(g, x, y, 2, 2, '#ffffff');
+      R(g, 22, 0, 2, 8, IRON[2]); R(g, 17, 0, 6, 2, IRON[2]); R(g, 17, 1, 2, 3, IRON[1]); R(g, 24, 1, 4, 1, IRON[3]); for (const [x, y, c] of [[24, 6, '#7fb4e0'], [27, 5, '#e2805a'], [25, 2, '#e6c25a']]) { R(g, x, y, 5, 4, c); R(g, x, y, 5, 1, '#ffffff'); R(g, x + 4, y + 1, 1, 3, mix(c, '#2a1840', 0.35)); } R(g, 5, 15, 22, 8, PAL.stone[2]); R(g, 5, 15, 22, 1, PAL.stone[0]);
+    }, [17, 25, 15, 1.7]);
+    sprite('piletable', 32, 40, (g) => { // please don't look at the pile
+      for (const x of [2, 27]) { R(g, x, 26, 3, 12, T[1]); R(g, x, 26, 1, 12, T[2]); } R(g, 0, 19, 32, 7, topT); R(g, 0, 19, 32, 1, topL); R(g, 0, 25, 32, 2, T[1]);
+      [0, 5, 2, 7, 1, 4, 6, 3].forEach((c, i) => { const x = 4 + [0, 1, -1, 2, 0, 1, 3, 2][i]; R(g, x, 20 - i * 2.5 | 0, 13, 3, LEATHER[c]); R(g, x, 20 - i * 2.5 | 0, 13, 1, mix(LEATHER[c], '#fff0c8', 0.35)); R(g, x + 12, 21 - i * 2.5 | 0, 1, 2, PAPER[2]); });
+      [6, 1, 3, 0, 5].forEach((c, i) => { const x = 18 + [0, 1, 0, -1, 1][i]; R(g, x, 20 - i * 3, 11, 3, LEATHER[c]); R(g, x, 20 - i * 3, 11, 1, mix(LEATHER[c], '#fff0c8', 0.35)); R(g, x + 10, 21 - i * 3, 1, 2, PAPER[2]); });
+    }, [17, 38, 15, 1.7]);
+    sprite('onetube', 12, 46, (g) => { // for the chits: down through the floor, to the tube room
+      R(g, 3, 0, 6, 45, '#86b8c8'); R(g, 3, 0, 1, 45, '#dff6f8'); R(g, 8, 0, 1, 45, '#5a86a0'); for (const y of [3, 18, 40]) { R(g, 2, y, 8, 3, BRASS[2]); R(g, 2, y, 8, 1, BRASS[3]); R(g, 2, y + 2, 8, 1, BRASS[0]); } R(g, 3, 25, 6, 5, '#3a2448'); R(g, 1, 30, 10, 2, BRASS[2]); R(g, 1, 30, 10, 1, BRASS[3]); R(g, 4, 9, 4, 6, PAPER[2]); R(g, 5, 11, 2, 1, '#8a6ac0');
+    }, [6.5, 44, 5.5, 1.5]);
+    sprite('oddcrate', 18, 22, (g) => { // it came for Transmutation. It isn't like the others
+      R(g, 1, 4, 16, 16, '#5a7a6a'); R(g, 1, 4, 16, 1, '#a8d0b0'); R(g, 1, 4, 1, 16, '#8cb89a'); R(g, 16, 5, 1, 15, '#3a5450'); for (const y of [8, 15]) { R(g, 1, y, 16, 2, IRON[1]); R(g, 1, y, 16, 1, IRON[3]); } R(g, 5, 5, 8, 11, PAPER[2]); for (const [x, y, w] of [[7, 7, 4], [10, 8, 1], [9, 9, 2], [8, 10, 2], [8, 13, 2]]) R(g, x, y, w, 1, '#c8503f'); R(g, 6, 7, 1, 1, '#c8503f'); for (const [x, y] of [[3, 1], [8, 0], [13, 2]]) { R(g, x, y, 1, 3, '#bdf0c8'); R(g, x + 1, y + 1, 1, 1, '#ffffff'); } // and it hums
+    }, [10, 20, 8, 1.6]);
+    sprite('seminarboard', 24, 20, (g) => { // smaller and smaller, as far as the skirting board
+      R(g, 0, 0, 24, 19, T[1]); R(g, 0, 0, 24, 1, T[3]); R(g, 1, 1, 22, 17, '#2f4a48'); for (const [y, w, c] of [[3, 16, '#ffffff'], [4, 14, '#ffffff'], [7, 18, '#d8ece4'], [10, 17, '#b4d0c8'], [12, 19, '#9abcb2'], [14, 18, '#84a89e'], [15, 19, '#789c92'], [16, 20, '#6c9086'], [17, 20, '#628478']]) for (let x = 2; x < 2 + w; x++) if ((x * 7 + y * 3) % 5) R(g, x, y, 1, 1, c); R(g, 1, 18, 22, 1, T[3]); R(g, 16, 17, 3, 1, '#ffffff');
+    });
+    { // the desk with BACK SOON on it, and a flower next to that
+      const from = art.visitordesk; sprite('clerkdesk', 32, 36, (g) => { g.drawImage(from, 0, 6); R(g, 14, 12, 3, 4, '#a8d0ee'); R(g, 14, 12, 1, 4, '#ffffff'); R(g, 15, 5, 1, 7, PAL.leaf[2]); R(g, 16, 8, 2, 1, PAL.leaf[3]); for (const [i, j] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, -1], [-1, 1], [1, 1]]) R(g, 15 + i, 4 + j, 1, 1, '#ff8ab4'); R(g, 14, 3, 3, 3, '#ffb4cc'); R(g, 15, 4, 1, 1, '#ffd95e'); });
+    }
+    { // the mushroom, once the floor has been mended round it
+      const from = art.floorshroom; sprite('shroomhome', 32, 46, (g) => {
+        g.drawImage(from, 0, 0, 32, 38, 0, 3, 32, 38); g.clearRect(0, 27, 10, 19); g.clearRect(22, 27, 10, 19); g.clearRect(0, 41, 32, 5); R(g, 9, 40, 14, 1, '#8a5a3c');
+        blob(g, 7, 41, 6, 3, (x, y, k) => (k > 0.8 ? '#3a4a80' : x + y < 46 ? '#8fb0ec' : '#5f7fc8')); R(g, 7, 40, 1, 1, '#3a4a80'); R(g, 22, 40, 9, 3, LEATHER[5]); R(g, 22, 40, 4, 1, '#e8a088'); R(g, 27, 40, 4, 1, '#e8a088'); R(g, 26, 39, 1, 4, '#6d2a30'); R(g, 22, 43, 9, 1, PAPER[2]); // a cushion, and a book, face down
+      }, [16.5, 42.4, 15, 2.4]);
+    }
+    sprite('acornshelf', 16, 46, (g) => { g.drawImage(vary.tallshelf[1][0], 0, 0); R(g, 1, 21, 14, 7, '#4b2d44'); R(g, 1, 21, 4, 7, LEATHER[1]); R(g, 1, 21, 1, 7, '#8fa8e8'); R(g, 11, 21, 4, 7, LEATHER[0]); R(g, 11, 21, 1, 7, '#d8808c'); R(g, 6, 24, 3, 3, '#c08a4c'); R(g, 6, 23, 3, 1, '#6d4a34'); R(g, 7, 22, 1, 1, '#6d4a34'); R(g, 6, 24, 1, 2, '#ecc080'); R(g, 6, 28, 4, 3, PAPER[2]); R(g, 7, 29, 2, 1, '#c8503f'); });
+    sprite('casefiles', 16, 46, (g) => { // eighteen between the two of them. All eighteen say the same thing
+      R(g, 0, 0, 16, 46, T[0]); R(g, 1, 4, 14, 40, '#4b2d44'); R(g, 0, 0, 16, 4, T[2]); R(g, 0, 0, 16, 1, T[3]); R(g, 6, 1, 4, 2, BRASS[2]);
+      for (const y of [16, 29, 42]) { for (let i = 0; i < 3; i++) { const x = 2 + i * 4; R(g, x, y - 10, 4, 10, '#b4b0c4'); R(g, x, y - 10, 1, 10, '#e0dcea'); R(g, x + 3, y - 10, 1, 10, '#7a7492'); R(g, x + 1, y - 7, 2, 4, '#c8404a'); } R(g, 0, y, 16, 1, T[3]); R(g, 0, y + 1, 16, 1, T[1]); } R(g, 0, 4, 1, 42, T[2]); R(g, 15, 4, 1, 42, T[1]);
+    });
+    sprite('curtaincard', 16, 40, (g) => { g.drawImage(vary.blackcurtain[0][0], 0, 0); R(g, 4, 15, 9, 8, PAPER[2]); R(g, 4, 22, 9, 1, PAPER[0]); for (const [y, w] of [[17, 7], [19, 5]]) R(g, 5, y, w, 1, '#5a4668'); R(g, 8, 14, 1, 2, '#e0483e'); });
+    sprite('fern', 24, 34, (g) => { // it has been asked a great many questions
+      const L = PAL.leaf; for (const [m, k] of [[-1, 1], [1, 1], [-1, 0.6], [1, 0.6], [-1, 0.2], [1, 0.2]]) for (let i = 0; i < 13; i++) { const x = Math.round(12 + m * i * (0.3 + k * 0.6)), y = Math.round(20 - i * (1.5 - k * 0.7) + (i * i) * 0.07 * (0.4 + k)); R(g, x, y, 1, 1, L[1]); if (i > 2 && i % 2 === 0) { R(g, x, y - 2, 1, 2, L[3]); R(g, x, y + 1, 1, 2, L[2]); } }
+      R(g, 7, 21, 10, 3, '#d8845c'); R(g, 7, 21, 10, 1, '#f4b48c'); for (let y = 24; y < 32; y++) { const q = 4 - ((y - 24) >> 2); R(g, 12 - q, y, q * 2, 1, '#c06a48'); R(g, 12 - q, y, 1, 1, '#e8a080'); }
+    }, [12.5, 31.4, 6.5, 1.6]);
+
+    // Things that somebody in the City or the Hamlet talks about.
+    for (const [name, up] of [['cliphedge', 0], ['hedgeladder', 1]]) sprite(name, 16, up ? 34 : 24, (g) => { // cut flat, every week, by a man who minds
+      const L = PAL.leaf, y0 = up ? 12 : 2; for (let y = 0; y < 20; y++) for (let x = 0; x < 16; x++) { const t = rnd2(x >> 1, y >> 1), k = y < 2 ? 3 : y < 5 ? (t > 0.4 ? 3 : 2) : y > 16 ? (t > 0.5 ? 1 : 0) : t > 0.8 ? 3 : t > 0.3 ? 2 : 1; R(g, x, y0 + y, 1, 1, L[k]); } R(g, 0, y0, 16, 1, L[4] || L[3]); for (const [x, y] of [[4, 7], [11, 11]]) R(g, x, y0 + y, 2, 2, '#ffd9e6');
+      if (up) { for (let y = 0; y < 32; y++) { R(g, 3 + ((32 - y) >> 4), y, 2, 1, T[3]); R(g, 11 - ((32 - y) >> 4), y, 2, 1, T[2]); } for (let y = 3; y < 31; y += 5) { R(g, 5, y, 6, 2, T[3]); R(g, 5, y + 1, 6, 1, T[1]); } }
+    });
+    sprite('leanladder', 16, 40, (g) => { for (let y = 1; y < 38; y++) { const o = (38 - y) >> 3; R(g, 1 + o, y, 2, 1, T[3]); R(g, 8 + o, y, 2, 1, T[2]); R(g, 9 + o, y, 1, 1, T[1]); } for (let y = 4; y < 36; y += 5) { const o = (38 - y) >> 3; R(g, 3 + o, y, 5, 2, T[3]); R(g, 3 + o, y + 1, 5, 1, T[1]); } }, [7, 37.6, 6, 1.6]);
+    vary.stallsquash = [vary.stall[0]];
+    sprite('snowman', 20, 30, (g) => { const W = (x, y, k) => (x + y < 14 + k ? '#ffffff' : '#dfe7f6'); blob(g, 9.5, 22, 7.4, 6.4, (x, y, k) => (k > 0.8 && x > 10 ? '#b4c3e2' : W(x, y, 18))); blob(g, 9.5, 13, 5.4, 4.8, (x, y, k) => (k > 0.8 && x > 10 ? '#b4c3e2' : W(x, y, 8))); blob(g, 9.5, 6.4, 4, 3.8, (x, y, k) => (k > 0.8 && x > 10 ? '#b4c3e2' : W(x, y, 2)));
+      R(g, 8, 5, 1, 1, '#2a1a30'); R(g, 11, 5, 1, 1, '#2a1a30'); R(g, 10, 7, 4, 1, '#f0923c'); R(g, 5, 9, 9, 2, '#d2574a'); R(g, 12, 10, 2, 5, '#d2574a'); for (const y of [13, 16]) R(g, 9, y, 1, 1, '#2a1a30'); R(g, 0, 11, 4, 1, T[1]); R(g, 0, 9, 1, 2, T[1]); R(g, 15, 12, 4, 1, T[1]); R(g, 18, 10, 1, 2, T[1]); R(g, 6, 1, 8, 2, '#4a4152'); R(g, 7, 0, 6, 1, '#4a4152'); }, [10, 27.6, 8, 1.8]);
+    sprite('reservedtable', 22, 26, (g) => { // nobody has sat at it for years, and everybody goes round it
+      R(g, 4, 18, 2, 6, T[1]); R(g, 16, 18, 2, 6, T[1]); R(g, 9, 19, 4, 5, T[1]); R(g, 9, 19, 1, 5, T[2]); blob(g, 10.5, 15, 9.6, 5, () => T[1]); blob(g, 10.5, 13.6, 9.6, 5, (x, y, k) => (k > 0.8 && x + y < 24 ? topL : (x + y) % 5 === 0 ? '#d8c4b4' : '#cfa888')); // dust
+      R(g, 6, 6, 10, 8, '#fff8e2'); R(g, 6, 13, 10, 1, '#d8c4a0'); R(g, 15, 7, 1, 7, '#e6d6b6'); R(g, 7, 8, 7, 1, '#c8503f'); R(g, 7, 10, 7, 1, '#6a5a72'); R(g, 7, 12, 4, 1, '#6a5a72'); R(g, 15, 15, 5, 3, '#ffd97a'); R(g, 16, 16, 3, 1, '#a86a4c');
+    }, [11.5, 24, 9, 1.8]);
+    sprite('leanshelf', 16, 20, (g) => { for (let x = 0; x < 15; x++) { const y = 13 - Math.round(x * 0.28); R(g, x, y, 1, 2, T[3]); R(g, x, y + 2, 1, 1, T[1]); } for (const [x, y] of [[2, 15], [11, 13]]) R(g, x, y, 2, 4, T[1]); for (let k = 0; k < 5; k++) { R(g, 4 + (k >> 1), 6 + k, 8 - k, 1, k ? '#8fd4ee' : '#eafcff'); R(g, 4 + (k >> 1), 6 + k, 1, 1, '#ffffff'); } R(g, 6, 7, 4, 1, '#c8f0fa'); });
+    tile('lowbeam', 16, 16, (g) => { R(g, 0, 0, 16, 6, '#6d4234'); R(g, 0, 0, 16, 1, '#a06a48'); R(g, 0, 5, 16, 1, '#452634'); g.globalAlpha = 0.28; R(g, 0, 6, 16, 3, '#2a1626'); g.globalAlpha = 1; for (const [x, y, w] of [[2, 3, 6], [9, 4, 5], [5, 2, 3]]) R(g, x, y, w, 1, '#573040'); });
+    tile('lowlamp', 16, 24, (g) => { R(g, 0, 0, 16, 6, '#6d4234'); R(g, 0, 0, 16, 1, '#a06a48'); R(g, 0, 5, 16, 1, '#452634'); g.globalAlpha = 0.28; R(g, 0, 6, 16, 3, '#2a1626'); g.globalAlpha = 1; R(g, 7, 6, 1, 6, '#5a4668'); R(g, 4, 11, 8, 2, '#3f9470'); R(g, 5, 10, 6, 1, '#6fc09a'); R(g, 3, 13, 10, 1, '#2f7a5c'); R(g, 6, 14, 4, 3, '#ffe08a'); R(g, 6, 14, 2, 2, '#fffbe0'); });
+    sprite('buckets', 30, 18, (g) => { for (const [x, y] of [[1, 3], [16, 5]]) { for (let j = 0; j < 10; j++) { const q = j >> 2; R(g, x + (q >> 1), y + j, 11 - (q >> 1) * 2, 1, j === 2 || j === 7 ? '#5a4a56' : '#a87a50'); R(g, x + (q >> 1), y + j, 2, 1, '#d8ac78'); R(g, x + 9 - (q >> 1), y + j, 2, 1, '#7a5238'); } blob(g, x + 5, y, 5.4, 2, (i, j, k) => (k > 0.72 ? '#d8ac78' : '#7fc4dc')); R(g, x + 3, y, 3, 1, '#eafcff'); } }, [15, 15.6, 14, 1.6]);
+    tile('hoofprints', 16, 16, (g) => { g.globalAlpha = 0.62; for (const [x, y] of [[1, 9], [6, 12], [9, 5], [13, 8]]) { R(g, x, y, 1, 3, '#5a3a38'); R(g, x + 3, y, 1, 3, '#5a3a38'); R(g, x + 1, y - 1, 2, 1, '#5a3a38'); } g.globalAlpha = 1; });
+    tile('gooseprints', 16, 16, (g) => { g.globalAlpha = 0.62; for (const [x, y] of [[1, 9], [8, 2]]) { R(g, x + 3, y, 1, 6, '#4a3a38'); for (const m of [-1, 1]) for (let k = 0; k < 4; k++) R(g, x + 3 + m * k, y + 4 - k, 1, 1, '#4a3a38'); R(g, x + 1, y + 2, 5, 1, '#4a3a38'); } g.globalAlpha = 1; });
 
     // -------------------------------------------------- the railway
     { // Three by five, for the one board in the City that has to be read. Each row of a letter is three bits.
