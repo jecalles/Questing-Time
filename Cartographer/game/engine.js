@@ -2531,7 +2531,7 @@
   function ringWords(t) {
     const n = ring.count(t), { next, players } = ring.state(), live = ring.live(), touch = window.matchMedia('(max-width: 620px), (pointer: coarse)').matches, press = touch ? 'Press A, or tap,' : 'Press Space';
     if (live && ringTold.until > t + 1000) ringTold.until = 0; // a new run
-    if (live && n > BAG.RECORD && !ringBeat) { ringBeat = true; SND.fx('win'); ringSay(`${n}! That beats forty-one!`); ringTold.until = t + 1900; }
+    if (live && n > BAG.RECORD && !ringBeat) { ringBeat = true; SND.fx('win'); ringSay(`${n}! That beats twenty-one!`); ringTold.until = t + 1900; }
     if (!live) ringBeat = false;
     const start = `${press} to start.`;
     const text = !live ? `${ringTold.until > t ? ringTold.text + ' ' : ''}${ringRun.last || ringTold.until > t ? `${press} to go again.` : start}`

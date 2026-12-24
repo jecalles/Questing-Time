@@ -596,7 +596,8 @@ somebody who is playing. One person can play with the two of them, and so can si
   show when. It gets quicker as the count goes up. A clean kick settles the bag,
   and one that you only just get is harder for whoever is next. Your Prowess die
   gives you a little more room.
-- The record is Tibb and Orsa's forty-one. Beating it gets you their old bean bag,
+- The record is Tibb and Orsa's twenty-one. It was forty-one until 24 December, and Ash
+  found that a bit too long. Beating it gets you their old bean bag,
   and the College thinks better of you, once. Everybody who kicked in that run
   has beaten it.
 - Nobody is in charge of the bag, and players hear from each other only about once

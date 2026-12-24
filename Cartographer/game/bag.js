@@ -22,7 +22,7 @@
  */
 window.QT_BAG = (() => {
   'use strict';
-  const OVER = 9, RECORD = 41;
+  const OVER = 9, RECORD = 21;
   // Where everybody stands, in cells from the middle of the ring. A seat is a place in this list.
   const ROUND = [[-3, 0], [3, 0], [-2, 2], [2, -2], [-2, -2], [2, 2]];
   /** One ring, on one map. `use` is what world.js calls joining in, and `best` is what the panel says there is to beat. */

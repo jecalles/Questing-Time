@@ -122,7 +122,7 @@ window.QT_WORLD = (() => {
     saltthread: { name: 'A thread of salt', kind: 'keep', made: true,
       text: 'It was a line of salt across the doorway of the Abjuration library. You mended it, and it came up in one piece. It holds together, as long as you don\'t think about it too hard.' },
     sockbag: { name: 'Bean bag made from a sock', kind: 'keep', made: true,
-      text: 'Posy and Bess gave you this in the town square, for keeping it up for more than forty-one kicks. It\'s very well darned.' },
+      text: 'Posy and Bess gave you this in the town square, for keeping it up for more than twenty-one kicks. It\'s very well darned.' },
     beanbag: { name: 'Old bean bag', kind: 'keep', made: true,
       text: 'Tibb and Orsa gave you this for beating their record on the College quad. It isn\'t good for anything, and you wouldn\'t swap it.' },
     feastspoon: { name: 'Somebody else\'s spoon', kind: 'keep', made: true,
@@ -2086,7 +2086,7 @@ window.QT_WORLD = (() => {
   ];
 
   // The bean bag on the quad (bag.js, and beanBag in engine.js). `r` is how it went: { played, best, last, full }.
-  // The record is forty-one kicks, which is what Tibb has always said. Everything here is made up.
+  // The record is twenty-one kicks, which is what Tibb has always said. Everything here is made up.
   // The piano. `r` is { over, keys, men }, from the engine: how it went, how many keys still work, and the names of the other players.
   const haulJob = { haul: (S, api, r) => {
     const again = 'If you want to carry it, the piano and Barrow are in the yard by the Well.';
@@ -2125,18 +2125,18 @@ window.QT_WORLD = (() => {
     if (r.full) return [{ who: '', say: 'There are six people playing with the bean bag already. There isn\'t room for one more, but you can watch.' }];
     if (!r.played) return [];
     const n = r.best, first = !S.flags.bagPlayed; S.flags.bagPlayed = true;
-    if (n > 41 && !S.flags.bagWon) return [
+    if (n > 21 && !S.flags.bagWon) return [
       { do: (S2) => { S2.flags.bagWon = true; } },
-      { who: 'Tibb', say: `That was ${n} kicks! We only ever got to forty-one, and I think I counted some of those twice.`, made: true },
+      { who: 'Tibb', say: `That was ${n} kicks! We only ever got to twenty-one, and I think I counted some of those twice.`, made: true },
       { who: 'Orsa', say: `I counted too. It really was ${n}. That's the new record, and it's yours.` },
       { who: 'Tibb', say: 'You get to keep the old bean bag, then. It\'s a tradition. It starts today.' },
       { do: () => { api.give('beanbag'); api.shift('college', 1, 'You beat the bean bag record on the College quad.'); } },
       { who: '', say: 'Tibb gives you the old bean bag with both hands. There are more stitches in it than cloth.' },
     ];
-    return [{ who: 'Tibb', made: true, say: n > 41 ? `${n} kicks! You don't even look tired. I'm tired, and I was only counting.`
+    return [{ who: 'Tibb', made: true, say: n > 21 ? `${n} kicks! You don't even look tired. I'm tired, and I was only counting.`
       : first ? `${n === 0 ? 'That was no kicks' : `That was ${n} kicks`}. That's really good, for a first go.`
         : n < 10 ? `That was ${n} kicks. Everybody's bad at it until they're good at it. I'm still waiting.`
-          : n < 30 ? `That was ${n} kicks! We'd have been shouting by then. We shout at ten.`
+          : n < 16 ? `That was ${n} kicks! We'd have been shouting by then. We shout at ten.`
             : `That was ${n} kicks! You nearly got our record. I stopped breathing.` }];
   } };
   const playBag = { label: 'Can I play with the bean bag?', then: [
@@ -2150,18 +2150,18 @@ window.QT_WORLD = (() => {
     if (r.full) return [{ who: '', say: 'There are six people playing with the bean bag already. There isn\'t room for one more, but you can watch.' }];
     if (!r.played) return [];
     const n = r.best, first = !S.flags.bagPlayed; S.flags.bagPlayed = true;
-    if (n > 41 && !S.flags.sockWon) return [
+    if (n > 21 && !S.flags.sockWon) return [
       { do: (S2) => { S2.flags.sockWon = true; } },
-      { who: 'Posy', say: `That was ${n} kicks! Two students over at the College can only do forty-one, and they've told everybody about it.`, made: true },
+      { who: 'Posy', say: `That was ${n} kicks! Two students over at the College can only do twenty-one, and they've told everybody about it.`, made: true },
       { who: 'Bess', say: `I counted it too, and it was ${n}. You should have the bean bag. I'll make us another one. I've got plenty of socks.` },
       { do: () => api.give('sockbag') },
       { who: '', say: 'Bess gives you the bean bag. It\'s still warm from being kicked.' },
     ];
-    return [{ who: 'Posy', made: true, say: n > 41 ? `${n} kicks! People have stopped shopping to watch you.`
+    return [{ who: 'Posy', made: true, say: n > 21 ? `${n} kicks! People have stopped shopping to watch you.`
       : first ? `${n === 0 ? 'That was no kicks' : `That was ${n} kicks`}. That's fine for a first go. On my first go I kicked Bess.`
         : n < 10 ? `That was ${n} kicks. We can go again. The lamps don't need us until it gets dark.`
-          : n < 30 ? `That was ${n} kicks! That's a good one. Bess and I usually drop it before that.`
-            : `That was ${n} kicks! The best anybody's done at the College is forty-one. You nearly had them.` }];
+          : n < 16 ? `That was ${n} kicks! That's a good one. Bess and I usually drop it before that.`
+            : `That was ${n} kicks! The best anybody's done at the College is twenty-one. You nearly had them.` }];
   } };
   const playSquare = { label: 'Can I play with the bean bag?', then: [
     (S) => (S.flags.bagPlayed ? [] : [
@@ -3091,7 +3091,7 @@ window.QT_WORLD = (() => {
       shrug: 'I don\'t know about that. I only know about lamps.',
       about: {
         piano: { made: true, say: (S) => (S.flags.pianoDone ? ['You brought that piano right through the middle of our game! Bess won\'t let me count the kick that hit it. I think it was the best one.'] : ['If a piano\'s going to the College, it\'ll have to come through here. It can go round us. We\'re busy.']) },
-        college: { made: true, say: ['There are two students at the College who play with a bean bag too. They say their best is forty-one kicks. When they get past ten, you can hear them shouting from here.'] },
+        college: { made: true, say: ['There are two students at the College who play with a bean bag too. They say their best is twenty-one kicks. When they get past ten, you can hear them shouting from here.'] },
         board: { made: true, say: ['Our lamps are bright enough to read the Board by at night. That was meant to be a good thing. Now people stand there all night, reading it.'] },
         redline: { made: true, say: ['We only do the lamps on this side of the red brick. I asked Bess why, and she said that\'s as far as she wants to carry the ladder.'] },
       } },
@@ -3942,7 +3942,7 @@ window.QT_WORLD = (() => {
       } },
     { id: 'tibb', map: 'quad', x: 20, y: 11, dir: 1, name: 'Tibb', faction: 'college',
       look: { size: 'm', skin: '#e4b892', hair: '#5a3a28', top: '#4a6a9a', legs: '#4a6a9a', robe: true, hat: 'pointed', hatCol: '#4a6a9a', cut: 'tuft' },
-      talk: [(S) => (onPot(S, 'seen') ? sawAlby : S.flags['met:tibb'] ? [{ say: S.flags.bagWon ? `The record's ${S.flags.bagBest} kicks now, and it's yours. We've been practising. We're up to nine.` : 'We\'ve kept the bean bag up for forty-one kicks. That\'s our best. We had our eyes shut, though. When we opened them, it was four.' }, askOr([playBag])] : [
+      talk: [(S) => (onPot(S, 'seen') ? sawAlby : S.flags['met:tibb'] ? [{ say: S.flags.bagWon ? `The record's ${S.flags.bagBest} kicks now, and it's yours. We've been practising. We're up to nine.` : 'We\'ve kept the bean bag up for twenty-one kicks. That\'s our best. We had our eyes shut, though. When we opened them, it was four.' }, askOr([playBag])] : [
         { do: (S2) => { S2.flags['met:tibb'] = true; } },
         { say: 'Everybody else has gone home for the holidays. We live here. Do you want a go with the bean bag?', made: true }, askOr([playBag]),
       ])],
