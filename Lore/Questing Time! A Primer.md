@@ -15,7 +15,7 @@ floating freight trains, smelling faintly of bubblegum, governed by the
 College of Mages the way a person governs an ant colony next door. It
 has no walls; it fades out into farmland. Inside it, ringed by a road
 of red brick, is [the Red Line](../Lore/Places/The%20Red%20Line.md) — the Munchkin district, where the candy
-is a drug and five families run the trade. Outside it, [the Shire](../Lore/Places/Squishnestashire.md) of
+is a drug and five families run the trade. Outside it, [Squishnestashire](../Lore/Places/Squishnestashire.md) of
 farms and villages, a sharp forest full of things older than the city. See [Questing Time! Geography](../Lore/Questing%20Time!%20Geography.md).
 
 **Magic.** Three ways to do it. Sorcerers are born with it. Wizards
