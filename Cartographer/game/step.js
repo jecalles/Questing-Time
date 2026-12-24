@@ -30,13 +30,14 @@ window.QT_STEP = (() => {
   'use strict';
   const R = window.QT_RULES;
   const STATS = ['pro', 'con', 'int', 'wis', 'cha', 'ins'], CELLS = 9; // and numbers on a sheet
-  const NONE = 0, GONE = 13, WAIT = 99;
+  const NONE = 0, GONE = 19, WAIT = 99;
+  const WAYS = [null, { stat: 'int', resist: 'wis' }, { stat: 'pro', resist: 'con' }, { stat: 'cha', resist: 'ins' }]; // how somebody throws a spark: see WAYS in magic.js
   const ABSENT = 20000, DITHER = 45000, IMPATIENT = 25000; // ms: gone from the world; there, but not choosing; and not ready, when others are
 
   const whole = (n, most) => Number.isInteger(n) && n >= 0 && n <= most;
-  /** A sheet: who, the six dice as steps of the ladder, Health, and three yeses and noes. Who 0 is not a player. */
-  const sheet = (who, h) => [who, ...STATS.map((s) => R.LADDER.indexOf(s === 'pro' && h.giggle ? R.stepUp(h.dice.pro) : h.dice[s])), Math.min(3, h.health), (h.grace ? 1 : 0) + (h.armed ? 2 : 0) + (h.trickster ? 4 : 0)];
-  const sheetOk = (p) => p.length === CELLS && whole(p[0], 1e6) && p.slice(1, 7).every((n) => whole(n, 5)) && whole(p[7], 3) && whole(p[8], 7);
+  /** A sheet: who, the six dice as steps of the ladder, Health, and then some yeses and noes, and how they throw a spark, in one number. Who 0 is not a player. */
+  const sheet = (who, h) => [who, ...STATS.map((s) => R.LADDER.indexOf(s === 'pro' && h.giggle ? R.stepUp(h.dice.pro) : h.dice[s])), Math.min(3, h.health), (h.grace ? 1 : 0) + (h.armed ? 2 : 0) + (h.trickster ? 4 : 0) + (h.warded ? 8 : 0) + 16 * Math.max(0, h.spark ? WAYS.findIndex((w) => w && w.stat === h.spark.stat) : 0)];
+  const sheetOk = (p) => p.length === CELLS && whole(p[0], 1e6) && p.slice(1, 7).every((n) => whole(n, 5)) && whole(p[7], 3) && whole(p[8], 63);
   const cut = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
   /** Somebody else's claim, if it is one. */
   function clean(c, game) {
@@ -56,7 +57,7 @@ window.QT_STEP = (() => {
     return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
   /** The people on a flat list of sheets, before anything has happened to them. */
-  const people = (party) => cut(party, CELLS).map((p) => ({ who: p[0], dice: Object.fromEntries(STATS.map((s, i) => [s, R.LADDER[p[i + 1]]])), health: p[7], grace: !!(p[8] & 1), armed: !!(p[8] & 2), trickster: !!(p[8] & 4), used: {}, tokens: 0, gone: false }));
+  const people = (party) => cut(party, CELLS).map((p) => ({ who: p[0], dice: Object.fromEntries(STATS.map((s, i) => [s, R.LADDER[p[i + 1]]])), health: p[7], grace: !!(p[8] & 1), armed: !!(p[8] & 2), trickster: !!(p[8] & 4), warded: !!(p[8] & 8), spark: WAYS[p[8] >> 4], used: {}, tokens: 0, gone: false }));
 
   /**
    * One person's part in it, from gathering to the end.
@@ -139,5 +140,5 @@ window.QT_STEP = (() => {
   }
   /** Is there room for one more, among those who are gathering? */
   const room = (claims, game) => claims.map((k) => clean(k, game)).filter((c) => c && !c[2]).length < game.most;
-  return { STATS, CELLS, NONE, GONE, WAIT, whole, sheet, cut, clean, dice, people, together, room };
+  return { STATS, WAYS, CELLS, NONE, GONE, WAIT, whole, sheet, cut, clean, dice, people, together, room };
 })();

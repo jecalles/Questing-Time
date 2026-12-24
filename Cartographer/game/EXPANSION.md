@@ -956,6 +956,8 @@ karma, the sand, or how to become a god.
    built.*
 3. **Fighting side by side,** anywhere there is a fight. `arena.js` already runs one
    for two to four people with nobody in charge, so it grows to take other enemies.
+   ***Built, 24 December,*** *for the toadstools, the pirates, the goose and the taffy.
+   Sparks and wards work in any fight for more than one, the mixed one as well.*
 4. **Trading.** You offer, they offer, and both say yes. Things for a job, and
    keepsakes, can't be traded. The service keeps nothing, so it can't stop somebody
    who sets out to cheat. The game is among friends, and there is nothing to win.

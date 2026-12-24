@@ -28,7 +28,7 @@ There is no build step and nothing to install. These files make the page:
 | `save.js` | The one saved game, and filling in old ones. Checked by `tools/check-saves.mjs` | When a save gains something |
 | `here.js` | Asks who else is playing, and says where you are | Rarely |
 | `bag.js` | The bean bag, on the quad and in the town square, for one to six players in each. To put one somewhere else, add it to `PLACES`. Checked by `tools/check-bag.mjs` | Rarely |
-| `arena.js` | The rules of the mixed one, the group fight in Fillibus's arena, for two to four. How hard it is, is four numbers near the top. Checked by `tools/check-arena.mjs`, which also says how often people win | When it's too hard or too easy |
+| `arena.js` | The rules of any fight for two to four people: the mixed one, in Fillibus's arena, and the enemies in `sides` in `world.js`, wherever their fights are. How hard they are is the numbers near the top, and `tough` for one enemy. Checked by `tools/check-arena.mjs`, which also says how often people win | When it's too hard or too easy |
 | `table.js` | The rules of the Feast Week table on Bill's block, for one to six. The foods, and how hard each one is, are near the top. Checked by `tools/check-table.mjs`, which also says how often a plate gets sent | When it's too hard or too easy |
 | `company.js` | Setting out together: who is with whom, and what time it is for them. Nobody is in charge of it. Checked by `tools/check-company.mjs` | Rarely |
 | `step.js` | Doing something together, a round at a time: who is in it, who has chosen, and what everybody agrees happened. Nobody is in charge of it. `arena.js`, `haul.js` and `greater.js` are all played on it | Rarely |
@@ -207,6 +207,14 @@ Put what you can ask them in `asides` in `world.js`, under their id: a list of m
 choices, each with an `if`. They turn up under "Ask about...", and the person's own
 entry stays as it is.
 
+### Fighting side by side
+
+A fight in `world.js` is `{ battle: 'goose', win: [...], lose: [...] }`. If the enemy
+is in `sides`, and another player is on the same map, they can join in. Nothing in
+the job has to change: whoever has the job gets its `win` or `lose`, and somebody who
+only came to help gets `thanks`. To let people fight something else together, add it to
+`sides`, and to the end of `JOINT` in `engine.js`.
+
 ### Magic
 
 `magic` in `world.js` has the words for the six small spells. To give somebody, or
@@ -274,7 +282,7 @@ comes in, everybody else is told who, and where they are (`door` in `here.js`
 decides who counts as new). Nothing is
 shared but where you are, how you look, the name you typed, the last emote, what
 you last said, your last kick if you are playing with the bean bag (`bag.js`), what
-you have chosen if you are fighting the mixed one (`arena.js`), and what is on the
+you have chosen if you are doing something together, such as a fight (`step.js`), and what is on the
 plate if you are sitting at the Feast Week table (`table.js`).
 In the Claude artifact the page's own room does it. Anywhere else it is
 `api/here.mjs`, which `tools/serve.mjs` also runs, so two windows on a local copy

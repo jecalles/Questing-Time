@@ -810,6 +810,8 @@
     sees: () => seesInDark(),
     /** The night goes by, and mends nothing. */
     overnight() { S.clock = CHART.morning(S.clock); goIn(); drawMoonChip(); refreshHud(); },
+    /** Back on your feet, after losing a fight that was not yours. */
+    standUp() { S.health = Math.min(3, S.health); refreshHud(); },
     /** Wait for the evening, if it is not dark yet. */
     untilDark() { if (!CHART.isNight(S.clock)) S.clock = Math.floor(S.clock / 24) * 24 + 21; drawMoonChip(); refreshHud(); },
     /** Whose door you are facing, from the map's `doors`. */
@@ -1030,12 +1032,13 @@
       if (st.name) { dlg.hidden = true; await run(st.then(S, await nameIt(st.name)), npc); continue; }
       if (st.check) { dlg.hidden = true; const r = await check(st.check); await run(r.pass ? st.pass : st.fail, npc); continue; }
       if (st.look) { dlg.hidden = true; await run((await look(st.look)).map((text) => ({ who: '', say: text, src: st.look.src })), npc); continue; }
-      if (st.battle) { dlg.hidden = true; const r = await battle(st.battle); await run(r === 'win' ? st.win : st.lose, npc); continue; }
+      if (st.battle) { dlg.hidden = true; const r = await fight(st.battle); await run(r === 'win' ? st.win : st.lose, npc); continue; }
       if (st.sum) { dlg.hidden = true; const r = await wearDown(st.sum); await run(r === 'win' ? st.win : st.lose, npc); continue; }
       if (st.drink) { dlg.hidden = true; const r = await drinkOff(st.drink); await run(r === 'win' ? st.win : st.lose, npc); continue; }
       if (st.bag) { dlg.hidden = true; const r = await beanBag(); await run(st.bag(S, api, r), npc); continue; }
       if (st.table) { dlg.hidden = true; const r = await feastTable(); await run(st.table(S, api, r), npc); continue; }
       if (st.haul) { dlg.hidden = true; const r = await haul(); await run(st.haul(S, api, r), npc); continue; }
+      if (st.help) { dlg.hidden = true; const r = await bout(st.help); await run(W.helped(st.help)(S, api, r), npc); continue; }
       if (st.greater) { dlg.hidden = true; const r = await greater(); await run(st.greater(S, api, r), npc); continue; }
       if (st.bout) { dlg.hidden = true; const r = await bout(); await run(st.bout(S, api, r), npc); continue; }
       if (st.ask) { dlg.hidden = true; await askAbout(npc); dlg.hidden = false; continue; }
@@ -1090,6 +1093,11 @@
     return { logEl, tray, acts, boxes, log, read, play, pick, seen() { said = ''; } };
   }
 
+  /** A fight. If another player is about, they can join in; if nobody is, or you would sooner be alone, it is only you. */
+  async function fight(id) {
+    if (W.sides[id] && [...peers.values()].some((p) => p.m === S.map && (!p.b || waitingFor(p, id)))) { const r = await bout(id, true); if (r.over !== 'alone' && r.over !== 'full') return r.over === 'win' ? 'win' : 'lose'; }
+    return battle(id);
+  }
   async function battle(id) {
     const def = W.enemies[id], f = window.QT_RULES.fight(def, heroNow());
     bat = { f };
@@ -1191,15 +1199,20 @@
   let match = null; // { b, folk, until, news }
   const haulGame = HAUL.game(W.haul.stretches);
   // What two or more people can be doing together. Their claims say which, by its place in this list, so add to the end.
-  const JOINT = ['mixed', 'haul', 'greater'], gameOf = (kind) => ({ haul: haulGame, greater: GREATER.game }[JOINT[kind]] || null);
+  const JOINT = ['mixed', 'haul', 'greater', 'toadstools', 'pirates', 'goose', 'clog'], kits = {};
+  /** The rules of a fight for more than one: arena.js. */
+  const kitOf = (id) => (kits[id] = kits[id] || (id === 'mixed' ? ARENA.mixed(W.enemies) : ARENA.side(id, W.enemies[id], W.sides[id].tough)));
+  const gameOf = (kind) => ({ haul: haulGame, greater: GREATER.game }[JOINT[kind]] || kitOf(JOINT[kind]).game);
   /** Somebody's claim, with what it is about: { kind, c }, or null if it is not one. */
   function jointly(c) {
     const kind = Array.isArray(c) ? c[7] || 0 : -1; if (!JOINT[kind]) return null;
-    const got = kind ? STEP.clean(c.slice(0, 7), gameOf(kind)) : ARENA.clean(c.slice(0, 7)); return got && { kind, c: got };
+    const got = STEP.clean(c.slice(0, 7), gameOf(kind)); return got && { kind, c: got };
   }
   const claimsOf = (kind) => [...peers.values()].filter((p) => p.j && p.j.kind === kind).map((p) => p.j.c);
   /** Are they waiting for people to join them in this? */
   const waitingFor = (p, what) => !!p && !!p.j && JOINT[p.j.kind] === what && !p.j.c[2];
+  /** What you could join them in, where you are: one of JOINT, or nothing. */
+  const canJoin = (p) => { const what = p && p.j && !p.j.c[2] && p.m === S.map ? JOINT[p.j.kind] : ''; return what && (what !== 'haul' || S.quests.piano) ? what : ''; };
   function matchNews(t = performance.now()) { if (match) { match.b.hear(claimsOf(match.kind), t); if (match.news) match.news(); } }
   function matchTick(t) {
     if (!match) return;
@@ -1207,7 +1220,6 @@
     match.b.tick(t); if (match.news) match.news();
   }
   const FORMS = Object.keys(W.mixed.forms), LINGER = 25000;
-  const tricksOf = Object.fromEntries(FORMS.map((k) => [k, W.enemies[k].tricks]));
   const ownWay = (text) => text[0].toLowerCase() + text.slice(1);
 
   /** Whoever a number belongs to. Somebody who drops out keeps their name. */
@@ -1224,47 +1236,53 @@
         if (b.state()) return res('on'); if (b.full()) return res('full');
         const others = b.gathered(), ready = !!b.claim()[1], key = JSON.stringify([ready, others.map((c) => [c[0], c[1]])]); if (key === was) return; was = key;
         const slow = others.filter((c) => !c[1]).map((c) => person(c[0]).n), held2 = document.activeElement && acts.contains(document.activeElement);
+        const by = !others.length;
         list.replaceChildren(one('You', ready ? 'Ready' : 'Not ready yet', ready ? 'set' : ''), ...others.map((c) => one(person(c[0]).n, c[1] ? 'Ready' : 'Not ready yet', c[1] ? 'set' : '')), ...(others.length + 1 >= least ? [] : [one(spare, 'Ready', 'set')]));
-        note.textContent = !others.length ? X.alone : !ready ? X.when : slow.length ? `Waiting for ${listed(slow)}. If they take too long, you'll start without them.` : 'You\'re starting.';
-        acts.replaceChildren(h('button', { type: 'button', text: !others.length ? `Start with ${spare}` : ready ? 'I\'m not ready after all' : 'I\'m ready', onclick: () => { SND.fx('pick'); b.ready(!ready, performance.now()); show(); } }), h('button', { type: 'button', class: 'quiet', text: 'Leave', onclick: leave }));
+        note.textContent = by ? (X.side && !X.solo ? X.left : X.alone) : !ready ? X.when : slow.length ? `Waiting for ${listed(slow)}. If they take too long, you'll start without them.` : 'You\'re starting.';
+        acts.replaceChildren(...(by && X.side ? [] : [h('button', { type: 'button', text: by ? `Start with ${spare}` : ready ? 'I\'m not ready after all' : 'I\'m ready', onclick: () => { SND.fx('pick'); b.ready(!ready, performance.now()); show(); } })]), X.solo ? h('button', { type: 'button', class: by ? '' : 'quiet', text: 'Fight by yourself', onclick: () => res('alone') }) : h('button', { type: 'button', class: 'quiet', text: 'Leave', onclick: leave }));
         if (held2) refocus();
       };
       el.append(h('h2', { text: X.name }), h('p', { class: 'small', text: X.gather }), list, note, acts);
-      onClose(leave); own.news = show; show();
+      onClose(X.solo ? () => res('alone') : leave); own.news = show; show();
     });
     return { list, begun };
   }
 
-  function bout() {
-    const X = W.mixed, says = X.says;
-    if (S.map !== 'arena' || !ARENA.room(claimsOf(0))) return Promise.resolve({ over: 'full' });
+  /**
+   * A fight for more than one. `id` is 'mixed', or one of `sides` in world.js. `mine` is that it is your own fight, so you can have it by yourself.
+   * Gives back { over: 'win', 'lose', 'time', 'left', 'lost', 'full', 'alone' or '', stood, name }.
+   */
+  function bout(id = 'mixed', mine = false) {
+    const X = id === 'mixed' ? W.mixed : { ...W.group(id), solo: mine }, says = X.says, K = kitOf(id), kind = JOINT.indexOf(id), def = W.enemies[id], trick = (form, stat) => K.tricks(form).find((k) => k.stat === stat);
+    if ((id === 'mixed' && S.map !== 'arena') || !STEP.room(claimsOf(kind), K.game)) return Promise.resolve({ over: 'full' });
     const who = 1 + Math.floor(Math.random() * 999999), before = S.tokens;
-    const own = { kind: 0, b: null, until: 0, news: null, folk: new Map([[who, { n: S.name, look: myLook() }], [0, { n: X.jasper.name, look: W.npcs.find((n) => n.id === X.jasper.npc).look }]]) };
-    own.b = ARENA.bout({ mine: ARENA.sheet(who, heroNow()), jas: ARENA.sheet(0, X.jasper), tricks: tricksOf, tell: () => announce() });
+    const own = { kind, b: null, until: 0, news: null, folk: new Map([[who, { n: S.name, look: myLook() }], ...(X.jasper ? [[0, { n: X.jasper.name, look: W.npcs.find((n) => n.id === X.jasper.npc).look }]] : [])]) };
+    own.b = ARENA.bout(K, { mine: ARENA.sheet(who, heroNow()), spare: X.jasper ? ARENA.sheet(0, X.jasper) : null, tell: () => announce() });
     match = own; const { b, folk } = own;
     const person = whoIs(own);
     matchNews(); announce();
 
     return openPanel('battle bout', async (el, done, onClose) => {
       const end = (r) => {
-        own.news = null; if (r.over && r.over !== 'full') own.until = performance.now() + LINGER; else match = null;
+        own.news = null; if (r.over && r.over !== 'full' && r.over !== 'alone') own.until = performance.now() + LINGER; else match = null;
         S.giggle = false; bat = null; mode = 'world'; refreshHud(); done(r); announce();
       };
-      const { list, begun } = await gather(el, onClose, own, person, X, X.jasper.name, 2);
+      const { list, begun } = await gather(el, onClose, own, person, X, X.jasper ? X.jasper.name : '', X.jasper ? 2 : 1);
       if (begun !== 'on') return end({ over: begun });
+      if (b.state().men.length < 2) return end({ over: X.solo ? 'alone' : '' }); // everybody else left at the last moment
 
       // ---- the fight
       closer = null; own.news = null;
       const st0 = b.state(), me = b.me(), men = st0.men.map((m) => ({ ...person(m.who), who: m.who })), seed = st0.seed;
-      const view = { form: ARENA.form(seed, 0), was: null, turned: 0, health: st0.men.map((m) => m.health), gone: men.map(() => false), clicks: 0, end: st0.end, front: [], act: null, at: 0, on: -1 };
+      const view = { form: K.form(seed, 0), was: null, turned: 0, health: st0.men.map((m) => m.health), gone: men.map(() => false), clicks: 0, end: st0.end, front: [], act: null, at: 0, on: -1 };
       const name = (i) => men[i].n, fill = (pair, i, more = {}) => (Array.isArray(pair) ? pair[i === me ? 0 : 1] : pair).replace(/\{(\w)\}/g, (_, k) => (k === 'n' ? name(i) : more[k]));
       const them = (j) => (j === me ? 'you' : name(j)), whose = (i, s) => `${i === me ? 'Your' : `${name(i)}'s`} ${STAT[s]}`;
-      mode = 'battle'; bat = { many: true, f: { def: X, near: () => false, pz: -9, ez: 2, clicks: 0, end: 1 }, men, view, me };
+      mode = 'battle'; bat = { many: true, side: !!X.side, f: { def: X.side ? def : X, near: () => false, pz: -9, ez: X.side ? def.zone : 2, clicks: 0, end: 1 }, men, view, me };
       soundScene(); announce(); SND.fx(W.enemies[view.form].fx.start);
       const what = h('div', { class: 'foe' }), bar = h('div', { class: 'bar' }, h('i')), rule = h('p', { class: 'small' }), f = { hero: { health: S.health, tokens: S.tokens } };
       const folkRow = (tell) => list.replaceChildren(...men.map((m, i) => one(i === me ? 'You' : m.n, view.gone[i] ? 'Left' : `${HEALTH[view.health[i]]}${tell && tell(i) ? `. ${tell(i)}` : ''}`, `${view.gone[i] || view.health[i] >= 4 ? 'out' : ''}${tell && tell(i, true) ? ' set' : ''}`)));
       const draw = () => {
-        const F = X.forms[view.form]; what.replaceChildren(h('span', { text: view.won ? X.name : `${X.name}: ${F.is}` }), view.won ? '' : h('small', { text: `Next round: ${X.forms[ARENA.form(seed, view.round + 1)].is}` }));
+        const F = X.forms[view.form]; what.replaceChildren(h('span', { text: X.side ? `${X.name}: ${X.states[Math.min(X.states.length - 1, Math.floor((view.clicks / view.end) * (X.states.length - 1)))]}` : view.won ? X.name : `${X.name}: ${F.is}` }), view.won || X.side ? '' : h('small', { text: `Next round: ${X.forms[K.form(seed, view.round + 1)].is}` }));
         bar.firstChild.style.width = `${100 - (view.clicks / view.end) * 100}%`; rule.textContent = view.won ? '' : F.rule; refreshHud();
       };
       view.round = 0;
@@ -1273,17 +1291,19 @@
 
       /** One thing that happened, as fightTable shows it. */
       function told(e) {
-        const { i, j } = e, r = e.roll, F = X.forms[e.form], t = e.stat && tricksOf[e.form].find((k) => k.stat === e.stat), out = {};
-        if (r) out.roll = r.foe === 'pro' ? { la: `Its ${STAT.pro}`, na: r.foeDie, a: r.a, lb: whose(j, r.stat), nb: r.die, b: r.b } : { la: whose(i, r.stat), na: r.die, a: r.a, dc: r.dc, ...(r.b ? { lb: `Its ${STAT.con}`, nb: r.foeDie, b: r.b } : {}) };
-        if (e.k === 'hit') out.say = fill(e.n ? says.hit : says.miss, i, { x: e.n ? F.hit : F.miss });
+        const { i, j } = e, r = e.roll, F = X.forms[e.form], t = e.stat && trick(e.form, e.stat), its = X.its || 'Its', out = {};
+        if (r) out.roll = r.foe === 'pro' ? { la: `${its} ${STAT.pro}`, na: r.foeDie, a: r.a, lb: whose(j, r.stat), nb: r.die, b: r.b } : { la: whose(i, r.stat), na: r.die, a: r.a, dc: r.dc, ...(r.b ? { lb: `${its} ${STAT[r.foe]}`, nb: r.foeDie, b: r.b } : {}) };
+        if (e.k === 'hit' || e.k === 'spark') out.say = fill(e.k === 'hit' ? (e.n ? says.hit : says.miss) : e.n ? says.spark : says.fizz, i, { x: e.n ? F.hit : F.miss });
         else if (e.k === 'trick') {
-          const g = t.effect, gains = [e.n ? X.gains.clicks : '', g.dazed ? X.gains.dazed[g.dazed] : '', g.edge ? X.gains.edge : '', g.shield ? X.gains.shield : ''].filter(Boolean).join(' ');
+          const g = t.effect, gains = [e.n ? X.gains.clicks : '', g.dazed ? X.gains.dazed[g.dazed] : '', g.edge ? X.gains.edge : '', g.shield ? X.gains.shield : '', g.footing ? X.gains.footing : ''].filter(Boolean).join(' ');
           out.say = i === me ? (e.ok ? `${t.pass} ${gains}` : t.fail) : `${fill(e.ok ? says.works : says.fails, i, { t: ownWay(t.label) })}${e.ok ? ` ${gains}` : ''}`;
         } else if (e.k === 'shout') out.say = fill(e.ok ? says.shout : says.hush, i);
         else if (e.k === 'help') out.say = fill(!e.ok ? says.fumble : e.down ? says.raise : says.mend, i, { o: them(j) });
         else if (e.k === 'swing') out.say = e.fell ? (men[j].who ? fill(says.down, j, { o: name(j) }) : says.jasper) : fill(e.n ? says.swing : says.dodge, j, { o: name(j) }) + (e.n ? ` ${HEALTH[e.after.health[j]]}.` : '');
+        else if (X.side && (e.k === 'dazed' || e.k === 'trip')) out.say = X[e.k][view.round % X[e.k].length];
+        else if (e.k === 'drop') out.say = X.drop;
         else out.say = Array.isArray(says[e.k]) ? fill(says[e.k], i) : says[e.k];
-        out.hit = (e.k === 'hit' || e.k === 'trick') && e.n > 0; out.hurt = e.k === 'swing' && e.n > 0;
+        out.hit = (e.k === 'hit' || e.k === 'spark' || e.k === 'trick') && e.n > 0; out.hurt = e.k === 'swing' && e.n > 0;
         return out;
       }
       const cry = () => SND.fx(W.enemies[view.form].fx.turn);
@@ -1307,30 +1327,33 @@
         const rounds = b.rounds();
         if (shown < rounds.length) {
           if (rounds.length - shown > 1) shown = rounds.length - 1; // they went on without us. Only the last one matters
-          const r = rounds[shown]; view.round = r.round; view.form = ARENA.form(seed, r.round); draw();
+          const r = rounds[shown]; view.round = r.round; view.form = K.form(seed, r.round); draw();
           await show(r); shown += 1;
           if (r.over) out = r.over; else if (b.left()) out = 'lost';
           continue;
         }
         if (b.left()) { out = 'lost'; break; }
         // What it is now, and what to do about it.
-        const st = b.state(), now2 = ARENA.now(st); if (shown) await T.read(0.4);
+        const st = b.state(), now2 = K.now(st); if (shown) await T.read(0.4);
         if (now2 !== view.form) { view.was = view.form; view.turned = performance.now(); }
         view.form = now2; view.round = st.round; view.front = []; view.health = st.men.map((m) => m.health); view.gone = st.men.map((m) => m.gone); view.clicks = st.clicks; view.end = st.end;
-        draw(); T.tray.hidden = true; if (shown) { T.log(says.turns[now2]); cry(); }
+        draw(); T.tray.hidden = true; if (shown && !X.side) { T.log(says.turns[now2]); cry(); }
         const act = await decide(st);
-        if (act === 'left') { b.choose(ARENA.GONE, performance.now()); S.health = Math.min(3, S.health); return end({ over: 'left' }); }
+        if (act === 'left') { b.choose(ARENA.GONE, performance.now()); S.health = Math.min(3, S.health); return end({ over: 'left', name: other() }); }
       }
       await T.read();
       view.won = out === 'win'; draw(); T.tray.hidden = true; T.log(says[out]); SND.fx(out === 'win' ? 'win' : out === 'lose' ? 'lose' : 'back');
       if (out !== 'lose') S.health = Math.min(3, S.health); // you can walk away from it
       await T.pick([{ id: 'ok', label: 'Continue' }]);
-      return end({ over: out, stood: st0.men.some((m) => !m.who) });
+      return end({ over: out, stood: st0.men.some((m) => !m.who), name: other() });
+
+      /** Who you were fighting beside, or the first of them. */
+      function other() { const i = men.findIndex((m, k) => k !== me); return i < 0 ? '' : name(i); }
 
       /** Choose, and then wait for everybody else. It ends when the round has happened, whoever that was up to. */
       function decide(st) {
-        const doing = (a) => (a === ARENA.WAIT ? '' : a === ARENA.HIT ? 'Attacking' : a === ARENA.FRONT ? 'In front' : a === ARENA.SHOUT ? 'Shouting' : a >= ARENA.TRICK && a < ARENA.HELP ? tricksOf[view.form].find((t) => t.stat === ARENA.TRY[a - ARENA.TRICK]).label : a >= ARENA.HELP && a < ARENA.SHOUT && men[a - ARENA.HELP] ? `Helping ${them(a - ARENA.HELP)}` : 'Leaving');
-        const mine = st.men[me], can2 = ARENA.options(st, me, tricksOf), num = rounds();
+        const doing = (a) => (a === ARENA.WAIT ? '' : a === ARENA.HIT ? 'Attacking' : a === ARENA.FRONT ? 'In front' : a === ARENA.SHOUT ? 'Shouting' : a >= ARENA.TRICK && a < ARENA.HELP ? trick(view.form, ARENA.TRY[a - ARENA.TRICK]).label : a === ARENA.SPARK ? 'Throwing a spark' : a >= ARENA.HELP && a < ARENA.SHOUT && men[a - ARENA.HELP] ? `Helping ${them(a - ARENA.HELP)}` : 'Leaving');
+        const mine = st.men[me], can2 = K.options(st, me), num = rounds();
         function rounds() { return b.rounds().length; }
         return new Promise((res) => {
           let was = '', nagged = false, over = false; const from = performance.now();
@@ -1347,14 +1370,15 @@
           }
           const ask = async () => {
             const foe = st.con[view.form], hand = mine.dice.int > mine.dice.pro ? 'int' : 'pro', plus = st.edge >= st.round ? ' You have advantage.' : '';
-            const help = can2.filter((a) => a >= ARENA.HELP && a < ARENA.SHOUT).map((a) => { const j = a - ARENA.HELP; return { id: a, label: st.men[j].health >= 4 ? `Help ${name(j)} up` : `Bandage ${name(j)}`, hint: `Wisdom d${mine.dice.wis}, DC ${ARENA.help}` }; });
-            const ideas = can2.filter((a) => a >= ARENA.TRICK && a < ARENA.HELP).map((a) => { const t = tricksOf[view.form].find((k) => k.stat === ARENA.TRY[a - ARENA.TRICK]), g = t.effect; return { id: a, label: t.label, hint: `${STAT[t.stat]} d${mine.dice[t.stat]}, DC ${ARENA.dcOf(t)}. ${[g.clicks ? X.gains.clicks : '', g.dazed ? X.gains.dazed[g.dazed] : '', g.edge ? X.gains.edge : '', g.shield ? X.gains.shield : ''].filter(Boolean).join(' ')}` }; });
+            const help = can2.filter((a) => a >= ARENA.HELP && a < ARENA.SHOUT).map((a) => { const j = a - ARENA.HELP; return { id: a, label: st.men[j].health >= 4 ? `Help ${name(j)} up` : `Bandage ${name(j)}`, hint: `Wisdom d${mine.dice.wis}, DC ${K.help}` }; });
+            const ideas = can2.filter((a) => a >= ARENA.TRICK && a < ARENA.HELP).map((a) => { const t = trick(view.form, ARENA.TRY[a - ARENA.TRICK]), g = t.effect; return { id: a, label: t.label, hint: `${STAT[t.stat]} d${mine.dice[t.stat]}, DC ${K.dcOf(t)}. ${[g.clicks ? X.gains.clicks : '', g.dazed ? X.gains.dazed[g.dazed] : '', g.edge ? X.gains.edge : '', g.shield ? X.gains.shield : '', g.footing ? X.gains.footing : ''].filter(Boolean).join(' ')}` }; });
             const back = { id: 'back', label: 'Never mind', quiet: true };
             for (;;) {
-              let a = await T.pick(can2.includes(ARENA.SHOUT) ? [{ id: ARENA.SHOUT, label: 'Shout to the others', hint: `Charisma d${mine.dice.cha}, DC ${ARENA.dc}. If it works, everybody attacks with advantage this round.` }, { id: 'left', label: 'Leave the fight', quiet: true }] : [
-                { id: ARENA.HIT, label: 'Attack', hint: `${STAT[hand]} d${mine.dice[hand]} against its ${STAT.con} d${foe}.${plus}` },
-                view.form !== 'pebble' && { id: ARENA.FRONT, label: 'Stand in front', hint: view.form === 'draught' ? 'You defend with advantage, but it goes round you.' : 'It attacks you before anybody else, and you defend with advantage.' },
-                ideas.length && { id: 'try', label: 'Try something', hint: 'It uses one of your other dice.' },
+              let a = await T.pick(can2.includes(ARENA.SHOUT) ? [{ id: ARENA.SHOUT, label: 'Shout to the others', hint: `Charisma d${mine.dice.cha}, DC ${K.dc}. If it works, everybody attacks with advantage this round.` }, { id: 'left', label: 'Leave the fight', quiet: true }] : [
+                { id: ARENA.HIT, label: 'Attack', hint: `${STAT[hand]} d${mine.dice[hand]} against ${(X.its || 'Its').toLowerCase()} ${STAT.con} d${foe}.${K.what(view.form).swarm && !st.footing ? ` They\'re in your way, so you have disadvantage.` : ''}${plus}` },
+                can2.includes(ARENA.SPARK) && { id: ARENA.SPARK, label: 'Throw a spark', hint: `${STAT[mine.spark.stat]} d${mine.dice[mine.spark.stat]} against ${(X.its || 'Its').toLowerCase()} ${STAT[mine.spark.resist]} d${K.foe(st, view.form, mine.spark.resist)}.${plus} You can do it ${mine.used.spark ? 'once more' : 'twice'}.` },
+                view.form !== 'pebble' && { id: ARENA.FRONT, label: 'Stand in front', hint: K.what(view.form).round ? 'You defend with advantage, but it goes round you.' : K.what(view.form).swarm ? 'You defend with advantage, but they attack everybody anyway.' : `${X.plural ? 'They attack' : 'It attacks'} you before anybody else, and you defend with advantage.` },
+                ideas.length && { id: 'try', label: 'Try something', hint: 'You can use one of your other dice.' },
                 ...(help.length > 1 ? [{ id: 'help', label: 'Help somebody', hint: 'Bandage them, or help them up.' }] : help), { id: 'left', label: 'Leave the fight', quiet: true }].filter(Boolean));
               if (over) return;
               if (a === 'try' || a === 'help') { el.classList.add('ideas'); a = await T.pick([...(a === 'try' ? ideas : help), back]); el.classList.remove('ideas'); }
@@ -1376,11 +1400,12 @@
     drawFight(ctx, bat.f, t, { VW, VH, floor, hour: S.clock % 24, weather: weatherNow(), hero: men[me].look }); // the room. Whoever it draws is out of sight
     const ground = Math.max(56, Math.round(floor * 0.84)), big = ground > 112 && (men.length < 4 || VW > 250) ? 2 : 1, now = performance.now(), since = now - view.at, busy2 = view.act && since < 420 && !reduced;
     const turn = view.was && !reduced ? (now - view.turned) / 700 : 1, form = turn < 1 && Math.floor(turn * 9) % 2 === 0 ? view.was : view.form;
-    const lunge = view.act === 'swing' && since < 900, a = art[form + (lunge ? 'lunge' : '')] || art[form], w = a.width * big, tall = a.height * big;
+    const lunge = view.act === 'swing' && since < 900, sides = bat.side; Object.assign(bat.f, { clicks: view.clicks, end: view.end, ez: sides ? bat.f.def.zone - (lunge && !reduced ? 0.3 * Math.sin(Math.min(1, since / 420) * Math.PI) : 0) : 2 });
+    const a = sides ? { width: 48, height: 48 } : art[form + (lunge ? 'lunge' : '')] || art[form], w = a.width * big, tall = a.height * big;
     const fx = Math.round(VW * 0.8 - w / 2 + Math.sin(T / 420) * 2 - (lunge && busy2 ? 10 * Math.sin((since / 420) * Math.PI) : 0) + (busy2 && view.act === 'hit' ? (Math.floor(since / 50) % 2 ? 4 : -2) : 0));
-    if (view.won) FORMS.forEach((k, i) => { const n = art[k], x = VW * 0.55 + i * Math.min(28, VW * 0.11), y = ground - 18 + (i % 2) * 6 - Math.abs(Math.sin(T / 240 + i)) * 2; ctx.drawImage(n, Math.round(x), Math.round(y), n.width >> 1, n.height >> 1); }); // itself again, all four of it
+    if (sides) { /* drawFight has drawn it, in its own place */ } else if (view.won) FORMS.forEach((k, i) => { const n = art[k], x = VW * 0.55 + i * Math.min(28, VW * 0.11), y = ground - 18 + (i % 2) * 6 - Math.abs(Math.sin(T / 240 + i)) * 2; ctx.drawImage(n, Math.round(x), Math.round(y), n.width >> 1, n.height >> 1); }); // itself again, all four of it
     else ctx.drawImage(a, Math.min(VW - w, fx), ground - tall + 8 * big, w, tall);
-    const gap = Math.min(38, (VW * 0.8 - w / 2 - 26) / men.length);
+    const gap = Math.min(38, ((sides ? VW * 0.55 : VW * 0.8 - w / 2) - 26) / men.length);
     men.forEach((m, i) => {
       if (view.gone[i]) return;
       const down = view.health[i] >= 4, front = view.front.includes(i), hurt = busy2 && view.act === 'hurt' && view.on === i;
@@ -1967,7 +1992,7 @@
     try {
       showFace(p ? heroLook(p.r, p.o, false) : null);
       dlgWho.textContent = p ? p.n : ''; dlgWho.hidden = !p; dlgText.textContent = mine ? 'You\'ve set out together.' : p ? 'Somebody else who is playing.' : some ? 'Everybody here can see you.' : `You've set out with ${listed(troop.men().map(mateName))}.`;
-      const o = await choose([...(p ? [] : mates.map((q) => ({ label: `Go to ${q.n} (${W.maps[q.m].name})`, go: q.u[0] }))), ...(p && p.g && BAG.PLACES[S.map] ? [{ label: 'Join in with the bean bag', join: BAG.PLACES[S.map].use }] : []), ...(waitingFor(p, 'mixed') && S.map === 'arena' ? [{ label: `Fight the mixed one with ${p.n}`, join: 'mixed' }] : []), ...(waitingFor(p, 'haul') && S.quests.piano ? [{ label: `Carry the piano with ${p.n}`, join: 'haul' }] : []), ...(waitingFor(p, 'greater') ? [{ label: `Draw the other half of the rune with ${p.n}`, join: 'plugjoin' }] : []), ...(p && p.plate && S.map === 'block' ? [{ label: 'Sit down at the table', join: 'feasttable' }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...(p && p.u && !p.quiet && !mine ? [{ label: 'Set out together', ask: true }] : []), ...(!some ? [] : EMOTES).map(([kind, label]) => ({ kind, label })),
+      const o = await choose([...(p ? [] : mates.map((q) => ({ label: `Go to ${q.n} (${W.maps[q.m].name})`, go: q.u[0] }))), ...(p && p.g && BAG.PLACES[S.map] ? [{ label: 'Join in with the bean bag', join: BAG.PLACES[S.map].use }] : []), ...(canJoin(p) ? [{ label: W.joins[canJoin(p)].label.replace('{n}', p.n), join: canJoin(p) }] : []), ...(p && p.plate && S.map === 'block' ? [{ label: 'Sit down at the table', join: 'feasttable' }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...(p && p.u && !p.quiet && !mine ? [{ label: 'Set out together', ask: true }] : []), ...(!some ? [] : EMOTES).map(([kind, label]) => ({ kind, label })),
         ...(p ? [{ label: p.quiet ? 'Listen to them again' : 'Stop listening to them', hush: true }] : []), ...(mine || (!p && troop.band() && troop.men().length) ? [{ label: troop.men().length > 1 ? 'Leave the others, and go your own way' : 'Go your own way', part: true }] : []), { label: 'Never mind' }]);
       go = o.go; if (o.ask) { troop.invite(p.u[0], performance.now()); toast(`You've asked ${p.n} to set out with you.`); }
       if (o.part) { const n = listed(troop.men().map(mateName)); troop.part(performance.now()); toast(`You and ${n} have gone your own ways. It's still ${dayAt(S.clock)}, for you.`); }
@@ -1977,7 +2002,8 @@
     } finally { dlg.hidden = true; focusBox = null; busy = false; announce(); }
     if (talk) return chat(p.id);
     if (go) return follow(go);
-    if (join) script(W.uses[join], W.npcs.find((n) => n.id === { beanbag: 'tibb', squarebag: 'posy', mixed: 'fillibus', haul: 'barrow' }[join]));
+    if (join && W.sides[join]) return script([{ help: join }]);
+    if (join) script(W.uses[join === 'greater' ? 'plugjoin' : join], W.npcs.find((n) => n.id === { beanbag: 'tibb', squarebag: 'posy', mixed: 'fillibus', haul: 'barrow' }[join]));
   }
   // ------------------------------------------------------ setting out together
   // company.js knows who is in it, and what time it is. This part asks you, tells you, and takes you after them.
@@ -2151,6 +2177,7 @@
       const words = (Array.isArray(q.w) ? q.w.slice(-3) : []).filter((k) => Array.isArray(k) && Number.isInteger(k[0])).map(([n, s]) => [n, HERE.plain(s)]).filter(([, s]) => s);
       next.wn = words.map(([n]) => n);
       peers.set(id, next); if (next.u) names.set(next.u[0], next.n); if (old && next.u && old.m !== next.m) moved.push([next, old.m]);
+      if (S && old && !match && canJoin(next) && !canJoin(old) && !next.quiet) { SND.fx('joined'); toast(`${W.joins[canJoin(next)].news.replace('{n}', next.n)} Walk up to them if you want to help.`); }
       if (old && !next.quiet && S) for (const [n, text] of words) if (!old.wn.includes(n)) heard(id, next, text); // whatever they said before you came is over
     }
     if (chatting && chatting !== 'table' && !(peers.has(chatting) && inEar(peers.get(chatting)))) { if (!chatBox.dataset.gone) { chatBox.dataset.gone = 1; chatNote('', `${$('#chat-who').textContent} has walked off.`); } } else delete chatBox.dataset.gone;

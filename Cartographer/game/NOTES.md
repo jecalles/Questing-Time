@@ -90,6 +90,8 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
 - The greater light rune on the smooth stone in the quad, what it looks like, and that two
   people draw half each. That a serious working is countersigned is canon. Penny's prize
   for Handwriting is made up too.
+- What the toadstools, the pirates, the goose and the taffy do when more than one person
+  fights them. Their dice are the same as before.
 - The six small spells, what they do, who teaches them, and what a clause does. That
   there are three ways to do magic, what each one rolls, which schools suit it, and what
   the moon's sign does to a cast are the table's own rules. That the Red Lady will be

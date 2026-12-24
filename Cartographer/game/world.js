@@ -439,6 +439,7 @@ window.QT_WORLD = (() => {
       works: ['', '{n} tries to {t}, and it works.'], fails: ['', '{n} tries to {t}, but it doesn\'t work.'],
       through: ['You attack the water, and go straight through it. It takes two of you at once.', '{n} attacks the water, and goes straight through it. It takes two people at once.'],
       hit: ['You hit the mixed one, {x}', '{n} hits the mixed one, {x}'], miss: ['You swing at the mixed one, {x}', '{n} swings at the mixed one, {x}'],
+      spark: ['You throw a spark at the mixed one, {x}', '{n} throws a spark at the mixed one, {x}'], fizz: ['You throw a spark at the mixed one, but it goes out on the way.', '{n} throws a spark at the mixed one, but it goes out on the way.'],
       raise: ['You help {o} to stand up again.', '{n} helps {o} to stand up again.'], mend: ['You bandage {o}, and it helps.', '{n} bandages {o}, and it helps.'],
       fumble: ['You try to help {o}, but there isn\'t time.', '{n} tries to help {o}, but there isn\'t time.'],
       dazed: 'The mixed one loses its turn. It\'s trying to remember which one it is.',
@@ -452,6 +453,59 @@ window.QT_WORLD = (() => {
       lost: 'The others have finished the round without you, because they hadn\'t heard from you for a while.',
     },
     gains: { clicks: 'Harms it.', edge: 'Everybody attacks with advantage for two rounds.', shield: 'Everybody defends with advantage for two rounds.', dazed: ['', 'It loses a turn.', 'It loses two turns.'] },
+  };
+
+  /*
+   * Fighting side by side. Any enemy with an entry here can be fought by two to four people at once, wherever its fight is.
+   * arena.js has the rules, and the enemy keeps its own dice. `them` is what to call it in the middle of a sentence, and `rule` is
+   * its rule for a group. `tough` is how much more of it there is than there would be. `thanks` is for somebody who only came to help. Everything else is made from the enemy's own entry, below.
+   */
+  const sides = {
+    toadstools: { them: 'the toadstools', plural: true, rule: 'They attack everybody, every round. They\'re all round your feet, so it\'s hard to hit them until somebody finds their root.', where: 'the Hamlet Tavern',
+      footing: 'They stop getting in everybody\'s way.', hit: ['You flatten some toadstools.', '{n} flattens some toadstools.'], miss: ['You kick out at the toadstools, and hit the floor.', '{n} kicks out at the toadstools, and hits the floor.'],
+      thanks: 'Matthew Barley shakes your hand, and gives you forty copper for your trouble. "That\'s the first time anybody\'s come in here to help with the floor", he says.' },
+    pirates: { them: 'the pirates', plural: true, rule: 'There are three of them, so they attack more people than most things would.', where: 'the night train',
+      hit: ['You knock one of the pirates sideways.', '{n} knocks one of the pirates sideways.'], miss: ['You swing at a pirate, and he isn\'t there.', '{n} swings at a pirate, and he isn\'t there.'],
+      thanks: 'The train gets back to the depot at dawn. Phineas counts forty copper into your hand, and then he counts the cars.' },
+    goose: { them: 'the goose', rule: 'It\'s very hard to hurt. It isn\'t seeing straight, so now and then it attacks something that isn\'t there.', where: 'the Last Farm',
+      hit: ['You hit the goose, and some feathers come off.', '{n} hits the goose, and some feathers come off.'], miss: ['You hit the goose, and it doesn\'t notice.', '{n} hits the goose, and it doesn\'t notice.'],
+      thanks: 'The farmer gives you forty copper, and a long look. "You did that for nothing?" he says. "Well, now you didn\'t."' },
+    clog: { them: 'the taffy', tough: 2.8, rule: 'Every time somebody harms it, it stretches thinner, and gets easier to hurt.', where: 'the sewer under the Tanners',
+      hit: ['You pull a long piece off the taffy.', '{n} pulls a long piece off the taffy.'], miss: ['You hit the taffy, and it lets go of you slowly.', '{n} hits the taffy, and it lets go again slowly.'],
+      thanks: 'As the taffy floats away, forty copper and a spoon come loose from it. You leave the spoon.' },
+  };
+  /** Everything the group fight says, for one of those, in the same shape as `mixed`. */
+  const group = (id) => {
+    const def = enemies[id], s = sides[id], The = s.them[0].toUpperCase() + s.them.slice(1), v = (one, many) => (s.plural ? many : one), it = v('it', 'them'), M = mixed.says;
+    return {
+      made: true, side: true, name: def.name, them: s.them, its: v('Its', 'Their'), states: def.states, plural: !!s.plural, when: 'The fight starts when everybody is ready.',
+      gather: `You're about to fight ${s.them}. Everybody chooses what to do at the same time, and then the round happens. The more people there are, the harder ${s.them} ${v('is', 'are')} to beat.`,
+      alone: 'There\'s somebody else here who could help you. They can join in if they walk up to you, or you can fight by yourself.', left: 'Whoever you came to help has gone.',
+      forms: { [id]: { rule: s.rule } }, dazed: def.dazedLines, trip: def.trip ? def.trip.lines : [], drop: def.drop ? def.drop.text : '',
+      says: { ...M, first: `${The} ${v('looks', 'look')} at each of you in turn, and ${v('doesn\'t seem', 'don\'t seem')} worried.`, hit: s.hit, miss: s.miss,
+        spark: [`You throw a spark, and it hits ${s.them}.`, `{n} throws a spark, and it hits ${s.them}.`], fizz: [`You throw a spark at ${s.them}, and it goes out on the way.`, `{n} throws a spark at ${s.them}, and it goes out on the way.`],
+        swing: [`${The} ${v('hits', 'hit')} you.`, `${The} ${v('hits', 'hit')} {o}.`], dodge: [`${The} ${v('attacks', 'attack')} you, and ${v('misses', 'miss')}.`, `${The} ${v('attacks', 'attack')} {o}, and ${v('misses', 'miss')}.`],
+        down: [`${The} ${v('knocks', 'knock')} you down. Somebody has to help you up.`, `${The} ${v('knocks', 'knock')} {o} down. Somebody has to help them up.`],
+        win: `${The} ${v('has', 'have')} had enough. You've won.`, time: `Everybody has to stop and get their breath back. ${The} ${v('doesn\'t', 'don\'t')}. You've lost.` },
+      gains: { ...mixed.gains, clicks: `Harms ${it}.`, footing: s.footing || '', dazed: ['', `${v('It loses', 'They lose')} a turn.`, `${v('It loses', 'They lose')} two turns.`] },
+    };
+  };
+  /** What happens to somebody who only came to help. `r` is { over, name }, from the engine, and `name` is whose fight it was. */
+  const helped = (id) => (S, api, r) => {
+    const s = sides[id];
+    if (!r.over || r.over === 'alone') return [];
+    if (r.over === 'full') return [{ who: '', say: 'There are already four people in that fight. There isn\'t room for anybody else.', made: true }];
+    if (r.over === 'left') return [{ who: '', say: `You leave the fight, and the others go on without you.`, made: true }];
+    if (r.over !== 'win') return [{ do: () => { api.standUp(); } }, { who: '', say: `You and ${r.name} have lost. When you've got your breath back, you help each other out of there.`, made: true }];
+    if (S.flags[`helped:${id}`] === today(S)) return [{ who: '', say: `You've helped ${r.name} to beat ${s.them}. You've already been thanked for that once today, so nobody makes a fuss.`, made: true }];
+    return [{ do: () => { S.flags[`helped:${id}`] = today(S); api.earn(40); } }, { who: '', say: s.thanks, made: true }];
+  };
+
+  // What you hear when another player near you is waiting for somebody to join them, and what you can say to it. {n} is who.
+  const joins = {
+    mixed: { news: '{n} is about to fight the mixed one.', label: 'Fight the mixed one with {n}' }, haul: { news: '{n} is about to carry a piano.', label: 'Carry the piano with {n}' },
+    greater: { news: '{n} is about to draw a greater rune, and it takes two.', label: 'Draw the other half of the rune with {n}' },
+    ...Object.fromEntries(Object.entries(sides).map(([id, s]) => [id, { news: `{n} is about to fight ${s.them}.`, label: `Fight ${s.them} with {n}` }])),
   };
 
   // The greater light rune, on the smooth stone in the quad. greater.js has the rules, and rune.js the shapes. The first of two is when it was you.
@@ -6900,5 +6954,5 @@ window.QT_WORLD = (() => {
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, sides, group, helped, joins, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
 })();
