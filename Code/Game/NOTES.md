@@ -2,7 +2,8 @@
 
 What the game took from the vault, what it made up, and what the rules left it
 to decide. For the GM: anything here is John's to keep, rewrite or strike.
-Every entry in `world.js` says which it is, with `src:` or `made: true`.
+Every entry in `world.js` says which it is, with `src:` or `made: true`. The Heart
+has a third mark, `heart:`, and [a list of its own](#the-heart).
 
 ## From the vault
 
@@ -146,6 +147,34 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
 - Minnow, the picture cards ("Twelve Things Seen from the Train", and a thirteenth), and
   a card in every packet of the General Store's boiled sweets. The sweets are from the
   game as well.
+
+## The Heart
+
+The campaign before this one, and none of it is in the vault. Bob and Iter coming up through
+the UKaves, from the Heart, is from Ash. What is upstairs is still John's: if the caves go somewhere
+else, the hole past Osric's rope (`deepdown`) is the only thing that joins the two.
+
+**From the book, *The Drowning Heart*, or from the recordings:** the drowning of Divesse, and its thirty
+families; the Broken Drum, the fountain and the third arch; Whyspers-the-Worm, Sorrow-Gathers-Stormlike,
+Devlin, Sergeant Borealis, Philip and his lute, Soggy-bottom, Moist-aline and Frumious; the guard who
+couldn't read; Vent and his moths; the six virtues and the lost seventh; the wards; the eight Roberts;
+the crystals that sang; the rope across the viaduct; Stepwell, its rat monks, and the Queen. Everything
+that Medulla, Pamplemouse and Ynneth say.
+
+**Made up:**
+
+- That the Battered Drum's old name has anything to do with the Broken Drum in Divesse. The names are canon in both places.
+- Gwenda Plumb, Mrs Fetch, Odile, Midge and Squib, Brother Colophon, the postwoman, and what each Robert does now.
+- That Frumious lived. The book doesn't say. That the Hounds' captain is still at the gate, and the guard at the factory.
+- All eleven jobs, the last of the flood, the crab, Sorrow's school and the letters.
+- That the Queen is at home, and wounded, and trying to be a person. She says at the end that she'll be back.
+- What the three of the old party look like, where the book doesn't say: nearly all of Ynneth, and Medulla apart from the antlers.
+- The map, seen from the side, and how far apart things are.
+
+**Left open, and hinted at:** pale footprints go up from the temple and past Gwenda, and the ash by the
+pillar is gone. The Queen's hands tie knots that she never learned. Nobody says why.
+
+**Left out:** what happened to Rabbit, and a good deal of blood and bad language.
 
 ## Rulings the game had to make
 

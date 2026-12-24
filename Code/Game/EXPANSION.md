@@ -16,8 +16,8 @@ game, and is the GM's to keep, rewrite or strike. Lines of dialogue are drafts.
   Line blank, because official cartographers do not map it
   ([The Red Line](../../Lore/Places/The%20Red%20Line.md)). Filling in that
   blank is the main job, and who gets to see it is the main choice.
-- Four chapters: the Red Line, the College, Squishnestashire by rail, and under the
-  City. Fourteen jobs. All but one, the arena, can be finished without a fight.
+- Five chapters: the Red Line, the College, Squishnestashire by rail, under the
+  City, and the Heart. The first four have fourteen jobs, and the Heart has eleven. All but one, the arena, can be finished without a fight.
 - The party is out there too, where the last session left them, and you can
   talk to them.
 - Every place has its own music and background, and the sound follows what
@@ -275,6 +275,9 @@ the upper tunnels of the UKaves. All canon; how far down it goes is John's.
 
 ## Chapter five: the Heart
 
+**Built, 24 December.** Thirteen maps, eleven jobs, a third map sheet and four tunes. None of the jobs needs a fight.
+How it is put together is under "The Heart" in the [README](README.md#the-heart).
+
 **Asked for by Ash, 24 December:** a whole new area, with new jobs, based on the
 campaign before this one. Bob and Iter came up into Squishnestashire through the
 UKaves, and what they came up from was the Heart. This chapter goes back down.
@@ -289,11 +292,11 @@ hasn't lost something. It's still funny. It's never cruel, and it leaves out wha
 table's version could say and a game for everybody can't.
 
 **The way in** is the tunnel past Osric's rope, which used to say that it wasn't
-finished. It takes about two days, on foot, one way.
+finished. It takes most of a day to the ledge where Gwenda Plumb is, and another day and a bit to the bottom.
 
 | Place | From | What is there now |
 |---|---|---|
-| The long stair | made up | A landing halfway, with two sets of footprints going up |
+| The long way down | made up | A ledge halfway, with Osric's sister measuring it, and two sets of footprints going up |
 | Divesse | chapter 1 | The haven that drowned. It has drained, and it's empty, except for the last of the wave |
 | The black sands | chapter 3 | The refugees' camp, the stockade and the Hounds' gate |
 | The Temple of the Moon Beneath | chapters 3 to 5, and 13 | The market street, the temple with one pillar left, and Vent's moths |
@@ -316,7 +319,7 @@ finished. It takes about two days, on foot, one way.
    wrong way, or not at all.
 7. **A sky, and what goes in it.** Sorrow-Gathers-Stormlike teaches children who have never seen
    weather, and all her books are under water.
-8. **The best brandy.** Sergeant Borealis has a plank, two barrels and no roof. He opens tonight.
+8. **The best bar in the Heart.** Sergeant Borealis has a plank, two barrels and no roof. He opens tonight.
 9. **Vent's moths.** They were his, and he's dead. Somebody has to decide.
 10. **What it feels like.** The Drowned Queen only wanted to know what it feels like to be alive. Ask some people, and tell her.
 11. **Six stones.** The temple's wards won't let anybody in, because nobody in town has all six
@@ -324,7 +327,7 @@ finished. It takes about two days, on foot, one way.
 
 **The third sheet.** The other two maps are from above. This one is from the side, because down
 there the thing that matters is how deep you are. Its colours come from Ash's printed map: black, crimson, orange and
-one turquoise flame. You draw it yourself, on the back of something.
+one turquoise flame. It starts out black. Each place shows up when you have been there.
 
 **The old party.** Medulla, Pamplemouse and Ynneth are still down there, and they
 belong to their players, as the party does. They say only lines from *The Drowning Heart*, marked `drowned: true`,
@@ -908,7 +911,8 @@ jobs, and everything marked "made up", are drafts.
    once Dartha lets you in. Snarfa is behind the curtain, with Jimmy. Jeremy is in the
    reading room, and the other three are at the Don's.
 7. **The rest of the magic,** then Ada's job, then fights and trading. *All built, 24 December.*
-8. **The Sharp Forest, and further down the caves,** once the table has been there.
+8. **The Sharp Forest,** once the table has been there. Further down the caves was going to wait as well.
+   *Ash asked for it on 24 December, and it goes to the Heart:* see [chapter five](#chapter-five-the-heart).
 
 People have saved games that matter now. A new chapter must open for somebody who
 is halfway through, and `tools/check-saves.mjs` gets a save from before each one.

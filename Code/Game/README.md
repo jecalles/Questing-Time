@@ -14,6 +14,8 @@ There is no build step and nothing to install. These files make the page:
 | File | What it is | Who changes it |
 |---|---|---|
 | `world.js` | The world pack: maps, people, lines, flyers, jobs, the rules numbers | Whoever is adding to the game |
+| `heart.js` | Everything below Osric's rope: the maps, people, jobs and map sheet of [the Heart](#the-heart). It adds itself to the world pack, so it loads straight after `world.js`. Checked by `tools/check-heart.mjs` | Whoever is adding to the Heart |
+| `heartart.js` | What the Heart is drawn with. `art.js` asks it, so it loads first | Whoever is working on the look |
 | `codex.js` | The in-game Codex | Nobody. `tools/build-codex.mjs` writes it from the vault |
 | `rules.js` | Dice, checks and the zone fight, with no drawing in them | When the vault's Mechanics change |
 | `art.js` | Every picture, drawn in code | Whoever is working on the look |
@@ -141,8 +143,43 @@ These can be set on any map in world.js:
 `open`. The names of the four places are in `S.flags['spot:...']`.
 `S.flags.washEnd` is where the tortoise is wintering: `up`, `ticket` or `down`.
 
-Do not write a line that says what is further down. What the City knows is
-narrow, and the rest is the GM's to show.
+Past the end of the rope there's a hole, and that is the way down to the Heart.
+Bob and Iter came up it. What the City and the College know is still narrow: they
+have been told that there's a country down there, and only Osric's sister has gone
+to look. What the caves are, and who made them, is the GM's to show.
+
+## The Heart
+
+This is where the campaign before this one was set, a few weeks after its last page.
+It isn't in the vault, so it can't be cited the way the rest is. `heart.js` has a third mark:
+
+- `heart: 'chapter 7'` is the chapter of *The Drowning Heart* that says so. `'the epilogue'` is the end of it.
+- `heart: 'the table'` is in the recordings, or on Ash's printed map, and not in the book.
+- `made: true` means what it means everywhere else.
+
+**Medulla, Pamplemouse and Ynneth belong to the people who played them.** They say only
+what the book says that they said, marked `drowned: true`, and all the rest is narration.
+They have no `about` and no `shrug`. With the book to hand, this looks up every line:
+
+```bash
+QT_HEART_TEXT="…/The Drowning Heart.txt" node Code/Game/tools/check-heart.mjs
+```
+
+A map is drawn there with names, and not letters: `plot(w, h, ground).cave(…).put(x, y, 'bell').done()`.
+What each name means is in `things`, near the top, and each pair of a ground and a thing gets a letter of its own.
+`.big()` stands something large in the middle of the room that it takes up, and `check-paths.mjs` counts it as a wall.
+
+- `air: 'moon'` on a map is what's floating in the light, from `AIRS` in `heartart.js`.
+- `sheet: 'heart'` on a place puts it on the third map, which is drawn from the side. `under(x, deep)` is in kilometres.
+- `deep: { antlers: true }` in a `look` is anything that people upstairs don't have.
+- `api.notes(['gripnote0', …])` plays sounds one after another.
+
+The names of flags, for a job that wants to know how things ended: `waveEnd` (`fought`, `told`, `drained`),
+`engineEnd` (`right`, `wrong`, `left`), `signEnd` (`told`, `read`), `mothEnd` (`free`, `robert`, `frumious`),
+`grisholm` (`with`, `off`, `said`), `gripSings`, `toast`, `aliveMine`, `seventh` (`left`, `lamp`, `empty`), and `sky:up` and the other three.
+
+Do not write a line that settles any of these: what happened to Rabbit, whose ash lay by the pillar and where it went,
+where Medulla came from, whether Aramos is still about, or why the Queen's hands tie knots.
 
 ## After each session
 
@@ -174,6 +211,7 @@ and `far` in `places` says how many kilometres off they are.
 ```bash
 node Code/Game/tools/check-world.mjs   # exits, signs, people and vault citations
 node Code/Game/tools/check-paths.mjs   # every way out is easy to see, and nothing small stands in the way
+node Code/Game/tools/check-heart.mjs   # the old party say only what they said, and all six stones can be lit
 node Code/Game/tools/check-sound.mjs   # every tune adds up, every sound exists
 node Code/Game/tools/check-voice.mjs   # every line can be spoken, in the time there is
 node Code/Game/tools/build-pictures.mjs # share.png and icon.png again, from the drawing code. Needs Chrome
