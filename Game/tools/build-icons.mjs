@@ -1,7 +1,7 @@
 /**
  * Make favicon.ico, the Board in a browser tab, and icon-app.png, the Board as an installed app:
  *
- *   node game/tools/build-icons.mjs
+ *   node Game/tools/build-icons.mjs
  *
  * favicon.ico holds three sizes. 32 and 48 come from icon.png, which build-pictures.mjs
  * draws on a grid of 32, so run this after that. 16 is too small for the notes

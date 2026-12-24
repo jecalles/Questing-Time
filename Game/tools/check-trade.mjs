@@ -2,7 +2,7 @@
  * Swap things a great many times, over slow lines, with people who change their
  * minds, walk off, or put their phone away:
  *
- *   node game/tools/check-trade.mjs [trades]
+ *   node Game/tools/check-trade.mjs [trades]
  *
  * Nothing may ever be lost. If neither of them leaves, either both hand their things
  * over or neither does, and each gets exactly what was offered when they said yes.

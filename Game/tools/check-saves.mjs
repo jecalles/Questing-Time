@@ -1,7 +1,7 @@
 /*
  * Check save.js: can somebody who stopped playing a long time ago carry on?
  *
- *   node game/tools/check-saves.mjs      # from Cartographer/
+ *   node Game/tools/check-saves.mjs      # from the vault's folder
  *
  * tools/saves/ has one save for each shape a save has had. They are written out
  * by hand to match what the game kept at the time, and belong to nobody. When a

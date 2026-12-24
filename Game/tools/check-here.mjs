@@ -1,7 +1,7 @@
 /**
  * Try the service that players hear each other through, with awkward players:
  *
- *   node game/tools/check-here.mjs
+ *   node Game/tools/check-here.mjs
  *
  * It runs api/here.mjs with its own memory, so nothing goes on the internet.
  */

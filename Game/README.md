@@ -1,12 +1,12 @@
-# The Questing Board
+# Questing Time!, the video game
 
-A playable slice of a Questing Time! video game: a top-down, turn-based RPG
-that runs in a browser tab, set in the campaign's world and played by its
-rules. You make an adventurer, take a flyer off the Questing Board in New
-Squishnesta, and walk out to Hamlet to deal with what the party left behind.
+A top-down, turn-based RPG that runs in a browser tab, set in the campaign's world
+and played by its rules. You make an adventurer, take a flyer off the Questing Board
+in New Squishnesta, and go wherever the job is. Friends who are playing at the same
+time are in the world with you. It is live at <https://qt.aeldritch.com>.
 
 ```bash
-node game/tools/serve.mjs        # http://localhost:5210
+node Game/tools/serve.mjs        # http://localhost:5210
 ```
 
 There is no build step and nothing to install. These files make the page:
@@ -44,7 +44,7 @@ There is no build step and nothing to install. These files make the page:
 
 ## Canon and what is made up
 
-Canon is the campaign vault that this folder sits in, [Questing Time!](../../README.md).
+Canon is the campaign vault that this folder sits in, [Questing Time!](../README.md).
 Every entry in `world.js` carries either `src:` (a vault path: the fact is the
 table's) or `made: true` (it was invented for the game, and is the GM's to
 keep, rewrite or strike). NPC wording is always a draft; the facts under it
@@ -144,7 +144,7 @@ narrow, and the rest is the GM's to show.
 
 ```bash
 git pull                          # the vault and Cartographer come down together
-node game/tools/build-codex.mjs   # from Cartographer/; reads the vault above it
+node Game/tools/build-codex.mjs   # reads the vault that this folder is in
 ```
 
 That brings the Codex up to the new session with no writing. Anything more is
@@ -154,8 +154,8 @@ that made it public, pin a flyer.
 ## After the map changes
 
 ```bash
-npm run ir                        # from Cartographer/; writes out/ir.json
-node game/tools/build-atlas.mjs
+(cd Cartographer && npm run ir)    # writes Cartographer/out/ir.json
+node Game/tools/build-atlas.mjs
 ```
 
 A place goes on the player's map through `places` in `world.js`, by its name on
@@ -168,14 +168,14 @@ and `far` in `places` says how many kilometres off they are.
 ## Checking a change
 
 ```bash
-node game/tools/check-world.mjs   # exits, signs, people and vault citations
-node game/tools/check-sound.mjs   # every tune adds up, every sound exists
-node game/tools/check-voice.mjs   # every line can be spoken, in the time there is
-node game/tools/build-pictures.mjs # share.png and icon.png again, from the drawing code. Needs Chrome
-node game/tools/build-icons.mjs    # favicon.ico and icon-app.png, from icon.png. Run it after build-pictures.mjs
-node game/tools/build-site.mjs <folder>  # the folder for the public page. How to put it up is in EXPANSION.md
-node game/tools/check-saves.mjs   # an old saved game still loads, and nothing in it is lost
-node game/tools/sim-fights.mjs    # plays every fight thousands of times, per race
+node Game/tools/check-world.mjs   # exits, signs, people and vault citations
+node Game/tools/check-sound.mjs   # every tune adds up, every sound exists
+node Game/tools/check-voice.mjs   # every line can be spoken, in the time there is
+node Game/tools/build-pictures.mjs # share.png and icon.png again, from the drawing code. Needs Chrome
+node Game/tools/build-icons.mjs    # favicon.ico and icon-app.png, from icon.png. Run it after build-pictures.mjs
+node Game/tools/build-site.mjs <folder>  # the folder for the public page. How to put it up is in EXPANSION.md
+node Game/tools/check-saves.mjs   # an old saved game still loads, and nothing in it is lost
+node Game/tools/sim-fights.mjs    # plays every fight thousands of times, per race
 ```
 
 The first says whether a new map can be walked, whether the map in the pack is

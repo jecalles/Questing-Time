@@ -2,7 +2,7 @@
  * Play the fights for more than one a great many times: Fillibus's mixed one, and
  * every enemy that you can fight side by side.
  *
- *   node game/tools/check-arena.mjs [fights a cell]
+ *   node Game/tools/check-arena.mjs [fights a cell]
  *
  * First, how hard each one is: "Mash" only ever attacks, and "Play" reads the rule on
  * the screen. Then, whether people agree: one to four of them, with slow lines, some

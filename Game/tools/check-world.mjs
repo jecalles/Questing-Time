@@ -1,7 +1,7 @@
 /**
  * Check world.js: can every map be walked, and does every citation exist?
  *
- *   node game/tools/check-world.mjs      # from Cartographer/
+ *   node Game/tools/check-world.mjs      # from the vault's folder
  *
  * Exits non-zero if anything is wrong.
  */
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
-const vault = join(here, '..', '..');
+const vault = join(here, '..');
 const text = readFileSync(join(here, 'world.js'), 'utf8');
 const box = { window: {} };
 for (const f of ['atlas.js', 'chart.js', 'score.js']) vm.runInNewContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
@@ -180,7 +180,7 @@ for (const [id, set] of Object.entries(W.smalltalk.lines)) {
 
 // Where people go at night, and what they are called: only people who were made up, and everybody has something to say.
 const vaultText = [];
-const readAll = (dir) => { for (const f of readdirSync(dir, { withFileTypes: true })) { if (f.name.startsWith('.') || f.name === 'Cartographer') continue; const p = join(dir, f.name); if (f.isDirectory()) readAll(p); else if (f.name.endsWith('.md')) vaultText.push(f.name, readFileSync(p, 'utf8')); } };
+const readAll = (dir) => { for (const f of readdirSync(dir, { withFileTypes: true })) { if (f.name.startsWith('.') || ['Cartographer', 'Game'].includes(f.name)) continue; const p = join(dir, f.name); if (f.isDirectory()) readAll(p); else if (f.name.endsWith('.md')) vaultText.push(f.name, readFileSync(p, 'utf8')); } };
 readAll(vault); const canon = vaultText.join('\n');
 for (const [id, k] of Object.entries(W.nights.people)) {
   const n = W.npcs.find((p) => p.id === id);

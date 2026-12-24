@@ -1,7 +1,7 @@
 /**
  * Draw every rune a great many times, well and badly:
  *
- *   node game/tools/check-rune.mjs
+ *   node Game/tools/check-rune.mjs
  *
  * A steady hand must do better than a shaky one, a scribble must be worth nothing,
  * and somebody with only the arrow keys must be able to do as well as anybody. Each

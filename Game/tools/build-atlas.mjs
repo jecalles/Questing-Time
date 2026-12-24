@@ -2,7 +2,7 @@
  * Build atlas.js: the Cartographer's map, redrawn small enough to play on.
  *
  *   npm run ir                                  # from Cartographer/, writes out/ir.json
- *   node game/tools/build-atlas.mjs [ir.json]
+ *   node Game/tools/build-atlas.mjs [ir.json]
  *
  * The Cartographer works in metres, to the building. The game wants two
  * pictures in its own pixels, so this paints them: Squishnestashire at 150 metres a
@@ -17,7 +17,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const game = join(dirname(fileURLToPath(import.meta.url)), '..');
-const from = resolve(process.argv[2] || join(game, '..', 'out', 'ir.json'));
+const from = resolve(process.argv[2] || join(game, '..', 'Cartographer', 'out', 'ir.json'));
 if (!existsSync(from)) {
   console.error(`No map data at ${from}\nRun \`npm run ir\` in Cartographer/ first, or pass the path to an ir.json.`);
   process.exit(1);
