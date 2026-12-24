@@ -273,6 +273,71 @@ the upper tunnels of the UKaves. All canon; how far down it goes is John's.
 | **Rope and lantern** *(built)* | Divination's front desk (Lartha) | A survey team wants its tunnels drawn. No light but yours, and no way back except the map you drew |
 | **What the sewer took** *(built)* | A Tanners household (made up) | Something small was washed down. Somebody below has been looking after it |
 
+## Chapter five: the Heart
+
+**Asked for by Ash, 24 December:** a whole new area, with new jobs, based on the
+campaign before this one. Bob and Iter came up into Squishnestashire through the
+UKaves, and what they came up from was the Heart. This chapter goes back down.
+
+**When it is.** A few weeks after *The Drowning Heart* ends. The water has gone
+down and most of the party has gone home, or can't. You walk in afterwards, as you do in
+the rest of the game, and find out what they left behind.
+
+**The idea.** Going down is the opposite of going to Squishnestashire. It gets
+stranger, redder and wetter, and the people get kinder, because nobody lives there who
+hasn't lost something. It's still funny. It's never cruel, and it leaves out what the
+table's version could say and a game for everybody can't.
+
+**The way in** is the tunnel past Osric's rope, which used to say that it wasn't
+finished. It takes about two days, on foot, one way.
+
+| Place | From | What is there now |
+|---|---|---|
+| The long stair | made up | A landing halfway, with two sets of footprints going up |
+| Divesse | chapter 1 | The haven that drowned. It has drained, and it's empty, except for the last of the wave |
+| The black sands | chapter 3 | The refugees' camp, the stockade and the Hounds' gate |
+| The Temple of the Moon Beneath | chapters 3 to 5, and 13 | The market street, the temple with one pillar left, and Vent's moths |
+| Brown Hollow | chapters 3 to 5 | Mud, goats, the Emporium with nobody in it, and a bar with no roof |
+| The Pulse Line | chapter 6 | Dark. A gap in the viaduct, and Aspic's rope |
+| Grip Mining Outpost | chapter 7, and Ash's drawn map | A factory with one guard left, who hasn't been told |
+| Grip Station | chapters 8, 9 and 12 | The broken crystals, and the names on the floor |
+| Stepwell | chapters 10 and 11 | The drowned cistern, the rat-monks' library, and the Queen |
+
+**The jobs**
+
+1. **Last orders.** Robert at the Battered Drum knows it was the Broken Drum first. That
+   one was in Divesse, and he would like its bell.
+2. **Care of Robert.** Four living people were told to call themselves Robert, and so were four
+   skeletons. A sack of post has come for Robert.
+3. **The names at Grip.** The burial urns broke and the ashes mixed. Two sages want to put the names back.
+4. **A station that sang.** The crystals are in pieces. Frumious thinks that the pieces remember the tune.
+5. **What the sign says.** A guard who can't read is guarding an empty factory. The sign behind him says so.
+6. **The lights are on.** The factory's engine is still running. Turn it off the right way, the
+   wrong way, or not at all.
+7. **A sky, and what goes in it.** Sorrow-Gathers-Stormlike teaches children who have never seen
+   weather, and all her books are under water.
+8. **The best brandy.** Sergeant Borealis has a plank, two barrels and no roof. He opens tonight.
+9. **Vent's moths.** They were his, and he's dead. Somebody has to decide.
+10. **What it feels like.** The Drowned Queen only wanted to know what it feels like to be alive. Ask some people, and tell her.
+11. **Six stones.** The temple's wards won't let anybody in, because nobody in town has all six
+    virtues. Most of these jobs are worth one of them. This is the job that ties up the rest.
+
+**The third sheet.** The other two maps are from above. This one is from the side, because down
+there the thing that matters is how deep you are. Its colours come from Ash's printed map: black, crimson, orange and
+one turquoise flame. You draw it yourself, on the back of something.
+
+**The old party.** Medulla, Pamplemouse and Ynneth are still down there, and they
+belong to their players, as the party does. They say only lines from *The Drowning Heart*, marked `drowned: true`,
+and `tools/check-heart.mjs` looks each one up when it's given the book. Everything else about them is narration.
+Aspic and Yuu Hai aren't met: there's a shrine, and a pair of hands that keep tying knots.
+
+**What stays open:** what happened to Rabbit; whose ash is on the floor by the pillar, and
+where it went; what the delving machine is for; whether Aramos is still about; who holds the remote, and
+whether it works; Medulla's origins; and whether Yuu Hai was right.
+
+**What it can't cite.** The game marks everything `src:` (a page in the vault) or `made: true`. The Heart is in
+neither, so there's a third mark, `heart:`, which gives a chapter of *The Drowning Heart*, or `'the table'` for something that's only in the recordings.
+
 ## People and conversations
 
 At present most people say the same few lines in order. The plan is an **Ask
