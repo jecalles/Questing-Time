@@ -39,6 +39,7 @@ const head = `<!doctype html>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" href="icon.png" sizes="512x512">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="app.webmanifest">
 <link rel="canonical" href="${site}/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${title}">
@@ -53,7 +54,7 @@ const head = `<!doctype html>
 `;
 const html = `${head}${page.slice(0, cut)}\n</head>\n<body>\n<noscript>This is a game, and it needs JavaScript.</noscript>\n${page.slice(cut).trim()}\n</body>\n</html>\n`;
 
-const files = [...page.matchAll(/<script src="([\w-]+\.js)"/g)].map((k) => k[1]).concat('share.png', 'icon.png', 'favicon.ico');
+const files = [...page.matchAll(/<script src="([\w-]+\.js)"/g)].map((k) => k[1]).concat('share.png', 'icon.png', 'icon-app.png', 'favicon.ico', 'app.webmanifest');
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'index.html'), html);
 mkdirSync(join(out, 'api'), { recursive: true });

@@ -22,6 +22,10 @@
   --display: 'Jersey 20', ui-monospace, 'Courier New', monospace;
   --small: 'Jersey 15', ui-monospace, 'Courier New', monospace;
   --flyer: 'IM Fell English', Georgia, 'Times New Roman', serif;
+  /* What a camera notch and round corners take off each side: nought on most screens. Everything along an edge keeps clear by at least these. */
+  --safe-t: env(safe-area-inset-top, 0px); --safe-r: env(safe-area-inset-right, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px);
+  --edge: 8px;
+  --top: max(var(--edge), var(--safe-t)); --right: max(var(--edge), var(--safe-r)); --bottom: max(var(--edge), var(--safe-b)); --left: max(var(--edge), var(--safe-l));
   color-scheme: dark;
 }
 html, body { height: 100%; }
@@ -54,12 +58,13 @@ a { color: var(--gum); }
 #tags .tag { position: absolute; left: 0; top: 0; font: calc(15px * var(--ui, 1)) var(--small); white-space: nowrap; padding: 0 5px;
   background: rgba(18, 13, 22, .78); border-radius: 3px; color: var(--mint); }
 
-.hud { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; justify-content: space-between; align-items: flex-start;
+.hud { position: absolute; left: var(--left); right: var(--right); top: var(--top); display: flex; justify-content: space-between; align-items: flex-start;
   gap: 8px; pointer-events: none; z-index: 2; }
 .hud > div { background: rgba(26, 18, 36, .84); border: 2px solid var(--plum-3); border-radius: 4px; padding: 3px 8px; }
 .hud.fight .where { display: none; }
 .hud.fight { justify-content: flex-end; }
-.hud .where b { display: block; color: var(--ink); }
+.hud .where { min-width: 0; }
+.hud .where b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
 .hud .where span { font: 15px var(--small); color: var(--dim); }
 .hud .me { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px 10px; pointer-events: auto; }
 .hud .me button { padding: 0 8px; display: inline-flex; align-items: center; gap: 6px; }
@@ -72,7 +77,7 @@ kbd { font: 15px var(--small); color: var(--dim); }
 #hp[data-lvl="3"], #hp[data-lvl="4"] { color: var(--brick); }
 #purse { color: var(--butter); }
 
-.dlg { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; min-height: 72px; padding: 9px 12px 10px;
+.dlg { position: absolute; left: var(--left); right: var(--right); bottom: var(--bottom); z-index: 3; min-height: 72px; padding: 9px 12px 10px;
   background: rgba(42, 28, 56, .96); border: 2px solid var(--gum); border-radius: 6px; cursor: pointer; max-width: 980px; margin-inline: auto; }
 .dlg .who { color: var(--gum); font: 15px var(--small); letter-spacing: .06em; text-transform: uppercase; }
 #dlg-face { position: absolute; left: 8px; top: 8px; width: 96px; height: 96px; image-rendering: pixelated; border: 2px solid var(--plum-3); border-radius: 4px; }
@@ -82,7 +87,7 @@ kbd { font: 15px var(--small); color: var(--dim); }
 .opts { display: grid; gap: 5px; margin-top: 7px; }
 .opts:empty { display: none; }
 
-.panel { position: absolute; inset: 8px; z-index: 5; overflow: auto; padding: 14px 16px; display: grid; gap: 10px; align-content: start;
+.panel { --in: 16px; position: absolute; inset: var(--top) var(--right) var(--bottom) var(--left); z-index: 5; overflow: hidden auto; padding: 14px var(--in); display: grid; gap: 10px; align-content: start;
   background: rgba(42, 28, 56, .97); border: 2px solid var(--plum-3); border-radius: 6px; max-width: 980px; margin-inline: auto; }
 .panel h2 { font: 30px/1 var(--small); color: var(--gum); }
 .panel h3 { font: 15px var(--small); color: var(--mint); letter-spacing: .08em; text-transform: uppercase; margin-top: 6px; }
@@ -99,7 +104,7 @@ kbd { font: 15px var(--small); color: var(--dim); }
 .panel.title { background: rgba(26, 18, 36, .86); justify-items: center; align-content: safe center; text-align: center; }
 .panel.title > * { max-width: 520px; }
 /* the front of it sits in the part of the view that landing.js keeps clear. fit() says where that is */
-.panel.title.front { inset: auto; left: calc(var(--clear-x) / var(--ui, 1)); top: calc(var(--clear-y) / var(--ui, 1)); width: calc(var(--clear-w) / var(--ui, 1)); height: calc(var(--clear-h) / var(--ui, 1));
+.panel.title.front { inset: auto; left: calc(var(--clear-x) / var(--ui, 1)); top: max(var(--clear-y) / var(--ui, 1), var(--safe-t)); width: calc(var(--clear-w) / var(--ui, 1)); height: calc(var(--clear-h) / var(--ui, 1));
   padding: 4px; gap: 18px; background: none; border: 0; container-type: size; scrollbar-width: none; }
 .front .kicker { color: #fff8ea; padding: 0 5px; text-wrap: balance; font: 15px/1.35 var(--small); text-shadow: 1px 0 #2a1c38, -1px 0 #2a1c38, 0 1px #2a1c38, 0 -1px #2a1c38, 1px 1px #2a1c38, -1px 1px #2a1c38, 1px -1px #2a1c38, -1px -1px #2a1c38, 0 2px #2a1c38; }
 .front .logo { font-size: min(17.4cqi, 72px); white-space: nowrap; text-shadow: 2px 2px 0 #5a1f47, 4px 4px 0 rgba(42, 28, 56, .55); }
@@ -166,7 +171,7 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
 .verdict .lose { color: var(--brick); }
 .verdict .gain { color: var(--butter); }
 
-.panel.battle { inset: auto 0 0 0; max-height: 64%; border-radius: 0; border-width: 2px 0 0; gap: 7px; padding: 9px 14px 12px; }
+.panel.battle { inset: auto 0 0 0; max-height: 64%; border-radius: 0; border-width: 2px 0 0; gap: 7px; padding: 9px max(14px, var(--safe-r)) max(12px, var(--safe-b)) max(14px, var(--safe-l)); }
 .panel.battle .acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 6px; }
 .panel.battle .acts button { padding: 5px 10px; }
 .panel.battle.ideas .tray, .panel.battle.ideas .log { display: none; }
@@ -193,18 +198,18 @@ button.pin { pointer-events: auto; padding: 1px 5px; border: 0; border-radius: 3
 button.pin.pencil { color: #5d5862; background: rgba(247, 239, 214, .6); font-style: italic; }
 button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1; }
 .pin.blank { font: italic calc(17px * var(--ui, 1)) var(--flyer); color: #8a7550; }
-.panel.mapp { inset: 8px 8px 8px auto; width: min(300px, 42%); }
+.panel.mapp { inset: var(--top) var(--right) var(--bottom) auto; width: min(300px, 42%); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { padding: 5px 10px; border-color: var(--gum); }
 .chips button.heard { border-color: var(--plum-3); color: var(--dim); }
 .panel.planp { max-width: 760px; justify-items: center; }
 .planp canvas { position: static; width: 100%; max-width: 560px; height: auto; image-rendering: pixelated; border: 2px solid #3f2a17; }
 .planp .spots { margin: 0; padding-left: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 2px 26px; width: 100%; }
-.panel.ask { inset: auto 8px 8px 8px; max-height: calc(100% - 16px); }
+.panel.ask { inset: auto var(--right) var(--bottom) var(--left); max-height: calc(100% - var(--top) - var(--bottom)); }
 .marks { display: grid; gap: 5px; }
 .marks button { padding: 4px 9px; }
 .marks button.pencil { border-style: dashed; font-style: italic; }
-.level { display: flex; align-items: center; gap: 8px; }
+.level { flex: none; display: flex; align-items: center; gap: 8px; }
 .level span { font: 15px var(--small); min-width: 5.5em; text-align: center; color: var(--butter); }
 .level button { width: 40px; text-align: center; padding: 4px 0; }
 #clock { color: var(--dim); }
@@ -227,8 +232,12 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
 .stamp { justify-self: start; font-family: var(--display); letter-spacing: .12em; color: var(--brick); border: 2px solid var(--brick); padding: 0 8px; transform: rotate(-5deg); }
 
 .tabs { display: flex; flex-wrap: wrap; gap: 5px; }
-.panel.menu { padding-top: 0; }
-.panel.menu .tabs { position: sticky; top: 0; z-index: 1; margin: 0 -11px; padding: 11px 11px 8px; background: #231a30; } /* in sight while you scroll */
+.panel:has(> .topbar) { padding-top: 0; }
+.topbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; justify-self: stretch; margin: 0 calc(var(--in) * -1); padding: 10px var(--in) 8px; background: #231a30; } /* in sight while you scroll */
+.topbar .tabs { flex: 1; }
+.shut { flex: none; width: 42px; height: 40px; padding: 0 0 4px; text-align: center; font: 30px/1 var(--small); }
+.boardp .topbar { background: #573619; }
+.boardp .shut { background: var(--parch); border-color: #3f2a17; color: var(--parch-ink); }
 .tabs button[aria-selected="true"] { background: var(--gum); border-color: var(--gum); color: #2a0f20; }
 .tabs button[aria-selected="true"] kbd { color: inherit; }
 .tabbody { display: grid; gap: 8px; align-content: start; }
@@ -258,20 +267,20 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
 #veil-more { position: absolute; left: 0; right: 0; bottom: 24px; font-style: normal; font-size: 22px; color: var(--butter); animation: nod 1s steps(2) infinite; }
 #toast.in { animation: arrive .18s ease-out; }
 @keyframes arrive { from { opacity: 0; transform: translate(-50%, -8px); } }
-#toast { cursor: pointer; position: absolute; left: 50%; top: 52px; transform: translateX(-50%); z-index: 7; max-width: min(90%, 460px); padding: 6px 12px;
+#toast { cursor: pointer; position: absolute; left: 50%; top: calc(var(--top) + 44px); transform: translateX(-50%); z-index: 7; width: max-content; max-width: min(90%, 460px); padding: 6px 12px;
   background: var(--parch); color: var(--parch-ink); border-radius: 4px; text-align: center; box-shadow: 0 3px 0 rgba(0, 0, 0, .4); }
 
 /* The count, while you are playing with the bean bag. */
-#ring { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 3; width: min(94%, 440px); display: grid; justify-items: center; gap: 2px; padding: 5px 14px 8px;
+#ring { position: absolute; left: 50%; top: var(--top); transform: translateX(-50%); z-index: 3; width: min(94%, 440px); display: grid; justify-items: center; gap: 2px; padding: 5px 14px 8px;
   background: rgba(26, 18, 36, .84); border: 2px solid var(--plum-3); border-radius: 4px; text-align: center; }
 #ring b { font-size: 34px; line-height: 1; }
 #ring span { min-height: 1.2em; }
 #ring small { font: 15px/1.2 var(--small); color: var(--dim); }
 #ring button { padding: 2px 10px; margin-top: 3px; }
 @media (max-width: 620px) { #ring { padding: 3px 10px 6px; } #ring b { font-size: 26px; } }
-@media (max-height: 560px) and (min-width: 621px) { #ring { left: 8px; transform: none; width: 27%; padding: 5px 8px 7px; font-size: 16px; } }
+@media (max-height: 560px) and (min-width: 621px) { #ring { left: var(--left); transform: none; width: 27%; padding: 5px 8px 7px; font-size: 16px; } }
 
-.pad { display: none; position: absolute; z-index: 2; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom, 0px)); pointer-events: none; opacity: .74; justify-content: space-between; align-items: flex-end; gap: 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pad { display: none; position: absolute; z-index: 2; left: max(10px, var(--safe-l)); right: max(10px, var(--safe-r)); bottom: max(10px, var(--safe-b)); pointer-events: none; opacity: .74; justify-content: space-between; align-items: flex-end; gap: 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
 .dpad { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); }
 .pad button { pointer-events: auto; }
 .dlg:not([hidden]) ~ .pad, .panel:not([hidden]) ~ .pad { display: none; } /* out of the way while somebody is talking */
@@ -299,12 +308,33 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
   .pick { grid-template-columns: 6em 26px minmax(0, 1fr) 26px; }
   .dlg.faced { padding-left: 12px; min-height: 72px; }
   #dlg-face { left: -2px; top: auto; bottom: calc(100% + 4px); border-color: var(--gum); }
+  html.full { --edge: 14px; } /* clear of round corners, now that nothing of the phone's own is above or below */
+  /* one bar in two rows: where you are and the buttons, then how you are. `.me` steps aside so that its parts can sit in either */
+  .hud { flex-wrap: wrap; align-items: center; gap: 5px 8px; padding: 5px 6px 5px 10px; background: rgba(26, 18, 36, .84); border: 2px solid var(--plum-3); border-radius: 6px; }
+  .hud > .where, .hud > .me { background: none; border: 0; padding: 0; }
+  .hud .me { display: contents; }
+  .hud .me > * { pointer-events: auto; }
+  .hud .where { flex: 1 1 0; }
   .hud .where span { display: none; }
-  .hud > div { padding: 1px 6px; }
-  #toast { top: 40px; }
-  .panel { padding: 10px 11px; }
-  .panel.mapp { inset: auto 0 0 0; width: auto; max-height: 52%; border-radius: 0; border-width: 2px 0 0; }
-  .panel.battle { max-height: 70%; padding: 7px 10px 9px; gap: 5px; }
+  .hud .me button { order: 1; padding: 4px 11px; }
+  .hud::after { content: ''; order: 2; flex: 0 0 100%; border-top: 1px dashed var(--plum-3); }
+  .hud .me .it { order: 3; }
+  .hud .me #here { order: 0; }
+  .hud #hp span:not(.sr) { display: none; } /* the heart shows it, and the Sheet has the words */
+  .hud.fight { justify-content: space-between; }
+  .hud.fight #hp { order: 0; flex: 1 1 0; white-space: nowrap; }
+  .hud.fight #hp span:not(.sr) { display: inline; }
+  #toast { top: calc(var(--top) + 86px); }
+  .panel { --in: 11px; padding: 10px var(--in); }
+  .knob { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+  .knob > div:first-child { display: contents; }
+  .knob p { grid-area: 2 / 1 / auto / span 2; }
+  .knob .level { grid-area: 1 / 2; }
+  .panel.mapp { inset: auto 0 0 0; width: auto; max-height: 52%; border-radius: 0; border-width: 2px 0 0; padding-bottom: max(10px, var(--safe-b)); }
+  .topbar { gap: 6px; }
+  .topbar .tabs { display: grid; grid-template-columns: repeat(6, auto); gap: 4px; }
+  .topbar .tabs button { padding: 9px 0; text-align: center; font: 17px/1 var(--small); }
+  .panel.battle { max-height: 70%; padding: 7px 10px max(9px, var(--safe-b)); gap: 5px; }
   .panel.battle h2 { font-size: 15px; }
   .panel.battle button small { display: none; }
   .panel.battle .log { font: 15px/1.2 var(--small); min-height: 0; }

@@ -213,6 +213,9 @@
   }
   // Full screen. Where the browser does not allow it, the game fills the page instead.
   const root = document.documentElement, isFull = () => root.classList.contains('full');
+  /** Running as an installed app, which already has the whole screen or a window of its own. */
+  const APP = navigator.standalone === true || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+  if (APP) root.classList.add('full');
   async function setFull(on) {
     root.classList.toggle('full', on);
     try {
@@ -220,7 +223,7 @@
       if (!on && document.fullscreenElement) await document.exitFullscreen();
     } catch (e) { /* not allowed here: it fills the page */ }
   }
-  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) root.classList.remove('full'); });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !APP) root.classList.remove('full'); });
 
   let mode = 'title';      // title | world | battle | map
   let busy = false;        // a script is running
@@ -318,10 +321,9 @@
     SND.fx('paper');
     return openPanel('planp', (el, done, onClose) => {
       onClose(() => { SND.fx('paper'); done(); });
-      el.append(h('h2', { text: plan.name }), planPicture(cur, spots.map((k) => k.at)),
+      el.append(topbar(plan.name, () => { SND.fx('paper'); done(); }), planPicture(cur, spots.map((k) => k.at)),
         h('p', { class: 'small', text: `You are the red mark.${plan.note ? ' ' + plan.note(S) : ''}` }),
-        spots.length ? h('ol', { class: 'spots' }, spots.map((k) => h('li', { text: k.name }))) : '',
-        h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Fold it up', onclick: () => { SND.fx('paper'); done(); } })));
+        spots.length ? h('ol', { class: 'spots' }, spots.map((k) => h('li', { text: k.name }))) : '');
     });
   }
 
@@ -589,11 +591,14 @@
       closer = null;
       build(panel, done, (fn) => { closer = fn; });
       focusBox = panel;
-      const first = panel.querySelector('[data-first]') || panel.querySelector('button, input');
+      const first = panel.querySelector('[data-first]') || panel.querySelector('button:not(.shut), input') || panel.querySelector('.shut');
       if (first) first.focus({ preventScroll: true });
     });
   }
-  const refocus = () => { const b = panel.querySelector('button:not([disabled])'); if (b) b.focus({ preventScroll: true }); };
+  /** The way out of a panel. It sits in a bar that stays in sight while the rest scrolls. */
+  const shut = (done) => h('button', { type: 'button', class: 'shut', 'aria-label': 'Close', title: 'Close (X)', text: '×', onclick: () => done() });
+  const topbar = (title, done) => h('div', { class: 'topbar' }, h('h2', { text: title }), shut(done));
+  const refocus = () => { const b = panel.querySelector('button:not([disabled]):not(.shut)') || panel.querySelector('.shut'); if (b) b.focus({ preventScroll: true }); };
 
   function dieEl(label, n) {
     const face = h('div', { class: 'die', 'data-d': n }, h('span', { class: 'die-n', text: '?' }), h('span', { class: 'die-d', text: 'd' + n }));
@@ -1084,12 +1089,11 @@
         if (!chart || chart.sheet !== sheet) openSheet(sheet);
         const rows = chart.ids.map((id) => h('button', { type: 'button', class: S.marks[id], 'data-id': id, 'data-first': id === (open || chart.sel), onfocus: () => aim(id), onclick: () => detail(id) },
           W.places[id].name, h('small', { text: cur.place.includes(id) ? 'You are here' : S.marks[id] === 'ink' ? 'Inked' : 'Pencilled in' })));
-        el.replaceChildren(h('h2', { text: sheet === 'shire' ? 'The Shire' : 'The City' }), h('p', { class: 'small', text: `${today()}. Places in ink are where you've been. Places in pencil are only what you've been told.` }),
+        el.replaceChildren(topbar(sheet === 'shire' ? 'The Shire' : 'The City', done), h('p', { class: 'small', text: `${today()}. Places in ink are where you've been. Places in pencil are only what you've been told.` }),
           h('div', { class: 'marks' }, rows), h('div', { class: 'acts' },
-            h('button', { type: 'button', class: 'quiet', text: 'Turn it over', onclick: () => { SND.fx('paper'); list(sheet === 'shire' ? 'city' : 'shire'); } }),
-            h('button', { type: 'button', class: 'quiet', text: 'Fold it up', onclick: () => done() })));
+            h('button', { type: 'button', class: 'quiet', text: 'Turn it over', onclick: () => { SND.fx('paper'); list(sheet === 'shire' ? 'city' : 'shire'); } })));
         onClose(() => done());
-        (el.querySelector(`[data-id="${open || chart.sel}"]`) || el.querySelector('button')).focus({ preventScroll: true });
+        (el.querySelector(`[data-id="${open || chart.sel}"]`) || el.querySelector('.acts button')).focus({ preventScroll: true });
       };
       const detail = (id) => {
         const p = W.places[id], sure = S.marks[id] === 'ink', here = cur.place.includes(id), km = CHART.km(at(cur.place.find((k) => W.places[k].sheet === p.sheet) || cur.place[0]), at(id)), need = CHART.hours(km);
@@ -1136,7 +1140,7 @@
     SND.fx('paper');
     return openPanel('boardp', (el, done, onClose) => {
       onClose(() => done());
-      el.append(h('h2', { text: 'The Questing Board' }), h('p', { class: 'kicker', text: 'Anyone can pin up a flyer. If you take one, the job\'s yours.' }));
+      el.append(topbar('The Questing Board', done), h('p', { class: 'kicker', text: 'Anyone can pin up a flyer. If you take one, the job\'s yours.' }));
       const wall = h('div', { class: 'flyers' });
       for (const f of W.flyers) {
         if (f.when && !f.when(S)) continue; // not pinned up yet
@@ -1149,7 +1153,7 @@
           : h('p', { class: 'stamp', text: stage >= W.quests[f.quest].stages.length - 1 ? 'DONE' : 'YOURS' }));
         wall.append(card);
       }
-      el.append(wall, h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet', text: 'Step away', onclick: () => done() })));
+      el.append(wall);
     });
   }
 
@@ -1162,16 +1166,14 @@
         onClose(() => done());
         const draw = () => {
           const word = !tried ? '' : off ? ` The ${W.items[sh.haggle].name.toLowerCase()} is half price.` : ' The price is the price.';
-          el.replaceChildren(h('h2', { text: sh.name }), h('p', { class: 'kicker', text: `You have ${coin(S.copper)}.${word}` }));
+          el.replaceChildren(topbar(sh.name, done), h('p', { class: 'kicker', text: `You have ${coin(S.copper)}.${word}` }));
           for (const it of sh.stock) {
             const item = W.items[it], price = off && it === sh.haggle ? item.price / 2 : item.price;
             el.append(h('div', { class: 'row' }, h('div', {}, h('strong', { text: item.name }), h('p', { text: item.text })),
               has(it) ? h('span', { class: 'own', text: 'Owned' })
                 : h('button', { type: 'button', disabled: S.copper < price, text: coin(price), onclick: () => { if (api.pay(price)) { SND.fx('coin'); api.give(it); save(); draw(); refocus(); } } })));
           }
-          el.append(h('div', { class: 'acts' },
-            tried ? null : h('button', { type: 'button', text: 'Haggle', onclick: () => done('haggle') }),
-            h('button', { type: 'button', class: 'quiet', text: 'Leave', onclick: () => done() })));
+          if (!tried) el.append(h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Haggle', onclick: () => done('haggle') })));
         };
         draw();
       });
@@ -1188,6 +1190,21 @@
   const soundSwitch = (after) => h('button', { type: 'button', 'data-k': 'mute', 'aria-pressed': String(SND.playing().on), text: SND.playing().on ? 'Sound on' : 'Sound off', onclick: () => { SND.toggle(); after('mute'); } });
   SND.watch(() => { const { on } = SND.playing(); for (const b of document.querySelectorAll('[data-k="mute"]')) { b.textContent = on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(on)); } });
   const fullSwitch = (after) => h('button', { type: 'button', 'data-k': 'full', 'aria-pressed': String(isFull()), text: isFull() ? 'Leave full screen' : 'Full screen', onclick: async () => { await setFull(!isFull()); after('full'); } });
+  // Putting the game on the phone or computer as an app. Only the public page has a manifest (build-site.mjs), so nothing is offered anywhere else.
+  // Chrome and Edge hand over `offer` when they are willing. An iPhone or iPad never does, and has to be told where its own menu has it.
+  const byHand = navigator.standalone === false;
+  let offer = null;
+  const canInstall = () => !!document.querySelector('link[rel="manifest"]') && !APP && !!(offer || byHand);
+  const installSwitch = () => h('button', { type: 'button', class: 'quiet', 'data-k': 'install', hidden: !canInstall(), text: 'Install as an app', onclick: async () => {
+    SND.fx('pick');
+    if (!offer) return toast('Open the Share menu, and choose "Add to Home Screen". The app keeps its own save, so you\'ll start there with somebody new.');
+    const ask = offer; offer = null; // it can only be asked once
+    try { await ask.prompt(); } catch (e) { /* it changed its mind */ }
+    offered();
+  } });
+  const offered = () => { for (const b of document.querySelectorAll('[data-k="install"]')) b.hidden = !canInstall(); };
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; offered(); });
+  addEventListener('appinstalled', () => { offer = null; offered(); toast('Installed. Look for the Board among your apps.'); });
   const howTo = () => [
     h('dl', { class: 'keys' }, [
       ['Arrows or WASD', 'Walk. In a list, move up and down it. In the Sheet, up and down scroll.'], ['Space or Enter', 'Talk, read, say yes, and skip to the end of a journey.'], ['X or Esc', 'Open the Sheet, or go back.'],
@@ -1208,12 +1225,13 @@
     return openPanel('menu', (el, done, onClose) => {
       onClose(() => done());
       const body = h('div', { class: 'tabbody' });
-      const bar = h('div', { class: 'tabs', role: 'tablist' }, TABS.map(([id, label], i) => h('button', { type: 'button', role: 'tab', 'data-tab': id, 'data-first': id === tab, 'aria-label': label, onclick: () => show(id) }, h('kbd', { text: String(i + 1) }), ' ' + label)));
+      const tabs = h('div', { class: 'tabs', role: 'tablist' }, TABS.map(([id, label], i) => h('button', { type: 'button', role: 'tab', 'data-tab': id, 'data-first': id === tab, 'aria-label': label, onclick: () => show(id) }, h('kbd', { text: String(i + 1) }), ' ' + label)));
+      const bar = h('div', { class: 'topbar' }, tabs, shut(done));
       const show = (id) => { tab = id; SND.fx('next'); draw(); el.scrollTop = 0; bar.querySelector(`[data-tab="${id}"]`).focus({ preventScroll: true }); };
       const again = (k) => { draw(); body.querySelector(`[data-k="${k}"]`).focus({ preventScroll: true }); };
-      el.append(bar, body, h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet', text: 'Close', onclick: () => done() })));
+      el.append(bar, body);
       const draw = () => {
-        for (const b of bar.children) b.setAttribute('aria-selected', b.dataset.tab === tab);
+        for (const b of tabs.children) b.setAttribute('aria-selected', b.dataset.tab === tab);
         body.replaceChildren(...({ sheet, bag, jobs, codex, sound, help }[tab])().filter(Boolean)); // an empty place would be written out as "null"
       };
       const sheet = () => [
@@ -1250,12 +1268,12 @@
             if (k === 'voice') { const s = W.npcs.filter((p) => !p.party && p.look), one = s[Math.floor(Math.random() * s.length)]; SND.speak('Is it louder now? It is a good deal louder.', VOICE.who(hash(one.name), one.look.size, one.voice), { room: 1.6 }); } else SND.fx('pick');
             const again = body.querySelector(`[data-k="${k + by}"]:not([disabled])`) || body.querySelector(`[data-k="${k - by}"]`); again.focus({ preventScroll: true });
           } });
-          return h('div', { class: 'row' }, h('div', {}, h('strong', { text: label }), h('p', { text })), h('div', { class: 'level' }, turn(-1), h('span', { text: n ? '●'.repeat(n) + '○'.repeat(SND.MAX - n) : 'Off' }), turn(1)));
+          return h('div', { class: 'row knob' }, h('div', {}, h('strong', { text: label }), h('p', { text })), h('div', { class: 'level' }, turn(-1), h('span', { text: n ? '●'.repeat(n) + '○'.repeat(SND.MAX - n) : 'Off' }), turn(1)));
         };
         const band = window.QT_SCORE.tunes.city.band.filter((b) => b.when(S)).map((b) => b.who);
         return [h('h2', { text: 'Sound' }), h('div', { class: 'row' }, h('div', {}, h('strong', { text: 'All of it' }), h('p', { text: 'Nothing in the game is told by sound alone.' })), soundSwitch(again)), row('music', 'Music', `The tune of the place you're in, or of the fight.${band.length ? ` In the City's waltz: ${listed(band)}.` : ''}`), row('places', 'Background', 'Weather, water, birds, and other people\'s evenings.'), row('voice', 'Voices', 'People talking. You\'re not meant to make out the words. The party don\'t have voices.'), row('fx', 'Effects', 'Footsteps, dice, coins and geese.')];
       };
-      const help = () => [h('h2', { text: 'Help' }), ...howTo(), h('div', { class: 'acts' }, fullSwitch(again)), ...credits()];
+      const help = () => [h('h2', { text: 'Help' }), ...howTo(), h('div', { class: 'acts' }, APP ? null : fullSwitch(again), installSwitch()), ...credits()];
       const jobs = () => {
         const mine = Object.entries(S.quests).filter(([, st]) => st > 0);
         return [h('h2', { text: 'Jobs' }), ...mine.map(([id, st]) => h('div', { class: 'row' }, h('div', {}, h('strong', { text: W.quests[id].name }), h('p', { text: W.quests[id].stages[st] })))),
@@ -1367,7 +1385,7 @@
           saved ? h('button', { type: 'button', class: 'go-on', onclick: () => { elsewhere = false; S = saved; done(); } }, headshot(saved), h('span', {}, `Continue as ${saved.name}`, h('small', { text: whereabouts(saved) }))) : null,
           h('button', { type: 'button', class: saved ? 'quiet' : '', 'data-k': 'new', text: 'New adventurer', onclick: () => (saved ? sure() : start()) })),
           KEEP.keeps() ? '' : h('p', { class: 'kicker', text: 'This browser isn\'t saving games. Yours will be gone when you close the page.' }),
-          h('div', { class: 'acts more' }, h('button', { type: 'button', class: 'quiet', 'data-k': 'help', text: 'How to play', onclick: help }), soundSwitch(front), fullSwitch(front)));
+          h('div', { class: 'acts more' }, h('button', { type: 'button', class: 'quiet', 'data-k': 'help', text: 'How to play', onclick: help }), soundSwitch(front), APP ? null : fullSwitch(front), installSwitch()));
         if (focus) el.querySelector(`[data-k="${focus}"]`).focus({ preventScroll: true });
       };
       const help = () => { el.classList.remove('front'); el.replaceChildren(h('h2', { text: 'How to play' }), ...howTo(), ...credits(), h('p', { class: 'small', text: `Current to ${W.asOf.label}.` }), h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Back', onclick: () => front('help') }))); refocus(); };
@@ -1625,7 +1643,7 @@
   let glide = null; // { dir, owed, held }: which way it is going, and how far a single press still has to go
   const inSheet = () => !!pager && !panel.hidden && panel.classList.contains('menu');
   function scrollPanel(dir) {
-    const box = panel.getBoundingClientRect(), els = [...panel.querySelectorAll('button:not([disabled])')].filter((b) => !b.closest('.tabs'));
+    const box = panel.getBoundingClientRect(), els = [...panel.querySelectorAll('button:not([disabled])')].filter((b) => !b.closest('.topbar'));
     const at = els.indexOf(document.activeElement), next = at < 0 ? (dir > 0 ? els[0] : null) : els[at + dir] || (dir < 0 ? panel.querySelector('.tabs [aria-selected="true"]') : null);
     const end = dir > 0 ? panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 2 : panel.scrollTop <= 1, r = next && next.getBoundingClientRect();
     if (next && (end || (!next.closest('.tabs') && r.top >= box.top && r.bottom <= box.bottom))) next.focus({ preventScroll: true });

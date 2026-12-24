@@ -1,9 +1,9 @@
 /**
- * Make favicon.ico, the Board in a browser tab:
+ * Make favicon.ico, the Board in a browser tab, and icon-app.png, the Board as an installed app:
  *
  *   node game/tools/build-icons.mjs
  *
- * It holds three sizes. 32 and 48 come from icon.png, which build-pictures.mjs
+ * favicon.ico holds three sizes. 32 and 48 come from icon.png, which build-pictures.mjs
  * draws on a grid of 32, so run this after that. 16 is too small for the notes
  * on the Board to be read, so it has a drawing of its own, below.
  */
@@ -90,4 +90,10 @@ sizes.forEach(([n, data], i) => {
 });
 writeFileSync(join(game, 'favicon.ico'), Buffer.concat([index, ...sizes.map(([, d]) => d)]));
 console.log(`favicon.ico: ${sizes.map(([n]) => n).join(', ')}, ${at} bytes`);
+
+// An installed app's icon gets cut to a circle or a rounded square, whichever the phone likes, so
+// this one has the Board smaller, with more sky, grass and air round it: 12 to a square, not 16.
+const edge = (v) => Math.max(0, Math.min(31, Math.floor((v - 64) / 12)));
+writeFileSync(join(game, 'icon-app.png'), png(512, (x, y) => from(edge(x), edge(y))));
+console.log('icon-app.png: 512');
 if (process.argv[2]) for (const [n, d] of sizes) writeFileSync(join(process.argv[2], `icon-${n}.png`), d); // to look at them

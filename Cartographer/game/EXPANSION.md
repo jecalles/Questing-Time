@@ -614,6 +614,14 @@ Anybody can play it. It is the Vercel project `questing-time`, and also answers 
   icon are written in by the same script. The description says that this is the
   world of the Questing Time campaign. The credits are under Sheet, then Help:
   John as Dungeon Master, and Ash.
+- **As an app:** `app.webmanifest` lets a phone or computer install it, with
+  `icon-app.png` for the icon and the whole screen to itself. "Install as an app" is
+  on the front screen and under Help. Chrome and Edge only offer it when they are
+  willing, so the button is hidden until then. An iPhone never offers, so there the button
+  says where its Share menu has it, and the app starts with a save of its own. It is hidden once
+  installed, and on the artifact page, which has no manifest. There is no service
+  worker, so it still needs the internet, and a new version arrives the next time
+  it is opened.
 - Saves do not move over from the artifact page or a local copy, because a
   browser keeps them by address. For the same reason a game started at the
   vercel.app address is not there at the other one, so share only one of them.
