@@ -1850,6 +1850,39 @@ window.QT_ART = (() => {
       { const g = sheet.getContext('2d'); g.globalCompositeOperation = 'destination-over'; blob(g, 16, 16.4, 8.6, 1.8, () => SHADOW); for (const [x, y] of [[2.5, 8], [28.5, 8], [2.5, 17], [28.5, 17]]) { blob(g, x, y, 1.9, 1.3, () => 'rgba(34,16,40,.78)'); blob(g, x, y + 0.6, 2.5, 1.5, () => 'rgba(255,240,214,.34)'); } g.globalCompositeOperation = 'source-over'; } // four dents
     }
 
+    // ------------------------------------- the warehouse
+    { // Packing crates, built into a staircase by two people who were in a hurry. It goes up to nothing.
+      // Its footing is three cells; the picture has as much empty on its left as those need, so that the first cell can draw it.
+      const LOT = [['#8a5a3c', '#a8744c', '#c49262', '#e2b884'], ['#7c5a48', '#98745a', '#b49272', '#d2b592'], ['#86543c', '#9e6a44', '#ba8452', '#dcaa72']];
+      const box = (g, x, y, w, C, n) => { // seen from the front, a little from above
+        R(g, x, y, w, 13, C[1]); for (let i = 3; i < w - 2; i += 3) R(g, x + i, y + 2, 1, 9, C[0]); R(g, x, y, w, 2, C[2]); R(g, x, y, w, 1, C[3]); R(g, x, y + 11, w, 2, C[2]); R(g, x, y + 12, w, 1, C[0]); R(g, x, y, 2, 13, C[2]); R(g, x, y, 1, 12, C[3]); R(g, x + w - 2, y + 1, 2, 12, C[1]); R(g, x + w - 1, y + 1, 1, 12, C[0]);
+        for (const [i, j] of [[0, 1], [w - 2, 1], [0, 11], [w - 2, 11]]) R(g, x + i + (i ? 1 : 0), y + j, 1, 1, '#4a4058'); // nails
+        if (n % 3 === 0) for (let k = 0; k < 8; k++) R(g, x + 2 + Math.round(k * (w - 5) / 7), y + 10 - k, 2, 1, C[2]);
+        if (n === 4) { R(g, x + 6, y + 3, 1, 3, '#5a3048'); R(g, x + 4, y + 6, 5, 1, '#5a3048'); R(g, x + 5, y + 7, 3, 1, '#5a3048'); R(g, x + 6, y + 8, 1, 1, '#5a3048'); } // this way up, it says. It is not
+        if (n === 7) { R(g, x + 4, y + 4, 5, 5, '#fff3cf'); R(g, x + 5, y + 5, 3, 1, '#a86a7c'); R(g, x + 5, y + 7, 2, 1, '#a86a7c'); }
+        if (n === 5) { R(g, x + 6, y + 3, 3, 7, '#2a1a30'); R(g, x + 6, y + 6, 3, 1, C[2]); } // a slat gone
+      };
+      const lid = (g, x, y, w, C) => { R(g, x, y, w, 4, C[3]); R(g, x + 1, y, w - 1, 1, mix(C[3], '#fff4d8', 0.45)); R(g, x, y + 3, w, 1, C[2]); for (let i = 4; i < w; i += 4) R(g, x + i, y, 1, 4, C[2]); };
+      sprite('cratestair', 80, 66, (g) => {
+        let n = 0; for (let col = 3; col >= 0; col--) for (let k = 0; k <= col; k++) { // the tall one first, at the back of them
+          const x = 32 + col * 11 + [[0], [0, -2], [0, 1, -1], [0, 1, -1, 1]][col][k], w = 13, y = 51 - k * 13, C = LOT[(n * 2 + col) % 3]; box(g, x, y, w, C, n); if (k === col) lid(g, x, y - 4, w, C); else R(g, x, y, w, 1, C[0]); n++;
+        }
+        R(g, 34, 59, 1, 3, '#d9b98c'); for (let i = 0; i < 12; i++) R(g, 57 + i, 36 + Math.round(Math.sin(i / 11 * Math.PI) * 3), 1, 1, i & 1 ? '#d9b98c' : '#a8825c'); // a rope round one, to be careful
+      }, [57, 63.6, 23, 2]);
+      sprite('payclock', 32, 58, (g) => { // you can see it from everywhere on the floor, which is what it is for
+        const G = ['#2f4a4e', '#46696a', '#648c86', '#94b8a8'], face = '#fff6dc';
+        R(g, 2, 21, 28, 34, G[1]); R(g, 2, 21, 1, 34, G[3]); R(g, 28, 21, 2, 34, G[0]); R(g, 0, 18, 32, 4, G[2]); R(g, 0, 18, 32, 1, G[3]); R(g, 0, 21, 32, 1, G[0]); // the booth, in office green
+        R(g, 5, 24, 22, 14, '#2a1a30'); R(g, 6, 25, 20, 13, '#6a4a48'); R(g, 6, 25, 20, 5, '#e8b060'); R(g, 8, 26, 12, 4, '#ffd98a'); R(g, 7, 34, 6, 4, LEATHER[1]); R(g, 7, 34, 6, 1, PAPER[2]); R(g, 19, 31, 5, 7, LEATHER[0]); R(g, 19, 31, 5, 1, PAPER[2]); // a light on inside, and the books
+        for (const x of [9, 13, 18, 22]) R(g, x, 24, 1, 14, BRASS[1]); R(g, 5, 29, 22, 1, BRASS[2]); R(g, 13, 33, 6, 5, '#2a1a30'); R(g, 13, 32, 6, 1, BRASS[2]); // a grille, with a gap to push an envelope through
+        R(g, 0, 38, 32, 4, T[2]); R(g, 0, 38, 32, 1, T[3]); R(g, 0, 41, 32, 1, T[0]); R(g, 13, 38, 5, 2, PAPER[2]); R(g, 13, 39, 5, 1, PAPER[0]); R(g, 25, 37, 3, 1, BRASS[2]); R(g, 25, 36, 2, 1, BRASS[3]); // one envelope, and a very small heap of coins
+        R(g, 5, 44, 22, 9, G[0]); R(g, 6, 45, 21, 8, G[2]); R(g, 6, 45, 20, 1, G[1]); R(g, 7, 46, 18, 6, face); // PAY
+        ['110010101', '101101101', '110111010', '100101010', '100101010'].forEach((row, j) => [...row].forEach((b, i) => { if (b === '1') R(g, 9 + i + ((i / 3) | 0) * 2, 47 + j - (j > 3 ? 0 : 0), 1, 1, '#8a3a4e'); })); R(g, 2, 54, 28, 1, G[0]);
+        blob(g, 15.5, 9.5, 9.6, 9.6, (x, y) => BRASS[x + y < 20 ? 3 : x + y < 28 ? 2 : 1]); blob(g, 15.5, 9.5, 8, 8, (x, y, k) => (k > 0.86 && x + y < 25 ? '#d8c4a4' : face)); // the clock
+        for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; R(g, Math.round(15.5 + Math.sin(a) * 6.4), Math.round(9.5 - Math.cos(a) * 6.4), 1, 1, i % 3 ? '#a08a9a' : '#3a2a48'); }
+        for (let k = 0; k < 6; k++) R(g, 15, 9 - k, 1, 1, '#3a2a48'); for (let k = 0; k < 5; k++) R(g, 16 + k, 10 + (k >> 1), 1, 1, '#3a2a48'); R(g, 15, 9, 2, 2, '#c8503f'); R(g, 10, 18, 12, 1, BRASS[1]); // not quite twenty past anything
+      }, [17, 56.2, 15, 1.7]);
+    }
+
     // the clinic
     const LINEN = ['#a9b4cc', '#cdd6e4', '#e8eef4', '#ffffff'], MINT = ['#4f9a8a', '#74bfa8', '#a4dcc4', '#d2f2e0'];
     sprite('bed', 18, 34, (g) => { // made, with the corners done
