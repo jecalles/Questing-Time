@@ -3753,21 +3753,24 @@ window.QT_ART = (() => {
   // The clock jumps when somebody travels or sleeps. The light does not: it goes forward from the old hour to the new one, in one to four and a half
   // seconds, or twice that if there was a night in between. If you spent that night getting somewhere, it is still dark when you get there, for a second.
   const DARK = 4.5, STILL_DARK = 1000;
-  const dusk = { to: null, from: 0, span: 0, run: 0, last: 0, day: 0, map: '', night: false, behind: false, veil: '#ffffff', was: '#ffffff', shown: 12 };
+  const dusk = { to: null, from: 0, span: 0, run: 0, last: 0, day: 0, map: '', night: false, behind: false, veil: '#ffffff', was: '#ffffff', shown: 12, abed: false, awake: 1, seen: '' }; // awake: how far up the lights are of the people who go to bed early
   /** The next picture is not a later moment of the last one: somebody has been at the title, and it may be another game. */
   const settle = () => { dusk.to = null; };
   /** The hour to light a map by. `day` goes up by one each night, and `covered` is while the curtain is down. The answer is how much of the change has happened, 0 to 1. */
+  const late = (hour) => hour >= 22.5 || hour < 5.5; // some people have gone to bed, and their windows are dark
   function easing(hour, t, map, day, covered) {
-    const D = dusk; D.run += clamp(t - D.last, 0, 100); D.last = t;
+    const D = dusk, gone = clamp(t - D.last, 0, 100); D.run += gone; D.last = t;
     if (D.to == null || still) { D.to = D.from = hour; D.span = 0; D.was = null; D.behind = false; }
-    else if (hour !== D.to) { D.from = D.shown; D.span = wrap(hour - D.shown, 24); D.to = hour; D.was = D.veil; D.run = 0; D.night = day > D.day; D.behind = !!covered; }
-    if (D.behind && map !== D.map && D.night) { D.from = hour >= DARK && hour < 19 ? DARK : hour; D.span = hour - D.from; D.was = null; }
+    else if (hour !== D.to) { D.from = D.shown; D.span = wrap(hour - D.shown, 24); D.to = hour; D.was = D.veil; D.run = 0; D.night = day > D.day; D.behind = !!covered; D.abed = late(D.from); }
+    if (D.behind && map !== D.map && D.night) { D.from = hour >= DARK && hour < 19 ? DARK : hour; D.span = hour - D.from; D.was = null; D.abed = false; }
     if (D.behind) { D.run = D.night && map !== D.start ? -STILL_DARK : 0; if (!covered) D.behind = false; } // nothing happens where it cannot be seen
     else D.start = map;
     D.map = map; D.day = day;
     const u = D.span ? clamp(D.run / (clamp(700 + D.span * 350, 1000, 4500) * (D.night ? 2 : 1)), 0, 1) : 1, k = u * u * (3 - 2 * u);
     if (k === 1) D.was = null;
     D.shown = k === 1 ? hour : wrap(D.from + D.span * k, 24);
+    if (k === 1 || late(hour) || hour > 12) D.abed = late(D.shown); // on the way to day, nobody lights a window: what is lit goes out as it gets light
+    { const w = D.abed ? 0 : 1; D.awake = still || D.behind || map !== D.seen ? w : D.awake + clamp(w - D.awake, -gone / 1500, gone / 1500); D.seen = map; }
     return k;
   }
 
@@ -3865,8 +3868,9 @@ window.QT_ART = (() => {
     if (lamps > 0) { // windows and street lamps come up as the light goes
       ctx.globalAlpha = lamps;
       const wall = (x, y) => /^wall/.test(m.cells[y] && m.cells[y][x] ? m.cells[y][x].g : ''), up = (x, y) => sky.home.some(([i, j]) => { const d = (x >> 4) - i; return y >> 4 === j && (Math.abs(d) === 1 || (Math.abs(d) === 2 && wall(i + d / 2, j))); }); // beside a door somebody will come to
-      for (const [x, y, w, hh] of a.panes) if (seen(x, y, 24) && (!((hour >= 22.5 || hour < 5.5) && rnd2(x, y) < 0.55) || up(x, y))) { // some have gone to bed
-        const px = x - cx, py = y - cy; ctx.globalAlpha = lamps * 0.8; if (w > 8) { ctx.globalAlpha = lamps * 0.5; R(ctx, px, py, 7, hh, '#ffc870'); R(ctx, px + 8, py, 6, hh, '#ffc870'); R(ctx, px, py, 7, 2, '#fff2bc'); R(ctx, px + 8, py, 6, 2, '#fff2bc'); } else { R(ctx, px, py, 3, hh, '#ffd98a'); R(ctx, px + 4, py, 4, hh, '#ffd98a'); R(ctx, px, py, 3, 2, '#fff2bc'); R(ctx, px + 4, py, 4, 2, '#fff2bc'); } ctx.globalAlpha = lamps;
+      for (const [x, y, w, hh] of a.panes) {
+        const on = !seen(x, y, 24) ? 0 : rnd2(x, y) < 0.55 && !up(x, y) ? lamps * dusk.awake : lamps; if (!on) continue; // some have gone to bed
+        const px = x - cx, py = y - cy; ctx.globalAlpha = on * 0.8; if (w > 8) { ctx.globalAlpha = on * 0.5; R(ctx, px, py, 7, hh, '#ffc870'); R(ctx, px + 8, py, 6, hh, '#ffc870'); R(ctx, px, py, 7, 2, '#fff2bc'); R(ctx, px + 8, py, 6, 2, '#fff2bc'); } else { R(ctx, px, py, 3, hh, '#ffd98a'); R(ctx, px + 4, py, 4, hh, '#ffd98a'); R(ctx, px, py, 3, 2, '#fff2bc'); R(ctx, px + 4, py, 4, 2, '#fff2bc'); } ctx.globalAlpha = on;
         ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glow(18, '#e89a4a'), px + (w >> 1) - 18, py + 5 - 18); ctx.globalCompositeOperation = 'source-over';
       }
       for (const [x, y] of sky.home) if (seen(x * TS + 8, y * TS + 8, 40)) inside(ctx, x, y, T, cx, cy, lamps);
