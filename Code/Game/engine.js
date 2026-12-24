@@ -1594,6 +1594,13 @@
     }
     (W.blanks || []).filter((b) => b.sheet === m.sheet).forEach((b, i) => { const [x, y] = spot(b.at); pins[m.ids.length + i].style.transform = `translate(${x * SC}px, ${y * SC}px) translate(-50%, -50%)`; });
   }
+  /** The way back to the square, where you started, from anywhere that you can read a map (but a dream, `dream` on the map, has to be woken up from): outdoors or in, by train if it's too far to walk. It takes as long as it takes. */
+  function homeward() {
+    const from = cur.place[0]; if (S.map === W.places.city.go.map || cur.dream) return null;
+    const km = CHART.km(at(from), at('city')), rail = W.places[from].rail || 0, hours = rail || CHART.hours(km), to = rail ? S.clock + rail : CHART.walk(S.clock, hours).clock;
+    return { rail: !!rail, when: km < 1 ? '' : `If you set out now, you'll be there on day ${CHART.dayOf(to)}, ${CHART.partOf(to)}.`,
+      text: rail ? 'You ride all the way back up the line to the City.' : below(from) ? 'You climb all the long way back up to the City.' : 'You walk back to the square.' };
+  }
   async function mapScreen() {
     mode = 'map'; SND.fx('paper'); $('#hud').hidden = true;
     for (const id of [...cur.place, ...built()]) if (S.marks[id] !== 'ink' && !W.places[id].survey) S.marks[id] = 'ink';
@@ -1611,11 +1618,13 @@
           ...over.map((id) => h('button', { type: 'button', class: S.marks[id], onclick: () => { SND.fx('paper'); openSheet(W.places[id].sheet); detail(id); } }, place(id).name, h('small', { text: below(id) ? 'On your map of the Heart' : sheet === 'heart' ? 'On the official map' : 'On the other side of the map' }), jobsAt(id).map((t) => h('small', { class: 'lead', text: t })))),
           ...chart.ids.filter((id) => !jobsAt(id).length).map(row)];
         const turn = (to, text) => h('button', { type: 'button', class: 'quiet', text, onclick: () => { SND.fx('paper'); list(to); } }), deep = Object.keys(S.marks).some(below);
+        const back = homeward();
         el.replaceChildren(topbar(SHEETS[sheet], done), h('p', { class: 'small', text: `${today()}. Places in ink are where you've been. Places in pencil are only what you've been told.${chart.jobs.length ? ' A pink flag is where a job goes next.' : ''}` }),
+          back ? h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Go back to the square', onclick: () => done('home') })) : null, back && back.when ? h('p', { class: 'small', text: back.when.replace('set out', 'go back to the square') }) : null, // above the list, which gets long
           h('div', { class: 'marks' }, rows), h('div', { class: 'acts' },
             sheet === 'heart' ? turn('shire', 'Back to the official map') : turn(sheet === 'shire' ? 'city' : 'shire', 'Turn it over'), deep && sheet !== 'heart' ? turn('heart', 'Unfold the Heart') : null));
         onClose(() => done());
-        (el.querySelector(`[data-id="${open || chart.sel}"]`) || el.querySelector('.acts button')).focus({ preventScroll: true });
+        (el.querySelector(`[data-id="${open || chart.sel}"]`) || el.querySelector('.marks button, .marks ~ .acts button')).focus({ preventScroll: true });
       };
       const detail = (id) => {
         const p = place(id), sure = S.marks[id] === 'ink', here = cur.place.includes(id), km = CHART.km(at(cur.place.find((k) => W.places[k].sheet === p.sheet) || cur.place[0]), at(id)), need = CHART.hours(km);
@@ -1629,16 +1638,17 @@
         else if (far) lines.push('Nobody\'s told you how long it takes to walk.');
         else if (km < 1) lines.push('A few minutes from here.');
         else lines.push(`${sure ? '' : 'Something like '}${sure ? km.toFixed(1) : Math.round(km)} km. On foot, ${CHART.spell(need)}.`);
-        const roam = cur.outdoor || cur.roam, can = sure && !here && !byRail && p.go && roam;
+        const roam = cur.outdoor || cur.roam, can = sure && !here && !byRail && p.go && roam, back = id === 'city' && !can && homeward(); // you can always go back to the square
+        if (back && back.when) lines.push(back.when);
         if (can && km >= 1) { const w = CHART.walk(S.clock, need); lines.push(`If you set out now, you'll be there on day ${CHART.dayOf(w.clock)}, ${CHART.partOf(w.clock)}.`); }
         if (!sure) lines.push(`${p.sheet === 'shire' && !far ? 'You\'ve only been told about it, so it may not be quite here. ' : ''}${p.way || ''}`);
-        if (sure && !here && !byRail && !roam) lines.push('You\'ll have to go outside before you can set off.');
+        if (sure && !here && !byRail && !roam && !back) lines.push('You\'ll have to go outside before you can set off.');
         const jobs = chart.jobs.filter((j) => j.place === id).map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), W.quests[j.job].stages[S.quests[j.job]]));
         const inCity = id === 'city' ? chart.jobs.filter((j) => W.places[j.place].sheet === 'city').map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), `${place(j.place).name}, on the other side of the map.`)) : [];
         el.replaceChildren(h('h2', { text: p.name }), ...lines.map((t) => h('p', { text: t })), ...jobs, ...inCity, h('div', { class: 'acts' },
-          can ? h('button', { type: 'button', text: 'Walk there', onclick: () => done(id) }) : null,
+          can ? h('button', { type: 'button', text: 'Walk there', onclick: () => done(id) }) : back ? h('button', { type: 'button', text: 'Go back to the square', onclick: () => done('home') }) : null,
           p.survey && sure ? h('button', { type: 'button', class: 'quiet', text: 'Scrape it off the map', onclick: () => { draw(id, 'off'); const s = chart.sheet; chart = null; list(s); } }) : null,
-          h('button', { type: 'button', class: can ? 'quiet' : '', text: 'Back to the map', onclick: () => { SND.fx('back'); list(chart.sheet, id); } })));
+          h('button', { type: 'button', class: can || back ? 'quiet' : '', text: 'Back to the map', onclick: () => { SND.fx('back'); list(chart.sheet, id); } })));
         onClose(() => { SND.fx('back'); list(chart.sheet, id); });
         refocus();
       };
@@ -1647,8 +1657,8 @@
     });
     pinBox.replaceChildren(); pinBox.onclick = null; chart = null; mode = 'world'; $('#hud').hidden = false; refreshHud();
     if (!go) return SND.fx('paper');
-    const g = W.places[go].go;
-    await cross({ to: g.map, x: g.x, y: g.y, dir: g.dir, travel: `You walk to ${named(go)}.` });
+    const back = go === 'home' && homeward(), g = W.places[back ? 'city' : go].go;
+    await cross({ to: g.map, x: g.x, y: g.y, dir: g.dir, rail: !!back && back.rail, travel: back ? back.text : `You walk to ${named(go)}.` });
     if (cur.enter) await run(cur.enter).finally(() => { dlg.hidden = true; advance = null; });
   }
   stage.addEventListener('pointerdown', (e) => {

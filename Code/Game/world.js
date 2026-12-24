@@ -1637,7 +1637,7 @@ window.QT_WORLD = (() => {
   };
   // "A slate-grey meadow with one scarlet figure in it." You can only get here by eating something.
   maps.meadow = {
-    name: 'A slate-grey meadow', sub: 'You\'re asleep, probably', place: ['candywood'], music: null, amb: 'meadow',
+    name: 'A slate-grey meadow', sub: 'You\'re asleep, probably', place: ['candywood'], dream: true, music: null, amb: 'meadow',
     rows: mk(22, 15, 'ツ').fill(10, 6, 2, 9, 'テ').fill(9, 5, 4, 1, 'テ')
       .many('ト', [[3, 2], [17, 1], [6, 7], [16, 9], [2, 11], [19, 12], [13, 1]]).many('ナ', [[1, 5], [2, 5], [7, 3], [15, 4], [16, 4], [20, 7], [5, 10], [6, 10], [14, 12], [18, 9], [3, 13], [8, 12]])
       .done(),
