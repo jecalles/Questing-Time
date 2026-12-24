@@ -14,7 +14,7 @@ find a man stumbling out of the depths — while the man, [Baeon](../Player%20Sh
 Oberoni, prayed to [Yuhai](../NPC%20Sheets/Yuhai.md) and trusted a divining rock. Both came up into
 daylight caked in cave and, in Bob's case, in the ash of his dead
 priest, which he refuses to wash off. [Lark Myca Roux](../Player%20Sheets/Lark%20Myca%20Roux.md) floated out of the
-[Sharp Forest](../Lore/Sharp%20Forest.md) on the far edge of [the Shire](../Lore/Places/Squishnestashire.md) with five squirrels who had
+[Sharp Forest](../Lore/Sharp%20Forest.md) on the far edge of [Squishnestashire](../Lore/Places/Squishnestashire.md) with five squirrels who had
 fallen out of the trees under her aura, developed a drug problem, and
 drunk her gas charges dry. [Pudge](../Player%20Sheets/Pudge.md) sat in a College basement while a
 nervous old wizard told him [the College](../Lore/The%20College%20of%20Mages.md) was "deeply interested in the

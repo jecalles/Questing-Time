@@ -13,7 +13,7 @@ Eleven. Rewritten after every session.
 **[The Sharp Forest](../Lore/Sharp%20Forest.md).** You are on the way. [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) is going home and says getting in
 is the hard part, because fey love a trick and a test. [Iter](../Player%20Sheets/Iter%20Bravus.md) needs a tree and
 a purple mushroom. [Pudge](../Player%20Sheets/Pudge.md) loved the books about it as a boy. It lies a long
-way west-northwest of [Squishnestashire](../Lore/Places/Squishnestashire.md), by the coast and over the mountains,
+way east-northeast of [Squishnestashire](../Lore/Places/Squishnestashire.md), by the coast and over the mountains,
 or through the Ethereal Plane. You left the College with two horses and no wagon, fought
 off a flock of giant geese at a lake past the last farm, and made your first camp
 under a new moon. [Untitled Goose Friend](../NPC%20Sheets/Untitled%20Goose%20Friend.md) follows Lark.
