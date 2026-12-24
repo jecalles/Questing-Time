@@ -510,10 +510,10 @@ windows come on.
 | Who | What they are doing | From |
 | --- | --- | --- |
 | Alistrassa | Cutting a rune, with her lens to it. Looks up at the College | Her sheet |
-| Bob | Sitting hunched in the robe, in wet grass, dropping ash. Once in a long while he stands up straight, and is enormous | His sheet: they have seen him do it once |
+| Bob | Sitting hunched in the robe, in wet grass, dropping ash. Once in a long while he stands up straight, and is enormous, and puts his hands together and looks up | His sheet: they have seen him do it once |
 | Iter | Under the parasol, sunglasses on, facing away from the light. Now and then she turns a hand over, her head glows, and mushrooms come up round her hem, let out spores and go back | Her sheet |
-| Lark | Counting squirrels. There are five. One is on Pudge | Her sheet |
-| Pudge | Sitting on a log by the fire, facing us, with the bone over his knees. Now and then he puts another log on | His sheet |
+| Lark | In the air, drifting about, counting squirrels. There are five. One is on Pudge | Her sheet |
+| Pudge | Sitting cross-legged on the grass by the fire, facing us, with the bone over his knees. Now and then he puts a log on | His sheet |
 | Winkel | Beside his golem, behind the fire, writing down what it does | His sheet |
 
 From left to right on a wide screen: a leather pack, Alistrassa, the tree, Lark,
