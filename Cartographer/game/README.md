@@ -34,6 +34,7 @@ There is no build step and nothing to install. These files make the page:
 | `step.js` | Doing something together, a round at a time: who is in it, who has chosen, and what everybody agrees happened. Nobody is in charge of it. `arena.js` and `haul.js` are both played on it | Rarely |
 | `haul.js` | Carrying the piano: what goes wrong, and what it costs. The way there, and all of its words, are `haul` in `world.js`. Checked by `tools/check-haul.mjs`, which also says how much of the piano gets there | When it's too hard or too easy |
 | `rune.js` | The shapes of the runes you draw, and how well one was drawn: worth up to three on the roll. The arrow keys can do as well as a hand, and nobody has to draw. Checked by `tools/check-rune.mjs` | Rarely |
+| `lens.js` | The lens rig in Karmic Restoration: what each rejected lens does to a rune on the wall, and the four ways it can begin. Checked by `tools/check-lens.mjs`, which tries every way of filling the slots |
 | `api/here.mjs` | The small service that answers it, everywhere but in the artifact. Checked by `tools/check-here.mjs` | Rarely |
 | `engine.js` | Movement, dialogue, the map screen, and running a fight | Only when the game needs a new verb |
 | `index.html` | The page and its styles | Rarely |

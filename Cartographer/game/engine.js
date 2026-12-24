@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, RUNE = window.QT_RUNE, COMPANY = window.QT_COMPANY, STEP = window.QT_STEP, HAUL = window.QT_HAUL;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, LENS = window.QT_LENS, RUNE = window.QT_RUNE, COMPANY = window.QT_COMPANY, STEP = window.QT_STEP, HAUL = window.QT_HAUL;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   /** The dark, until art.js has its own: flat, with plain round holes in it. */
@@ -899,6 +899,38 @@
     if (spec.lesson) return { ...r, pass: true };
     return { ...r, ...await check({ stat: 'int', dc: spec.dc, label: spec.label, planned: true, bonus: r.bonus, once: spec.once }) };
   }
+  /** The lens rig: a rune on a slide, up to three lenses, and what they do to it on the wall. True once it stands the right way up. */
+  function lensRig() {
+    const from = LENS.begin((S.seed || 0) + (S.flags.lensTry || 0)), rune = 'light', known = S.heard, base = LENS.see([1, 0, 0, 1], []);
+    return openPanel('rune lens', (el, done, onClose) => {
+      let inn = [];
+      const small = (l) => l.name.replace(/^T/, 't');
+      const cv = h('canvas', { class: 'runepad', width: 150, height: 150, role: 'img', 'aria-label': 'The wall that the rig is pointed at' }), g = cv.getContext('2d');
+      const goal = h('canvas', { class: 'lensgoal', width: 48, height: 48, role: 'img', 'aria-label': 'The slide: this is how the rune should look' }), gg = goal.getContext('2d');
+      const tip = h('p', { class: 'tip', 'aria-live': 'polite' }), slots = h('p', { class: 'kicker' }), acts = h('div', { class: 'acts lenses' });
+      const lines = (c, z, m, dx, col) => { const pts = RUNE.line(rune).map((p) => LENS.put(m, p)); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = Math.max(2, z / 22); c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo']((p[0] * z) / 100 + dx, (p[1] * z) / 100)); c.stroke(); const [x, y] = pts[0]; c.beginPath(); c.arc((x * z) / 100 + dx, (y * z) / 100, z / 16, 0, 7); c.fill(); };
+      const paint = (see) => {
+        g.fillStyle = '#2b1f3a'; g.fillRect(0, 0, 150, 150); g.fillStyle = see.right ? '#fff3c4' : '#d9c79a'; g.beginPath(); g.arc(75, 75, 72, 0, 7); g.fill();
+        if (see.dark) { g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(75, 75, 62, 34, 0, 0, 7); g.fill(); g.fillStyle = '#5f8a6a'; g.beginPath(); g.arc(75, 75, 28, 0, 7); g.fill(); g.fillStyle = '#1c1028'; g.beginPath(); g.arc(75, 75, 13, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.fillRect(80, 64, 6, 6); return; }
+        g.save(); g.beginPath(); g.arc(75, 75, 72, 0, 7); g.clip();
+        if (see.two) lines(g, 150, see.m, 20, 'rgba(90,63,122,.45)');
+        lines(g, 150, see.m, see.two ? -8 : 0, see.right ? '#b8541e' : '#4a2f6a'); g.restore();
+      };
+      const draw = (text) => {
+        const see = LENS.see(from, inn); paint(see);
+        slots.textContent = inn.length ? `In the slots: ${inn.map((id) => small(LENS.by(id))).join(', then ')}` : 'All three slots are empty.';
+        tip.textContent = see.dark && text ? text : `${text ? text + ' ' : ''}${see.words}`;
+        if (see.right) { SND.fx('shimmer'); acts.replaceChildren(h('button', { type: 'button', text: 'Look at the wall', onclick: () => done(true) })); acts.firstChild.focus({ preventScroll: true }); return; }
+        acts.replaceChildren(...LENS.LENSES.map((l) => h('button', { type: 'button', class: inn.includes(l.id) ? 'in' : '', 'aria-pressed': String(inn.includes(l.id)), 'data-lens': l.id, disabled: !inn.includes(l.id) && inn.length >= LENS.SLOTS, onclick: () => turn(l) }, l.name, h('small', { text: known[`lens:${l.id}`] ? l.does : 'You haven\'t tried it.' }))),
+          h('button', { type: 'button', class: 'quiet', text: 'Stop', onclick: () => done(false) }));
+      };
+      const turn = (l) => { const out = inn.includes(l.id); inn = out ? inn.filter((x) => x !== l.id) : [...inn, l.id]; known[`lens:${l.id}`] = 1; SND.fx(out ? 'paper' : 'pick'); draw(out ? `You take out ${small(l)}.` : l.does); const b = acts.querySelector(`[data-lens="${l.id}"]`); if (b) b.focus({ preventScroll: true }); };
+      gg.fillStyle = '#f2e3c0'; gg.fillRect(0, 0, 48, 48); lines(gg, 48, base.m, 0, '#4a2f6a');
+      onClose(() => done(false));
+      el.append(h('h2', { text: 'The lens rig' }), h('div', { class: 'lensview' }, cv, h('div', {}, goal, h('p', { class: 'small', text: 'This is the slide. Make the wall look like it.' }))), slots, tip, acts);
+      draw('');
+    });
+  }
   /** What anybody can be asked besides what is in their own talk: `asides` in world.js, and mending, once you can. */
   function withMending(menu, npc) {
     const at = npc ? menu.findIndex((o) => o.then && o.then[0] && o.then[0].ask) : -1; if (at < 0) return menu;
@@ -931,6 +963,7 @@
         continue;
       }
       if (st.rune) { dlg.hidden = true; const r = await castRune(st.rune), more = !r ? st.away : r.pass ? st.pass : st.fail; await run(typeof more === 'function' ? more(r) : more, npc); continue; }
+      if (st.lens) { dlg.hidden = true; const won = await lensRig(); await run(st.lens(S, api, won), npc); continue; }
       if (st.name) { dlg.hidden = true; await run(st.then(S, await nameIt(st.name)), npc); continue; }
       if (st.check) { dlg.hidden = true; const r = await check(st.check); await run(r.pass ? st.pass : st.fail, npc); continue; }
       if (st.look) { dlg.hidden = true; await run((await look(st.look)).map((text) => ({ who: '', say: text, src: st.look.src })), npc); continue; }

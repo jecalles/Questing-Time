@@ -87,11 +87,24 @@ window.QT_WORLD = (() => {
 
   // Mechanics/Items and Equipment.md for the canon ones. Prices in copper:
   // 1 gold = 10 silver = 1,000 copper.
+  // The chair for Alistrassa's department: where each one comes from, and what the Dean finds when he sits in it.
+  const CHAIRS = {
+    mess: { text: 'It\'s one of the two hundred chairs from the mess hall. It\'s the only one that\'s ever been taken anywhere.', sat: 'It\'s a good, plain chair. It doesn\'t wobble. I didn\'t know that we owned one.' },
+    labs: { text: 'It used to be a bookcase. If you leave a book on the seat, it holds on to it.', sat: 'I put my book down on this chair, and now it won\'t give it back. I think we\'d better let it have that one.' },
+    fate: { text: 'There\'s a label tied to it, in a sealed envelope. It isn\'t addressed to you.', sat: 'It\'s very comfortable, but I have a feeling that I\'m in somebody\'s place. I\'ll get up again.' },
+  };
+  const dept = (k, v = true) => ({ do: (S, api) => { S.flags[k] = v; if (S.flags.deptDesk && S.flags.deptChair && S.flags.deptSign) api.reach('depart', 3); } });
   // A line of Ada's accounts: what it said on the day you copied it, and what it says the next day. It's a different one each time you try.
   const SUMS = ['2 silver and 6 copper', '4 silver and 1 copper', '3 silver and 9 copper', '5 silver and 2 copper'], GOODS = ['Forty candles', 'A barrel of lamp oil', 'Nine brooms', 'A new bell for the gate'];
   const figure = (S) => { const n = (S.seed || 0) + (S.flags.figTry || 0); return { what: GOODS[n % 4], was: SUMS[(n * 3 + 1) % 4], now: SUMS[(n * 3 + 2) % 4] }; };
   const figDue = (S) => Math.floor(S.clock / 24) > (S.flags.figDay || 0);
   const items = {
+    deptlist: { name: 'Alistrassa\'s list', kind: 'job', made: true,
+      text: 'It says: "1. A desk, for an assistant. Not HIS desk. Nobody is to move his desk. 2. A chair. 3. A sign for the door. 4. Please do not tidy anything." There\'s a 5, but it\'s been crossed out very hard.' },
+    deptchair: { name: 'A chair for the department', kind: 'job', made: true, text: (S) => CHAIRS[S.flags.deptChair || 'mess'].text },
+    deptsign: { name: 'A sign for the department\'s door', kind: 'job', made: true, text: (S) => `It's a slate, about as long as your arm. It says: "${S.flags.deptSign || 'KARMIC RESTORATION'}"` },
+    nolens: { name: 'A lens marked NO', kind: 'keep', made: true,
+      text: 'Ellis wrote NO on the edge of it in grease pencil. When you look through it, all that you can see is your own eye.' },
     figcopy: { name: 'Your copy of the figures', kind: 'job', made: true,
       text: (S) => `It's one line from page forty of the College's accounts, in your own handwriting. It says: "${figure(S).what}, ${figDue(S) ? figure(S).now : figure(S).was}."` },
     libcard: { name: 'A library card', kind: 'keep', made: true,
@@ -602,6 +615,11 @@ window.QT_WORLD = (() => {
     // the piano, in the yard by the Well and then in the mess hall. It is two cells wide, and the first one draws it
     'Վ': { g: 'rlstreet', or: 'cobble2', o: 'piano', os: 'crate', solid: true, use: 'yardpiano', alt: [{ flag: 'pianoUp', g: 'rlstreet', or: 'cobble2' }, { flag: 'pianoDone', g: 'rlstreet', or: 'cobble2', o: 'dustsheet', os: 'leafflat', flat: true }] },
     'Տ': { g: 'rlstreet', or: 'cobble2', solid: true, use: 'yardpiano', alt: [{ flag: 'pianoUp', g: 'rlstreet', or: 'cobble2' }, { flag: 'pianoDone', g: 'rlstreet', or: 'cobble2' }] },
+    // Alistrassa's room, off the Dean's study: the sign, the rig and its drawer, the old desk, the new one, and the case files
+    'ク': { g: 'wallface', o: 'notice', solid: true, use: 'karmicsign' }, 'ケ': { g: 'woodhall', or: 'floor', o: 'lensrig', os: 'workbench', solid: true, use: 'lensrig' },
+    'コ': { g: 'woodhall', or: 'floor', o: 'lensdrawer', os: 'tallshelf', solid: true, use: 'lensdrawer' }, 'サ': { g: 'woodhall', or: 'floor', o: 'ledgerdesk', os: 'readtable', solid: true, use: 'olddesk' },
+    'シ': { g: 'woodhall', or: 'floor', alt: [{ flag: 'deptDone', g: 'woodhall', or: 'floor', o: 'deptdesk', os: 'readtable', solid: true, use: 'newdesk' }, { flag: 'deptDesk', g: 'woodhall', or: 'floor', o: 'emptydesk', os: 'readtable', solid: true, use: 'newdesk' }] },
+    'ス': { g: 'woodhall', or: 'floor', alt: [{ flag: 'deptDesk', g: 'woodhall', or: 'floor', solid: true, use: 'newdesk' }] }, 'セ': { g: 'woodhall', or: 'floor', o: 'tallshelf', solid: true, use: 'casefiles' },
     // Ada's table in the reading room, and a bookcase in Abjuration with a gap behind it
     'カ': { g: 'wallshelf', solid: true, use: 'shelfgap' }, 'キ': { g: 'woodhall', or: 'floor', o: 'ledgerdesk', os: 'readtable', solid: true },
     // the pay office at the depot, and the staircase in the warehouse. It is three cells wide, and the first one draws it
@@ -1441,17 +1459,27 @@ window.QT_WORLD = (() => {
     signs: { '8,1': { say: 'UP THE STAIRS, FIRST DOOR: SURGERY. ALL THE WAY UP: THE DEAN. PLEASE DON\'T MIX THEM UP.', learn: ['dean'] } },
   };
   // "The dean's study, Restoration. Up the spire. A small vestibule, a fairy at a desk. The dean reads." The next room is where the last
-  // person at the karmic-restoration desk worked. It is Alistrassa's now, so it stays shut.
+  // person at the karmic-restoration desk worked. It is Alistrassa's now, and the Dean has the key.
   maps.study = {
     name: 'The Dean\'s study', sub: 'Up the Restoration spire', music: 'college', amb: 'reading', place: ['college'],
     rows: mk(18, 13, ' ').room(18, 13, 'ā').fill(0, 6, 18, 1, 'V').fill(0, 7, 18, 1, 'W').put(8, 6, 'ā').put(8, 7, 'Օ')
-      .fill(1, 2, 5, 1, 'ū').fill(13, 2, 4, 1, 'ū').put(11, 1, 'ア').put(12, 1, 'ī').fill(6, 4, 6, 2, 'ē').put(8, 3, 'Ւ').put(9, 3, 'Փ')
+      .fill(1, 2, 5, 1, 'ū').fill(13, 2, 4, 1, 'ū').put(11, 1, 'ア').put(12, 1, 'ク').fill(6, 4, 6, 2, 'ē').put(8, 3, 'Ւ').put(9, 3, 'Փ')
       .put(2, 4, 'ŏ').put(3, 4, 'ŭ').put(14, 4, 'ŏ').put(15, 4, 'ŭ').many('ď', [[4, 5], [2, 10], [2, 11]]).many('ą', [[5, 3], [13, 5]])
       .put(11, 9, 'Ք').put(12, 9, 'Փ').many('ჶ', [[1, 9], [16, 9], [16, 11]])
       .put(8, 12, 'e').put(9, 12, 'e')
       .done(),
     warps: { '8,12': { to: 'clinic', x: 7, y: 2, dir: 0, travel: 'You go back down all the stairs.' }, '9,12': { to: 'clinic', x: 7, y: 2, dir: 0, travel: 'You go back down all the stairs.' } },
-    signs: { '12,1': { say: 'KARMIC RESTORATION. Somebody has pinned a clean card under it: "The new underdean is away. Please don\'t tidy anything."', src: 'Lore/Places/Restoration.md' } },
+  };
+  // "The dead wizard's library. Off the dean's study. A messy room; a ledger in blue ink with a splatter where the pen stopped; eighteen case
+  // files, all deceased." The lens rig is Alistrassa's. That it's kept in here is made up.
+  maps.karmic = {
+    name: 'Karmic Restoration', sub: 'Please don\'t tidy anything', music: 'college', amb: 'reading', place: ['college'],
+    rows: mk(16, 10, ' ').room(16, 10, 'ā').fill(1, 2, 3, 1, 'ū').many('セ', [[5, 2], [6, 2]]).put(9, 2, 'ū').put(10, 2, 'ă')
+      .put(3, 5, 'サ').put(4, 5, 'ŭ').put(3, 6, 'ď').put(12, 3, 'ケ').put(13, 3, 'ŭ').put(14, 3, 'コ').put(11, 6, 'シ').put(12, 6, 'ス')
+      .many('ą', [[6, 4], [9, 7], [2, 8]]).put(1, 4, 'ჶ').fill(7, 5, 2, 4, 'ē')
+      .put(7, 9, 'e').put(8, 9, 'e')
+      .done(),
+    warps: { '7,9': { to: 'study', x: 11, y: 2, dir: 0 }, '8,9': { to: 'study', x: 11, y: 2, dir: 0 } },
   };
   // Behind the curtain. "Snarfa is stable, and incapacitated." When he wakes at the table, he wakes here.
   maps.bedside = {
@@ -1709,6 +1737,7 @@ window.QT_WORLD = (() => {
     squirrel: { name: 'Your squirrel', kind: 'things' },
     piano: { name: 'The piano', kind: 'things' },
     figures: { name: 'The figures that change', kind: 'things' },
+    lenses: { name: 'The night of the lenses', kind: 'things' },
     hours: { name: 'The night the moon stood still', kind: 'things' },
     crates: { name: 'The staircase of crates', kind: 'things' },
     sleeper: { name: 'The man under the squirrel tree', kind: 'people' },
@@ -3122,6 +3151,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I couldn\'t tell you. Now, if you held it a bit closer...',
       about: {
+        lenses: { made: true, say: ['I ground every one of those lenses, and then I sent them up to the College to have the runes put on. I heard that the sun did it. I\'d have given them a better polish, if I\'d known who was coming.'] },
         snarfa: { src: 'NPC Sheets/Snarfa.md', say: ['I taught Snarfa to blow glass. He made me a bowl, the first week, and it leaned. I\'ve still got it. I\'ve built a shelf that leans the other way.'] },
         ellis: { src: 'Lore/Places/Ellis\'s Shop.md', say: ['My shop\'s at the south end of town, right by the red bricks. People ask me which side I\'m on. I\'m on the ground floor.'] },
         college: { src: 'NPC Sheets/Snarfa.md', say: ['I taught one of the College\'s people to blow glass, once. That was Snarfa. Glass is all breathing, and he was the best I ever had at breathing out.'] },
@@ -3884,6 +3914,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'It isn\'t in this book. I\'ve read the whole thing.',
       about: {
+        lenses: { made: true, say: ['I was up here, trying to read, on the night that the sun god came. The whole room kept going gold. I did twelve pages. It\'s the best studying that I\'ve ever done.'] },
         figures: { made: true, say: ['I sit near Studentsson. I heard her count the same page four times, and get four answers. I didn\'t say anything. I thought it was a sort of game.'] },
         redline: { src: 'Lore/Places/The Red Line.md', say: (S) => (S.quests.chit >= 3 ? ['The College\'s map says the Red Line\'s "of no interest". The College\'s book says walling it off was "a kindness". I\'d like to meet whoever wrote both with a straight face.'] : ['Why are you asking about the Red Line? Did somebody say something? I\'m only here for the drains.']) },
         ceding: { src: 'Lore/Factions.md#the-millbanks', say: ['The book says a third of the Red Line was given away, to keep the peace. It never mentions that people lived there. It\'s so careful not to mention it. That\'s what most of my forty pages are about.'] },
@@ -4133,6 +4164,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I don\'t know about that. I only really know about runes.',
       about: {
+        lenses: { src: 'Sessions/Side Session - Alistrassa\'s Lenses.md', say: ['Snarfa phoned the sun god, and the sun god came to our writing room. I couldn\'t do the flick, before that week. Then I could. I\'ve still got a bit of the paper.', 'He did fifty-one lenses in a row, and he didn\'t miss once. And there was a party going on the whole time, and the music was his heart.'] },
         snarfa: { made: true, say: ['I take my notes down to the clinic, and read them to Snarfa. He\'s taken my course eleven times. If I get something wrong, I\'m sure his ear twitches.'] },
         squirrel: { made: true, say: ['Oh, it\'s got into the ink. No, don\'t move it. Those are quite good, actually. That one\'s nearly a rune.'] },
         runes: { src: 'NPC Sheets/Penny.md', say: ['I like runes because they\'re pretty. You\'re meant to say that it\'s because they\'re the grammar of the universe. They are that as well.', 'A rune\'s a sort of filter. It lets one thing through, and it keeps everything else out. That\'s all magic is, if you write it down.'] },
@@ -4183,6 +4215,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'That isn\'t in the book, so I couldn\'t say.',
       about: {
+        lenses: { made: true, say: ['There was a party in here, with a god at it. He melted a hole in my floor, thirty feet deep, and it\'s shaped like an ice-cream cone. There isn\'t a column in the book for that.'] },
         darkroom: { made: true, say: (S) => (S.flags.dampEnd === 'fight' ? ['It\'s written down as a fight now. There\'s nobody\'s name against it. If somebody ever tells me, I\'ve left room.'] : S.quests.damp > 10 ? ['The library\'s open again. You can go up and use it.'] : ['It\'s damp. It came on very suddenly, one night. It was quite a loud sort of damp.']) },
         college: { made: true, say: ['There are twelve porters. We carry things in, and we carry things out, and we write it all in the book. The wizards do the rest.'] },
         party: { src: 'Sessions/Session Eight.md', say: ['That lot with the squirrels were up in the library a good deal. One of them reads like other people eat. I used to take her a sandwich.'] },
@@ -4197,6 +4230,7 @@ window.QT_WORLD = (() => {
       ], (S) => [{ say: S.flags.stacksLit ? 'The library\'s lit again! I\'ve had a book due back up there since the night it went dark. I\'d been hoping it would stay shut until I\'d finished it.' : 'I\'m on spiral two hundred and eleven. It\'s leaning.', made: true }]),
       shrug: 'Can I tell you at the end of this spiral?',
       about: {
+        lenses: { made: true, say: ['I was at that party. The bass line was so good that I asked who was playing. It was his HEART. I haven\'t been able to enjoy a drum since.'] },
         piano: { made: true, say: (S) => (S.flags.pianoDone ? ['You can hear the mess hall piano from here, if the wind\'s right. It\'s very good for spirals. It goes round and round.'] : ['Mrs Hallow says there\'s going to be a piano in the mess hall. I hope whoever plays it can keep in step. We can\'t.']) },
         runes: { src: 'Lore/Magic System.md', say: ['Go slowly round the bends, and fast at the end. That\'s all there is to it. It takes about nine years.'] },
         darkroom: { made: true, say: (S) => (S.flags.stacksLit ? ['The library\'s open, and there\'s a proper ward on the door. It\'s not one of ours. It\'s a bit wobbly, but it means it.'] : ['The five of us were down here, doing spirals, when the library went dark. We all drew a straight line at the same moment. It\'s the only time we\'ve ever been in step.']) },
@@ -4210,6 +4244,7 @@ window.QT_WORLD = (() => {
       ], { say: 'You\'re back. Then you\'ll have another piece.' }),
       shrug: 'If it isn\'t in my kitchen, it isn\'t my business.',
       about: {
+        lenses: { made: true, say: ['They had a god in for a party, and nobody told the kitchen. Four hundred biscuits, I could have done. He\'d have had to make do with crisps.'] },
         piano: { made: true, say: (S) => (S.flags.pianoDone ? ['Six people have played it since it came. It was the same song every time, and not one of them could tell me who taught it to them.', 'I\'d know, if they asked me.'] : ['I\'ve bought a piano, from Minnie Crotchet on the Red Line. She\'s in the yard by the Well. It\'s paid for, and all I need now is somebody to carry it here.']) },
         dragon: { made: true, say: ['Somebody from Transmutation comes for one piece of shortbread, every evening. She says it\'s for a friend. She doesn\'t say which friend. I give her a corner piece.'] },
         tea: { made: true, say: ['I made the shortbread that morning, not the tea. The shortbread was fine. I\'ve told that to four people with notebooks.', 'Alby cries in the pantry. He thinks I think it\'s onions.'] },
@@ -4409,7 +4444,7 @@ window.QT_WORLD = (() => {
         figures: { made: true, say: ['That tall one\'s been in here for weeks, pretending to be a student. She\'s quiet, she\'s careful, and she puts the books back. No student\'s ever done that.'] },
         chits: { src: 'Sessions/Session Seven.md', say: ['Somebody in the College sent me a chit that was so badly worded, I had to sit down. I wrote back and told her so. It\'s the only thing I\'ve enjoyed writing all year.'] },
         redline: { made: true, say: ['The map says that the Red Line\'s "of no interest". I didn\'t write that. When I\'m rude about somebody, I sign it.'] },
-        snarfa: { made: true, say: ['Snarfa took a book out of this library before I was born, and he says that he\'s nearly finished it. I want him to wake up. I want that book.'] },
+        snarfa: { made: true, say: (S) => (S.flags['book:waves'] ? ['Snarfa took a book out of this library before I was born. I know where it is now, so I\'ve nothing left to be cross with him about. I\'d like him to wake up, so that he can give me something.'] : ['Snarfa took a book out of this library before I was born, and he says that he\'s nearly finished it. I want him to wake up. I want that book.']) },
         darkroom: { made: true, say: (S) => (S.flags.stacksLit ? ['The Abjuration library\'s lit again, I hear. So now people can go in there and move things. Thank you very much.'] : ['The Abjuration library\'s been dark for weeks. Nobody\'s borrowed a thing. It\'s the best-kept library in the College.']) },
         college: { made: true, say: ['The semester\'s over, and the students have all gone home. If you listen, you can hear the books relaxing.'] },
       } },
@@ -4474,6 +4509,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I could build you something that knows! Give me a week!',
       about: {
+        lenses: { made: true, say: ['Paper! Then ink! Then glass! And the light goes through ALL of it! Muriel said that it couldn\'t work, because something has to be conserved! What was conserved was MY ENTHUSIASM!'] },
         figures: { made: true, say: ['Numbers that change by themselves? Everybody says it\'s Transmutation! It isn\'t us! When WE change something, there\'s a smell!'] },
         dragon: { made: true, say: (S) => (S.quests.dragon > 3 ? ['The dragon\'s doing very well! Look at it! No, you can\'t! That\'s how well!'] : ['Put your hand on the side of the crate, first thing in the morning. It\'s warm! Muriel says that\'s the furnace. But it\'s the side AWAY from the furnace!']) },
         trains: { src: 'Lore/Places/Transmutation.md', say: ['We helped build the railway! Us! In here! There\'s a bend in one of the lines where I sneezed!'] },
@@ -4502,6 +4538,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I\'d want to measure it first.',
       about: {
+        lenses: { made: true, say: ['We made the ink for the lenses. It passes light on without keeping any. Eustace says that he invented it. I have the notebooks.'] },
         dragon: { made: true, say: (S) => (S.quests.dragon > 3 ? ['We\'ve agreed on the dragon\'s feeding times. We haven\'t agreed on whether there\'s a dragon.'] : ['Eustace says an invisible dragon and no dragon weigh the same, if the dragon\'s flying. He was so pleased when he thought of that.']) },
         college: { src: 'Lore/The College of Mages.md', say: ['It\'s quiet here at the end of the semester. You can hear which of the cauldrons is out of tune.'] },
         trains: { src: 'Lore/Places/Transmutation.md', say: ['Transmutation made the metal for the trains, and Evocation made them move. If you ask Evocation, they did the whole thing.'] },
@@ -4572,6 +4609,7 @@ window.QT_WORLD = (() => {
       ], { say: 'Keep moving! That\'s basically all we teach here!' }),
       shrug: 'Whoa. No idea! But I feel strongly about it!',
       about: {
+        lenses: { made: true, say: ['They wanted a light that nobody at the College could make. I offered them more fire. I offered them a LOT more fire. In the end they phoned the sun. I\'d call that agreeing with me.'] },
         college: { src: 'Lore/The College of Mages.md', say: ['Evocation isn\'t really a sitting-down school. You feel something, and it comes out as fire, and then you say sorry to the curtains.'] },
         elementals: { made: true, say: ['Fillibus lets me help with the fire elemental! It\'s a great little guy! I know, I know. It\'s not a guy.'] },
         trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['Evocation makes the trains go! It\'s a really gentle push! It\'s the hardest thing we do. The gentle part.'] },
@@ -4774,7 +4812,49 @@ window.QT_WORLD = (() => {
       ];
     }],
     deandoor: [{ who: 'Dartha', say: 'That\'s a door. It\'s shut. Talk to me first.', made: true }],
-    karmicdoor: [{ who: '', say: 'The door\'s locked. Through the keyhole, you can see a very untidy desk with a ledger open on it.', src: 'Lore/The College of Mages.md#places-inside' }],
+    karmicdoor: [(S, api) => (S.quests.depart >= 2 ? [{ do: () => api.travel('karmic', 7, 8, 3) }] : [{ who: '', say: 'The door\'s locked. Through the keyhole, you can see a very untidy desk with a ledger open on it.', src: 'Lore/The College of Mages.md#places-inside' }])],
+    karmicsign: [(S) => [S.flags.deptDone ? { who: '', say: `The new sign's up. It says: "${S.flags.deptSign}" Somebody has moved the card, and pinned it underneath: "The new underdean is away. Please don't tidy anything."`, made: true }
+      : { who: '', say: 'KARMIC RESTORATION. Somebody has pinned a clean card under it: "The new underdean is away. Please don\'t tidy anything."', src: 'Lore/Places/Restoration.md' }]],
+    olddesk: [
+      { who: '', say: 'This is the desk of the last person who worked here. His ledger\'s still open. It\'s all in blue ink, and it stops halfway along a line, in a splatter.', src: 'Lore/The College of Mages.md#places-inside' },
+      { who: '', say: 'You leave it exactly as it is.', made: true },
+    ],
+    casefiles: [{ who: '', say: 'There are eighteen case files on this shelf. All eighteen are stamped DECEASED. You don\'t take one down.', src: 'Lore/The College of Mages.md#places-inside' }],
+    newdesk: [(S) => (S.flags.deptDone ? [{ who: '', say: 'This is the department\'s new desk. It has a lamp, a chair and a clean blotter. Nobody works at it yet.', made: true }]
+      : S.quests.depart !== 3 ? [{ who: '', say: `It's the desk from Procurement, with nothing on it. The room still needs ${[!S.flags.deptChair && 'a chair', !S.flags.deptSign && 'a sign for the door'].filter(Boolean).join(' and ')}.`, made: true }]
+      : [
+        { who: '', say: 'You\'ve got everything on the list. The desk ought to face something. The room gives you three choices.', made: true },
+        { menu: [
+          { label: 'Face it towards the door.', leave: true, then: [{ who: '', say: 'You turn the desk to face the door, so that whoever comes in is looked at straight away, and not left standing there.' }] },
+          { label: 'Face it towards the old desk.', leave: true, then: [{ who: '', say: 'You turn the desk to face the old one. Now nobody in here has to work alone.' }] },
+          { label: 'Face it towards the wall.', leave: true, then: [{ who: '', say: 'You turn the desk to face the wall. There\'s nothing to look at but the work. Somebody will be grateful for that, or furious.' }] },
+        ] },
+        { who: '', say: 'You put the chair behind it, and the lamp on it. Then you go out and hang the sign, and come back in, to see what it\'s like to come in.' },
+        { who: '', say: 'It isn\'t much. But an hour ago it was a room where somebody had stopped working. Now it\'s a room where somebody\'s about to start.', fx: 'coin' },
+        { do: (S2, api) => { S2.flags.deptDone = true; api.take('deptchair'); api.take('deptsign'); api.take('deptlist'); api.setQuest('depart', 4); } },
+      ])],
+    lensdrawer: [
+      { who: '', say: 'The drawer\'s labelled "REJECTS". There are five lenses in it, each in its own dent in the velvet. One of them has NO written on it. You could try them in the rig.', made: true, learn: ['lenses'] },
+      (S) => (S.flags.lensDone && !S.flags.noLens ? [{ menu: [
+        { label: 'Take the one marked NO.', leave: true, then: [{ who: '', say: 'Nobody\'s going to miss it. That\'s what NO means.' }, { do: (S2, api) => { S2.flags.noLens = true; api.give('nolens'); } }] },
+        { label: 'Leave them alone.', leave: true },
+      ] }] : []),
+    ],
+    lensrig: [(S, api) => [
+      { who: '', say: S.flags.lensDone ? 'The lamp in the rig is still warm. Somebody has slid a different rune in.' : 'It\'s a wooden rig with a lamp at one end, and slots for three lenses. If you put a rune in front of the lamp, the lenses throw it on to the wall.', src: 'Sessions/Side Session - Alistrassa\'s Lenses.md', learn: ['lenses'] },
+      { menu: [
+        { label: 'Try the rejected lenses in it.', leave: true, then: [{ lens: (S2, a, won) => (!won ? [{ who: '', say: 'You put the lenses back in their dents in the velvet.', made: true }] : [
+          { who: '', say: 'The rune on the wall stands the right way up. Then it works. It\'s the light rune, as tall as you are, and every corner of the room is suddenly noon.', made: true, fx: 'shimmer' },
+          { do: () => { S2.flags.runeLight = Math.max(S2.flags.runeLight || 0, S2.clock + 12); S2.flags.lensTry = (S2.flags.lensTry || 0) + 1; } },
+          ...(S2.flags.lensDone ? [{ who: '', say: 'Some of the light\'s come off on you, as it did before. It\'ll last for half a day.' }] : [
+            { who: '', say: 'You got that out of the rejects. There wasn\'t one good lens in there. There were only some that were wrong in ways that fit together.' },
+            { who: '', say: 'Some of the light has come off on you. It\'ll last for half a day.' },
+            { do: () => { S2.flags.lensDone = true; a.token('You made a rune out of rejected lenses.'); } },
+          ]),
+        ]) }] },
+        { label: 'Leave it alone.', leave: true },
+      ] },
+    ]],
     medshelf: [{ who: '', say: 'There are jars on the shelf, all labelled in the same handwriting. "For bruises." "For worse bruises." "For people who say it\'s only a bruise."', made: true }],
     furnace: [{ who: '', say: 'This furnace hasn\'t been out since they were making parts for the railway. Somebody\'s put a pie on top of it.', made: true }],
     cauldron: [{ who: '', say: 'The cauldron\'s full of something green. As you look, it turns a slightly different green, to be polite.', made: true }],
@@ -5141,6 +5221,9 @@ window.QT_WORLD = (() => {
 
   // ------------------------------------------------------------ the Board
   const flyers = [
+    { id: 'depart', quest: 'depart', when: (S) => S.flags.bridged, mark: ['college', 'camp'], learn: ['dean', 'lenses'], title: 'HELP WANTED, WITH A DEPARTMENT', from: 'Alistrassa, Underdean of Karmic Restoration, the College (away)',
+      body: 'I have six weeks to build a department, and I am not there. Penny, in Abjuration, has my list. It is a short list. There is no danger, except from the stairs. Please do not touch the lenses in the drawer, unless you are going to be careful.',
+      tag: 'New for the game', note: 'It\'s canon that Alistrassa is an underdean, and has six weeks to build a department from nothing (Session Nine). The list is made up. Whether the Dean gives her a seal, so that she can hire somebody, is for the table to find out.' },
     { id: 'overdue', quest: 'overdue', when: (S) => S.flags.bridged, mark: ['college', 'camp'], learn: ['snarfa'], title: 'OVERDUE', from: 'Jeremy, a librarian, the public reading room, the College',
       body: 'Four of our books are late. Two of the people who have them are no use to me: one\'s asleep, and one\'s left the City. Somebody go and get them. I\'m not asking nicely. I\'m not asking at all. It says so on the card.',
       tag: 'New for the game', note: 'Jeremy the rude librarian, and Aspectual Harmonics, are from Session Seven. It\'s canon that Alistrassa sent for that book. The other three are made up.' },
@@ -5203,6 +5286,14 @@ window.QT_WORLD = (() => {
   const shops = { general: { name: 'The General Store', stock: ['map', 'lantern', 'sunglasses'], faction: 'merchants', haggle: 'lantern', haggleDC: 9 } };
 
   const quests = {
+    depart: { name: 'A department from nothing', stages: [
+      '',
+      'Alistrassa has six weeks to build a whole department at the College, and she\'s left a list. It needs a desk, a chair and a sign for the door. Somebody has to sign for the desk first. See Dean Alistair, at the top of the Restoration spire.',
+      'The Dean has signed for the desk, and he\'s given you the key to the room next to his study. Get the desk from Martha Woolsworth, in Procurement. The stone carver in the quad can make a sign. For a chair, ask Mrs Hallow in the mess hall, Eustace in Transmutation, or Lartha in Divination.',
+      'You\'ve got the desk, the chair and the sign. Set them out in the room next to the Dean\'s study, at the top of the Restoration spire. The porters have already carried the desk up.',
+      'The department has a desk, a chair and a sign. Go and tell Dean Alistair, in the study next door.',
+      'Done. Karmic Restoration has a desk, a chair and a sign on the door. Alistrassa still has to find the rest of it.',
+    ] },
     figures: { name: 'The figures that change', stages: [
       '',
       'Ada Crane is an inspector, and she can\'t get her figures to stay the same. She needs a witness. Copy out a line of the accounts for her, in the College\'s public reading room.',
@@ -5369,7 +5460,7 @@ window.QT_WORLD = (() => {
   const same = (place, n) => ['', ...Array(n).fill(place), ''];
   const leads = {
     chit: same('college', 4), dragon: same('college', 3), damp: same('college', 10), bouts: same('college', 1), pot: same('college', 3),
-    floor: same('hamlet', 3), figures: same('college', 2),
+    floor: same('hamlet', 3), figures: same('college', 2), depart: same('college', 4),
     overdue: ['', (S) => [!S.flags['book:harmonics'] && 'camp', !(S.flags['book:waves'] && S.flags['book:keel'] && S.flags['book:lost']) && 'college'], 'college', ''],
     piano: same('well', 1),
     hours: ['', (S) => [!(S.flags['saw:blink'] && S.flags['saw:bambi']) && 'bills', !S.flags['saw:mrsmillbank'] && 'manor'], 'depot', ''],
@@ -6236,6 +6327,88 @@ window.QT_WORLD = (() => {
   const seen = ['blink', 'bambi', 'mrsmillbank'], saw = (k) => ({ do: (S, api) => { S.flags['saw:' + k] = true; if (seen.every((x) => S.flags['saw:' + x])) api.setQuest('hours', 2); } });
   const moonAsk = (k, ...then) => ({ label: 'Did you see the moon stand still, in October?', if: (S) => S.quests.hours === 1 && !S.flags['saw:' + k], leave: true, then: [...then, saw(k)] });
   const asides = {
+    penny: [
+      { label: 'I\'m here about Alistrassa\'s list.', if: (S) => !S.quests.depart, leave: true, then: [
+        { say: 'Oh, good! She left it with me, and I\'ve got exams. She\'s an underdean now. She\'s got six weeks to make a whole department, and at the moment it\'s one room, and somebody died in it.', src: 'Sessions/Session Nine.md', learn: ['dean', 'lenses'] },
+        { do: (S, api) => { api.give('deptlist'); api.setQuest('depart', 1); } },
+        { say: 'It\'s a desk, a chair, and a sign for the door. You\'ll need Dean Alistair to sign for the desk. He\'s at the top of the Restoration spire, and you have to get past Dartha first.', made: true },
+        { say: 'She\'s crossed out number five. I held it up to the light. It says "Penny?"' },
+      ] },
+      { label: 'The department\'s got a desk now.', if: (S) => S.quests.depart === 5 && !S.flags.pennyDesk, then: [{ do: (S) => { S.flags.pennyDesk = true; } },
+        { say: 'I know. I went up to look. I didn\'t sit in the chair. I only stood near it, for a bit. It\'s a nice room, if you don\'t look at the other desk.', made: true, mood: 'pleased' }] },
+    ],
+    alistair: [
+      { label: 'I need you to sign for a desk.', if: (S) => S.quests.depart === 1, leave: true, then: [
+        { who: '', say: 'You give Dean Alistair the list. He reads it twice, and then he turns it over, in case there\'s any more.' },
+        { say: 'A desk, a chair and a sign. I\'d expected her to ask for a tower. There\'s a box here on the form for the reason. What shall I put?', made: true },
+        { menu: [
+          { label: '"Because people are dying."', leave: true, then: [{ say: 'Yes. They are. It\'s the only reason that there\'s ever been, for that desk. I\'ve never seen anybody write it down before.' }] },
+          { label: '"Because there isn\'t a desk."', leave: true, then: [{ say: 'Oh, that\'s very good. They won\'t be able to argue with that. They\'ll try, but there won\'t be anything to put their papers on.' }] },
+          { label: '"Because she asked nicely."', leave: true, then: [{ say: 'She did, too. It surprised both of us.' }] },
+        ] },
+        { who: '', say: 'He signs the form. It takes some time. He has a great deal of name, for somebody called Dean Dean.', fx: 'stamp' },
+        { say: 'She\'s asked me for a seal as well, so that she can hire people. I haven\'t answered her yet, and that\'s between the two of us. A desk, I can do today.', src: 'Sessions/Session Nine.md' },
+        { say: 'This is the key to her room. It\'s the door behind me. Take the form to Martha Woolsworth, in Procurement. For the chair, try the mess hall, or Transmutation, or Divination. And there\'s a stone carver in the quad who\'ll do you a sign.', made: true },
+        { do: (S, api) => api.setQuest('depart', 2) },
+      ] },
+      { label: 'The new desk\'s ready.', if: (S) => S.quests.depart === 4, leave: true, then: [(S) => [
+        { who: '', say: 'Dean Alistair gets up, which takes a while. He goes next door, reads the sign, and sits down in the new chair.' },
+        { say: CHAIRS[S.flags.deptChair || 'mess'].sat, made: true },
+        { who: '', say: 'He looks across the room at the other desk for some time.' },
+        { say: 'I found him, you know. He\'d got halfway along a line. I shut the door, and I told everybody that nobody wanted the post. It was easier than saying that I didn\'t want to come in here.', made: true },
+        { say: 'Thank you. This is your pay. There\'s money every year for this department, and until now nobody\'s ever been here to spend it.', src: 'Lore/Places/Restoration.md' },
+        { do: (S2, api) => { api.setQuest('depart', 5); api.earn(300); api.shift('college', 1, 'You set out a desk for Karmic Restoration.'); } },
+      ]] },
+    ],
+    martha: [{ label: 'The Dean\'s signed for a desk.', if: (S) => S.quests.depart === 2 && !S.flags.deptDesk, leave: true, then: [
+      { who: '', say: 'Martha reads the form from the top to the bottom, and then she reads the back of it.' },
+      { say: 'One desk, darling, for somebody who hasn\'t been hired yet, in a department that isn\'t there yet. I do like to see a form with some hope in it.', made: true, fx: 'stamp' },
+      { say: 'It\'ll be up in that room before you are. The porters will complain on every stair, and there are a hundred and eleven. I\'ve sent a lamp with it. There isn\'t a box for the lamp, so we won\'t mention it.' },
+      dept('deptDesk'),
+    ] }],
+    carver: [{ label: 'I need a sign for a door.', if: (S) => S.quests.depart === 2 && !S.flags.deptSign, leave: true, then: [
+      { say: 'A sign? With LETTERS on it? I\'ve carved nothing but that seal since the summer. I\'ll do it for nothing. What does it say?', made: true, mood: 'pleased' },
+      { menu: [
+        { label: '"DEPARTMENT OF KARMIC RESTORATION."', leave: true, then: [{ say: 'That\'s twenty-nine letters, and four of them are Rs. I\'ll need to sit down for a minute.' }, { do: (S, api) => { S.flags.signSay = 'DEPARTMENT OF KARMIC RESTORATION.'; } }] },
+        { label: '"KARMIC RESTORATION. PLEASE KNOCK."', leave: true, then: [{ say: 'That\'s friendly. It\'s only three Rs, but it\'s friendly. I\'ll make the K in KNOCK stick out a bit, so that people can use it.' }, { do: (S) => { S.flags.signSay = 'KARMIC RESTORATION. PLEASE KNOCK.'; } }] },
+        { label: '"COME IN."', leave: true, then: [{ say: 'There isn\'t one R in that. Not one. Well, you\'re the customer. It\'ll be the best C that you\'ve ever seen.' }, { do: (S) => { S.flags.signSay = 'COME IN.'; } }] },
+      ] },
+      { who: '', say: 'The carver works for most of an hour, and doesn\'t look up once. The sign\'s heavy, and it\'s beautiful.' },
+      { do: (S, api) => { S.flags.deptSign = S.flags.signSay; api.give('deptsign'); if (S.flags.deptDesk && S.flags.deptChair) api.reach('depart', 3); } },
+    ] }],
+    hallow: [
+      { label: 'Could I have one of your chairs?', if: (S) => S.quests.depart === 2 && !S.flags.deptChair, leave: true, then: [
+        { say: 'You want to take a chair AWAY? I\'ve got two hundred, and I count them every night. What\'s it for?', made: true },
+        { who: '', say: 'You tell her that it\'s for somebody to work on, up in Restoration, in the room where the last person died.' },
+        { say: 'That one, then, by the window. It\'s never wobbled. And I\'ll count to a hundred and ninety-nine from now on.' },
+        { do: (S, api) => api.give('deptchair') }, dept('deptChair', 'mess'),
+      ] },
+      { label: 'Jeremy wants THE EVEN KEEL back.', if: (S) => S.quests.overdue === 1 && !S.flags['book:keel'], leave: true, then: [
+      { say: 'He can\'t have it. It\'s under the short leg of the end table. It\'s a very good book. I\'ve not spilled a drop of soup since I got it.', made: true },
+      { menu: [
+        { label: 'Fold up some flyers, and put those under the table leg instead.', leave: true, then: [{ who: '', say: 'You need eleven flyers. The table leans, thinks about it, and stays up. You wipe the book with your sleeve.' }, { say: 'Well, that\'ll do. I\'ll want new ones when it gets damp.' }, book('keel', 'back')] },
+        { label: 'Ask her to sign for it, and tell Jeremy that it\'s renewed.', leave: true, then: [{ who: '', say: 'Mrs Hallow signs the card with the only thing to hand, which is gravy.' }, book('keel', 'renewed')] },
+      ] },
+    ] },
+    ],
+    eustace: [{ label: 'Have you got a spare chair?', if: (S) => S.quests.depart === 2 && !S.flags.deptChair, leave: true, then: [
+      { say: 'A chair! YES! Take this one! It was a bookcase until Tuesday!', made: true, mood: 'pleased' },
+      { who: 'Muriel', say: 'It still thinks that it\'s a bookcase.' },
+      { say: 'It\'s a very OPEN-MINDED chair!' },
+      { do: (S, api) => api.give('deptchair') }, dept('deptChair', 'labs'),
+    ] }],
+    lartha: [{ label: 'I need a chair.', if: (S) => S.quests.depart === 2 && !S.flags.deptChair, leave: true, then: [
+      { say: 'It\'s behind you. I put it out for you on Tuesday.', made: true },
+      { who: '', say: 'There\'s a chair behind you. There\'s a label tied to it, in a sealed envelope.' },
+      { say: 'The label has the name of the person who\'s going to sit in it. Please don\'t open it. If I told people that sort of thing, they\'d only try to be early.' },
+      { do: (S, api) => api.give('deptchair') }, dept('deptChair', 'fate'),
+    ] }],
+    ellis: [{ label: 'I found a lens marked NO.', if: (S, api) => S.items.nolens && !S.flags.ellisNo, leave: true, then: [
+      { say: 'Oh, no. They KEPT it? I sent five practice ones up to the College, before the real ones, and I was hoping that nobody would ever look in that drawer.', made: true },
+      { say: 'That\'s what happens if you sneeze at the wrong moment. Everything you look at through it is you. I had a customer who asked for another one.' },
+      { do: (S) => { S.flags.ellisNo = true; } },
+      { say: 'You keep it. If anybody ever tells you that I don\'t make mistakes, you can show them.' },
+    ] }],
     jeremy: [
       { label: 'I\'ll find your overdue books.', if: (S) => !S.quests.overdue, leave: true, then: [{ do: (S, api) => api.setQuest('overdue', 1) },
         { say: 'You will? Four of them. Write this down. Alistrassa\'s got ASPECTUAL HARMONICS, and she\'s taken it camping. Snarfa\'s got THE THEORY OF WAVES. He\'s asleep in the clinic, which is no excuse.', made: true, mark: ['camp'], learn: ['snarfa'] },
@@ -6250,24 +6423,30 @@ window.QT_WORLD = (() => {
         { do: (S2, api) => { api.setQuest('overdue', 3); api.earn(250); api.give('libcard'); api.shift('college', 1, 'You tracked down the library\'s overdue books.'); } },
       ]] },
     ],
-    alistrassa: [{ label: 'Jeremy wants ASPECTUAL HARMONICS back.', if: (S) => S.quests.overdue === 1 && !S.flags['book:harmonics'], leave: true, then: [
+    alistrassa: [
+      { label: 'I\'ll help you with your department.', if: (S) => !S.quests.depart && S.flags.bridged, leave: true, then: [
+        tell('She looks at you, and then she looks at you through a lens, to check.'),
+        said('I have six weeks, and I am in a field. I left a list with Penny. It is only furniture. Everything else about it is harder than furniture.', 'Athena'),
+        { do: (S, api) => { api.give('deptlist'); api.setQuest('depart', 1); } },
+        tell('She writes the list out again for you, from memory. She tells you to start with Dean Alistair, who has to sign for the desk. He\'s at the top of the Restoration spire, at the College.'),
+      ] },
+      { label: 'Your department has a desk now.', if: (S) => S.quests.depart === 5 && !S.flags.aliceDesk, then: [
+        { do: (S, api) => { S.flags.aliceDesk = true; api.token('You told Alistrassa about her department.'); } },
+        tell('You tell her about the desk, and the chair, and the sign. She asks which way the desk faces, and nods.'),
+        said('Thank you. I count the weeks, most of the time. It will be good to have something else to count. One desk. One chair.', 'Athena'),
+      ] },
+      { label: 'Jeremy wants ASPECTUAL HARMONICS back.', if: (S) => S.quests.overdue === 1 && !S.flags['book:harmonics'], leave: true, then: [
       tell('She puts one hand flat on a book beside her, as if somebody might take it.'),
       said('I have not finished with it. I am on the ninth chapter. The ninth chapter is the one I came for.', 'Athena'),
       tell('She writes a chit to Jeremy, crosses out one word, and writes it again more politely.'),
       said('Give him that. The last one I sent him was not my best work.', 'Athena'), book('harmonics', 'renewed'),
-    ] }],
+    ] },
+    ],
     jimmy: [{ label: 'Jeremy wants THE THEORY OF WAVES back.', if: (S) => S.quests.overdue === 1 && !S.flags['book:waves'], leave: true, then: [
       { say: 'It\'s here. I\'ve been reading it to him. We\'re nearly at the last chapter. He told me once that he never reads the last chapter, because then it\'d be over.', made: true },
       { menu: [
         { label: 'Then keep it. I\'ll tell Jeremy that it\'s renewed.', leave: true, then: [{ say: 'Can you do that? For how long?' }, { who: '', say: 'You write "until he wakes up" on the card.' }, book('waves', 'renewed')] },
         { label: 'I\'m sorry, but I have to take it back.', leave: true, then: [{ who: '', say: 'Jimmy reads you the last line of the page he was on, and then he gives you the book.' }, { say: 'It\'s all right. I know most of it by now. I\'ll do the rest from memory.' }, book('waves', 'back')] },
-      ] },
-    ] }],
-    hallow: [{ label: 'Jeremy wants THE EVEN KEEL back.', if: (S) => S.quests.overdue === 1 && !S.flags['book:keel'], leave: true, then: [
-      { say: 'He can\'t have it. It\'s under the short leg of the end table. It\'s a very good book. I\'ve not spilled a drop of soup since I got it.', made: true },
-      { menu: [
-        { label: 'Fold up some flyers, and put those under the table leg instead.', leave: true, then: [{ who: '', say: 'You need eleven flyers. The table leans, thinks about it, and stays up. You wipe the book with your sleeve.' }, { say: 'Well, that\'ll do. I\'ll want new ones when it gets damp.' }, book('keel', 'back')] },
-        { label: 'Ask her to sign for it, and tell Jeremy that it\'s renewed.', leave: true, then: [{ who: '', say: 'Mrs Hallow signs the card with the only thing to hand, which is gravy.' }, book('keel', 'renewed')] },
       ] },
     ] }],
     blink: [moonAsk('blink',

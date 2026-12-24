@@ -178,6 +178,8 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
 .panel .runepad { position: static; display: block; height: auto; width: min(100%, 290px, 46vh); aspect-ratio: 1; image-rendering: pixelated; touch-action: none; cursor: crosshair; border: 3px solid #b9a078; border-radius: 4px; }
 .runepad:focus { outline: none; } .runepad:focus-visible { border-color: var(--gum); }
 .panel.rune .tip { min-height: 4.2em; display: grid; align-content: center; } .panel.rune .acts { justify-content: center; }
+.lensview { display: flex; gap: 12px; align-items: center; justify-content: center; width: 100%; } .lensview > div { width: 96px; } .lensview .small { margin: 4px 0 0; } .panel.lens .runepad { width: min(56%, 210px, 32vh); cursor: default; } .panel .lensgoal { position: static; display: block; width: 64px; height: 64px; margin: 0 auto; border: 3px solid #b9a078; border-radius: 4px; }
+.panel.lens { max-width: 560px; } .panel.lens .tip { min-height: 3em; margin: 0; } .acts.lenses { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; } .acts.lenses button { text-align: left; } .acts.lenses small { display: block; font-size: .8em; opacity: .85; white-space: normal; } .acts.lenses button.in { outline: 3px solid var(--gum); outline-offset: -3px; } .acts.lenses button:only-child { grid-column: 1 / -1; text-align: center; }
 @media (max-height: 470px) { .panel.rune { max-width: 640px; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; } .panel.rune h2 { grid-column: 2; } .panel.rune .runepad { width: min(290px, 62vh, 42vw); grid-column: 1; grid-row: 1 / span 3; } .panel.rune .tip, .panel.rune .acts { grid-column: 2; } .panel.rune .tip { min-height: 3em; } }
 .spell { align-items: center; } .panel .glyph { position: static; width: 40px; height: 40px; flex: none; image-rendering: pixelated; border: 2px solid #b9a078; border-radius: 3px; } .spell > div { flex: 1; }
 .lines { color: var(--dim); display: grid; gap: 2px; }
@@ -473,5 +475,6 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 <script src="haul.js"></script>
 <script src="table.js"></script>
 <script src="rune.js"></script>
+<script src="lens.js"></script>
 <script src="company.js"></script>
 <script src="engine.js"></script>

@@ -71,6 +71,13 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
 - That Ada Crane asks for a witness, page forty, and what the figures on it say. Ada,
   her disguise, and accounts that change from one day to the next are canon. The game
   never says who changes them, or how, or why.
+- Alistrassa's list, and the desk, the chair and the sign that are on it. That she is
+  an underdean with six weeks to build a department is canon, and so is what is in the
+  room: the ledger that stops in a splatter, and eighteen case files. That Dean Alistair
+  found the last person who worked there is made up. The game leaves the seal alone. What
+  she says about her department is a drafted line.
+- The five rejected lenses, and that the rig is kept in that room. The night the sun god
+  etched fifty-one lenses without a miss is canon, and none of those are in the drawer.
 - What is down the Well.
 - Using a cargo car as a bridge, and all three ways to get one. Rivet, Errata,
   the doorman, and the assistant mapmaker.
