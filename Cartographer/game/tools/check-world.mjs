@@ -29,6 +29,7 @@ const warps = Object.values(W.maps).flatMap((m) => Object.values(m.warps || {}))
 for (const k of text.matchAll(/(?:fare|api\.ride|api\.travel)\('(\w+)', (\d+), (\d+)/g)) warps.push({ to: k[1], x: +k[2], y: +k[3] });
 
 const ids = W.npcs.map((n) => n.id);
+for (const id of Object.keys(W.asides)) if (!ids.includes(id)) no('there is something to ask', id, 'who is not anybody');
 for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) no('two people have the id', id);
 
 for (const [id, m] of Object.entries(W.maps)) {

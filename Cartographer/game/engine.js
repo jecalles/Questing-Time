@@ -899,9 +899,11 @@
     if (spec.lesson) return { ...r, pass: true };
     return { ...r, ...await check({ stat: 'int', dc: spec.dc, label: spec.label, planned: true, bonus: r.bonus, once: spec.once }) };
   }
-  /** Some people have something broken. Once you can mend, you can offer. */
+  /** What anybody can be asked besides what is in their own talk: `asides` in world.js, and mending, once you can. */
   function withMending(menu, npc) {
-    const m = npc && W.mends.people[npc.id]; if (!m || !knows('mend') || S.flags[`mend:${npc.id}`] || !menu.some((o) => o.then && o.then[0] && o.then[0].ask)) return menu;
+    const at = npc ? menu.findIndex((o) => o.then && o.then[0] && o.then[0].ask) : -1; if (at < 0) return menu;
+    if (W.asides[npc.id]) menu = [...menu.slice(0, at + 1), ...W.asides[npc.id], ...menu.slice(at + 1)];
+    const m = W.mends.people[npc.id]; if (!m || !knows('mend') || S.flags[`mend:${npc.id}`]) return menu;
     return [...menu.slice(0, -1), { label: m.label, if: () => !S.flags[`mend:${npc.id}`], then: [{ rune: { id: 'mend', dc: 5, label: m.roll, once: `mend:${npc.id}` },
       pass: [{ do: () => { S.flags[`mend:${npc.id}`] = true; if (m.pay) api.earn(m.pay); } }, ...m.done], fail: [{ who: '', say: 'The ink runs, and the break stays where it is. You can wipe it off and try again.' }], away: [] }] }, menu[menu.length - 1]];
   }

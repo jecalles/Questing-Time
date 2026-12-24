@@ -88,6 +88,8 @@ window.QT_WORLD = (() => {
   // Mechanics/Items and Equipment.md for the canon ones. Prices in copper:
   // 1 gold = 10 silver = 1,000 copper.
   const items = {
+    romance: { name: 'The Giant and the Sleeper', kind: 'keep', made: true,
+      text: 'The first two chapters of a romance by Florian Vane. Somebody weeps on every page. On the last one, a single line has been changed: "He was cold, so he carried him."' },
     stick: { name: 'Walking stick', kind: 'weapon', made: true,
       text: 'A weapon for fighting up close. With it, you don\'t have disadvantage when you swing.' },
     map: { learn: ['maps'], name: 'Official map', kind: 'gear', price: 50, made: true,
@@ -592,6 +594,9 @@ window.QT_WORLD = (() => {
     // the piano, in the yard by the Well and then in the mess hall. It is two cells wide, and the first one draws it
     'Վ': { g: 'rlstreet', or: 'cobble2', o: 'piano', os: 'crate', solid: true, use: 'yardpiano', alt: [{ flag: 'pianoUp', g: 'rlstreet', or: 'cobble2' }, { flag: 'pianoDone', g: 'rlstreet', or: 'cobble2', o: 'dustsheet', os: 'leafflat', flat: true }] },
     'Տ': { g: 'rlstreet', or: 'cobble2', solid: true, use: 'yardpiano', alt: [{ flag: 'pianoUp', g: 'rlstreet', or: 'cobble2' }, { flag: 'pianoDone', g: 'rlstreet', or: 'cobble2' }] },
+    // the pay office at the depot, and the staircase in the warehouse. It is three cells wide, and the first one draws it
+    'イ': { g: 'floor', o: 'cratestair', os: 'crate', solid: true, use: 'cratestair' }, 'ウ': { g: 'floor', solid: true, use: 'cratestair' },
+    'エ': { g: 'yard', or: 'cobble2', o: 'payclock', os: 'lectern', solid: true, use: 'payclock' }, 'オ': { g: 'yard', or: 'cobble2', solid: true, use: 'payclock' },
     'Ր': { g: 'woodhall', or: 'floor', alt: [{ flag: 'pianoGaps', g: 'woodhall', or: 'floor', o: 'pianogaps', os: 'crate', solid: true, use: 'messpiano' }, { flag: 'pianoDone', g: 'woodhall', or: 'floor', o: 'piano', os: 'crate', solid: true, use: 'messpiano' }] },
     'Ց': { g: 'woodhall', or: 'floor', alt: [{ flag: 'pianoDone', g: 'woodhall', or: 'floor', solid: true, use: 'messpiano' }] },
     // up the Restoration spire, and behind the curtain in the clinic
@@ -1254,14 +1259,25 @@ window.QT_WORLD = (() => {
       .fill(0, 4, 40, 1, 'ф').fill(18, 4, 3, 1, 'я').fill(0, 0, 40, 1, '6').fill(18, 0, 3, 1, 'ρ')
       .fill(0, 14, 40, 2, 'т').fill(22, 14, 2, 2, 'я')
       .put(8, 14, 'ц').put(15, 15, 'ц').put(33, 14, 'ц')
-      .house(2, 7, 11, 2, 'й', { wall: 'и', door: 5, doorCh: 'd' })
+      .house(2, 7, 11, 2, 'й', { wall: 'и', door: 5 })
       .house(27, 6, 10, 2, 'й', { wall: 'и' })
       .put(18, 8, 'ы').many('щ', [[14, 9], [25, 9], [6, 18]]).many('б', [[27, 18], [28, 18], [33, 18], [12, 19]])
-      .many('л', [[16, 7], [24, 12], [32, 19], [10, 12]]).put(22, 6, 'д').put(25, 18, 'д')
+      .many('л', [[16, 7], [24, 12], [32, 19], [10, 12]]).put(22, 6, 'д').put(25, 18, 'д').put(23, 8, 'エ').put(24, 8, 'オ')
       .done(),
-    warps: Object.fromEntries([18, 19, 20].map((x) => [`${x},0`, { to: 'block', x, y: 22, dir: 3 }])),
+    warps: { ...Object.fromEntries([18, 19, 20].map((x) => [`${x},0`, { to: 'block', x, y: 22, dir: 3 }])), '7,10': { to: 'warehouse', x: 6, y: 8, dir: 3 } },
     signs: { '22,6': 'NO ENTRY. NO CLIMBING. WE CAN HEAR YOU.', '25,18': 'THE DOCKS. There\'s no water here. Do not mention it.' },
     bumps: { locked: 'Nobody answers. You can see in through the holes in the door. It\'s mostly holes.' },
+  };
+
+  // Session Two: "Pudge and Munge built the surrounding crates into a staircase". That it is still standing is made up. What was in
+  // the crates is the table's, so there is nothing in here but the staircase.
+  maps.warehouse = {
+    name: 'A warehouse', sub: 'It\'s mostly holes', place: ['redline', 'depot'], music: 'depot', amb: 'depot',
+    rows: mk(14, 10, ' ').room(14, 10)
+      .put(5, 4, 'イ').put(6, 4, 'ウ').put(7, 4, 'ウ').many('q', [[1, 2], [2, 2], [1, 3], [11, 2], [12, 2], [12, 3], [12, 7], [1, 7], [2, 7]]).many('k', [[10, 2], [1, 8]])
+      .put(6, 9, 'e').put(7, 9, 'e')
+      .done(),
+    warps: { '6,9': { to: 'depot', x: 7, y: 11, dir: 0 }, '7,9': { to: 'depot', x: 7, y: 11, dir: 0 } },
   };
 
   // Where the last session left the party. After each session, change this,
@@ -1682,6 +1698,9 @@ window.QT_WORLD = (() => {
     darkroom: { name: 'The library that went dark', kind: 'things' },
     squirrel: { name: 'Your squirrel', kind: 'things' },
     piano: { name: 'The piano', kind: 'things' },
+    hours: { name: 'The night the moon stood still', kind: 'things' },
+    crates: { name: 'The staircase of crates', kind: 'things' },
+    sleeper: { name: 'The man under the squirrel tree', kind: 'people' },
     snarfa: { name: 'Snarfa', kind: 'people' },
     dean: { name: 'Dean Alistair', kind: 'people' },
     party: { name: 'The party', kind: 'people' },
@@ -1772,6 +1791,8 @@ window.QT_WORLD = (() => {
       ]),
       shrug: [tell('Pudge thinks about it for longer than you expected, and shakes his head.'), said('That is a question for the College.', 'Alyssa')],
       about: {
+        crates: { steps: [said('Munge and I made that. We only wanted to reach a box. It is a good staircase.', 'Alyssa')], src: 'Sessions/Session Two.md' },
+        sleeper: { steps: [tell('He looks across the fire, at the tall man who is looking up at the sky.'), said('He was cold. So I carried him.', 'Alyssa')], src: 'Sessions/Session Seven.md' },
         party: { steps: [quote('Bob is a strategic resource.', 'Session Seven'), said('I was told to watch them. Now I would do it anyway.', 'Alyssa')], src: 'Player Sheets/Pudge.md' },
         geese: { steps: [tell('He puts a hand over the leaves on his bite.'), said('They were very big. I do not say that often.', 'Alyssa')], src: 'Sessions/Session Eleven.md' },
         sharp: { steps: [quote('This is the farthest I\'ve stepped from the Shire.', s11), tell('He looks down the road, where there is more of it.')] },
@@ -1869,6 +1890,7 @@ window.QT_WORLD = (() => {
       ]),
       shrug: [tell('He thinks hard about it.'), said('I would have to know that first.', 'Ash')],
       about: {
+        sleeper: { steps: [said('I went to sleep under a tree. I woke up on a sofa. I thought it was a very good tree.', 'Ash')], src: 'Sessions/Session Seven.md' },
         moon: { steps: [tell('He looks at the place in the sky where the moon would be.'), said('She is up there. You cannot see her tonight. That is not the same as not being there.', 'Ash')], src: 'Sessions/Session Eleven.md' },
         geese: { steps: [tell('He is cleaning a dagger on the grass.'), said('Three of them. I do not know how. I never know how.', 'Ash')], src: 'Sessions/Session Eleven.md' },
         party: { steps: [said('They keep coming back for me. I keep coming back too.', 'Ash')], src: 'Player Sheets/Baeon "Bob" Oberoni.md' },
@@ -2411,6 +2433,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I don\'t know. Sorry. I\'d tell you if I did.',
       about: {
+        crates: { src: 'Sessions/Session Two.md', say: ['Is it still up? I built that, with Pudge. He held the bottom, and I held the top. I\'ve never made anything before. I mostly get asked to do the other thing.'] },
         finnegan: { src: 'Sessions/Session One.md', say: ['I was meant to be minding Finnegan. A lot of people came in at the back, with guns and hammers, and I couldn\'t stop them. They took him. I think about it when I\'m trying to sleep.'] },
         party: { src: 'NPC Sheets/Munge.md', say: ['When I was hurt, one of them mended me. Her name\'s Iter. She had very kind... is it warm in here? I think it\'s warm in here.'] },
         don: { src: 'NPC Sheets/Munge.md', say: ['I got lost when I was a boy, and the Don let me stay. That was seven years ago. I\'ve got bigger since then. He\'s never said anything about the food.'] },
@@ -2655,12 +2678,67 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I don\'t know, and I don\'t have time to find out. There\'s a train due.',
       about: {
+        crates: { made: true, say: ['I came in one morning, and there was a staircase in that warehouse. I haven\'t got an upstairs! I can\'t take it down, either. Somebody\'s put it on the inventory.'] },
+        hours: { made: true, say: ['Ask Tock about the hours. I count cars. If I start counting hours as well, I\'ll never get home.'] },
         bartholomew: { src: 'NPC Sheets/Bartholomew Groundshaker.md', say: ['Bartholomew\'s my engineer. He went to show a visitor the sigils, and nobody\'s seen him since.', 'We\'ve kept his mug.'] },
         depot: { src: 'Lore/Places/The Red Line Depot.md', say: ['Half this depot works. I won\'t tell you which half, because it moves about.'] },
         college: { src: 'Lore/Places/The Red Line Depot.md', say: ['People think the College runs this place. They\'re a contractor here. I\'ve got it in writing. I had it framed.'] },
         bramblebeard: { src: 'Lore/Factions.md#the-bootleggers', say: ['Bramblebeard cuts cars off my trains, and then he comes and has a drink with my lads. They like him! I like him. It\'s very annoying.'] },
         party: { src: 'Sessions/Session Three.md', say: ['Somebody had a shoot-out in my yard one night. I don\'t know who. I do know how many holes they left.'] },
         trains: { made: true, say: ['A train doesn\'t fly. It\'s two stones having an argument, and you\'re sitting on one of them.'] },
+      } },
+    { id: 'dagny', map: 'depot', x: 21, y: 11, dir: 0, name: 'Dagny Coalbright', faction: 'mechanics',
+      look: { size: 'd', skin: '#c08a62', hair: '#c86a3a', top: '#4a5a6a', legs: '#3b3a48', cut: 'bun' },
+      talk: [(S, api) => {
+        const q = S.quests.hours || 0, met = S.flags['met:dagny']; S.flags['met:dagny'] = true;
+        if (q === 3) return [{ say: ({ paid: 'It\'s on my pay slip. "Six hours, moon." I\'ve had it framed. I\'ve had a bath, too, and I\'ve been to bed. I recommend it.', off: 'We took our six hours off, all of us, at once. I slept through mine. It was the best thing I\'ve ever been given.', clock: 'You put the clock right, and it turned out that it was home time. It had been home time for two months.' })[S.flags.hoursEnd], made: true }, askOr([])];
+        if (q === 2) return [{ say: 'You\'ve got three of them? Then go and see Mr Tock, by the big clock. Don\'t let him tell you about the boxes on the form.', made: true }, askOr([])];
+        if (q === 1) return [{ say: `Have you found anybody who saw it? ${[!S.flags['saw:blink'] && 'Try Blink, the lookout on Bill\'s block.', !S.flags['saw:bambi'] && 'Try Bambi, the baker. She\'s up all night.', !S.flags['saw:mrsmillbank'] && 'Try Mrs Millbank, up at the Manor. She doesn\'t sleep. She sits up and disapproves.'].filter(Boolean).join(' ')}`, made: true }, askOr([])];
+        return [
+          { say: met ? 'We\'re still on shift. Do you have any news about our six hours?' : 'Talk quietly. That\'s Ottar, and he\'s asleep. He\'s asleep standing up, because if he lies down, that means we\'ve knocked off.', made: true, learn: ['hours'] },
+          { say: 'One night in October, the moon stopped. We knock off when it goes behind that chimney, and it didn\'t go behind that chimney for six hours. So we went on working.', src: 'Sessions/Session Two.md' },
+          { say: 'The pay office says there weren\'t any extra hours. So we haven\'t knocked off. We\'ve been on the same shift since October.', made: true },
+          askOr([{ label: 'I\'ll find you some people who saw it.', leave: true, then: [{ do: () => api.setQuest('hours', 1) }, { say: 'Three should do it. Ask people who were up all night. There\'s Blink, the lookout on Bill\'s block, and Bambi, the baker. And there\'s Mrs Millbank, up at the Manor. She doesn\'t sleep. She sits up and disapproves.' }] }]),
+        ];
+      }],
+      shrug: 'I don\'t know. I\'ve been awake since October.',
+      about: {
+        hours: { made: true, say: ['I don\'t know why the moon stopped. Nobody does. I don\'t need to know why. I need six hours\' pay.'] },
+        moon: { made: true, say: ['I used to like the moon. Now I look at it the way you\'d look at somebody who\'d been late with the rent.'] },
+        bartholomew: { src: 'Sessions/Session Two.md', say: ['Bartholomew was locking the gate that same night. There was a party, down by the warehouses, and you could hear it from here. Nobody\'s seen him since.'] },
+        crates: { made: true, say: ['We eat our dinner on that staircase. It\'s the only thing in this depot that\'s ever gone up.'] },
+      } },
+    { id: 'ottar', map: 'depot', x: 20, y: 12, dir: 0, name: 'Ottar', faction: 'mechanics', when: (S) => S.quests.hours !== 3,
+      look: { size: 'd', skin: '#e0b090', hair: '#e8cc78', top: '#5a4a3a', legs: '#3b3a48', beard: '#e8cc78', hat: 'cap', hatCol: '#4a5a6a' },
+      talk: [{ who: '', say: 'Ottar\'s asleep on his feet, with his eyes open. There\'s a small bird on his hat.', made: true }, { say: 'Mind the points.' }, { who: '', say: 'He doesn\'t wake up.' }] },
+    { id: 'tock', map: 'depot', x: 23, y: 9, dir: 0, name: 'Mr Tock', faction: 'mechanics',
+      look: { size: 'm', skin: '#f0d2b4', hair: '#5a5048', top: '#e8e4dc', legs: '#3a3a44', specs: true, cut: 'swept' },
+      talk: [(S, api) => {
+        const q = S.quests.hours || 0, day = Math.floor(S.clock / 24), met = S.flags['met:tock']; S.flags['met:tock'] = true;
+        const end = (how, copper, ...more) => [...more, { do: () => { S.flags.hoursEnd = how; api.setQuest('hours', 3); api.earn(copper); api.shift('mechanics', 1, 'You got the night shift what they were owed.'); } },
+          { who: 'Dagny Coalbright', say: 'Ottar. OTTAR. You can lie down now.' }, { who: '', say: 'Ottar lies down where he is. The bird comes back, and settles on his boots.' }, { who: 'Dagny Coalbright', say: `The shift had a whip-round for you. It's ${copper} copper. Thank you. Now I'm going to bed.` }];
+        if (q === 3) return [{ say: ({ paid: 'I\'ve drawn a new box on the form. It says "Moon". I hope very much that nobody ever needs it.', off: 'The night shift\'s had its six hours off. I\'ve written it down as weather.', clock: 'This clock\'s now correct. I\'ve been having my breakfast at lunchtime since October, and I\'d put it down to nerves.' })[S.flags.hoursEnd], made: true }, askOr([])];
+        if (q !== 2) return [{ say: met ? 'The pay office is open. If it\'s about the six hours, the answer\'s on the clock.' : 'This is the pay office. I\'m Mr Tock. If it\'s on the clock, I pay it. If it isn\'t on the clock, it didn\'t happen.', made: true, learn: ['hours'] }, askOr([])];
+        return [
+          { who: '', say: 'You put three things on the counter: a loaf of bread like a brick, a pressed flower, and a piece of paper signed "A Lamp Post".', made: true },
+          { say: 'So a baker, a lady and a piece of street furniture all say that the moon stood still for six hours. My clock says that it didn\'t, and I set that clock myself.' },
+          { menu: [
+            { label: 'Ask him to write "six hours, moon stopped" on the timesheet. (Charisma)', if: () => S.flags.tockDay !== day, leave: true, then: [
+              { check: { stat: 'cha', dc: 7, faction: 'mechanics', label: 'Talk Mr Tock into it', planned: true }, pass: end('paid', 200, { say: 'There isn\'t a box for the moon.' }, { who: '', say: 'You wait. He picks up a ruler. Very slowly, with his tongue between his teeth, he draws one.' }, { say: 'There. Six hours, at the night rate. Don\'t tell anybody that I can do that.' }),
+                fail: [{ do: () => { S.flags.tockDay = day; } }, { say: 'There isn\'t a box on the form for "moon". Come back tomorrow, and there still won\'t be one. But you\'re welcome to come back.' }] },
+            ] },
+            { label: 'Ask for six hours off for them, instead of the money.', leave: true, then: end('off', 120, { say: 'Time off? I can give them time off. There\'s a box for that. Nobody\'s ever asked for it before.' }) },
+            { label: 'Ask him what he sets the clock by.', if: () => S.flags.clockSeen, leave: true, then: end('clock', 300, { say: 'I set it by the moon, of course. Every night at ten, when the moon\'s over the...' }, { who: '', say: 'Mr Tock stops. He looks at the clock. He looks at the sky. He takes his spectacles off, cleans them, and looks at the clock again.' }, { say: 'Then this clock\'s been six hours slow since October. Everybody in this yard has been six hours late for two months. Including me.' }, { who: '', say: 'He winds the clock on by six hours. It strikes home time, and forty people put down whatever they were holding.', fx: 'townbell' }) },
+            { label: 'Come back later.', leave: true },
+          ] },
+        ];
+      }],
+      shrug: 'That isn\'t a pay matter.',
+      about: {
+        hours: { made: true, say: ['I\'ve got nothing against the night shift. But if I pay people for what the sky does, where does it stop? I\'d have to pay them for sunsets.'] },
+        moon: { made: true, say: ['The moon isn\'t on the payroll. I looked.'] },
+        trains: { made: true, say: ['Every car that leaves this yard goes down in my book. So does every car that comes back. They aren\'t always the same number, and I\'ve been asked not to mention it.'] },
+        depot: { made: true, say: ['There are sixty-one people working in this depot, and I know exactly when each of them had their lunch.'] },
       } },
     { id: 'rivet', map: 'depot', x: 26, y: 11, dir: 0, name: 'Rivet', faction: 'mechanics',
       look: { size: 'd', skin: '#8f5f42', hair: '#241c20', top: '#a8643a', legs: '#3b3a48', cut: 'bun' },
@@ -2669,6 +2747,7 @@ window.QT_WORLD = (() => {
       ], { say: 'Mind your feet. Mind the rest of you, too.' }),
       shrug: 'Couldn\'t tell you. I just tighten the chains.',
       about: {
+        crates: { made: true, say: ['Whoever built that staircase knew nothing about building, and was very, very strong. It\'s the soundest thing in the yard.'] },
         trains: { made: true, say: ['You can hear when a car\'s happy. That one isn\'t happy.'] },
         bartholomew: { src: 'NPC Sheets/Bartholomew Groundshaker.md', say: ['Bartholomew used to talk to the sigils. We laughed at him. They haven\'t been the same since he went.'] },
         bramblebeard: { made: true, say: ['Don\'t drink with Bramblebeard. If you must drink with him, eat first.'] },
@@ -2932,6 +3011,16 @@ window.QT_WORLD = (() => {
         candy: { made: true, say: ['We get people in who\'ve had too much candy. We\'re not supposed to ask which street it came from.'] },
         geese: { made: true, say: ['Did a goose peck you, or bite you? If it\'s a bite, wash it and then come in. If you can still count to ten on your fingers, take your time.'] },
       } },
+    { id: 'florian', map: 'drum', x: 9, y: 5, dir: 0, name: 'Florian Vane', faction: 'merchants',
+      look: { size: 'm', skin: '#e8c0a0', hair: '#3a2a2a', top: '#7a3a5a', legs: '#3a3040', cut: 'long' },
+      talk: meet('florian', [{ say: 'Hush, I\'m in the middle of a kiss. There. I\'m Florian Vane. I write romances. You\'ve probably got one hidden at home.', made: true }, { say: 'This one\'s true. I saw it happen, under the squirrel tree on the Hamlet road, and I haven\'t stopped writing since.', learn: ['sleeper'] }],
+        { say: 'I\'m on chapter nineteen. They still haven\'t spoken to each other. It\'s agony.', made: true }),
+      shrug: 'I don\'t know. But if you like, I could make it terribly sad.',
+      about: {
+        sleeper: { made: true, say: (S) => (S.flags.florianTold ? ['"He was cold, so he carried him." I\'ve been a writer for thirty years, and I\'ve been putting in far too many words.'] : ['I was passing in a cart. A giant knelt down under that tree, by moonlight, and took his sleeping love in his arms. He was weeping. I was weeping. The horse was weeping.', 'If I only knew what he SAID. A man like that must have said something.']) },
+        drum: { made: true, say: ['I do all my writing in here. When I need a broken heart, I only have to wait until closing time.'] },
+        moon: { made: true, say: ['There\'s always a moon in my books. My publisher says I use it too much. I\'d like to see him manage without it.'] },
+      } },
     { id: 'regular', map: 'drum', x: 4, y: 6, dir: 2, name: 'Regular', faction: 'homesteaders',
       look: { size: 'm', skin: '#e8b48a', hair: '#8c8c96', top: '#4f6d7a', legs: '#3b2a1e' },
       talk: meet('regular', [
@@ -3034,6 +3123,16 @@ window.QT_WORLD = (() => {
       } },
 
     // --------------------------------------------------- the road
+    { id: 'hob', map: 'road', x: 25, y: 8, dir: 3, name: 'Hob Nettle', faction: 'homesteaders',
+      look: { size: 'm', skin: '#d8a078', hair: '#7a6a4a', top: '#6a7a3a', legs: '#5a4a36', hat: 'straw', hatCol: '#d8c078' },
+      talk: meet('hob', [{ say: 'I cut the hedges along this road. If you stand still long enough, I\'ll do you as well.', made: true }, { say: 'You see all sorts from the top of a ladder. I saw a man asleep under that squirrel tree once, with nothing on.', src: 'Sessions/Session Seven.md', learn: ['sleeper'] }],
+        { say: 'I\'ve done that side of the road. By the time I\'ve done this side, that side\'ll need doing.', made: true }),
+      shrug: 'I can\'t help you there. It isn\'t a hedge.',
+      about: {
+        sleeper: { src: 'Sessions/Session Seven.md', say: ['A very big man came down the road, early on. He wrapped the sleeping one up in a tent, put him over his arm, and walked off toward the City. He was careful with his head. That\'s all there was to it.', 'There are two people going round telling it differently. One of them\'s at the Drum, and the other\'s at the station. They were in the same cart!'] },
+        squirrel: { made: true, say: (S) => [`I know that one! It threw a nut at me in November. ${S.flags.squirrel}, is it? It's got a very good arm, has ${S.flags.squirrel}.`] },
+        hamlet: { made: true, say: ['I don\'t do the hedges in Hamlet. You can\'t see them for the mist. I tried it once, and I cut somebody\'s washing.'] },
+      } },
     { id: 'farmhand', map: 'road', x: 29, y: 9, dir: 1, name: 'Farmhand', faction: 'homesteaders',
       look: { size: 's', skin: '#e8b48a', hair: '#6b4423', top: '#c99a2e', legs: '#5a4630', hat: 'straw' },
       talk: meet('farmhand', [
@@ -3346,6 +3445,15 @@ window.QT_WORLD = (() => {
         maps: { made: true, say: ['The railway is on the map! All seven lines. It is the one thing on that map that is exactly where it says.'] },
         township: { made: true, say: ['Hamlet asked for a stop, and we had it all drawn up. Then the township was dissolved, and one cannot stop at a place that is not there on paper.'] },
         seaside: { made: true, say: (S) => (S.flags.netEnd ? ['The Seaside train is on time. I should like to say that it was always going to be on time.'] : ['There is a delay on the Seaside line. They have sent us a telegram about it. It says "OH", and then it says "STOP", and we are not certain that is the end of the sentence.']) },
+      } },
+    { id: 'pell', map: 'station', x: 33, y: 15, dir: 2, name: 'Mrs Pell', faction: 'homesteaders',
+      look: { size: 'm', skin: '#f0c8a8', hair: '#a8a0a0', top: '#4a5a7a', legs: '#3a3a50', cut: 'bun' },
+      talk: meet('pell', [{ say: 'Keep hold of your bags, and keep hold of your friends. There\'s a man about who steals PEOPLE. I\'ve seen him do it.', made: true, learn: ['sleeper'] }],
+        { say: 'I\'m still here. I\'ve let three trains go. They had strangers on them.', made: true }),
+      shrug: 'I wouldn\'t know, and I\'d be careful who you ask.',
+      about: {
+        sleeper: { made: true, say: ['I was in a cart on the Hamlet road, and I saw it all. A great big man crept up on somebody who was fast asleep, rolled him up in a sheet, and made off with him.', 'There was a gentleman next to me who CRIED. I thought that at least somebody was taking it seriously. It turned out that he was enjoying it.'] },
+        trains: { made: true, say: ['I like a train with a window. If I\'m going to be robbed, I want to see who\'s coming.'] },
       } },
     { id: 'plume', map: 'station', x: 15, y: 5, dir: 1, when: (S) => !S.flags.netEnd, name: 'Mrs Plume', faction: 'homesteaders',
       look: { size: 'm', skin: '#c98d62', hair: '#4a3626', top: '#5fb0a8', legs: '#3a6a78', robe: true, hat: 'straw', cut: 'bun' },
@@ -4413,6 +4521,22 @@ window.QT_WORLD = (() => {
     beanbag: [bagGame], squarebag: [squareGame], // joining somebody else who is playing
     mixed: [mixedFight], // the same, in the arena
     haul: [haulJob], // and with the piano
+    cratestair: [(S, api) => {
+      const first = !S.flags.sawCrates; S.flags.sawCrates = true;
+      return [
+        first ? { who: '', say: 'Somebody\'s built a staircase out of packing crates, right in the middle of the warehouse. It goes up nearly as far as the roof, and then it stops. It isn\'t a way to anywhere.', src: 'Sessions/Session Two.md', learn: ['crates'] } : { who: '', say: 'The staircase of crates is still here, and it still doesn\'t go anywhere.', made: true },
+        { menu: [
+          { label: 'Climb it.', leave: true, then: [{ check: { stat: 'pro', dc: 5, label: 'Climb the staircase of crates', planned: true }, pass: [
+            { who: '', say: 'You get to the top. There\'s a hole in the roof just there, so you put your head out, and you can see the whole depot, and the river, and the hill with the Castle on it.', made: true },
+            { who: '', say: 'You can also see the back of the pay office. There\'s a card pinned up where Mr Tock can read it: SET CLOCK BY MOON.' },
+            { who: '', say: 'There\'s one long golden hair on the top crate. Whoever was up here was enjoying themselves.' },
+            { do: () => { S.flags.clockSeen = true; if (!S.flags.cratesUp) { S.flags.cratesUp = true; api.token('You climbed the staircase of crates.'); } } },
+          ], fail: [{ who: '', say: 'The sixth step isn\'t joined to the fifth one. You find that out from above, and then from below. A sack of flour breaks your fall.', made: true, fx: 'thunk' }] }] },
+          { label: 'Stay on the ground.', leave: true },
+        ] },
+      ];
+    }],
+    payclock: [{ who: '', say: 'It\'s the depot\'s pay office: a hatch, a counter, and a very large clock. Under the clock it says THIS IS THE TIME.', made: true }],
     yardpiano: [{ who: '', say: 'It\'s an upright piano, standing in the street under a clean sheet. Somebody\'s tied a label to it that says "MESS HALL".', made: true, learn: ['piano'] }, (S) => (S.quests.piano === 1 ? [{ menu: [carryIt, { label: 'Leave the piano here for now.', leave: true }] }] : [{ who: '', say: 'Minnie Crotchet is watching you, to see if you have jam on your hands.', made: true }])],
     messpiano: [(S, api) => { api.song(S.flags.pianoKeys); return [{ who: '', say: `You play the only song that Minnie Crotchet teaches. ${S.flags.pianoKeys >= 70 ? 'It comes out nearly perfect, and somebody at the far end of the hall hums the last part.' : S.flags.pianoKeys >= 45 ? 'It has a few holes in it, and you hum those bits yourself.' : 'Most of the keys only go "thunk". It\'s still better than listening to people chew.'}`, made: true }]; }],
     feasttable: [tableGame], // and at the table on Bill's block
@@ -4924,6 +5048,9 @@ window.QT_WORLD = (() => {
 
   // ------------------------------------------------------------ the Board
   const flyers = [
+    { id: 'hours', quest: 'hours', mark: ['redline', 'depot'], learn: ['hours'], title: 'SIX HOURS. WE WANT THEM.', from: 'The night shift, the Red Line Depot',
+      body: 'One night in October, the moon stood still for six hours, and we went on working. We want paying for it. Did you see it? Do you know somebody who did? Come to the depot and ask for Dagny. We\'re awake.',
+      tag: 'New for the game', note: 'It\'s canon that the moon didn\'t move for six hours, one night at the depot, and that there was a party. The night shift, the pay office and the witnesses are made up. The game doesn\'t say why the moon stopped, because nobody in it knows.' },
     { id: 'piano', quest: 'piano', when: (S) => S.flags.bridged, mark: ['redline', 'college'], learn: ['piano'], title: 'TWO PEOPLE WANTED. ONE PIANO.', from: 'Mrs Hallow, the mess hall, the College',
       body: 'I\'ve bought a piano on the Red Line, and it needs carrying to the College. See Minnie Crotchet, in the yard by the Well. Two silver, and five copper more for every key that still works when it gets here. I\'ll count them.',
       tag: 'New for the game', note: 'The mess hall, laid for two hundred with nobody in it, is canon. The cook, the piano, and everybody who carries it are made up. You can do this job by yourself, but it goes better with other players.' },
@@ -4977,6 +5104,12 @@ window.QT_WORLD = (() => {
   const shops = { general: { name: 'The General Store', stock: ['map', 'lantern', 'sunglasses'], faction: 'merchants', haggle: 'lantern', haggleDC: 9 } };
 
   const quests = {
+    hours: { name: 'Six hours owed', stages: [
+      '',
+      'The night shift at the depot worked six extra hours on the night that the moon stood still, and nobody will pay them for it. Find three people who saw it. Ask Blink and Bambi, on Bill\'s block, and Mrs Millbank, at Millbank Manor.',
+      'Three people say that they saw the moon stand still for six hours. Take what they gave you to Mr Tock, at the pay office in the Red Line Depot.',
+      'Done. The night shift at the depot has knocked off at last.',
+    ] },
     piano: { name: 'Two people, one piano', stages: [
       '',
       'Mrs Hallow has bought a piano for the College\'s mess hall. Go to the yard by the Well, on the Red Line, and talk to Minnie Crotchet or Barrow when you\'re ready to carry it. Other players can help, and it goes better if they do.',
@@ -5126,6 +5259,7 @@ window.QT_WORLD = (() => {
   const leads = {
     chit: same('college', 4), dragon: same('college', 3), damp: same('college', 10), bouts: same('college', 1), pot: same('college', 3),
     floor: same('hamlet', 3), piano: same('well', 1),
+    hours: ['', (S) => [!(S.flags['saw:blink'] && S.flags['saw:bambi']) && 'bills', !S.flags['saw:mrsmillbank'] && 'manor'], 'depot', ''],
     doors: ['', 'bills', (S) => (fed(S) === 5 ? 'bills' : [['eager', 'polite', 'dark'].some((k) => !S.flags['fed:' + k]) && 'bills', ['pickles', 'grudge'].some((k) => !S.flags['fed:' + k]) && 'well']), ''],
     blank: ['', (S) => (ready(S) ? 'board' : ['well', 'bills', 'oldest', 'library', 'manor'].filter((k) => !S.marks[k])), ''],
     bridge: same('depot', 2),
@@ -5439,6 +5573,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I do know. I don\'t think you want me to say.',
       about: {
+        hours: { made: true, say: ['We foresaw the moon stopping. We thought we\'d spilled something on the page.'] },
         dean: { made: true, say: ['Dean Alistair came to ask us how he\'d die. We told him. He said that it sounded very peaceful, and went back upstairs.'] },
         dig: { made: true, say: (S) => (doneRope(S) ? [S.flags.ropeEnd === 'open' ? 'The dig\'s open. It\'ll be open next year as well. I haven\'t even had to look.' : 'The dig was open for six years. I didn\'t expect to miss it, and I do expect things.'] : ['Hester says that somebody made the caves, and Osric says that they grew. As long as they can\'t agree, it\'s research. If they ever do agree, it\'s only a hole.']) },
         caves: { src: 'Lore/Places/The UKaves.md', say: ['The caves go deep. We don\'t say how deep. It isn\'t a secret. It\'s just that we\'d have to know.', 'People come in and ask me what\'s at the bottom of the caves. I ask them which bottom.'] },
@@ -5811,6 +5946,8 @@ window.QT_WORLD = (() => {
   // their lines are their players'. Snow never outlasts the fall, so nobody
   // talks about yesterday's.
   const smalltalk = { made: true, lines: {
+    hob: { rain: 'Everything I cut in the morning has grown back by tea. That\'s rain for you.', storm: 'I\'ve come down off the ladder. I\'m not stupid.', wind: 'You can\'t cut a hedge straight in this wind. It keeps leaning out of the way.', snow: 'Snow on a hedge makes it look level. I leave it on as long as I can.' },
+    dagny: { rain: 'It\'s raining. That\'s the most like a bath I\'ve been since October.', storm: 'Don\'t tell Ottar that there\'s a storm. He\'s holding a spanner.', wind: 'If the wind blows Ottar over, does that count as lying down? I\'ll have to ask.', snow: 'There\'s snow on Ottar\'s shoulders. I\'ll brush him off at dinner time.' },
     ziggy: { rain: 'It\'s raining. I\'d run between the drops, if I was allowed to run.', storm: 'That was thunder. Was that a job? That sounded like a job.', wind: 'Even the WIND\'s going somewhere.', snow: 'It\'s snowing. It\'s so SLOW. Look at it.' },
     minnie: { rain: 'Rain makes the high notes go flat. It makes everything go flat, if you leave it out.', storm: 'Thunder comes in too early. It always has.', wind: 'Hold on to your music, if you have any.', snow: 'Put your gloves on. A pianist looks after her fingers, and so should everybody.' },
     barrow: { rain: 'Things are heavier when they\'re wet.', storm: 'I don\'t carry metal in this.', wind: 'I was carrying a mattress on a day like this. I ended up in Hamlet.', snow: 'You can slide things, in snow. It feels like cheating.' },
@@ -5980,6 +6117,28 @@ window.QT_WORLD = (() => {
     ward: { name: 'The ward', made: true, text: 'It keeps things out. In a fight, you can draw it on your sleeve, once. If it works, you have advantage on every resistance roll until the fight\'s over.' },
   };
   // Things that are broken, and who owns them. The offer is one of the choices when you talk to them, once you know the mending rune.
+  // What somebody can also be asked, in the menu that has "Ask about...": mostly parts of jobs that began somewhere else.
+  const seen = ['blink', 'bambi', 'mrsmillbank'], saw = (k) => ({ do: (S, api) => { S.flags['saw:' + k] = true; if (seen.every((x) => S.flags['saw:' + x])) api.setQuest('hours', 2); } });
+  const moonAsk = (k, ...then) => ({ label: 'Did you see the moon stand still, in October?', if: (S) => S.quests.hours === 1 && !S.flags['saw:' + k], leave: true, then: [...then, saw(k)] });
+  const asides = {
+    blink: [moonAsk('blink',
+      { say: 'I saw it. I was looking at the moon when it stopped. I looked at it for six hours, and neither of us moved.', made: true },
+      { say: 'I can\'t sign anything, though. If I sign it, people will know that I was here.' },
+      { menu: [{ label: 'You could sign it "A Lamp Post".', leave: true, then: [{ who: '', say: 'Blink looks at the lamp post. It doesn\'t seem to object. Blink signs the paper "A Lamp Post", in very small letters.' }] }] })],
+    bambi: [moonAsk('bambi',
+      { say: 'When the moon\'s over Bill\'s chimney, I bake. When it\'s gone past, I stop. That night it sat over Bill\'s chimney for six hours, so I made four hundred loaves, and then I cried a bit.', made: true },
+      { say: 'Here, take one. That\'s your proof. It\'s been two months, so don\'t drop it on your foot.' })],
+    mrsmillbank: [moonAsk('mrsmillbank',
+      { say: 'I have a flower in this garden that opens when the moon is high, and closes an hour later. That night, it stayed open for seven. I sat with it. One does not leave in the middle.', made: true },
+      { say: 'I pressed the flower afterwards. You may borrow it. I have heard no apology from the moon.' })],
+    florian: [{ label: 'Tell him what the big man really said.', if: (S) => S.heard['pudge:sleeper'] && !S.flags.florianTold, leave: true, then: [
+      { who: '', say: 'You tell Florian that the big man\'s name is Pudge, and that he said his friend was cold, so he carried him.', made: true },
+      { say: 'He was cold, so he carried him.' }, { who: '', say: 'Florian crosses out a whole page, and writes that down instead.' },
+      { say: 'That\'s the best line in the book, and I didn\'t write it. Have the first chapter. Have both of the first chapters.', mood: 'pleased' },
+      { do: (S, api) => { S.flags.florianTold = true; api.give('romance'); api.token('You told Florian what really happened.'); } },
+    ] }],
+  };
+
   const mends = { made: true, people: {
     alby: { label: 'That cup\'s lost its handle. I could mend it.', roll: 'Mend Alby\'s cup', done: [{ who: '', say: 'You draw the stitch on the cup, and the handle goes back on with a click.', fx: 'shimmer' }, { say: 'Would you look at that. I\'ve been drinking out of that cup sideways since the spring.', mood: 'pleased' }, { do: (S, api) => { if (S.health > 0) api.heal(1); } }, { who: '', say: 'He fills it for you, and has his own out of a jug. It\'s very good tea.' }] },
     odda: { label: 'Your date stamp\'s cracked. I could mend it.', roll: 'Mend Odda\'s date stamp', pay: 60, done: [{ who: '', say: 'You draw the stitch on the stamp. She tries it on the counter, and it says today.', fx: 'stamp' }, { say: 'Every ticket I\'ve sold since August says it\'s August. Nobody\'s noticed. Here\'s sixty copper, out of the petty cash.', mood: 'pleased' }] },
@@ -5999,5 +6158,5 @@ window.QT_WORLD = (() => {
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, haul, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, haul, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, asides, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
 })();

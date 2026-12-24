@@ -195,6 +195,13 @@ is what Trickster looks for.
 Where the rules leave a number to the GM, the slice had to pick one. Those
 picks are listed in [NOTES.md](NOTES.md).
 
+### Asking somebody for a job that isn't theirs
+
+A job often needs somebody who already stands in the world and has their own talk.
+Put what you can ask them in `asides` in `world.js`, under their id: a list of menu
+choices, each with an `if`. They turn up under "Ask about...", and the person's own
+entry stays as it is.
+
 ### How people talk
 
 Ash approved these on 2026-12-23. Every line a player can read follows them,
