@@ -196,8 +196,9 @@ window.QT_ARENA = (() => {
     function tick(t) {
       const slept = ticked ? t - ticked : 0; ticked = t;
       if (slept > 4000) { // the page was out of sight, so nobody else has been away: we have
-        if (since) since += slept; if (readySince) readySince += slept;
-        for (const [k, at] of seen) seen.set(k, at + slept);
+        const on = (at) => Math.min(t, at + slept); // the news may have come in first, and nothing has happened later than now
+        if (since) since = on(since); if (readySince) readySince = on(readySince);
+        for (const [k, at] of seen) seen.set(k, on(at));
       }
       if (!claim[2]) { // gathering
         if (!claim[1]) { readySince = 0; return; }

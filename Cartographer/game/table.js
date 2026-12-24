@@ -105,7 +105,7 @@ window.QT_TABLE = (() => {
     }
     function tick(t) {
       const slept = ticked ? t - ticked : 0; ticked = t; since = since || t;
-      if (slept > 4000) since += slept; // our page was asleep. It says nothing about them
+      if (slept > 4000) since = Math.min(t, since + slept); // our page was asleep, which says nothing about them. The news may have come in first
       if (seat === null || over || turn() === seat) return;
       const a = here(), k = turn(), order = (a.indexOf(seat) - a.indexOf(k) + a.length) % a.length;
       if (t - since > IDLE + order * STEP) act(PASS, t, k);

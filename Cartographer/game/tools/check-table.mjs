@@ -39,6 +39,12 @@ const ok = [2, 77, 0, 5, 1, 0, 4, 2, 1, 0, [1, 4, 1]];
 if (!T.clean(ok)) no('an honest claim is refused');
 for (const c of [null, [], [9, ...ok.slice(1)], [...ok.slice(0, 10), 'x'], [...ok.slice(0, 10), [0]], [...ok.slice(0, 10), Array(41).fill(1)], [...ok.slice(0, 6), 30, ...ok.slice(7)], [...ok.slice(0, 3), 1.5, ...ok.slice(4)]]) if (T.clean(c)) no('a claim that is not one is let in:', JSON.stringify(c));
 
+// A phone that slept for ten minutes, and wakes up to somebody who does nothing, waits no longer for them than anybody else would.
+{
+  const b = T.table({ seat: 0, nonce: 1 }), other = [1, 2, 0, 5, 1, 0, 1, 0, 1, 0, [1, 1]]; b.hear([other], 1000); b.tick(1100);
+  b.hear([[1, 2, 0, 9, 1, 0, 1, 0, 1, 0, [1, 1, 1]]], 600000); let t = 600000; while (b.turn() === 1 && t < 1200000) b.tick(t += 500);
+  if (t - 600000 > 45000) no('somebody who had been asleep waited', Math.round((t - 600000) / 1000), 's to pass the plate on');
+}
 let stuck = 0, longest = 0, lost = 0;
 function together() {
   const n = 1 + Math.floor(Math.random() * 7), lag = any([200, 500, 900, 1500]), men = [], wire = new Map();
