@@ -43,11 +43,11 @@
   /** How long some words need, in milliseconds, for somebody who is not in a hurry. */
   const timeFor = (text) => 1500 + text.length * 75;
   /** Leave words up until they have been read, or until Space or a tap on `el`. */
-  function reading(text, el, pace = 1) {
+  function reading(text, el, pace = 1, ms = timeFor(text) * pace) {
     return new Promise((res) => {
       const from = performance.now(), end = () => { clearTimeout(t); el.removeEventListener('pointerdown', skip); if (advance === skip) advance = null; res(); };
       const skip = () => { if (performance.now() - from > 300) end(); }; // not with the press that began it
-      const t = setTimeout(end, timeFor(text) * pace);
+      const t = setTimeout(end, ms);
       el.addEventListener('pointerdown', skip); advance = skip;
     });
   }
@@ -361,7 +361,8 @@
     SND.foot(c.g, cur.echo);
   }
   async function warp(wp) { busy = true; await cross(wp); save(); busy = false; if (cur.enter) script(cur.enter); }
-  const crossed = new Set();
+  /** How long a travel screen stays: time to read it, and to see the sky move. The day and the time aren't counted as reading. A road you know needs only a glance. */
+  const crossing = (words, hours, again) => (again ? Math.max(300 + words.length * 16, hours > 12 ? 1400 : hours ? 1000 : 700) : Math.max(500 + words.length * 45, hours > 12 ? 2200 : hours ? 1500 : 1000));
   // When a line of the story moves the clock and then sends you somewhere in the same breath, the travel screen shows those hours too.
   const slept = { from: 0, to: -1, at: 0 };
   function skip(to) { slept.from = S.clock; slept.to = S.clock = to; slept.at = performance.now(); }
@@ -374,11 +375,11 @@
     veil.classList.add('on');
     await wait(220);
     if (words || long) {
-      const again = crossed.has(wp.travel), pace = again ? 0.4 : 0.7, when = $('#veil-when'), all = long ? `${words} ${today()}.` : words; crossed.add(wp.travel); // a road you know needs only a glance
+      const key = `way:${hash(wp.travel || `${a}-${b}`)}`, ms = crossing(words, long ? S.clock - set : 0, S.heard[key]), when = $('#veil-when'); S.heard[key] = 1; // kept in the save, so that you still know the road tomorrow
       $('#veil-text').textContent = words; $('#veil-said').textContent = long ? `${today()}.` : ''; $('#veil-more').hidden = false; sky.hidden = when.hidden = !long;
-      const stop = long && SKY.play(sky, { from: Math.max(set, S.clock - 48), to: S.clock, ms: timeFor(all) * pace * 0.66, town: inTown(a) && inTown(b), deep: below(a) || below(b), still: reduced,
+      const stop = long && SKY.play(sky, { from: Math.max(set, S.clock - 48), to: S.clock, ms: ms * 0.7, town: inTown(a) && inTown(b), deep: below(a) || below(b), still: reduced,
         moon: (clock) => moonNow({ clock, map: wp.to }).phase, tell: (clock) => { const t = dayPart(clock); if (when.textContent !== t) when.textContent = t; } });
-      await reading(all, veil, pace);
+      await reading(words, veil, 1, ms);
       if (stop) stop();
       $('#veil-text').textContent = $('#veil-said').textContent = when.textContent = ''; $('#veil-more').hidden = sky.hidden = when.hidden = true;
     }

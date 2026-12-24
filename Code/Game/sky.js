@@ -121,7 +121,7 @@ window.QT_SKY = (() => {
     let on = true, L = null;
     const frame = (now) => {
       if (!on) return;
-      const k = o.still ? 1 : clamp((now - began - 200) / o.ms, 0, 1), clock = o.from + (o.to - o.from) * ease(k); // a moment to see when you set out
+      const k = o.still ? 1 : clamp((now - began - 120) / o.ms, 0, 1), clock = o.from + (o.to - o.from) * ease(k); // a moment to see when you set out
       if (o.deep) burning(ctx, W, H, clock, o, now); else { L = light(W, H, clock, o.town, L); paint(ctx, W, H, clock, L, o, now); }
       o.tell(clock);
       if (!o.still) requestAnimationFrame(frame);
