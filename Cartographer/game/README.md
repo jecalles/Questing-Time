@@ -28,6 +28,7 @@ There is no build step and nothing to install. These files make the page:
 | `save.js` | The one saved game, and filling in old ones. Checked by `tools/check-saves.mjs` | When a save gains something |
 | `here.js` | Asks who else is playing, and says where you are | Rarely |
 | `bag.js` | The bean bag on the quad, for one to six players. Checked by `tools/check-bag.mjs` | Rarely |
+| `arena.js` | The rules of the mixed one, the group fight in Fillibus's arena, for two to four. How hard it is, is four numbers near the top. Checked by `tools/check-arena.mjs`, which also says how often people win | When it's too hard or too easy |
 | `api/here.mjs` | The small service that answers it, everywhere but in the artifact. Checked by `tools/check-here.mjs` | Rarely |
 | `engine.js` | Movement, dialogue, the map screen, and running a fight | Only when the game needs a new verb |
 | `index.html` | The page and its styles | Rarely |
@@ -220,7 +221,8 @@ Cartographer's maps become part of play.
 Everyone who has the page open can see each other walking around the same maps,
 and wave. Space next to somebody, or E near them, opens the emotes. Nothing is
 shared but where you are, how you look, the name you typed, the last emote, and
-your last kick if you are playing with the bean bag (`bag.js`).
+your last kick if you are playing with the bean bag (`bag.js`), and what you have
+chosen if you are fighting the mixed one (`arena.js`).
 In the Claude artifact the page's own room does it. Anywhere else it is
 `api/here.mjs`, which `tools/serve.mjs` also runs, so two windows on a local copy
 can meet. If neither answers, the game is for one. How it was decided is

@@ -191,6 +191,16 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
 .panel.battle.ideas .tray, .panel.battle.ideas .log { display: none; }
 .panel.battle.ideas .acts { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .zones { display: flex; gap: 6px; }
+/* The mixed one: what it is now and next, and who is in it. */
+.bout .foe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
+.foe small { font: 15px var(--small); color: var(--dim); }
+.bout > .bar { height: 10px; } .bout > .bar i { background: var(--brick); }
+.folk { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 5px; }
+.folk > span { padding: 3px 8px; border: 1px dashed var(--plum-3); border-radius: 4px; min-width: 0; line-height: 1.1; }
+.folk b { display: block; font-weight: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.folk small { font: 15px/1.15 var(--small); color: var(--dim); }
+.folk .set { border: 1px solid var(--mint); } .folk .set small { color: var(--mint); }
+.folk .out { opacity: .6; }
 .zone { flex: 1; text-align: center; font: 15px var(--small); color: var(--dim); padding: 2px 4px; border: 1px dashed var(--plum-3); border-radius: 4px; }
 .zone.here { color: var(--night); background: var(--mint); border-style: solid; border-color: var(--mint); }
 .zone.here::after { content: ' (you)'; }
@@ -360,11 +370,22 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
   .panel.battle .log p:nth-child(n+2) { display: none; }
   .panel.battle .acts { gap: 5px; grid-template-columns: 1fr 1fr; }
   .panel.battle.ideas .acts { grid-template-columns: 1fr; }
+  .folk { grid-template-columns: 1fr 1fr; } .folk > span { padding: 2px 6px; font-size: 17px; }
+  .panel.bout.going .small, .panel.bout.ideas .folk { display: none; }
   .panel.battle.ideas .acts button small { display: block; }
   .die { width: 44px; height: 44px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .hud .me { font: 15px var(--small); gap: 2px 8px; }
   .hud .me button { padding: 3px 7px; }
+}
+@media (max-height: 520px) and (min-width: 621px) { /* a phone on its side */
+  .panel.battle { max-height: 70%; padding-top: 6px; padding-bottom: max(8px, var(--safe-b)); gap: 4px; }
+  .panel.battle .log { min-height: 0; } .panel.battle .log p:nth-child(n+2) { display: none; }
+  .panel.battle .acts { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .panel.battle .acts button { padding: 3px 9px; } .panel.battle:not(.ideas) .acts button small { display: none; }
+  .panel.battle.ideas .acts { grid-template-columns: repeat(3, 1fr); } .panel.battle.ideas .acts button { font-size: 16px; line-height: 1.1; }
+  .bout .folk { grid-template-columns: repeat(4, 1fr); } .bout .folk > span { padding: 2px 7px; font-size: 16px; }
+  .bout > .bar { height: 7px; } .bout.ideas .folk, .bout.going > .small { display: none; }
 }
 @media (max-height: 520px) and (min-width: 621px) { .mirror .figure { width: 96px; height: 120px; } .mirror .bust .face { width: 64px; height: 64px; } .panel.creator { grid-template-columns: 130px minmax(0, 480px); } }
 @media (prefers-reduced-motion: reduce) { #dlg-more, #veil-more, #toast.in, .die.boom { animation: none; } .bar i, #veil { transition: none; } }
@@ -429,4 +450,5 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 <script src="save.js"></script>
 <script src="here.js"></script>
 <script src="bag.js"></script>
+<script src="arena.js"></script>
 <script src="engine.js"></script>

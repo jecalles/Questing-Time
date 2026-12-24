@@ -60,6 +60,10 @@ export function clean(p) {
   if (p.o && typeof p.o === 'object') out.o = Object.fromEntries(Object.entries(p.o).slice(0, 12).filter(([k]) => word(k, 12)).map(([k, v]) => [k, whole(v, 98)]));
   if (Array.isArray(p.e) && EMOTES.includes(p.e[0])) out.e = [p.e[0], whole(p.e[1], 1e6)];
   if (Array.isArray(p.g) && p.g.length === 6) out.g = p.g.map((n) => whole(n, 1e6)); // the bean bag: see bag.js, which looks at it again
+  if (Array.isArray(p.a) && p.a.length === 7 && [p.a[5], p.a[6]].every(Array.isArray)) { // the fight in the arena: see arena.js, which looks at it again
+    const [party, log] = [p.a[5].slice(0, 36), p.a[6].slice(0, 80)].map((l) => l.map((n) => whole(n, 1e6)));
+    out.a = [...p.a.slice(0, 5).map((n) => whole(n, 1e6)), party, log];
+  }
   if (p.t) out.t = 1; // typing
   if (Array.isArray(p.w)) { // the last few things they said, each with a number, so that none is missed or heard twice
     const w = p.w.slice(-3).filter(Array.isArray).map(([n, s]) => [whole(n, 1e6), plain(s)]).filter(([, s]) => s);

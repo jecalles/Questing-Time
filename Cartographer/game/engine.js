@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   /** The dark, until art.js has its own: flat, with plain round holes in it. */
@@ -802,6 +802,7 @@
       if (st.sum) { dlg.hidden = true; const r = await wearDown(st.sum); await run(r === 'win' ? st.win : st.lose, npc); continue; }
       if (st.drink) { dlg.hidden = true; const r = await drinkOff(st.drink); await run(r === 'win' ? st.win : st.lose, npc); continue; }
       if (st.bag) { dlg.hidden = true; const r = await beanBag(); await run(st.bag(S, api, r), npc); continue; }
+      if (st.bout) { dlg.hidden = true; const r = await bout(); await run(st.bout(S, api, r), npc); continue; }
       if (st.ask) { dlg.hidden = true; await askAbout(npc); dlg.hidden = false; continue; }
       if (st.survey) { await survey(st.survey); continue; }
       if (st.shop) { dlg.hidden = true; await shop(st.shop); continue; }
@@ -823,10 +824,10 @@
     const acts = h('div', { class: 'acts' });
     let said = '';
     /** Give whoever is playing time for the last line. Fights go at a quicker pace than walks. */
-    const read = () => {
+    const read = (pace = 0.55) => {
       if (!said) return null;
       acts.replaceChildren(h('button', { type: 'button', class: 'quiet', text: 'Go on', onclick: () => { if (advance) advance(); } })); refocus();
-      return reading(said, panel, 0.55).then(() => { said = ''; acts.replaceChildren(); });
+      return reading(said, panel, pace).then(() => { said = ''; acts.replaceChildren(); });
     };
     const log = (t) => { said = t; logEl.prepend(h('p', { text: t })); while (logEl.children.length > 3) logEl.lastChild.remove(); };
     const play = async (events) => {
@@ -851,7 +852,7 @@
       acts.replaceChildren(...opts.map((o) => h('button', { type: 'button', class: o.quiet ? 'quiet' : '', onclick: () => { acts.replaceChildren(); res(o.id); } }, o.label, o.hint ? h('small', { text: o.hint }) : null)));
       refocus();
     });
-    return { logEl, tray, acts, boxes, log, read, play, pick };
+    return { logEl, tray, acts, boxes, log, read, play, pick, seen() { said = ''; } };
   }
 
   async function battle(id) {
@@ -942,8 +943,200 @@
   }
 
   function drawBattle(t) {
+    if (tagBox.firstChild || sayBox.firstChild) { tagBox.replaceChildren(); sayBox.replaceChildren(); } // nobody else is in this picture
+    if (bat.many) return drawBout(t);
     const f = bat.f, floor = VH - (panel.hidden ? 0 : panel.getBoundingClientRect().height / SC);
     drawFight(ctx, f, t, { VW, VH, floor, hour: S.clock % 24, weather: weatherNow(), hero: myLook() });
+  }
+
+  // -------------------------------------------------------- the mixed one
+  // Fillibus's group fight. arena.js has the rules, and works out the same fight for everybody in it. world.js has the
+  // words, in `mixed`. This part shows it. `match` is your part in one, and it is kept a little after you stop, so
+  // that anybody who is behind can still hear how it went.
+  let match = null; // { b, folk, until, news }
+  const mixedClaims = () => [...peers.values()].filter((p) => p.a).map((p) => p.a);
+  function matchNews(t = performance.now()) { if (match) { match.b.hear(mixedClaims(), t); if (match.news) match.news(); } }
+  function matchTick(t) {
+    if (!match) return;
+    if (match.until && t > match.until) { match = null; return announce(); }
+    match.b.tick(t); if (match.news) match.news();
+  }
+  const FORMS = Object.keys(W.mixed.forms), LINGER = 25000;
+  const tricksOf = Object.fromEntries(FORMS.map((k) => [k, W.enemies[k].tricks]));
+  const ownWay = (text) => text[0].toLowerCase() + text.slice(1);
+
+  function bout() {
+    const X = W.mixed, says = X.says;
+    if (S.map !== 'arena' || !ARENA.room(mixedClaims())) return Promise.resolve({ over: 'full' });
+    const who = 1 + Math.floor(Math.random() * 999999), before = S.tokens;
+    const own = { b: null, until: 0, news: null, folk: new Map([[who, { n: S.name, look: myLook() }], [0, { n: X.jasper.name, look: W.npcs.find((n) => n.id === X.jasper.npc).look }]]) };
+    own.b = ARENA.bout({ mine: ARENA.sheet(who, heroNow()), jas: ARENA.sheet(0, X.jasper), tricks: tricksOf, tell: () => announce() });
+    match = own; const { b, folk } = own;
+    /** Whoever a number belongs to. Somebody who drops out keeps their name. */
+    const person = (k) => { const p = [...peers.values()].find((q) => q.a && q.a[0] === k); if (p) folk.set(k, { n: p.n, look: heroLook(p.r, p.o, false) }); return folk.get(k) || { n: 'Somebody', look: heroLook('human', bodyFor('human', 0), false) }; };
+    matchNews(); announce();
+
+    return openPanel('battle bout', async (el, done, onClose) => {
+      const end = (r) => {
+        own.news = null; if (r.over && r.over !== 'full') own.until = performance.now() + LINGER; else match = null;
+        S.giggle = false; bat = null; mode = 'world'; refreshHud(); done(r); announce();
+      };
+      // ---- before: who is in it
+      const list = h('div', { class: 'folk' }), note = h('p', { class: 'small', 'aria-live': 'polite' }), acts = h('div', { class: 'acts' });
+      const one = (n, what, cls = '') => h('span', { class: cls }, h('b', { text: n }), h('small', { text: what }));
+      const begun = await new Promise((res) => {
+        let was = '';
+        const leave = () => res('');
+        const show = () => {
+          if (b.state()) return res('on'); if (b.full()) return res('full');
+          const others = b.gathered(), ready = !!b.claim()[1], key = JSON.stringify([ready, others.map((c) => [c[0], c[1]])]); if (key === was) return; was = key;
+          const slow = others.filter((c) => !c[1]).map((c) => person(c[0]).n), held2 = document.activeElement && acts.contains(document.activeElement);
+          list.replaceChildren(one('You', ready ? 'Ready' : 'Not ready yet', ready ? 'set' : ''), ...others.map((c) => one(person(c[0]).n, c[1] ? 'Ready' : 'Not ready yet', c[1] ? 'set' : '')), ...(others.length ? [] : [one(X.jasper.name, 'Ready', 'set')]));
+          note.textContent = !others.length ? X.alone : !ready ? 'The fight starts when everybody is ready.' : slow.length ? `Waiting for ${listed(slow)}. If they take too long, the fight starts without them.` : 'The fight is starting.';
+          acts.replaceChildren(h('button', { type: 'button', text: !others.length ? `Start with ${X.jasper.name}` : ready ? 'I\'m not ready after all' : 'I\'m ready', onclick: () => { SND.fx('pick'); b.ready(!ready, performance.now()); show(); } }), h('button', { type: 'button', class: 'quiet', text: 'Leave', onclick: leave }));
+          if (held2) refocus();
+        };
+        el.append(h('h2', { text: X.name }), h('p', { class: 'small', text: X.gather }), list, note, acts);
+        onClose(leave); own.news = show; show();
+      });
+      if (begun !== 'on') return end({ over: begun });
+
+      // ---- the fight
+      closer = null; own.news = null;
+      const st0 = b.state(), me = b.me(), men = st0.men.map((m) => ({ ...person(m.who), who: m.who })), seed = st0.seed;
+      const view = { form: ARENA.form(seed, 0), was: null, turned: 0, health: st0.men.map((m) => m.health), gone: men.map(() => false), clicks: 0, end: st0.end, front: [], act: null, at: 0, on: -1 };
+      const name = (i) => men[i].n, fill = (pair, i, more = {}) => (Array.isArray(pair) ? pair[i === me ? 0 : 1] : pair).replace(/\{(\w)\}/g, (_, k) => (k === 'n' ? name(i) : more[k]));
+      const them = (j) => (j === me ? 'you' : name(j)), whose = (i, s) => `${i === me ? 'Your' : `${name(i)}'s`} ${STAT[s]}`;
+      mode = 'battle'; bat = { many: true, f: { def: X, near: () => false, pz: -9, ez: 2, clicks: 0, end: 1 }, men, view, me };
+      soundScene(); announce(); SND.fx(W.enemies[view.form].fx.start);
+      const what = h('div', { class: 'foe' }), bar = h('div', { class: 'bar' }, h('i')), rule = h('p', { class: 'small' }), f = { hero: { health: S.health, tokens: S.tokens } };
+      const folkRow = (tell) => list.replaceChildren(...men.map((m, i) => one(i === me ? 'You' : m.n, view.gone[i] ? 'Left' : `${HEALTH[view.health[i]]}${tell && tell(i) ? `. ${tell(i)}` : ''}`, `${view.gone[i] || view.health[i] >= 4 ? 'out' : ''}${tell && tell(i, true) ? ' set' : ''}`)));
+      const draw = () => {
+        const F = X.forms[view.form]; what.replaceChildren(h('span', { text: view.won ? X.name : `${X.name}: ${F.is}` }), view.won ? '' : h('small', { text: `Next round: ${X.forms[ARENA.form(seed, view.round + 1)].is}` }));
+        bar.firstChild.style.width = `${100 - (view.clicks / view.end) * 100}%`; rule.textContent = view.won ? '' : F.rule; refreshHud();
+      };
+      view.round = 0;
+      const T = fightTable(f, () => { draw(); folkRow(); });
+      el.replaceChildren(what, bar, rule, list, T.tray, T.logEl, T.acts);
+
+      /** One thing that happened, as fightTable shows it. */
+      function told(e) {
+        const { i, j } = e, r = e.roll, F = X.forms[e.form], t = e.stat && tricksOf[e.form].find((k) => k.stat === e.stat), out = {};
+        if (r) out.roll = r.foe === 'pro' ? { la: `Its ${STAT.pro}`, na: r.foeDie, a: r.a, lb: whose(j, r.stat), nb: r.die, b: r.b } : { la: whose(i, r.stat), na: r.die, a: r.a, dc: r.dc, ...(r.b ? { lb: `Its ${STAT.con}`, nb: r.foeDie, b: r.b } : {}) };
+        if (e.k === 'hit') out.say = fill(e.n ? says.hit : says.miss, i, { x: e.n ? F.hit : F.miss });
+        else if (e.k === 'trick') {
+          const g = t.effect, gains = [e.n ? X.gains.clicks : '', g.dazed ? X.gains.dazed[g.dazed] : '', g.edge ? X.gains.edge : '', g.shield ? X.gains.shield : ''].filter(Boolean).join(' ');
+          out.say = i === me ? (e.ok ? `${t.pass} ${gains}` : t.fail) : `${fill(e.ok ? says.works : says.fails, i, { t: ownWay(t.label) })}${e.ok ? ` ${gains}` : ''}`;
+        } else if (e.k === 'shout') out.say = fill(e.ok ? says.shout : says.hush, i);
+        else if (e.k === 'help') out.say = fill(!e.ok ? says.fumble : e.down ? says.raise : says.mend, i, { o: them(j) });
+        else if (e.k === 'swing') out.say = e.fell ? (men[j].who ? fill(says.down, j, { o: name(j) }) : says.jasper) : fill(e.n ? says.swing : says.dodge, j, { o: name(j) }) + (e.n ? ` ${HEALTH[e.after.health[j]]}.` : '');
+        else out.say = Array.isArray(says[e.k]) ? fill(says[e.k], i) : says[e.k];
+        out.hit = (e.k === 'hit' || e.k === 'trick') && e.n > 0; out.hurt = e.k === 'swing' && e.n > 0;
+        return out;
+      }
+      const cry = () => SND.fx(W.enemies[view.form].fx.turn);
+      async function show(r) {
+        view.front = []; el.classList.add('going'); T.seen(); folkRow(); // whatever was there has been up all the while they chose
+        for (const e of r.events) {
+          await T.read(0.4);
+          const t = told(e); f.hero.health = e.after.health[me]; f.hero.tokens = before + b.state().men[me].tokens;
+          if (e.k === 'swing') { view.act = 'swing'; view.at = performance.now(); view.on = e.j; cry(); }
+          if (e.k === 'front') view.front.push(e.i);
+          const land = () => { view.health = e.after.health; view.gone = e.after.gone; view.clicks = e.after.clicks; view.end = e.after.end; if (t.hit || t.hurt) { view.act = t.hit ? 'hit' : 'hurt'; view.at = performance.now(); view.on = e.k === 'swing' ? e.j : -1; } };
+          if (!e.roll) land();
+          await T.play([t]); land(); draw(); folkRow();
+        }
+        el.classList.remove('going');
+      }
+
+      let shown = 0, out = null;
+      T.log(says.first); view.round = 0; draw(); folkRow();
+      while (!out) {
+        const rounds = b.rounds();
+        if (shown < rounds.length) {
+          if (rounds.length - shown > 1) shown = rounds.length - 1; // they went on without us. Only the last one matters
+          const r = rounds[shown]; view.round = r.round; view.form = ARENA.form(seed, r.round); draw();
+          await show(r); shown += 1;
+          if (r.over) out = r.over; else if (b.left()) out = 'lost';
+          continue;
+        }
+        if (b.left()) { out = 'lost'; break; }
+        // What it is now, and what to do about it.
+        const st = b.state(), now2 = ARENA.now(st); if (shown) await T.read(0.4);
+        if (now2 !== view.form) { view.was = view.form; view.turned = performance.now(); }
+        view.form = now2; view.round = st.round; view.front = []; view.health = st.men.map((m) => m.health); view.gone = st.men.map((m) => m.gone); view.clicks = st.clicks; view.end = st.end;
+        draw(); T.tray.hidden = true; if (shown) { T.log(says.turns[now2]); cry(); }
+        const act = await decide(st);
+        if (act === 'left') { b.choose(ARENA.GONE, performance.now()); S.health = Math.min(3, S.health); return end({ over: 'left' }); }
+      }
+      await T.read();
+      view.won = out === 'win'; draw(); T.tray.hidden = true; T.log(says[out]); SND.fx(out === 'win' ? 'win' : out === 'lose' ? 'lose' : 'back');
+      if (out !== 'lose') S.health = Math.min(3, S.health); // you can walk away from it
+      await T.pick([{ id: 'ok', label: 'Continue' }]);
+      return end({ over: out, stood: st0.men.some((m) => !m.who) });
+
+      /** Choose, and then wait for everybody else. It ends when the round has happened, whoever that was up to. */
+      function decide(st) {
+        const doing = (a) => (a === ARENA.WAIT ? '' : a === ARENA.HIT ? 'Attacking' : a === ARENA.FRONT ? 'In front' : a === ARENA.SHOUT ? 'Shouting' : a >= ARENA.TRICK && a < ARENA.HELP ? tricksOf[view.form].find((t) => t.stat === ARENA.TRY[a - ARENA.TRICK]).label : a >= ARENA.HELP && a < ARENA.SHOUT && men[a - ARENA.HELP] ? `Helping ${them(a - ARENA.HELP)}` : 'Leaving');
+        const mine = st.men[me], can2 = ARENA.options(st, me, tricksOf), num = rounds();
+        function rounds() { return b.rounds().length; }
+        return new Promise((res) => {
+          let was = '', nagged = false, over = false; const from = performance.now();
+          const finish = (v) => { if (over) return; over = true; own.news = null; el.classList.remove('ideas'); T.acts.replaceChildren(); res(v); };
+          own.news = () => {
+            if (rounds() > num || b.left()) return finish('on');
+            const picks = b.picks(), key = picks.join(); if (key !== was) { was = key; folkRow((i, set) => (set ? picks[i] !== ARENA.WAIT : doing(picks[i]))); waiting(picks); }
+            if (!nagged && picks[me] === ARENA.WAIT && men.length > 1 && men.some((m, i) => m.who && i !== me && !view.gone[i]) && picks.every((a, i) => i === me || a !== ARENA.WAIT) && performance.now() - from > 12000) { nagged = true; T.log('Everybody else has chosen. They\'re waiting for you.'); SND.fx('pick'); }
+          };
+          function waiting(picks) {
+            if (picks[me] === ARENA.WAIT) return;
+            const slow = picks.map((a, i) => (a === ARENA.WAIT ? name(i) : '')).filter(Boolean);
+            if (slow.length) T.acts.replaceChildren(h('p', { class: 'small', text: `Waiting for ${listed(slow)}.` }), h('button', { type: 'button', class: 'quiet', text: 'Leave the fight', onclick: () => finish('left') }));
+          }
+          const ask = async () => {
+            const foe = st.con[view.form], hand = mine.dice.int > mine.dice.pro ? 'int' : 'pro', plus = st.edge >= st.round ? ' You have advantage.' : '';
+            const help = can2.filter((a) => a >= ARENA.HELP && a < ARENA.SHOUT).map((a) => { const j = a - ARENA.HELP; return { id: a, label: st.men[j].health >= 4 ? `Help ${name(j)} up` : `Bandage ${name(j)}`, hint: `Wisdom d${mine.dice.wis}, DC ${ARENA.help}` }; });
+            const ideas = can2.filter((a) => a >= ARENA.TRICK && a < ARENA.HELP).map((a) => { const t = tricksOf[view.form].find((k) => k.stat === ARENA.TRY[a - ARENA.TRICK]), g = t.effect; return { id: a, label: t.label, hint: `${STAT[t.stat]} d${mine.dice[t.stat]}, DC ${ARENA.dcOf(t)}. ${[g.clicks ? X.gains.clicks : '', g.dazed ? X.gains.dazed[g.dazed] : '', g.edge ? X.gains.edge : '', g.shield ? X.gains.shield : ''].filter(Boolean).join(' ')}` }; });
+            const back = { id: 'back', label: 'Never mind', quiet: true };
+            for (;;) {
+              let a = await T.pick(can2.includes(ARENA.SHOUT) ? [{ id: ARENA.SHOUT, label: 'Shout to the others', hint: `Charisma d${mine.dice.cha}, DC ${ARENA.dc}. If it works, everybody attacks with advantage this round.` }, { id: 'left', label: 'Leave the fight', quiet: true }] : [
+                { id: ARENA.HIT, label: 'Attack', hint: `${STAT[hand]} d${mine.dice[hand]} against its ${STAT.con} d${foe}.${plus}` },
+                view.form !== 'pebble' && { id: ARENA.FRONT, label: 'Stand in front', hint: view.form === 'draught' ? 'You defend with advantage, but it goes round you.' : 'It attacks you before anybody else, and you defend with advantage.' },
+                ideas.length && { id: 'try', label: 'Try something', hint: 'It uses one of your other dice.' },
+                ...(help.length > 1 ? [{ id: 'help', label: 'Help somebody', hint: 'Bandage them, or help them up.' }] : help), { id: 'left', label: 'Leave the fight', quiet: true }].filter(Boolean));
+              if (over) return;
+              if (a === 'try' || a === 'help') { el.classList.add('ideas'); a = await T.pick([...(a === 'try' ? ideas : help), back]); el.classList.remove('ideas'); }
+              if (a === 'left') a = await T.pick([{ id: 'left', label: 'Yes, leave the others to it' }, { id: 'back', label: 'No, stay' }]);
+              if (over) return; if (a === 'back') continue;
+              if (a === 'left') return finish('left');
+              SND.fx('pick'); b.choose(a, performance.now()); if (own.news) own.news(); return;
+            }
+          };
+          folkRow(); own.news(); ask();
+        });
+      }
+    });
+  }
+
+  /** The circle, with everybody in it. It is drawn as large as there is room for. */
+  function drawBout(t) {
+    const { men, view, me } = bat, floor = VH - panel.getBoundingClientRect().height / SC, T = reduced ? 0 : t;
+    drawFight(ctx, bat.f, t, { VW, VH, floor, hour: S.clock % 24, weather: weatherNow(), hero: men[me].look }); // the room. Whoever it draws is out of sight
+    const ground = Math.max(56, Math.round(floor * 0.84)), big = ground > 112 && (men.length < 4 || VW > 250) ? 2 : 1, now = performance.now(), since = now - view.at, busy2 = view.act && since < 420 && !reduced;
+    const turn = view.was && !reduced ? (now - view.turned) / 700 : 1, form = turn < 1 && Math.floor(turn * 9) % 2 === 0 ? view.was : view.form;
+    const lunge = view.act === 'swing' && since < 900, a = art[form + (lunge ? 'lunge' : '')] || art[form], w = a.width * big, tall = a.height * big;
+    const fx = Math.round(VW * 0.8 - w / 2 + Math.sin(T / 420) * 2 - (lunge && busy2 ? 10 * Math.sin((since / 420) * Math.PI) : 0) + (busy2 && view.act === 'hit' ? (Math.floor(since / 50) % 2 ? 4 : -2) : 0));
+    if (view.won) FORMS.forEach((k, i) => { const n = art[k], x = VW * 0.55 + i * Math.min(28, VW * 0.11), y = ground - 18 + (i % 2) * 6 - Math.abs(Math.sin(T / 240 + i)) * 2; ctx.drawImage(n, Math.round(x), Math.round(y), n.width >> 1, n.height >> 1); }); // itself again, all four of it
+    else ctx.drawImage(a, Math.min(VW - w, fx), ground - tall + 8 * big, w, tall);
+    const gap = Math.min(38, (VW * 0.8 - w / 2 - 26) / men.length);
+    men.forEach((m, i) => {
+      if (view.gone[i]) return;
+      const down = view.health[i] >= 4, front = view.front.includes(i), hurt = busy2 && view.act === 'hurt' && view.on === i;
+      const x = Math.round(16 + gap * i + (front ? 12 : 0) - (hurt ? 5 : 0)), y = ground - 26 + (i % 2) * 7;
+      if (hurt && Math.floor(since / 60) % 2) return;
+      if (down) { ctx.save(); ctx.translate(Math.max(34, x + 16), y + 26); ctx.rotate(-Math.PI / 2); blitChar(ctx, m.look, 1, 0, -8, -22, 2); ctx.restore(); } else blitChar(ctx, m.look, 1, reduced || Math.floor(t / 400 + i * 0.5) % 2 ? 0 : 1, x, y, 2);
+      if (i === me) { const top = y - (down ? 6 : 28) + (reduced ? 0 : Math.round(Math.sin(t / 260))); for (let k = 0; k < 4; k++) R(ctx, x + 12 + k, top + k, 8 - k * 2, 1, '#ff7ab8'); }
+    });
   }
 
   // ------------------------------------------------------------- drinking
@@ -1473,6 +1666,7 @@
     const p = { m: S.map, x: P.x, y: P.y, d: P.dir, n: S.name, r: S.race, k: S.kit, o: S.body, b: mode === 'battle' ? 1 : 0, g: ring && ringSeat !== null ? ring.state().mine : 0, e: me.em ? [me.em.kind, me.n] : 0 };
     if (me.words.length) p.w = me.words.map((k) => [k.n, k.text]);
     if (me.typing) p.t = 1;
+    if (match) p.a = match.b.claim();
     const key = JSON.stringify(p);
     if (key === lastSent) return;
     lastSent = key;
@@ -1487,18 +1681,18 @@
   const facing = () => [...peers.values()].find((p) => p.m === S.map && !p.b && ((p.x === P.x + DIRS[P.dir][0] && p.y === P.y + DIRS[P.dir][1]) || (p.x === P.x && p.y === P.y)));
   async function greet(p) {
     if (busy || mode !== 'world' || ![...peers.values()].some((q) => q.m === S.map)) return;
-    busy = true; letGo(); let join = false, talk = false;
+    busy = true; letGo(); let join = null, talk = false;
     try {
       showFace(p ? heroLook(p.r, p.o, false) : null);
       dlgWho.textContent = p ? p.n : ''; dlgWho.hidden = !p; dlgText.textContent = p ? 'Somebody else who is playing.' : 'Everybody here can see you.';
-      const o = await choose([...(p && p.g && S.map === 'quad' ? [{ label: 'Join in with the bean bag', join: true }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...EMOTES.map(([kind, label]) => ({ kind, label })),
+      const o = await choose([...(p && p.g && S.map === 'quad' ? [{ label: 'Join in with the bean bag', join: 'beanbag' }] : []), ...(p && p.a && !p.a[2] && S.map === 'arena' ? [{ label: `Fight the mixed one with ${p.n}`, join: 'mixed' }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...EMOTES.map(([kind, label]) => ({ kind, label })),
         ...(p ? [{ label: p.quiet ? 'Listen to them again' : 'Stop listening to them', hush: true }] : []), { label: 'Never mind' }]);
-      join = !!o.join; talk = !!o.talk;
+      join = o.join; talk = !!o.talk;
       if (o.hush) { const on = !p.quiet, id = p.id; if (on) hushed.add(id); else hushed.delete(id); const q = peers.get(id); if (q) { q.quiet = on; q.say = null; } toast(on ? `You won't see what ${p.n} says until you listen to them again.` : `You can see what ${p.n} says again.`); }
       if (o.kind) { me.n = (me.n + 1) % 1e6; me.em = { kind: o.kind, at: performance.now() }; SND.fx('em-' + o.kind); }
     } finally { dlg.hidden = true; focusBox = null; busy = false; announce(); }
     if (talk) return chat(p.id);
-    if (join) script(W.uses.beanbag, W.npcs.find((n) => n.id === 'tibb'));
+    if (join) script(W.uses[join], W.npcs.find((n) => n.id === { beanbag: 'tibb', mixed: 'fillibus' }[join]));
   }
   // Talking: you type, and it shows in a bubble over your head, for anybody on the same map. Nothing is kept.
   // `me.words` are the last few things you said, each until everybody has had time to hear it.
@@ -1573,7 +1767,7 @@
       if (typeof q.m !== 'string' || !Object.hasOwn(W.maps, q.m) || !Object.hasOwn(W.races, q.r) || !Number.isFinite(q.x) || !Number.isFinite(q.y)) continue;
       seen.add(id);
       const old = peers.get(id);
-      const next = { id, quiet: hushed.has(id), t: q.t ? 1 : 0, say: old ? old.say : null, told: old ? old.told : 0, wn: [], m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, g: BAG.clean(q.g), em: old ? old.em : null, en: 0, f: 0 };
+      const next = { id, quiet: hushed.has(id), t: q.t ? 1 : 0, say: old ? old.say : null, told: old ? old.told : 0, wn: [], m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, g: BAG.clean(q.g), a: ARENA.clean(q.a), em: old ? old.em : null, en: 0, f: 0 };
       if (old && old.m === next.m && Math.abs(old.px / TS - next.x) + Math.abs(old.py / TS - next.y) < 9) { next.px = old.px; next.py = old.py; next.walked = old.walked; } else { next.px = next.x * TS; next.py = next.y * TS; next.walked = 0; }
       if (Array.isArray(q.e) && says(q.e[0]) && Number.isInteger(q.e[1])) {
         next.en = q.e[1];
@@ -1586,7 +1780,7 @@
     }
     if (chatting && !(peers.has(chatting) && inEar(peers.get(chatting)))) { if (!chatBox.dataset.gone) { chatBox.dataset.gone = 1; chatNote('', `${$('#chat-who').textContent} has walked off.`); } } else delete chatBox.dataset.gone;
     for (const k of [...peers.keys()]) if (!seen.has(k)) peers.delete(k);
-    ringNews();
+    ringNews(); matchNews();
     const n = peers.size;
     const chip = $('#here');
     chip.hidden = !n;
@@ -1730,7 +1924,7 @@
   }
   async function connect() {
     try {
-      room = await HERE.join(hearPeers, () => { room = null; peers.clear(); ringNews(); $('#here').hidden = true; });
+      room = await HERE.join(hearPeers, () => { room = null; peers.clear(); ringNews(); matchNews(); $('#here').hidden = true; });
       announce();
     } catch (e) { room = null; }
   }
@@ -1839,7 +2033,7 @@
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     if (mode === 'world') updateWorld(dt); else if (mode === 'bag') stroll(dt, true); // Tibb and Orsa walk to where they play
     if (mode === 'title') LAND.draw(ctx, t, { VW, VH, ...view, still: reduced }); else if (mode === 'battle' && bat) drawBattle(t); else if (mode === 'map' && chart) drawMap(t); else if (cur) drawWorld(t);
-    blink(t); rollOn(dt); showNotes(dt);
+    matchTick(performance.now()); blink(t); rollOn(dt); showNotes(dt);
     if (cur && ticks++ % 15 === 0) soundScene();
     requestAnimationFrame(frame);
   }
@@ -1856,7 +2050,7 @@
     state: () => S, mode: () => mode, busy: () => busy, rules: window.QT_RULES,
     pos: () => ({ map: cur && cur.id, x: P.x, y: P.y, dir: P.dir, moving: P.moving }),
     go: (mapId, x, y, dir = 0) => { placePlayer(mapId, x, y, dir); save(); },
-    sound: SND, chart: CHART, ink, pencil, people: () => cur.npcs.filter(here), bag: () => ring,
+    sound: SND, chart: CHART, ink, pencil, people: () => cur.npcs.filter(here), bag: () => ring, bout: () => match,
   };
   const hot = window.claude && window.claude.hot;
   try { if (hot && hot.snapshot) hot.snapshot(() => ({ save: S })); } catch (e) { /* older viewer */ }

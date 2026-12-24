@@ -94,6 +94,8 @@ window.QT_WORLD = (() => {
       text: 'The Shire on one side and the City on the other. "Complete and correct." Press M, or the Map button, to open it.' },
     beanbag: { name: 'Old bean bag', kind: 'keep', made: true,
       text: 'Tibb and Orsa gave you this for beating their record on the College quad. It isn\'t good for anything, and you wouldn\'t swap it.' },
+    rosette: { name: 'Singed rosette', kind: 'keep', made: true,
+      text: 'Fillibus gave you this for beating all four of his elementals at once. It says BEST IN SHOW. It was singed before you got it.' },
     lantern: { name: 'Lantern', kind: 'gear', price: 200, made: true,
       text: 'You can see in the dark with it. In a fight, lighting it is one way to get out of a swarm.' },
     sunglasses: { name: 'Sunglasses', kind: 'gear', price: 100, src: 'Mechanics/Items and Equipment.md#sunglasses',
@@ -371,6 +373,48 @@ window.QT_WORLD = (() => {
       ],
       src: 'Mechanics/Stat Blocks.md#conjured-thing',
     },
+  };
+
+  // The four of them in one, for the group fight in the arena. The rules are in arena.js. Fillibus made a cage "bigger on the
+  // inside" in the vault, where "a small caged creature is a weaker one"; putting all four in it is the game's.
+  // Each line of `says` is what you read when you did it, and when somebody else did. {n} did it, and {o} had it done to them.
+  const mixed = {
+    made: true, name: 'The mixed one',
+    // Sir Jasper stands in for anybody who comes alone. He is armour, so he is hard to hurt.
+    jasper: { name: 'Sir Jasper', npc: 'jasper', dice: { pro: 10, con: 12, int: 6, wis: 8, cha: 8, ins: 6 }, health: 0, armed: true, grace: false, trickster: false, giggle: false },
+    zones: ['', '', ''], zone: 2, scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate' },
+    gather: 'The mixed one is all four elementals at once. It changes into a different one every round. Everybody chooses what to do at the same time, and then the round happens.',
+    alone: 'Another player can join you if they talk to Fillibus, or walk up to you. If nobody comes, Sir Jasper will fight beside you.',
+    forms: {
+      ember: { is: 'Fire', rule: 'If nobody harms it this round, it attacks everybody.', hit: 'and a good part of it goes out.', miss: 'but it leans out of the way.' },
+      puddle: { is: 'Water', rule: 'One attack goes straight through it. Two people have to attack in the same round.', hit: 'and it slops all over the floor.', miss: 'but it closes up again.' },
+      pebble: { is: 'Stone', rule: 'It\'s very hard, and too slow to attack. Every time it\'s harmed it cracks, and it stays cracked.', hit: 'and a piece of it falls off.', miss: 'and it doesn\'t notice.' },
+      draught: { is: 'Wind', rule: 'It attacks two people, and it goes round anybody who stands in front.', hit: 'and it drops for a moment.', miss: 'but it isn\'t there any more.' },
+    },
+    says: {
+      first: 'Four elementals get up at once, in one body. They haven\'t agreed on which way is forward.',
+      turns: { ember: 'The mixed one catches light. It\'s fire now.', puddle: 'The mixed one melts, and stands up again. It\'s water now.', pebble: 'The mixed one goes hard and grey. It\'s stone now.', draught: 'The mixed one blows away, and then blows back. It\'s wind now.' },
+      gone: ['You\'ve left the fight.', '{n} has left the fight.'],
+      front: ['You stand in front of the others.', '{n} stands in front of the others.'],
+      none: ['You couldn\'t decide, and the round went by.', '{n} couldn\'t decide, and the round went by.'],
+      shout: ['You can\'t get up, so you shout to the others instead. Everybody attacks with advantage this round.', '{n} shouts to the others from the floor. Everybody attacks with advantage this round.'],
+      hush: ['You try to shout from the floor, but nobody hears you.', '{n} tries to shout from the floor, but nobody hears.'],
+      works: ['', '{n} tries to {t}, and it works.'], fails: ['', '{n} tries to {t}, but it doesn\'t work.'],
+      through: ['You attack the water, and go straight through it. It takes two of you at once.', '{n} attacks the water, and goes straight through it. It takes two people at once.'],
+      hit: ['You hit the mixed one, {x}', '{n} hits the mixed one, {x}'], miss: ['You swing at the mixed one, {x}', '{n} swings at the mixed one, {x}'],
+      raise: ['You help {o} to stand up again.', '{n} helps {o} to stand up again.'], mend: ['You bandage {o}, and it helps.', '{n} bandages {o}, and it helps.'],
+      fumble: ['You try to help {o}, but there isn\'t time.', '{n} tries to help {o}, but there isn\'t time.'],
+      dazed: 'The mixed one loses its turn. It\'s trying to remember which one it is.',
+      slow: 'The stone lifts one foot. That takes it the whole round, so it doesn\'t attack anybody.',
+      grown: 'Nobody harmed the fire, so it flares up and attacks everybody.',
+      swing: ['The mixed one hits you.', 'The mixed one hits {o}.'], dodge: ['The mixed one attacks you, and misses.', 'The mixed one attacks {o}, and misses.'],
+      down: ['The mixed one knocks you down. Somebody has to help you up.', 'The mixed one knocks {o} down. Somebody has to help them up.'],
+      jasper: 'The mixed one knocks Sir Jasper into several pieces. Every one of them apologises. Somebody has to help him up.',
+      win: 'The mixed one comes apart. Four small elementals look at each other, and then walk back to the cage without a word.',
+      lose: 'Nobody is left standing.', time: 'Fillibus claps his hands. That was twenty rounds, and he\'s stopping the fight.',
+      lost: 'The others have finished the round without you, because they hadn\'t heard from you for a while.',
+    },
+    gains: { clicks: 'Harms it.', edge: 'Everybody attacks with advantage for two rounds.', shield: 'Everybody defends with advantage for two rounds.', dazed: ['', 'It loses a turn.', 'It loses two turns.'] },
   };
 
   const start = { map: 'square', x: 15, y: 9, dir: 0, copper: 350, items: { stick: 1 } };
@@ -3437,7 +3481,40 @@ window.QT_WORLD = (() => {
     ['draught', 'The windy one.', 'It\'s air. Whenever it attacks, it blows you somewhere else. Tie your hat on, darling. Tie yourself on, if you can.', 'A door shuts, a long way off, and the wind stops.'],
   ];
   const boutsWon = (S) => BOUTS.filter(([id]) => S.flags['bout:' + id]).length;
+  /** After the mixed one: `r` is { over, others, stood }, from the engine. */
+  const mixedFight = { bout: (S, api, r) => {
+    if (r.over === 'full') return [{ who: 'Fillibus', say: 'There are four people in the circle already, darling. A fifth would just be scenery. Wait for the next one.', made: true }];
+    if (!r.over) return [];
+    if (r.over === 'left') return [{ who: 'Fillibus', say: 'Leaving early? Quite right, darling. I leave everything early.', made: true }];
+    if (r.over === 'lost') return [{ who: '', say: 'The fight has gone on without you. You\'re standing at the edge of the circle.', made: true }];
+    if (r.over === 'lose') return [
+      { do: () => { api.carriedOut('clinic', 5, 6, 3); api.heal(4); } },
+      { who: 'Tim Aboul', say: r.stood ? 'Fillibus sent a note with you. It says "all four of them, darling". Sir Jasper carried you up here, and then went back for his arm.' : 'Fillibus sent one note for all of you. It says "all four of them, darling". I\'ve run out of chairs.', made: true },
+      { who: '', say: 'He waves a hand over you, and you\'re more or less as good as new. He puts one bandage on you anyway. It seems to make him feel better.' },
+    ];
+    const box = [
+      { who: '', say: 'Sir Jasper opens his breastplate. There\'s a first-aid box inside, where other people keep their ribs. He bandages everybody who needs it.', made: true },
+      { do: () => api.heal(4) },
+    ];
+    if (r.over === 'time') return [...box, { who: 'Fillibus', say: 'Twenty rounds, darling! I had to stop it. The elementals were starting to enjoy themselves. Come back and try again.', made: true }];
+    const first = !S.flags['bout:mixed'];
+    return [...box,
+      { do: () => { S.flags['bout:mixed'] = true; api.earn(first ? 400 : 50); } },
+      ...(first ? [
+        { who: 'Fillibus', say: 'You beat all four at once! I didn\'t think that could be done. I only made it to see what would happen.', made: true, mood: 'pleased' },
+        { who: 'Fillibus', say: 'Here\'s four silver, and here\'s a rosette. It\'s from a dog show, darling, but the dog was very good.', made: true },
+        { do: () => { api.give('rosette'); api.shift('college', 1, 'You beat Fillibus\'s mixed elemental.'); } },
+        ...(r.stood ? [{ who: 'Sir Jasper Montgomery', say: 'It was an honour to stand beside you. I have not been useful since the last inventory.', made: true }] : []),
+      ] : [{ who: 'Fillibus', say: 'You beat the mixed one again! It\'ll sulk in four different ways tonight. Here\'s fifty copper, darling.', made: true, mood: 'pleased' }]),
+    ];
+  } };
   const boutMenu = () => ({ menu: [
+    { label: 'All four at once. (For two or more. 4 silver the first time)', leave: true, then: [
+      { say: 'I put all four of them in one cage, darling. It\'s bigger on the inside, so I thought they\'d have room. When I opened it, there was only one of them, and it was cross.', made: true },
+      { say: 'It\'s too much for one person. If you haven\'t brought anybody, you can have Sir Jasper.' },
+      { who: 'Sir Jasper Montgomery', say: 'I would be glad to be of use. It is not on my list, but I shall add it.', made: true },
+      mixedFight,
+    ] },
     ...BOUTS.map(([id, label, warn, after]) => ({ label, leave: true, then: [
       { say: warn, made: true },
       { who: '', say: 'He draws a circle on the floor without looking at it. Something stands up inside.' },
@@ -3664,6 +3741,7 @@ window.QT_WORLD = (() => {
   ];
   const uses = {
     beanbag: [bagGame], // joining somebody else who is playing
+    mixed: [mixedFight], // the same, in the arena
     // Ellis's shop
     specwall: [{ who: '', say: 'There are rows and rows of spectacles, all looking at you. Every pair is about the right size for a doll, or for a busy Munchkin.', src: 'Lore/Places/Ellis\'s Shop.md' }],
     eyechart: [{ who: '', say: 'It\'s a chart of letters that get smaller as they go down. The last line says IF YOU CAN READ THIS, YOU DO NOT NEED ME. SIT DOWN ANYWAY.', made: true }],
@@ -5077,5 +5155,5 @@ window.QT_WORLD = (() => {
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, rumours, smalltalk, plans, emblems, nights, names };
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, rumours, smalltalk, plans, emblems, nights, names };
 })();

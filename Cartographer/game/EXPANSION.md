@@ -593,10 +593,32 @@ somebody who is playing. One person can play with the two of them, and so can si
   `tools/check-bag.mjs` plays it with slow lines and people who walk off.
 - The weather changes nothing, and it can be played at night.
 
-Next: a fight in Fillibus's arena for two or more, and a Feast Week table that gets
-livelier as more people sit down.
+The second is built too: **the mixed one**, in Fillibus's arena, for two to four.
+Ask Fillibus for all four at once, or walk up to somebody who is waiting. If
+nobody comes, Sir Jasper fights beside you.
 
-**Not in the first pass:** trading, fighting side by side, shared jobs, and one
+- It is all four elementals in one body, and is a different one every round. The
+  panel says what it is now and what it will be next. Everybody chooses at once,
+  you can see what the others have chosen, and then the round happens.
+- Each one needs something different. Fire attacks everybody if nobody harms it.
+  One attack goes straight through water, so it takes two. Stone is hard, and
+  cracks. Wind attacks two people, and goes round whoever is in front.
+- You can attack, stand in front, try something with another die, bandage
+  somebody or help them up. If you are down, you can shout, which may give the
+  others advantage.
+- With Sir Jasper, somebody who reads the rule wins about 55 to 95 times in a hundred,
+  depending on their dice, and a group wins 80 to 90. Win or lose, everybody is healed afterwards.
+  The first win is four silver and a singed rosette, and the College thinks better
+  of you, once. After that it is fifty copper.
+- Nobody is in charge of the fight. The dice come from one shared number, so
+  everybody works out the same fight. If somebody leaves, or is not heard from for
+  twenty seconds, the fight goes on without them, and there is less of it to beat.
+  If somebody can't decide, the round goes by after forty-five. How that works is
+  at the top of `arena.js`.
+
+Next: a Feast Week table that gets livelier as more people sit down.
+
+**Not in the first pass:** trading, fighting side by side anywhere else, shared jobs, and one
 clock for everybody. Each player has their own day and weather, so two people on
 one map can be there on different days. That is fine for waving.
 

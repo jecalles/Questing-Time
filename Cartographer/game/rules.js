@@ -11,7 +11,10 @@ window.QT_RULES = (() => {
   const PROACTIVE = { pro: 1, int: 1, cha: 1 };
   const LADDER = [4, 6, 8, 10, 12, 20];
 
-  const d = (n) => 1 + Math.floor(Math.random() * n);
+  let chance = Math.random;
+  const d = (n) => 1 + Math.floor(chance() * n);
+  /** Do something with dice that fall the way `rng` says, so that several people can each work it out and agree. */
+  function using(rng, fn) { const was = chance; chance = rng; try { return fn(); } finally { chance = was; } }
   /** One exploding die. A DC check stops at the first success; an opposed roll runs out. */
   function explode(n, stopAt = Infinity) {
     const parts = []; let total = 0;
@@ -195,5 +198,5 @@ window.QT_RULES = (() => {
     return f;
   }
 
-  return { STAT, PROACTIVE, LADDER, d, explode, roll, netMode, adjustDC, clicksFor, band, stepUp, stepDown, defence, fight };
+  return { STAT, PROACTIVE, LADDER, d, using, explode, roll, netMode, adjustDC, clicksFor, band, stepUp, stepDown, defence, fight };
 })();
