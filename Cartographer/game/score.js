@@ -36,6 +36,22 @@ window.QT_SCORE = (() => {
     F5 - E5 F5 A5 - | G5 - F5 - D5 - | C5 - - - E5 G5 | C5 - - - - .`;
   const cityChords = 'C C F G C Am D7 G F Fm C A7 Dm G7 C C';
 
+  // What others play along to the city's waltz: the Five Families in the city, and the neighbours at the Feast Week table.
+  const joinIn = {
+    whistle: `. . . . . . | . . . . G5 A5 | C6 - - - A5 - | B5 - - - - . |
+          . . . . . . | . . . . . . | A5 - - - C6 - | B5 - - - D6 . |
+          C6 - - - A5 - | C6 - - - G#5 - | G5 - - - C6 - | E6 - - - C#6 - |
+          D6 - - - F6 - | D6 - - - B5 - | C6 - - - - - | E6 - - C6 - .`,
+    hammers: `. . . . . . | . . . G4 . G4 | . . . . . . | . . . D5 . G4 |
+          . . . . . . | . . . A4 . A4 | . . . . . . | . . . D5 . G4 |
+          . . . . . . | . . . C5 . C5 | . . . . . . | . . . A4 . E4 |
+          . . . . . . | . . . D5 . G4 | . . . G4 . G4 | C5 . . C5 . .`,
+    piano: `. . . . . . | . G4 C5 E5 . . | . . . . . . | . B4 D5 G5 B5 . |
+          . . . . . . | . C5 E5 A5 . . | . . . . . . | . B5 G5 D5 B4 . |
+          . . C5 - . . | . . C5 - . . | . . C5 - . . | . A4 C#5 E5 . . |
+          . . A4 - . . | . . B4 - . . | . G4 C5 E5 . . | . G5 E5 C5 E5 C6`,
+  };
+
   // The table's own theme tune, note for note from Questing_Time_Theme.mid, on this band.
   // A bar here is half a bar there, because the chord changes twice a bar.
   const qt = {
@@ -92,22 +108,13 @@ window.QT_SCORE = (() => {
           C4 - G4 - E4 - | A4 - E4 - C4 - | D4 - F#4 - A4 - | G4 - D4 - B3 - |
           F4 - A4 - C5 - | C5 - F4 - G#4 - | E4 - G4 - C5 - | C#5 - A4 - G4 - |
           F4 - A4 - D4 - | B3 - D4 - F4 - | E4 - G4 - E4 - | C4 - G3 - C4 .` },
-        { who: 'the corners, whistling', when: (S) => S.quests.count >= 1, with: 'whistle', v: 0.17, notes: `. . . . . . | . . . . G5 A5 | C6 - - - A5 - | B5 - - - - . |
-          . . . . . . | . . . . . . | A5 - - - C6 - | B5 - - - D6 . |
-          C6 - - - A5 - | C6 - - - G#5 - | G5 - - - C6 - | E6 - - - C#6 - |
-          D6 - - - F6 - | D6 - - - B5 - | C6 - - - - - | E6 - - C6 - .` },
-        { who: 'the bootleggers\' hammers', when: (S) => S.flags['met:bramble'], with: 'hammer', v: 0.2, notes: `. . . . . . | . . . G4 . G4 | . . . . . . | . . . D5 . G4 |
-          . . . . . . | . . . A4 . A4 | . . . . . . | . . . D5 . G4 |
-          . . . . . . | . . . C5 . C5 | . . . . . . | . . . A4 . E4 |
-          . . . . . . | . . . D5 . G4 | . . . G4 . G4 | C5 . . C5 . .` },
+        { who: 'the corners, whistling', when: (S) => S.quests.count >= 1, with: 'whistle', v: 0.17, notes: joinIn.whistle },
+        { who: 'the bootleggers\' hammers', when: (S) => S.flags['met:bramble'], with: 'hammer', v: 0.2, notes: joinIn.hammers },
         { who: 'the Don\'s clock', when: (S) => S.flags['met:don'], with: 'bell', v: 0.24, notes: `G4 - - - - - | . . . . . . | C5 - - - - - | . . . . . . |
           G4 - - - - - | . . . . . . | D5 - - - - - | . . . . . . |
           C5 - - - - - | . . . . . . | G4 - - - - - | . . . . . . |
           D5 - - - - - | . . . . . . | C5 - - - - - | G4 - - - - .` },
-        { who: 'the Millbanks\' piano', when: (S) => S.flags['met:winnie'] || S.flags['met:mrsm'], with: 'piano', v: 0.24, notes: `. . . . . . | . G4 C5 E5 . . | . . . . . . | . B4 D5 G5 B5 . |
-          . . . . . . | . C5 E5 A5 . . | . . . . . . | . B5 G5 D5 B4 . |
-          . . C5 - . . | . . C5 - . . | . . C5 - . . | . A4 C#5 E5 . . |
-          . . A4 - . . | . . B4 - . . | . G4 C5 E5 . . | . G5 E5 C5 E5 C6` },
+        { who: 'the Millbanks\' piano', when: (S) => S.flags['met:winnie'] || S.flags['met:mrsm'], with: 'piano', v: 0.24, notes: joinIn.piano },
       ] },
     tavern: { level: 0.55, name: 'The Drum, Battered', per: 6, speed: 5.4, rest: 36, chords: 'D D C D D G A D G D C G D C A7 D', comp: 'jig', compWith: 'pluck', compV: 0.32, drums: 'jig',
       lead: { with: 'flute', v: 0.45, notes: `D5 F#5 A5 A5 F#5 D5 | E5 F#5 E5 D5 - A4 | C5 E5 G5 G5 E5 C5 | D5 - E5 F#5 - - |
@@ -145,7 +152,18 @@ window.QT_SCORE = (() => {
       lead: { with: 'lute', v: 0.46, notes: `E5 - G5 G5 E5 - | C5 - - C5 D5 E5 | F5 - A5 A5 F5 - | D5 - - - - . |
         E5 - G5 - C6 C6 | A5 - - - G5 E5 | F#5 - A5 A5 F#5 - | G5 - - - - . |
         A5 - - G5 F5 - | G#5 - - G5 F5 - | E5 - G5 G5 E5 - | C#5 - E5 - A5 - |
-        F5 - E5 F5 A5 - | G5 - F5 F5 D5 - | C5 - - - E5 G5 | C5 - C5 - C5 .` } },
+        F5 - E5 F5 A5 - | G5 - F5 F5 D5 - | C5 - - - E5 G5 | C5 - C5 - C5 .` },
+      // The table in the road, when people sit down at it. `table` is how lively it is, from 0 to 5.
+      band: [
+        { who: 'somebody whistling', when: (S) => S.table >= 1, with: 'whistle', v: 0.16, notes: joinIn.whistle },
+        { who: 'spoons on cups', when: (S) => S.table >= 2, with: 'hammer', v: 0.18, notes: joinIn.hammers },
+        { who: 'a squeezebox', when: (S) => S.table >= 3, with: 'reed', v: 0.2, notes: `C5 - E5 E5 C5 - | G4 - - G4 B4 C5 | A4 - F5 F5 A4 - | B4 - - - - . |
+          C5 - E5 - G5 G5 | E5 - - - C5 C5 | D5 - F#5 F#5 D5 - | B4 - - - - . |
+          F5 - - C5 A4 - | F5 - - C5 G#4 - | C5 - E5 E5 C5 - | A4 - C#5 - E5 - |
+          D5 - A4 D5 F5 - | B4 - D5 D5 B4 - | G4 - - - C5 E5 | E4 - E4 - E4 .` },
+        { who: 'a piano through a window', when: (S) => S.table >= 4, with: 'piano', v: 0.24, notes: joinIn.piano },
+        { who: 'everybody singing', when: (S) => S.table >= 5, with: 'flute', v: 0.3, notes: cityTune },
+      ] },
     // The waltz again, on what each house has: a clock and a flute, a good piano, and hammers.
     oldest: { level: 1.0, name: 'Magic, Money and Manners', per: 6, speed: 2.7, rest: 60, chords: 'Am Am Dm E Am C D7 G F Fm C A7 Dm E Am Am', comp: 'waltz', compWith: 'bell', compV: 0.16,
       lead: { with: 'flute', v: 0.38, notes: `E5 - C5 - E5 - | A4 - - - B4 C5 | D5 - F5 - D5 - | B4 - - - - . |

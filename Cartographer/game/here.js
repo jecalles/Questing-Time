@@ -18,7 +18,7 @@ window.QT_HERE = (() => {
     return { tell: (p) => { r.presence(p).catch(() => {}); }, leave() {} };
   }
 
-  // How long to wait between asking, in ms: with somebody in the same ring with the bean bag (`g`), in the arena (`a`) or talking (`w`, `t`), with somebody on the same map, with somebody anywhere, and alone.
+  // How long to wait between asking, in ms: with somebody in the same ring with the bean bag (`g`), in the arena (`a`), at the table (`f`) or talking (`w`, `t`), with somebody on the same map, with somebody anywhere, and alone.
   const QUICK = 450, NEAR = 900, SOME = 3000, ALONE = 5000, URL = 'api/here';
   async function service(hear, gone) {
     const id = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -35,7 +35,7 @@ window.QT_HERE = (() => {
       try {
         const r = await post({ id, p: me }); if (!r.ok) throw new Error(r.status);
         const { here } = await r.json(); missed = 0;
-        quick = !!me && !!(me.w || me.t || here.some((k) => k.p && ((me.g && k.p.g) || (me.a && k.p.a) || (k.p.m === me.m && (k.p.w || k.p.t)))));
+        quick = !!me && !!(me.w || me.t || here.some((k) => k.p && ((me.g && k.p.g) || (me.a && k.p.a) || (me.f && k.p.f) || (k.p.m === me.m && (k.p.w || k.p.t)))));
         gap = here.some((k) => k.p && me && k.p.m === me.m) ? near() : here.length ? SOME : ALONE;
         if (me) hear(here);
       } catch (e) { missed += 1; gap = Math.min(60000, 4000 * 2 ** missed); if (missed > 6) { over = true; gone(); } }

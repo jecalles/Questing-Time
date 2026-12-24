@@ -576,7 +576,7 @@ function there do not share memory. Without one, the game is quietly for one.
 **Decided by Ash, 23 December:** no filter on names. A character's name is typed by
 its player, and what they type is what everybody sees.
 
-**Things to do together.** The first is built, and Ash said yes to it on 24
+**Things to do together.** There are three. Ash said yes to the first on 24
 December: **the bean bag**, on the College quad. Ask Tibb or Orsa, or walk up to
 somebody who is playing. One person can play with the two of them, and so can six.
 
@@ -616,7 +616,29 @@ nobody comes, Sir Jasper fights beside you.
   If somebody can't decide, the round goes by after forty-five. How that works is
   at the top of `arena.js`.
 
-Next: a Feast Week table that gets livelier as more people sit down.
+The third is **the Feast Week table**, the long one on Bill's block, for one to
+six. Sit down at it, or walk up to somebody who is sitting there.
+
+- One plate goes round. On your turn you put something on it, and the taller it
+  is, the harder that gets. Each food uses a different die. A neighbour adds
+  something after you. You can also eat what is on top, which makes the plate
+  lower and you a little better.
+- At ten inches or more, you can send the plate to somebody who couldn't come. A
+  plate of ten gets there about 86 times in a hundred, and one of twenty about 33,
+  if you keep adding until then. If it falls over, the table laughs and starts again.
+- It gets livelier as people sit down, as plates are sent, and when everybody
+  raises a cup at once. Up to eight neighbours join in, they talk more, and the
+  tune gains a whistle, hammers and a piano.
+- There is no score, because nobody keeps accounts in Feast Week. The first plate
+  you help to send makes the Five Families think better of you, once. A plate of
+  twenty inches gets you somebody else's spoon.
+- What you type at the table is seen by everybody on the map, as anywhere else.
+- Nobody is in charge of the plate. If somebody leaves, or does nothing for thirty
+  seconds, it is passed on. How that works is at the top of `table.js`, and
+  `tools/check-table.mjs` plays it with slow lines.
+
+It is made up, on top of what the vault says about
+[Feast Week](../../Lore/Factions.md#feast-week).
 
 **Not in the first pass:** trading, fighting side by side anywhere else, shared jobs, and one
 clock for everybody. Each player has their own day and weather, so two people on

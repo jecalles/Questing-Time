@@ -94,6 +94,8 @@ window.QT_WORLD = (() => {
       text: 'The Shire on one side and the City on the other. "Complete and correct." Press M, or the Map button, to open it.' },
     beanbag: { name: 'Old bean bag', kind: 'keep', made: true,
       text: 'Tibb and Orsa gave you this for beating their record on the College quad. It isn\'t good for anything, and you wouldn\'t swap it.' },
+    feastspoon: { name: 'Somebody else\'s spoon', kind: 'keep', made: true,
+      text: 'An old woman gave you this at the Feast Week table, for a plate twenty inches high. There\'s no record that you have it.' },
     rosette: { name: 'Singed rosette', kind: 'keep', made: true,
       text: 'Fillibus gave you this for beating all four of his elementals at once. It says BEST IN SHOW. It was singed before you got it.' },
     lantern: { name: 'Lantern', kind: 'gear', price: 200, made: true,
@@ -415,6 +417,45 @@ window.QT_WORLD = (() => {
       lost: 'The others have finished the round without you, because they hadn\'t heard from you for a while.',
     },
     gains: { clicks: 'Harms it.', edge: 'Everybody attacks with advantage for two rounds.', shield: 'Everybody defends with advantage for two rounds.', dazed: ['', 'It loses a turn.', 'It loses two turns.'] },
+  };
+
+  // The Feast Week table on Bill's block. table.js has the rules. The week is canon: "a village fed itself and its neighbours out
+  // of whatever surplus a good season left, with no accounting kept". The plate, and everybody at the table, are the game's.
+  // {n} did it, {f} is the food, {h} is how high the plate was, and {w} is who it went to. The first of two is when it was you.
+  const feast = {
+    made: true,
+    title: 'The plate', start: 'Everybody puts something on the plate, and then passes it on. When it\'s ten inches high, you can send it to somebody who couldn\'t come.',
+    // In the order of FOODS in table.js, which says how high each one is and which die it takes. `col` is how it's drawn: light, and dark.
+    foods: [null,
+      { name: 'a bread roll', col: ['#f0b868', '#b8703c'] }, { name: 'a boiled egg', col: ['#fffaf0', '#d8c8c0'] }, { name: 'a candied cherry', col: ['#ff6a7a', '#b0304a'] },
+      { name: 'a pork chop', col: ['#e8a088', '#a85a48'] }, { name: 'a string of sausages', col: ['#c8643e', '#7a3428'] }, { name: 'a jelly', col: ['#8fe0a0', '#3f9a6a'] }, { name: 'a slice of pie', col: ['#f0c878', '#a86a38'] },
+      { name: 'a whole cabbage', col: ['#b8dc88', '#5f9a4a'] }, { name: 'a wheel of cheese', col: ['#ffd95e', '#c8902e'] }, { name: 'a roast squash', col: ['#f0a048', '#b05a28'] }, { name: 'a cake', col: ['#ffc2dc', '#c94a8c'] }, { name: 'a ham', col: ['#f09aa0', '#a84a58'] },
+    ],
+    how: { pro: 'Put it on with a steady hand', con: 'Hold up the whole plate while you do it', int: 'Work out which way round it goes', wis: 'Wait until the plate stops moving', cha: 'Get somebody to hold the rest still', ins: 'Let go at the right moment' },
+    to: ['the night shift at the depot', 'a couple with a new baby', 'an old man who says he isn\'t hungry', 'a woman with a bad foot', 'the house with the blue curtains', 'somebody who\'s fallen out with half the table', 'a family who only moved in today', 'the house where nobody ever answers. The plates always come back clean'],
+    says: {
+      put: ['You put {f} on the plate.', '{n} puts {f} on the plate.'], ate: ['You take {f} off the top, and eat it.', '{n} takes {f} off the top, and eats it.'],
+      sent: ['You send the plate, all {h} of it, to {w}.', '{n} sends the plate, all {h} of it, to {w}.'],
+      fell: ['You add one thing too many, and it all falls over. The plate was {h} high.', '{n} adds one thing too many, and it all falls over. The plate was {h} high.'],
+      pass: ['You were busy, so somebody passed the plate on.', '{n} was busy, so somebody passed the plate on.'],
+      then: 'Then a neighbour adds {f}.', nibble: 'Then a neighbour eats {f} off the top.', fresh: 'Somebody brings a clean plate, with {f} on it already.',
+      cheers: 'Everybody raises a cup at the same time, and the whole table cheers.',
+      sits: '{n} sits down.', leaves: '{n} gets up.',
+    },
+    // The neighbours, in the order they come. The first two can't stand each other.
+    folk: [
+      { size: 's', skin: '#f0c9a8', hair: '#8d8a9a', top: '#6a5a8c', legs: '#3f3650', beard: '#c9c4d0', cut: 'bald' }, { size: 's', skin: '#d99e78', hair: '#c9c4d0', top: '#a8455a', legs: '#4a3448', cut: 'bun' },
+      { size: 's', skin: '#8a5a3c', hair: '#231a22', top: '#d8a04a', legs: '#4a3a30', hat: 'cap', hatCol: '#5f8a80' }, { size: 's', skin: '#f1c6a4', hair: '#c86a3a', top: '#5fa08a', legs: '#3a4a52', cut: 'long' },
+      { size: 's', skin: '#5a3328', hair: '#2b1c22', top: '#e07a9a', legs: '#6a3a5a', cut: 'tuft' }, { size: 's', skin: '#e8b896', hair: '#e0b050', top: '#4f7fa8', legs: '#33405c', hat: 'straw', hatCol: '#e8cc78' },
+      { size: 's', skin: '#a8714e', hair: '#4a2a3c', top: '#8fae5a', legs: '#4c5a3a', apron: true, cut: 'bun' }, { size: 's', skin: '#f0d0b8', hair: '#5a4a6a', top: '#c8643e', legs: '#5a3428', beard: '#5a4a6a', cut: 'swept' },
+    ],
+    // What they say, in passing. Two lines together are one neighbour and then another. `salt` is for the first two.
+    salt: [['Pass the salt, please.', 'I passed you the salt last year.'], ['I\'m only sitting here because it\'s Feast Week.', 'I\'m only sitting here because it\'s the last chair.'], ['You\'ve got gravy on your sleeve.', 'I know I\'ve got gravy on my sleeve. I put it there.'], ['This is very good soup.', 'I made that soup. Say it louder.']],
+    talk: [['Is anybody writing this down?'], ['Nobody writes anything down in Feast Week. It\'d spoil it.'], ['My chair\'s a bucket. It\'s a good bucket.'], ['I brought a cabbage. Has anybody seen my cabbage?', 'I think I\'m eating your cabbage.'],
+      ['My grandmother sat at this table. It was a different table.'], ['Eat up. If there\'s any left, we have to do this again tomorrow.', 'We\'re doing it again tomorrow anyway.'], ['The trick with a full plate is not to breathe near it.'], ['Don\'t put the jelly at the bottom. That\'s how we lost the last plate.'],
+      ['Who\'s that at the end of the table?', 'I don\'t know. I gave them some pie.'], ['I only came out to shut my door.'], ['I\'ve had three dinners. I\'m starting to slow down.'], ['There\'s room for one more here, if everybody breathes in.'],
+      ['Somebody\'s put a candle in the cheese.', 'It\'s a very good candle.'], ['Bill sent over another ham. Nobody asked him to.', 'Nobody ever has to ask him.']],
+    loud: [['Everybody sing the bit you know!', 'I only know the bit in the middle.'], ['I can hear this from my kitchen! I\'m not in my kitchen!'], ['Pass that plate down here! We\'re wasting away!'], ['Who taught you to dance sitting down?', 'Nobody. You can tell.'], ['This is the best one since the last one!']],
   };
 
   const start = { map: 'square', x: 15, y: 9, dir: 0, copper: 350, items: { stick: 1 } };
@@ -1037,7 +1078,7 @@ window.QT_WORLD = (() => {
       .house(30, 12, 8, 2, 'ς', { door: 4, doorCh: 'Δ', windows: [1, 6] })
       .fill(0, 22, 40, 2, '6').fill(0, 23, 40, 1, 'h').fill(18, 22, 3, 2, 'ρ').put(22, 18, 'э').put(17, 21, 'ζ')
       .put(19, 6, 'β').put(26, 6, 'κ')
-      .put(12, 9, 'φ').put(13, 9, 'Φ').put(16, 9, 'φ').put(17, 9, 'Φ').put(20, 9, 'φ').put(21, 9, 'Φ')
+      .many('φ', [[12, 9], [14, 9], [16, 9], [18, 9], [20, 9]]).many('Φ', [[13, 9], [15, 9], [17, 9], [19, 9], [21, 9]]) // one long table. table.js says who sits where
       .put(7, 6, 'ω').put(8, 6, 'Ω')
       .many('Ψ', [[4, 10], [24, 10], [37, 10], [20, 17]])
       .many('ψ', [[34, 6], [28, 10], [9, 18], [25, 20], [38, 18]])
@@ -3508,6 +3549,18 @@ window.QT_WORLD = (() => {
       ] : [{ who: 'Fillibus', say: 'You beat the mixed one again! It\'ll sulk in four different ways tonight. Here\'s fifty copper, darling.', made: true, mood: 'pleased' }]),
     ];
   } };
+  /** After the Feast Week table: `r` is { full, sent, best }. `best` is the highest plate you were there for. */
+  const tableGame = { table: (S, api, r) => {
+    if (r.full) return [{ who: '', say: 'Every chair at the table is taken. Somebody hands you a sausage, so that you don\'t feel left out.', made: true }];
+    const out = [];
+    if (r.sent && !S.flags.feastSent) out.push(
+      { do: () => { S.flags.feastSent = true; api.shift('families', 1, 'You helped to send a plate to a neighbour in Feast Week.'); } },
+      { who: 'An old woman at the table', say: 'You sent a plate to somebody you\'ve never met. That\'s the whole of Feast Week, that is. The rest is only gravy.', made: true });
+    if (r.best >= 20 && !S.flags.feastSpoon) out.push(
+      { do: () => { S.flags.feastSpoon = true; api.give('feastspoon'); } },
+      { who: 'An old woman at the table', say: `That plate was ${r.best} inches high! Here, have my spoon. Nobody's writing it down, so nobody can ask for it back.`, made: true });
+    return out.length ? out : [{ who: '', say: 'You get up. Somebody sits down in your place at once.', made: true }];
+  } };
   const boutMenu = () => ({ menu: [
     { label: 'All four at once. (For two or more. 4 silver the first time)', leave: true, then: [
       { say: 'I put all four of them in one cage, darling. It\'s bigger on the inside, so I thought they\'d have room. When I opened it, there was only one of them, and it was cross.', made: true },
@@ -3742,6 +3795,7 @@ window.QT_WORLD = (() => {
   const uses = {
     beanbag: [bagGame], // joining somebody else who is playing
     mixed: [mixedFight], // the same, in the arena
+    feasttable: [tableGame], // and at the table on Bill's block
     // Ellis's shop
     specwall: [{ who: '', say: 'There are rows and rows of spectacles, all looking at you. Every pair is about the right size for a doll, or for a busy Munchkin.', src: 'Lore/Places/Ellis\'s Shop.md' }],
     eyechart: [{ who: '', say: 'It\'s a chart of letters that get smaller as they go down. The last line says IF YOU CAN READ THIS, YOU DO NOT NEED ME. SIT DOWN ANYWAY.', made: true }],
@@ -3948,8 +4002,12 @@ window.QT_WORLD = (() => {
     cargocar: [{ who: '', say: 'It\'s an open stone basin the size of a cottage, and it isn\'t touching the ground. You put a hand on it, and it leans on your hand.', src: 'Lore/New Squishnesta.md#the-trains', fx: 'sigil' }],
     tallfence: [{ who: '', say: 'It\'s a fence, ten foot high. You touch one plank, and the creak tells the whole yard.', src: 'Lore/Places/The Red Line Depot.md', fx: 'creak' }],
     feast: [
-      { who: '', say: 'There\'s a long table in the middle of the road. Somebody gives you a plate. Then they take it off you, and give it back with more on it.', src: 'Lore/Factions.md#feast-week', made: true, learn: ['feast'] },
-      { who: '', say: 'Two people who plainly can\'t stand each other are passing the salt.', src: 'Lore/Factions.md#feast-week' },
+      { if: (S) => !S.flags.sawFeast, then: [
+        { who: '', say: 'There\'s a long table in the middle of the road. Somebody gives you a plate. Then they take it off you, and give it back with more on it.', src: 'Lore/Factions.md#feast-week', made: true, learn: ['feast'] },
+        { who: '', say: 'Two people who plainly can\'t stand each other are passing the salt.', src: 'Lore/Factions.md#feast-week' },
+        { do: (S) => { S.flags.sawFeast = true; } },
+      ], else: [{ who: '', say: 'It\'s the long table in the middle of the road. Somebody moves up to make room for you.', made: true }] },
+      { menu: [{ label: 'Sit down. (Alone, or with other players)', leave: true, then: [() => [tableGame]] }, { label: 'Not just now.', leave: true }] },
     ],
     sugar: [{ who: '', say: 'It\'s a heap of sweets that somebody swept up and left. They\'ve melted together in the wet. There\'s a wasp in it that\'s given up.', src: 'Lore/Places/The Red Line.md' }],
     well: [
@@ -5155,5 +5213,5 @@ window.QT_WORLD = (() => {
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, rumours, smalltalk, plans, emblems, nights, names };
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, rumours, smalltalk, plans, emblems, nights, names };
 })();

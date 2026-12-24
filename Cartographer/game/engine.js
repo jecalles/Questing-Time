@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   /** The dark, until art.js has its own: flat, with plain round holes in it. */
@@ -421,9 +421,11 @@
   function drawWorld(t) {
     const m = cur;
     // In the ring you look at all of it, a little below the count, and not at yourself.
-    const [fx, fy] = mode === 'bag' ? [BAG.MIDDLE[0] * TS + 8, BAG.MIDDLE[1] * TS - 8] : [P.px + 8, P.py + 4];
+    // At the table you look at the whole length of it, in what the panel leaves.
+    const under = mode === 'table' ? panel.getBoundingClientRect().height / SC : 0;
+    const [fx, fy] = mode === 'bag' ? [BAG.MIDDLE[0] * TS + 8, BAG.MIDDLE[1] * TS - 8] : mode === 'table' ? [17 * TS, 9 * TS + under / 2 - 4] : [P.px + 8, P.py + 4];
     cam.x = m.w * TS <= VW ? (m.w * TS - VW) / 2 : Math.max(0, Math.min(m.w * TS - VW, fx - VW / 2));
-    cam.y = m.h * TS <= VH ? (m.h * TS - VH) / 2 : Math.max(0, Math.min(m.h * TS - VH, fy - VH / 2));
+    cam.y = m.h * TS <= VH ? (m.h * TS - VH) / 2 : Math.max(0, Math.min(m.h * TS - VH + under, fy - VH / 2));
     const cx = Math.round(cam.x), cy = Math.round(cam.y);
     R(ctx, 0, 0, VW, VH, '#120d16');
     const x0 = Math.max(0, Math.floor(cx / TS) - 3), x1 = Math.min(m.w - 1, Math.floor((cx + VW) / TS) + 3);
@@ -454,6 +456,7 @@
       bubbles.push([me.em, P.dir, Math.round(P.px) - cx, Math.round(P.py) - cy]);
     }
     if (inRing) things.push({ y: P.py + 13, draw: () => drawFoot(cx, cy) });
+    drawFeast(things, cx, cy, performance.now());
     things.sort((a, b) => a.y - b.y);
     for (const th of things) th.draw();
     for (const [dx, dy, name] of over) ctx.drawImage(art[name], dx, dy);
@@ -540,7 +543,8 @@
   /** Who is saying a line, if it is anybody in particular. */
   function speaker(st, npc) {
     if (!st.who || (npc && npc.name === st.who)) return npc;
-    const named = W.npcs.filter((p) => p.name === st.who); return named.length === 1 ? named[0] : null;
+    const named = W.npcs.filter((p) => p.name === st.who), near = named.length > 1 ? named.filter((p) => p.map === S.map) : named; // some people are listed once for each place they turn up in
+    return near.length === 1 ? near[0] : null;
   }
   /** The voice for a line, or null: narration has none, and nor do the party, whose voices are their players'. */
   function voiceOf(st, who, npc) {
@@ -802,6 +806,7 @@
       if (st.sum) { dlg.hidden = true; const r = await wearDown(st.sum); await run(r === 'win' ? st.win : st.lose, npc); continue; }
       if (st.drink) { dlg.hidden = true; const r = await drinkOff(st.drink); await run(r === 'win' ? st.win : st.lose, npc); continue; }
       if (st.bag) { dlg.hidden = true; const r = await beanBag(); await run(st.bag(S, api, r), npc); continue; }
+      if (st.table) { dlg.hidden = true; const r = await feastTable(); await run(st.table(S, api, r), npc); continue; }
       if (st.bout) { dlg.hidden = true; const r = await bout(); await run(st.bout(S, api, r), npc); continue; }
       if (st.ask) { dlg.hidden = true; await askAbout(npc); dlg.hidden = false; continue; }
       if (st.survey) { await survey(st.survey); continue; }
@@ -1650,7 +1655,7 @@
   function soundScene() {
     SND.weather(weatherNow());
     const near = cur && cur.near;
-    const ask = { near: !!(S && near && Math.hypot(P.x - near[0], P.y - near[1]) < near[2]), night: S ? CHART.isNight(S.clock) : realNight(), flags: S ? S.flags : {}, quests: S ? S.quests : {}, race: S ? S.race : null };
+    const ask = { near: !!(S && near && Math.hypot(P.x - near[0], P.y - near[1]) < near[2]), night: S ? CHART.isNight(S.clock) : realNight(), flags: S ? S.flags : {}, quests: S ? S.quests : {}, race: S ? S.race : null, table: livelyNow() };
     if (mode === 'title') return SND.scene('title', 'fields', { ...ask, night: view.hour != null && CHART.isNight(view.hour) });
     if (mode === 'battle') return SND.scene(bat.f.def.music || 'fight', cur.amb, ask);
     SND.scene(cur.music, mode === 'map' ? 'paper' : cur.amb, ask);
@@ -1667,6 +1672,7 @@
     if (me.words.length) p.w = me.words.map((k) => [k.n, k.text]);
     if (me.typing) p.t = 1;
     if (match) p.a = match.b.claim();
+    if (mySeat() !== null) p.f = feast.claim();
     const key = JSON.stringify(p);
     if (key === lastSent) return;
     lastSent = key;
@@ -1685,7 +1691,7 @@
     try {
       showFace(p ? heroLook(p.r, p.o, false) : null);
       dlgWho.textContent = p ? p.n : ''; dlgWho.hidden = !p; dlgText.textContent = p ? 'Somebody else who is playing.' : 'Everybody here can see you.';
-      const o = await choose([...(p && p.g && S.map === 'quad' ? [{ label: 'Join in with the bean bag', join: 'beanbag' }] : []), ...(p && p.a && !p.a[2] && S.map === 'arena' ? [{ label: `Fight the mixed one with ${p.n}`, join: 'mixed' }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...EMOTES.map(([kind, label]) => ({ kind, label })),
+      const o = await choose([...(p && p.g && S.map === 'quad' ? [{ label: 'Join in with the bean bag', join: 'beanbag' }] : []), ...(p && p.a && !p.a[2] && S.map === 'arena' ? [{ label: `Fight the mixed one with ${p.n}`, join: 'mixed' }] : []), ...(p && p.plate && S.map === 'block' ? [{ label: 'Sit down at the table', join: 'feasttable' }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...EMOTES.map(([kind, label]) => ({ kind, label })),
         ...(p ? [{ label: p.quiet ? 'Listen to them again' : 'Stop listening to them', hush: true }] : []), { label: 'Never mind' }]);
       join = o.join; talk = !!o.talk;
       if (o.hush) { const on = !p.quiet, id = p.id; if (on) hushed.add(id); else hushed.delete(id); const q = peers.get(id); if (q) { q.quiet = on; q.say = null; } toast(on ? `You won't see what ${p.n} says until you listen to them again.` : `You can see what ${p.n} says again.`); }
@@ -1701,7 +1707,7 @@
   let chatting = null, mySay = null; // who you are talking to, and the bubble over you
   const HEARD = 8000, EAR = 2; // how long words are passed on, and how many steps away people can be
   const playerVoice = (name, look) => VOICE.who(hash(name), look.size);
-  const inEar = (q) => q.m === S.map && Math.max(Math.abs(q.x - P.x), Math.abs(q.y - P.y)) <= EAR;
+  const inEar = (q) => q.m === S.map && ((q.plate && mySeat() !== null) || Math.max(Math.abs(q.x - P.x), Math.abs(q.y - P.y)) <= EAR);
   const bubble = (text) => ({ text, at: performance.now(), until: performance.now() + timeFor(text) + 2500 });
   function chatNote(who, text) {
     chatLog.append(who ? h('p', {}, h('b', { text: `${who}: ` }), text) : h('p', { class: 'note', text }));
@@ -1710,21 +1716,22 @@
   }
   function typing(on) { if (me.typing !== on) { me.typing = on; announce(); } }
   function chat(id) {
-    const p = peers.get(id);
-    if (!p || busy || mode !== 'world') return null;
-    busy = true; letGo(); chatting = id;
-    $('#chat-who').textContent = p.n; chatLog.replaceChildren(); chatText.value = '';
-    if (p.say) chatNote(p.n, p.say.text); else chatNote('', 'Anybody on this map can see what you say.');
-    notes = notes.filter((n) => !n.text.startsWith(`${p.n} is talking to you.`));
+    const p = peers.get(id), table = !id && mySeat() !== null, before = closer; // with nobody in particular, it is the whole table
+    if (!table && (!p || busy || mode !== 'world')) return null;
+    busy = true; letGo(); chatting = id || 'table'; chatBox.classList.toggle('high', table);
+    $('#chat-who').textContent = table ? 'Everybody at the table' : p.n; chatLog.replaceChildren(); chatText.value = '';
+    if (table) chatNote('', 'Anybody on this map can see what you say.');
+    else if (p.say) chatNote(p.n, p.say.text); else chatNote('', 'Anybody on this map can see what you say.');
+    if (p) notes = notes.filter((n) => !n.text.startsWith(`${p.n} is talking to you.`));
     chatBox.hidden = false; chatText.focus({ preventScroll: true });
     return new Promise((res) => {
-      closer = () => { chatBox.hidden = true; chatting = null; closer = null; busy = false; chatText.blur(); typing(false); res(); };
+      closer = () => { chatBox.hidden = true; chatting = null; closer = table ? before : null; busy = table; chatText.blur(); typing(false); if (table && !panel.hidden) refocus(); res(); };
     });
   }
   function sayIt() {
     const text = HERE.plain(chatText.value);
     if (!text) return;
-    if (!room || ![...peers.values()].some(inEar)) return chatNote('', 'There\'s nobody near enough to hear you.');
+    if (mySeat() === null && (!room || ![...peers.values()].some(inEar))) return chatNote('', 'There\'s nobody near enough to hear you.');
     const w = { n: me.n = (me.n + 1) % 1e6, text };
     me.words = [...me.words, w].slice(-3); me.em = null; mySay = bubble(text); chatText.value = ''; me.typing = false;
     chatNote('You', text); SND.speak(text, playerVoice(S.name, myLook()), { room: 1.2 }); announce();
@@ -1737,10 +1744,10 @@
   /** Somebody said something. `id` is who, and `q` is what we know of them. */
   function heard(id, q, text) {
     q.say = bubble(text); q.em = null;
-    if (q.m !== S.map || mode !== 'world') return;
+    if (q.m !== S.map || (mode !== 'world' && mode !== 'table')) return;
     const [i, j] = DIRS[q.d], toYou = (q.x + i === P.x && q.y + j === P.y) || (q.x === P.x && q.y === P.y);
     if (chatting && inEar(q)) chatNote(q.n, text);
-    if (!busy || chatting) SND.speak(text, playerVoice(q.n, heroLook(q.r, q.o, false)), { room: inEar(q) ? 1.2 : 0.5 });
+    if (!busy || chatting || mode === 'table') SND.speak(text, playerVoice(q.n, heroLook(q.r, q.o, false)), { room: inEar(q) ? 1.2 : 0.5 });
     if (!toYou || busy) return;
     if (!P.moving) { P.dir = 3 - q.d; S.dir = P.dir; announce(); }
     if (performance.now() - (q.told || -1e9) > 60000) { q.told = performance.now(); toast(`${q.n} is talking to you. Press ${matchMedia('(pointer: coarse)').matches ? 'A' : 'T'} to answer.`); }
@@ -1767,7 +1774,7 @@
       if (typeof q.m !== 'string' || !Object.hasOwn(W.maps, q.m) || !Object.hasOwn(W.races, q.r) || !Number.isFinite(q.x) || !Number.isFinite(q.y)) continue;
       seen.add(id);
       const old = peers.get(id);
-      const next = { id, quiet: hushed.has(id), t: q.t ? 1 : 0, say: old ? old.say : null, told: old ? old.told : 0, wn: [], m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, g: BAG.clean(q.g), a: ARENA.clean(q.a), em: old ? old.em : null, en: 0, f: 0 };
+      const next = { id, quiet: hushed.has(id), t: q.t ? 1 : 0, say: old ? old.say : null, told: old ? old.told : 0, wn: [], m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, g: BAG.clean(q.g), a: ARENA.clean(q.a), plate: TABLE.clean(q.f), em: old ? old.em : null, en: 0, f: 0 };
       if (old && old.m === next.m && Math.abs(old.px / TS - next.x) + Math.abs(old.py / TS - next.y) < 9) { next.px = old.px; next.py = old.py; next.walked = old.walked; } else { next.px = next.x * TS; next.py = next.y * TS; next.walked = 0; }
       if (Array.isArray(q.e) && says(q.e[0]) && Number.isInteger(q.e[1])) {
         next.en = q.e[1];
@@ -1778,9 +1785,9 @@
       peers.set(id, next);
       if (old && !next.quiet && S) for (const [n, text] of words) if (!old.wn.includes(n)) heard(id, next, text); // whatever they said before you came is over
     }
-    if (chatting && !(peers.has(chatting) && inEar(peers.get(chatting)))) { if (!chatBox.dataset.gone) { chatBox.dataset.gone = 1; chatNote('', `${$('#chat-who').textContent} has walked off.`); } } else delete chatBox.dataset.gone;
+    if (chatting && chatting !== 'table' && !(peers.has(chatting) && inEar(peers.get(chatting)))) { if (!chatBox.dataset.gone) { chatBox.dataset.gone = 1; chatNote('', `${$('#chat-who').textContent} has walked off.`); } } else delete chatBox.dataset.gone;
     for (const k of [...peers.keys()]) if (!seen.has(k)) peers.delete(k);
-    ringNews(); matchNews();
+    ringNews(); matchNews(); feastNews();
     const n = peers.size;
     const chip = $('#here');
     chip.hidden = !n;
@@ -1869,6 +1876,157 @@
       stop.textContent = 'Stop playing'; stop.onclick = done; $('#ring').hidden = false; $('#hud').hidden = true;
     });
   }
+  // ------------------------------------------------- the Feast Week table
+  // table.js knows the rules and where the plate is. world.js has the words and the neighbours, in `feast`. This part shows
+  // it, to whoever is sitting there and to anybody walking past.
+  let feast = null, feastUi = null; // the table as we see it, and the panel, if we are sitting at it
+  const FT = W.feast, folks = FT.folk.map((look, i) => ({ look, i, on: false, at: -1e9, say: null })); // `at`: when they last sat down or got up
+  const plate = { from: null, at: -1e9, seat: 0, fell: [], fellAt: -1e9 }, cupsUp = new Map(); // what moved last, and who has raised a cup
+  let feastTalk = 0, feastSaid = [];
+  const feastClaims = () => [...peers.values()].filter((p) => p.m === 'block' && p.plate).map((p) => p.plate);
+  const atSeat = (k) => { const p = [...peers.values()].find((q) => q.m === 'block' && q.plate && q.plate[0] === k); return p ? p.n : 'Somebody'; };
+  const mySeat = () => (feastUi && feast ? feast.seat() : null);
+  const livelyNow = () => (feast && S && S.map === 'block' ? Math.max(0, feast.lively(performance.now())) : 0);
+  function feastNews(t = performance.now()) {
+    const claims = feastClaims();
+    if (!feast && claims.length && S && S.map === 'block') feast = TABLE.table({ on: feastEvent }); // you are only walking past
+    if (feast) feast.hear(claims, t);
+  }
+  function feastEvent(what, a) {
+    const t = performance.now(), says = FT.says;
+    if (what === 'turn') {
+      const s = feast.state(), old = plate.heap || [];
+      if (s.what === TABLE.FELL) { plate.fell = old; plate.fellAt = t; }
+      const mid = s.what === TABLE.ATE ? old.slice(0, -1) : TABLE.food(s.what) ? [...old, s.what] : old, called2 = (k) => (k ? FT.foods[k].name : '');
+      plate.ate = called2(old[old.length - 1]); plate.nib = called2(mid[mid.length - 1]); // what was eaten, which nobody passes on
+      plate.heap = s.heap; plate.from = plate.seat; plate.seat = s.to; plate.at = t;
+      if (feastUi) feastUi.turn(s);
+    }
+    if (what === 'cup') { cupsUp.set(a, t); if (feastUi) SND.fx('clink'); }
+    if (what === 'cheers') { for (let i = 0; i < folks.length; i++) cupsUp.set(`f${i}`, t + i * 60); if (feastUi) { SND.fx('win', 0.6); feastUi.say(says.cheers); } }
+    if (what === 'move' && feastUi) sitAt(a);
+    if (feastUi && (what === 'people' || what === 'full')) feastUi[what](a);
+  }
+  const sitAt = (k) => { const [x, y] = TABLE.SEATS[k]; placePlayer('block', x, y, y < 9 ? 0 : 3); };
+  /** Once a frame: the neighbours come and go, and have something to say. */
+  function feastTick(t) {
+    if (feast && mySeat() === null && (S.map !== 'block' || !feastClaims().length)) feast = null;
+    if (feast) feast.tick(t);
+    if (!S || S.map !== 'block') { for (const f of folks) { f.on = false; f.at = -1e9; f.say = null; } return; }
+    const lively = feast ? feast.lively(t) : -1, want = TABLE.folkFor(lively);
+    folks.forEach((f, i) => { const on = i < want; if (on !== f.on && t > f.at + 1200) { f.on = on; f.at = t + (on ? i * 260 : 0); f.say = null; } });
+    if (feastUi) feastUi.tick(t);
+    if (want < 2 || t < feastTalk) return;
+    if (!feastTalk) { feastTalk = t + 4000; return; }
+    feastTalk = t + 13000 - lively * 1500 + Math.random() * 3000;
+    const there = folks.filter((f) => f.on && t > f.at + 1200), salt = Math.random() < 0.25, from = salt ? FT.salt : lively > 2 && Math.random() < 0.45 ? FT.loud : FT.talk;
+    const fresh = from.filter((k) => !feastSaid.includes(k[0])), lines = (fresh.length ? fresh : from)[Math.floor(Math.random() * (fresh.length || from.length))];
+    if (there.length < 2) return;
+    feastSaid = [...feastSaid, lines[0]].slice(-12);
+    const who = salt ? [folks[0], folks[1]] : [...there].sort(() => Math.random() - 0.5);
+    lines.forEach((text, i) => setTimeout(() => {
+      const f = who[i]; if (!f.on || !S || S.map !== 'block') return;
+      f.say = bubble(text); if (feastUi && !chatting) SND.speak(text, VOICE.who(hash(`feast${f.i}`), 's'), { room: 0.45 });
+    }, i * (timeFor(lines[0]) * 0.7 + 400)));
+    if (lines[1]) feastTalk += timeFor(lines[0]);
+  }
+  const clock01 = (t, from, ms) => Math.max(0, Math.min(1, (t - from) / ms));
+  /** Everybody at the table, and what is on it. `things` is what drawWorld sorts and draws. */
+  function drawFeast(things, cx, cy, t) {
+    if (!S || S.map !== 'block') return;
+    const top = 9 * TS - cy;
+    const stool = (x, y) => { R(ctx, x + 2, y + 9, 12, 3, '#7d4f3c'); R(ctx, x + 2, y + 9, 12, 1, '#b5764c'); R(ctx, x + 3, y + 12, 2, 3, '#5a3630'); R(ctx, x + 11, y + 12, 2, 3, '#5a3630'); };
+    const cup = (x, y, at) => { const k = clock01(t, at, 1300); if (t < at || k >= 1) return; const up = Math.round(Math.sin(Math.min(1, k * 3) * Math.PI / 2) * 5), gx = x + 12, gy = y - 1 - up; R(ctx, gx - 1, gy - 1, 6, 7, '#3a2a3e'); R(ctx, gx, gy, 4, 5, '#ffd166'); R(ctx, gx, gy, 4, 1, '#fff8ea'); R(ctx, gx + 5, gy + 1, 1, 3, '#ffd166'); };
+    for (const f of folks) {
+      const k = clock01(t, f.at, 1000), near = f.on ? k : 1 - k; if (!near || (f.on && t < f.at)) continue;
+      const [sx, sy] = TABLE.FOLK[f.i], off = (1 - near) * 44 * (sy < 9 ? -1 : 1), x = sx * TS - cx, y = Math.round(sy * TS + off) - cy, walking = near < 1;
+      const dir = walking ? ((sy < 9) === f.on ? 0 : 3) : sy < 9 ? 0 : 3;
+      f.px = sx * TS; f.py = y + cy;
+      things.push({ y: y + cy + 14, draw: () => { const nod = !walking && !reduced && Math.floor(t / 420 + f.i * 1.7) % 5 === 0 ? 1 : 0; blitChar(ctx, f.look, dir, walking && !reduced ? [1, 0, 2, 0][Math.floor(t / 110) % 4] : 0, x, y + nod); if (!walking && sy > 9) stool(x, y); if (cupsUp.has(`f${f.i}`)) cup(x, y, cupsUp.get(`f${f.i}`)); } });
+    }
+    if (!feast) return;
+    for (const k of feast.here()) { // the people who are playing sit on something too
+      const [sx, sy] = TABLE.SEATS[k], x = sx * TS - cx, y = sy * TS - cy;
+      things.push({ y: sy * TS + 14.5, draw: () => { if (sy > 9) stool(x, y); if (cupsUp.has(k)) cup(x, y, cupsUp.get(k)); } });
+    }
+    const s = feast.state(), lively = livelyNow(), food = (k, x, y) => { const [a, b] = FT.foods[k].col, w = [0, 5, 7, 9][TABLE.FOODS[k][0]], tall = TABLE.FOODS[k][0] * 2; R(ctx, x - (w >> 1), y - tall, w, tall, b); R(ctx, x - (w >> 1) + 1, y - tall, w - 2, Math.max(1, tall - 1), a); };
+    for (let i = 0; i < lively; i++) { // candles
+      const x = (12 + ((i * 4 + 1) % 10)) * TS + 12 - cx, y = top + 4, up = reduced ? 0 : Math.floor(t / 130 + i) % 2;
+      things.push({ y: 9 * TS + 15.4, draw: () => { R(ctx, x, y - 5, 2, 6, '#fff3e0'); R(ctx, x, y - 8 - up, 2, 3 + up, '#ffb347'); R(ctx, x, y - 7, 1, 2, '#fff6c0'); } });
+    }
+    const spot = (k) => { const [x, y] = TABLE.SEATS[k]; return [x * TS + 8 - cx, top + (y < 9 ? 7 : 13)]; };
+    const [ax, ay] = spot(plate.from ?? s.to), [bx, by] = spot(s.to), k = reduced ? 1 : clock01(t, plate.at, 700), ease = k * k * (3 - 2 * k), px = Math.round(ax + (bx - ax) * ease), py = Math.round(ay + (by - ay) * ease);
+    things.push({ y: 9 * TS + 15.6, draw: () => {
+      R(ctx, px - 8, py, 16, 2, '#8a8298'); R(ctx, px - 7, py - 1, 14, 2, '#fffaf4');
+      let y = py - 1; const wob = reduced ? 0 : Math.min(3.2, TABLE.high(s.heap) / 9);
+      s.heap.forEach((f, i) => { const lean = Math.sin(t / 330 + i * 0.25) * wob * (i / Math.max(6, s.heap.length)); food(f, px + Math.round(lean) + (hash(`h${i}`) % 3) - 1, y); y -= TABLE.FOODS[f][0] * 2; });
+      const gone = clock01(t, plate.fellAt, 900); if (gone < 1 && !reduced) plate.fell.forEach((f, i) => { const q = hash(`x${i}`), vx = ((q % 60) - 30) * 1.1, vy = -20 - (q >> 6) % 30; food(f, Math.round(ax + vx * gone), Math.round(ay - i * 3 + vy * gone + 90 * gone * gone)); });
+    } });
+  }
+  /** Sit down until you have had enough. What it gives back is { full, sent, best }. */
+  function feastTable() {
+    const claims = feastClaims(), order = TABLE.SEATS.map((s, k) => [Math.hypot(s[0] - P.x, s[1] - P.y), k]).sort((a, b) => a[0] - b[0]);
+    const seat = (order.find(([, k]) => TABLE.seatFor(claims, k) === k) || [0, -1])[1];
+    if (S.map !== 'block' || seat < 0) return Promise.resolve({ full: true });
+    return openPanel('battle feast', (el, done, onClose) => {
+      const run = { sent: 0, best: 0, full: false }, says = FT.says;
+      const what = h('div', { class: 'foe' }), log = h('div', { class: 'log', 'aria-live': 'polite' }), tray = h('div', { class: 'tray', hidden: true }), acts = h('div', { class: 'acts' }), rest = h('div', { class: 'acts rest' });
+      const name = (k) => (k === feast.seat() ? 'You' : atSeat(k)), fill = (pair, by, more = {}) => (Array.isArray(pair) ? pair[by === feast.seat() ? 0 : 1] : pair).replace(/\{(\w)\}/g, (_, q) => (q === 'n' ? name(by) : more[q]));
+      const say = (text) => { log.prepend(h('p', { text })); while (log.children.length > 3) log.lastChild.remove(); };
+      const inches = (n) => `${n} inch${n === 1 ? '' : 'es'}`;
+      let rolling = false, was = '', people = null, parked = false; // `parked`: we moved the keyboard's place to the buttons underneath, and not the player
+      const leave = () => { if (run.over) return; run.over = true; feastUi = null; feast = null; mode = 'world'; done(run); feastNews(); announce(); save(); };
+      const act = async (k) => {
+        const [, stat] = TABLE.FOODS[k] || [], s = feast.state(); if (rolling) return;
+        SND.fx('pick'); tray.hidden = true;
+        if (!stat) { // eating, or sending
+          const ate = s.heap[s.heap.length - 1]; if (!feast.act(k, performance.now())) return;
+          if (k === TABLE.ATE && ate && S.health > 0) { S.health -= 1; refreshHud(); say(`You feel better for that. ${HEALTH[S.health]}.`); }
+          return;
+        }
+        const dc = TABLE.dcOf(s.heap, k), die = S.dice[stat], box = dieEl(`Your ${STAT[stat]}`, die), r = roll(die, S.health >= 3 && PROACTIVE[stat] ? -1 : 0, dc);
+        rolling = true; draw(); tray.replaceChildren(box.el, h('div', { class: 'vs', text: `DC ${dc}` })); tray.hidden = false;
+        await spin(box, r); await wait(350); rolling = false; if (run.over || !feast) return;
+        const ok = r.total >= dc; if (!ok) { S.tokens += 1; refreshHud(); }
+        feast.act(ok ? k : TABLE.FELL, performance.now()); draw();
+      };
+      function draw() {
+        const s = feast.state(), mine = s.to === feast.seat(), high = TABLE.high(s.heap), key = [s.n, s.to, mine, rolling].join(); if (key === was) return; was = key;
+        what.replaceChildren(h('span', { text: `${FT.title}: ${high ? `${inches(high)} high` : 'empty'}` }), h('small', { text: mine ? 'It\'s your turn' : `${name(s.to)} has the plate` }));
+        const held2 = acts.contains(document.activeElement) || document.activeElement === document.body || (parked && rest.contains(document.activeElement));
+        acts.replaceChildren(...(!mine || rolling ? [] : [
+          ...(high >= TABLE.READY ? [h('button', { type: 'button', class: 'send', onclick: () => act(TABLE.SENT) }, 'Send the plate', h('small', { text: 'It goes to somebody who couldn\'t come.' }))] : []),
+          ...TABLE.offers(s.n).map((k) => { const [size, stat] = TABLE.FOODS[k]; return h('button', { type: 'button', onclick: () => act(k) }, `Add ${FT.foods[k].name}`, h('small', { text: `+${size}. ${STAT[stat]} d${S.dice[stat]}, DC ${TABLE.dcOf(s.heap, k)}` }), h('small', { class: 'how', text: `${FT.how[stat]}.` })); }),
+          ...(s.heap.length ? [h('button', { type: 'button', class: 'quiet', onclick: () => act(TABLE.ATE) }, `Eat ${FT.foods[s.heap[s.heap.length - 1]].name}`, h('small', { text: S.health ? 'It makes the plate lower, and you feel better.' : 'It makes the plate lower.' }))] : []),
+        ]));
+        if (held2 && !chatting) { const b = acts.querySelector('button') || rest.querySelector('button'); if (b) b.focus({ preventScroll: true }); parked = !acts.children.length; }
+      }
+      rest.addEventListener('pointerdown', () => { parked = false; }); rest.addEventListener('keydown', () => { parked = false; });
+      feastUi = {
+        say, tick: draw,
+        turn(s) {
+          const more = { f: TABLE.food(s.what) ? FT.foods[s.what].name : plate.ate || 'something', h: inches(s.size), w: FT.to[s.sent % FT.to.length] };
+          const deed = TABLE.food(s.what) ? says.put : { [TABLE.ATE]: says.ate, [TABLE.SENT]: says.sent, [TABLE.FELL]: says.fell, [TABLE.PASS]: says.pass }[s.what];
+          const anew = s.what === TABLE.SENT || s.what === TABLE.FELL, next = s.nb === 50 ? fill(says.nibble, 0, { f: plate.nib || 'something' }) : s.nb ? fill(anew ? says.fresh : says.then, 0, { f: FT.foods[s.nb].name }) : '';
+          if (s.by !== feast.seat() && !rolling) tray.hidden = true;
+          if (deed) say(`${fill(deed, s.by, more)} ${next}`);
+          if (s.what === TABLE.SENT) { run.sent += 1; run.best = Math.max(run.best, s.size); SND.fx('jobdone', 0.7); } else if (s.what === TABLE.FELL) { SND.fx('bump'); SND.fx('em-laugh', 0.8); } else if (deed) SND.fx('land', 0.8);
+          if (!anew) run.best = Math.max(run.best, TABLE.high(s.heap));
+          if (s.to === feast.seat() && s.by !== s.to) SND.fx('next');
+          draw(); announce();
+        },
+        people(now2) { if (people) { for (const k of now2) if (!people.has(k) && k !== feast.seat()) say(fill(says.sits, k)); for (const [k, n] of people) if (!now2.includes(k)) say(says.leaves.replace('{n}', n)); } people = new Map(now2.map((k) => [k, name(k)])); was = ''; draw(); },
+        full() { run.full = true; leave(); },
+      };
+      mode = 'table'; plate.heap = []; plate.from = null; plate.seat = seat; feastTalk = 0;
+      feast = TABLE.table({ seat, nonce: Math.floor(Math.random() * 1e6), tell: () => announce(), on: feastEvent });
+      sitAt(seat);
+      rest.append(h('button', { type: 'button', text: 'Raise your cup', onclick: () => feast.raise(performance.now()) }), h('button', { type: 'button', text: 'Say something', onclick: () => chat(null) }), h('button', { type: 'button', class: 'quiet', text: 'Get up', onclick: leave }));
+      el.append(what, tray, log, acts, rest); onClose(leave);
+      say(FT.start); feastNews(); feastUi.people(feast.here()); draw(); announce(); soundScene();
+    });
+  }
+
   /** The bag, and its shadow on the grass under it. */
   function drawBag(cx, cy) {
     const b = ring && ring.where(performance.now()); if (!b) return;
@@ -1890,22 +2048,27 @@
   /** The bubbles: one for everybody on this map who is saying something, or typing, and one for you. */
   function placeSays(cx, cy) {
     const now = performance.now(), want = [], on = (k) => (k && now < k.until ? k.text : '');
-    if (mode === 'world' || mode === 'bag') {
-      for (const p of peers.values()) if (p.m === cur.id && !p.quiet) { const text = on(p.say) || (p.t ? '...' : ''); if (text) want.push([text, p.px, p.py, 26, p.say ? p.say.at : 0, p.n]); }
-      if (on(mySay)) want.push([mySay.text, P.px, P.py, 14, mySay.at, 'You']);
+    if (mode === 'world' || mode === 'bag' || mode === 'table') {
+      for (const f of folks) if (f.on && on(f.say)) want.push([f.say.text, f.px, f.py, 14, f.say.at, 'A neighbour', TABLE.FOLK[f.i][1] > 9]);
+      for (const p of peers.values()) if (p.m === cur.id && !p.quiet) { const text = on(p.say) || (p.t ? '...' : ''); if (text) want.push([text, p.px, p.py, 26, p.say ? p.say.at : 0, p.n, p.plate && p.y > 9]); }
+      if (on(mySay)) want.push([mySay.text, P.px, P.py, 14, mySay.at, 'You', mode === 'table' && P.y > 9]);
     }
+    const edge = mode === 'table' ? panel.getBoundingClientRect().top - stage.getBoundingClientRect().top + 2 : Infinity; // what hangs under the table stays out from under the panel
     want.sort((a, b) => b[4] - a[4]); // the newest sits over its speaker, and an older one in its way moves up
+    sayBox.classList.toggle('over', mode === 'table'); // there is less room above a table
     const down = [];
     while (sayBox.children.length > want.length) sayBox.lastChild.remove();
     while (sayBox.children.length < want.length) sayBox.append(h('div', { class: 'bubble' }));
-    want.forEach(([text, px, py, up, , who], i) => {
+    want.forEach(([text, px, py, up, , who, below], i) => {
       const el = sayBox.children[i], wide = VW * SC;
       el.dataset.who = who;
       if (el.textContent !== text) el.textContent = text;
       el.classList.toggle('mine', who === 'You' && text === on(mySay)); el.classList.remove('up');
       const w = el.offsetWidth, x = Math.round((px - cx + 8) * SC), at = Math.max(w / 2 + 6, Math.min(wide - w / 2 - 6, x));
-      let y = Math.max(el.offsetHeight + 14, Math.round((py - cy - up) * SC));
-      for (const b of down) if (at - w / 2 < b.r && at + w / 2 > b.l && y > b.t && y - el.offsetHeight < b.b) { el.classList.add('up'); y = b.t - 2; }
+      el.classList.toggle('under', !!below);
+      let y = below ? Math.round((py - cy + 26) * SC) + el.offsetHeight + 16 : Math.max(el.offsetHeight + 14, Math.round((py - cy - up) * SC));
+      if (below) y = Math.min(y, edge);
+      for (const b of down) if (at - w / 2 < b.r && at + w / 2 > b.l && y > b.t && y - el.offsetHeight < b.b) { el.classList.add('up'); y = below && b.b + el.offsetHeight + 10 < edge ? b.b + el.offsetHeight + 10 : b.t - 2; }
       down.push({ l: at - w / 2, r: at + w / 2, t: y - el.offsetHeight - 8, b: y });
       el.style.setProperty('--tail', `${Math.max(14 - w / 2, Math.min(w / 2 - 14, x - at))}px`);
       el.style.transform = `translate(${Math.round(at - w / 2)}px, ${y - 8}px) translateY(-100%)`;
@@ -1913,18 +2076,18 @@
   }
   function placeTags(cx, cy) {
     const want = [];
-    if (mode === 'world' || mode === 'bag') for (const [id, p] of peers) if (p.m === cur.id) want.push([id, p]);
+    if (mode === 'world' || mode === 'bag' || mode === 'table') for (const [id, p] of peers) if (p.m === cur.id) want.push([id, p]);
     while (tagBox.children.length > want.length) tagBox.lastChild.remove();
     while (tagBox.children.length < want.length) tagBox.append(h('span', { class: 'tag' }));
     want.forEach(([, p], i) => {
       const em = showing(p.em), el = tagBox.children[i], label = p.b ? `${p.n} (in a fight)` : em && !ART.emote ? `${p.n} ${says(em.kind)[2]}` : p.n;
       if (el.textContent !== label) el.textContent = label;
-      el.style.transform = `translate(${Math.round((p.px - cx + 8) * SC)}px, ${Math.round((p.py - cy - (em && ART.emote ? 34 : 12)) * SC)}px) translate(-50%, -100%)`;
+      el.style.transform = `translate(${Math.round((p.px - cx + 8) * SC)}px, ${Math.round((p.py - cy + (p.plate && p.y > 9 ? 17 : em && ART.emote ? -34 : -12)) * SC)}px) translate(-50%, ${p.plate && p.y > 9 ? 0 : -100}%)`; // under the ones on the near side of the table
     });
   }
   async function connect() {
     try {
-      room = await HERE.join(hearPeers, () => { room = null; peers.clear(); ringNews(); matchNews(); $('#here').hidden = true; });
+      room = await HERE.join(hearPeers, () => { room = null; peers.clear(); ringNews(); matchNews(); feastNews(); $('#here').hidden = true; });
       announce();
     } catch (e) { room = null; }
   }
@@ -2033,7 +2196,7 @@
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     if (mode === 'world') updateWorld(dt); else if (mode === 'bag') stroll(dt, true); // Tibb and Orsa walk to where they play
     if (mode === 'title') LAND.draw(ctx, t, { VW, VH, ...view, still: reduced }); else if (mode === 'battle' && bat) drawBattle(t); else if (mode === 'map' && chart) drawMap(t); else if (cur) drawWorld(t);
-    matchTick(performance.now()); blink(t); rollOn(dt); showNotes(dt);
+    matchTick(performance.now()); feastTick(performance.now()); blink(t); rollOn(dt); showNotes(dt);
     if (cur && ticks++ % 15 === 0) soundScene();
     requestAnimationFrame(frame);
   }
@@ -2050,7 +2213,7 @@
     state: () => S, mode: () => mode, busy: () => busy, rules: window.QT_RULES,
     pos: () => ({ map: cur && cur.id, x: P.x, y: P.y, dir: P.dir, moving: P.moving }),
     go: (mapId, x, y, dir = 0) => { placePlayer(mapId, x, y, dir); save(); },
-    sound: SND, chart: CHART, ink, pencil, people: () => cur.npcs.filter(here), bag: () => ring, bout: () => match,
+    sound: SND, chart: CHART, ink, pencil, people: () => cur.npcs.filter(here), bag: () => ring, bout: () => match, feast: () => feast, folks,
   };
   const hot = window.claude && window.claude.hot;
   try { if (hot && hot.snapshot) hot.snapshot(() => ({ save: S })); } catch (e) { /* older viewer */ }

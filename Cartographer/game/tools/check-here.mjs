@@ -33,6 +33,12 @@ same(clean({ ...me, a: claim }).a, claim, 'an honest fight');
 same(clean({ ...me, a: [5, 1, 77, 2, 99, Array(900).fill(1), Array(900).fill('x')] }).a.map((k) => (k.length === undefined ? k : k.length)), [5, 1, 77, 2, 99, 36, 80], 'a fight that is far too long');
 for (const a2 of ['x', [], [1, 2, 3, 4, 5, 6, 7], { length: 7 }]) same(clean({ ...me, a: a2 }).a, undefined, 'a fight that is not one');
 
+// The Feast Week table, and a plate with no end to it.
+const plate = [2, 77, 0, 5, 1, 0, 4, 2, 1, 0, [1, 4, 1]];
+same(clean({ ...me, f: plate }).f, plate, 'an honest plate');
+same(clean({ ...me, f: [...plate.slice(0, 10), Array(900).fill(3)] }).f[10].length, 40, 'a plate that is far too high');
+for (const f of ['x', [], plate.slice(1), Array(11).fill(1)]) same(clean({ ...me, f }).f, undefined, 'a plate that is not one');
+
 // Two on one map and one on another.
 const ask = async (k, p, extra = {}) => { const r = await POST(new Request('http://x/api/here', { method: 'POST', body: JSON.stringify({ id: String(k).repeat(24), p, ...extra }), headers: { host: 'x' } })); return { status: r.status, ...(await r.json()) }; };
 await ask(1, { ...me, w: [[7, 'can you hear me']], t: 1 });

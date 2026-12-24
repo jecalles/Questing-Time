@@ -80,13 +80,14 @@ kbd { font: 15px var(--small); color: var(--dim); }
 .dlg { position: absolute; left: var(--left); right: var(--right); bottom: var(--bottom); z-index: 3; min-height: 72px; padding: 9px 12px 10px;
   background: rgba(42, 28, 56, .96); border: 2px solid var(--gum); border-radius: 6px; cursor: pointer; max-width: 980px; margin-inline: auto; }
 /* What another player types: a bubble over their head. #chat is where you type yours. */
-#says { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#says { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } #says.over { z-index: 3; }
 .bubble { position: absolute; left: 0; top: 0; width: max-content; max-width: min(calc(230px * var(--ui, 1)), 80%); padding: 4px 9px 5px; font-size: calc(18px * var(--ui, 1)); line-height: 1.15; overflow-wrap: anywhere;
   color: #3b2a1e; background: #fffaf0; border: 2px solid #3b2a1e; border-radius: 8px; text-align: center; }
 .bubble::before, .bubble::after { content: ''; position: absolute; left: calc(50% + var(--tail, 0px)); top: 100%; border: solid transparent; transform: translateX(-50%); }
 .bubble::before { border-width: 9px 7px 0; border-top-color: #3b2a1e; }
 .bubble::after { border-width: 6px 4px 0; border-top-color: #fffaf0; margin-top: -1px; }
 .bubble.up::before { content: attr(data-who) ': '; position: static; border: 0; transform: none; color: #8a3d2e; } .bubble.up::after { display: none; } /* moved up, out of the way of another, so it says whose it is */
+.bubble.under::before { top: auto; bottom: 100%; border-width: 0 7px 9px; border-bottom-color: #3b2a1e; } .bubble.under::after { top: auto; bottom: 100%; border-width: 0 4px 6px; border-bottom-color: #fffaf0; margin: 0 0 -1px; } .bubble.under.mine::after { border-bottom-color: #ffe3f0; }
 .bubble.mine { background: #ffe3f0; } .bubble.mine::after { border-top-color: #ffe3f0; }
 #chat { cursor: auto; display: grid; gap: 7px; z-index: 4; }
 .chat-top { display: flex; align-items: center; justify-content: space-between; } #chat-who { color: var(--gum); }
@@ -191,6 +192,12 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
 .panel.battle.ideas .tray, .panel.battle.ideas .log { display: none; }
 .panel.battle.ideas .acts { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .zones { display: flex; gap: 6px; }
+/* The Feast Week table. What you can do on your turn, and under it what you can always do. */
+.feast .foe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; color: var(--butter); }
+.panel.feast { max-height: 56%; } .panel.feast .log { min-height: 2.3em; } .panel.feast .log p:nth-child(n+3) { display: none; }
+.panel.feast .acts:empty { display: none; } .panel.battle.feast .rest { grid-template-columns: repeat(3, 1fr); } .panel.feast .rest button { padding: 3px 9px; }
+.panel.feast .send { border-color: var(--mint); }
+#chat.high { top: var(--top); bottom: auto; z-index: 6; }
 /* The mixed one: what it is now and next, and who is in it. */
 .bout .foe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
 .foe small { font: 15px var(--small); color: var(--dim); }
@@ -371,6 +378,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
   .panel.battle .acts { gap: 5px; grid-template-columns: 1fr 1fr; }
   .panel.battle.ideas .acts { grid-template-columns: 1fr; }
   .folk { grid-template-columns: 1fr 1fr; } .folk > span { padding: 2px 6px; font-size: 17px; }
+  .panel.feast .acts button small { display: block; } .panel.feast .acts button small.how { display: none; } .panel.feast .rest button { padding: 5px 4px; font-size: 16px; text-align: center; }
   .panel.bout.going .small, .panel.bout.ideas .folk { display: none; }
   .panel.battle.ideas .acts button small { display: block; }
   .die { width: 44px; height: 44px; }
@@ -384,6 +392,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
   .panel.battle .acts { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
   .panel.battle .acts button { padding: 3px 9px; } .panel.battle:not(.ideas) .acts button small { display: none; }
   .panel.battle.ideas .acts { grid-template-columns: repeat(3, 1fr); } .panel.battle.ideas .acts button { font-size: 16px; line-height: 1.1; }
+  .panel.feast .acts:not(.rest) { grid-template-columns: repeat(5, 1fr); } .panel.feast:not(.ideas) .acts button small:not(.how) { display: block; } .panel.feast .acts button { font-size: 16px; line-height: 1.1; }
   .bout .folk { grid-template-columns: repeat(4, 1fr); } .bout .folk > span { padding: 2px 7px; font-size: 16px; }
   .bout > .bar { height: 7px; } .bout.ideas .folk, .bout.going > .small { display: none; }
 }
@@ -451,4 +460,5 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 <script src="here.js"></script>
 <script src="bag.js"></script>
 <script src="arena.js"></script>
+<script src="table.js"></script>
 <script src="engine.js"></script>
