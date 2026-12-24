@@ -114,8 +114,8 @@
   let cur = null;
   const cell = (m, x, y) => (y >= 0 && y < m.h && x >= 0 && x < m.w ? now(m.cells[y][x]) : null);
   const gone = (c) => c.unless && S && S.flags[c.unless];
-  /** A cell as it is now: the first `alt` whose flag is set takes over. */
-  const now = (c) => (c && c.alt && S && c.alt.find((a) => S.flags[a.flag])) || c;
+  /** A cell as it is now: the first `alt` whose flag is set, or whose `when` is true, takes over. `when` gets the weather too. */
+  const now = (c) => (c && c.alt && S && c.alt.find((a) => (a.when ? a.when(S, weatherNow()) : S.flags[a.flag]))) || c;
   const solid = (c) => !c || (c.solid && !gone(c));
   const here = (n) => (!n.def.when || (S && n.def.when(S))) && !!n.guest === !!n.in; // some people only turn up later, and some go in at night
   // After dark most people go in: to the Tavern, or home, where they come to the door. `nights` in world.js says who.
@@ -423,10 +423,12 @@
     if (!box) { box = document.createElement('canvas'); box.width = 16; box.height = 16; const g = box.getContext('2d'); R(g, 2, 4, 12, 11, '#7a6f8c'); R(g, 3, 5, 10, 9, '#a79bb8'); }
     return box;
   }
+  /** How somebody looks at the moment. `looks(S)` in world.js may change part of it: lying down, or holding something. */
+  const lookNow = (def) => { const more = def.looks && S && def.looks(S), k = more && JSON.stringify(more); if (!k) return def.look; const all = def.looked = def.looked || {}; return all[k] || (all[k] = { ...def.look, ...more }); };
   /** One of the people. If art.js does not know their size yet, they are drawn large. */
   function figure(n, x, y) {
     if (n.def.prop) { const a = ART.propAt(n.def.prop, n.x, n.y, performance.now()); if (a) return ctx.drawImage(a, x - (a.width === 32 ? 0 : (a.width - TS) / 2), y + TS - a.height); } // somebody who is part of the furniture
-    try { blitChar(ctx, n.def.look, n.dir, n.f || kicking(n.def.id), x, y); } catch (e) {
+    try { blitChar(ctx, lookNow(n.def), n.dir, n.f || kicking(n.def.id), x, y); } catch (e) {
       if (n.def.look.size === 'l') throw e;
       n.def.look = { ...n.def.look, size: 'l' };
     }

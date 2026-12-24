@@ -47,7 +47,7 @@ window.QT_SAVE = (() => {
     if (s.flags.car === 'won') { s.flags.tableBare = true; if (s.flags.bridged) s.flags.tableGone = true; }
     // the ground may have changed under somebody since
     const row = W.maps[s.map] && W.maps[s.map].rows[s.y], c = row && W.legend[row[s.x]];
-    if (!c || (c.solid && !c.unless && !(c.alt || []).some((a) => s.flags[a.flag] && !a.solid))) Object.assign(s, { map: W.start.map, x: W.start.x, y: W.start.y, dir: W.start.dir });
+    if (!c || (c.solid && !c.unless && !(c.alt || []).some((a) => (a.when ? a.when(s, null) : s.flags[a.flag]) && !a.solid))) Object.assign(s, { map: W.start.map, x: W.start.x, y: W.start.y, dir: W.start.dir });
     return s;
   }
 

@@ -2872,6 +2872,13 @@ window.QT_ART = (() => {
 
   /** What somebody has in their hands. `p` draws from the corner of the body, and turns it over for left and for behind. */
   const HOLD = {
+    // the small things: each is out in front of them, in the hand on the right
+    notebook(p, { bw, K }) { p(bw - 1, 1, 5, 6, '#7a3a5a'); p(bw, 1, 4, 5, '#fff8e2'); p(bw, 1, 1, 5, '#e2d2b4'); p(bw + 1, 2, 2, 1, '#8d7aa0'); p(bw + 1, 4, 2, 1, '#8d7aa0'); p(bw + 4, -1, 1, 4, '#ffffff'); p(bw - 1, 5, 2, 2, K[2]); },
+    ledger(p, { bw, K }) { p(bw - 2, 0, 7, 7, '#3f5f8e'); p(bw - 1, 0, 5, 6, '#fff8e2'); for (const y of [1, 3]) p(bw, y, 3, 1, '#6a78a4'); p(bw, 5, 2, 1, '#c8503f'); p(bw - 2, 5, 2, 2, K[2]); },
+    upbook(p, { bw, K }) { p(bw - 2, 0, 8, 6, '#a84f3c'); p(bw - 2, 5, 8, 1, '#7a2f34'); p(bw - 1, 1, 6, 1, '#ffe6a0'); p(bw + 2, 3, 2, 2, '#ffe6a0'); p(bw - 1, 6, 6, 1, '#fff8e2'); p(bw - 2, 3, 2, 2, K[2]); }, // the title is at the bottom, and so it is the wrong way up
+    map(p, { bw, side, K }) { const x = side ? bw - 1 : -1, w = side ? 6 : bw + 2; p(x, 1, w, 6, '#efe0ba'); p(x, 1, w, 1, '#fff8e2'); p(x, 6, w, 1, '#cdb491'); for (let i = 1; i < w - 1; i++) p(x + i, 3 + (i & 1), 1, 1, i % 3 ? '#c8503f' : '#5a8fd0'); p(x, 4, 1, 2, K[2]); p(x + w - 1, 4, 1, 2, K[2]); },
+    bag(p, { bw, K }) { const B = tones('#a8804c'); p(bw - 1, 2, 6, 5, B[2]); p(bw - 1, 2, 2, 4, B[3]); p(bw + 4, 3, 1, 4, B[1]); p(bw, 1, 4, 1, '#d8c078'); p(bw, -2, 4, 3, '#f0dc98'); p(bw + 1, -1, 2, 1, '#b8944c'); p(bw - 1, -1, 1, 1, '#f0dc98'); p(bw + 4, -2, 1, 1, '#f0dc98'); p(bw - 1, 1, 2, 2, K[2]); }, // more knot than bag
+    pole(p, { bw, K }) { for (let i = 0; i < 24; i++) p(bw + 1, i - 13, 2, 1, (i >> 2) & 1 ? '#fffaf0' : '#d2574a'); p(bw + 1, -14, 2, 1, '#8b6f98'); p(bw, 3, 3, 2, K[2]); },
     guitar(p, { bw, side, K }) { // no holes in it, and no cable
       const G = tones('#e0523e'), x = side ? -1 : -2; p(x + 1, 1, 3, 1, G[3]); p(x, 2, 5, 2, G[2]); p(x, 2, 1, 2, G[3]); p(x + 1, 4, 4, 1, G[1]); p(x + 1, 3, 1, 1, '#fff0d0');
       const n = side ? bw - 1 : bw - 3; for (let i = 0; i < 6; i++) p(n + i, 2 - (i >> 1), 1, 1, i & 1 ? '#c08c58' : '#7a4a3b'); p(n + 6, -2, 2, 2, '#3a2a48'); p(n + 6, -2, 1, 1, '#ffe6a0'); p(n + 3, 1, 1, 1, K[3]); p(x + 3, 2, 1, 1, K[2]);
@@ -2888,10 +2895,10 @@ window.QT_ART = (() => {
   function drawChar(g, ox, oy, sp, dir, f, shut) {
     if (sp.armour) return drawArmour(g, ox, oy, sp, dir, f);
     if (sp.blob) return drawBlob(g, ox, oy, sp, dir, f, shut);
-    const sizes = { s: { body: 4, leg: 2, w: 6 }, d: { body: 5, leg: 3, w: 10 }, m: { body: 6, leg: 4, w: 6 }, l: { body: 8, leg: 5, w: 10 }, xl: { body: 10, leg: 6, w: 12 } }, dm = { ...(sizes[sp.size || 'm'] || sizes.l) }; // a size it does not know is a large one
+    const sizes = { s: { body: 4, leg: 2, w: 6 }, d: { body: 5, leg: 3, w: 10 }, m: { body: 6, leg: 4, w: 6 }, t: { body: 8, leg: 6, w: 6 }, l: { body: 8, leg: 5, w: 10 }, xl: { body: 10, leg: 6, w: 12 } }, dm = { ...(sizes[sp.size || 'm'] || sizes.l) }; // a size it does not know is a large one
     if (sp.rig) { dm.body = 5; dm.leg = 3; } // small, but not a munchkin
     if (sp.glasses) dm.w = 8; // tall, not broad
-    if (sp.fig) dm.w = sp.fig[0];
+    if (sp.fig) dm.w = sp.fig[0]; else if (sp.bulk > 0) dm.w += sp.bulk;
     const side = dir === 1 || dir === 2, flip = dir === 2;
     const K = tones(sp.skin), H = tones(sp.cut === 'bald' ? mix(sp.skin, '#fff0dc', 0.18) : sp.hair), T = tones(sp.top), deep = sp.face && dim(sp.skin), Q = sp.cut === 'rows' ? tones(mix(sp.skin, sp.hair, 0.35)) : sp.cut === 'crest' ? tones(mix(sp.skin, sp.hair, 0.14)) : H, bare = sp.tattoo ? mix(sp.skin, '#1c1420', 0.5) : null, L = tones(bare || (sp.hooves ? mix(sp.hair, '#c08a5c', 0.25) : sp.legs)), boot = sp.hunch ? sp.skin : bare ? '#9a9aa8' : sp.hooves ? '#3a2834' : mix(sp.legs, '#5b2f2a', 0.62);
     const SL = sp.club || sp.hunch || sp.vest || sp.dress ? K : sp.coat ? ['#a7b0c8', '#ccd4e2', '#e9edf4', '#ffffff'] : bare ? tones(mix(sp.skin, '#1c1420', 0.25)) : T; // what the arms are in: sleeves, or nothing
@@ -3033,11 +3040,20 @@ window.QT_ART = (() => {
       hp(2, -3, 6, 2, B[2]); hp(2, -3, 3, 1, B[3]); hp(1, -1, 8, 2, B[2]); hp(-1, 1, 12, 2, B[1]); hp(-2, -1, 3, 3, B[2]); hp(9, -1, 3, 3, B[1]); hp(1, 3, 8, 1, B[0]);
       hp(-2, -2, 2, 1, E); hp(10, -2, 2, 1, E); hp(0, -1, 1, 1, E); hp(9, -1, 1, 1, E); hp(1, 0, 8, 1, E); if (!dir) { hp(4, 1, 2, 1, '#f6efe4'); hp(4, 2, 2, 1, '#cfc4c4'); }
     }
+    if (sp.bird) { const y = -5; hp(3, y, 4, 3, '#5f8fc0'); hp(3, y, 2, 1, '#a8cdec'); hp(6, y - 1, 3, 3, '#5f8fc0'); hp(9, y, 1, 1, '#f0a83c'); hp(7, y - 1, 1, 1, '#1f1828'); hp(4, y + 2, 2, 1, '#f4e4c8'); hp(1, y + 1, 2, 1, '#3f6a9c'); } // asleep, or thinking
+    if (sp.pens) { hp(-1, 2, 1, 4, '#3b4a90'); hp(-2, 1, 1, 2, '#8fa8e8'); hp(10, 2, 1, 4, '#3b4a90'); hp(11, 1, 1, 2, '#8fa8e8'); if (dir !== 3) hp(side ? 7 : 4, 9, 2, 1, '#3f62c8'); } // one behind each ear, and some of what was in them
+    if (sp.toffee && dir !== 3) { hp(side ? 6 : 3, 9, 4, 1, '#c07a2c'); hp(side ? 7 : 4, 10, 1, 1, '#c07a2c'); hp(side ? 6 : 3, 9, 1, 1, '#f0b45c'); }
+    if (sp.wisps) for (const [i, j] of [[[-4, 3], [13, -1], [-3, 13]], [[-5, 0], [14, 4], [12, 14]], [[-3, -3], [13, 1], [-5, 9]]][f]) { hp(i, j, 1, 2, '#ff9a3c'); hp(i, j - 1, 1, 1, '#ffe08a'); hp(i + 1, j + 1, 1, 1, '#e8542e'); }
     if (sp.face && sp.hat) hats(sp, dir, hp);
     kit.onHead(hp);
   }
   const CW = 36, CH = 42, CX = 10, CY = 15;   // a frame, and where the 16 by 24 cell sits in it
   const sheets = new Map(), trying = new Map(), looks = new WeakMap(); // trying: made bodies, which come and go
+  /** Puts somebody who is standing sideways flat on their front, with their head to that side. */
+  function laid(c, way) {
+    const up = cvs(CW, CH), m = way === 2 ? -1 : 1; up.getContext('2d').drawImage(c, 0, 0);
+    const g = c.getContext('2d'); g.clearRect(0, 0, CW, CH); g.setTransform(0, 1 * m, -1 * m, 0, CX + 8 + m * (CY + 10), CY + 18 - m * (CX + 8)); g.drawImage(up, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0);
+  }
   /** Every frame of one look: stand and two strides, then the same with eyes shut. */
   function sheetFor(sp) {
     let c = looks.get(sp);
@@ -3051,9 +3067,10 @@ window.QT_ART = (() => {
       const g = c.getContext('2d');
       for (let dir = 0; dir < 4; dir++) for (let f = 0; f < 6; f++) {
         const one = cvs(CW, CH);
-        drawChar(one.getContext('2d', { willReadFrequently: true }), CX, CY, who, dir, f % 3, f > 2);
+        drawChar(one.getContext('2d', { willReadFrequently: true }), CX, CY, who, sp.lie || dir, sp.lie ? 0 : f % 3, f > 2);
+        if (sp.lie) laid(one, sp.lie);
         selout(one); if (sp.tattoo) aura(one, mix(sp.tattoo, '#f4e0ff', 0.35), sp.tattoo);
-        g.drawImage(pool(one, CX + 8, CY + 22.5, sp.size === 'xl' ? 9.5 : sp.size === 'd' || sp.size === 'l' ? 8 : 6.5, 2.2), f * CW, dir * CH);
+        g.drawImage(pool(one, CX + 8, CY + 22.5, sp.lie ? 13 : sp.size === 'xl' ? 9.5 : sp.size === 'd' || sp.size === 'l' ? 8 : 6.5, 2.2), f * CW, dir * CH);
       }
       shelve(store, key, c, sp.face ? SHELF : Infinity);
     }
@@ -3160,7 +3177,7 @@ window.QT_ART = (() => {
         const top = mood === 'cross' ? 1 : 0;
         R(g, x, ey + top, 4, 5 - top, '#fffdf8'); R(g, x + (m < 0 ? 1 : 0), ey + top, 3, 5 - top, eye); R(g, x + 1, ey + 1 + top, 2, 3 - top, dark); R(g, x + 1, ey + top, 1, 1, '#ffffff'); R(g, x, ey - 1 + top, 4, 1, dark); R(g, m < 0 ? x - 1 : x + 4, ey + top, 1, 1, dark);
       }
-      for (let i = 0; i < 5; i++) R(g, x + i - (m < 0 ? 1 : 0), ey - 4 + (mood === 'cross' ? (m < 0 ? i >> 1 : (4 - i) >> 1) + 1 : mood === 'pleased' ? -(i > 0 && i < 4 ? 1 : 0) : i === (m < 0 ? 0 : 4) ? 1 : 0), 1, old || (sp.beard && !sp.chin) ? 2 : 1, brow);
+      if (!sp.nobrows) for (let i = 0; i < 5; i++) R(g, x + i - (m < 0 ? 1 : 0), ey - 4 + (mood === 'cross' ? (m < 0 ? i >> 1 : (4 - i) >> 1) + 1 : mood === 'pleased' ? -(i > 0 && i < 4 ? 1 : 0) : i === (m < 0 ? 0 : 4) ? 1 : 0), 1, old || (sp.beard && !sp.chin) ? 2 : 1, brow);
     }
     R(g, 23, cy + 4, nose > 0.6 ? 3 : 2, nose > 0.3 ? 2 : 1, deep ? mix(sp.skin, '#ffc890', 0.24) : K[1]); if (nose > 0.6) R(g, 23, cy + 3, 1, 1, K[3]);
     const lip = deep ? mix(sp.skin, '#e0707c', 0.5) : mix(sp.skin, '#8a2a48', 0.6);
@@ -3185,6 +3202,9 @@ window.QT_ART = (() => {
     else if (cut === 'bald') { blob(g, 19, cy - 8, 4.4, 2.4, (x, y, k) => (k > 0.6 ? null : K[3])); R(g, 17, cy - 9, 4, 1, mix(K[3], '#ffffff', 0.6)); } // it takes a shine
     else cap((x) => (edge(x - 24) > side ? cy + 3 : cy - 7 + ((x * 3 + seed % 5) % 6) * 0.5 - (x > 27 ? 2 : 0)));
     if (sp.shades) { R(g, 13, ey - 1, 22, 2, '#2b2140'); for (const x of [14, 26]) { R(g, x, ey - 1, 8, 6, '#2b2140'); R(g, x + 1, ey, 3, 1, '#8f86c8'); R(g, x + 1, ey + 1, 1, 2, '#6a5fa8'); } }
+    if (sp.pens) { for (const [x, m] of [[9, -1], [37, 1]]) { R(g, x, cy - 9, 2, 12, '#3b4a90'); R(g, x, cy - 9, 1, 12, '#8fa8e8'); R(g, x + m, cy - 13, 2, 4, '#ffe6a0'); } R(g, 21, cy + 11, 4, 1, '#3f62c8'); R(g, 23, cy + 10, 2, 1, '#3f62c8'); } // blue ink, on her chin
+    if (sp.toffee) { R(g, 20, cy + 9, 8, 2, '#c07a2c'); R(g, 21, cy + 11, 5, 1, '#c07a2c'); R(g, 23, cy + 12, 1, 3, '#c07a2c'); R(g, 20, cy + 9, 3, 1, '#f0b45c'); }
+    if (sp.bird) { R(g, 19, 1, 9, 5, '#5f8fc0'); R(g, 19, 1, 5, 2, '#a8cdec'); R(g, 26, 0, 6, 4, '#5f8fc0'); R(g, 32, 1, 2, 1, '#f0a83c'); R(g, 29, 1, 1, 1, '#1f1828'); R(g, 21, 5, 5, 1, '#f4e4c8'); R(g, 14, 2, 5, 2, '#3f6a9c'); }
     if (sp.specs) { const F = '#5a4668'; for (const x of [14, 26]) { R(g, x, ey - 2, 8, 1, F); R(g, x, ey + 6, 8, 1, F); R(g, x - 1, ey - 1, 1, 7, F); R(g, x + 8, ey - 1, 1, 7, F); R(g, x + 6, ey - 1, 1, 2, '#e4fbff'); } R(g, 23, ey, 2, 1, F); }
     if (sp.hat === 'pointed') { const B = tones(sp.hatCol || '#54469a'); for (let y = 0; y < cy - 7; y++) { const u = (y + 1) / (cy - 7), q = 2 + u * (rx - 2.4), x0 = 24 + (1 - u) ** 2 * 8; for (let x = Math.round(x0 - q); x <= x0 + q; x++) R(g, x, y, 1, 1, pick4(B, 2.5 - ((x - x0) / q) * 1.1 + ((y + (x >> 2)) % 9 === 0 ? -0.6 : 0))); } R(g, Math.round(24 - rx + 1), cy - 9, Math.round(rx * 2 - 2), 2, '#e2b04a'); R(g, 22, cy - 10, 4, 4, '#ffe08a'); blob(g, 24, cy - 6, 21, 3.2, (x, y) => (y > cy - 5 ? B[0] : x < 22 ? B[3] : B[2])); }
     if (sp.hat === 'fedora') { const B = tones(sp.hatCol || '#5a5060'); blob(g, 24, cy - 10, 12.5, 9, (x, y) => (y > cy - 7 || (x > 22 && x < 26 && y < cy - 16) ? null : pick4(B, 2.7 - ((x - 14) / 20) * 1.6))); R(g, 12, cy - 9, 24, 3, '#2a2030'); blob(g, 24, cy - 6, 20, 2.8, (x, y) => (y > cy - 6 ? B[0] : x < 22 ? B[3] : B[2])); }

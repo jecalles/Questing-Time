@@ -2358,7 +2358,7 @@ window.QT_WORLD = (() => {
         party: { src: 'Sessions/Session Three.md', say: ['I saw smoke over the depot, the night of the shooting. I\'m not saying who I saw under it.'] },
       } },
     { id: 'later', map: 'well', x: 31, y: 8, dir: 0, name: 'Later', faction: 'families',
-      look: { size: 's', skin: '#c98d62', hair: '#1f1a1e', top: '#c8743a', legs: '#33424f', hat: 'cap', hatCol: '#4a5a78' },
+      look: { size: 's', skin: '#c98d62', hair: '#1f1a1e', top: '#c8743a', legs: '#33424f', hat: 'cap', hatCol: '#4a5a78', hold: 'bag' },
       talk: [(S, api) => (S.quests.count === 1 && !S.flags['hand:later'] ? [
         { say: 'They call me Later because I\'m always on time. It was funny when I was six.', made: true },
         { say: 'I carry the bag from Decimal up to Ruby\'s people. I don\'t open it. I wouldn\'t know how. Look at that knot.' },
@@ -2520,7 +2520,7 @@ window.QT_WORLD = (() => {
   const handOver = (end) => ({ do: (S, api) => { S.flags.mapEnd = end; api.setQuest('blank', 2); } });
   const redline2 = [
     { id: 'mapmaker', map: 'square', x: 22, y: 9, dir: 0, name: 'Assistant mapmaker', faction: 'college',
-      look: { size: 'm', skin: '#e2b48e', hair: '#5a4632', top: '#6d7fae', legs: '#3e4560', robe: true, specs: true },
+      look: { size: 'm', skin: '#e2b48e', hair: '#5a4632', top: '#6d7fae', legs: '#3e4560', robe: true, specs: true, hold: 'map' },
       talk: [(S, api) => {
         const q = S.quests.blank || 0;
         if (q === 2) return [{ say: S.flags.mapEnd === 'college' ? 'Your map\'s gone to be engraved. It took a whole afternoon to get "Of no interest" off the old plate.' : 'We heard you\'d finished the map. We didn\'t hear it from you. We\'ve put it down as weather damage.' }, askOr([])];
@@ -2560,7 +2560,7 @@ window.QT_WORLD = (() => {
         college: { src: 'Lore/The College of Mages.md', say: ['Our office is under one of the College\'s staircases. I\'d tell you which, but nobody\'s mapped it.'] },
       } },
     { id: 'surveyor', map: 'well', x: 21, y: 13, dir: 1, name: 'Surveyor', faction: 'college', when: (S) => S.flags.mapEnd === 'college',
-      look: { size: 'm', skin: '#f0cfae', hair: '#b88a4a', top: '#6d7fae', legs: '#3e4560', robe: true },
+      look: { size: 'm', skin: '#f0cfae', hair: '#b88a4a', top: '#6d7fae', legs: '#3e4560', robe: true, hold: 'pole' },
       talk: [{ say: 'Hold this end. Higher. You\'re standing where we might put a shopfront.', made: true }, { say: 'It\'s a lovely map of yours. We\'re only checking that it\'s all really here.', made: true }],
       shrug: 'Hold still.', about: { maps: { made: true, say: ['You can\'t do anything with a place until it\'s on a map. Then you can do all sorts.'] } } },
 
@@ -2594,7 +2594,7 @@ window.QT_WORLD = (() => {
         candy: { src: 'Sessions/Session One.md', say: ['Candy\'s an ingredient. It was always an ingredient.'] },
       } },
     { id: 'munge', map: 'parlour', x: 14, y: 4, dir: 2, name: 'Munge', faction: 'families',
-      look: { size: 'l', skin: '#c08e6c', hair: '#4a342c', top: '#3f3a48', legs: '#4a4038', cut: 'short', bow: '#d8323e', vest: true, hold: 'blunderbuss', codex: 'Munge' },
+      look: { size: 'xl', skin: '#c08e6c', hair: '#4a342c', top: '#3f3a48', legs: '#4a4038', cut: 'short', bow: '#d8323e', vest: true, hold: 'blunderbuss', codex: 'Munge' },
       talk: [(S, api) => {
         const met = S.flags['met:munge']; S.flags['met:munge'] = true;
         const cork = [
@@ -2903,7 +2903,7 @@ window.QT_WORLD = (() => {
         crates: { made: true, say: ['We eat our dinner on that staircase. It\'s the only thing in this depot that\'s ever gone up.'] },
       } },
     { id: 'ottar', map: 'depot', x: 20, y: 12, dir: 0, name: 'Ottar', faction: 'mechanics', when: (S) => S.quests.hours !== 3,
-      look: { size: 'd', skin: '#e0b090', hair: '#e8cc78', top: '#5a4a3a', legs: '#3b3a48', beard: '#e8cc78', hat: 'cap', hatCol: '#4a5a6a' },
+      look: { size: 'd', skin: '#e0b090', hair: '#e8cc78', top: '#5a4a3a', legs: '#3b3a48', beard: '#e8cc78', hat: 'cap', hatCol: '#4a5a6a', bird: true },
       talk: [{ who: '', say: 'Ottar\'s asleep on his feet, with his eyes open. There\'s a small bird on his hat.', made: true }, { say: 'Mind the points.' }, { who: '', say: 'He doesn\'t wake up.' }] },
     { id: 'tock', map: 'depot', x: 23, y: 9, dir: 0, name: 'Mr Tock', faction: 'mechanics',
       look: { size: 'm', skin: '#f0d2b4', hair: '#5a5048', top: '#e8e4dc', legs: '#3a3a44', specs: true, cut: 'swept' },
@@ -3206,7 +3206,7 @@ window.QT_WORLD = (() => {
         geese: { made: true, say: ['Did a goose peck you, or bite you? If it\'s a bite, wash it and then come in. If you can still count to ten on your fingers, take your time.'] },
       } },
     { id: 'florian', map: 'drum', x: 9, y: 5, dir: 0, name: 'Florian Moue', faction: 'merchants',
-      look: { size: 'm', skin: '#e8c0a0', hair: '#3a2a2a', top: '#7a3a5a', legs: '#3a3040', cut: 'long' },
+      look: { size: 'm', skin: '#e8c0a0', hair: '#3a2a2a', top: '#7a3a5a', legs: '#3a3040', cut: 'long', hold: 'notebook' },
       talk: meet('florian', [{ say: 'Hush, I\'m in the middle of a kiss. There. I\'m Florian Moue. I write romances. You\'ve probably got one hidden at home.', made: true }, { say: 'This one\'s true. I saw it happen, under the squirrel tree on the Hamlet road, and I haven\'t stopped writing since.', learn: ['sleeper'] }],
         { say: 'I\'m on chapter nineteen. They still haven\'t spoken to each other. It\'s agony.', made: true }),
       shrug: 'I don\'t know. But if you like, I could make it terribly sad.',
@@ -3744,6 +3744,7 @@ window.QT_WORLD = (() => {
       } },
     { id: 'wren', map: 'station', x: 30, y: 9, dir: 3, still: true, when: (S) => !S.flags.wrenUp || !!S.flags.wrenBack, name: 'Wren', faction: 'college',
       look: { size: 'm', skin: '#a9764f', hair: '#2a1c24', top: '#6a7a4a', legs: '#4a4a3a', cut: 'tuft', specs: true },
+      looks: (S) => (S.flags.wrenBack ? null : { lie: 2 }), // until there is a job on, and somebody to do it with
       talk: meet('wren', [
         { who: '', say: 'Somebody\'s lying flat on the platform with one arm down the side, polishing a rune by feel.' },
         { say: 'It costs next to nothing to keep these runes bright, and a fortune to send me out to one that\'s gone dark. So the railway doesn\'t bother, and then one goes dark, and then they send me.', made: true, src: 'Lore/New Squishnesta.md#the-trains', learn: ['trains'] },
@@ -4065,7 +4066,7 @@ window.QT_WORLD = (() => {
         tea: { made: true, say: ['Since the poisoning, I bring my own tea in a flask.'] },
       } },
     { id: 'ada', map: 'reading', x: 6, y: 9, dir: 1, name: 'Studentsson', codex: 'Ada Crane', faction: null,
-      look: { size: 'm', skin: '#f0cdae', hair: '#6b3f2a', top: '#5a4a6e', legs: '#4a4258', cut: 'short', hat: 'bowler', hatCol: '#4a4258', moustache: '#6b3f2a', monocle: true, waistcoat: '#c98a3c', codex: 'Ada Crane' },
+      look: { size: 't', skin: '#f0cdae', hair: '#6b3f2a', top: '#5a4a6e', legs: '#4a4258', cut: 'short', hat: 'bowler', hatCol: '#4a4258', moustache: '#6b3f2a', monocle: true, hold: 'upbook', waistcoat: '#c98a3c', codex: 'Ada Crane' },
       talk: [(S, api) => {
         const q = S.quests.figures || 0, met = S.flags['met:ada'], f = figure(S), day = Math.floor(S.clock / 24); S.flags['met:ada'] = true;
         const copy = (hard) => ({ do: (S2, a) => { S2.flags.figHard = hard; S2.flags.figDay = Math.floor(S2.clock / 24); if (!a.has('figcopy')) a.give('figcopy'); a.setQuest('figures', 2); } });
@@ -4319,7 +4320,7 @@ window.QT_WORLD = (() => {
       } },
     // ------------------------------------ Abjuration. Penny is canon. The porter and the second-year are made up.
     { id: 'penny', map: 'abjuration', x: 19, y: 4, dir: 0, name: 'Penny', faction: 'college',
-      look: { size: 'm', skin: '#f0cfb0', hair: '#6a4030', top: '#5a78b4', legs: '#3a4668', robe: true, cut: 'swept' },
+      look: { size: 'm', skin: '#f0cfb0', hair: '#6a4030', top: '#5a78b4', legs: '#3a4668', robe: true, cut: 'swept', pens: true },
       talk: [(S, api) => {
         const q = S.quests.damp || 0, met = S.flags['met:penny']; S.flags['met:penny'] = true;
         const hello = met ? [] : [
@@ -4688,7 +4689,7 @@ window.QT_WORLD = (() => {
         college: { made: true, say: ['The semester\'s over, and the students have all gone home. If you listen, you can hear the books relaxing.'] },
       } },
     { id: 'brow', map: 'clinic', x: 9, y: 7, dir: 2, name: 'Student with no eyebrows', faction: 'college',
-      look: { size: 'm', skin: '#e09a80', hair: '#4a3a30', top: '#b8543a', legs: '#b8543a', robe: true, cut: 'tuft' },
+      look: { size: 'm', skin: '#e09a80', hair: '#4a3a30', top: '#b8543a', legs: '#b8543a', robe: true, cut: 'tuft', nobrows: true },
       talk: meet('brow', [
         { say: 'I\'m fine. This is what my face looks like now.', made: true },
         { say: 'It was only a very small fire elemental. I left it alone for a minute, to go and get a sandwich.' },
@@ -4841,7 +4842,7 @@ window.QT_WORLD = (() => {
         elementals: { made: true, say: ['The water elemental and I don\'t get on. It\'s a texture thing.'] },
       } },
     { id: 'jeff', map: 'hall', x: 2, y: 3, dir: 1, name: 'Jeff', faction: 'college',
-      look: { size: 'm', skin: '#c98a5e', hair: '#e0762a', top: '#d8483a', legs: '#33425a', cut: 'swept' },
+      look: { size: 'm', skin: '#c98a5e', hair: '#e0762a', top: '#d8483a', legs: '#33425a', cut: 'swept', wisps: true },
       talk: meet('jeff', [
         { who: '', say: 'He\'s jogging on the spot. Small wisps of fire come off him when he talks, and go out before they land.', src: 'NPC Sheets/Jeff.md' },
         { say: 'Hey! Are you here for the cold plunge? You don\'t have to be on fire first. It helps!', src: 'Lore/The College of Mages.md' },
@@ -5819,7 +5820,7 @@ window.QT_WORLD = (() => {
         const met = S.flags['met:redlady']; S.flags['met:redlady'] = true;
         return [
           ...(met ? [{ say: S.flags.way === 'gifted' ? 'There you are. Your handwriting\'s improving. Praying\'s a sort of handwriting.' : 'You came back. Hardly anybody does it twice. It\'s the taste.', made: true }] : [
-            { who: '', say: 'Everything here is grey, except for her. She has a short scarlet dress and a wide pointed hat, and she\'s turning a silver bauble over in her fingers. You can\'t see her face.', src: 'NPC Sheets/Red Lady.md' },
+            { who: '', say: 'Everything here is grey, except for her. She has a short scarlet dress and a wide pointed hat. A silver bauble hangs from the tip of the hat, and turns slowly, though there\'s no wind. You can\'t see her face.', src: 'NPC Sheets/Red Lady.md' },
             { say: 'You\'re new. You aren\'t the one I was expecting. Did you eat something that you found on the ground? They always do. It\'s how I meet people.', made: true, learn: ['redlady', 'moon'] },
             { say: 'I\'m the Red Lady. Sit down, if you can find any down.' },
           ]),
@@ -5829,7 +5830,7 @@ window.QT_WORLD = (() => {
               { menu: [
                 { label: '"You could just tell her that you\'re here."', leave: true, then: [{ say: 'I could. If I say the wrong thing, I\'ll only push her further off. But I don\'t suppose that "I\'m here" is the wrong thing. Hm.', made: true }] },
                 { label: '"She\'s lucky to have you."', leave: true, then: [{ say: 'Oh, don\'t. I\'ll cry, and it\'s the wrong colour.', made: true }] },
-                { label: 'Sit with her for a while.', leave: true, then: [{ who: '', say: 'You sit in the grey grass. She goes on turning the bauble. After a time she stops, and just holds it.', made: true }] },
+                { label: 'Sit with her for a while.', leave: true, then: [{ who: '', say: 'You sit in the grey grass. The silver bauble goes on turning, on the end of her hat. After a time it stops, and just hangs there.', made: true }] },
               ] },
               { do: () => api.token('You kept the Red Lady company.') },
             ] },
@@ -5876,7 +5877,7 @@ window.QT_WORLD = (() => {
         geese: { made: true, say: ['One of the giant geese came down here once. It ate a toffee tree. It was stuck here for a WEEK.'] },
       } },
     { id: 'fitch', map: 'candywood', x: 12, y: 10, dir: 3, name: 'Fitch', faction: 'homesteaders',
-      look: { size: 'm', skin: '#e8b48a', hair: '#a8562a', top: '#6fae9a', legs: '#5a4630', cut: 'tuft' },
+      look: { size: 'm', skin: '#e8b48a', hair: '#a8562a', top: '#6fae9a', legs: '#5a4630', cut: 'tuft', toffee: true },
       talk: meet('fitch', [
         { say: 'I\'m in charge of quality control. I taste things.', made: true },
         { who: '', say: 'There\'s toffee all down his chin.' },
@@ -5984,7 +5985,7 @@ window.QT_WORLD = (() => {
         geese: { made: true, say: (S) => (S.flags.netEnd === 'geese' ? ['The geese and the whale. BEST DAY.'] : ['Are the giant geese really that big? I bet I could ride one.']) },
       } },
     { id: 'lugg', map: 'seaside', x: 20, y: 9, dir: 0, name: 'Ivo Lugg', faction: 'mechanics',
-      look: { size: 'd', skin: '#e8b48a', hair: '#3a2a3c', top: '#4a5a4a', legs: '#33333e', specs: true, hat: 'cap', hatCol: '#4a5a4a' },
+      look: { size: 'd', skin: '#e8b48a', hair: '#3a2a3c', top: '#4a5a4a', legs: '#33333e', specs: true, hold: 'ledger', hat: 'cap', hatCol: '#4a5a4a' },
       talk: meet('lugg', [
         { say: 'I\'m the harbour clerk. I write down what comes in and what goes out. If they match, I\'ve done it right.', made: true },
         { say: 'They don\'t always match. But that\'s only ever the sand.', learn: ['sand'] },
@@ -6216,8 +6217,9 @@ window.QT_WORLD = (() => {
         tea: { made: true, say: ['I read tea leaves as well. They\'ve asked me not to read the ones from that pot.'] },
       } },
     // ------------------------------------ the Tanners
-    { id: 'tuck', map: 'tanners', x: 16, y: 9, dir: 1, when: (S) => !(S.flags.washEnd === 'down' && later(S, 'washDay')), name: 'Tuck Welt', faction: 'merchants', still: true, voice: { pitch: 1.12, pace: 1.12, loud: 1.1 },
+    { id: 'tuck', map: 'tanners', x: 17, y: 9, dir: 1, when: (S) => !(S.flags.washEnd === 'down' && later(S, 'washDay')), name: 'Tuck Welt', faction: 'merchants', still: true, voice: { pitch: 1.12, pace: 1.12, loud: 1.1 },
       look: { size: 's', skin: '#e8b48a', hair: '#7a4a2a', top: '#4f7fa8', legs: '#5a4630', cut: 'tuft' },
+      looks: (S) => (S.quests.washed >= 5 ? null : { lie: 1 }),
       talk: [(S, api) => {
         const q = S.quests.washed || 0;
         const hello = [{ if: () => !S.flags['met:tuck'], then: [{ who: '', say: 'A small boy is lying on his front in the road, with his face against a drain grate.' }, { say: 'ADMIRAL! ... He\'s not answering. He never was a shouter.', made: true, learn: ['admiral', 'sewers'] }, { do: () => { S.flags['met:tuck'] = true; } }] }];
