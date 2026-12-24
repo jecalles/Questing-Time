@@ -220,7 +220,7 @@ window.QT_ART = (() => {
     'crater', 'quadstone', 'plug', 'carpet', 'woodhall', 'labfloor', 'arenafloor', 'roof_spire', 'spirewall', 'spiredoor', 'spirewin',
     'stationfloor', 'platform', 'wall_station', 'stationglass', 'cabbages', 'onions',
     'candymoss', 'candymoss2', 'syrup', 'sea', 'sand', 'quay', 'jetty',
-    'cavefloor', 'caverock', 'caveface', 'cavepool', 'sewerfloor', 'sewercap', 'sewerface', 'sewerwater', 'sewerbed', 'cliffface'];
+    'cavefloor', 'caverock', 'caveface', 'cavepool', 'sewerfloor', 'sewercap', 'sewerface', 'sewerwater', 'sewerbed', 'cliffface', 'slategrass', 'slategrass2'];
   const only = (...n) => Object.fromEntries(n.map((k) => [k, 1]));
   const allBut = (...n) => Object.fromEntries(NAMES.filter((k) => !n.includes(k)).map((k) => [k, 1]));
   const SAND = only('road'), BRIDGE = only('bridge'), WATER = only('water', 'syrup'), MOSSY = only('candymoss', 'candymoss2'), INWALL = only('wallface', 'wallshelf', 'specwall'), CAPS = only('wallcap', 'void'), STATION = only('wall_station', 'stationglass');
@@ -621,6 +621,16 @@ window.QT_ART = (() => {
     }
   }
 
+  const SLATEGRASS = ['#4f5a70', '#5f6a80', '#707b90', '#8590a4', '#a8b2c0'], SLATEROCK = ['#3e4459', '#5a6278', '#7c8498', '#a4abba', '#ccd2da'], WORN = ['#8a92a0', '#9ea5b0', '#b0b6be', '#c2c7cc'];
+  /** The meadow that Iter gets to by way of mushrooms: grass, but the colour of slate. Trodden, it is paler. */
+  function paintSlate(g, wx, wy, m, path) {
+    const at = (X, Y) => SLATEGRASS[patch(X, Y) * 0.65 + grain(X, Y) * 0.35 > 0.55 ? 3 : 2];
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const X = wx + x, Y = wy + y, d = path ? (m ? depth(m, x, y, wx, wy) : 9) : -1; R(g, x, y, 1, 1, d <= 0 ? at(X, Y) : d < 1.3 ? SLATEGRASS[1] : pick4(WORN, 1.4 + (patch(X, Y) - 0.5) * 1.6 + (fine(X, Y) - 0.5) * 1.5)); }
+    const r = rngFrom(hash(`slate${wx},${wy},${path}`));
+    if (path) { if (r() > 0.4) { const x = 5 + ((r() * 5) | 0), y = 5 + ((r() * 5) | 0); R(g, x, y, 2, 1, WORN[3]); R(g, x, y + 1, 2, 1, SLATEGRASS[2]); } return; }
+    for (let i = 2 + ((r() * 3) | 0); i > 0; i--) { const x = 1 + ((r() * 12) | 0), y = 3 + ((r() * 10) | 0), c = SLATEGRASS[r() > 0.3 ? 4 : 3]; R(g, x, y - 1, 1, 2, c); R(g, x + 1, y, 1, 2, SLATEGRASS[1]); R(g, x + 2, y - 2, 1, 3, c); R(g, x, y + 1, 1, 1, SLATEGRASS[1]); R(g, x + 2, y + 1, 1, 1, SLATEGRASS[0]); }
+  }
+
   // Seaside.
   const BRINE = ['#2f7dbb', '#3a8cc8', '#5cabd8', '#96d8e2', '#f4fdf6'], BEACH = ['#c79c6c', '#dcb986', '#efd8a8', '#f8e6c0', '#fff6de'], beachAt = (X, Y) => BEACH[patch(X, Y + 60) * 0.5 + grain(X, Y) * 0.5 > 0.56 ? 3 : 2];
   const GRANITE = ['#5c5878', '#8a859f', '#a9a4b8', '#bbb6c6', '#dedae2'], DECK = ['#4f3f50', '#8a7068', '#a98c78', '#bda28a', '#d8c4a6'];
@@ -829,6 +839,8 @@ window.QT_ART = (() => {
     sewerbed: { id: 51, joins: allBut('sewerbed', 'sewerwater'), paint: paintSewerbed },
     cliffface: { id: 52, joins: allBut('cliffface'), paint: paintCliff },
     specwall: { id: 53, paint: paintSpecwall },
+    slategrass: { id: 54, paint: (g, wx, wy) => paintSlate(g, wx, wy, 0, false) },
+    slategrass2: { id: 55, joins: only('slategrass'), paint: (g, wx, wy, m) => paintSlate(g, wx, wy, m, true) },
     crater: { id: 25, joins: allBut('crater'), also: TURF, paint: paintCrater },
   };
   const kept = new Map();
@@ -1105,7 +1117,7 @@ window.QT_ART = (() => {
     const n = LONG[name] ? slant() : 0;
     return n && c.width !== 32 ? withShadow(c, n) : c;
   }
-  const MOVES = { campfire: 130, candles: 240, cargocar: 620, cabbagecar: 620, onioncar: 620, coach: 700, departures: 850, departuresall: 850, gooseswim: 900, whaleback: 1500, rowboat: 900, trolley: 700, pails: 520, ropelamp: 1300, glowshrooms: 1100, floorcrack: 640, drainpipe: 420, stove: 240, tortoisebox: 1900, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110, hearth: 120, runecouch: 1500, writingdesk: 420, wardline: 300, snarfabed: 380 }; // the ones that move, and how long each picture is up
+  const MOVES = { campfire: 130, candles: 240, cargocar: 620, cabbagecar: 620, onioncar: 620, coach: 700, departures: 850, departuresall: 850, gooseswim: 900, whaleback: 1500, rowboat: 900, trolley: 700, pails: 520, ropelamp: 1300, glowshrooms: 1100, floorcrack: 640, drainpipe: 420, stove: 240, tortoisebox: 1900, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110, hearth: 120, runecouch: 1500, writingdesk: 420, wardline: 300, snarfabed: 380, lensdrawer: 700, radeck: 260 }; // the ones that move, and how long each picture is up
   const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1, cabbageheap: 1, luggage: 1, scales: 1, candyhedge: 1, stump: 1, bollard: 1, lobsterpots: 1, sandbarrels: 1, cavemouth: 1, spoil: 1, mugstall: 1, deckchair: 1, buffer: 1, bufferrope: 1, rowboat: 1, piano: 1, dustsheet: 1 };
   function pose(name, x, y, t) {
     if (name === 'fence') return fences[fenceRun] || art.fence;
@@ -1881,6 +1893,57 @@ window.QT_ART = (() => {
         for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; R(g, Math.round(15.5 + Math.sin(a) * 6.4), Math.round(9.5 - Math.cos(a) * 6.4), 1, 1, i % 3 ? '#a08a9a' : '#3a2a48'); }
         for (let k = 0; k < 6; k++) R(g, 15, 9 - k, 1, 1, '#3a2a48'); for (let k = 0; k < 5; k++) R(g, 16 + k, 10 + (k >> 1), 1, 1, '#3a2a48'); R(g, 15, 9, 2, 2, '#c8503f'); R(g, 10, 18, 12, 1, BRASS[1]); // not quite twenty past anything
       }, [17, 56.2, 15, 1.7]);
+    }
+
+    // ------------------------------------- the next stories: ledgers, a new department, lenses, a sunny beach, a grey meadow
+    {
+      const book = (g, x, y, w, c, i) => { R(g, x, y, w, 3, LEATHER[c]); R(g, x, y, w, 1, mix(LEATHER[c], '#fff0c8', 0.35)); R(g, x + w - 1, y, 1, 3, PAPER[2]); R(g, x + 2, y, 1, 3, BRASS[2]); R(g, x + 4, y + 1, 3, 1, i & 1 ? PAPER[1] : BRASS[3]); };
+      const shade2 = (g, x, y, c) => { for (let i = 0; i < 6; i++) R(g, x + 2 - (i >> 1), y + i, 6 + (i >> 1) * 2, 1, i < 1 ? mix(c, '#ffffff', 0.7) : i < 4 ? mix(c, '#ffffff', 0.35) : c); R(g, x, y + 6, 10, 1, '#ffeeaa'); };
+      sprite('ledgerdesk', 32, 40, (g) => { // the numbers were different yesterday
+        desk(g, 32, 20, 18); [0, 5, 1, 6].forEach((c, i) => book(g, 1 + (i & 1), 22 - i * 3, 11, c, i)); [2, 4].forEach((c, i) => book(g, 20 + (i & 1), 22 - i * 3, 11, c, i + 1)); R(g, 21, 15, 10, 4, PAPER[1]); R(g, 21, 15, 5, 4, PAPER[2]); R(g, 26, 15, 1, 4, PAPER[0]); for (const j of [16, 17]) { R(g, 22, j, 3, 1, '#6a78a4'); R(g, 28, j, 2, 1, '#6a78a4'); }
+        R(g, 15, 8, 2, 12, BRASS[2]); R(g, 16, 8, 1, 12, BRASS[1]); R(g, 13, 20, 6, 1, BRASS[1]); shade2(g, 11, 2, '#3f9470');
+        R(g, 10, 20, 11, 7, PAPER[2]); for (const j of [21, 23, 25]) { R(g, 12, j, 4, 1, '#6a78a4'); R(g, 17, j, 2, 1, j === 23 ? '#c8503f' : '#6a78a4'); } // one page, held flat
+        R(g, 9, 19, 13, 1, '#d8f4f8'); R(g, 9, 27, 13, 1, '#7ab0c4'); R(g, 9, 19, 1, 9, '#d8f4f8'); R(g, 21, 19, 1, 9, '#7ab0c4'); g.globalAlpha = 0.3; R(g, 10, 20, 11, 7, '#a8e0f0'); g.globalAlpha = 0.8; for (let k = 0; k < 5; k++) R(g, 12 + k, 25 - k, 2, 1, '#ffffff'); g.globalAlpha = 1; // under a sheet of glass
+      }, [17, 38.4, 15, 1.6]);
+      const plain = (g, y) => { const P = ['#9a7458', '#c49a70', '#dcb688', '#f4d8a8']; R(g, 0, y, 32, 7, P[2]); R(g, 0, y, 32, 1, P[3]); R(g, 0, y + 6, 32, 1, P[0]); R(g, 4, y + 3, 9, 1, P[1]); R(g, 19, y + 4, 8, 1, P[1]); R(g, 1, y + 7, 30, 11, P[1]); R(g, 1, y + 7, 30, 1, P[0]); for (const [x, w] of [[3, 8], [21, 8]]) for (const j of [9, 13]) { R(g, x, y + j, w, 3, P[2]); R(g, x, y + j, w, 1, P[3]); R(g, x + 3, y + j + 1, 2, 1, BRASS[1]); } R(g, 12, y + 8, 8, 9, P[0]); R(g, 13, y + 9, 7, 8, '#7a5a48'); R(g, 1, y + 17, 30, 1, P[0]); }; // so new that it still smells of the shop
+      sprite('emptydesk', 32, 34, (g) => { plain(g, 14); const L = ['#a8968e', '#d2c2ae', '#efe4cf', '#fffaf0']; for (const [y, x, w] of [[15, 9, 15], [12, 10, 13]]) { R(g, x, y, w, 3, L[2]); R(g, x + 1, y, w - 2, 1, L[3]); R(g, x + 1, y + 2, w - 1, 1, L[1]); R(g, x + w - 4, y, 1, 3, '#7fa6cc'); g.clearRect(x, y === 12 ? y : -9, 1, 1); } }, [17, 32.4, 15, 1.6]);
+      sprite('deptdesk', 32, 40, (g) => { // a department
+        plain(g, 20); R(g, 5, 9, 2, 12, BRASS[2]); R(g, 6, 9, 1, 12, BRASS[1]); R(g, 3, 21, 6, 1, BRASS[1]); shade2(g, 1, 3, '#d87a4a');
+        R(g, 12, 16, 11, 5, BRASS[1]); R(g, 12, 16, 11, 1, BRASS[3]); R(g, 13, 17, 9, 3, BRASS[2]); R(g, 14, 18, 7, 1, '#5a3048'); R(g, 11, 21, 13, 1, BRASS[0]); // whose it is
+        R(g, 26, 18, 4, 5, '#2f6fd0'); R(g, 26, 18, 1, 5, '#5fb4ff'); R(g, 26, 17, 4, 1, '#c8e4f4'); R(g, 27, 15, 2, 2, '#c8e4f4'); for (let k = 0; k < 8; k++) { R(g, 28 + (k >> 2), 16 - k, 1, 1, '#b4c0d8'); if (k > 2) R(g, 27 + (k >> 2), 16 - k, 1, 1, '#ffffff'); }
+        R(g, 11, 23, 8, 3, PAPER[2]); R(g, 11, 25, 8, 1, PAPER[0]); R(g, 12, 23, 5, 1, '#6a78a4');
+      }, [17, 38.4, 15, 1.6]);
+      const lens = (g, x, y, q, gl) => { blob(g, x, y, q, q, (i, j, k) => (k > 0.62 ? BRASS[i + j < x + y ? 3 : 1] : i + j < x + y - q * 0.5 ? '#f2fdff' : i + j > x + y + q * 0.6 ? '#7ab4d0' : '#b4e4f2')); if (gl) { R(g, Math.round(x - q * 0.3), Math.round(y - q * 0.3) - 1, 1, 3, '#ffffff'); R(g, Math.round(x - q * 0.3) - 1, Math.round(y - q * 0.3), 3, 1, '#ffffff'); } };
+      moving('lensdrawer', 6, 22, 46, (g, f) => { // each in its own dent in the velvet
+        R(g, 3, 1, 16, 43, T[1]); R(g, 2, 0, 18, 3, T[2]); R(g, 2, 0, 18, 1, T[3]); R(g, 3, 3, 1, 41, T[2]); R(g, 18, 3, 1, 41, T[0]); R(g, 2, 42, 18, 2, T[0]);
+        for (const y of [4, 9, 14, 30, 36]) { R(g, 5, y, 12, 4, T[2]); R(g, 5, y, 12, 1, T[3]); R(g, 5, y + 3, 12, 1, T[0]); R(g, 9, y + 1, 4, 1, BRASS[2]); R(g, 9, y + 2, 4, 1, BRASS[0]); }
+        R(g, 5, 19, 12, 2, '#1c1028'); R(g, 1, 20, 20, 8, T[2]); R(g, 1, 20, 20, 1, T[3]); R(g, 2, 21, 18, 5, '#5a2a6a'); R(g, 2, 21, 18, 1, '#3a1a48'); R(g, 1, 26, 20, 3, T[2]); R(g, 1, 26, 20, 1, T[3]); R(g, 1, 28, 20, 1, T[0]); R(g, 9, 27, 4, 1, BRASS[2]);
+        [4.5, 9, 13.5, 18].forEach((x, i) => lens(g, Math.min(x, 17.6), 23.4, 2, i === f)); R(g, 2, 29, 18, 1, '#2a1626');
+      }, [12, 43.8, 9, 1.6]);
+      sprite('lensrig', 32, 34, (g) => { // light goes in at one end
+        for (const x of [1, 28]) { post(g, x, 4, 3, 26); R(g, x - (x < 9 ? 1 : 0), 29, 4, 2, T[1]); R(g, x - (x < 9 ? 1 : 0), 29, 4, 1, T[3]); } wood(g, 0, 3, 32, 3); wood(g, 2, 22, 28, 3); for (const x of [1, 29]) R(g, x + (x > 9 ? 1 : 0), 1, 1, 2, BRASS[2]);
+        for (const x of [8, 16, 24]) { R(g, x - 1, 6, 1, 4, BRASS[1]); R(g, x - 1, 18, 1, 4, BRASS[1]); lens(g, x - 0.5, 13.5, 4.2, false); R(g, x - 3, 11, 2, 1, '#ffffff'); R(g, x - 3, 11, 1, 2, '#ffffff'); }
+      }, [17, 31, 14.6, 1.7]);
+      moving('radeck', 4, 32, 40, (g, f) => { // the sun, on his day off
+        const F = ['#a05a20', '#dc9428', '#ffc83c', '#fff0a0'], K = ['#a8642c', '#d08a3c', '#ecae54', '#ffd888'], B = ['#b8541e', '#ee8c2a', '#ffb23c'], S = ['#e0605a', '#fff4e0'];
+        for (let i = 0; i < 27; i++) { const x = 3 + i, y = i < 14 ? 29 : 29 - Math.round((i - 14) * 1.25); R(g, x, y, 1, 5, S[(i >> 1) & 1]); R(g, x, y + 4, 1, 1, mix(S[(i >> 1) & 1], '#7a3058', 0.35)); } R(g, 2, 33, 26, 2, T[2]); R(g, 2, 33, 26, 1, T[3]); for (const [x, h] of [[4, 4], [24, 4]]) { R(g, x, 34, 2, h, T[1]); R(g, x, 34, 1, h, T[3]); } for (let k = 0; k < 9; k++) R(g, 28, 24 + k, 2, 1, T[1]); // a deckchair, let right back
+        for (let i = 0; i < 9; i++) { R(g, 4 + i, 26 + (i < 2 ? -1 : 0), 1, i < 2 ? 4 : 3, i < 1 ? K[3] : K[2]); } R(g, 5, 28, 8, 1, K[1]); R(g, 3, 24, 2, 3, K[3]); // his feet up
+        for (let i = 0; i < 8; i++) R(g, 12 + i, 25 - (i >> 2), 1, 5, i % 3 ? '#fffaf0' : '#e2d4c4'); R(g, 13, 25, 7, 1, '#2f7fd0'); // linen
+        for (let i = 0; i < 8; i++) { const x = 18 + i, y = 24 - i; R(g, x, y - 2, 3, 6, K[i > 5 ? 1 : 2]); R(g, x, y - 2, 1, 1, K[3]); } R(g, 20, 15, 7, 2, F[2]); R(g, 21, 17, 6, 1, '#2f7fd0'); R(g, 21, 18, 5, 1, '#d8404a'); // the collar
+        blob(g, 23, 10, 5.4, 5.2, (x, y) => (x + y < 30 ? F[3] : x + y > 36 ? F[1] : F[2])); for (const [x, y] of [[26, 14], [28, 12], [25, 16], [22, 15], [27, 9]]) { R(g, x, y, 2, 1, F[1]); R(g, x, y - 1, 1, 1, F[3]); } R(g, 28, 13, 2, 3, F[1]);
+        R(g, 15, 9, 4, 2, B[2]); R(g, 14, 10, 4, 2, B[1]); R(g, 14, 12, 1, 2, B[0]); R(g, 17, 11, 2, 1, B[0]); R(g, 20, 8, 2, 2, '#3a2034'); R(g, 20, 8, 1, 1, '#ffffff'); R(g, 19, 6, 4, 1, F[0]); // an eagle, from the neck up
+        for (let i = 0; i < 6; i++) R(g, 13 + i, 20 + (i >> 2), 1, 2, K[2]); R(g, 12, 19, 2, 3, K[3]); // an arm out, and what is at the end of it
+        R(g, 8, 17, 5, 5, '#ff9a5c'); R(g, 8, 17, 5, 1, '#ffe08a'); R(g, 8, 17, 1, 5, '#ffd0a0'); R(g, 9, 22, 3, 1, '#e0604a'); R(g, 11, 13, 1, 4, '#fff4e0'); R(g, 6, 14, 5, 1, '#e85a8a'); R(g, 7, 13, 3, 1, '#ff9ab8'); R(g, 8, 15, 1, 2, '#c08c58');
+      }, [16, 37.6, 14, 1.8]);
+      vary.radeck.forEach((c, f) => { const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-over'; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + f * Math.PI / 24, long = (i + f) & 1 ? 12 : 10; for (let r = 7; r < long; r++) R(g, Math.round(22.5 + Math.cos(a) * r), Math.round(10.5 + Math.sin(a) * r), 1, 1, r > 9 ? 'rgba(255,214,106,.5)' : 'rgba(255,226,138,.85)'); } blob(g, 22.5, 10.5, 9, 9, (x, y, k) => (k > 0.72 ? 'rgba(255,226,138,.55)' : 'rgba(255,246,204,.85)')); g.globalCompositeOperation = 'source-over'; });
+      // Where the Red Lady is. Nothing else lives there.
+      vary.slatestone = [[[8, 9, 6, 5.6], [13, 12, 3.4, 2.8]], [[9, 11, 6.6, 3.8]], [[7, 8, 3.8, 6.6], [12, 12, 4, 3]]].map((bits, n) => [sprite('', 18, 18, (g) => { for (const [x, y, a, b] of bits) blob(g, x, y, a, b, (i, j) => { const v = (i - x) / a * 0.8 + (j - y) / b; return y + b > 15.6 && j > 15 ? null : pick4(SLATEROCK, 2.4 - v * 1.5 + ((j + (i >> 2) + n) % 4 === 0 ? -0.7 : 0)); }); }, [9.5, 15, 7.6, 1.8])]);
+      art.slatestone = vary.slatestone[0][0];
+      vary.slatereeds = [0, 1, 2].map((n) => { // thin, and a long way apart, and all leaning the same way
+        const draw = (blow) => { const c = cvs(22, 28), g = c.getContext('2d'); for (const [x, tall] of [[[5, 13], [8, 19], [10, 11], [12, 16], [15, 9]], [[6, 17], [9, 10], [11, 20], [14, 12]], [[4, 9], [7, 15], [11, 12], [13, 18], [16, 11]]][n]) { let X = x; for (let k = 0; k < tall; k++) { const u = k / tall; X = Math.round(x + (2.2 + blow) * u * u); R(g, X, 25 - k, 1, 1, u < 0.25 ? SLATEROCK[0] : u < 0.6 ? SLATEROCK[1] : SLATEGRASS[4]); } R(g, X, 23 - tall, 2, 3, '#dfe4ea'); R(g, X + 1, 25 - tall, 1, 2, '#aab4c0'); R(g, X + 2, 24 - tall, 1, 2, '#c4ccd6'); R(g, x + 1, 22, 1, 3, SLATEROCK[1]); R(g, x + 2, 21, 1, 2, SLATEGRASS[4]); } return pool(c, 11, 25.4, 6.5, 1.3); };
+        return [draw(0), draw(1.3)];
+      });
+      art.slatereeds = vary.slatereeds[0][0];
     }
 
     // the clinic
@@ -2817,9 +2880,10 @@ window.QT_ART = (() => {
     if (sp.fig) dm.w = sp.fig[0];
     const side = dir === 1 || dir === 2, flip = dir === 2;
     const K = tones(sp.skin), H = tones(sp.cut === 'bald' ? mix(sp.skin, '#fff0dc', 0.18) : sp.hair), T = tones(sp.top), deep = sp.face && dim(sp.skin), Q = sp.cut === 'rows' ? tones(mix(sp.skin, sp.hair, 0.35)) : sp.cut === 'crest' ? tones(mix(sp.skin, sp.hair, 0.14)) : H, bare = sp.tattoo ? mix(sp.skin, '#1c1420', 0.5) : null, L = tones(bare || (sp.hooves ? mix(sp.hair, '#c08a5c', 0.25) : sp.legs)), boot = sp.hunch ? sp.skin : bare ? '#9a9aa8' : sp.hooves ? '#3a2834' : mix(sp.legs, '#5b2f2a', 0.62);
-    const SL = sp.club || sp.hunch || sp.vest ? K : sp.coat ? ['#a7b0c8', '#ccd4e2', '#e9edf4', '#ffffff'] : bare ? tones(mix(sp.skin, '#1c1420', 0.25)) : T; // what the arms are in: sleeves, or nothing
+    const SL = sp.club || sp.hunch || sp.vest || sp.dress ? K : sp.coat ? ['#a7b0c8', '#ccd4e2', '#e9edf4', '#ffffff'] : bare ? tones(mix(sp.skin, '#1c1420', 0.25)) : T; // what the arms are in: sleeves, or nothing
     const pal = { S: K[2], s: K[1], c: mix(sp.skin, '#ff6f7c', deep ? 0.2 : 0.42), H: Q[2], h: Q[1], i: Q[3], E: deep ? '#1c1020' : '#3a2440' };
     if (shut) pal.E = K[1];
+    if (sp.unseen) { pal.E = pal.S = pal.c = mix(sp.skin, '#4a1030', 0.26); pal.s = mix(sp.skin, '#4a1030', 0.42); } // her face is her own business
     const foot = oy + 23, dip = f ? 1 : 0;                      // the body drops a pixel into each stride
     const ly = foot - dm.leg, by = ly - dm.body + dip, hy = by - 9 + (sp.hunch ? 3 : 0), hx = ox + 3 + (sp.hunch && side ? (flip ? -3 : 3) : 0);
     const bw = side ? (sp.fig ? sp.fig[1] : Math.max(5, dm.w - 2)) : dm.w, bx = ox + 8 - (bw >> 1);
@@ -2882,6 +2946,8 @@ window.QT_ART = (() => {
       const sw = (f === 1 ? -2 : f === 2 ? 2 : 0) * (flip ? -1 : 1), c = ox + 7;
       for (let j = 1; j < an + 1; j++) R(g, c + Math.round((sw * j) / an), by + j, 2, 1, j === an ? K[2] : SL[j === 1 ? 2 : 1]);
     }
+    if (sp.waistcoat) { const W = tones(sp.waistcoat); if (side) { bp(bw - 2, 1, 2, dm.body - 2, W[2]); bp(bw - 1, 3, 1, 1, '#ffe08a'); } else if (!dir) { R(g, ox + 6, by, 4, dm.body - 1, W[2]); R(g, ox + 6, by, 1, dm.body - 1, W[3]); R(g, ox + 7, by, 2, 2, '#fff8ea'); R(g, ox + 8, by + 3, 2, 1, '#ffe08a'); } } // and a watch on a chain
+    if (sp.dress) { const w = bw + 4, x = ox + 8 - (w >> 1); R(g, bx, by + dm.body - 3, bw, 1, T[0]); R(g, x + 1, ly - 2, w - 2, 1, T[2]); R(g, x, ly - 1, w, 2, T[2]); R(g, x, ly - 1, 2, 2, T[3]); R(g, x + w - 2, ly - 1, 2, 2, T[1]); R(g, x + 4, ly - 1, 1, 2, T[1]); } // short, and it swings
     if (sp.pin) for (let i = 1; i < bw; i += 2) R(g, bx + i, by + 1, 1, dm.body - 2, T[3]); // pinstripes
     if (sp.tie && dir !== 3) { const C = tones(sp.tie); if (side) bp(bw - 1, 0, 1, dm.body - 1, C[2]); else { R(g, ox + 7, by, 2, 1, C[3]); R(g, ox + 7, by + 1, 2, dm.body - 2, C[2]); R(g, ox + 8, by + 1, 1, dm.body - 2, C[1]); } }
     if (sp.bow && dir !== 3) { const C = tones(sp.bow); if (side) bp(bw - 2, 0, 2, 2, C[2]); else { R(g, ox + 5, by, 2, 2, C[3]); R(g, ox + 9, by, 2, 2, C[1]); R(g, ox + 7, by, 2, 2, C[2]); R(g, ox + 7, by + 1, 2, 1, C[0]); } }
@@ -2926,7 +2992,17 @@ window.QT_ART = (() => {
       rows.forEach(([i, w], j) => { const o = j < 2 ? bend * 2 : j < 4 ? bend : 0; hp(i + o, j - 6, w, 1, B[2]); hp(i + o, j - 6, Math.max(1, w >> 2), 1, B[3]); hp(i + o + w - 1, j - 6, 1, 1, B[1]); });
       hp(1, 1, 8, 1, '#e2b04a'); hp(-2, 2, 14, 2, B[2]); hp(-1, 2, 8, 1, B[3]); hp(-1, 4, 12, 1, B[0]);
     }
-    if (sp.hat === 'fedora') fedora(sp, (i, j, w, n, c) => hp(i, j - 1, w, n, c));
+    if (sp.moustache && dir !== 3) { const M = tones(sp.moustache); if (side) { hp(6, 8, 4, 1, M[2]); hp(5, 7, 1, 1, M[2]); hp(10, 7, 1, 1, M[3]); } else { hp(2, 8, 3, 1, M[2]); hp(5, 8, 3, 1, M[1]); hp(1, 7, 1, 1, M[3]); hp(8, 7, 1, 1, M[1]); hp(2, 6, 1, 1, M[2]); hp(7, 6, 1, 1, M[1]); } } // coiled at both ends
+    if (sp.monocle && dir !== 3) { const G = '#ffd45a'; if (side) { hp(7, 5, 2, 1, G); hp(6, 6, 1, 1, G); hp(9, 6, 1, 2, G); hp(6, 8, 1, 3, '#c98a34'); } else { hp(6, 5, 2, 1, G); hp(5, 6, 1, 2, G); hp(8, 6, 1, 1, G); hp(9, 8, 1, 2, '#c98a34'); } }
+    if (sp.dent && dir !== 3) { const at = side ? 7 : 1; hp(at, 3, 2, 2, K[2]); hp(at, 3, 2, 1, K[0]); hp(at + 1, 4, 1, 1, K[1]); } // where the brick was
+    if (sp.cheeks && dir !== 3) { const C = mix(sp.skin, '#ff6f7c', 0.45); if (side) { hp(6, 7, 4, 2, K[2]); hp(7, 7, 3, 2, C); hp(10, 7, 1, 2, K[2]); } else { hp(-1, 7, 3, 2, K[3]); hp(8, 7, 3, 2, K[2]); hp(0, 8, 2, 1, C); hp(8, 8, 2, 1, C); } } // packed
+    if (sp.hat === 'bowler') { const B = tones(sp.hatCol || '#4a4258'); hp(2, -3, 6, 1, B[2]); hp(1, -2, 8, 4, B[2]); hp(2, -3, 3, 1, B[3]); hp(1, -2, 2, 2, B[3]); hp(8, -2, 1, 4, B[1]); hp(1, 1, 8, 1, sp.band || '#a83a52'); hp(-1, 2, 12, 1, B[3]); hp(-1, 3, 12, 1, B[1]); hp(-2, 1, 1, 1, B[2]); hp(11, 1, 1, 1, B[1]); }
+    if (sp.hat === 'wide') { // a point that has thought better of it, and a brim you could shelter under
+      const B = tones(sp.hatCol), way = side ? -1 : 1; for (let j = 0; j < 9; j++) { const w = 2 + Math.round(j * 0.75), i = 5 - (w >> 1) + (j < 5 ? way * Math.round((5 - j) * 0.8) : 0); hp(i, j - 8, w, 1, B[2]); hp(i, j - 8, Math.max(1, w >> 2), 1, B[3]); hp(i + w - 1, j - 8, 1, 1, B[1]); }
+      hp(1, 1, 8, 1, B[0]); hp(-4, 2, 18, 1, B[2]); hp(-3, 2, 10, 1, B[3]); hp(-3, 3, 16, 1, B[1]); hp(0, 4, 10, 1, '#4a1030');
+      if (sp.bauble) { const i = 5 + way * 5; hp(i, -8, 1, 2, '#8f93b0'); hp(i - 1, -6, 3, 3, '#c4c9de'); hp(i - 1, -6, 2, 1, '#ffffff'); hp(i + 1, -4, 1, 1, '#8f93b0'); }
+    }
+    if (sp.hat === 'fedora') fedora(sp, (i, j, w, n, c) => hp(i + (sp.askew ? 2 : 0), j - 1 - (sp.askew ? 1 : 0) + (sp.askew && i + w > 9 && w < 9 ? 1 : 0), w, n, c));
     if (sp.hat === 'straw') {
       const B = PAL.thatch;
       hp(1, -2, 8, 5, B[3]); hp(2, -3, 6, 1, B[4]); hp(1, -2, 2, 3, B[4]); hp(8, -1, 1, 3, B[2]); hp(1, 1, 8, 1, '#c8584a');
@@ -3002,8 +3078,10 @@ window.QT_ART = (() => {
     blob(g, 24, 10, 13, 10, (x, y, k) => (y > 14 ? null : x > 22 && x < 26 && y < 4 ? null : pick4(H, 2.7 - ((x - 14) / 20) * 1.6))); R(g, 11, 12, 26, 3, '#2a2030'); R(g, 11, 12, 26, 1, '#4c3c54'); blob(g, 24, 16.5, 21, 2.8, (x, y) => (y > 17 ? H[0] : x < 22 ? H[3] : H[2])); // the hat
     return selout(one);
   }
+  const codexed = new Map();
   /** A 48 by 48 bust. mood: 'calm', 'pleased' or 'cross'. shut: eyes closed, for a blink. */
   function portrait(sp, mood = 'calm', shut = false) {
+    if (sp.codex) { if (!codexed.has(sp.codex)) codexed.set(sp.codex, codexFace(sp.codex)); if (codexed.get(sp.codex)) return codexed.get(sp.codex); } // the face that the Codex has for them
     const turn = sp.eyes === 'changing' && !still ? Math.floor(performance.now() / 1300) % 6 : 0, key = JSON.stringify(sp) + mood + shut + turn;
     const kept = sp.face ? triedFaces : faces;
     if (kept.has(key)) return kept.get(key);
@@ -3251,7 +3329,7 @@ window.QT_ART = (() => {
   function codexFace(name) { return Object.prototype.hasOwnProperty.call(CODEXFACES, name) ? CODEXFACES[name]() : null; }
 
   // ================================================================ scenes
-  const WETS = { road: 1, cobble: 1, cobble2: 1, brick: 1, rlstreet: 1, yard: 1, quadstone: 1, plug: 1, crater: 1, platform: 1, quay: 1 }, SNOWS = { ...TURF, road: 0.55, cobble: 0.7, cobble2: 0.55, brick: 0.6, rlstreet: 0.6, yard: 0.8, quadstone: 0.65, plug: 0.5, crater: 0.5, track: 0.45, crops: 0.5, cabbages: 0.4, onions: 0.45, platform: 0.65, wheat: 0.5, bridge: 0.7, candymoss: 0.9, candymoss2: 0.8, sand: 0.55, quay: 0.65, jetty: 0.6 };
+  const WETS = { road: 1, cobble: 1, cobble2: 1, brick: 1, rlstreet: 1, yard: 1, quadstone: 1, plug: 1, crater: 1, platform: 1, quay: 1 }, SNOWS = { ...TURF, road: 0.55, cobble: 0.7, cobble2: 0.55, brick: 0.6, rlstreet: 0.6, yard: 0.8, quadstone: 0.65, plug: 0.5, crater: 0.5, track: 0.45, crops: 0.5, cabbages: 0.4, onions: 0.45, platform: 0.65, wheat: 0.5, bridge: 0.7, candymoss: 0.9, candymoss2: 0.8, sand: 0.55, quay: 0.65, jetty: 0.6, slategrass: 1, slategrass2: 0.7 };
   for (const k in TURF) SNOWS[k] = 1;
   const drifts = new Map(), pools = new Map();
   /** What the weather leaves on the ground: puddles with rings in them, rings on open water, or snow. All of it runs on from cell to cell. */
