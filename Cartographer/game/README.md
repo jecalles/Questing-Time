@@ -31,6 +31,7 @@ There is no build step and nothing to install. These files make the page:
 | `arena.js` | The rules of any fight for two to four people: the mixed one, in Fillibus's arena, and the enemies in `sides` in `world.js`, wherever their fights are. How hard they are is the numbers near the top, and `tough` for one enemy. Checked by `tools/check-arena.mjs`, which also says how often people win | When it's too hard or too easy |
 | `table.js` | The rules of the Feast Week table on Bill's block, for one to six. The foods, and how hard each one is, are near the top. Checked by `tools/check-table.mjs`, which also says how often a plate gets sent | When it's too hard or too easy |
 | `company.js` | Setting out together: who is with whom, and what time it is for them. Nobody is in charge of it. Checked by `tools/check-company.mjs` | Rarely |
+| `trade.js` | Two players swapping things, so that nothing can be lost, and which picture card is in a packet of sweets. Nobody is in charge of it. The cards themselves are `cards` in `world.js`. Checked by `tools/check-trade.mjs`, which also says how many packets a full set takes | Rarely |
 | `step.js` | Doing something together, a round at a time: who is in it, who has chosen, and what everybody agrees happened. Nobody is in charge of it. `arena.js`, `haul.js` and `greater.js` are all played on it | Rarely |
 | `haul.js` | Carrying the piano: what goes wrong, and what it costs. The way there, and all of its words, are `haul` in `world.js`. Checked by `tools/check-haul.mjs`, which also says how much of the piano gets there | When it's too hard or too easy |
 | `rune.js` | The shapes of the runes you draw, and how well one was drawn: worth up to three on the roll. The arrow keys can do as well as a hand, and nobody has to draw. Checked by `tools/check-rune.mjs` | Rarely |
@@ -215,6 +216,14 @@ the job has to change: whoever has the job gets its `win` or `lose`, and somebod
 only came to help gets `thanks`. To let people fight something else together, add it to
 `sides`, and to the end of `JOINT` in `engine.js`.
 
+### Trading
+
+Two players who are next to each other can swap things: "Trade" is in the menu you get
+from facing somebody. Only `gear`, `weapon`, `candy` and `card` can change hands (`TRADED`
+in `engine.js`), so give a new item one of those kinds only if it can be spared. Things
+for a job, keepsakes and friends can't be traded. The service passes offers on and keeps
+nothing, so it can't stop somebody who sets out to cheat.
+
 ### Magic
 
 `magic` in `world.js` has the words for the six small spells. To give somebody, or
@@ -283,7 +292,8 @@ decides who counts as new). Nothing is
 shared but where you are, how you look, the name you typed, the last emote, what
 you last said, your last kick if you are playing with the bean bag (`bag.js`), what
 you have chosen if you are doing something together, such as a fight (`step.js`), and what is on the
-plate if you are sitting at the Feast Week table (`table.js`).
+plate if you are sitting at the Feast Week table (`table.js`), and what you're
+offering if you are trading (`trade.js`).
 In the Claude artifact the page's own room does it. Anywhere else it is
 `api/here.mjs`, which `tools/serve.mjs` also runs, so two windows on a local copy
 can meet. If neither answers, the game is for one. How it was decided is

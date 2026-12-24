@@ -58,6 +58,12 @@ same(clean({ ...me, f: plate }).f, plate, 'an honest plate');
 same(clean({ ...me, f: [...plate.slice(0, 10), Array(900).fill(3)] }).f[10].length, 40, 'a plate that is far too high');
 for (const f of ['x', [], plate.slice(1), Array(11).fill(1)]) same(clean({ ...me, f }).f, undefined, 'a plate that is not one');
 
+// What somebody would swap: whole numbers, and the names of at most eight things.
+const swap = [5, 77, 123456789, 9, 1, 250, ['stick', 'cardgoose']];
+same(clean({ ...me, s: swap }).s, swap, 'an honest offer');
+same(clean({ ...me, s: [5, 'x', 1.5, 1e12, -1, 0, ['<b>', 7, 'stick', ...Array(900).fill('map')]] }).s, [5, 0, 0, 0, 0, 0, ['stick', ...Array(5).fill('map')]], 'an offer of nonsense');
+for (const s of ['x', [], [1, 2, 3], Array(7).fill(1)]) same(clean({ ...me, s }).s, undefined, 'an offer that is not one');
+
 // Two on one map and one on another.
 const ask = async (k, p, extra = {}) => { const r = await POST(new Request('http://x/api/here', { method: 'POST', body: JSON.stringify({ id: String(k).repeat(24), p, ...extra }), headers: { host: 'x' } })); return { status: r.status, ...(await r.json()) }; };
 await ask(1, { ...me, w: [[7, 'can you hear me']], t: 1 });

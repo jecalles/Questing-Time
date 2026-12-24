@@ -143,6 +143,9 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
   Frisk, and what the porters' book says. Nobody in the game knows who came that
   night, and the game says so. What Penny says is a draft.
 - The shapes of the three runes, and what each one does: light, mending and a ward.
+- Minnow, the picture cards ("Twelve Things Seen from the Train", and a thirteenth), and
+  a card in every packet of the General Store's boiled sweets. The sweets are from the
+  game as well.
 
 ## Rulings the game had to make
 

@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, LENS = window.QT_LENS, MAGIC = window.QT_MAGIC, RUNE = window.QT_RUNE, COMPANY = window.QT_COMPANY, STEP = window.QT_STEP, HAUL = window.QT_HAUL, GREATER = window.QT_GREATER;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, LENS = window.QT_LENS, MAGIC = window.QT_MAGIC, RUNE = window.QT_RUNE, COMPANY = window.QT_COMPANY, STEP = window.QT_STEP, HAUL = window.QT_HAUL, GREATER = window.QT_GREATER, TRADE = window.QT_TRADE;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   /** The dark, until art.js has its own: flat, with plain round holes in it. */
@@ -506,7 +506,7 @@
     else notes.push({ text, at, up: 0 });
   }
   function showNotes(dt) {
-    const el = $('#toast'), hide = mode === 'title' || mode === 'map' || !!chatting || !!pen || $('#veil').classList.contains('on');
+    const el = $('#toast'), hide = mode === 'title' || mode === 'map' || !!chatting || !!pen || !!deal || $('#veil').classList.contains('on');
     if (mode === 'title') notes = [];
     const n = hide ? null : notes[0];
     if (n && n === noteUp && n.shown === n.text) {
@@ -794,6 +794,14 @@
     reach(id, stage) { if (S.quests[id] > 0 && S.quests[id] < stage) S.quests[id] = stage; },
     take(id) { S.items[id] = Math.max(0, (S.items[id] || 0) - 1); },
     has: (id) => has(id),
+    cards: () => cardsNow(),
+    /** Minnow has three of your spares, from whatever you have most of, and you have one that you lacked. */
+    swapCards() {
+      const c = cardsNow(), title = (id) => W.cards.set.find((q) => q.id === id).name, gave = [];
+      for (let i = 0; i < 3; i++) { const id = cardsNow().spare.sort((a, b) => S.items[b] - S.items[a])[0]; S.items[id] -= 1; gave.push(title(id)); }
+      const got = c.missing[Math.floor(Math.random() * c.missing.length)]; S.items[got] = 1; SND.fx('take'); save();
+      return { gave, got: title(got), left: c.missing.length - 1 };
+    },
     /** Something that did you good. */
     token(why) { S.tokens += 1; refreshHud(); SND.fx('token'); toast(`${why} You feel more determined: you have a new Determination Token.`); },
     /** Your light rune is still burning. */
@@ -1020,7 +1028,7 @@
       }
       if (st.menu) {
         for (;;) {
-          const pick = await choose(withMending(st.menu, npc).filter((o) => !o.if || o.if(S)));
+          const pick = await choose(withMending(st.menu, npc).filter((o) => !o.if || o.if(S, api)));
           await run(pick.then, npc);
           if (pick.leave) break;
           dlgText.textContent = '…';
@@ -1656,7 +1664,7 @@
   // ---------------------------------------------------------------- shop
   async function shop(id) {
     const sh = W.shops[id];
-    let off = false, tried = false;
+    let off = false, tried = false, card = null; // the card from the last packet
     for (;;) {
       const act = await openPanel('shop', (el, done, onClose) => {
         onClose(() => done());
@@ -1665,6 +1673,14 @@
           el.replaceChildren(topbar(sh.name, done), h('p', { class: 'kicker', text: `You have ${coin(S.copper)}.${word}` }));
           for (const it of sh.stock) {
             const item = W.items[it], price = off && it === sh.haggle ? item.price / 2 : item.price;
+            if (item.kind === 'packet') {
+              el.append(h('div', { class: 'row' }, h('div', {}, h('strong', { text: item.name }), h('p', { text: item.text }), h('p', { text: `You've got ${cardsNow().have} of the 12 cards.` })), h('button', { type: 'button', 'data-k': it, disabled: S.copper < price, text: coin(price), onclick: () => {
+                if (!api.pay(price)) return;
+                const id = cardsNow().all[TRADE.packet(S.seed || 1, 12)]; card = { id, fresh: !has(id) }; SND.fx(card.fresh ? 'take' : 'coin'); S.items[id] = (S.items[id] || 0) + 1; save(); draw(); (el.querySelector(`[data-k="${it}"]:not([disabled])`) || el.querySelector('.shut')).focus({ preventScroll: true });
+              } })));
+              if (card) el.append(h('div', { class: 'row found', role: 'status' }, picture(card.id), h('div', {}, h('strong', { text: `You got ${nameOf(card.id).replace('Card', 'card')}` }), h('p', { text: W.items[card.id].text }), h('p', { text: card.fresh ? 'You didn\'t have this one.' : `You've got ${S.items[card.id]} of these now, so you can swap one.` }))));
+              continue;
+            }
             el.append(h('div', { class: 'row' }, h('div', {}, h('strong', { text: item.name }), h('p', { text: item.text })),
               has(it) ? h('span', { class: 'own', text: 'Owned' })
                 : h('button', { type: 'button', disabled: S.copper < price, text: coin(price), onclick: () => { if (api.pay(price)) { SND.fx('coin'); api.give(it); save(); draw(); refocus(); } } })));
@@ -1708,7 +1724,7 @@
       ['M', 'Your map, once you\'ve bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help. Once you can do magic, G is the Magic page.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map. If you\'ve set out with somebody, it also takes you to them.'], ['T', 'Talk to another player who\'s next to you. You type, and it shows over your head.'],
     ].flatMap(([k, t]) => [h('dt', { text: k }), h('dd', { text: t })])),
     h('p', { text: 'On a phone, the arrows walk, A is yes and B is the Sheet.' }),
-    h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and press Space to wave at them, to say something, or to set out together. Then you share a clock, and you can go wherever they go. Up to six of you can keep a bean bag up together: ask Posy or Bess, by the stalls in the square.' }),
+    h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and press Space to wave at them, to say something, to trade, or to set out together. If you set out together, you share a clock, and you can go wherever they go. Up to six of you can keep a bean bag up together: ask Posy or Bess, by the stalls in the square.' }),
   ];
   /** Who is behind it, as Ash asked for it to be put. */
   const credits = () => [
@@ -1744,7 +1760,7 @@
         h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet danger', text: 'Start over with a new adventurer', onclick: () => { save(); done('restart'); } })),
       ];
       const bag = () => {
-        const ids = Object.keys(S.items).filter(has), now2 = (v) => (typeof v === 'function' ? v(S) : v);
+        const cards = cardsNow(), thirteen = W.cards.set[12].id, ids = Object.keys(S.items).filter((id) => has(id) && !W.items[id].card), now2 = (v) => (typeof v === 'function' ? v(S) : v);
         return [h('h2', { text: 'Bag' }), ...ids.map((id) => {
           const it = W.items[id];
           const row = h('div', { class: 'row' }, h('div', {}, h('strong', { text: `${now2(it.name)}${S.items[id] > 1 ? ' ×' + S.items[id] : ''}` }), h('p', { text: now2(it.text) })));
@@ -1755,7 +1771,9 @@
             save(); draw(); refocus();
           } }));
           return row;
-        }), ids.length ? null : h('p', { text: 'Empty.' }),
+        }), ids.length || cards.have ? null : h('p', { text: 'Empty.' }),
+        ...(cards.have || has(thirteen) ? [h('h3', { text: `${W.cards.name}: ${cards.have} of 12` }), h('ul', { class: 'album' }, W.cards.set.map((c, i) => (has(c.id) ? h('li', { title: c.text }, picture(c.id), h('span', { text: `${i + 1}. ${c.name}${S.items[c.id] > 1 ? ` ×${S.items[c.id]}` : ''}` })) : i < 12 ? h('li', {}, h('span', { class: 'none', text: String(i + 1) }), h('span', { text: 'Not yet' })) : null)).filter(Boolean)),
+          h('p', { class: 'small', text: `There's a card in every packet of sweets from the General Store. To swap with another player, stand next to them and choose Trade. Minnow, in the shop, swaps cards as well.` })] : []),
         ...(Object.keys(W.runes).some(knows) ? [h('h3', { text: 'Runes you can draw' }), ...Object.keys(W.runes).filter(knows).map((id) => {
           const r = W.runes[id], can2 = r.cast && r.when(S, isDark(cur) && !seesInDark());
           return h('div', { class: 'row spell' }, glyph(id), h('div', {}, h('strong', { text: r.name }), h('p', { text: r.text })), can2 ? h('button', { type: 'button', text: 'Draw it', onclick: () => { spell = id; closer(); } }) : null);
@@ -1973,6 +1991,7 @@
     troop.time(S.clock); p.u = troop.claim();
     if (match) p.a = [...match.b.claim(), match.kind];
     if (mySeat() !== null) p.f = feast.claim();
+    if (me.deal) p.s = me.deal;
     const key = JSON.stringify(p);
     if (key === lastSent) return;
     lastSent = key;
@@ -1988,19 +2007,20 @@
   async function greet(p) {
     const some = [...peers.values()].some((q) => q.m === S.map), mates = troop ? troop.men().map(mate).filter((q) => q && q.m !== S.map) : [], mine = p && p.u && troop.has(p.u[0]);
     if (busy || mode !== 'world' || !(some || (troop && troop.band()))) return;
-    busy = true; letGo(); let join = null, talk = false, go = null;
+    busy = true; letGo(); let join = null, talk = false, go = null, swap = false;
     try {
       showFace(p ? heroLook(p.r, p.o, false) : null);
       dlgWho.textContent = p ? p.n : ''; dlgWho.hidden = !p; dlgText.textContent = mine ? 'You\'ve set out together.' : p ? 'Somebody else who is playing.' : some ? 'Everybody here can see you.' : `You've set out with ${listed(troop.men().map(mateName))}.`;
-      const o = await choose([...(p ? [] : mates.map((q) => ({ label: `Go to ${q.n} (${W.maps[q.m].name})`, go: q.u[0] }))), ...(p && p.g && BAG.PLACES[S.map] ? [{ label: 'Join in with the bean bag', join: BAG.PLACES[S.map].use }] : []), ...(canJoin(p) ? [{ label: W.joins[canJoin(p)].label.replace('{n}', p.n), join: canJoin(p) }] : []), ...(p && p.plate && S.map === 'block' ? [{ label: 'Sit down at the table', join: 'feasttable' }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...(p && p.u && !p.quiet && !mine ? [{ label: 'Set out together', ask: true }] : []), ...(!some ? [] : EMOTES).map(([kind, label]) => ({ kind, label })),
+      const o = await choose([...(p ? [] : mates.map((q) => ({ label: `Go to ${q.n} (${W.maps[q.m].name})`, go: q.u[0] }))), ...(p && p.g && BAG.PLACES[S.map] ? [{ label: 'Join in with the bean bag', join: BAG.PLACES[S.map].use }] : []), ...(canJoin(p) ? [{ label: W.joins[canJoin(p)].label.replace('{n}', p.n), join: canJoin(p) }] : []), ...(p && p.plate && S.map === 'block' ? [{ label: 'Sit down at the table', join: 'feasttable' }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...(p && p.u && !p.quiet ? [{ label: 'Trade', swap: true }] : []), ...(p && p.u && !p.quiet && !mine ? [{ label: 'Set out together', ask: true }] : []), ...(!some ? [] : EMOTES).map(([kind, label]) => ({ kind, label })),
         ...(p ? [{ label: p.quiet ? 'Listen to them again' : 'Stop listening to them', hush: true }] : []), ...(mine || (!p && troop.band() && troop.men().length) ? [{ label: troop.men().length > 1 ? 'Leave the others, and go your own way' : 'Go your own way', part: true }] : []), { label: 'Never mind' }]);
       go = o.go; if (o.ask) { troop.invite(p.u[0], performance.now()); toast(`You've asked ${p.n} to set out with you.`); }
       if (o.part) { const n = listed(troop.men().map(mateName)); troop.part(performance.now()); toast(`You and ${n} have gone your own ways. It's still ${dayAt(S.clock)}, for you.`); }
-      join = o.join; talk = !!o.talk;
+      join = o.join; talk = !!o.talk; swap = !!o.swap;
       if (o.hush) { const on = !p.quiet, id = p.id; if (on) hushed.add(id); else hushed.delete(id); const q = peers.get(id); if (q) { q.quiet = on; q.say = null; } toast(on ? `You won't see what ${p.n} says until you listen to them again.` : `You can see what ${p.n} says again.`); }
       if (o.kind) { me.n = (me.n + 1) % 1e6; me.em = { kind: o.kind, at: performance.now() }; SND.fx('em-' + o.kind); }
     } finally { dlg.hidden = true; focusBox = null; busy = false; announce(); }
     if (talk) return chat(p.id);
+    if (swap) return p.s && p.s[1] !== troop.tag() && p.s[4] < TRADE.DONE ? toast(`${p.n} is trading with somebody else at the moment.`) : swapWith(p.u[0]);
     if (go) return follow(go);
     if (join && W.sides[join]) return script([{ help: join }]);
     if (join) script(W.uses[join === 'greater' ? 'plugjoin' : join], W.npcs.find((n) => n.id === { beanbag: 'tibb', squarebag: 'posy', mixed: 'fillibus', haul: 'barrow' }[join]));
@@ -2065,6 +2085,7 @@
     if (!troop) return false;
     troop.tick(performance.now());
     const next = wants.shift();
+    if (next && next.swap) { const q = mate(next.swap); if (q && TRADE.asks(q.s, troop.tag())) { swapAsked(q); return true; } return false; }
     if (next && next.ask) { const q = mate(next.ask); if (q && q.u[2] === troop.tag()) { asked(q); return true; } return false; }
     catchUp(!next);
     if (next) { const q = mate(next.go); if (q && troop.has(next.go) && q.m !== S.map) { setOut(q); return true; } }
@@ -2083,6 +2104,100 @@
   async function setOut(q) {
     const tag = q.u[0], yes = await putTo(q, `${q.n} has set out for ${W.maps[q.m].name}. Do you want to go with them?`, `Go with ${q.n}`, 'Stay here');
     if (yes) follow(tag); else toast(`You can go to ${q.n} later. ${matchMedia('(pointer: coarse)').matches ? 'Tap the number of players at the top.' : 'Press E.'}`);
+  }
+
+  // ------------------------------------------------------ trading
+  // trade.js makes sure that nothing is lost. This part has the panel, and says what may be traded: never anything for a job, or a keepsake, or a friend.
+  const TRADED = ['gear', 'weapon', 'candy', 'card'], tradeable = (id) => Object.hasOwn(W.items, id) && TRADED.includes(W.items[id].kind);
+  const swapClean = (c) => { const k = TRADE.clean(c); return k && k[6].every(tradeable) ? k : null; };
+  const callers = new Set(); // whoever is asking you, once you have been told
+  let deal = null, dealing = 0; // the trade you are in, and what stops you talking about the last one
+  function dealSay(c, ms) { clearTimeout(dealing); me.deal = c; if (ms) dealing = setTimeout(() => { me.deal = null; announce(); }, ms); announce(); }
+  function swapNews() {
+    if (!S || !troop || mode === 'title') return;
+    const now2 = performance.now();
+    if (deal) deal.b.hear([...peers.values()].map((q) => q.s), now2);
+    for (const q of peers.values()) {
+      const tag = q.u && q.u[0]; if (!tag) continue;
+      if (!TRADE.asks(q.s, troop.tag())) { callers.delete(tag); continue; }
+      if (callers.has(tag) || (deal && deal.tag === tag)) continue;
+      callers.add(tag);
+      if (q.quiet) { if (!deal) dealSay(TRADE.refuse(q.s), 8000); } else { SND.fx('joined'); wants.push({ swap: tag }); }
+    }
+  }
+  async function swapAsked(q) {
+    const tag = q.u[0], yes = await putTo(q, `${q.n} wants to trade with you. You each choose what to give, and nothing changes hands until you've both said yes.`, `Trade with ${q.n}`, 'Not now'), now2 = mate(tag);
+    if (!now2 || !TRADE.asks(now2.s, troop.tag())) { if (yes) toast(`${q.n} has stopped asking.`); return; }
+    if (yes) swapWith(tag); else dealSay(TRADE.refuse(now2.s), 8000);
+  }
+  const nameOf = (id) => { const n = W.items[id].name; return typeof n === 'function' ? n(S) : n; };
+  /** What is in one side of a trade, in words. */
+  const inWords = ({ copper, things }) => listed([...(copper ? [coin(copper)] : []), ...[...new Set(things)].map((id) => { const n = things.filter((k) => k === id).length; return nameOf(id) + (n > 1 ? ` ×${n}` : ''); })]) || 'nothing';
+  async function swapWith(tag) {
+    if (busy || mode !== 'world' || deal) return;
+    busy = true; letGo(); callers.add(tag);
+    const n = mateName(tag); let draw = () => {}, copper = 0, things = [], changed = 0, moved = false; // `moved`: they changed it after you said yes
+    const b = TRADE.trade({ tag: troop.tag(), them: tag, t: performance.now(), tell: (c) => dealSay(c), on: (what) => {
+      if (what === 'got') { const g = b.got(); S.copper += g.copper; for (const id of g.things) { S.items[id] = (S.items[id] || 0) + 1; learn(W.items[id].learn); } save(); }
+      if (what === 'done') { const g = b.gave(); S.copper = Math.max(0, S.copper - g.copper); for (const id of g.things) S.items[id] = Math.max(0, (S.items[id] || 0) - 1); save(); refreshHud(); SND.fx('coin'); }
+      if (what === 'kept') refreshHud();
+      if (what === 'offer' || what === 'changed') { changed = performance.now(); moved = moved || what === 'changed'; }
+      if (what === 'here' || what === 'yes') SND.fx('pick');
+      draw();
+    } });
+    deal = { b, tag }; b.tick(performance.now());
+    const beat = setInterval(() => b.tick(performance.now()), 1000);
+    const OVER = {
+      done: () => `It's done. You gave ${n}: ${inWords(b.gave())}. ${n} gave you: ${inWords(b.got())}.`,
+      kept: () => `${n} dropped out before it was finished. You've got what they gave you (${inWords(b.got())}), and you've still got what you gave.`,
+      no: () => `${n} doesn't want to trade just now.`, silent: () => `${n} hasn't answered. You can ask them again.`, gone: () => `${n} has called it off. Nothing has changed hands.`,
+    };
+    try {
+      await openPanel('shop swap', (el, done, onClose) => {
+        const leave = () => { if (b.over()) return done(); if (b.off(performance.now())) { done(); toast('You\'ve called it off. Nothing has changed hands.'); } }; // once you have shaken hands, it is too late
+        onClose(leave);
+        const offer = () => { moved = false; b.offer(copper, things); draw(); };
+        const chip = (id, more, on, label) => { const bits = [W.items[id].card ? picture(id) : null, h('span', { text: nameOf(id) + more })].filter(Boolean); return on ? h('button', { type: 'button', class: 'quiet', 'data-k': `${label}${id}`, 'aria-label': `${label} ${nameOf(id)}`, onclick: on }, ...bits) : h('span', { class: 'chip' }, ...bits); };
+        const many = (list, make) => [...new Set(list)].map((id) => make(id, list.filter((k) => k === id).length));
+        draw = () => {
+          const kept = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.k : null, t = b.theirs(), step = b.step(), over = b.over();
+          if (over) {
+            el.replaceChildren(topbar(`Trading with ${n}`, done), h('p', { role: 'status', text: OVER[over]() }), h('div', { class: 'acts' }, h('button', { type: 'button', 'data-first': '', text: 'Close', onclick: () => done() })));
+            return refocus();
+          }
+          const fixed = step >= TRADE.SHAKE, empty = !copper && !things.length && !(t && (t.copper || t.things.length)), left = (id) => S.items[id] - things.filter((k) => k === id).length;
+          const mine = Object.keys(W.items).filter((id) => has(id) && tradeable(id) && left(id) > 0);
+          const say = fixed ? 'You\'ve both said yes. Everything is changing hands.' : !t ? `Waiting for ${n} to answer. You can choose what to give while you wait.` : step === TRADE.YES ? `You've said yes. Waiting for ${n} to say yes as well.` : moved ? `${n} has changed what they're giving, so your yes doesn't count any more. Have another look.` : t.yes ? `${n} has said yes to this. If you say yes too, it's done.` : 'Choose what you\'ll give. Nothing changes hands until you\'ve both said yes.';
+          const by = (c) => h('button', { type: 'button', class: 'quiet', 'data-k': `c${c}`, disabled: fixed || copper + c < 0 || copper + c > Math.min(S.copper, TRADE.COPPER), 'aria-label': `${Math.abs(c)} copper ${c > 0 ? 'more' : 'less'}`, text: `${c > 0 ? '+' : '−'}${Math.abs(c)}`, onclick: () => { copper += c; offer(); } });
+          el.replaceChildren(topbar(`Trading with ${n}`, leave), h('p', { class: 'tip', role: 'status', text: say }),
+            h('div', { class: 'sides' },
+              h('div', { class: step >= TRADE.YES ? 'yes' : '' }, h('h3', { text: 'You give' }), h('div', { class: 'chips' }, copper ? h('span', { class: 'chip', text: coin(copper) }) : null, ...many(things, (id, k) => chip(id, k > 1 ? ` ×${k}` : '', fixed ? null : () => { things.splice(things.indexOf(id), 1); offer(); }, 'Take back')), copper || things.length ? null : h('span', { text: 'Nothing yet.' }))),
+              h('div', { class: t && t.yes ? 'yes' : '' }, h('h3', { text: `${n} gives` }), h('div', { class: 'chips' }, t && t.copper ? h('span', { class: 'chip', text: coin(t.copper) }) : null, ...many(t ? t.things : [], (id, k) => chip(id, `${k > 1 ? ` ×${k}` : ''}${has(id) ? '' : ' (new to you)'}`)), t && (t.copper || t.things.length) ? null : h('span', { text: 'Nothing yet.' })))),
+            h('div', { class: 'acts' }, step === TRADE.YES ? h('button', { type: 'button', 'data-k': 'yes', text: 'Wait, let me think', onclick: () => { b.wait(); draw(); } })
+              : h('button', { type: 'button', 'data-k': 'yes', disabled: fixed || !t || empty, text: 'Say yes to this', onclick: () => { if (performance.now() - changed < 700) return; moved = false; b.yes(); SND.fx('pick'); draw(); } }), h('button', { type: 'button', class: 'quiet', 'data-k': 'off', disabled: fixed, text: 'Call it off', onclick: leave })),
+            h('h3', { text: `Give some money (you have ${coin(S.copper)})` }), h('div', { class: 'acts' }, [-100, -10, -1, 1, 10, 100].map(by)),
+            h('h3', { text: 'What you could give' }), h('div', { class: 'chips' }, ...mine.map((id) => { const c = chip(id, left(id) > 1 ? ` ×${left(id)}` : '', () => { things.push(id); offer(); }, 'Give'); c.disabled = fixed || things.length >= TRADE.MOST; return c; }), mine.length ? null : h('span', { text: 'You\'ve got nothing to trade but copper. The General Store sells picture cards, in packets of sweets.' })));
+          const f = kept && el.querySelector(`[data-k="${kept}"]:not([disabled])`); if (f) f.focus({ preventScroll: true }); else if (kept !== null) refocus();
+        };
+        draw();
+      });
+    } finally { clearInterval(beat); deal = null; busy = false; dealSay(me.deal, 25000); }
+  }
+  // ------------------------------------------------------ picture cards
+  const pictures = {};
+  /** A card's picture, from its letters. */
+  function picture(id) {
+    if (!pictures[id]) {
+      const c = document.createElement('canvas'), g = c.getContext('2d'), k = W.cards.set.find((q) => q.id === id); c.width = 16; c.height = 10;
+      k.art.split('/').forEach((row, y) => [...row].forEach((p, x) => { g.fillStyle = W.cards.paint[p]; g.fillRect(x, y, 1, 1); }));
+      pictures[id] = c.toDataURL();
+    }
+    return h('img', { class: 'pic', src: pictures[id], alt: '' });
+  }
+  /** The twelve in the packets: how many of them you have, which you could spare, and which you lack. */
+  function cardsNow() {
+    const all = W.cards.set.slice(0, 12).map((c) => c.id);
+    return { all, have: all.filter(has).length, missing: all.filter((id) => !has(id)), spare: all.flatMap((id) => Array(Math.max(0, (S.items[id] || 0) - 1)).fill(id)) };
   }
 
   // Talking: you type, and it shows in a bubble over your head, for anybody on the same map. Nothing is kept.
@@ -2168,7 +2283,7 @@
       if (typeof q.m !== 'string' || !Object.hasOwn(W.maps, q.m) || !Object.hasOwn(W.races, q.r) || !Number.isFinite(q.x) || !Number.isFinite(q.y)) continue;
       seen.add(id);
       const old = peers.get(id);
-      const next = { id, quiet: hushed.has(id), t: q.t ? 1 : 0, say: old ? old.say : null, told: old ? old.told : 0, wn: [], m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, g: BAG.clean(q.g), j: jointly(q.a), u: COMPANY.clean(q.u), plate: TABLE.clean(q.f), em: old ? old.em : null, en: 0, f: 0 };
+      const next = { id, quiet: hushed.has(id), t: q.t ? 1 : 0, say: old ? old.say : null, told: old ? old.told : 0, wn: [], m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, g: BAG.clean(q.g), j: jointly(q.a), u: COMPANY.clean(q.u), plate: TABLE.clean(q.f), s: swapClean(q.s), em: old ? old.em : null, en: 0, f: 0 };
       if (old && old.m === next.m && Math.abs(old.px / TS - next.x) + Math.abs(old.py / TS - next.y) < 9) { next.px = old.px; next.py = old.py; next.walked = old.walked; } else { next.px = next.x * TS; next.py = next.y * TS; next.walked = 0; }
       if (Array.isArray(q.e) && says(q.e[0]) && Number.isInteger(q.e[1])) {
         next.en = q.e[1];
@@ -2183,7 +2298,7 @@
     if (chatting && chatting !== 'table' && !(peers.has(chatting) && inEar(peers.get(chatting)))) { if (!chatBox.dataset.gone) { chatBox.dataset.gone = 1; chatNote('', `${$('#chat-who').textContent} has walked off.`); } } else delete chatBox.dataset.gone;
     for (const k of [...peers.keys()]) if (!seen.has(k)) peers.delete(k);
     if (S && troop && mode !== 'title') { troop.hear([...peers.values()].map((q) => q.u).filter(Boolean), performance.now()); for (const [q, from] of moved) mateMoved(q, from); }
-    ringNews(); matchNews(); feastNews();
+    ringNews(); matchNews(); feastNews(); swapNews();
     const came = newcomers([...peers.values()], back, performance.now());
     if (S && mode !== 'title') welcome(came);
     const n = peers.size;

@@ -116,6 +116,12 @@ kbd { font: 15px var(--small); color: var(--dim); }
 .row p { color: var(--dim); font: 15px var(--small); }
 .row .own { color: var(--mint); }
 .row button { flex: none; }
+.pic { image-rendering: pixelated; width: 64px; height: 40px; border: 3px solid #fff6e6; outline: 1px solid var(--plum-3); flex: none; display: block; }
+.panel ul.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.album li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; font: 15px/1.15 var(--small); } .album .none { width: 64px; height: 40px; border: 2px dashed var(--plum-3); color: var(--dim); display: grid; place-items: center; }
+.row.found { border-top: 0; justify-content: flex-start; background: var(--plum-3); padding: 8px; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .sides h3 { margin: 0 0 6px; } .sides > div { min-width: 0; border: 2px solid var(--plum-3); padding: 8px; } .sides > div.yes { border-color: var(--mint); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips > * { font: 15px/1.15 var(--small); padding: 5px 8px; display: flex; gap: 6px; align-items: center; text-align: left; } .chips span.chip { background: var(--plum-3); } .chips .pic { width: 32px; height: 20px; border-width: 1px; } .panel.swap .tip { min-height: 2.6em; margin: 0; }
 
 .panel.title, .panel.battle { max-width: none; }
 .panel.title { background: rgba(26, 18, 36, .86); justify-items: center; align-content: safe center; text-align: center; }
@@ -479,4 +485,5 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 <script src="lens.js"></script>
 <script src="magic.js"></script>
 <script src="company.js"></script>
+<script src="trade.js"></script>
 <script src="engine.js"></script>

@@ -136,6 +136,8 @@ window.QT_WORLD = (() => {
       text: 'You can see in the dark with it. In a fight, lighting it is one way to get out of a swarm.' },
     sunglasses: { name: 'Sunglasses', kind: 'gear', price: 100, src: 'Mechanics/Items and Equipment.md#sunglasses',
       text: 'Tinted lenses. They only make a difference if you come from a cave.' },
+    sweets: { name: 'A packet of boiled sweets', kind: 'packet', price: 10, made: true,
+      text: 'Six boiled sweets, and one picture card from a set of twelve. You can swap cards with other players, or with Minnow, who\'s in the shop most days.' },
     giggle: { name: 'Giggle Juice', kind: 'candy', price: 20, src: 'Mechanics/Items and Equipment.md#giggle-juice',
       text: 'A sugary drink that wakes you up. It only has an effect on Munchkin blood.' },
     egg: { name: 'Goose egg', kind: 'job', made: true,
@@ -3241,9 +3243,48 @@ window.QT_WORLD = (() => {
         maps: { made: true, say: ['The map\'s our best seller! It\'s complete and correct. It says so on the front.', 'If it\'s missing from the map, we don\'t stock it.'] },
         store: { src: 'Lore/Places/The General Store.md', say: ['We sell a bit of everything! Everything you can see, at any rate.'] },
         ellis: { made: true, say: ['If you want to look good, we do sunglasses! If you want to see, try Ellis at the bottom of the square!'] },
-        candy: { made: true, say: ['We do a boiled sweet. It\'s a sweet, and it\'s been boiled. It won\'t do anything else to you.'] },
+        candy: { made: true, say: ['We do a boiled sweet. It\'s a sweet, and it\'s been boiled. It won\'t do anything else to you.', 'There\'s a picture card in every packet! Minnow over there wants all twelve, and hasn\'t got ten copper, so Minnow stands there and tells everybody else what they\'re missing.'] },
         party: { made: true, say: ['Adventurers? I love adventurers. They buy rope and never come back for the change.'] },
         college: { made: true, say: ['College people are lovely customers. They pay with little pieces of paper, and I\'ve learned not to keep two in the same drawer.'] },
+      } },
+
+    { id: 'minnow', map: 'store', x: 8, y: 5, dir: 2, still: true, name: 'Minnow', faction: 'merchants', made: true,
+      look: { size: 's', skin: '#c98f63', hair: '#3a2a20', top: '#5b8fb0', legs: '#6b5138', cut: 'swept' },
+      talk: [
+        (S) => { const met = S.flags['met:minnow']; S.flags['met:minnow'] = true; return met ? [{ say: 'Have you got any new cards? You can show me. I\'ve washed one of my hands.' }] : [
+          { say: 'I\'m Minnow. I\'m collecting Twelve Things Seen from the Train. They\'re picture cards, and there\'s one in every packet of boiled sweets. A packet\'s ten copper, at that counter.' },
+          { say: 'You never get the ones you want, so you have to swap with other people. If you give me three that you\'ve got spare, I\'ll give you one that you haven\'t got.' },
+        ]; },
+        { menu: [
+          { label: 'Here are three spares. What have you got for me?', if: (S, api) => { const c = api.cards(); return c.spare.length > 2 && c.missing.length > 0; }, then: [
+            (S, api) => { const r = api.swapCards(); return [
+              { who: '', say: `You give Minnow three spare cards: "${r.gave[0]}", "${r.gave[1]}" and "${r.gave[2]}". Minnow gives you "${r.got}".` },
+              { say: r.left ? `That\'s ${12 - r.left} out of twelve! You only need ${r.left === 1 ? 'one' : r.left} more.` : 'That\'s twelve. You\'ve got TWELVE!' },
+            ]; },
+          ] },
+          { label: 'I\'d like to swap, but I haven\'t got three spares.', if: (S, api) => { const c = api.cards(); return c.spare.length < 3 && c.missing.length > 0; }, then: [
+            (S, api) => { const c = api.cards(); return c.have ? [
+              { say: `You\'ve got ${c.have} out of twelve. ${['You haven\'t got any spares.', 'You\'ve only got one spare.', 'You\'ve only got two spares.'][c.spare.length]}` },
+              { say: 'You could buy some more sweets. You should ask the other adventurers to swap as well, because the ones you can\'t find are easy for somebody else.' },
+            ] : [{ say: 'You haven\'t got any cards at all! Buy some sweets at the counter. You don\'t even have to like sweets.' }]; },
+          ] },
+          { label: 'I\'ve got all twelve cards.', if: (S, api) => !S.flags.cardSet && !api.cards().missing.length, then: [
+            { who: '', say: 'You lay the twelve cards out on the floor, in order. Minnow looks at every one of them, with both hands held behind.' },
+            { say: 'There\'s a thirteenth card. It\'s never in the packets. You have to write to the printer, and say that you\'ve got all the others.' },
+            { say: 'I wrote and said I had, and I hadn\'t. I\'ve felt funny about it ever since. You really have, so it\'s yours.' },
+            { do: (S, api) => { S.flags.cardSet = true; api.give('cardinside'); api.token('You\'ve finished the set.'); } },
+            { who: '', say: 'Minnow gives you card thirteen, "The Inside of the Train".' },
+          ] },
+          { label: 'Ask about...', then: [{ ask: true }] },
+          { label: 'Leave.', leave: true },
+        ] },
+      ],
+      shrug: 'Is there a card of it? Then I don\'t know.',
+      about: {
+        store: { made: true, say: ['I\'m allowed to stand here all day, as long as I don\'t lean on anything. I go home when the lamps get lit.'] },
+        candy: { made: true, say: ['I don\'t like the sweets. I give them to my gran. She\'s got thirty-one of them in a jar, and she doesn\'t like them either.'] },
+        trains: { made: true, say: ['I\'ve never been on a train. I know what you see out of the window, though. I know nine of the twelve.'] },
+        maps: { made: true, say: ['Is there a card of a map? No. Then what are you showing me it for?'] },
       } },
 
     // ------------------------------------------------- the spectacles shop
@@ -5496,7 +5537,42 @@ window.QT_WORLD = (() => {
       tag: 'How the game grows', note: 'New jobs arrive as flyers. This one is waiting for the next.' },
   ];
 
-  const shops = { general: { name: 'The General Store', stock: ['map', 'lantern', 'sunglasses'], faction: 'merchants', haggle: 'lantern', haggleDC: 9 } };
+  // ------------------------------------------------- the picture cards
+  // One in every packet of boiled sweets, and there to be swapped: trade.js has how often each turns up.
+  // The last one is never in a packet. Each picture is sixteen by ten, in the colours of `paint`.
+  const cards = { made: true, name: 'Twelve Things Seen from the Train',
+    paint: { '.': '#a9d8e8', g: '#8fbf5a', G: '#4f7f3c', w: '#fff6e6', k: '#2f2433', b: '#8a5a3a', y: '#e9bd4e', r: '#c2452f', s: '#9a93a8', u: '#4f8fc0', p: '#f0b39a', o: '#e08a2e' },
+    set: [
+      { id: 'cardcow', name: 'A Cow', text: 'It\'s looking at you. It looked at the train before yours as well.',
+        art: '................/................/..kk............/.wwkwwwwkkww..../.wwwwwkkkkwww.../.ppwwwwkkwwww.../...wwwwwwwwww.../gggwwgggggwwgggg/gggkkgggggkkgggg/gggggggggggggggg' },
+      { id: 'cardothercow', name: 'A Different Cow', text: 'The printer wants you to know that this isn\'t the same cow.',
+        art: '................/................/............kk../....wwbbwwwwbww./...wwbbbbwwwwww./...wwwbbwwwwwpp./...wwwwwwwwww.../ggggwwgggggwwggg/ggggkkgggggkkggg/gggggggggggggggg' },
+      { id: 'cardgoose', name: 'A Goose', text: 'It kept up with the train for a mile. Nobody knows what it wanted.',
+        art: '................/.....ww........./...oowk........./.....ww........./.....ww....w..../.....wwwwwww..../.....wwwwww...../ggggggwwwwgggggg/gggggggogogggggg/gggggggggggggggg' },
+      { id: 'cardhaystack', name: 'A Haystack', text: 'If you look closely, you can see where somebody\'s been asleep in it.',
+        art: '................/.......yy......./......yyyy....../.....yyoyyy...../....yyyyyyyy..../....yoyyyoyy..../...yyyyyyyyyy.../gggyyyoyyyyyyggg/gggyyyyyyoyyyggg/gggggggggggggggg' },
+      { id: 'cardscarecrow', name: 'A Scarecrow', text: 'It\'s waving at the train. That\'s only the wind.',
+        art: '.......kk......./......kkkk....../.......yy......./..yrrrrrrrrrry../.......rr......./.......rr......./.......bb......./gyggygybbygygygy/gygygygbbggygygy/gggggggggggggggg' },
+      { id: 'cardwashing', name: 'Somebody\'s Washing', text: 'Whoever owns those trousers has asked the printer to stop.',
+        art: '................/.b............b./.bssssssssssssb./.b.ww..rr.uuu.b./.b.ww.rrr.u.u.b./.b.ww..rr.u.u.b./.b.ww.....u.u.b./gbggggggggggggbg/gbggggggggggggbg/gggggggggggggggg' },
+      { id: 'cardriver', name: 'The River', text: 'The back of the card says that the river was running late.',
+        art: '................/................/GG....GGG....GGG/gggggggggggggggg/uuuuuuuuuuuuuuuu/uuwwuuuuuuuwwuuu/uuuuuuwwuuuuuuuu/uuuuuuuuuuuuuuuu/gggggggggggggggg/gggggggggggggggg' },
+      { id: 'cardfence', name: 'A Long Fence', text: 'It goes on for eleven miles, and so did the artist.',
+        art: '................/................/................/.b...b...b...b../bbbbbbbbbbbbbbbb/.b...b...b...b../bbbbbbbbbbbbbbbb/gbgggbgggbgggbgg/gbgggbgggbgggbgg/gggggggggggggggg' },
+      { id: 'cardcloud', name: 'A Cloud', text: 'It had gone by the time the card was printed, so you won\'t see this one.',
+        art: '................/......www......./....wwwwwww...../..wwwwwwwwwww.../..wwwwwwwwwwww../...ssssssssss.../................/................/GGG.........GGGG/gggggggggggggggg' },
+      { id: 'cardbarn', name: 'The Back of a Barn', text: 'The front\'s said to be lovely. The railway goes round the back.',
+        art: '................/......rrrr....../....rrrrrrrr..../..rrrrrrrrrrrr../..rbrrbrrbrrbr../..rbrrbrrbrrbr../..rbrrbrrbrrbr../ggrbrrbrrbrrbrgg/gggggggggggggggg/gggggggggggggggg' },
+      { id: 'cardlate', name: 'A Man Who Missed the Train', text: 'He ran the whole length of the platform. He\'s got one arm in his coat.',
+        art: '................/..k............./.bbb...p......../..p...u........./..uuuu........../.uuu............/..kk............/.k..k.........../ssssssssssssssss/ssssssssssssssss' },
+      { id: 'cardtrain', name: 'The Other Train', text: 'It was going the other way, very fast. This is the best that anybody could do.',
+        art: '................/................/rrrrrrrrwwrrrr../rrwwrrrrrrrwwrrr/rrrrrrwwrrrrrrrr/wwrrrrrrrrrwwrrr/ssssssskkkssssss/gsgssgggssgggssg/gggggggggggggggg/gggggggggggggggg' },
+      { id: 'cardinside', name: 'The Inside of the Train', text: 'This one\'s never in the packets. Somebody\'s sitting by the window, looking out at all the rest. It could be you.',
+        art: 'bbbbbbbbbbbbbbbb/bb............bb/bb....kkkk....bb/bb....pppp....bb/bb....kppk....bb/bb....pppp....bb/bb.GGuuuuuuGG.bb/bbgguuuuuuuuggbb/bbbbbbbbbbbbbbbb/bbbbbbbbbbbbbbbb' },
+    ] };
+  cards.set.forEach((c, i) => { items[c.id] = { name: `Card ${i + 1}: ${c.name}`, kind: i < 12 ? 'card' : 'keep', card: true, made: true, text: c.text }; });
+
+  const shops = { general: { name: 'The General Store', stock: ['sweets', 'map', 'lantern', 'sunglasses'], faction: 'merchants', haggle: 'lantern', haggleDC: 9 } };
 
   const quests = {
     spells: { name: 'Six small spells', stages: [
@@ -6573,7 +6649,7 @@ window.QT_WORLD = (() => {
     dwarf: { map: 'drum', x: 3, y: 5, dir: 0, say: [{ say: 'I don\'t start work until six. Don\'t say "train" to me.' }] },
     carver: { map: 'drum', x: 13, y: 4, dir: 2, out: (S) => !S.flags.bridged, say: [{ who: '', say: 'The stone carver is reading the wall. There\'s nothing written on it.' }, { say: 'Nobody\'s carved this wall yet. I like to look at a plain one now and then, before somebody does.' }] },
     mapmaker: { door: '10,21', say: [{ who: '', say: 'The assistant mapmaker opens the door, with a candle in one hand and a pen in the other. It isn\'t clear which hand did it.' }] },
-    farmhand: { gone: true },
+    farmhand: { gone: true }, minnow: { gone: true },
     elder: { door: '18,6', say: [{ who: '', say: 'The door opens before you\'ve finished knocking. The old woman was standing on the other side of it.' }, { say: 'Nobody\'s knocked on that door since the Council\'s letter came. Stand where I can see you.' }] },
     mistfarmer: { door: '6,13', say: [{ who: '', say: 'The Munchkin farmer opens the top half of the door. For a Munchkin, the bottom half would have done.' }] },
     child: { door: '15,13', say: [{ who: '', say: 'Somebody inside says that it\'s far too late. Then the letter box opens, and there are two eyes in it.' }, { say: 'I\'m asleep.' }] },
@@ -6954,5 +7030,5 @@ window.QT_WORLD = (() => {
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, sides, group, helped, joins, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, sides, group, helped, joins, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, cards, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
 })();

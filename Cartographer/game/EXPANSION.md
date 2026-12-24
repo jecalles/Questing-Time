@@ -690,8 +690,8 @@ flyer is on the board once the bridge is mended.
 - `haul.js` has the rules, and `step.js` keeps everybody together. The mixed one is
   played on `step.js` too, so the next thing to do together has less to build.
 
-**Next:** trading, and fighting side by side anywhere. They are on the
-roadmap, under [More to do together](#more-to-do-together). Two people who have not
+**Fighting side by side,** and **trading,** are built as well: see
+[More to do together](#more-to-do-together). Two people who have not
 set out together can still be on one map on different days. That is fine for waving.
 
 ### The public page
@@ -836,7 +836,7 @@ jobs, and everything marked "made up", are drafts.
    Snarfa's bedside. *Built, 24 December.* The Dean is up the stairs from the clinic,
    once Dartha lets you in. Snarfa is behind the curtain, with Jimmy. Jeremy is in the
    reading room, and the other three are at the Don's.
-7. **The rest of the magic,** then Ada's job, then fights and trading.
+7. **The rest of the magic,** then Ada's job, then fights and trading. *All built, 24 December.*
 8. **The Sharp Forest, and further down the caves,** once the table has been there.
 
 People have saved games that matter now. A new chapter must open for somebody who
@@ -961,6 +961,10 @@ karma, the sand, or how to become a god.
 4. **Trading.** You offer, they offer, and both say yes. Things for a job, and
    keepsakes, can't be traded. The service keeps nothing, so it can't stop somebody
    who sets out to cheat. The game is among friends, and there is nothing to win.
+   ***Built, 24 December.*** *Stand next to somebody and choose Trade. If one of you drops
+   out halfway, nothing is lost. There was hardly anything worth swapping, so the General
+   Store now sells packets of sweets with a picture card in each. There are twelve to
+   collect, and the three that are hard for you to find are easy for somebody else.*
 
 ## Decisions
 
