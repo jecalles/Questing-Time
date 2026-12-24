@@ -18,14 +18,15 @@
 #       signpost, and no mountains
 #     - the road there runs through farmland to the LAST FARM, under a day out;
 #       then, a few hours on, a LAKE where giant geese nest, with a tree line
-#       and a clearing; then plains and dry scrub
+#       and a clearing; then plains and dry scrub. The lake is on the NORTH side
+#       of the road (the GM, 2026-12-24)
 #     - HAMLET is the only named village: fewer than a hundred people, a long
 #       day's walk NORTH-WEST (315 degrees, 25 to 30 km), on the corner of a
 #       brook with a stone bridge into town. It is not halfway to anything
 #     - THE SQUIRREL TREE is a landmark on the walk to Hamlet, north-east of the
 #       schoolhouse library and near enough the City to carry a man back from
 #     - the River Squish (older name: Brightwater) runs through the region and
-#       the City, with a waterfall
+#       the City from SOUTH to NORTH (the GM, 2026-12-24), with a waterfall
 #     - the rail lines run RADIALLY out of the City, with little or no
 #       connection between villages. That is a design, not an accident
 #     - population about 300,000, some 50,000 of them in the City; monocropped
@@ -33,10 +34,8 @@
 #       to them
 #
 # OPEN in the vault, so what is drawn is INVENTED and not to be read as canon:
-#     - which way the River Squish runs, where it rises and where it ends. It is
-#       drawn from the south edge of the sheet to the north edge, because that
-#       is how it already ran through the City
-#     - which side of the road the geese's lake is on. It is drawn to the north
+#     - where the River Squish rises and where it ends. It is drawn off both
+#       edges of the sheet
 #     - what lies between the farm country and Seaside, and the borders
 #
 # Also invented: every other coordinate, every settlement but Hamlet, where each
@@ -92,7 +91,7 @@ river:
   rise: 33006.34060369002
   growth: 4.125466586570615
   # Up from the south edge, round the foot of the hill the Castle stands on,
-  # over the Falls, and away north. Invented: see OPEN above.
+  # over the Falls, and away north. South to north is canon; the bends are ours.
   approach:
     - [6000, 61000]
     - [3200, 48000]

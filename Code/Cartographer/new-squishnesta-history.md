@@ -68,10 +68,10 @@ with it. It is in the git history if anyone wants it.*
 | The City was built over Munchkinland | It is assembled from a dozen old centres, each with its own street grain, rather than grown in rings |
 | Lines run radially and do not connect | Seven lines out of the Station, none meeting another. Hamlet is in the gap between two — the party walked |
 | Seaside is 225 degrees and about 320 km off, on the one coast | A signpost at the south-west, and the Seaside Line running off that edge |
-| Which way the River Squish runs is open | South edge to north edge, because that is how it runs through the City — our invention, not canon |
+| The River Squish runs south to north (the GM, 2026-12-24); where it rises and ends is open | South edge to north edge, through the City. The bends are ours |
 | The Forest is 67.5 degrees and about 4,300 km off; the mountains start at about 3,500 km | A signpost at the east, and no mountains |
-| Giant geese at a lake past the last farm, on the way to the Forest | A lake on the Forest Road, forty kilometres out and some ten past the farms, with trees beside it. The vault leaves open which side of the road it is on; north is a guess |
-| The College has a mess hall | On the west range, in the grey of the shared ground — a guess |
+| Giant geese at a lake past the last farm, on the way to the Forest | A lake on the Forest Road, forty kilometres out and some ten past the farms, with trees beside it, on the north side of the road (the GM, 2026-12-24) |
+| The College has a mess hall, west of the Quad (the GM, 2026-12-24) | On the west range, in the grey of the shared ground |
 
 ## What is deliberately left off
 

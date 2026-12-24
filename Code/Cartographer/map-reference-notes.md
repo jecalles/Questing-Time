@@ -18,7 +18,7 @@ The spatial facts the vault states are listed where they are used:
 
 | First map (handout) | Now (vault) |
 |---|---|
-| The Glistening River, north-west to south-east | The River Squish, once Brightwater, with the Falls in town. Drawn south to north; the vault leaves its course open |
+| The Glistening River, north-west to south-east | The River Squish, once Brightwater, with the Falls in town, running south to north |
 | Coast to the north-east | One coast, about 320 km south-west, with Seaside on it: a signpost |
 | Hamlet north-east, halfway to the coast | Hamlet north-west, a long day's walk, on a brook |
 | Sharp Forest upriver in the north-west | Sharp Forest off the sheet, about 4,300 km east-north-east over the mountains: a signpost |
@@ -40,7 +40,7 @@ generated but left off a canon-only map.
 |---|---|---|
 | — | The lake of the giant geese, past the last farm | Session Eleven |
 | Conjuration and Divination empty on the College sheet | The arena; the front desk and the hall of lamps | Alistrassa's side session |
-| — | The mess hall. Where is our guess | Session Eleven |
+| — | The mess hall, west of the Quad | Session Eleven; the GM, 2026-12-24 |
 | Thornbush's room | Thornbush's old office, and the tube room on the same floor | Alistrassa's side session; the College note |
 
 ## What changed for Map Data
@@ -56,7 +56,7 @@ The GM corrected the directions on 2026-12-23 and wrote them down in
 | High moor across the south, invented | Farm country all round |
 | Hamlet 24 km out | 27 km, on the same bearing |
 | The geese's lake north-west, past Hamlet | On the Forest Road, east-north-east, past the last farm |
-| The river reaches the sea in the north | It runs off both edges. Its course outside the City is our invention |
+| The river reaches the sea in the north | It runs south to north, off both edges |
 | Portrait | Landscape |
 | "The Shire" | Squishnestashire |
 

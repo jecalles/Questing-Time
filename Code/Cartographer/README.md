@@ -32,10 +32,9 @@ those facts were turned into a layout. The short version:
   runs off that edge of the sheet, past a signpost.
 - The **Sharp Forest** is about 4,300 km **east-north-east**, behind mountains
   that are nearly as far. It gets a signpost too. The road there passes the last
-  farm and the **giant geese's lake**.
-- Which way the **River Squish** (once Brightwater) runs is open in the vault.
-  The map takes it from the south edge to the north one, as our invention,
-  because that is how it already ran through the City.
+  farm and the **giant geese's lake**, which is on its north side.
+- The **River Squish** (once Brightwater) runs from **south to north**, off both
+  edges of the sheet. Where it rises and where it ends are open.
 - A **scarp** runs through the middle of town. The **Castle** stands on its lip,
   the river goes over it at the **Falls** beside the Castle, and the mouth of
   the **UKaves** is at its foot. The **College** — six spires round one quad —
@@ -421,16 +420,25 @@ hand-drawn fantasy map: paper, washes, ink, tree and house symbols, lettering
 along rivers, and a painted border. See [atlas/README.md](atlas/README.md).
 
 ```bash
-npm run atlas                 # → Maps/painted/*.jpg and a print-ready PDF
-npm run maps                  # the same, plus the plain sheets → Maps/plain/
+npm run atlas                 # the painted sheets
+npm run maps                  # the painted sheets and the plain ones
 ```
 
-The finished sheets are committed in [`Maps/`](../../Maps), at the top of the vault,
-ready to open or print at 300 dpi:
-`painted/` and `plain/`, each with its sheets as JPEGs and as one PDF. The
-lossless PNGs they are made from stay in `out/`, which is not committed.
-Together the maps come to about 50 MB, and git keeps every version, so commit
-them when a map is finished, not for each proof.
+**To print a map, download it from the
+[maps release](https://github.com/SoulAuctioneer/Questing-Time/releases/tag/maps).**
+It has every sheet as a JPEG at 300 dpi, and a PDF of each set, painted and
+plain.
+
+Both commands write those full-size files to `out/maps/`, which is not
+committed. They also write a small preview of each sheet to
+[`Maps/`](../../Maps), at the top of the vault, which is. Git keeps every
+version of a file and everyone who clones the vault downloads them all, so only
+the previews go in, and only when a map is finished, not for each proof. Then
+put the new full-size files in the release, over the old ones:
+
+```bash
+gh release upload maps out/maps/* --clobber --repo SoulAuctioneer/Questing-Time
+```
 
 There are three sheets: Squishnestashire, the City, and the College of Mages — the
 College, the Castle and the streets between them at about 1:1000, with a key.

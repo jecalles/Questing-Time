@@ -10,8 +10,8 @@
     "preview": "vite preview",
     "ir": "esbuild scripts/dump-ir.ts --bundle --platform=node --format=esm --outfile=out/.build/dump-ir.mjs --log-level=warning && node out/.build/dump-ir.mjs",
     "print": "node scripts/print.mjs",
-    "atlas": "npm run ir && atlas/.venv/bin/python -m atlas.make && atlas/.venv/bin/python -m atlas.pdf out/atlas ../../Maps/painted",
-    "maps": "npm run atlas && npm run print && atlas/.venv/bin/python -m atlas.pdf out/plain ../../Maps/plain"
+    "atlas": "npm run ir && atlas/.venv/bin/python -m atlas.make && atlas/.venv/bin/python -m atlas.pdf out/atlas painted",
+    "maps": "npm run atlas && npm run print && atlas/.venv/bin/python -m atlas.pdf out/plain plain"
   },
   "dependencies": {
     "d3-delaunay": "^6.0.4",

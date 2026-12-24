@@ -5,7 +5,7 @@ hand-coloured fantasy map for print, where the web app draws it as vectors for
 a screen.
 
 ```bash
-npm run atlas                                   # ir → paint → Maps/painted/ + PDF
+npm run atlas                                   # ir → paint → out/maps/, previews in Maps/
 atlas/.venv/bin/python -m atlas.make region 150 # one sheet, as a quick proof
 atlas/.venv/bin/python -m atlas.make --two-page # 11 x 17, for two letter pages
 ```
@@ -25,7 +25,7 @@ skia-python pyyaml reportlab`.
 | `region.py` | Squishnestashire sheet |
 | `city.py` | The City sheet |
 | `college.py` | The College of Mages sheet: the College in plan, the Castle in roof view, a key |
-| `make.py`, `pdf.py` | Command line: paint the sheets, bind them into a PDF |
+| `make.py`, `pdf.py` | Command line: paint the sheets; save them full size, as a PDF, and as previews |
 
 Shapes are drawn with Skia into a transparent layer and then *laid* onto a
 floating-point canvas. Laying is where the hand gets in: the flat colour is

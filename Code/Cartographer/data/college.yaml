@@ -54,9 +54,9 @@ key:
   - { name: Writing room, note: "couches, tea, Snarfa's desk", polar: [102, 164] }
   - { name: Library, note: "where the lights went out", polar: [102, 196] }
   - { name: Alistrassa's rooms, note: "her office, upstairs", polar: [127, 180] }
-  # Shared by everyone, so it takes the Quad's grey, not a school's colour. The
-  # vault says only that the College has one, and that it was empty.
-  - { name: Mess hall, note: "mind the tea", polar: [102, 222], colour: "#7a7468", guess: true }
+  # Shared by everyone, so it takes the Quad's grey, not a school's colour. West
+  # of the Quad: the GM confirmed it on 2026-12-24.
+  - { name: Mess hall, note: "mind the tea", polar: [102, 222], colour: "#7a7468" }
   - { name: Laboratories, note: "glass furnaces, a tool shop", polar: [103, 256] }
   - { name: Front desk, note: "Lartha", polar: [102, 284] }
   - { name: Hall of lamps, note: "Mirrorstone, and her mirror", polar: [127, 300] }
