@@ -1727,10 +1727,19 @@
       if (again && saved) sure(); else front();
     }).then(begin);
   }
+  /** Where a save puts you. A map can have been redrawn since, so nobody wakes up inside a wall, or somewhere with no way out. */
+  function footing(mapId, x, y) {
+    const m = maps[mapId], open = (a, b) => { const c = cell(m, a, b); return c && !solid(c); }, outs = Object.keys(m.warps || {});
+    const flood = (from) => { const seen = new Set(from), q = [...from]; while (q.length) { const [a, b] = q.shift().split(',').map(Number); for (const [i, j] of DIRS) { const k = `${a + i},${b + j}`; if (!seen.has(k) && open(a + i, b + j)) { seen.add(k); q.push(k); } } } return seen; };
+    if (!outs.length || (open(x, y) && [...flood([`${x},${y}`])].some((k) => m.warps[k]))) return { x, y };
+    const near = [...flood(outs)].filter((k) => !m.warps[k]).map((k) => k.split(',').map(Number)).sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y))[0];
+    return near ? { x: near[0], y: near[1] } : { x, y };
+  }
   function begin() {
     drawMoonChip();
     mode = 'world'; $('#hud').hidden = false;
-    placePlayer(S.map, S.x, S.y, S.dir);
+    const at = footing(S.map, S.x, S.y);
+    placePlayer(S.map, at.x, at.y, S.dir);
     refreshHud(); save();
     if (!S.flags.started) {
       S.flags.started = true;
@@ -2344,6 +2353,7 @@
     state: () => S, mode: () => mode, busy: () => busy, rules: window.QT_RULES,
     pos: () => ({ map: cur && cur.id, x: P.x, y: P.y, dir: P.dir, moving: P.moving }),
     go: (mapId, x, y, dir = 0) => { placePlayer(mapId, x, y, dir); save(); },
+    footing,
     sound: SND, chart: CHART, ink, pencil, people: () => cur.npcs.filter(here), bag: () => ring, bout: () => match, feast: () => feast, folks,
   };
   const hot = window.claude && window.claude.hot;

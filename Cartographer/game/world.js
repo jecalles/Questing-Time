@@ -671,64 +671,58 @@ window.QT_WORLD = (() => {
   const maps = {};
 
   // The square is laid out for the game. Its bearings follow the vault and
-  // the Cartographer: river to the west, the Red Line to the south-east,
+  // the Cartographer: river to the west, the station to the north, the Red Line to the south,
   // the Hamlet road leaving north-west, and the Forest road leaving east.
   maps.square = {
     name: 'New Squishnesta', sub: 'The town square', outdoor: true, fog: 'redline',
     place: ['city', 'board'], music: 'city', amb: 'square',
-    rows: mk(36, 24, '.')
-      .fill(0, 0, 3, 24, '~')
+    rows: mk(36, 28, '.')
+      .fill(0, 0, 3, 28, '~')
       .fill(8, 5, 21, 12, ':')
-      .many(',', [[4, 5], [5, 9], [30, 4], [32, 8], [31, 12], [4, 18], [22, 18], [24, 19], [13, 22], [21, 22], [33, 2]])
-      .many('T', [[4, 0], [10, 0], [11, 0], [14, 0], [18, 0], [19, 0], [24, 0], [27, 0], [28, 0], [32, 0], [34, 0], [35, 0],
-        [4, 3], [3, 8], [4, 16], [3, 20], [5, 22], [31, 3], [34, 5], [30, 7], [33, 10],
-        [3, 23], [9, 23], [14, 23], [22, 23], [24, 22], [23, 20]])
-      .many('t', [[9, 3], [10, 4], [21, 3], [30, 10], [32, 13], [11, 17], [14, 17], [19, 17], [22, 17], [6, 16]])
+      .many(',', [[4, 5], [5, 9], [30, 4], [32, 8], [31, 10], [4, 18], [22, 18], [24, 19], [6, 21], [21, 22], [33, 2], [30, 17], [33, 19], [27, 22], [35, 9]])
+      .many('T', [[4, 0], [10, 0], [11, 0], [14, 0], [18, 0], [24, 0], [27, 0], [28, 0], [32, 0], [34, 0], [35, 0],
+        [4, 3], [3, 8], [4, 16], [3, 20], [5, 22], [31, 3], [34, 5], [30, 7], [33, 10], [24, 22], [23, 20], [33, 21], [28, 20], [35, 18]])
+      .many('t', [[9, 3], [10, 4], [30, 10], [32, 14], [11, 17], [19, 17], [22, 17], [6, 16], [30, 21], [26, 18]])
       .fill(0, 1, 3, 1, 'Z').fill(3, 1, 33, 1, 'X')
       .many('Y', [[10, 1], [18, 1], [26, 1], [34, 1]])
       .fill(6, 0, 2, 13, '=').put(6, 1, 'x').put(7, 1, 'x')
-      .fill(29, 8, 7, 2, '=').put(31, 10, '$')
+      .fill(20, 0, 2, 7, '=').put(20, 1, 'x').put(21, 1, 'x') // Station Road, north between the Drum and the store
       .fill(29, 12, 7, 2, '=').put(29, 11, '$')
       .fill(3, 12, 3, 1, '=').fill(0, 12, 3, 1, 'b').put(0, 12, 'u')
       .house(12, 2, 8, 3, '1', { door: 3, windows: [1, 5, 6] })
       .house(22, 3, 7, 2, '2', { door: 3, windows: [1, 5] })
-      .put(25, 18, '$').put(13, 7, 'S').put(27, 7, 'S').put(5, 5, '$').put(4, 11, '$')
+      .put(13, 7, 'S').put(22, 7, 'S').put(27, 7, 'S').put(5, 5, '$').put(4, 11, '$')
       .put(17, 11, '[').put(18, 11, ']')
       .many('L', [[9, 8], [27, 9], [9, 15], [27, 15]])
       .put(24, 11, 'A').put(25, 11, 'a').put(22, 14, 'A').put(23, 14, 'a').put(11, 15, 'A').put(12, 15, 'a')
-      .many('B', [[20, 6], [26, 11], [13, 15]]).many('C', [[21, 6], [24, 14], [10, 15]])
+      .many('B', [[9, 6], [26, 11], [13, 15]]).many('C', [[10, 6], [24, 14], [10, 15]])
       .house(8, 18, 5, 2, '3', { door: 2, doorCh: 'd', windows: [0, 4] })
-      .house(15, 18, 6, 2, '4', { door: 3, windows: [1, 5] }).put(20, 22, '$')
-      .fill(34, 15, 2, 1, '#').fill(32, 16, 4, 1, '#')
-      .fill(30, 17, 4, 1, '#').fill(34, 17, 2, 1, ';')
-      .fill(29, 18, 3, 1, '#').fill(32, 18, 4, 1, ';')
-      .fill(28, 19, 3, 1, '#').fill(31, 19, 5, 1, ';')
-      .fill(27, 20, 3, 1, '#').fill(30, 20, 6, 1, ';')
-      .fill(26, 21, 3, 1, '#').fill(29, 21, 7, 1, ';')
-      .fill(26, 22, 2, 2, '#').fill(28, 22, 8, 2, ';')
-      .fill(31, 20, 5, 2, '6').fill(31, 22, 5, 2, 'h')
-      .many('º', [[34, 17], [35, 17], [32, 18], [31, 19], [30, 20], [29, 21], [28, 22], [28, 23]])
+      .house(15, 18, 6, 2, '4', { door: 3, windows: [1, 5] }).put(20, 22, '$').put(15, 22, '$')
+      // The Red Line is at the bottom: a road between the two houses, then the red brick, which is a road as well, and goes all the way round it.
+      .fill(13, 17, 2, 6, '=').fill(3, 23, 33, 2, '#').fill(3, 25, 33, 3, ';')
+      .house(6, 25, 6, 1, '6', { door: 2, doorCh: 'd', windows: [0, 4], win: 'h' }).house(17, 25, 7, 1, '6', { door: 4, doorCh: 'd', windows: [1, 5], win: 'h' }).house(27, 25, 6, 1, '6', { door: 1, doorCh: 'd', windows: [3], win: 'h' })
+      .fill(13, 25, 2, 3, 'º')
       .done(),
     warps: {
       '6,0': { to: 'road', x: 42, y: 12, dir: 2, travel: 'You walk out along the Hamlet road.' },
       '7,0': { to: 'road', x: 42, y: 13, dir: 2, travel: 'You walk out along the Hamlet road.' },
       '0,12': { to: 'quad', x: 44, y: 29, dir: 2, travel: 'You climb down into the stone train car, walk across it, and climb out on the other side. It makes a good bridge.' },
-      '35,8': { to: 'station', x: 21, y: 21, dir: 3, travel: 'You go round the back of the store, and up Station Road.' },
-      '35,9': { to: 'station', x: 22, y: 21, dir: 3, travel: 'You go round the back of the store, and up Station Road.' },
+      '20,0': { to: 'station', x: 21, y: 21, dir: 3, travel: 'You go up Station Road, and all the way to the north end of town.' },
+      '21,0': { to: 'station', x: 22, y: 21, dir: 3, travel: 'You go up Station Road, and all the way to the north end of town.' },
       '35,12': { to: 'lastfarm', x: 1, y: 9, dir: 1, travel: 'You take the Forest road out of the City. You walk past one field after another, until there\'s only one farm left.' },
       '35,13': { to: 'lastfarm', x: 1, y: 10, dir: 1, travel: 'You take the Forest road out of the City. You walk past one field after another, until there\'s only one farm left.' },
       '15,6': { to: 'drum', x: 7, y: 8, dir: 3 },
       '25,6': { to: 'store', x: 5, y: 6, dir: 3 },
       '18,21': { to: 'ellis', x: 5, y: 6, dir: 3 },
       // "The bricks are a road, not a wall, and anyone may walk it."
-      ...Object.fromEntries(['34,17', '35,17', '32,18', '31,19', '30,20', '29,21', '28,22', '28,23'].map((k) => [k, { to: 'well', x: 2, y: 11, dir: 1, travel: 'You walk over the red brick.' }])),
+      ...Object.fromEntries([13, 14].map((x) => [`${x},27`, { to: 'well', x: x + 3, y: 1, dir: 0, travel: 'You walk over the red brick.' }])),
     },
     signs: {
-      '25,18': { say: 'The sign says MILLBANK STREET. It\'s on the wrong side of the red brick, outside the Red Line. Somebody keeps it clean.', learn: ['millbank'], src: 'Lore/Factions.md#the-millbanks' },
+      '15,22': { say: 'The sign says MILLBANK STREET. It\'s on the wrong side of the red brick, outside the Red Line. Somebody keeps it clean.', learn: ['millbank'], src: 'Lore/Factions.md#the-millbanks' },
       '20,22': { say: 'ELLIS. SPECTACLES. Under that, in smaller letters: NEAR, FAR, AND BOTH. Under that, in tiny letters: YOU SHOULD COME IN.', mark: ['ellis'], made: true },
       '13,7': 'THE BATTERED DRUM. Formerly the Broken Drum. Formerly the Mended Drum.',
       '27,7': 'GENERAL STORE. A bit of everything.',
-      '31,10': { say: 'STATION ROAD. Vegetables keep left.', mark: ['station'] },
+      '22,7': { say: 'STATION ROAD. Vegetables keep left.', mark: ['station'] },
       '5,5': { say: "HAMLET. A long day's walk, north-west. Well past the squirrel tree.", mark: ['hamlet', 'squirreltree'] },
       '29,11': { say: 'THE FOREST ROAD. The last farm, most of a day\'s walk. The Sharp Forest, a great deal further.', mark: ['lastfarm', 'sharp'] },
       '4,11': { say: 'BRIDGE STREET. The Castle. The College of Mages.', mark: ['castle', 'college'] },
@@ -931,7 +925,7 @@ window.QT_WORLD = (() => {
       .many('Û', [[32, 9], [40, 10], [4, 9]]).put(11, 5, 'Ò')
       .many('T', [[1, 21], [6, 22], [12, 21], [30, 22], [36, 21], [42, 22]]).many('t', [[17, 21], [26, 21], [9, 21], [33, 21]])
       .done(),
-    warps: Object.fromEntries([20, 21, 22, 23].map((x) => [`${x},22`, { to: 'square', x: 34, y: 8, dir: 2, travel: 'You walk back down Station Road.' }])),
+    warps: Object.fromEntries([20, 21, 22, 23].map((x) => [`${x},22`, { to: 'square', x: x < 22 ? 20 : 21, y: 1, dir: 0, travel: 'You walk back down Station Road.' }])),
     signs: {
       '11,10': { say: 'WEST LINE. Cabbages come in. Empty cars go out.', mark: ['weststop'] },
       '38,10': { say: 'NORTH LINE. Onions come in. Empty cars go out.', mark: ['northstop'] },
@@ -1041,12 +1035,12 @@ window.QT_WORLD = (() => {
 
   // ------------------------------------------------------- the Red Line
   // It is on nobody's map, so walking it does not ink it: `survey` places ask.
-  // West to east as the Cartographer has them: the square, the Well, Bill's.
+  // As the Cartographer has them: the square is to the north, the Manor to the north-west, and Bill's to the east.
   maps.well = {
     name: 'The Red Line', sub: 'The Well', outdoor: true, fog: 'redline',
     place: ['redline', 'well'], music: 'redline', amb: 'redline',
     rows: mk(36, 24, 'ρ')
-      .fill(0, 0, 1, 24, '#').fill(1, 10, 1, 3, '#')
+      .fill(0, 0, 1, 24, '#').fill(0, 0, 36, 1, '#')
       .house(2, 1, 6, 2, 'υ', { door: 2, doorCh: 'd', windows: [0, 4], win: 'h' })
       .house(9, 1, 7, 2, 'ς', { door: 3, doorCh: 'Δ', windows: [1, 5] })
       .house(18, 1, 6, 2, '6', { door: 4, doorCh: 'd', windows: [1], win: 'h' })
@@ -1058,14 +1052,14 @@ window.QT_WORLD = (() => {
       .put(17, 10, 'ξ').put(18, 10, 'Ξ')
       .put(23, 9, 'φ').put(24, 9, 'Φ')
       .many('Ψ', [[8, 6], [25, 6], [9, 14], [26, 14]])
-      .many('ψ', [[5, 6], [17, 5], [33, 7], [7, 13], [27, 21], [15, 22]])
+      .many('ψ', [[5, 6], [19, 6], [33, 7], [7, 13], [27, 21], [15, 22]])
       .many('ε', [[11, 7], [33, 13]]).many('ν', [[12, 7], [34, 6]])
       .put(29, 12, 'ω').put(30, 12, 'Ω')
-      .put(3, 9, 'ζ').put(33, 9, 'ζ')
+      .put(15, 6, 'ζ').put(33, 9, 'ζ')
       .done(),
     warps: {
-      ...Object.fromEntries([10, 11, 12].map((y) => [`0,${y}`, { to: 'square', x: 33, y: 16, dir: 2, travel: 'You walk back over the red brick.' }])),
-      '16,0': { to: 'manor', x: 14, y: 15, dir: 3 }, '17,0': { to: 'manor', x: 15, y: 15, dir: 3 },
+      ...Object.fromEntries([16, 17].map((x) => [`${x},0`, { to: 'square', x: x - 3, y: 26, dir: 3, travel: 'You walk back over the red brick.' }])),
+      '8,0': { to: 'manor', x: 14, y: 15, dir: 3 },
       '17,23': { to: 'oldest', x: 16, y: 1, dir: 0 }, '18,23': { to: 'oldest', x: 17, y: 1, dir: 0 },
       '35,10': { to: 'block', x: 1, y: 7, dir: 1 }, '35,11': { to: 'block', x: 1, y: 8, dir: 1 }, '35,12': { to: 'block', x: 1, y: 8, dir: 1 },
     },
@@ -1082,7 +1076,7 @@ window.QT_WORLD = (() => {
       ] },
     ],
     doors: { '12,4': 'pickles', '28,4': 'grudge', '13,20': 'missed' },
-    signs: { '3,9': 'WELCOME TO MUNCHKINLAND. Somebody\'s painted over the word MUNCHKINLAND, and somebody else has painted it back.', '33,9': { say: 'B. BUTCHERSON, HIGH CLASS BUTCHER. This way. It\'s Feast Week, so don\'t bring money.', mark: ['bills'] } },
+    signs: { '15,6': 'WELCOME TO MUNCHKINLAND. Somebody\'s painted over the word MUNCHKINLAND, and somebody else has painted it back.', '33,9': { say: 'B. BUTCHERSON, HIGH CLASS BUTCHER. This way. It\'s Feast Week, so don\'t bring money.', mark: ['bills'] } },
     bumps: { locked: 'The door\'s boarded up. It looks as if it\'s been that way for years.' },
   };
 
@@ -1186,7 +1180,7 @@ window.QT_WORLD = (() => {
       .many('T', [[2, 2], [4, 6], [1, 10], [4, 14], [25, 2], [27, 6], [28, 11], [25, 14], [8, 13], [21, 13]])
       .many(',', [[7, 9], [10, 11], [20, 9], [23, 11], [9, 15], [20, 15]])
       .done(),
-    warps: { '14,16': { to: 'well', x: 16, y: 1, dir: 0 }, '15,16': { to: 'well', x: 17, y: 1, dir: 0 } },
+    warps: { '14,16': { to: 'well', x: 8, y: 1, dir: 0 }, '15,16': { to: 'well', x: 8, y: 1, dir: 0 } },
     enter: [{ survey: 'manor' }],
     bumps: { locked: 'It\'s a very clean door. You feel as if somebody inside already knows you\'re here.' },
   };
@@ -1565,7 +1559,7 @@ window.QT_WORLD = (() => {
     library: { sheet: 'city', survey: true, name: 'The library', at: [1300, 1010], go: { map: 'library', x: 7, y: 8, dir: 3 }, src: 'Lore/Places/The Red Line.md',
       text: 'The sign says that it mends books.', way: 'It\'s at the end of the oldest street.' },
     manor: { sheet: 'city', survey: true, name: 'Millbank Manor', at: [852, 708], go: { map: 'manor', x: 14, y: 13, dir: 3 }, src: 'Lore/Places/The Red Line.md',
-      text: 'It has the only lawn in the Red Line.', way: 'Go north from the Well, between the houses.' },
+      text: 'It has the only lawn in the Red Line.', way: 'Go to the north-west corner by the Well, and up between the first two houses.' },
     lookout: { sheet: 'city', survey: true, name: 'Blink\'s corner', at: [1625, 1290], made: true,
       text: 'You can see both ends of the street from here. A lookout uses it.' },
     kitchens: { sheet: 'city', survey: true, name: 'The back of Bill\'s', at: [1600, 1130], src: 'Lore/Factions.md#the-butcher',
@@ -1580,7 +1574,7 @@ window.QT_WORLD = (() => {
       // `later`: what is different once that flag is set. `ink`: you did it yourself, so you are sure of it.
       later: { flag: 'bridged', ink: true, name: 'The mended bridge', text: 'There was a gap of fifteen feet in the middle of it. Now there\'s a train car in the gap. You put it there.' } },
     station: { sheet: 'city', name: 'The Train Station', at: 'Train Station', src: 'Lore/Questing Time! Geography.md',
-      text: 'All the train lines meet here.', go: { map: 'station', x: 21, y: 21, dir: 3 }, way: 'Go up Station Road, on the east side of the square.' },
+      text: 'All the train lines meet here.', go: { map: 'station', x: 21, y: 21, dir: 3 }, way: 'Go up Station Road, on the north side of the square, between the Battered Drum and the General Store.' },
     // The Cartographer has a village at each of these, on its line, and no name on either. How the stops are counted is made up.
     weststop: { sheet: 'shire', name: 'West Line, last stop', at: 'Miller Fold', go: { map: 'weststop', x: 18, y: 7, dir: 0 }, made: true,
       text: 'They grow cabbages here, and nothing else. The village has no name.', way: 'Climb in an empty car on the West Line, at the Train Station.' },
@@ -1588,7 +1582,7 @@ window.QT_WORLD = (() => {
       text: 'They grow onions here, and nothing else. The village has no name either.', way: 'Climb in an empty car on the North Line, at the Train Station.' },
     redline: { sheet: 'city', name: 'The Red Line', at: [1130, 1100], src: 'Lore/Places/The Red Line.md',
       go: { map: 'well', x: 2, y: 11, dir: 1 },
-      text: 'The official map has nothing here but three words: "of no interest". You decide what goes in.', way: 'Go over the red brick, at the corner of the square.' },
+      text: 'The official map has nothing here but three words: "of no interest". You decide what goes in.', way: 'Go south from the square, between the two houses, and over the red brick.' },
     depot: { sheet: 'city', name: 'The Red Line Depot', at: 'Red Line Depot', src: 'Lore/Places/The Red Line Depot.md',
       text: 'It\'s rusty, and half of it isn\'t used.', go: { map: 'depot', x: 19, y: 1, dir: 0 }, way: 'It\'s on the far edge of the Red Line. Go on through Bill\'s block.' },
   };
@@ -2613,7 +2607,7 @@ window.QT_WORLD = (() => {
         drum: { made: true, say: ['When people come out of the Drum at night, they stop under our lamps to count their money. Then they sigh, and go home.'] },
         hamlet: { made: true, say: ['The mist in Hamlet shines by itself, so they don\'t need a lamplighter. I wouldn\'t like to live there.'] },
       } },
-    { id: 'cornerkid', map: 'square', x: 29, y: 19, dir: 2, name: 'Corner kid', faction: 'families',
+    { id: 'cornerkid', map: 'square', x: 12, y: 22, dir: 2, name: 'Corner kid', faction: 'families',
       look: { size: 's', skin: '#e8b48a', hair: '#2a1c24', top: '#ff7ab8', legs: '#2f3640', hat: 'cap', hatCol: '#ffd166' },
       talk: meet('cornerkid', [
         { say: 'This is the Red Line. The bricks are a road, not a wall. Anyone can walk in.', mark: ['redline'], learn: ['candy'], src: 'Lore/Places/The Red Line.md' },
@@ -4657,7 +4651,7 @@ window.QT_WORLD = (() => {
     ] },
     doors: { name: 'Open doors', stages: [
       '',
-      'Bill the butcher needs a helper for Feast Week. Go over the red brick, past the Well, to his shop.',
+      'Bill the butcher needs a helper for Feast Week. Go south from the square, over the red brick, and east past the Well to his shop.',
       'Deliver Bill\'s five parcels. There are three doors on his own street, and two by the Well. Then go back and tell him.',
       'Done. Everybody\'s been fed, and nobody wrote it down.',
     ] },
@@ -4686,7 +4680,7 @@ window.QT_WORLD = (() => {
     petition: { name: 'Hamlet wants to be a town again', stages: [
       '',
       'An old woman in Hamlet has a petition that needs signing. Take the Hamlet road, out of the top of the square.',
-      'Two other villages have to sign for Hamlet. Go up Station Road to the Train Station, and ride out in the empty cars: one to the end of the West Line, and one to the fourth stop on the North Line.',
+      'Two other villages have to sign for Hamlet. Go up Station Road, north of the square, to the Train Station, and ride out in the empty cars: one to the end of the West Line, and one to the fourth stop on the North Line.',
       'Both villages have signed. Now decide who gets the petition. You can give it to the old woman in Hamlet to keep, post it to the Council at the ticket office in the Station, or find somebody with a printing press.',
       'You\'ve sent off the petition. Go and tell the old woman in Hamlet. If you had it printed, give the copies a night to get there first.',
       'Done. Hamlet isn\'t a town again, but it\'s met the neighbours.',

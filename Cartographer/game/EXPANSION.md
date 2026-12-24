@@ -790,15 +790,18 @@ jobs, and everything marked "made up", are drafts.
 1. **Safari, Firefox and a real phone.** Everything after this is easier to trust.
 2. **The library after dark.** One chapter that opens Abjuration, has Penny in it,
    and teaches the first runes. *Built, 24 December.*
-3. **Fewer ways out of the east side of the square** (Ash, 24 December, to do straight
-   after the library). The road to the Train Station goes north, between the
-   Battered Drum and the building to its right. The Red Line moves to the south of
-   the square, on a road between the two houses there.
-4. **Setting out together,** and the first job for two or more.
-5. **People at home:** the Dean and Dartha, Jeremy, Munge, Slo Mo and Ziggy, and
+3. **Fewer ways out of the east side of the square** (Ash, 24 December). The road to
+   the Train Station goes north, between the Battered Drum and the building to its
+   right. The Red Line is south of the square, on a road between the two houses
+   there. The Forest road is the only way out to the east. *Built, 24 December.*
+4. **A squirrel of your own** (Ash, 24 December). If you get to the top of the squirrel
+   tree, you can try to adopt one. It rides in your bag, a job or two has a use for
+   it, and Lark has something to say about it.
+5. **Setting out together,** and the first job for two or more.
+6. **People at home:** the Dean and Dartha, Jeremy, Munge, Slo Mo and Ziggy, and
    Snarfa's bedside. Each is small, and they can go in one at a time.
-6. **The rest of the magic,** then Ada's job, then fights and trading.
-7. **The Sharp Forest, and further down the caves,** once the table has been there.
+7. **The rest of the magic,** then Ada's job, then fights and trading.
+8. **The Sharp Forest, and further down the caves,** once the table has been there.
 
 People have saved games that matter now. A new chapter must open for somebody who
 is halfway through, and `tools/check-saves.mjs` gets a save from before each one.
