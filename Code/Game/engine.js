@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, LENS = window.QT_LENS, MAGIC = window.QT_MAGIC, RUNE = window.QT_RUNE, COMPANY = window.QT_COMPANY, STEP = window.QT_STEP, HAUL = window.QT_HAUL, GREATER = window.QT_GREATER, TRADE = window.QT_TRADE;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, SKY = window.QT_SKY, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, LENS = window.QT_LENS, MAGIC = window.QT_MAGIC, RUNE = window.QT_RUNE, COMPANY = window.QT_COMPANY, STEP = window.QT_STEP, HAUL = window.QT_HAUL, GREATER = window.QT_GREATER, TRADE = window.QT_TRADE;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   /** The dark, until art.js has its own: flat, with plain round holes in it. */
@@ -140,7 +140,7 @@
   const placeOf = (mapId) => W.maps[mapId].place[0];
   const at = (id) => CHART.where(W.places[id]);
   const weatherNow = () => (S && mode !== 'title' ? WX.at(S.clock, cur) : null);
-  const today = () => `Day ${CHART.dayOf(S.clock)}, ${CHART.partOf(S.clock)}`;
+  const dayPart = (clock) => `Day ${CHART.dayOf(clock)}, ${CHART.partOf(clock)}`, today = () => dayPart(S.clock);
   /** Somebody mentioned these places. They go on in pencil, if they are not on already. */
   function pencil(ids) {
     const fresh = (ids || []).filter((id) => !S.marks[id]);
@@ -190,7 +190,7 @@
     const pair = [from, to].sort().join('-'), been = rail ? (S.rode = S.rode || []) : S.walked;
     if (!been.includes(pair)) been.push(pair);
     drawMoonChip();
-    return (w.nights ? (w.nights > 1 ? ` You sleep ${w.nights} nights on the way.` : ' You sleep under a hedge on the way.') : '') + dusk + ` ${today()}.`;
+    return (w.nights ? (w.nights > 1 ? ` You sleep ${w.nights} nights on the way.` : ' You sleep under a hedge on the way.') : '') + dusk;
   }
 
   /** Some places you only ever come to after dark. */
@@ -362,16 +362,24 @@
   }
   async function warp(wp) { busy = true; await cross(wp); save(); busy = false; if (cur.enter) script(cur.enter); }
   const crossed = new Set();
+  // When a line of the story moves the clock and then sends you somewhere in the same breath, the travel screen shows those hours too.
+  const slept = { from: 0, to: -1, at: 0 };
+  function skip(to) { slept.from = S.clock; slept.to = S.clock = to; slept.at = performance.now(); }
+  const inTown = (id) => !!id && CHART.km(at(id), at('city')) < 3;
   async function cross(wp) {
-    const veil = $('#veil'), note = journey(placeOf(S.map), placeOf(wp.to), W.maps[wp.to], wp.rail, wp.free), words = (wp.travel || '') + note;
-    SND.fx(wp.rail ? 'depart' : words ? 'road' : 'door');
+    const veil = $('#veil'), sky = $('#veil-sky'), a = placeOf(S.map), b = placeOf(wp.to), set = slept.to === S.clock && performance.now() - slept.at < 100 ? slept.from : S.clock;
+    const words = ((wp.travel || '') + journey(a, b, W.maps[wp.to], wp.rail, wp.free)).trim(), long = S.clock - set > 0.1; // does any time go by?
+    SND.fx(wp.rail ? 'depart' : words || long ? 'road' : 'door');
     veil.classList.add('on');
     await wait(220);
-    if (words) {
-      const text = words.trim(), again = crossed.has(wp.travel); crossed.add(wp.travel); // a road you know needs only a glance
-      $('#veil-text').textContent = text; $('#veil-more').hidden = false;
-      await reading(text, veil, again ? 0.4 : 0.7);
-      $('#veil-text').textContent = ''; $('#veil-more').hidden = true;
+    if (words || long) {
+      const again = crossed.has(wp.travel), pace = again ? 0.4 : 0.7, when = $('#veil-when'), all = long ? `${words} ${today()}.` : words; crossed.add(wp.travel); // a road you know needs only a glance
+      $('#veil-text').textContent = words; $('#veil-said').textContent = long ? `${today()}.` : ''; $('#veil-more').hidden = false; sky.hidden = when.hidden = !long;
+      const stop = long && SKY.play(sky, { from: Math.max(set, S.clock - 48), to: S.clock, ms: timeFor(all) * pace * 0.66, town: inTown(a) && inTown(b), still: reduced,
+        moon: (clock) => moonNow({ clock, map: wp.to }).phase, tell: (clock) => { const t = dayPart(clock); if (when.textContent !== t) when.textContent = t; } });
+      await reading(all, veil, pace);
+      if (stop) stop();
+      $('#veil-text').textContent = $('#veil-said').textContent = when.textContent = ''; $('#veil-more').hidden = sky.hidden = when.hidden = true;
     }
     placePlayer(wp.to, wp.x, wp.y, wp.dir);
     veil.classList.remove('on');
@@ -782,7 +790,7 @@
       api.give(id);
       return [{ who: '', say: `You buy the ${W.items[id].name}.` }];
     },
-    rest() { S.flags.slots = 0; if (S.health <= 2) S.health = 0; S.clock = CHART.morning(S.clock); goIn(); SND.fx('sleep'); drawMoonChip(); refreshHud(); },
+    rest() { S.flags.slots = 0; if (S.health <= 2) S.health = 0; skip(CHART.morning(S.clock)); goIn(); SND.fx('sleep'); drawMoonChip(); refreshHud(); },
     night: () => CHART.isNight(S.clock),
     /** When it next gets light. */
     dawn: () => CHART.morning(S.clock),
@@ -827,11 +835,11 @@
     /** Night Vision: no lamp needed. */
     sees: () => seesInDark(),
     /** The night goes by, and mends nothing. */
-    overnight() { S.clock = CHART.morning(S.clock); goIn(); drawMoonChip(); refreshHud(); },
+    overnight() { skip(CHART.morning(S.clock)); goIn(); drawMoonChip(); refreshHud(); },
     /** Back on your feet, after losing a fight that was not yours. */
     standUp() { S.health = Math.min(3, S.health); refreshHud(); },
     /** Wait for the evening, if it is not dark yet. */
-    untilDark() { if (!CHART.isNight(S.clock)) S.clock = Math.floor(S.clock / 24) * 24 + 21; drawMoonChip(); refreshHud(); },
+    untilDark() { if (!CHART.isNight(S.clock)) skip(Math.floor(S.clock / 24) * 24 + 21); drawMoonChip(); refreshHud(); },
     /** Whose door you are facing, from the map's `doors`. */
     door: () => (cur.doors || {})[`${P.x + DIRS[P.dir][0]},${P.y + DIRS[P.dir][1]}`],
     carriedOut(map, x, y, dir) { S.health = 2; placePlayer(map, x, y, dir); refreshHud(); },
@@ -2101,7 +2109,7 @@
   /** The company's clock, if it is ahead of yours. */
   function catchUp(tell) {
     const was = S.clock, now2 = troop.time(was); if (now2 === was) return;
-    S.clock = now2; goIn(); drawMoonChip(); refreshHud(); save();
+    skip(now2); goIn(); drawMoonChip(); refreshHud(); save();
     if (tell && now2 - was >= 1 && performance.now() - joinedAt > 6000) { const q = troop.men().map(mate).find((k) => k && k.u[3] / 100 >= now2 - 0.02); toast(`Time has gone by for you and ${q ? q.n : 'the others'}. It's ${dayAt(now2)}.`); }
   }
   /** When you are standing about with nothing to do. True if there was something to ask you. */

@@ -274,6 +274,10 @@ window.QT_LANDING = (() => {
     return c;
   }
   const LIT = [[0, '#525db0'], [4.6, '#5a66b4'], [6, '#c8a0c4'], [7.5, '#ffe4cf'], [10, '#ffffff'], [15.5, '#ffffff'], [17.3, '#ffe9c4'], [18.4, '#f6b8a0'], [19.4, '#a97fb8'], [20.3, '#6e6cba'], [21.5, '#525db0'], [24, '#525db0']];
+  /** The colour of the light, by the hour and the weather. */
+  const lit = (h, wx) => mix(between(LIT, h)[0], h > 6 && h < 19.5 ? '#a4aec8' : '#454c8c', heavy(wx) * (wx && wx.kind === 'storm' ? 0.85 : 0.62));
+  /** The six clouds, in the colours of the hour. */
+  const dyed = (h, ink, low, hv) => { const dim = 1 - clamp(Math.min(h - 5, 20.5 - h), 0, 1); return Array.from({ length: 6 }, (_, i) => dye(clouds[i] || (clouds[i] = cloud(i)), mix(mix('#ffffff', ink[2], 0.25 + low * 0.45 + dim * 0.5), ink[1], hv * 0.55), mix(mix('#e4eaf6', ink[1], 0.35 + dim * 0.45), ink[0], hv * 0.4), mix(mix('#b8c6e4', ink[1], 0.6), ink[0], 0.25 + hv * 0.3))); };
   /** A layer in the light of the hour: multiplied, then misted over with the colour of the sky behind it. */
   function bathe(c, mul, mist, k, rim, top) {
     const o = cvs(c.width, c.height), g = o.getContext('2d');
@@ -674,14 +678,14 @@ window.QT_LANDING = (() => {
     const w = kind ? { kind, amount: amt } : null, snow = kind === 'snow' && amt > 0.25, L = layout(VW, VH), wide = Math.max(560, 2 * Math.max(L.city, VW - L.city) + 60), deep = Math.max(116, L.brow - L.hy + HOR + 16), hv = heavy(w);
     if (made.size > 40 && madeFor !== `${VW}/${VH}`) made.clear(); madeFor = `${VW}/${VH}`; // only for a new size: painting the city again takes a fifth of a second
     const far = once(`far${wide}${snow}`, () => paintFar(wide, snow)), city = once(`city${wide}/${deep}${bridged}${snow}`, () => paintCity(wide, deep, bridged, snow)), hill = once(`hill${VW}/${VH}${snow}`, () => paintHill(VW, VH, L, snow));
-    const mul = mix(between(LIT, h)[0], h > 6 && h < 19.5 ? '#a4aec8' : '#454c8c', hv * (kind === 'storm' ? 0.85 : 0.62)), ink = skyInks(h, w), low = clamp(1 - Math.abs(h - 18.5) / 1.7, 0, 1) * (1 - hv), lamps = clamp(Math.max(lampsAt(h), hv * 0.4 - 0.1), 0, 1);
+    const mul = lit(h, w), ink = skyInks(h, w), low = clamp(1 - Math.abs(h - 18.5) / 1.7, 0, 1) * (1 - hv), lamps = clamp(Math.max(lampsAt(h), hv * 0.4 - 0.1), 0, 1);
     const near = mix(mul, '#5a4a8c', low * 0.42);
-    const lit = cvs(wide, deep), g = lit.getContext('2d'), soft = cvs(wide, deep), sg = soft.getContext('2d');
+    const glow = cvs(wide, deep), g = glow.getContext('2d'), soft = cvs(wide, deep), sg = soft.getContext('2d');
     for (const l of city.live.lit) if (lamps > 0.05 + l.when * 0.85) { const late = h > 23 || h < 5 ? rnd2(l.x, l.y) < 0.42 : false; if (late) continue; R(g, l.x, l.y, l.w, l.h, l.col); if (rnd2(l.y, l.x) < 0.5 || l.w > 1) { sg.globalAlpha = 0.16; R(sg, l.x - 1, l.y - 1, l.w + 2, l.h + 2, l.col); } }
     const night = lamps * (1 - 0.4 * hv);
     if (night > 0.1) { sg.globalAlpha = night; for (const [name, q, col, a] of [['The Well', 58, '#e0508c', 0.3], ['General Market', 40, '#d08838', 0.26], ['Castle', 44, '#d09050', 0.2], ['College of Mages', 46, '#7a70e0', 0.28], ['Train Station', 34, '#c09048', 0.26]]) { const [x, y] = spot(...at(name)); sg.globalCompositeOperation = 'lighter'; sg.drawImage(bloom(q, col, a), Math.round(city.mid + x - q), Math.round(y - 8 - q)); } }
-    const B = { key, h, L, w, snow, low, lamps, night, ink, mul, near, city, lit, soft, sky: paintSky(VW, L.hy, h, w), far: bathe(far, mul, ink[2], 0.3 + low * 0.18 + hv * 0.4), town: bathe(city.c, mul, ink[2], 0.03 + low * 0.05 + hv * 0.18, null, [HOR, 46, 0.34 + low * 0.18 + hv * 0.3]), hill: bathe(hill, near, ink[1], hv * 0.06, { k: low * 0.5, col: '#ffb878' }), figs: new Map(), rim: { k: low * 0.75, col: '#ffbe80' } };
-    B.clouds = Array.from({ length: 6 }, (_, i) => dye(clouds[i] || (clouds[i] = cloud(i)), mix(mix('#ffffff', ink[2], 0.25 + low * 0.45 + (1 - clamp(Math.min(h - 5, 20.5 - h), 0, 1)) * 0.5), ink[1], hv * 0.55), mix(mix('#e4eaf6', ink[1], 0.35 + (1 - clamp(Math.min(h - 5, 20.5 - h), 0, 1)) * 0.45), ink[0], hv * 0.4), mix(mix('#b8c6e4', ink[1], 0.6), ink[0], 0.25 + hv * 0.3)));
+    const B = { key, h, L, w, snow, low, lamps, night, ink, mul, near, city, lit: glow, soft, sky: paintSky(VW, L.hy, h, w), far: bathe(far, mul, ink[2], 0.3 + low * 0.18 + hv * 0.4), town: bathe(city.c, mul, ink[2], 0.03 + low * 0.05 + hv * 0.18, null, [HOR, 46, 0.34 + low * 0.18 + hv * 0.3]), hill: bathe(hill, near, ink[1], hv * 0.06, { k: low * 0.5, col: '#ffb878' }), figs: new Map(), rim: { k: low * 0.75, col: '#ffbe80' } };
+    B.clouds = dyed(h, ink, low, hv);
     baked = [B, ...baked].slice(0, 2);
     return B;
   }
@@ -774,5 +778,6 @@ window.QT_LANDING = (() => {
   /** The hour it is showing now, 0 to 24. */
   const hour = () => day.hour;
 
-  return { draw, clear, layout, hour };
+  // The same sky, for sky.js.
+  return { draw, clear, layout, hour, brushes: { skyInks, heavy, paintSky, dyed, lit, bathe, bloom, paintMoon, once } };
 })();

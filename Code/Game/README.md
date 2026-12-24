@@ -25,6 +25,7 @@ There is no build step and nothing to install. These files make the page:
 | `chart.js` | Distances, days, and painting the map | Rarely |
 | `life.js` | People turning round and strolling. Checked by `tools/check-life.mjs` | Rarely |
 | `weather.js` | What the sky is doing, from the game's clock. Checked by `tools/check-weather.mjs` | Rarely |
+| `sky.js` | The picture on the travel screen: the sun and the moon going over while you walk. It borrows its brushes from `landing.js` | Whoever is working on the look |
 | `save.js` | The one saved game, and filling in old ones. Checked by `tools/check-saves.mjs` | When a save gains something |
 | `here.js` | Asks who else is playing, and says where you are | Rarely |
 | `bag.js` | The bean bag, on the quad and in the town square, for one to six players in each. To put one somewhere else, add it to `PLACES`. Checked by `tools/check-bag.mjs` | Rarely |

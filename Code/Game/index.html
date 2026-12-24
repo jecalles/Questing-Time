@@ -311,10 +311,15 @@ button.pin.job { box-shadow: 0 2px 0 #ff4fa0; }
 .five { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .five div { display: grid; justify-items: center; gap: 3px; font: 15px var(--small); color: var(--butter); }
 
-#veil { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: #120d16; color: var(--parch);
-  font-family: var(--flyer); font-style: italic; font-size: 44px; line-height: 1.15; text-align: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#veil { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: #120d16; color: var(--parch);
+  font-family: var(--flyer); font-style: italic; font-size: 44px; line-height: 1.15; text-align: center; padding: 20px 20px 56px; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #veil.on { opacity: 1; pointer-events: auto; }
+#veil > * { flex: none; }
+#veil p { margin: 0; }
 #veil-text { max-width: 20em; text-wrap: balance; }
+#veil-text:empty { display: none; }
+.stage #veil-sky { position: static; flex: 0 1 38%; min-height: 60px; width: min(100%, 780px); border: 3px solid var(--plum-3); border-radius: 6px; }
+#veil-when { font: 26px var(--display); color: var(--butter); }
 #veil-more { position: absolute; left: 0; right: 0; bottom: 24px; font-style: normal; font-size: 22px; color: var(--butter); animation: nod 1s steps(2) infinite; }
 #toast.in { animation: arrive .18s ease-out; }
 @keyframes arrive { from { opacity: 0; transform: translate(-50%, -8px); } }
@@ -403,6 +408,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
   .hud .me { font: 15px var(--small); gap: 2px 8px; }
   .hud .me button { padding: 3px 7px; }
 }
+@media (max-height: 520px) { #veil { font-size: 28px; gap: 10px; padding: 10px 20px 40px; } #veil-more { bottom: 10px; } #veil-when { font-size: 20px; } }
 @media (max-height: 520px) and (min-width: 621px) { /* a phone on its side */
   .panel.battle { max-height: 70%; padding-top: 6px; padding-bottom: max(8px, var(--safe-b)); gap: 4px; }
   .panel.battle .log { min-height: 0; } .panel.battle .log p:nth-child(n+2) { display: none; }
@@ -459,7 +465,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
       <button type="button" id="btn-a" aria-label="Act">A</button>
     </div>
   </div>
-  <div id="veil"><span id="veil-text" role="status"></span><span id="veil-more" aria-hidden="true" hidden>▼</span></div>
+  <div id="veil"><canvas id="veil-sky" aria-hidden="true" hidden></canvas><div role="status"><p id="veil-text"></p><span id="veil-said" class="sr"></span></div><p id="veil-when" aria-hidden="true" hidden></p><span id="veil-more" aria-hidden="true" hidden>▼</span></div>
 </main>
 <script src="art.js"></script>
 <script src="rules.js"></script>
@@ -473,6 +479,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 <script src="codex.js"></script>
 <script src="life.js"></script>
 <script src="weather.js"></script>
+<script src="sky.js"></script>
 <script src="save.js"></script>
 <script src="here.js"></script>
 <script src="bag.js"></script>
