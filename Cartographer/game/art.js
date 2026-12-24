@@ -1105,7 +1105,7 @@ window.QT_ART = (() => {
     const n = LONG[name] ? slant() : 0;
     return n && c.width !== 32 ? withShadow(c, n) : c;
   }
-  const MOVES = { campfire: 130, candles: 240, cargocar: 620, cabbagecar: 620, onioncar: 620, coach: 700, departures: 850, departuresall: 850, gooseswim: 900, whaleback: 1500, rowboat: 900, trolley: 700, pails: 520, ropelamp: 1300, glowshrooms: 1100, floorcrack: 640, drainpipe: 420, stove: 240, tortoisebox: 1900, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110 }; // the ones that move, and how long each picture is up
+  const MOVES = { campfire: 130, candles: 240, cargocar: 620, cabbagecar: 620, onioncar: 620, coach: 700, departures: 850, departuresall: 850, gooseswim: 900, whaleback: 1500, rowboat: 900, trolley: 700, pails: 520, ropelamp: 1300, glowshrooms: 1100, floorcrack: 640, drainpipe: 420, stove: 240, tortoisebox: 1900, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110, hearth: 120, runecouch: 1500, writingdesk: 420, wardline: 300 }; // the ones that move, and how long each picture is up
   const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1, cabbageheap: 1, luggage: 1, scales: 1, candyhedge: 1, stump: 1, bollard: 1, lobsterpots: 1, sandbarrels: 1, cavemouth: 1, spoil: 1, mugstall: 1, deckchair: 1, buffer: 1, bufferrope: 1, rowboat: 1 };
   function pose(name, x, y, t) {
     if (name === 'fence') return fences[fenceRun] || art.fence;
@@ -1708,6 +1708,111 @@ window.QT_ART = (() => {
       R(g, 10, y - 1, 1, 7, PAPER[0]); R(g, 10, y + 5, 1, 2, '#4a2f6a'); R(g, 11, y + 7, 1, 3, '#e0483e');
     }, null);
     for (const [f, c] of vary.flyingbook.entries()) pool(c, 10.5, 33.4, 6.5 - [0.8, 0.4, 0, 0.4][f], 1.5);
+
+    // ------------------------------------- Abjuration: the common room, and the library over it after dark
+    { // small runes, cut or written: three across and five down. The shapes are made up
+      const GLYPH = ['101111101001010', '010101010111010', '110100111001011', '100110101011001', '111001010100111', '010111010101101', '011010110010110'];
+      const glyph = (g, n, x, y, col) => { [...GLYPH[n % GLYPH.length]].forEach((b, i) => { if (b === '1') R(g, x + (i % 3), y + ((i / 3) | 0), 1, 1, col); }); };
+      const VELVET = ['#5e1634', '#94243e', '#c43c4c', '#e8685e', '#ffa488'];
+      sprite('velvetcouch', 32, 28, (g) => { // the best seat in the room, and everybody knows it
+        const V = VELVET;
+        for (let x = 2; x < 30; x++) { const top = 5 - Math.round(3 * Math.sin((x - 2) / 27 * Math.PI)); R(g, x, top, 1, 2, x < 16 ? T[3] : T[2]); R(g, x, top + 2, 1, 15 - top, V[2]); R(g, x, top + 2, 1, 1, V[3]); } // a back that rises in the middle, with wood along it
+        R(g, 14, 1, 4, 2, BRASS[2]); R(g, 14, 1, 2, 1, BRASS[3]);
+        for (const [y, x0] of [[7, 9], [11, 6]]) for (let x = x0; x < 27; x += 6) { R(g, x, y, 1, 1, V[0]); R(g, x - 1, y - 1, 1, 1, V[1]); R(g, x + 1, y - 1, 1, 1, V[1]); R(g, x - 1, y + 1, 2, 1, V[3]); }
+        R(g, 5, 14, 22, 1, V[0]); R(g, 5, 15, 22, 6, V[2]); R(g, 5, 15, 22, 2, V[3]); R(g, 7, 15, 6, 1, V[4]); R(g, 18, 15, 5, 1, V[4]); R(g, 16, 15, 1, 6, V[1]); R(g, 5, 20, 22, 1, V[1]);
+        for (const m of [0, 1]) { const x = m ? 26 : 1; R(g, x, 12, 5, 10, V[m ? 1 : 2]); R(g, m ? 26 : 5, 12, 1, 10, V[m ? 2 : 1]); blob(g, x + 2, 11, 2.6, 2.6, (i, j, k) => (k < 0.2 ? BRASS[2] : i + j < x + 12 ? V[4] : i + j < x + 14 ? V[3] : V[1])); } // the arms roll over
+        R(g, 1, 22, 30, 2, T[2]); R(g, 1, 22, 30, 1, T[3]); for (let x = 3; x < 30; x += 3) R(g, x, 22, 1, 1, BRASS[2]); for (const x of [2, 27]) { R(g, x, 24, 3, 1, T[1]); R(g, x + (x < 9 ? 0 : 1), 25, 2, 1, BRASS[1]); }
+      }, [16, 25.4, 14.4, 2]);
+      moving('runecouch', 4, 32, 26, (g, f, r) => { // cut from one stone. It is a great deal softer than it looks
+        const S = ASHLAR, on = [0, 1, 2, 1][f], INKS = [mix(RUNE[0], S[1], 0.72), mix(RUNE[1], S[1], 0.62), mix(RUNE[1], S[1], 0.34)];
+        const slab = (x, y, w, hh, k = 0) => { R(g, x, y, w, hh, S[2 - k]); R(g, x, y, w, 1, S[4 - k]); R(g, x, y, 1, hh, S[3 - k]); R(g, x + w - 1, y + 1, 1, hh - 1, S[1 - k] || S[0]); };
+        slab(3, 3, 26, 12); R(g, 3, 3, 1, 1, S[1]); R(g, 28, 3, 1, 1, S[0]); R(g, 6, 5, 20, 8, S[1]); R(g, 6, 5, 20, 1, S[0]); R(g, 6, 12, 20, 1, S[3]);
+        for (let i = 0; i < 3; i++) glyph(g, i * 2 + 1, 8 + i * 6 + (i >> 1), 6, INKS[on]);
+        slab(5, 14, 22, 4); R(g, 5, 14, 22, 2, S[4]); R(g, 9, 15, 5, 1, S[3]); R(g, 18, 15, 6, 1, S[3]); slab(5, 18, 22, 5, 1); // a seat, worn to the shape of whoever sits in it
+        for (const x of [1, 26]) { slab(x, 9, 5, 14); R(g, x, 9, 5, 2, S[4]); glyph(g, x < 9 ? 4 : 5, x + 1, 13, INKS[on]); }
+        for (let i = 0; i < 9; i++) R(g, 3 + ((r() * 26) | 0), 16 + ((r() * 7) | 0), 1, 1, S[1]); R(g, 20, 19, 1, 2, S[0]); R(g, 21, 21, 1, 2, S[0]);
+      }, [16, 23.4, 14.8, 2]);
+      moving('hearth', 4, 32, 46, (g, f) => { // it roars. Somebody has left the kettle where it will stay hot
+        const S = PAL.stone, W = ['#5e566f', '#857d92', '#a8a0b0', '#c8c0c8'];
+        for (let y = 0; y < 42; y++) for (let x = y < 13 ? 4 : 1; x < (y < 13 ? 28 : 31); x++) { const row = Math.floor(y / 5), a = x + (row & 1) * 4, i = a & 7, j = y % 5, t = rnd2((a >> 3) + 3, row + 11); R(g, x, y, 1, 1, i === 7 || j === 4 ? W[0] : pick4(W, 2 + (j === 0 ? 0.8 : 0) + (t - 0.5) * 1.5 - (x > 25 ? 0.8 : 0))); }
+        R(g, 0, 13, 32, 4, T[2]); R(g, 0, 13, 32, 1, T[3]); R(g, 0, 16, 32, 1, T[0]); for (const x of [2, 27]) { R(g, x, 17, 3, 3, T[1]); R(g, x, 17, 1, 3, T[2]); } // the mantel, and what lives on it
+        R(g, 3, 9, 3, 4, '#f4ead8'); R(g, 3, 9, 1, 4, '#ffffff'); R(g, 6, 10, 1, 2, '#d8cbbb'); R(g, 3, 11, 3, 1, '#5a8fd0'); R(g, 8, 10, 3, 3, '#f4ead8'); R(g, 8, 11, 3, 1, '#d2574a'); R(g, 11, 11, 1, 1, '#d8cbbb');
+        R(g, 22, 7, 2, 6, LEATHER[1]); R(g, 24, 6, 2, 7, LEATHER[0]); R(g, 26, 8, 2, 5, LEATHER[2]); for (const x of [22, 24, 26]) R(g, x, 9, 2, 1, BRASS[2]);
+        blob(g, 16, 7, 3.4, 3.4, (x, y, k) => (k > 0.62 ? BRASS[x + y < 23 ? 3 : 1] : '#fff8e2')); R(g, 16, 5, 1, 3, '#4a3a5c'); R(g, 17, 7, 1, 1, '#4a3a5c'); R(g, 13, 11, 7, 2, BRASS[1]); // a clock
+        blob(g, 15.5, 28, 11.4, 8.6, (x, y) => (y > 28 ? null : S[x < 12 ? 3 : 2])); R(g, 4, 28, 24, 13, S[2]); R(g, 4, 28, 1, 13, S[3]); R(g, 15, 19, 3, 4, S[3]); for (const [x, y] of [[8, 21], [23, 21], [5, 26], [26, 26]]) R(g, x, y, 1, 2, S[1]); for (const y of [32, 37]) { R(g, 4, y, 3, 1, S[1]); R(g, 25, y, 3, 1, S[1]); }
+        blob(g, 15.5, 29, 8.6, 6.6, () => '#3a1a34'); R(g, 7, 29, 18, 12, '#3a1a34'); blob(g, 15.5, 36, 8.4, 8, (x, y) => (y > 40 ? null : (x + y) & 1 ? '#7c2a34' : '#5e2234'));
+        const flame = (cx, wide, tall, lean, c) => { for (let k = 0; k < tall; k++) { const u = k / tall, q = wide * Math.sqrt(Math.max(0, 1 - u)) * (u < 0.2 ? 0.78 + u : 1), x = cx + lean * u * u * 3 + Math.sin(k * 0.8 + f * 1.6) * 0.8 * u; R(g, Math.max(7, Math.round(x - q)), 38 - k, Math.max(1, Math.min(25, Math.round(x + q)) - Math.max(7, Math.round(x - q))), 1, c); } };
+        const h = [[13, 9, 10], [11, 11, 8], [14, 8, 11], [12, 10, 9]][f], w = [0, 1, -1, 1][f];
+        flame(16, 5.4, h[0], w, '#e8542e'); flame(11.4, 2.8, h[1], -w * 0.4, '#e8542e'); flame(20.6, 2.8, h[2], w * 0.4, '#e8542e'); flame(16, 4, h[0] - 4, w, '#ff9a3c'); flame(11.5, 1.9, h[1] - 3, -w * 0.4, '#ff9a3c'); flame(20.5, 1.9, h[2] - 3, w * 0.4, '#ff9a3c'); flame(16, 2.6, h[0] - 7, w, '#ffd95e'); flame(11.6, 1.2, h[1] - 6, 0, '#ffd95e'); flame(20.4, 1.2, h[2] - 6, 0, '#ffd95e'); flame(16, 1.4, 4, 0, '#fffbe0');
+        const [sx, sy] = [[12, 27], [19, 25], [14, 24], [20, 28]][f]; R(g, sx, sy, 1, 1, '#ffd95e');
+        for (const [x, y, n] of [[8, 38, 16], [11, 36, 10]]) { R(g, x, y, n, 2, PAL.trunk[1]); R(g, x, y, n, 1, '#e8763a'); R(g, x, y, 2, 2, PAL.trunk[3]); R(g, x + n - 2, y, 2, 2, PAL.trunk[2]); } for (const x of [7, 23]) { R(g, x, 34, 2, 7, '#453f5e'); R(g, x, 33, 2, 2, BRASS[2]); }
+        R(g, 0, 41, 32, 4, S[2]); R(g, 0, 41, 32, 1, S[3]); R(g, 0, 44, 32, 1, S[0]); R(g, 7, 41, 18, 1, ['#ffd9a0', '#ffc890', '#ffd9a0', '#ffc890'][f]); R(g, 10, 42, 12, 1, '#e8b494'); for (const x of [10, 21]) R(g, x, 43, 1, 1, S[1]);
+      });
+      moving('writingdesk', 4, 32, 32, (g, f) => { // the ink is the magic. The rest is handwriting
+        const INK = ['#1f3f9a', '#2f6fd0', '#5fb4ff', '#d8f4ff'];
+        const quill = (x, y, lean, a, b) => { for (let k = 0; k < 9; k++) { const X = x + Math.round(lean * k * 0.62), w = k < 3 || k > 7 ? 0 : 1; R(g, X, y - k, 1, 1, k < 3 ? '#efe0ba' : b); if (w) R(g, X - (lean < 0 ? 0 : 1) + (lean < 0 ? 1 : 0), y - k, 1, 1, a); if (w && k > 4) R(g, X + (lean < 0 ? -1 : 1), y - k + 1, 1, 1, a); } }; // one feather, leaning
+        const bottle = (x, y, w, n) => { R(g, x, y, w, 5, INK[1]); R(g, x, y, w, 1, '#c8e4f4'); R(g, x, y + 1, 1, 4, INK[2]); R(g, x + w - 1, y + 1, 1, 4, INK[0]); R(g, x + 1, y - 2, w - 2, 2, '#c8e4f4'); const q = (f + n) & 3; if (q < 3) R(g, x + 1 + (q % (w - 2)), y + 3 - q, 1, 1, INK[3]); };
+        desk(g, 32, 12, 18);
+        quill(5, 9, 1, '#ffffff', '#b4c0d8'); bottle(3, 10, 5, 0); bottle(9, 13, 4, 2);
+        R(g, 15, 12, 7, 6, PAPER[1]); R(g, 14, 12, 7, 5, PAPER[2]); R(g, 14, 17, 8, 1, PAPER[0]); R(g, 15, 13, 5, 1, INK[1]); R(g, 15, 15, 4, 1, INK[(f & 1) + 1]);
+        for (const [k, w] of [[0, 8], [1, 8], [2, 7]]) { R(g, 23, 14 - k * 2, w, 2, PAPER[k & 1 ? 1 : 2]); R(g, 23, 15 - k * 2, w, 1, PAPER[0]); } R(g, 24, 10, 5, 1, '#a99ab4');
+        R(g, 24, 5, 4, 4, BRASS[1]); R(g, 24, 5, 1, 4, BRASS[2]); R(g, 24, 5, 4, 1, BRASS[3]); { const P = '#4f8a6a', Q = '#8cc49a'; for (let k = 0; k < 4; k++) { R(g, 27 + (k >> 1), 4 - k, 1, 1, P); if (k > 0) R(g, 26 + (k >> 1), 4 - k, 1, 1, Q); } } // and one in a pot
+        R(g, 10, 18, 2, 1, INK[1]); R(g, 10, 19, 1, 3, INK[1]); if (f !== 3) R(g, 10, 19 + f, 1, 1, INK[3]); // a drip, down the front
+      }, [17, 30.4, 15, 1.6]);
+      const BALL = ['.wwww..', 'wwwpww.', 'wwpddpw', 'wpwwdpp', 'wwdppdd', '.pwpdd.', '..ddd..'], OPEN = ['...wwwww.', '.wwbbbww.', 'wwwwwwwpd', 'wbbbbwpd.', '.wwwwwwp.', '..pbbwpd.', '..ddppd..'], WAD = ['.www.', 'wwpwp', 'wpwdd', 'wwpdd', '.ddd.'];
+      const wad = (g, rows, x, y) => rows.forEach((row, j) => [...row].forEach((k, i) => { const c = { w: '#fffaf0', p: PAPER[1], d: PAPER[0], b: '#4a80d0' }[k]; if (c) R(g, x + i, y + j, 1, 1, c); }));
+      vary.crumpled = [[[BALL, 2, 2], [OPEN, 6, 8]], [[WAD, 10, 3], [BALL, 3, 7]], [[OPEN, 1, 2], [WAD, 9, 9]]].map((bits) => { // "Dear Mum," and "The answer is," mostly
+        const c = sprite('', 16, 16, (g) => { for (const [rows, x, y] of bits) wad(g, rows, x, y); }); for (const [rows, x, y] of bits) pool(c, x + rows[0].length / 2 + 0.3, y + rows.length - 0.2, rows[0].length / 2, 1.4); return [c];
+      });
+      art.crumpled = vary.crumpled[0][0];
+      const runelamp = (g, on) => {
+        const I = ['#3d3560', '#5a5288', '#8179ae'], C = on ? ['#7cc4ff', '#c4ecff', '#ffffff'] : ['#4a5a86', '#6a7ea8', '#94a8c8'];
+        R(g, 9, 16, 2, 18, I[1]); R(g, 9, 16, 1, 18, I[2]); R(g, 7, 34, 6, 2, I[1]); R(g, 6, 36, 8, 1, I[1]); R(g, 7, 34, 6, 1, I[2]); for (const y of [19, 27]) { R(g, 8, y, 4, 1, BRASS[1]); R(g, 8, y, 2, 1, BRASS[2]); }
+        blob(g, 9.5, 9, 5.6, 6, (x, y, k) => (x + y < 14 ? C[2] : k > 0.7 && x + y > 18 ? C[0] : C[1])); if (!on) R(g, 6, 5, 2, 2, '#c4d2e4'); // a round glass
+        glyph(g, 5, 8, 6, on ? '#2f6fd0' : '#33406a'); R(g, 9, 11, 1, 2, on ? '#2f6fd0' : '#33406a');
+        R(g, 6, 14, 8, 2, I[1]); R(g, 6, 14, 8, 1, I[2]); R(g, 8, 1, 4, 2, I[1]); R(g, 8, 1, 2, 1, I[2]); R(g, 9, 0, 1, 1, BRASS[2]);
+      };
+      sprite('runelamp', 20, 39, (g) => runelamp(g, false), [11, 36.6, 7, 1.8]);
+      sprite('runelamplit', 30, 39, (g) => { g.translate(5, 0); runelamp(g, true); g.setTransform(1, 0, 0, 1, 0, 0); }, [16, 36.6, 7, 1.8]);
+      { const g = art.runelamplit.getContext('2d'); g.globalCompositeOperation = 'destination-over'; for (const [q, a] of [[9, 0.3], [11.6, 0.2], [14.4, 0.13]]) blob(g, 14.5, 10, q, Math.min(q, 10.4), () => `rgba(150,208,255,${a})`); blob(g, 15, 36.4, 11, 2.2, () => 'rgba(206,234,255,.2)'); g.globalCompositeOperation = 'source-over'; }
+      // Lines on the floor. Each cell begins and ends the same, so any number of them make one line.
+      const salt = (g, n, gap) => {
+        const mid = (x) => 8 + Math.round(Math.sin(x / 15 * Math.PI) * [1.2, -1.1, 0.7, 0, 0.4][n]), clear = (x) => gap && x > 2 + (n & 1) && x < 12;
+        if (gap) blob(g, 7.4, 9, 5.4, 3.8, (x, y, k) => (k > 0.5 && rnd2(x * 3, y * 7) > 0.5 ? null : k < 0.34 ? 'rgba(30,16,34,.85)' : 'rgba(52,28,42,.55)'));
+        for (let x = 0; x < 16; x++) { if (clear(x)) continue; const y = mid(x), t = x % 15 ? rnd2((x >> 1) + n * 17, 5) : 0.5; R(g, x, y + 3, 1, 1, 'rgba(48,26,44,.4)'); R(g, x, y, 1, 3, '#f4f2fa'); R(g, x, y, 1, 1, '#ffffff'); R(g, x, y + 2, 1, 1, '#bfbcd8'); if (t > 0.6) R(g, x, y - 1, 1, 1, '#e6e4f2'); if (t < 0.3) R(g, x, y + 1, 1, 1, '#dcdaea'); }
+        for (let i = 0; i < (gap ? 0 : 3); i++) R(g, 1 + Math.floor(rnd2(i, n + 31) * 14), rnd2(i, n + 7) > 0.5 ? 13 : 5, 1, 1, i & 1 ? '#ffffff' : '#dcdaea');
+        if (gap) for (const [x, y, w] of [[1, 12, 2], [4, 13, 1], [13, 12, 1], [12, 5, 2], [2, 5, 1], [14, 14, 1], [10, 14, 1], [9, 4, 1], [3, 10, 1], [11, 7, 1]]) R(g, x, y, w, 1, w > 1 ? '#ffffff' : '#dcdaea'); // blown both ways
+      };
+      vary.saltline = [0, 1, 2].map((n) => { const c = cvs(16, 16); salt(c.getContext('2d'), n, false); return [c]; }); art.saltline = vary.saltline[0][0];
+      tile('saltgap', 16, 16, (g) => salt(g, 4, true));
+      vary.wardline = [0, 1, 2, 3].map((f) => { // the same line, by somebody who can write
+        const c = cvs(16, 16), g = c.getContext('2d'), K = ['#2a5cc8', '#4a94f0', '#9ad8ff', '#f0fbff'];
+        for (let y = 5; y < 13; y++) for (let x = 0; x < 16; x++) if ((x + y) & 1) R(g, x, y, 1, 1, 'rgba(70,140,255,.2)'); R(g, 0, 12, 16, 1, K[0]);
+        for (let i = 0; i < 3; i++) { const x = 1 + i * 5 + (i >> 1), w = [0, 5, 3][i]; glyph(g, w, x + 1, 7, 'rgba(28,20,64,.6)'); glyph(g, w, x, 6, K[i === f ? 3 : f === 3 ? 1 : 2]); }
+        R(g, f * 4, 12, 4, 1, K[2]); R(g, f * 4 + 1, 12, 2, 1, K[3]); return c;
+      });
+      art.wardline = vary.wardline[0];
+      sprite('floorshroom', 32, 46, (g, r) => { // it came up in the night, through a floor that is on a first storey
+        const M = ['#8f7f9e', '#b9aabc', '#dccfd2', '#f3e9e2', '#fffaf0'], B = ['#4a2c38', '#74493f', '#9c6a4a', '#bb8b5e', '#dcae7c'];
+        blob(g, 15.5, 40, 12, 4, () => '#2a1626');
+        for (const [x0, y0, x1, y1] of [[8, 40, 1, 32], [23, 40, 30, 33], [10, 43, 2, 43], [21, 43, 29, 42]]) { const n = Math.abs(x1 - x0); for (let k = 0; k <= n; k++) { const X = x0 + Math.sign(x1 - x0) * k, Y = Math.round(y0 + (y1 - y0) * k / n); R(g, X, Y - 1, 1, 1, B[4]); R(g, X, Y, 1, 2, k % 5 === 3 ? B[2] : B[3]); R(g, X, Y + 2, 1, 1, B[0]); if (k === n) { R(g, X, Y, 1, 1, B[4]); R(g, X, Y - 2, 1, 1, B[3]); } } } // the boards it lifted
+        for (let y = 18; y < 43; y++) { const u = (y - 18) / 24, w = 4.4 + u * u * 3; for (let x = Math.round(15.5 - w); x <= 15.5 + w; x++) { const s = (x - 15.5) / w; R(g, x, y, 1, 1, pick4(M, 3 - s * 1.1 - (y < 23 ? 1.5 : 0) - (rnd2(x, y >> 2) > 0.8 ? 0.8 : 0) + (s < -0.5 ? 0.5 : 0))); } }
+        blob(g, 15.5, 25, 6.8, 1.9, (x, y) => (y > 25 ? M[1] : M[4])); for (const x of [11, 14, 18]) R(g, x, 27, 1, 2, M[2]); // a skirt
+        blob(g, 15.5, 17, 14, 4.6, (x, y) => ((x + 40) % 3 === 0 ? M[0] : '#a493ac')); // under the cap
+        blob(g, 15.5, 15.6, 14.6, 13.4, (x, y, k) => { if (y > 16 + Math.round(1.6 * Math.cos((x - 15.5) / 5))) return null; const f = (-(x - 15.5) * 0.55 - (y - 15.6)) / 14; return pick4(M, 2 + f * 2.6 - (k > 0.84 && x > 17 ? 0.9 : 0) + ((x + y) & 1 ? 0.18 : -0.18)); });
+        for (const [x, y, q] of [[10, 8, 2.4], [18, 6, 1.8], [23, 11, 2.2], [15, 12, 1.6], [5, 13, 1.4]]) blob(g, x, y, q, q * 0.75, (i, j) => (i + j < x + y ? '#d8c4e4' : '#bda4d0'));
+        for (const [x, y, q] of [[7, 38, 2.6]]) { R(g, x, y, 2, 5, M[2]); R(g, x, y, 1, 5, M[4]); blob(g, x + 0.5, y, q, q * 0.9, (i, j) => (j > y ? null : i + j < x + y - 1 ? M[4] : M[2])); } // a small one
+        for (const [x, y, dx] of [[9, 41, 1], [18, 43, 1], [12, 44, 1]]) for (let k = 0; k < 5; k++) { const Y = y + (k > 2 ? 1 : 0); R(g, x + k * dx, Y - 1, 1, 1, B[4]); R(g, x + k * dx, Y, 1, 1, B[2]); } // splinters across its foot
+      }, [16.5, 42.4, 15, 2.8]);
+      sprite('mopbucket', 20, 36, (g) => { // nobody has admitted to it
+        const K = ['#4a5c7c', '#6f86a6', '#9db4cc', '#d4e4f0'];
+        blob(g, 9.5, 23, 6.4, 2.2, (x, y) => (y < 23 ? K[1] : K[2])); blob(g, 9.5, 23.4, 5, 1.5, () => '#7fb4c8'); R(g, 6, 23, 3, 1, '#d8f0f4');
+        for (let k = 0; k < 21; k++) { const x = 15 - Math.round(k * 0.24); R(g, x, 1 + k, 2, 1, T[3]); R(g, x + 1, 1 + k, 1, 1, T[2]); } // the handle leans
+        for (let i = 0; i < 6; i++) { const n = [3, 5, 4, 5, 4, 3][i]; R(g, 6 + i, 20, 1, n, i & 1 ? '#fff8e2' : '#d8cbbb'); } R(g, 8, 19, 4, 2, '#c45a5e');
+        for (let y = 24; y < 34; y++) { const w = 6 - (y - 24) * 0.17; for (let x = Math.round(9.5 - w); x <= 9.5 + w; x++) { const s = (x - 9.5) / w; if (y === 24 && Math.abs(s) < 0.75) continue; R(g, x, y, 1, 1, s < -0.6 ? K[3] : s < 0.15 ? K[2] : s < 0.7 ? K[1] : K[0]); } }
+        R(g, 5, 27, 10, 1, K[0]); R(g, 5, 31, 9, 1, K[0]); for (const x of [3, 15]) R(g, x, 24, 1, 2, BRASS[1]); for (let k = 0; k < 12; k++) R(g, 4 + k, 26 + Math.round(Math.sin(k / 11 * Math.PI) * 3), 1, 1, '#e8eef4'); // its own handle, hanging down
+      }, [11, 33.4, 8, 1.9]);
+    }
 
     // the clinic
     const LINEN = ['#a9b4cc', '#cdd6e4', '#e8eef4', '#ffffff'], MINT = ['#4f9a8a', '#74bfa8', '#a4dcc4', '#d2f2e0'];
