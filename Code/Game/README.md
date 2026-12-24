@@ -165,18 +165,27 @@ They have no `about` and no `shrug`. With the book to hand, this looks up every 
 QT_HEART_TEXT="…/The Drowning Heart.txt" node Code/Game/tools/check-heart.mjs
 ```
 
+**It's much darker than the rest of the game, and it's meant to be.** That's how the campaign was, and Ash asked
+for it. There's blood, body horror, grief, swearing, drink, and a lot of dead people, some of them children. The jokes
+are still there, and they're how people down there cope. Three rules go with it:
+
+- The board at the way down (`U.deepdown`) says so before anybody can see any of it, and nothing upstairs needs you to go.
+  None of it comes back up: the rest of the game stays fit for everybody.
+- Say it plainly, and then stop. Nobody lingers over a wound, and no child's death is shown or described.
+- There's nothing sexual in it.
+
 A map is drawn there with names, and not letters: `plot(w, h, ground).cave(…).put(x, y, 'bell').done()`.
 What each name means is in `things`, near the top, and each pair of a ground and a thing gets a letter of its own.
 `.big()` stands something large in the middle of the room that it takes up, and `check-paths.mjs` counts it as a wall.
 
 - `air: 'moon'` on a map is what's floating in the light, from `AIRS` in `heartart.js`.
 - `sheet: 'heart'` on a place puts it on the third map, which is drawn from the side. `under(x, deep)` is in kilometres.
-- `deep: { antlers: true }` in a `look` is anything that people upstairs don't have.
+- `deep: { antlers: true }` in a `look` is anything that people upstairs don't have. `figure()` and `face()` in `heartart.js` each draw it: `fur`, `veins`, `scars`, `sling`, `glyphhat`, `drowned`, `bone`, `burned` and so on.
 - `api.notes(['gripnote0', …])` plays sounds one after another.
 
 The names of flags, for a job that wants to know how things ended: `waveEnd` (`fought`, `told`, `drained`),
 `engineEnd` (`right`, `wrong`, `left`), `signEnd` (`told`, `read`), `mothEnd` (`free`, `robert`, `frumious`),
-`grisholm` (`with`, `off`, `said`), `gripSings`, `toast`, `aliveMine`, `seventh` (`left`, `lamp`, `empty`), and `sky:up` and the other three.
+`grisholm` (`with`, `off`, `said`), `nineTold`, `shedOpen`, `heartTold` (has read the board at the top), `gripSings`, `toast`, `aliveMine`, `seventh` (`left`, `lamp`, `empty`), and `sky:up` and the other three.
 
 Do not write a line that settles any of these: what happened to Rabbit, whose ash lay by the pillar and where it went,
 where Medulla came from, whether Aramos is still about, or why the Queen's hands tie knots.

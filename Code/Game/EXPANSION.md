@@ -288,8 +288,12 @@ the rest of the game, and find out what they left behind.
 
 **The idea.** Going down is the opposite of going to Squishnestashire. It gets
 stranger, redder and wetter, and the people get kinder, because nobody lives there who
-hasn't lost something. It's still funny. It's never cruel, and it leaves out what the
-table's version could say and a game for everybody can't.
+hasn't lost something.
+
+**The tone, from Ash, 24 December:** the Heart is "considerably darker and more adult than Squishnestashire". The first
+version was too gentle, so it was written and drawn again. People drowned behind a bolted door, the factory's shed has
+its workers in it, and the engine runs on something alive. It's still funny, because that's how the
+people down there get through it. A board at the way down warns you, and the rest of the game stays as it was.
 
 **The way in** is the tunnel past Osric's rope, which used to say that it wasn't
 finished. It takes most of a day to the ledge where Gwenda Plumb is, and another day and a bit to the bottom.
@@ -302,7 +306,7 @@ finished. It takes most of a day to the ledge where Gwenda Plumb is, and another
 | The Temple of the Moon Beneath | chapters 3 to 5, and 13 | The market street, the temple with one pillar left, and Vent's moths |
 | Brown Hollow | chapters 3 to 5 | Mud, goats, the Emporium with nobody in it, and a bar with no roof |
 | The Pulse Line | chapter 6 | Dark. A gap in the viaduct, and Aspic's rope |
-| Grip Mining Outpost | chapter 7, and Ash's drawn map | A factory with one guard left, who hasn't been told |
+| Grip Mining Outpost | chapter 7, and Ash's drawn map | A factory with one guard left, who hasn't been told, and a shed that he has kept locked |
 | Grip Station | chapters 8, 9 and 12 | The broken crystals, and the names on the floor |
 | Stepwell | chapters 10 and 11 | The drowned cistern, the rat-monks' library, and the Queen |
 
@@ -314,7 +318,7 @@ finished. It takes most of a day to the ledge where Gwenda Plumb is, and another
    skeletons. A sack of post has come for Robert.
 3. **The names at Grip.** The burial urns broke and the ashes mixed. Two sages want to put the names back.
 4. **A station that sang.** The crystals are in pieces. Frumious thinks that the pieces remember the tune.
-5. **What the sign says.** A guard who can't read is guarding an empty factory. The sign behind him says so.
+5. **What the sign says.** A guard who can't read is guarding an empty factory. The sign behind him says so, and it says to unlock the shed.
 6. **The lights are on.** The factory's engine is still running. Turn it off the right way, the
    wrong way, or not at all.
 7. **A sky, and what goes in it.** Sorrow-Gathers-Stormlike teaches children who have never seen

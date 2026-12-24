@@ -168,13 +168,19 @@ that Medulla, Pamplemouse and Ynneth say.
 - That Frumious lived. The book doesn't say. That the Hounds' captain is still at the gate, and the guard at the factory.
 - All eleven jobs, the last of the flood, the crab, Sorrow's school and the letters.
 - That the Queen is at home, and wounded, and trying to be a person. She says at the end that she'll be back.
-- What the three of the old party look like, where the book doesn't say: nearly all of Ynneth, and Medulla apart from the antlers.
+- The nine people in the cellar of the Broken Drum, and Mrs Fetch's Harold; the eleven in the factory's shed; Sorrow's school,
+  and how many of it are left; and the heart that the factory's engine runs on.
+- Small things that the old party do while you're talking to them. What they say is all from the book.
 - The map, seen from the side, and how far apart things are.
 
 **Left open, and hinted at:** pale footprints go up from the temple and past Gwenda, and the ash by the
 pillar is gone. The Queen's hands tie knots that she never learned. Nobody says why.
 
-**Left out:** what happened to Rabbit, and a good deal of blood and bad language.
+**From the players' character sheets:** what Medulla, Pamplemouse, Ynneth and Aspic look like. They're drawn again from
+nothing, as pixels, and none of the pictures on the sheets is in the game. Their players haven't seen them yet.
+
+**How dark it is:** as dark as the campaign was, which is a lot darker than the rest of the game. Ash asked for that. A board at
+the way down says so first. What happened to Rabbit is left out.
 
 ## Rulings the game had to make
 
