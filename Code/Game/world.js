@@ -659,6 +659,8 @@ window.QT_WORLD = (() => {
   }
 
   // g: ground art, o: standing object, over: drawn above everyone.
+  // The College's rope, in the UKaves. Bunt pulls it all in, and once he's been found it's put back for good.
+  const ropeGone = (S) => !!S.flags.buntLost && !S.flags.buntFound;
   const legend = {
     '.': { g: 'grass' }, ',': { g: 'grass2' }, ':': { g: 'cobble' }, '=': { g: 'road' }, '#': { g: 'brick' },
     ';': { g: 'cobble2', solid: true, bump: 'redline' },
@@ -868,7 +870,9 @@ window.QT_WORLD = (() => {
     'Ꮟ': { g: 'floor', o: 'sidetable', os: 'table', solid: true }, 'Ꮠ': { g: 'floor', o: 'hearthplain', os: 'stove', solid: true, lit: 60 }, 'Ꮡ': { g: 'floor', solid: true }, 'Ꮢ': { g: 'floor', o: 'stove', os: 'furnace', solid: true, lit: 50 },
     'Ꮣ': { g: 'wallface', o: 'meatrail', os: 'wallshelf', solid: true }, 'Ꮤ': { g: 'floor', o: 'counter', over: 'meatparcels', solid: true, counter: true }, 'Ꮥ': { g: 'floor', o: 'crate', over: 'warmcrack', solid: true, use: 'kitchens' },
     'Ꮦ': { g: 'jetty', or: 'bridge', o: 'fogbell', os: 'lamp', solid: true, use: 'fogbell' }, 'Ꮧ': { g: 'track', or: 'road', solid: true, use: 'rails', alt: [{ when: (S) => S.flags.netEnd && S.flags.wrenUp && !S.flags.wrenBack, g: 'track', or: 'road', o: 'trolley', os: 'cargocar', solid: true, use: 'wrentrolley' }] },
-    'Ꮨ': { g: 'cavefloor', or: 'yard', o: 'ropeacross', os: 'leafflat', flat: true, alt: [{ flag: 'buntLost', g: 'cavefloor', or: 'yard' }] }, 'Ꮩ': { g: 'cavefloor', or: 'yard', o: 'ropebend', os: 'leafflat', flat: true, alt: [{ flag: 'buntLost', g: 'cavefloor', or: 'yard' }] }, 'Ꮪ': { g: 'cavefloor', or: 'yard', o: 'ropeup', os: 'leafflat', flat: true, alt: [{ flag: 'buntLost', g: 'cavefloor', or: 'yard' }] },
+    'Ꮨ': { g: 'cavefloor', or: 'yard', o: 'ropeacross', os: 'leafflat', flat: true, alt: [{ when: ropeGone, g: 'cavefloor', or: 'yard' }] }, 'Ꮩ': { g: 'cavefloor', or: 'yard', o: 'ropebend', os: 'leafflat', flat: true, alt: [{ when: ropeGone, g: 'cavefloor', or: 'yard' }] }, 'Ꮪ': { g: 'cavefloor', or: 'yard', o: 'ropeup', os: 'leafflat', flat: true, alt: [{ when: ropeGone, g: 'cavefloor', or: 'yard' }] },
+    'Ꮲ': { g: 'cavefloor', or: 'yard', o: 'ropeleftdown', os: 'leafflat', flat: true, alt: [{ when: ropeGone, g: 'cavefloor', or: 'yard' }] }, 'Ꮳ': { g: 'cavefloor', or: 'yard', o: 'ropedownright', os: 'leafflat', flat: true, alt: [{ when: ropeGone, g: 'cavefloor', or: 'yard' }] }, 'Ꮴ': { g: 'cavefloor', or: 'yard', o: 'ropeleftup', os: 'leafflat', flat: true, alt: [{ when: ropeGone, g: 'cavefloor', or: 'yard' }] },
+    'Ꮵ': { g: 'cavefloor', or: 'yard', o: 'deepholerope', os: 'water', solid: true, use: 'deepdown', lit: 52, glow: '#a03848', alt: [{ when: ropeGone, g: 'cavefloor', or: 'yard', o: 'deephole', os: 'water', solid: true, use: 'deepdown', lit: 52, glow: '#a03848' }] }, 'Ꮶ': { g: 'cavefloor', or: 'yard', o: 'deepboard', os: 'notice', solid: true, use: 'deepdown' },
     'Ꮫ': { g: 'cavefloor', or: 'yard', o: 'sitstone', os: 'stool', solid: true, use: 'sitstone' }, 'Ꮬ': { g: 'sewerfloor', or: 'labfloor', alt: [{ when: (S) => S.flags.washEnd === 'down', g: 'sewerfloor', or: 'labfloor', o: 'oldchair', os: 'stool', solid: true, use: 'secondchair' }] },
     'Ꮭ': { g: 'yard', or: 'cobble2', o: 'complaints', os: 'barrel', solid: true, use: 'complaints' }, 'Ꮮ': { g: 'yard', or: 'cobble2', o: 'pointslever', os: 'barrel', solid: true, use: 'pointslever' }, 'Ꮯ': { g: 'track', or: 'road', o: 'chaincar', os: 'cargocar', solid: true, use: 'chaincar' },
     'Ꮰ': { g: 'cobble', alt: [{ when: (S, wx) => wx && wx.kind === 'snow' && wx.amount > 0.3, g: 'cobble', o: 'snowtortoise', solid: true, use: 'snowtortoise' }] },
@@ -1787,11 +1791,14 @@ window.QT_WORLD = (() => {
       .dig([[16, 15], [25, 15], [25, 8], [38, 8]], 'ბ').fill(36, 6, 7, 5, 'ბ')
       .dig([[25, 15], [25, 21], [32, 21], [32, 15], [40, 15], [40, 18]], 'ბ').fill(37, 18, 8, 6, 'ბ')
       .dig([[32, 8], [32, 15]], 'ბ').dig([[25, 8], [19, 8], [19, 4]], 'ბ').dig([[32, 21], [32, 27], [28, 27]], 'ბ').dig([[16, 27], [9, 27], [9, 31]], 'ბ')
-      .dig([[41, 23], [41, 28], [44, 28], [44, 32]], 'ბ').dig([[42, 8], [45, 8], [45, 13]], 'ბ').fill(45, 14, 2, 1, 'ჹ')
+      .dig([[41, 23], [41, 28], [44, 28], [44, 32]], 'ბ').dig([[42, 8], [45, 8], [45, 13]], 'ბ').fill(43, 11, 4, 5, 'ბ').put(44, 14, 'Ꮵ').put(45, 14, 'ჹ').put(43, 13, 'Ꮶ')
       .fill(5, 21, 2, 2, 'დ').many('ტ', [[8, 20], [10, 21], [4, 24], [9, 25], [7, 23]])
       .put(8, 7, 'უ').put(9, 7, 'ფ').put(39, 7, 'ქ').put(40, 21, 'ღ').put(41, 21, 'ყ').many('დ', [[43, 18], [44, 18], [44, 19]])
       .many('ს', [[5, 10], [13, 8], [36, 10], [42, 6], [37, 23], [19, 5], [29, 28], [10, 30], [12, 10], [33, 24], [42, 10]])
-      .put(44, 32, 'ჺ').put(45, 32, 'ჺ').faces('გ').put(9, 23, 'Ꮫ').done(),
+      .put(44, 32, 'ჺ').put(45, 32, 'ჺ').faces('გ').put(9, 23, 'Ꮫ')
+      // the College's rope, from the dig to the hole: whoever took the other end in went down it
+      .fill(24, 29, 1, 5, 'Ꮪ').put(24, 28, 'Ꮲ').fill(18, 28, 6, 1, 'Ꮨ').put(17, 28, 'Ꮩ').fill(17, 17, 1, 11, 'Ꮪ').put(17, 16, 'Ꮳ').fill(18, 16, 7, 1, 'Ꮨ').put(25, 16, 'Ꮴ')
+      .fill(25, 10, 1, 6, 'Ꮪ').put(25, 9, 'Ꮳ').fill(26, 9, 19, 1, 'Ꮨ').put(45, 9, 'Ꮲ').fill(45, 10, 1, 4, 'Ꮪ').done(),
     warps: { '23,33': { to: 'dig', x: 13, y: 1, dir: 0 }, '24,33': { to: 'dig', x: 14, y: 1, dir: 0 }, '44,33': { to: 'sewer', x: 8, y: 20, dir: 3 }, '45,33': { to: 'sewer', x: 8, y: 20, dir: 3 } },
     tread: Object.fromEntries([[32, 21], [33, 21], [32, 22], [33, 22], [31, 21], [31, 22]].map(([x, y]) => [`${x},${y}`, 'hello'])),
   };
@@ -6183,7 +6190,7 @@ window.QT_WORLD = (() => {
   const named = (S) => spotIds.filter((id) => S.flags['spot:' + id]).length;
   const plans = {
     tunnels: { name: 'The upper tunnels', item: 'sheet',
-      spots: (S) => spotIds.filter((id) => drewIt(S, id)).map((id) => ({ at: SPOTS[id].at, name: S.flags['spot:' + id] || 'Not named' })),
+      spots: (S) => spotIds.filter((id) => drewIt(S, id)).map((id) => ({ at: SPOTS[id].at, name: S.flags['spot:' + id] || 'Not named' })).concat(S.flags.heartTold ? [{ at: [45, 14], name: 'The way down' }] : []),
       note: (S) => (S.quests.rope === 3 ? `You have drawn ${spotIds.filter((id) => drewIt(S, id)).length} of the four landmarks. The way in is at the bottom.` : 'The way in is at the bottom.') },
   };
   /** Drawing one of the four, and giving it a name. */
@@ -6540,7 +6547,7 @@ window.QT_WORLD = (() => {
       { label: 'I\'ve come to draw the tunnels.', if: () => q === 2, leave: true, then: [
         { say: 'At last. The tunnels are through there, at the back. There are four landmarks in there that we can\'t agree about. If you put them on a map, then at least we\'ll be arguing about the same thing.' },
         ...(osric ? [{ say: 'There\'s a crack in the floor, a good way in. Look at the edges of it. Nobody made that. Just look. That\'s all I ask.' }, { who: other, say: 'And there\'s a STAIR! Ask him about the STAIR!' }] : [{ say: 'There\'s a stair in there, and somebody cut it. Look at the marks. A child could see it. I\'ve shown it to a child.' }, { who: other, say: 'And there\'s a CRACK! Ask her about the CRACK!' }]),
-        { say: 'The rope goes some of the way in. After that, you\'ll have to follow the map you\'ve drawn. If it\'s a good map, you\'ll be back for tea.' },
+        { say: 'The rope only goes one way, to a hole at the far end, and nobody\'s pulled on it for weeks. For everything else, you\'ll have to follow the map you\'ve drawn. If it\'s a good map, you\'ll be back for tea.' },
         { do: () => { api.setQuest('rope', 3); api.sketch(); } },
       ] },
       { label: 'I heard somebody calling in the tunnels.', if: () => lost, leave: true, then: [{ say: 'Then that\'s Bunt! He shouldn\'t be trusted with a candle. He\'s a good boy, but he breathes too hard.' }, { say: 'Would you go and find him? If the two of us went, we\'d each go a different way.' }, { who: '', say: 'You think back. The voice came from somewhere below the long bend.' }] },
@@ -6579,7 +6586,7 @@ window.QT_WORLD = (() => {
       ...nameIt('crack', () => ['The Neighbours', 'Keep It Down', 'Second Trumpet']),
     ],
     hello: [(S) => (S.flags.buntLost && !S.flags.buntFound && !S.flags.heardBunt ? [{ do: () => { S.flags.heardBunt = true; } }, { who: '', say: 'Somebody says, "Hello?"' }, { who: '', say: 'It\'s a small voice, trying to sound like a bigger one. It came from somewhere below you on the map. There must be another passage down there.' }] : [])],
-    ropecoil: [(S) => [{ who: '', say: S.flags.buntFound ? 'It\'s the rope, all of it, in a neat coil. Somebody\'s tied the end to a very large rock.' : S.flags.buntLost ? 'There\'s no rope here, and no Bunt. There\'s just a clean patch in the dust, where they both used to be.' : 'It\'s a coil of rope. One end goes off into the dark. You give it a small tug. After a while, very gently, something tugs back.', made: true, fx: 'rope' }]],
+    ropecoil: [(S) => [{ who: '', say: S.flags.buntFound ? 'It\'s the rope. Somebody\'s tied this end to a very large rock, and run the rest of it back through the tunnels, as far as the hole. Nobody has to hold it any more.' : S.flags.buntLost ? 'There\'s no rope here, and no Bunt. There\'s just a clean patch in the dust, where they both used to be.' : 'It\'s a coil of rope. One end goes off into the dark. You give it a small tug. After a while, very gently, something tugs back.', made: true, fx: 'rope' }]],
     trestle: [(S) => (S.quests.rope >= 6 && S.flags.ropeEnd !== 'open' && Math.floor(S.clock / 24) > S.flags.ropeDay ? [{ who: '', say: 'It\'s a bare table. They\'ve packed up everything that they found.', made: true }] : [{ who: '', say: 'It\'s a table of things they\'ve dug up, each with a label. Most of the labels say TOOL. Under that, in different ink, somebody\'s written ROCK. Under one of those, somebody\'s written TOOL again, so hard that the pencil\'s gone through.', made: true }])],
     spoil: [{ who: '', say: 'It\'s the earth they\'ve dug out. Somebody\'s sorted it into two heaps, and then somebody else has sorted it back again.', made: true }],
     potplant: [{ who: '', say: 'It\'s a potted plant. It leans over to read your palm. You get the feeling that it\'s seen better, and that it\'s too polite to say so.', made: true }],

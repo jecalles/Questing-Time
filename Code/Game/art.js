@@ -2544,8 +2544,16 @@ window.QT_ART = (() => {
       });
       sprite('trestlebare', 32, 27, (g) => { for (const x of [3, 25]) for (let k = 0; k < 12; k++) { R(g, x + 2 - (k >> 2), 13 + k, 2, 1, T[2]); R(g, x + 2 + (k >> 2), 13 + k, 2, 1, T[1]); } R(g, 0, 9, 32, 4, topT); R(g, 0, 9, 32, 1, topL); R(g, 0, 13, 32, 2, T[1]); R(g, 0, 14, 32, 1, T[0]); }); // packed up
       tile('cleanpatch', 16, 16, (g) => { blob(g, 8, 9, 7, 4.6, (x, y, k) => (k > 0.8 ? 'rgba(235,225,250,.42)' : 'rgba(30,20,50,.34)')); });
-      const lay = (name, at) => tile(name, 16, 16, (g) => { for (let k = 0; k < 16; k++) { const [x, y] = at(k); R(g, x, y + 1, 2, 2, 'rgba(20,12,34,.5)'); R(g, x, y, 2, 2, ROPE3[k % 3 ? 2 : 1]); } });
-      lay('ropeacross', (k) => [k, 11 + (k > 4 && k < 11 ? 1 : 0)]); lay('ropeup', (k) => [7 + (k > 3 && k < 9 ? 1 : 0), k]); lay('ropebend', (k) => (k < 8 ? [15 - k, 11] : [7, 18 - k])); lay('ropebend2', (k) => [7, Math.min(10, k)]);
+      const lay = (name, at, n = 16) => tile(name, 16, 16, (g) => { for (let k = 0; k < n; k++) { const [x, y] = at(k); R(g, x, y + 1, 2, 2, 'rgba(20,12,34,.5)'); R(g, x, y, 2, 2, ROPE3[k % 3 ? 2 : 1]); } });
+      lay('ropeacross', (k) => [k, 11 + (k > 4 && k < 11 ? 1 : 0)]); lay('ropeup', (k) => [7 + (k > 3 && k < 9 ? 1 : 0), k]); lay('ropebend', (k) => (k < 9 ? [15 - k, 11] : [7, 19 - k]), 20);
+      lay('ropeleftdown', (k) => (k < 8 ? [k, 11] : [7, k + 4]), 12); lay('ropedownright', (k) => (k < 4 ? [7, 15 - k] : [k + 3, 11]), 13); lay('ropeleftup', (k) => (k < 8 ? [k, 11] : [7, 18 - k]), 19); lay('ropebend2', (k) => [7, Math.min(10, k)]);
+      for (const [name, both] of [['deephole', false], ['deepholerope', true]]) sprite(name, 32, 22, (g) => { // the way down to the Heart: warm, and red a long way below
+        blob(g, 15.5, 12, 15.5, 9.5, (x, y, k) => (k > 0.86 ? PALE[y < 12 ? 1 : 3] : k > 0.72 ? PALE[0] : y < 7 ? '#4a1a2c' : y < 9 ? '#34101f' : k < 0.4 && y > 11 ? '#8a2434' : '#1a0812'));
+        blob(g, 15.5, 15, 5, 2.6, (x, y, k) => (k < 0.5 ? '#d8503c' : '#b03038')); for (const [x, y] of [[13, 4], [18, 5], [28, 9]]) R(g, x, y, 1, 4, '#5c2438');
+        for (let k = 0; k < 11; k++) R(g, 7 + (k > 5 ? 1 : 0), 5 + k, 2, 1, k % 3 ? '#8a6a52' : '#5e4438'); R(g, 6, 0, 3, 6, '#3a3444'); R(g, 6, 0, 1, 6, '#8d88a8'); R(g, 5, 0, 5, 1, '#8d88a8'); R(g, 5, 4, 5, 2, '#8a6a52'); // the old rope, and its spike
+        if (both) { for (let k = 0; k < 11; k++) R(g, 23, k, 2, 1, ROPE3[k % 3 ? 2 : 1]); for (let k = 11; k < 15; k++) R(g, 23, k, 2, 1, ROPE3[0]); } // the College's
+      });
+      sprite('deepboard', 18, 26, (g) => { for (const x of [3, 13]) { R(g, x, 10, 2, 15, T[1]); R(g, x, 10, 1, 15, T[2]); } R(g, 0, 2, 18, 11, T[0]); R(g, 1, 3, 16, 9, topT); R(g, 1, 3, 16, 1, topL); R(g, 3, 5, 12, 2, '#8a1c2c'); R(g, 3, 8, 8, 1, '#5a2030'); R(g, 12, 8, 3, 1, '#5a2030'); R(g, 3, 10, 10, 1, '#5a2030'); }); // it says that it isn't for children
       sprite('sitstone', 28, 15, (g) => { blob(g, 13.5, 8, 12.4, 5, () => PALE[0]); blob(g, 13.5, 5.6, 12.4, 4.4, (x, y, k) => (k > 0.84 ? PALE[2] : (x * 3 + y * 7) % 19 < 1 ? PALE[2] : PALE[3])); R(g, 7, 3, 9, 1, PALE[4]); }, [14, 12, 12, 1.6]); // a good height for sitting on
       sprite('waypost', 20, 40, (g) => { // square, exact, and much too good to be down here
         R(g, 2, 34, 15, 4, PALE[1]); R(g, 2, 34, 15, 1, PALE[3]); R(g, 2, 37, 15, 1, PALE[0]); R(g, 4, 6, 11, 28, PALE[2]); R(g, 4, 6, 1, 28, PALE[4]); R(g, 13, 6, 2, 28, PALE[1]); R(g, 14, 6, 1, 28, PALE[0]); R(g, 5, 3, 9, 3, PALE[2]); R(g, 5, 3, 9, 1, PALE[4]); R(g, 7, 0, 5, 3, PALE[3]); R(g, 7, 0, 5, 1, PALE[4]);

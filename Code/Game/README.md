@@ -143,7 +143,8 @@ These can be set on any map in world.js:
 `open`. The names of the four places are in `S.flags['spot:...']`.
 `S.flags.washEnd` is where the tortoise is wintering: `up`, `ticket` or `down`.
 
-Past the end of the rope there's a hole, and that is the way down to the Heart.
+The rope runs from Bunt's coil in the dig, through the tunnels, to a hole at the far end, and that is the way
+down to the Heart. It's gone while Bunt is lost (`ropeGone`), and there for good once he's been found.
 Bob and Iter came up it. What the City and the College know is still narrow: they
 have been told that there's a country down there, and only Osric's sister has gone
 to look. What the caves are, and who made them, is the GM's to show.
