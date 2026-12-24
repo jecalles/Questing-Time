@@ -51,6 +51,7 @@ export function clean(p) {
   const out = { m, r, n, x: whole(p.x, 200), y: whole(p.y, 200), d: whole(p.d, 3), k: whole(p.k, 99), b: p.b ? 1 : 0 };
   if (p.o && typeof p.o === 'object') out.o = Object.fromEntries(Object.entries(p.o).slice(0, 12).filter(([k]) => word(k, 12)).map(([k, v]) => [k, whole(v, 98)]));
   if (Array.isArray(p.e) && EMOTES.includes(p.e[0])) out.e = [p.e[0], whole(p.e[1], 1e6)];
+  if (Array.isArray(p.g) && p.g.length === 6) out.g = p.g.map((n) => whole(n, 1e6)); // the bean bag: see bag.js, which looks at it again
   return out;
 }
 

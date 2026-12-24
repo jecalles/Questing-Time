@@ -92,6 +92,8 @@ window.QT_WORLD = (() => {
       text: 'A weapon for fighting up close. With it, you don\'t have disadvantage when you swing.' },
     map: { learn: ['maps'], name: 'Official map', kind: 'gear', price: 50, made: true,
       text: 'The Shire on one side and the City on the other. "Complete and correct." Press M, or the Map button, to open it.' },
+    beanbag: { name: 'Old bean bag', kind: 'keep', made: true,
+      text: 'Tibb and Orsa gave you this for beating their record on the College quad. It isn\'t good for anything, and you wouldn\'t swap it.' },
     lantern: { name: 'Lantern', kind: 'gear', price: 200, made: true,
       text: 'You can see in the dark with it. In a fight, lighting it is one way to get out of a swarm.' },
     sunglasses: { name: 'Sunglasses', kind: 'gear', price: 100, src: 'Mechanics/Items and Equipment.md#sunglasses',
@@ -1633,6 +1635,32 @@ window.QT_WORLD = (() => {
   const fed = (S) => list.filter((id) => S.flags['fed:' + id]).length;
   const hands = ['decimal', 'blink', 'later'];
   const counted = (S) => hands.filter((id) => S.flags['hand:' + id]).length;
+  // The bean bag on the quad (bag.js, and beanBag in engine.js). `r` is how it went: { played, best, last, full }.
+  // The record is forty-one kicks, which is what Tibb has always said. Everything here is made up.
+  const bagGame = { bag: (S, api, r) => {
+    if (r.full) return [{ who: '', say: 'There are six people playing with the bean bag already. There isn\'t room for one more, but you can watch.' }];
+    if (!r.played) return [];
+    const n = r.best, first = !S.flags.bagPlayed; S.flags.bagPlayed = true;
+    if (n > 41 && !S.flags.bagWon) return [
+      { do: (S2) => { S2.flags.bagWon = true; } },
+      { who: 'Tibb', say: `That was ${n} kicks! We only ever got to forty-one, and I think I counted some of those twice.`, made: true },
+      { who: 'Orsa', say: `I counted too. It really was ${n}. That's the new record, and it's yours.` },
+      { who: 'Tibb', say: 'You get to keep the old bean bag, then. It\'s a tradition. It starts today.' },
+      { do: () => { api.give('beanbag'); api.shift('college', 1, 'You beat the bean bag record on the College quad.'); } },
+      { who: '', say: 'Tibb gives you the old bean bag with both hands. There are more stitches in it than cloth.' },
+    ];
+    return [{ who: 'Tibb', made: true, say: n > 41 ? `${n} kicks! You don't even look tired. I'm tired, and I was only counting.`
+      : first ? `${n === 0 ? 'That was no kicks' : `That was ${n} kicks`}. That's really good, for a first go.`
+        : n < 10 ? `That was ${n} kicks. Everybody's bad at it until they're good at it. I'm still waiting.`
+          : n < 30 ? `That was ${n} kicks! We'd have been shouting by then. We shout at ten.`
+            : `That was ${n} kicks! You nearly got our record. I stopped breathing.` }];
+  } };
+  const playBag = { label: 'Can I play with the bean bag?', then: [
+    (S) => (S.flags.bagPlayed ? [] : [
+      { who: 'Tibb', say: 'Yes! Stand there. When the bag comes down to your foot, kick it. Don\'t kick it before that. I always kick it before that.', made: true },
+      { who: 'Orsa', say: 'If you kick it cleanly, it flies nicely for the next person. If you only just get it, it goes all over the place.' },
+    ]), bagGame,
+  ] };
   const askOr = (extra) => ({ menu: [{ label: 'Ask about...', then: [{ ask: true }] }, ...extra, { label: 'Leave.', leave: true }] });
   // Ellis's three pairs. Each went to the wrong person, and each of them is being polite about it.
   const pairs = { specsmoke: 'The dark pair. (They make it look like evening)', specnear: 'The close-up pair. (You can see your own nose)', specfar: 'The far-off pair. (You can see the Castle)' };
@@ -3088,11 +3116,9 @@ window.QT_WORLD = (() => {
       } },
     { id: 'tibb', map: 'quad', x: 20, y: 11, dir: 1, name: 'Tibb', faction: 'college',
       look: { size: 'm', skin: '#e4b892', hair: '#5a3a28', top: '#4a6a9a', legs: '#4a6a9a', robe: true, hat: 'pointed', hatCol: '#4a6a9a', cut: 'tuft' },
-      talk: [(S) => (onPot(S, 'seen') ? sawAlby : S.flags['met:tibb'] ? [{ say: 'We\'ve kept the bean bag up for forty-one kicks. That\'s our best. We had our eyes shut, though. When we opened them, it was four.' }, askOr([])] : [
+      talk: [(S) => (onPot(S, 'seen') ? sawAlby : S.flags['met:tibb'] ? [{ say: S.flags.bagWon ? `The record's ${S.flags.bagBest} kicks now, and it's yours. We've been practising. We're up to nine.` : 'We\'ve kept the bean bag up for forty-one kicks. That\'s our best. We had our eyes shut, though. When we opened them, it was four.' }, askOr([playBag])] : [
         { do: (S2) => { S2.flags['met:tibb'] = true; } },
-        { say: 'Everybody else has gone home for the holidays. We live here. Do you want a go with the bean bag?', made: true },
-        { who: '', say: 'You have a go. The bean bag lands on your foot, and stays there, as if it likes you.', fx: 'sack' },
-        { say: 'That was really good, for a first one.' }, askOr([]),
+        { say: 'Everybody else has gone home for the holidays. We live here. Do you want a go with the bean bag?', made: true }, askOr([playBag]),
       ])],
       shrug: 'Orsa might know. Orsa did the reading.',
       about: {
@@ -3104,9 +3130,9 @@ window.QT_WORLD = (() => {
       } },
     { id: 'orsa', map: 'quad', x: 21, y: 13, dir: 1, name: 'Orsa', faction: 'college',
       look: { size: 'm', skin: '#d8c0dc', hair: '#e6dfc0', top: '#7a4f8a', legs: '#7a4f8a', robe: true, ears: true, specs: true },
-      talk: [(S) => (onPot(S, 'seen') ? sawAlby : S.flags['met:orsa'] ? [{ say: 'Tibb counts the kicks. I make sure there\'s something to count.' }, askOr([])] : [
+      talk: [(S) => (onPot(S, 'seen') ? sawAlby : S.flags['met:orsa'] ? [{ say: 'Tibb counts the kicks. I make sure there\'s something to count.' }, askOr([playBag])] : [
         { do: (S2) => { S2.flags['met:orsa'] = true; } },
-        { say: 'Do you want a go with the bean bag? Stand there. It\'s the only bit of the quad where we haven\'t lost one down a drain.', made: true }, askOr([]),
+        { say: 'Do you want a go with the bean bag? Stand there. It\'s the only bit of the quad where we haven\'t lost one down a drain.', made: true }, askOr([playBag]),
       ])],
       shrug: 'I took that class. That never came up.',
       about: {
@@ -3637,6 +3663,7 @@ window.QT_WORLD = (() => {
       { who: '', say: 'There are hoof prints on the road. Two horses went on west.', mark: ['camp'], src: 'Sessions/Session Eleven.md' },
   ];
   const uses = {
+    beanbag: [bagGame], // joining somebody else who is playing
     // Ellis's shop
     specwall: [{ who: '', say: 'There are rows and rows of spectacles, all looking at you. Every pair is about the right size for a doll, or for a busy Munchkin.', src: 'Lore/Places/Ellis\'s Shop.md' }],
     eyechart: [{ who: '', say: 'It\'s a chart of letters that get smaller as they go down. The last line says IF YOU CAN READ THIS, YOU DO NOT NEED ME. SIT DOWN ANYWAY.', made: true }],
@@ -4888,7 +4915,7 @@ window.QT_WORLD = (() => {
     gloop: { rain: 'It rained. It always rains where I work. I bring it with me.', storm: 'It\'s a bad night to be out. It\'s a good night to be asking who else was.', wind: 'The wind keeps putting my cigarette out. I\'m starting to take it personally.', snow: 'Snow is good for my trade. Everybody signs it.' },
     jeff: { rain: 'The rain just hisses when it hits me! I\'m like a kettle! It\'s honestly great!', storm: 'Do NOT race lightning. I raced it.', wind: 'It\'s a windy day! Nobody stands behind me on a windy day!', snow: 'I went for a run, and I melted a path! Now everybody\'s using my path!' },
     carver: { rain: 'Rain finds every mistake you ever carved. It runs down it and points.', storm: 'I\'m up a ladder in a thunderstorm, holding a metal chisel. Go on. Say something.', wind: 'I was cutting an R when the wind blew dust in my eye, and that\'s why it\'s a B.', snow: 'The snow\'s filled in all my letters. The arch says nothing now. It looks better.' },
-    tibb: { rain: 'The hacky sack\'s heavier when it\'s wet. It\'s more of a hacky puddle.', storm: 'Orsa says we should go in, out of the lightning. But we\'ve got a streak!', wind: 'I kick the bag, and the wind brings it back. I don\'t need Orsa at all.', snow: 'We lost the bag in the snow. It\'s a white bag. I don\'t know why it\'s white.' },
+    tibb: { rain: 'The hacky sack\'s heavier when it\'s wet. It\'s more of a hacky puddle.', storm: 'Orsa says we should go in, out of the lightning. But we\'ve got a streak!', wind: 'I kick the bag, and the wind brings it back. I don\'t need Orsa at all.', snow: 'We keep losing the bag in the snow. It\'s a white bag. I don\'t know why it\'s white.' },
     orsa: { rain: 'I could keep the rain off us with a spell. It\'s on the syllabus. It\'s on next year\'s syllabus.', storm: 'We\'re the tallest things on this lawn, and there\'s lightning. I\'ve told Tibb. Tibb says we\'ve got a streak.', wind: 'It isn\'t cheating if the wind moves the bag.', snow: 'No two snowflakes are the same. I\'ve checked nine. I was told to stop.' },
     queuer: { rain: 'People come in out of the rain, and then there\'s a proper queue. I\'m hoping.', storm: 'I counted between the flash and the bang. The storm\'s moving off. It\'s let somebody else go first.', wind: 'The floating stones drift a bit in the wind. You have to be patient with them.', snow: 'Somebody said it was snowing. I didn\'t want to lose my place to go and look.' },
     crome: { rain: 'I have a form for blocked gutters. I\'ve sent it to the gutters.', storm: 'That noise will be roof tiles. That\'ll be a form for every tile.', wind: 'Shut the door, please. I have papers. I had papers.', snow: 'There\'s snow over everything. It\'s quite tidy, really. I went out and looked at it.' },

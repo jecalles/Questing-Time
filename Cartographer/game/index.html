@@ -35,7 +35,7 @@ strong, b { color: var(--butter); }
 [hidden] { display: none !important; }
 body { margin: 0; display: grid; place-items: center; min-height: 100%; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hud, .dlg, .panel, #toast, .pad { zoom: var(--ui, 1); }
+.hud, .dlg, .panel, #toast, #ring, .pad { zoom: var(--ui, 1); }
 
 button { font: inherit; color: var(--ink); background: var(--plum-2); border: 2px solid var(--plum-3); border-radius: 4px;
   padding: 7px 12px; cursor: pointer; text-align: left; }
@@ -261,6 +261,16 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
 #toast { cursor: pointer; position: absolute; left: 50%; top: 52px; transform: translateX(-50%); z-index: 7; max-width: min(90%, 460px); padding: 6px 12px;
   background: var(--parch); color: var(--parch-ink); border-radius: 4px; text-align: center; box-shadow: 0 3px 0 rgba(0, 0, 0, .4); }
 
+/* The count, while you are playing with the bean bag. */
+#ring { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 3; width: min(94%, 440px); display: grid; justify-items: center; gap: 2px; padding: 5px 14px 8px;
+  background: rgba(26, 18, 36, .84); border: 2px solid var(--plum-3); border-radius: 4px; text-align: center; }
+#ring b { font-size: 34px; line-height: 1; }
+#ring span { min-height: 1.2em; }
+#ring small { font: 15px/1.2 var(--small); color: var(--dim); }
+#ring button { padding: 2px 10px; margin-top: 3px; }
+@media (max-width: 620px) { #ring { padding: 3px 10px 6px; } #ring b { font-size: 26px; } }
+@media (max-height: 560px) and (min-width: 621px) { #ring { left: 8px; transform: none; width: 27%; padding: 5px 8px 7px; font-size: 16px; } }
+
 .pad { display: none; position: absolute; z-index: 2; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom, 0px)); pointer-events: none; opacity: .74; justify-content: space-between; align-items: flex-end; gap: 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
 .dpad { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); }
 .pad button { pointer-events: auto; }
@@ -326,6 +336,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
     </div>
   </div>
   <div id="toast" role="status" hidden></div>
+  <div id="ring" hidden><b id="ring-n"></b><span id="ring-say" role="status"></span><small id="ring-best"></small><button type="button" class="quiet" id="ring-stop"></button></div>
   <div class="dlg" id="dlg" hidden>
     <canvas id="dlg-face" width="48" height="48" aria-hidden="true" hidden></canvas>
     <div class="who" id="dlg-who"></div>
@@ -362,4 +373,5 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 <script src="weather.js"></script>
 <script src="save.js"></script>
 <script src="here.js"></script>
+<script src="bag.js"></script>
 <script src="engine.js"></script>

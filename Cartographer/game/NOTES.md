@@ -47,6 +47,7 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
   logs, or is a drafted line that their players are trying out.
 - Everybody in the Red Line except Bill, Bambi, Kathy, Deuce and Lil Mikey. Both
   jobs there, the five doors and the one that was missed.
+- Tibb and Orsa's bean bag game, their record, and everything they say about it.
 - What is down the Well.
 - Using a cargo car as a bridge, and all three ways to get one. Rivet, Errata,
   the doorman, and the assistant mapmaker.

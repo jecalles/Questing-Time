@@ -570,6 +570,26 @@ function there do not share memory. Without one, the game is quietly for one.
 **Decided by Ash, 23 December:** no filter on names. A character's name is typed by
 its player, and what they type is what everybody sees.
 
+**Things to do together.** The first is built, and Ash said yes to it on 24
+December: **the bean bag**, on the College quad. Ask Tibb or Orsa, or walk up to
+somebody who is playing. One person can play with the two of them, and so can six.
+
+- You press Space as the bag reaches your foot. A ring closes round your feet to
+  show when. It gets quicker as the count goes up. A clean kick settles the bag,
+  and one that you only just get is harder for whoever is next. Your Prowess die
+  gives you a little more room.
+- The record is Tibb and Orsa's forty-one. Beating it gets you their old bean bag,
+  and the College thinks better of you, once. Everybody who kicked in that run
+  has beaten it.
+- Nobody is in charge of the bag, and players hear from each other only about once
+  a second, so it hangs in the air until the news arrives. If somebody leaves, it
+  goes to the next person. How that works is at the top of `bag.js`, and
+  `tools/check-bag.mjs` plays it with slow lines and people who walk off.
+- The weather changes nothing, and it can be played at night.
+
+Next: a fight in Fillibus's arena for two or more, and a Feast Week table that gets
+livelier as more people sit down.
+
 **Not in the first pass:** trading, fighting side by side, shared jobs, and one
 clock for everybody. Each player has their own day and weather, so two people on
 one map can be there on different days. That is fine for waving.

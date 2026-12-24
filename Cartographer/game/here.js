@@ -18,11 +18,12 @@ window.QT_HERE = (() => {
     return { tell: (p) => { r.presence(p).catch(() => {}); }, leave() {} };
   }
 
-  // How long to wait between asking, in ms: with somebody on the same map, with somebody anywhere, and alone.
-  const NEAR = 900, SOME = 3000, ALONE = 5000, URL = 'api/here';
+  // How long to wait between asking, in ms: with somebody in the same ring with the bean bag (`g`), with somebody on the same map, with somebody anywhere, and alone.
+  const QUICK = 450, NEAR = 900, SOME = 3000, ALONE = 5000, URL = 'api/here';
   async function service(hear, gone) {
     const id = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
-    let me = null, timer = 0, asking = false, again = false, last = 0, gap = ALONE, missed = 0, over = false;
+    let me = null, timer = 0, asking = false, again = false, last = 0, gap = ALONE, missed = 0, over = false, ring = false;
+    const near = () => (ring && me && me.g ? QUICK : NEAR);
     const post = (body) => fetch(URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     // Is anybody answering? A plain folder of files is not, and then this is a game for one.
     try { const r = await post({ id }); if (!r.ok || !Array.isArray((await r.json()).here)) return null; } catch (e) { return null; }
@@ -34,16 +35,17 @@ window.QT_HERE = (() => {
       try {
         const r = await post({ id, p: me }); if (!r.ok) throw new Error(r.status);
         const { here } = await r.json(); missed = 0;
-        gap = here.some((k) => k.p && me && k.p.m === me.m) ? NEAR : here.length ? SOME : ALONE;
+        ring = here.some((k) => k.p && k.p.g);
+        gap = here.some((k) => k.p && me && k.p.m === me.m) ? near() : here.length ? SOME : ALONE;
         if (me) hear(here);
       } catch (e) { missed += 1; gap = Math.min(60000, 4000 * 2 ** missed); if (missed > 6) { over = true; gone(); } }
-      asking = false; next(again && !missed ? Math.max(0, NEAR - (performance.now() - last)) : gap); again = false;
+      asking = false; next(again && !missed ? Math.max(0, near() - (performance.now() - last)) : gap); again = false;
     }
     const leave = () => { clearTimeout(timer); if (me) try { navigator.sendBeacon(URL, JSON.stringify({ id, gone: 1 })); } catch (e) { /* it is forgotten in a few seconds anyway */ } };
     window.addEventListener('pagehide', leave);
     document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); else ask(); });
     return {
-      tell(p) { const quiet = !me; me = p; if (quiet) return ask(); if (gap < ALONE) next(Math.max(0, NEAR - (performance.now() - last))); },
+      tell(p) { const quiet = !me; me = p; if (quiet) return ask(); if (gap < ALONE) next(Math.max(0, near() - (performance.now() - last))); },
       leave() { leave(); me = null; hear([]); },
     };
   }

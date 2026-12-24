@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   /** The dark, until art.js has its own: flat, with plain round holes in it. */
@@ -409,7 +409,7 @@
   }
   /** One of the people. If art.js does not know their size yet, they are drawn large. */
   function figure(n, x, y) {
-    try { blitChar(ctx, n.def.look, n.dir, n.f || 0, x, y); } catch (e) {
+    try { blitChar(ctx, n.def.look, n.dir, n.f || kicking(n.def.id), x, y); } catch (e) {
       if (n.def.look.size === 'l') throw e;
       n.def.look = { ...n.def.look, size: 'l' };
     }
@@ -418,13 +418,15 @@
   const turning = (em, d, t) => (em && em.kind === 'dance' && showing(em) && !reduced ? [0, 1, 3, 2][Math.floor(t / 170) % 4] : d);
   function drawWorld(t) {
     const m = cur;
-    const fx = P.px + 8, fy = P.py + 4;
+    // In the ring you look at all of it, a little below the count, and not at yourself.
+    const [fx, fy] = mode === 'bag' ? [BAG.MIDDLE[0] * TS + 8, BAG.MIDDLE[1] * TS - 8] : [P.px + 8, P.py + 4];
     cam.x = m.w * TS <= VW ? (m.w * TS - VW) / 2 : Math.max(0, Math.min(m.w * TS - VW, fx - VW / 2));
     cam.y = m.h * TS <= VH ? (m.h * TS - VH) / 2 : Math.max(0, Math.min(m.h * TS - VH, fy - VH / 2));
     const cx = Math.round(cam.x), cy = Math.round(cam.y);
     R(ctx, 0, 0, VW, VH, '#120d16');
     const x0 = Math.max(0, Math.floor(cx / TS) - 3), x1 = Math.min(m.w - 1, Math.floor((cx + VW) / TS) + 3);
     const y0 = Math.max(0, Math.floor(cy / TS)), y1 = Math.min(m.h - 1, Math.floor((cy + VH) / TS) + 5);
+    const inRing = ringTick(performance.now());
     const things = [], over = [], bubbles = [], since = Math.min(0.05, (t - drawWorld.t || 0) / 1000); drawWorld.t = t;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const c = now(m.cells[y][x]), dx = x * TS - cx, dy = y * TS - cy;
@@ -441,19 +443,21 @@
       if (off) { const first = p.d === 1 || p.d === 2 ? !gy : !!gx; const w = first ? 'px' : 'py', g = first ? gx : gy; p[w] += Math.sign(g) * Math.min(by, Math.abs(g)); p.walked += by / 7; if (off < 0.5) { p.px = p.x * TS; p.py = p.y * TS; } }
       const going = off < 0.5 ? null : p.d === 1 || p.d === 2 ? (gy ? (gy > 0 ? 0 : 3) : gx > 0 ? 1 : 2) : gx ? (gx > 0 ? 1 : 2) : gy > 0 ? 0 : 3;
       const px = Math.round(p.px) - cx, py = Math.round(p.py) - cy;
-      things.push({ y: p.py + 13, draw: () => { ctx.globalAlpha = 0.92; blitChar(ctx, heroLook(p.r, p.o, false), going == null ? turning(p.em, p.d, t) : going, going == null ? 0 : [1, 0, 2, 0][Math.floor(p.walked) % 4], px, py); ctx.globalAlpha = 1; } });
+      things.push({ y: p.py + 13, draw: () => { ctx.globalAlpha = 0.92; blitChar(ctx, heroLook(p.r, p.o, false), going == null ? turning(p.em, p.d, t) : going, going == null ? (p.g ? kicking(p.g[0]) : 0) : [1, 0, 2, 0][Math.floor(p.walked) % 4], px, py); ctx.globalAlpha = 1; } });
       bubbles.push([p.em, p.d, px, py]);
     }
     {
-      const f = P.moving ? [1, 0, 2, 0][Math.floor(P.step) % 4] : 0;
+      const f = P.moving ? [1, 0, 2, 0][Math.floor(P.step) % 4] : ringSeat !== null ? kicking(ringSeat) : 0;
       things.push({ y: P.py + 14, draw: () => blitChar(ctx, myLook(), P.moving ? P.dir : turning(me.em, P.dir, t), f, P.px - cx, P.py - cy) });
       bubbles.push([me.em, P.dir, Math.round(P.px) - cx, Math.round(P.py) - cy]);
     }
+    if (inRing) things.push({ y: P.py + 13, draw: () => drawFoot(cx, cy) });
     things.sort((a, b) => a.y - b.y);
     for (const th of things) th.draw();
     for (const [dx, dy, name] of over) ctx.drawImage(art[name], dx, dy);
     drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, night: CHART.isNight(S.clock), hour: S.clock % 24, weather: weatherNow(), home: homes(m) });
     drawDark(m, cx, cy, t);
+    if (inRing) drawBag(cx, cy);
     for (const [em, d, x, y] of bubbles) if (showing(em) && ART.emote) { const c = ART.emote(em.kind === 'point' ? `point-${d}` : em.kind); if (c) ctx.drawImage(c, x + 8 - (c.width >> 1), y - 13 - c.height); }
     placeTags(cx, cy);
   }
@@ -792,6 +796,7 @@
       if (st.battle) { dlg.hidden = true; const r = await battle(st.battle); await run(r === 'win' ? st.win : st.lose, npc); continue; }
       if (st.sum) { dlg.hidden = true; const r = await wearDown(st.sum); await run(r === 'win' ? st.win : st.lose, npc); continue; }
       if (st.drink) { dlg.hidden = true; const r = await drinkOff(st.drink); await run(r === 'win' ? st.win : st.lose, npc); continue; }
+      if (st.bag) { dlg.hidden = true; const r = await beanBag(); await run(st.bag(S, api, r), npc); continue; }
       if (st.ask) { dlg.hidden = true; await askAbout(npc); dlg.hidden = false; continue; }
       if (st.survey) { await survey(st.survey); continue; }
       if (st.shop) { dlg.hidden = true; await shop(st.shop); continue; }
@@ -1189,7 +1194,7 @@
       ['M', 'Your map, once you\'ve bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map.'],
     ].flatMap(([k, t]) => [h('dt', { text: k }), h('dd', { text: t })])),
     h('p', { text: 'On a phone, the arrows walk, A is yes and B is the Sheet.' }),
-    h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and press Space.' }),
+    h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and press Space. On the College quad, up to six of you can keep the bean bag up together: ask Tibb or Orsa.' }),
   ];
   /** Who is behind it, as Ash asked for it to be put. */
   const credits = () => [
@@ -1424,7 +1429,7 @@
   function announce() {
     if (!room) return;
     if (!S || mode === 'title') { if (lastSent) { lastSent = ''; room.leave(); } return; }
-    const p = { m: S.map, x: P.x, y: P.y, d: P.dir, n: S.name, r: S.race, k: S.kit, o: S.body, b: mode === 'battle' ? 1 : 0, e: me.em ? [me.em.kind, me.n] : 0 };
+    const p = { m: S.map, x: P.x, y: P.y, d: P.dir, n: S.name, r: S.race, k: S.kit, o: S.body, b: mode === 'battle' ? 1 : 0, g: ring && ringSeat !== null ? ring.state().mine : 0, e: me.em ? [me.em.kind, me.n] : 0 };
     const key = JSON.stringify(p);
     if (key === lastSent) return;
     lastSent = key;
@@ -1439,13 +1444,15 @@
   const facing = () => [...peers.values()].find((p) => p.m === S.map && !p.b && ((p.x === P.x + DIRS[P.dir][0] && p.y === P.y + DIRS[P.dir][1]) || (p.x === P.x && p.y === P.y)));
   async function greet(p) {
     if (busy || mode !== 'world' || ![...peers.values()].some((q) => q.m === S.map)) return;
-    busy = true; letGo();
+    busy = true; letGo(); let join = false;
     try {
       showFace(p ? heroLook(p.r, p.o, false) : null);
       dlgWho.textContent = p ? p.n : ''; dlgWho.hidden = !p; dlgText.textContent = p ? 'Somebody else who is playing.' : 'Everybody here can see you.';
-      const o = await choose([...EMOTES.map(([kind, label]) => ({ kind, label })), { label: 'Never mind' }]);
+      const o = await choose([...(p && p.g && S.map === 'quad' ? [{ label: 'Join in with the bean bag', join: true }] : []), ...EMOTES.map(([kind, label]) => ({ kind, label })), { label: 'Never mind' }]);
+      join = !!o.join;
       if (o.kind) { me.n = (me.n + 1) % 1e6; me.em = { kind: o.kind, at: performance.now() }; SND.fx('em-' + o.kind); }
     } finally { dlg.hidden = true; focusBox = null; busy = false; announce(); }
+    if (join) script(W.uses.beanbag, W.npcs.find((n) => n.id === 'tibb'));
   }
   /** Somebody did something. If it was to you, you turn round. */
   function noticed(q) {
@@ -1469,7 +1476,7 @@
       if (typeof q.m !== 'string' || !Object.hasOwn(W.maps, q.m) || !Object.hasOwn(W.races, q.r) || !Number.isFinite(q.x) || !Number.isFinite(q.y)) continue;
       seen.add(id);
       const old = peers.get(id);
-      const next = { m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, em: old ? old.em : null, en: 0, f: 0 };
+      const next = { m: q.m, x: q.x | 0, y: q.y | 0, d: [0, 1, 2, 3].includes(q.d) ? q.d : 0, n: String(q.n || 'Stranger').slice(0, 16), r: q.r, o: bodyOf(q), b: q.b ? 1 : 0, g: BAG.clean(q.g), em: old ? old.em : null, en: 0, f: 0 };
       if (old && old.m === next.m && Math.abs(old.px / TS - next.x) + Math.abs(old.py / TS - next.y) < 9) { next.px = old.px; next.py = old.py; next.walked = old.walked; } else { next.px = next.x * TS; next.py = next.y * TS; next.walked = 0; }
       if (Array.isArray(q.e) && says(q.e[0]) && Number.isInteger(q.e[1])) {
         next.en = q.e[1];
@@ -1478,15 +1485,116 @@
       peers.set(id, next);
     }
     for (const k of [...peers.keys()]) if (!seen.has(k)) peers.delete(k);
+    ringNews();
     const n = peers.size;
     const chip = $('#here');
     chip.hidden = !n;
     item(chip, `${n} other${n === 1 ? '' : 's'} in the world`, [['people', undefined, n]]);
   }
+  // ------------------------------------------------------ the bean bag
+  // bag.js knows the rules and where the bag is. This part shows it, and passes the news on.
+  let ring = null, ringSeat = null, ringOver = null, ringBeat = false, ringWas = '';
+  const kicks = {}; // who kicked last, and when: a seat or a host's id
+  const kicking = (who) => (ring && performance.now() - (kicks[who] || 0) < 170 ? 1 : 0);
+  const ringClaims = () => [...peers.values()].filter((p) => p.m === 'quad' && p.g).map((p) => p.g);
+  const inSeat = (seat) => (seat === ringSeat ? 'you' : ([...peers.values()].find((p) => p.m === 'quad' && p.g && p.g[0] === seat) || { n: 'somebody' }).n);
+  const kickCount = (n) => `${n} kick${n === 1 ? '' : 's'}`;
+  /** Tibb and Orsa come and stand where they play, and go back afterwards. Look at the middle, everybody. */
+  function hosts(on) {
+    for (const k of BAG.HOSTS) {
+      const n = maps.quad.npcs.find((q) => q.def.id === k.id); if (!n || !n.life) continue;
+      const [x, y] = on ? k.at : [n.home.x, n.home.y];
+      if (on) { n.life.wait = 9; n.x = x; n.y = y; if (n.px === x * TS && n.py === y * TS) n.dir = y < BAG.MIDDLE[1] ? 0 : 3; } else if (n.inRing) { n.x = x; n.y = y; n.dir = n.home.dir; }
+      n.inRing = on;
+    }
+  }
+  const facingIn = ([x, y]) => (x < BAG.MIDDLE[0] ? 1 : x > BAG.MIDDLE[0] ? 2 : y < BAG.MIDDLE[1] ? 0 : 3);
+  function ringEvent(what, who, n) {
+    if (S.map !== 'quad') return;
+    const near = ringSeat !== null ? 1 : 0.5;
+    if (what === 'kick') { kicks[who] = performance.now(); SND.fx('sack', near, 1 + Math.min(n || 0, 70) * 0.006); }
+    if (what === 'over' || what === 'lost') SND.fx('bump', 0.8 * near);
+    if (ringSeat === null) return;
+    if (what === 'clean') { ringSay('A clean kick!'); SND.fx('pick', 0.7); }
+    if (what === 'scuff') ringSay('You only just got it. The next one will be wild.');
+    if (what === 'early') ringSay('Too early!');
+    if (what === 'move') { const [x, y] = BAG.SEATS[who]; ringSeat = who; placePlayer('quad', x, y, facingIn([x, y])); }
+    if (what === 'full') { ringOver = 'full'; if (closer) closer(); }
+    if (what === 'over' || what === 'lost') {
+      const { cur: c, partOf } = ring.state(), best = S.flags.bagBest || 0;
+      ringRun.last = who; if (c[0] === ringSeat) ringRun.played = true;
+      if (partOf) { ringRun.played = true; ringRun.best = Math.max(ringRun.best, who); if (who > best) { S.flags.bagBest = who; save(); } }
+      ringSay(what === 'lost' ? `The bag never came down. That was ${kickCount(who)}.` : `${c[0] === ringSeat ? 'You missed it' : `${inSeat(c[0])} missed it`}. That was ${kickCount(who)}${partOf && who > best && best ? ', your best yet' : ''}.`, true);
+    }
+  }
+  let ringRun = { best: 0, last: 0, played: false }, ringTold = { text: '', until: 0 };
+  function ringSay(text, stay) { ringTold = { text, until: performance.now() + (stay ? 1e9 : 900) }; }
+  function ringNews() {
+    const claims = ringClaims();
+    if (!ring && claims.length && S && S.map === 'quad') ring = BAG.ring({ on: ringEvent }); // nothing to do with you, but you can watch
+    if (ring) ring.hear(claims, performance.now());
+  }
+  /** Once a frame. Is there anything to draw? */
+  function ringTick(t) {
+    if (!ring) return false;
+    if (ringSeat === null && (S.map !== 'quad' || !ringClaims().length)) { ring = null; hosts(false); return false; }
+    hosts(true); ring.tick(t);
+    if (ringSeat !== null) ringWords(t);
+    return S.map === 'quad';
+  }
+  function ringWords(t) {
+    const n = ring.count(t), { next, players } = ring.state(), live = ring.live(), touch = window.matchMedia('(max-width: 620px), (pointer: coarse)').matches, press = touch ? 'Press A, or tap,' : 'Press Space';
+    if (live && ringTold.until > t + 1000) ringTold.until = 0; // a new run
+    if (live && n > BAG.RECORD && !ringBeat) { ringBeat = true; SND.fx('win'); ringSay(`${n}! That beats forty-one!`); ringTold.until = t + 1900; }
+    if (!live) ringBeat = false;
+    const start = `${press} to start.`;
+    const text = !live ? `${ringTold.until > t ? ringTold.text + ' ' : ''}${ringRun.last || ringTold.until > t ? `${press} to go again.` : start}`
+      : ringTold.until > t ? ringTold.text : next === ringSeat ? (n < 5 ? `${press} as the bag reaches your foot.` : 'It\'s coming to you!') : `It's going to ${inSeat(next)}.`;
+    const best = `${S.flags.bagBest ? `Your best: ${S.flags.bagBest}. ` : ''}Tibb and Orsa's best: ${BAG.RECORD}.${players.length > 1 ? ` Playing: ${listed([...players.filter((k) => k !== ringSeat), ringSeat].map(inSeat))}.` : ''}`;
+    const all = `${n}|${text}|${best}`; if (all === ringWas) return; ringWas = all;
+    $('#ring-n').textContent = n; if ($('#ring-say').textContent !== text) $('#ring-say').textContent = text; $('#ring-best').textContent = best;
+  }
+  /** Play until you have had enough. What it gives back is how it went: { played, best, last, full }. */
+  function beanBag() {
+    const claims = ringClaims(), seat = BAG.seatFor(claims);
+    if (S.map !== 'quad' || seat < 0) return Promise.resolve({ full: true, best: 0 });
+    return new Promise((res) => {
+      const [x, y] = BAG.SEATS[seat], stop = $('#ring-stop'), before = closer;
+      ringSeat = seat; ringOver = null; ringRun = { best: 0, last: 0, played: false }; ringTold = { text: '', until: 0 }; ringWas = '';
+      ring = BAG.ring({ seat, nonce: Math.floor(Math.random() * 1e6), die: S.dice.pro, tell: () => announce(), on: ringEvent });
+      placePlayer('quad', x, y, facingIn([x, y])); mode = 'bag'; letGo();
+      ring.hear(claims, performance.now()); announce();
+      const kick = () => ring && ring.kick(performance.now());
+      const done = () => {
+        advance = null; closer = before; cv.removeEventListener('pointerdown', kick); $('#ring').hidden = true; $('#hud').hidden = false; stop.onclick = null;
+        ringSeat = null; ring = null; mode = 'world'; if (!ringClaims().length) hosts(false); else ringNews();
+        announce(); save(); res({ ...ringRun, full: ringOver === 'full' });
+      };
+      advance = kick; closer = done; cv.addEventListener('pointerdown', kick);
+      stop.textContent = 'Stop playing'; stop.onclick = done; $('#ring').hidden = false; $('#hud').hidden = true;
+    });
+  }
+  /** The bag, and its shadow on the grass under it. */
+  function drawBag(cx, cy) {
+    const b = ring && ring.where(performance.now()); if (!b) return;
+    const x = Math.round(b.x * TS + 8 - cx), y = Math.round(b.y * TS + 14 - cy), up = Math.round(b.up), w = up > 40 ? 1 : up > 16 ? 2 : 3;
+    ctx.globalAlpha = 0.35; R(ctx, x - w, y, w * 2, 2, '#120d16'); ctx.globalAlpha = 1;
+    const top = y - up - 4, turn = Math.floor(performance.now() / 110) % 2;
+    R(ctx, x - 3, top - 1, 6, 5, '#3a2a3e'); R(ctx, x - 2, top - 2, 4, 7, '#3a2a3e');
+    R(ctx, x - 2, top - 1, 4, 5, '#f4ecdc'); R(ctx, x - 1 + turn, top - 1, 1, 5, '#d8554a'); R(ctx, x - 2, top + 3, 4, 1, '#cbbfae');
+  }
+  /** A ring round your foot that closes as the bag comes down. It is yellow while a kick would count. */
+  function drawFoot(cx, cy) {
+    const due = ring && ring.due(); if (!due || ringSeat === null) return;
+    const t = performance.now(), left = Math.max(0, (due.at - t) / (due.at - due.from)), ok = Math.abs(t - due.at) <= due.room, x = Math.round(P.px - cx + 8), y = Math.round(P.py - cy + 14);
+    const rx = 7 + Math.round(left * 18), ry = 3 + Math.round(left * 8), n = 8 + rx * 2;
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; R(ctx, Math.round(x + Math.cos(a) * rx), Math.round(y + Math.sin(a) * ry), ok ? 2 : 1, ok ? 2 : 1, ok ? '#ffd95e' : '#fdf6ec'); }
+  }
+
   const tagBox = $('#tags');
   function placeTags(cx, cy) {
     const want = [];
-    if (mode === 'world') for (const [id, p] of peers) if (p.m === cur.id) want.push([id, p]);
+    if (mode === 'world' || mode === 'bag') for (const [id, p] of peers) if (p.m === cur.id) want.push([id, p]);
     while (tagBox.children.length > want.length) tagBox.lastChild.remove();
     while (tagBox.children.length < want.length) tagBox.append(h('span', { class: 'tag' }));
     want.forEach(([, p], i) => {
@@ -1497,7 +1605,7 @@
   }
   async function connect() {
     try {
-      room = await HERE.join(hearPeers, () => { room = null; peers.clear(); $('#here').hidden = true; });
+      room = await HERE.join(hearPeers, () => { room = null; peers.clear(); ringNews(); $('#here').hidden = true; });
       announce();
     } catch (e) { room = null; }
   }
@@ -1603,7 +1711,7 @@
   let last = 0, ticks = 0;
   function frame(t) {
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
-    if (mode === 'world') updateWorld(dt);
+    if (mode === 'world') updateWorld(dt); else if (mode === 'bag') stroll(dt, true); // Tibb and Orsa walk to where they play
     if (mode === 'title') LAND.draw(ctx, t, { VW, VH, ...view, still: reduced }); else if (mode === 'battle' && bat) drawBattle(t); else if (mode === 'map' && chart) drawMap(t); else if (cur) drawWorld(t);
     blink(t); rollOn(dt); showNotes(dt);
     if (cur && ticks++ % 15 === 0) soundScene();
@@ -1622,7 +1730,7 @@
     state: () => S, mode: () => mode, busy: () => busy, rules: window.QT_RULES,
     pos: () => ({ map: cur && cur.id, x: P.x, y: P.y, dir: P.dir, moving: P.moving }),
     go: (mapId, x, y, dir = 0) => { placePlayer(mapId, x, y, dir); save(); },
-    sound: SND, chart: CHART, ink, pencil, people: () => cur.npcs.filter(here),
+    sound: SND, chart: CHART, ink, pencil, people: () => cur.npcs.filter(here), bag: () => ring,
   };
   const hot = window.claude && window.claude.hot;
   try { if (hot && hot.snapshot) hot.snapshot(() => ({ save: S })); } catch (e) { /* older viewer */ }
