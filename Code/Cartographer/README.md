@@ -21,8 +21,8 @@ npm run dev
 ## Where the canon comes from
 
 The map follows the campaign vault that this folder sits in,
-[Questing Time!](../README.md), as built on 2026-12-23. For anything with a number in it, the vault's
-[Map Data](../Lore/Map%20Data.md) wins: it says what is fixed, what is measured
+[Questing Time!](../../README.md), as built on 2026-12-23. For anything with a number in it, the vault's
+[Map Data](../../Lore/Map%20Data.md) wins: it says what is fixed, what is measured
 and what is still open. `data/city.yaml` and `data/region.yaml` each open
 with the spatial facts the vault actually states and mark everything else as
 invented. [new-squishnesta-history.md](new-squishnesta-history.md) says how
@@ -188,7 +188,7 @@ leaves a visible seam where one network stops and another begins.
 
 ## Scale, and what lies off the sheet
 
-The vault's [Map Data](../Lore/Map%20Data.md) gives Hamlet as **a long day's walk
+The vault's [Map Data](../../Lore/Map%20Data.md) gives Hamlet as **a long day's walk
 north-west**, 25 to 30 km at 315 degrees, and the main farm country as 30 to
 60 km round the City. The map uses 27 km and 30 km. The near end of that range
 keeps Hamlet and the geese's lake on one sheet that can still be read.
@@ -421,11 +421,12 @@ hand-drawn fantasy map: paper, washes, ink, tree and house symbols, lettering
 along rivers, and a painted border. See [atlas/README.md](atlas/README.md).
 
 ```bash
-npm run atlas                 # → maps/painted/*.jpg and a print-ready PDF
-npm run maps                  # the same, plus the plain sheets → maps/plain/
+npm run atlas                 # → Maps/painted/*.jpg and a print-ready PDF
+npm run maps                  # the same, plus the plain sheets → Maps/plain/
 ```
 
-The finished sheets are committed in `maps/`, ready to open or print at 300 dpi:
+The finished sheets are committed in [`Maps/`](../../Maps), at the top of the vault,
+ready to open or print at 300 dpi:
 `painted/` and `plain/`, each with its sheets as JPEGs and as one PDF. The
 lossless PNGs they are made from stay in `out/`, which is not committed.
 Together the maps come to about 50 MB, and git keeps every version, so commit

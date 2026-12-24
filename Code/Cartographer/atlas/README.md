@@ -5,7 +5,7 @@ hand-coloured fantasy map for print, where the web app draws it as vectors for
 a screen.
 
 ```bash
-npm run atlas                                   # ir → paint → maps/painted/ + PDF
+npm run atlas                                   # ir → paint → Maps/painted/ + PDF
 atlas/.venv/bin/python -m atlas.make region 150 # one sheet, as a quick proof
 atlas/.venv/bin/python -m atlas.make --two-page # 11 x 17, for two letter pages
 ```

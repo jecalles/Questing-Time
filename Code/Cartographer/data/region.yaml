@@ -204,9 +204,9 @@ settlements:
   # feels more allegiance to than to the City, so there are towns; it does not
   # name any, so neither does this.
   #
-  # These two are ordinary villages held in place because the game in `game/`
-  # has a station at each: the north line and a western one. Their names are not
-  # printed on any sheet.
+  # These two are ordinary villages held in place because the game in
+  # `Code/Game/` has a station at each: the north line and a western one. Their
+  # names are not printed on any sheet.
   - id: tallythorpe
     name: Tallythorpe
     at: [2420, -20669]

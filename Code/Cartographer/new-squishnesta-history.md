@@ -6,8 +6,8 @@ tags: [world-lore, gm-reference, extrapolation]
 # How the City Got Its Shape
 
 *The source is the campaign vault that this folder sits in,
-[Questing Time!](../README.md), as built on 2026-12-23 (commit `adc6907`), and
-its [Map Data](../Lore/Map%20Data.md) wins wherever a number is involved. This
+[Questing Time!](../../README.md), as built on 2026-12-23 (commit `adc6907`), and
+its [Map Data](../../Lore/Map%20Data.md) wins wherever a number is involved. This
 note separates what the vault **states** from what the map **infers**. Nothing here is new lore; where the map had to choose, the choice
 and the reason are written down so that a GM who disagrees can move one thing
 in `data/` and regenerate.*

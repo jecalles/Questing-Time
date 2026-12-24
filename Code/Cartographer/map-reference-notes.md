@@ -2,7 +2,7 @@
 
 These notes used to be a digest of the original player handout, which the
 vault has since replaced. The map now follows the campaign vault that this
-folder sits in, **[Questing Time!](../README.md)**, as built on 2026-12-23
+folder sits in, **[Questing Time!](../../README.md)**, as built on 2026-12-23
 (commit `adc6907`).
 
 The spatial facts the vault states are listed where they are used:
@@ -46,7 +46,7 @@ generated but left off a canon-only map.
 ## What changed for Map Data
 
 The GM corrected the directions on 2026-12-23 and wrote them down in
-[Map Data](../Lore/Map%20Data.md). The Squishnestashire sheet was redrawn to it.
+[Map Data](../../Lore/Map%20Data.md). The Squishnestashire sheet was redrawn to it.
 
 | Before | Now |
 |---|---|

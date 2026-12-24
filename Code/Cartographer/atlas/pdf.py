@@ -1,13 +1,13 @@
 """Turn finished sheets into the files we keep: a JPEG each, and one PDF of them all.
 
-    atlas/.venv/bin/python -m atlas.pdf out/atlas maps/painted
-    atlas/.venv/bin/python -m atlas.pdf out/plain maps/plain
+    atlas/.venv/bin/python -m atlas.pdf out/atlas ../../Maps/painted
+    atlas/.venv/bin/python -m atlas.pdf out/plain ../../Maps/plain
 
 The sheets are painted as PNG. Their paper grain is close to noise, which
-lossless compression cannot shrink, so what goes in `maps/` is JPEG: the same
-pixels, still 300 to the inch, at well under half the size. Quality 95 with
-full colour resolution keeps small lettering clean. The PDF holds the very same
-JPEGs, not a second encoding.
+lossless compression cannot shrink, so what goes in `Maps/`, at the top of the
+vault, is JPEG: the same pixels, still 300 to the inch, at well under half the
+size. Quality 95 with full colour resolution keeps small lettering clean. The
+PDF holds the very same JPEGs, not a second encoding.
 
 Each page is exactly the sheet's size with the image edge to edge, so printing
 "borderless" at 100% (no "fit to page") gives the map at its drawn size.
@@ -34,7 +34,8 @@ TITLES = {
 
 
 def main() -> None:
-    source, folder = (ROOT / a for a in (sys.argv[1:3] if len(sys.argv) > 2 else ("out/atlas", "maps/painted")))
+    args = sys.argv[1:3] if len(sys.argv) > 2 else ("out/atlas", "../../Maps/painted")
+    source, folder = ((ROOT / a).resolve() for a in args)
     folder.mkdir(parents=True, exist_ok=True)
     # The plain set has no College sheet.
     names = [n for n in TITLES if (source / f"{n}.png").exists()]

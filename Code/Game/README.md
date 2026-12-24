@@ -6,7 +6,7 @@ rules. You make an adventurer, take a flyer off the Questing Board in New
 Squishnesta, and walk out to Hamlet to deal with what the party left behind.
 
 ```bash
-node game/tools/serve.mjs        # http://localhost:5210
+node Code/Game/tools/serve.mjs        # http://localhost:5210
 ```
 
 There is no build step and nothing to install. Four files make the page:
@@ -33,7 +33,7 @@ left behind and what other people saw, taken from the session logs.
 
 ```bash
 git pull                          # the vault and Cartographer come down together
-node game/tools/build-codex.mjs   # from Cartographer/; reads the vault above it
+node Code/Game/tools/build-codex.mjs   # reads the vault that this folder is in
 ```
 
 That brings the Codex up to the new session with no writing. Anything more is
