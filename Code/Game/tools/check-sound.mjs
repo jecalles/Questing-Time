@@ -1,7 +1,7 @@
 /**
  * Check score.js: does every tune add up, and does every sound asked for exist?
  *
- *   node Game/tools/check-sound.mjs      # from the vault's folder
+ *   node Code/Game/tools/check-sound.mjs      # from the vault's folder
  *
  * It cannot tell you whether a tune is any good. Use the Sound tab for that.
  */

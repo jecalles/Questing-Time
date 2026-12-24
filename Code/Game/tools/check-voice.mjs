@@ -2,7 +2,7 @@
  * Check voice.js against every line in the game: each comes out as something,
  * in the time there is for it, at a pitch and with a mouth that a person could have.
  *
- *   node Game/tools/check-voice.mjs      # from the vault's folder
+ *   node Code/Game/tools/check-voice.mjs      # from the vault's folder
  *
  * It cannot tell you whether it sounds like somebody. Use your ears for that.
  */

@@ -1,7 +1,7 @@
 /**
  * Check world.js: can every map be walked, and does every citation exist?
  *
- *   node Game/tools/check-world.mjs      # from the vault's folder
+ *   node Code/Game/tools/check-world.mjs      # from the vault's folder
  *
  * Exits non-zero if anything is wrong.
  */
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
-const vault = join(here, '..');
+const vault = join(here, '..', '..');
 const text = readFileSync(join(here, 'world.js'), 'utf8');
 const box = { window: {} };
 for (const f of ['atlas.js', 'chart.js', 'score.js']) vm.runInNewContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });

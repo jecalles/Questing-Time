@@ -2,8 +2,8 @@
  * Is it easy to get about? Every way out of a map has to be easy to see, and
  * nothing small may stand in front of it or make you go a long way round.
  *
- *   node Game/tools/check-paths.mjs            # from the vault's folder
- *   node Game/tools/check-paths.mjs square     # and say what is on the best ways across one map
+ *   node Code/Game/tools/check-paths.mjs            # from the vault's folder
+ *   node Code/Game/tools/check-paths.mjs square     # and say what is on the best ways across one map
  *
  * A "small thing" is anything solid that stands on ground you could walk on:
  * a lamp, a barrel, a sign, a bush, a person. Exits non-zero if anything is wrong.

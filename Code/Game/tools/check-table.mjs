@@ -1,7 +1,7 @@
 /**
  * Play the Feast Week table a great many times:
  *
- *   node Game/tools/check-table.mjs
+ *   node Code/Game/tools/check-table.mjs
  *
  * First, how high plates get before they are sent or fall, for people who send as soon as they can
  * and people who push it. Then, whether people agree: one to six of them, over slow

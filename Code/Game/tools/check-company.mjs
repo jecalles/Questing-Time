@@ -1,7 +1,7 @@
 /**
  * Set people out together over slow lines, and see that they agree:
  *
- *   node Game/tools/check-company.mjs
+ *   node Code/Game/tools/check-company.mjs
  */
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';

@@ -1,7 +1,7 @@
 /**
  * Draw the greater rune a great many times, two people at a time:
  *
- *   node Game/tools/check-greater.mjs [goes a cell]
+ *   node Code/Game/tools/check-greater.mjs [goes a cell]
  *
  * First, how often it works, for people who draw badly and well. Then, whether the
  * two agree about it, over slow lines, with some who walk off, and some whose phone

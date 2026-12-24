@@ -1,7 +1,7 @@
 /**
  * Carry the piano a great many times:
  *
- *   node Game/tools/check-haul.mjs [goes a cell]
+ *   node Code/Game/tools/check-haul.mjs [goes a cell]
  *
  * First, how much of it gets there: "Any" chooses anything, and "Best" covers the
  * most it can with the dice it has. Then, whether people agree: one to four of them,

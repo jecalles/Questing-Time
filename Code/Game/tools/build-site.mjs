@@ -1,7 +1,7 @@
 /**
  * Put together the folder for the public page:
  *
- *   node Game/tools/build-site.mjs <folder> [https://the.address]
+ *   node Code/Game/tools/build-site.mjs <folder> [https://the.address]
  *
  * It only writes a folder. Nothing goes on the internet from here: how to put it
  * up is under "The public page" in EXPANSION.md.
@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const game = join(dirname(fileURLToPath(import.meta.url)), '..');
 const [to, address = 'https://qt.aeldritch.com'] = process.argv.slice(2);
-if (!to) { console.error('Say which folder to write: node Game/tools/build-site.mjs <folder> [address]'); process.exit(1); }
+if (!to) { console.error('Say which folder to write: node Code/Game/tools/build-site.mjs <folder> [address]'); process.exit(1); }
 const out = resolve(to);
 if (out === resolve(game) || resolve(game).startsWith(out + '/')) { console.error('Not there: the game is in it.'); process.exit(1); }
 if (existsSync(out) && readdirSync(out).length && !existsSync(join(out, 'share.png'))) { console.error(`${out} has something else in it.`); process.exit(1); }

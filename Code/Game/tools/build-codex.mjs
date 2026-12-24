@@ -3,7 +3,7 @@
  *
  *   node tools/build-codex.mjs [/path/to/Questing-Time]
  *
- * With no path it reads the vault that Game/ sits in.
+ * With no path it reads the vault that Code/ sits in.
  *
  * The vault is the GM's public notes: every page opens with a one-line
  * `description:` in its front matter. This script lifts those lines as they
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const project = resolve(here, '..');
-const vault = resolve(process.argv[2] || process.env.QT_VAULT || join(project, '..'));
+const vault = resolve(process.argv[2] || process.env.QT_VAULT || join(project, '..', '..'));
 if (!existsSync(join(vault, 'Sessions'))) {
   console.error('Usage: node tools/build-codex.mjs [/path/to/Questing-Time]');
   process.exit(1);
@@ -51,9 +51,9 @@ const partyPara = primer.split(/\n\s*\n/).find((p) => p.trim().startsWith('**The
 
 let build = '';
 try {
-  // The newest vault build, not the newest commit to the game or the Cartographer, when we live inside the vault.
+  // The newest vault build, not the newest commit to Code/ or Maps/, when we live inside the vault.
   const inside = relative(vault, project);
-  const notOurs = inside && !inside.startsWith('..') && !isAbsolute(inside) ? ['--', '.', `:(exclude)${inside}`, ':(exclude)Cartographer'] : [];
+  const notOurs = inside && !inside.startsWith('..') && !isAbsolute(inside) ? ['--', '.', ':(exclude)Code', ':(exclude)Maps', ':(exclude)Cartographer', ':(exclude)Game'] : [];
   build = execFileSync('git', ['-C', vault, 'log', '-1', '--format=%h %s', ...notOurs], { encoding: 'utf8' }).trim();
 } catch { /* not a git checkout */ }
 

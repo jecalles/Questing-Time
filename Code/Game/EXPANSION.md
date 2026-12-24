@@ -14,7 +14,7 @@ game, and is the GM's to keep, rewrite or strike. Lines of dialogue are drafts.
   catch them up.
 - The spine is **a map you fill in yourself**. The official one leaves the Red
   Line blank, because official cartographers do not map it
-  ([The Red Line](../Lore/Places/The%20Red%20Line.md)). Filling in that
+  ([The Red Line](../../Lore/Places/The%20Red%20Line.md)). Filling in that
   blank is the main job, and who gets to see it is the main choice.
 - Four chapters: the Red Line, the College, Squishnestashire by rail, and under the
   City. Fourteen jobs. All but one, the arena, can be finished without a fight.
@@ -55,7 +55,7 @@ The Cartographer's positions are in metres, so journeys have real lengths:
 
 Rail is fast but only runs in and out of the City. Canon says the lines are
 spokes, laid so that villages cannot organise
-([Geography](../Lore/Questing%20Time!%20Geography.md)). The player would
+([Geography](../../Lore/Questing%20Time!%20Geography.md)). The player would
 feel that. Two villages a short walk apart are a long way from each other by
 train, through the City.
 
@@ -84,7 +84,7 @@ each mark is worth something to somebody, and a risk to somebody else. See
   heavy to be the working map (one is about 1 MB even when shrunk). One would
   make a good poster on a wall.
 
-**Redrawn (24 December):** the country side follows [Map Data](../Lore/Map%20Data.md)
+**Redrawn (24 December):** the country side follows [Map Data](../../Lore/Map%20Data.md)
 and the Cartographer's sheet that was drawn to it. The last farm, the lake and
 the party's camp moved from beyond Hamlet to the Forest road, which leaves the
 City to the east. Seaside is off the sheet to the south-west and the Forest off it
@@ -107,7 +107,7 @@ can talk to them. After each session they move.
 
 | Who | Where, after Session Eleven |
 |---|---|
-| Alistrassa, Bob, Iter, Lark, Pudge | Camped on the road past the goose lake, under a new moon, with two horses, Patsy, and a giant goose ([Session Eleven](../Sessions/Session%20Eleven.md)) |
+| Alistrassa, Bob, Iter, Lark, Pudge | Camped on the road past the goose lake, under a new moon, with two horses, Patsy, and a giant goose ([Session Eleven](../../Sessions/Session%20Eleven.md)) |
 | Winkel | Far down the coast, on the far side of the mountains. Too far to reach yet |
 | Ember | Left the schoolhouse library in the night. Her player has left the campaign, so she stays out of the game |
 
@@ -202,7 +202,7 @@ stranger a reason to be let in.
 
 **Fifteen feet of nothing.** *Canon:* the bridge went the night the road was
 blown, leaving a fifteen-foot gap
-([Session Six](../Sessions/Session%20Six.md)). Bartholomew Groundshaker is
+([Session Six](../../Sessions/Session%20Six.md)). Bartholomew Groundshaker is
 still missing. Cargo cars are stone basins held up by sigils that repel. The
 Bootleggers cut cars off at this depot, and their boss, Bramblebeard, is
 dangerous to drink against. *Made up:* using a car as a bridge, and every way
@@ -228,7 +228,7 @@ it does less harm in the wrong hands, and is worth less.
 **Places.** The archway and the crater, the public reading room, the quad with
 its plug of new stone, the Restoration clinic, Transmutation's labs, the
 Conjuration arena, the tube room. All canon
-([The College](../Lore/The%20College%20of%20Mages.md)). It is late December.
+([The College](../../Lore/The%20College%20of%20Mages.md)). It is late December.
 The semester is over and the halls are quiet.
 
 | Job | Who asks | What you do |
@@ -657,7 +657,7 @@ six. Sit down at it, or walk up to somebody who is sitting there.
   `tools/check-table.mjs` plays it with slow lines.
 
 It is made up, on top of what the vault says about
-[Feast Week](../Lore/Factions.md#feast-week).
+[Feast Week](../../Lore/Factions.md#feast-week).
 
 **Setting out together.** Built, 24 December. Walk up to another player and choose
 "Set out together". If they say yes, you share a clock, up to six of you.
@@ -703,7 +703,7 @@ set out together can still be on one map on different days. That is fine for wav
 Anybody can play it. It is the Vercel project `questing-time`, and also answers at
 <https://questing-time.vercel.app>.
 
-- **To put up a new version:** `node Game/tools/build-site.mjs <folder>
+- **To put up a new version:** `node Code/Game/tools/build-site.mjs <folder>
   https://qt.aeldritch.com`, and then `npx vercel deploy --prod` in that
   folder. The first time in a new folder, `npx vercel link` ties it to the project.
   The script copies only what the page loads, without `tools/` and the plans, and
@@ -857,14 +857,14 @@ find is **what a bystander saw, what was left behind, and what people say.**
 
 | | From | What it could be | Size |
 |---|---|---|---|
-| **A** | [Two](../Sessions/Session%20Two.md) | **Six hours owed.** *Canon:* one night at the depot, the moon did not move for six hours. *Made up:* the night shift wants paying for them, and the pay office says that the clock says otherwise. You find people who saw the moon stand still, and decide what goes on the timesheet. Nobody knows why it happened. ***Built:*** *see `hours` in world.js. It has three endings* | A job |
-| **B** | [Two](../Sessions/Session%20Two.md) | **The staircase of crates** is still standing in a warehouse. Nobody at the depot built it, and nobody will take it down. ***Built:*** *you can climb it, and what you see from the top helps with* ***A*** | A room |
-| **C** | [Seven](../Sessions/Session%20Seven.md) | **The man under the squirrel tree.** Three travellers saw a very large person carry a sleeping man away from it. Each tells it differently, and one of them has made it a love story. ***Built:*** *on the Hamlet road, at the Drum, and at the station* | Talk |
-| **D** | [Seven](../Sessions/Session%20Seven.md) | **Overdue.** Jeremy, the rude librarian, sends you after books that never came back. One is *Aspectual Harmonics*, and it left the City in somebody's pack. One book is behind a shelf, where only a squirrel would fit. ***Built:*** *see `overdue` in world.js. A broom handle works too, if you have no squirrel* | A job |
-| **E** | [Seven](../Sessions/Session%20Seven.md) | **The figures that change.** Ada Crane, below. ***Built:*** *see `figures` in world.js. It takes until the next day, and it matters how hard you pressed with the pen* | A job |
-| **F** | [Eight](../Sessions/Session%20Eight.md) | **The library after dark.** *Canon:* the lights went out in the Abjuration library, and there was a fight with salt, spores and squirrels. *Made up:* the salt is still across the doorway, and the mushroom has got into the floorboards. The porters have it down as "damp". You help Penny put the room right, one rune at a time. ***Built:*** *see `damp` in world.js* | A chapter |
-| **G** | [Nine](../Sessions/Session%20Nine.md) | **A department from nothing.** *Canon:* Alistrassa has six weeks to build one. *Made up:* she left a list, and you find a desk, a chair, and a sign for the door. Whether the Dean gives her a seal is the table's. ***Built:*** *see `depart` in world.js. The room off the Dean's study is open once he has signed for the desk* | A job |
-| **H** | [Lenses](../Sessions/Side%20Session%20-%20Alistrassa's%20Lenses.md) | **Fifty-one lenses.** Students still talk about the party where the sun god etched them. The rejects are in a drawer, and looking through one is a small puzzle. ***Built:*** *the rig and the drawer are in Alistrassa's room, from* ***G***. *`lens.js` has the puzzle* | A room |
+| **A** | [Two](../../Sessions/Session%20Two.md) | **Six hours owed.** *Canon:* one night at the depot, the moon did not move for six hours. *Made up:* the night shift wants paying for them, and the pay office says that the clock says otherwise. You find people who saw the moon stand still, and decide what goes on the timesheet. Nobody knows why it happened. ***Built:*** *see `hours` in world.js. It has three endings* | A job |
+| **B** | [Two](../../Sessions/Session%20Two.md) | **The staircase of crates** is still standing in a warehouse. Nobody at the depot built it, and nobody will take it down. ***Built:*** *you can climb it, and what you see from the top helps with* ***A*** | A room |
+| **C** | [Seven](../../Sessions/Session%20Seven.md) | **The man under the squirrel tree.** Three travellers saw a very large person carry a sleeping man away from it. Each tells it differently, and one of them has made it a love story. ***Built:*** *on the Hamlet road, at the Drum, and at the station* | Talk |
+| **D** | [Seven](../../Sessions/Session%20Seven.md) | **Overdue.** Jeremy, the rude librarian, sends you after books that never came back. One is *Aspectual Harmonics*, and it left the City in somebody's pack. One book is behind a shelf, where only a squirrel would fit. ***Built:*** *see `overdue` in world.js. A broom handle works too, if you have no squirrel* | A job |
+| **E** | [Seven](../../Sessions/Session%20Seven.md) | **The figures that change.** Ada Crane, below. ***Built:*** *see `figures` in world.js. It takes until the next day, and it matters how hard you pressed with the pen* | A job |
+| **F** | [Eight](../../Sessions/Session%20Eight.md) | **The library after dark.** *Canon:* the lights went out in the Abjuration library, and there was a fight with salt, spores and squirrels. *Made up:* the salt is still across the doorway, and the mushroom has got into the floorboards. The porters have it down as "damp". You help Penny put the room right, one rune at a time. ***Built:*** *see `damp` in world.js* | A chapter |
+| **G** | [Nine](../../Sessions/Session%20Nine.md) | **A department from nothing.** *Canon:* Alistrassa has six weeks to build one. *Made up:* she left a list, and you find a desk, a chair, and a sign for the door. Whether the Dean gives her a seal is the table's. ***Built:*** *see `depart` in world.js. The room off the Dean's study is open once he has signed for the desk* | A job |
+| **H** | [Lenses](../../Sessions/Side%20Session%20-%20Alistrassa's%20Lenses.md) | **Fifty-one lenses.** Students still talk about the party where the sun god etched them. The rejects are in a drawer, and looking through one is a small puzzle. ***Built:*** *the rig and the drawer are in Alistrassa's room, from* ***G***. *`lens.js` has the puzzle* | A room |
 
 **What stays out,** because the table has not finished with it, or it is private:
 the glowing sand; the pouch and the crate it was in; who came for Alistrassa in the
@@ -901,8 +901,8 @@ said about her at the table.
 ### Magic
 
 Now, magic in the game is something that other people do. The vault has
-[a whole system](../Lore/Magic%20System.md), and
-[rules for casting](../Mechanics/Questing%20Time!%20Mechanics.md#casting). This is
+[a whole system](../../Lore/Magic%20System.md), and
+[rules for casting](../../Mechanics/Questing%20Time!%20Mechanics.md#casting). This is
 how a player could learn it.
 
 **There are three ways to do magic, and you learn from somebody who does it.**

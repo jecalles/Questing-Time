@@ -1,7 +1,7 @@
 /**
  * Play every fight many times with every race, and print how it goes.
  *
- *   node Game/tools/sim-fights.mjs [fights per cell]     # from the vault's folder
+ *   node Code/Game/tools/sim-fights.mjs [fights per cell]     # from the vault's folder
  *
  * It loads the same rules.js and world.js the page does. "Mash" only ever
  * attacks. "Play" is a decent player: it tries its best ideas first, throws
