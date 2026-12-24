@@ -731,7 +731,9 @@ Still to do:
 1. John sees how he is named in the credits.
 2. Each player sees their own character, their quotes and their pose on the
    landing screen. Their yes so far is provisional, and is for how they look.
-3. A real phone, Safari and Firefox.
+3. A real phone, and Firefox. *Safari's engine, WebKit, was tried on 24 December:
+   every map, the menus, a trade and two fights for two, with no errors and at full
+   speed. That was by itself on a Mac, so nobody has listened to it yet.*
 
 ## What the game leaves alone
 
@@ -808,7 +810,7 @@ and the chapters are added while they do.
 4. **The party's own lines.** Drafts are in, for the players to try in the game.
    What they want changed comes back through Ash. See [The party](#the-party). A phrase for each of them in the camp's tune goes
    with this, if they like the idea.
-5. **Other machines.** A real phone, Safari and Firefox.
+5. **Other machines.** A real phone and Firefox. Safari's engine has been tried.
 6. **[The public page](#the-public-page).** Up, at qt.aeldritch.com.
 
 The public page is up, so what comes next is the [roadmap](#the-roadmap).
@@ -821,6 +823,7 @@ jobs, and everything marked "made up", are drafts.
 **A suggested order:**
 
 1. **Safari, Firefox and a real phone.** Everything after this is easier to trust.
+   *Safari's engine tried, 24 December. Firefox and a real phone are left.*
 2. **The library after dark.** One chapter that opens Abjuration, has Penny in it,
    and teaches the first runes. *Built, 24 December.*
 3. **Fewer ways out of the east side of the square** (Ash, 24 December). The road to
