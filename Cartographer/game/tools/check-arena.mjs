@@ -63,7 +63,7 @@ function together(K, ways, spare, name) {
   const add = (i, at) => { const m = { i, at, gone: false, own: null, nap: 0 }; m.b = A.bout(K, { mine: A.sheet(1 + Math.floor(Math.random() * 999999), hero(any(races), { warded: Math.random() < 0.3, spark: any([null, ...Object.values(M.WAYS)]) })), spare, tell: (c) => { m.own = JSON.stringify(c); } }); m.own = JSON.stringify(m.b.claim()); m.ask = at; m.think = 0; men.push(m); };
   for (let i = 0; i < n; i++) add(i, Math.random() * 3000);
   const quitter = leaves && n > 1 ? any(men) : null, sleeper = slow && n > 1 ? any(men) : null, pocket = n > 1 && Math.random() < 0.3 ? any(men) : null, pocketAt = 9000 + Math.random() * 50000, back = pocketAt + 3000 + Math.random() * 60000, quitAt = 8000 + Math.random() * 60000;
-  let t = 0; const END = 1500000;
+  let t = 0, ended = 0; const END = 1500000;
   for (; t < END; t += 100) {
     for (const m of men) {
       if (t < m.at || m.gone) continue;
@@ -76,7 +76,8 @@ function together(K, ways, spare, name) {
       if (t >= m.ask) { m.ask = t + lag * (0.6 + Math.random() * 0.8); wire.set(m.i, m.own); m.b.hear([...wire].filter(([i]) => i !== m.i).map(([, c]) => T.clean(JSON.parse(c), K.game)).filter(Boolean), t); wire.set(m.i, m.own); }
       m.b.tick(t);
     }
-    const left = men.filter((m) => !m.gone); if (left.length && left.every((m) => m.b.full() || m.b.left() || (m.b.state() && m.b.state().over)) && t > 12000) break;
+    const left = men.filter((m) => !m.gone), all = left.length && left.every((m) => m.b.full() || m.b.left() || (m.b.state() && m.b.state().over)) && !(pocket && t > pocketAt && t < back);
+    ended = all ? ended || t : 0; if (ended && t > 12000 && t - ended > 6000) break; // long enough for all of them to hear how it ended
   }
   const done = men.filter((m) => !m.gone && m.b.state() && !m.b.left()), by = new Map(); longest = Math.max(longest, t);
   if (t >= END) no(name, 'never ended:', n, 'people, lag', lag, quitter ? 'one left' : '', sleeper ? 'one dithers' : '');

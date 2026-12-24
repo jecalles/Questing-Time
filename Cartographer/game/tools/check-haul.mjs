@@ -53,7 +53,7 @@ function together() {
   const n = 1 + Math.floor(Math.random() * 4), lag = any([200, 500, 900, 1500]), men = [], wire = new Map();
   for (let i = 0; i < n; i++) { const q = { i, at: Math.random() * 3000, own: null, think: 0 }; q.ask = q.at; q.b = T.together({ game: G, mine: T.sheet(1 + Math.floor(Math.random() * 999999), hero(any(races))), spare, tell: (c) => { q.own = JSON.stringify(c); } }); q.own = JSON.stringify(q.b.claim()); men.push(q); }
   const quitter = n > 1 && Math.random() < 0.35 ? any(men) : null, pocket = n > 1 && Math.random() < 0.3 ? any(men) : null, quitAt = 8000 + Math.random() * 40000, pocketAt = 9000 + Math.random() * 30000, back = pocketAt + 3000 + Math.random() * 60000;
-  let t = 0; const END = 900000;
+  let t = 0, ended = 0; const END = 900000;
   for (; t < END; t += 100) {
     for (const q of men) {
       if (t < q.at || q.gone) continue;
@@ -65,7 +65,8 @@ function together() {
       if (t >= q.ask) { q.ask = t + lag * (0.6 + Math.random() * 0.8); wire.set(q.i, q.own); q.b.hear([...wire].filter(([i]) => i !== q.i).map(([, c]) => T.clean(JSON.parse(c), G)).filter(Boolean), t); wire.set(q.i, q.own); }
       q.b.tick(t);
     }
-    const left = men.filter((q) => !q.gone); if (t > 12000 && left.every((q) => q.b.full() || q.b.left() || (q.b.state() && q.b.state().over))) break;
+    const all = men.filter((q) => !q.gone).every((q) => q.b.full() || q.b.left() || (q.b.state() && q.b.state().over)) && !(pocket && t > pocketAt && t < back);
+    ended = all ? ended || t : 0; if (ended && t > 12000 && t - ended > 6000) break; // long enough for all of them to hear how it ended
   }
   if (t >= END) no('it never got there:', n, 'people, lag', lag, quitter ? 'one left' : '', pocket ? 'one asleep' : '');
   const by = new Map();
