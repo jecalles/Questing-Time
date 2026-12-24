@@ -215,6 +215,8 @@ if (!W.places.bridge.later || !W.places.bridge.later.ink) no('the bridge stays b
 
 // Conditions in scripts name real factions and real jobs.
 for (const k of text.matchAll(/\.align\.(\w+)/g)) if (!W.factions[k[1]]) no('a condition names a faction that does not exist:', k[1]);
+for (const k of text.matchAll(/api\.shift\('(\w+)'/g)) if (!W.factions[k[1]]) no('a script changes a faction that does not exist:', k[1]);
+for (const n of W.npcs) if (n.faction && !W.factions[n.faction]) no(n.id, 'belongs to a faction that does not exist:', n.faction);
 for (const k of text.matchAll(/\.quests\.(\w+)/g)) if (!W.quests[k[1]]) no('a condition names a job that does not exist:', k[1]);
 
 // Every stage of a job that is under way has somewhere to put a flag on the map, however much of the stage is done.

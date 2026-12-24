@@ -458,7 +458,7 @@ window.QT_SCORE = (() => {
 
   // What the ground sounds like underfoot, by the art it is drawn with.
   const ground = { cobble: 'step-stone', cobble2: 'step-stone', rlstreet: 'step-stone', yard: 'step-stone', brick: 'step-stone', bridge: 'step-wood', floor: 'step-wood', floor_broken: 'step-wood', door: 'step-wood', quadstone: 'step-stone', plug: 'step-stone', woodhall: 'step-wood', labfloor: 'step-stone', arenafloor: 'step-stone', cavefloor: 'step-stone', sewerfloor: 'step-stone', sewerbed: 'step-stone',
-    blacksand: 'step-sand', soot: 'step-sand', moonpave: 'step-stone', moonfloor: 'step-stone', heartfloor: 'step-stone', viaduct: 'step-stone', pulserail: 'step-stone', gripfloor: 'step-stone', stepstone: 'step-stone', coralfloor: 'step-stone', shallows: 'step-wet', mud: 'step-mud', duckboard: 'step-wood' };
+    blacksand: 'step-sand', soot: 'step-sand', moonpave: 'step-stone', moonfloor: 'step-stone', heartfloor: 'step-stone', viaduct: 'step-stone', pulserail: 'step-stone', gripfloor: 'step-stone', stepstone: 'step-stone', coralfloor: 'step-stone', shallows: 'step-wet', puddle: 'step-wet', mud: 'step-mud', duckboard: 'step-wood' };
 
   return { instruments, tunes, places, weather, fx, ground };
 })();

@@ -25,7 +25,7 @@ window.QT_HEART = (() => {
     // the ones you can walk on or under
     foot: { o: 'footmarks', flat: true }, shards: { o: 'shardlitter', flat: true }, crabs: { o: 'crabglow', flat: true }, ropewalk: { o: 'ropewalk', flat: true, solid: false }, mat: { o: 'schoolmat', flat: true },
     names: { o: 'namesfloor', flat: true, alt: [{ when: (S) => S.quests.gripnames >= 3, o: 'namesgold', flat: true }] }, lights: { o: 'farlights', flat: true, solid: true },
-    aqueduct: { o: 'aqueduct' }, aqueductend: { o: 'aqueductend' }, gatehouse: { o: 'gatehouse' }, doorway: {}, 
+    aqueduct: { o: 'aqueduct' }, aqueductend: { o: 'aqueductend' }, gatehouse: { o: 'gatehouse' }, drumdoor: { o: 'brokendrum' }, templedoor: { o: 'templefront' }, 
     // what goes on a wall
     moonwindow: { o: 'moonwindow', solid: true }, 
     // the ones with something to say
@@ -93,9 +93,9 @@ window.QT_HEART = (() => {
   maps.divesse = {
     name: 'Divesse', sub: 'It was a haven, until it drowned', place: ['divesse'], roam: true, music: null, amb: 'divesse', air: 'ember', echo: 0.2, weather: false,
     rows: plot(40, 28, 'heartrock').cave(2, 5, 36, 18, 'heartfloor').fill(34, 13, 6, 2, 'heartfloor').fill(18, 20, 2, 8, 'heartfloor').fill(12, 11, 16, 8, 'viaduct').fill(18, 18, 2, 6, 'viaduct')
-      .cave(25, 18, 6, 4, 'shallows').cave(4, 17, 6, 4, 'shallows').cave(29, 6, 5, 3, 'shallows')
+      .cave(25, 18, 6, 4, 'puddle').cave(4, 17, 6, 4, 'puddle').cave(29, 6, 5, 3, 'puddle')
       .many('aqueduct', [[6, 9], [9, 9], [12, 9], [15, 9]]).put(18, 9, 'aqueductend').many('big', [[5, 9], [8, 9], [11, 9], [14, 9], [17, 9]])
-      .big(9, 15, 'brokendrum', 2, 2).put(9, 15, 'doorway').put(13, 15, 'drumsign').big(30, 13, 'burntshell', 1, 2).big(32, 21, 'burntshell', 1, 2).big(24, 8, 'burntshell', 1, 1)
+      .big(9, 15, 'drumdoor', 2, 2).put(13, 15, 'drumsign').big(30, 13, 'burntshell', 1, 2).big(32, 21, 'burntshell', 1, 2).big(24, 8, 'burntshell', 1, 1)
       .put(20, 14, 'fountain').put(24, 14, 'sorted').put(26, 14, 'sorted').many('heap', [[15, 20], [5, 13], [34, 10]]).many('tealtorch', [[14, 12], [25, 12], [16, 18], [22, 18], [35, 16]]).many('campfire', [[23, 17]])
       .faces('heartrock', 'heartface').done(),
     warps: { '9,15': { to: 'drumcellar', x: 8, y: 9, dir: 3 }, ...row([[39, 13], [39, 14]], { to: 'waydown', x: 2, y: 8, dir: 1, travel: 'You climb back up the cliff path. It was shorter on the way down.' }), ...row([[18, 27], [19, 27]], { to: 'blacksands', x: 9, y: 25, dir: 3, travel: 'You go down the drain that the flood went down. It takes hours, and it smells of the sea.' }) },
@@ -103,7 +103,7 @@ window.QT_HEART = (() => {
   };
   maps.drumcellar = {
     name: 'The Broken Drum', sub: 'The cellar. There isn\'t an upstairs', place: ['divesse'], music: null, amb: 'drumcellar', air: 'brine', echo: 0.3, weather: false,
-    rows: plot(18, 12, 'heartrock').fill(2, 3, 14, 7, 'heartfloor').fill(8, 9, 2, 3, 'heartfloor').cave(5, 4, 8, 4, 'shallows')
+    rows: plot(18, 12, 'heartrock').fill(2, 3, 14, 7, 'heartfloor').fill(8, 9, 2, 3, 'heartfloor').cave(5, 4, 8, 4, 'puddle')
       .put(9, 5, 'wave').put(13, 4, 'bell').put(3, 4, 'casks').put(3, 7, 'brandy').put(14, 8, 'barrel').put(6, 9, 'reedlamp').put(11, 9, 'crate').faces('heartrock', 'heartface').done(),
     warps: row([[8, 11], [9, 11]], { to: 'divesse', x: 9, y: 16, dir: 0 }), signs: {},
   };
@@ -123,7 +123,7 @@ window.QT_HEART = (() => {
     name: 'Moon Street', sub: 'The Temple of the Moon Beneath', place: ['moonbeneath'], roam: true, music: 'moonbeneath', amb: 'moontown', air: 'moon', echo: 0.12, weather: false,
     rows: plot(38, 34, 'mooncap').fill(8, 9, 23, 22, 'moonpave').fill(16, 28, 6, 6, 'moonpave').fill(30, 21, 8, 3, 'moonpave').fill(34, 21, 4, 3, 'mud').fill(9, 4, 19, 5, 'blacksand')
       .faces('mooncap', 'moonwall')
-      .big(18, 9, 'templefront', 3, 4).put(18, 9, 'doorway').big(27, 11, 'rubble', 2, 2, 'rubbleuse').put(12, 11, 'shrine')
+      .big(18, 9, 'templedoor', 3, 4).big(27, 11, 'rubble', 2, 2, 'rubbleuse').put(12, 11, 'shrine')
       .big(10, 17, 'moonhouse', 1, 2).big(10, 25, 'moonhouse2', 1, 2).big(28, 29, 'moonhouse', 1, 1).big(27, 18, 'moths', 1, 1, 'mothsuse')
       .big(26, 23, 'sermon', 1, 0).put(14, 22, 'spoons').many('spoonsuse', [[13, 22], [15, 22]]).put(23, 28, 'sack').put(13, 28, 'stallbare').many('part', [[12, 28], [14, 28]])
       .many('moonlamp', [[15, 13], [21, 13], [15, 18], [21, 18], [15, 25], [21, 25]]).many('sagebench', [[13, 19]])
@@ -184,7 +184,7 @@ window.QT_HEART = (() => {
   };
   maps.coralstair = {
     name: 'The stair to Stepwell', sub: 'Three hours, one way', place: ['stepwell'], music: null, amb: 'stair', air: 'stair', echo: 0.5, weather: false,
-    rows: plot(18, 34, 'coralrock').fill(6, 0, 4, 10, 'stepstone').cave(3, 8, 11, 7, 'stepstone').fill(9, 13, 4, 8, 'stepstone').cave(4, 18, 11, 8, 'stepstone').fill(6, 24, 4, 10, 'stepstone').cave(4, 21, 5, 4, 'shallows')
+    rows: plot(18, 34, 'coralrock').fill(6, 0, 4, 10, 'stepstone').cave(3, 8, 11, 7, 'stepstone').fill(9, 13, 4, 8, 'stepstone').cave(4, 18, 11, 8, 'stepstone').fill(6, 24, 4, 10, 'stepstone').cave(4, 21, 5, 4, 'puddle')
       .many('crabs', [[7, 6], [8, 11], [6, 12], [11, 16], [10, 19], [12, 21], [8, 28]]).many('coraltree', [[4, 10], [13, 22]]).many('coraltree2', [[12, 10], [5, 19]]).many('seafan', [[10, 9], [12, 24]]).put(12, 12, 'chest').many('kelp', [[6, 26], [4, 13]]).many('shellamp', [[6, 4], [12, 14]])
       .faces('coralrock', 'coralface').done(),
     warps: { ...row([[6, 0], [7, 0], [8, 0], [9, 0]], { to: 'grip', x: 2, y: 14, dir: 1, travel: 'You climb for three hours. There\'s a landing where everybody has sat down. You can tell by the stone.' }), ...row([[6, 33], [7, 33], [8, 33], [9, 33]], { to: 'stepwell', x: 3, y: 15, dir: 1 }) }, signs: {},
@@ -216,11 +216,11 @@ window.QT_HEART = (() => {
       text: 'A ledge, halfway to the Heart. Two people came up this way, and one was leading the other.', way: 'Go into the UKaves, and past the College\'s dig. In the upper tunnels, keep going east and then down.' },
     divesse: { sheet: 'heart', name: 'Divesse', at: under(-14, 38), wide: 5600, go: { map: 'divesse', x: 19, y: 16, dir: 0 }, heart: 'chapter 1',
       text: 'It was a haven of thirty families, under a great aqueduct. The sea came up through it in one night. It\'s drained since.', way: 'Go down through the UKaves, and take the cliff path from the ledge halfway.' },
-    blacksands: { sheet: 'heart', name: 'The black sands', at: under(2, 46), wide: 5200, go: { map: 'blacksands', x: 20, y: 14, dir: 3 }, heart: 'chapter 3',
+    blacksands: { sheet: 'heart', name: 'The black sands', at: under(-1, 46.3), wide: 5200, go: { map: 'blacksands', x: 20, y: 14, dir: 3 }, heart: 'chapter 3',
       text: 'It\'s a plain of black sand, outside the gate of the Moon Beneath. The people who got out of Divesse are camping here.', way: 'Go down the big drain at the bottom of Divesse. It comes out on the sand.' },
-    moonbeneath: { sheet: 'heart', name: 'The Moon Beneath', at: under(2.4, 46.35), wide: 3000, go: { map: 'moonstreet', x: 18, y: 15, dir: 3 }, heart: 'chapter 3',
+    moonbeneath: { sheet: 'heart', name: 'The Moon Beneath', at: under(3.6, 44.6), wide: 5000, go: { map: 'moonstreet', x: 18, y: 15, dir: 3 }, heart: 'chapter 3',
       text: 'It\'s a market street, a flight of steps, and a temple with one pillar left. There\'s a moon, and it\'s underground. Nobody\'s sure how.', way: 'Go in at the gate from the black sands, and walk up the street.' },
-    brownhollow: { sheet: 'heart', name: 'Brown Hollow', at: under(3.1, 46.5), wide: 2400, go: { map: 'brownhollow', x: 12, y: 13, dir: 0 }, heart: 'chapter 3',
+    brownhollow: { sheet: 'heart', name: 'Brown Hollow', at: under(6.6, 46.3), wide: 2400, go: { map: 'brownhollow', x: 12, y: 13, dir: 0 }, heart: 'chapter 3',
       text: 'It\'s the bad end of town, and it\'s mostly mud. The best bar in the Heart was here, until it burned down.', way: 'Go east from Moon Street, and downhill. You\'ll smell it.' },
     pulse: { sheet: 'heart', name: 'The Pulse Line', at: under(-4, 50), wide: 3600, go: { map: 'pulseline', x: 34, y: 6, dir: 2 }, heart: 'chapter 6',
       text: 'It\'s a railway that was meant to join up the whole Heart. It did, and that was the trouble. There aren\'t any trains.', way: 'Take the tunnel out of the west side of the black sands.' },
@@ -249,7 +249,7 @@ window.QT_HEART = (() => {
     const cavern = (cx, floor, rx, ry, air, soil) => { for (let y = floor - ry; y <= floor + 5; y++) for (let x = cx - rx - 2; x <= cx + rx + 2; x++) { const e = rnd(x >> 1, y >> 1) * 0.12, k = ((x - cx) / rx) ** 2 + ((y - floor) / ry) ** 2 + e; if (y <= floor ? k < 1 : Math.abs(x - cx) < rx * 0.94) put(x, y, y > floor ? (y < floor + 3 ? soil : 'q') : k > 0.9 ? 'g' : k > 0.8 ? 'q' : air); } };
     const tower = (x, floor, ww, hh, lit = 'r', c = 'q') => { box(x, floor - hh, ww, hh, c); if (hh % 2) { for (let i = 0; i <= ww >> 1; i++) box(x + i, floor - hh - i, ww - i * 2, 1, c); put(x + (ww >> 1), floor - hh - (ww >> 1) - 1, c); } else for (let i = 0; i < ww; i += 2) put(x + i, floor - hh - 1, c); for (let y = floor - hh + 2; y < floor - 2; y += 4) for (let i = 1; i < ww - 1; i += 3) if (rnd(x + i, y) > 0.35) box(x + i, y, 1, 2, lit); };
     const path = (pts, c, dash) => { for (let k = 1; k < pts.length; k++) { const [a, b] = pts[k - 1], [d, e] = pts[k], n = Math.max(Math.abs(d - a), Math.abs(e - b)); for (let i = 0; i <= n; i++) if (!dash || i % 6 < 4) { const x = a + ((d - a) * i) / n, y = b + ((e - b) * i) / n; box(Math.round(x), Math.round(y), 2, 2, c); } } };
-    const [wx, wy] = spot('waydown'), [dx, dy] = spot('divesse'), [bx, by] = spot('blacksands'), [px, py] = spot('pulse'), [ox, oy] = spot('outpost'), [gx, gy] = spot('grip'), [sx, sy] = spot('stepwell');
+    const [wx, wy] = spot('waydown'), [dx, dy] = spot('divesse'), [bx, by] = [Math.round((under(2, 46)[0] - x0) / m), Math.round((under(2, 46)[1] - y0) / m)], [px, py] = spot('pulse'), [ox, oy] = spot('outpost'), [gx, gy] = spot('grip'), [sx, sy] = spot('stepwell');
     path([[wx, 0], [wx - 3, 20], [wx + 2, 36], [wx, wy]], 'q'); path([[wx - 8, wy], [dx + 60, dy - 38], [dx + 38, dy - 4]], 'q'); path([[dx, dy + 4], [dx + 14, dy + 28], [bx - 34, by - 12], [bx - 24, by]], 'q'); path([[bx - 26, by], [px, py], [ox + 24, oy], [ox - 8, oy], [gx + 26, gy]], 'q');
     cavern(wx, wy + 3, 18, 13, 'l', 'c'); box(wx - 4, wy, 1, 3, 'x'); put(wx - 4, wy - 1, 'r'); put(wx + 5, wy + 1, 'h'); box(wx + 4, wy + 2, 3, 1, 'h');
     cavern(dx, dy + 4, 40, 34, 'l', 'c'); for (let i = 0; i < 9; i++) tower(dx - 32 + i * 7 + Math.floor(rnd(i, 1) * 3), dy + 5, 4 + Math.floor(rnd(i, 2) * 4), 7 + Math.floor(rnd(i, 3) * 13), i % 3 ? 'r' : 'h'); for (let i = 0; i < 6; i++) { const x = dx - 34 + i * 9; box(x, dy - 14, 9, 2, 'x'); for (let j = 0; j < 9; j++) { const a = Math.abs(j - 4); if (a > 3) box(x + j, dy - 12, 1, 17, 'y'); else box(x + j, dy - 12, 1, 1 + (a > 2 ? 2 : a > 1 ? 1 : 0), 'y'); } } for (let i = 0; i < 26; i++) put(dx - 20 + i * 2, dy + 5, i % 3 ? 'u' : 'v');
@@ -401,7 +401,9 @@ window.QT_HEART = (() => {
     { label: 'I\'ll have to think about it.', leave: true }] }]] });
   /** Somebody's answer for the Queen. */
   const alive = (id, ...lines) => ({ label: 'What does it feel like to be alive?', if: (S) => S.quests.feeling === 1 && !S.flags['alive:' + id], then: [...lines, { do: (S, api) => { S.flags['alive:' + id] = true; if (Object.keys(S.flags).filter((k) => k.startsWith('alive:')).length === 3) api.setQuest('feeling', 2); } }] });
-  const add = (n) => W.npcs.push(n);
+  // They wouldn't walk off: there's a bar to stand behind, or a pool to have your feet in, or a wall that needs talking to.
+  const STILL = /^(pamplemouse|ynneth|queen|choir\d|beggar\d|borealis|tully|tullyschool|butcher|midge|squib|robmoth|ladle|philip|colophon|rat1|fetch|odile|odilehome|frumious|sorrow)$/;
+  const add = (n) => W.npcs.push(STILL.test(n.id) ? { still: true, ...n } : n);
 
   add({ id: 'gwenda', map: 'waydown', x: 21, y: 8, dir: 2, name: 'Gwenda Plumb', faction: 'college',
     look: { size: 'm', skin: '#c98d62', hair: '#8a4a2e', top: '#c08a34', legs: '#4a3a4a', hat: 'wide', hatCol: '#7a5a3a', scarf: '#4fb4a8' },
@@ -426,7 +428,7 @@ window.QT_HEART = (() => {
       divesse: { heart: 'chapter 1', say: ['It was built to carry water down to the City Beneath. I suppose you could say that in the end it did.'] },
     } });
 
-  add({ id: 'fetch', map: 'divesse', x: 25, y: 15, dir: 0, name: 'Mrs Fetch', faction: 'homesteaders',
+  add({ id: 'fetch', map: 'divesse', x: 25, y: 15, dir: 0, name: 'Mrs Fetch',
     look: { size: 's', skin: '#e0b08c', hair: '#b8b0b8', top: '#8a3d4e', legs: '#4a3038', cut: 'bun', apron: true, specs: true, dress: true },
     talk: meet('fetch', [
       { say: 'If it\'s yours, tell me what it looks like. If it isn\'t yours, put it down. I\'m Mrs Fetch. I\'m sorting out what the water left.', made: true, learn: ['flood'] },
@@ -449,7 +451,7 @@ window.QT_HEART = (() => {
       blacksands: { heart: 'chapter 2', say: ['The drain at the bottom of the town comes out there. We went down it all at once, with the furniture. It\'s better if you walk.'] },
     } });
 
-  add({ id: 'whyspers', map: 'blacksands', x: 17, y: 8, dir: 0, name: 'Whyspers-the-Worm', faction: 'watch',
+  add({ id: 'whyspers', map: 'blacksands', x: 17, y: 8, dir: 0, name: 'Whyspers-the-Worm',
     look: { size: 't', skin: '#8a7a98', hair: '#d8d0dc', top: '#8a2438', legs: '#2c2430', ears: true, cut: 'short', deep: { kettle: '#6a6478' } },
     talk: meet('whyspers', [
       { say: 'The gate\'s open. Go in. I\'m Whyspers-the-Worm, and I\'m captain of the Hounds. I used to say "Halt" here. It\'s been very hard on my voice.', heart: 'chapter 13', mark: ['moonbeneath', 'brownhollow'] },
@@ -468,7 +470,7 @@ window.QT_HEART = (() => {
       pulse: { heart: 'chapter 6', say: ['Take the tunnel, on the west side of the sand. The viaduct\'s got a gap in it. There\'s a rope across it, and it\'s the best-tied rope I\'ve ever seen.'] },
     } });
 
-  add({ id: 'sorrow', map: 'blacksands', x: 32, y: 13, dir: 0, name: 'Sorrow-Gathers-Stormlike', faction: 'college',
+  add({ id: 'sorrow', map: 'blacksands', x: 32, y: 13, dir: 0, name: 'Sorrow-Gathers-Stormlike',
     look: { size: 't', skin: '#e8d4c8', hair: '#c8c0cc', top: '#5a4a80', legs: '#3a2c50', robe: true, ears: true, cut: 'long', scarf: '#8ab4e8' },
     talk: [(S, api) => {
       const q = S.quests.skylesson || 0, met = S.flags['met:sorrow']; S.flags['met:sorrow'] = true;
@@ -500,7 +502,7 @@ window.QT_HEART = (() => {
     talk: id === 'midge' ? [(S) => (S.quests.skylesson >= 4 ? [{ say: 'I know what rain is. Ask me what rain is. I know.', made: true, mood: 'pleased' }] : S.flags.midgeAsked ? [{ say: 'Is it true that there isn\'t a lid?', made: true }] : [{ do: () => { S.flags.midgeAsked = true; } }, { say: 'Miss says that you come from the top. Is it true that there isn\'t a lid?', made: true }, n0('You think about that all the way to the other side of the mat.')])]
       : [(S) => (S.quests.skylesson >= 4 ? [{ say: 'When I\'m big I\'m going to be a BIRD.', made: true }] : [{ say: 'I can hold my breath for a HUNDRED. I had to.', made: true }])] });
 
-  add({ id: 'odile', map: 'blacksands', x: 23, y: 18, dir: 3, name: 'Odile', faction: 'homesteaders', when: (S) => !(S.quests.engine >= 3),
+  add({ id: 'odile', map: 'blacksands', x: 23, y: 18, dir: 3, name: 'Odile', when: (S) => !(S.quests.engine >= 3),
     look: { size: 'd', skin: '#c08a68', hair: '#3a2430', top: '#e8c050', legs: '#5a3a3a', apron: true, cut: 'bun', dress: true },
     talk: meet('odile', [
       { say: 'It\'s soup. I\'m sorry. I\'m Odile. I made crêpes, before all this, and I was famous for it as far as the second lamp.', made: true, mark: ['outpost'] },
@@ -521,7 +523,7 @@ window.QT_HEART = (() => {
       drownedqueen: { made: true, say: ['I\'d cook for her. I would. You can\'t drown a town on a full stomach.'] },
       grip: { heart: 'chapter 8', say: ['They had a ceiling that sang. You could hear it from my stall, when the wind was right. There wasn\'t any wind. You know what I mean.'] },
     } });
-  add({ id: 'odilehome', map: 'outpost', x: 33, y: 24, dir: 0, name: 'Odile', faction: 'homesteaders', when: (S) => S.quests.engine >= 3, look: { size: 'd', skin: '#c08a68', hair: '#3a2430', top: '#e8c050', legs: '#5a3a3a', apron: true, cut: 'bun', dress: true },
+  add({ id: 'odilehome', map: 'outpost', x: 33, y: 24, dir: 0, name: 'Odile', when: (S) => S.quests.engine >= 3, look: { size: 'd', skin: '#c08a68', hair: '#3a2430', top: '#e8c050', legs: '#5a3a3a', apron: true, cut: 'bun', dress: true },
     talk: [(S) => [S.flags.engineEnd === 'left' ? { say: 'Look at that LIGHT. I can see what I\'m doing. I\'ve been making them wrong for thirty years!', made: true, mood: 'pleased' } : { say: 'Listen to that. That\'s nothing at all, that is. That\'s the best noise we\'ve ever had.', made: true, mood: 'pleased' }, { menu: [
       { label: 'I\'ll have my free one.', if: (S2) => !S2.flags.crepe, then: [n0('It\'s thin, and it\'s gold, and it\'s got sugar on it, and something that you hope is a lemon. You sit down on an old rail, and you don\'t think about anything until it\'s finished.'), { do: (S2, api) => { S2.flags.crepe = true; api.heal(2); api.token('That was a very, very good crêpe.'); } }] },
       { label: 'A crêpe, please. (12 copper)', if: (S2) => S2.flags.crepe, then: [(S2, api) => (api.pay(12) ? [n0('It\'s as good as the first one. That shouldn\'t be possible, and she knows it.')] : [{ say: 'It\'s twelve copper. If you haven\'t got it, you can sit there and smell.' }])] },
@@ -561,7 +563,7 @@ window.QT_HEART = (() => {
       flood: { heart: 'chapter 1', say: ['I warned people about strangers in cloaks. I warned them three times. I was holding on to a wall each time, so it may not have come across.'] }, blacksands: { made: true, say: ['Most of Divesse is out there. I go and stand near them. I don\'t go up to the fire yet.'] },
     } });
 
-  add({ id: 'ladle', map: 'moonstreet', x: 14, y: 23, dir: 0, name: 'Spoon seller', faction: 'merchants', look: { size: 'm', skin: '#a87858', hair: '#2c2028', top: '#4a8a80', legs: '#3a3040', apron: true, beard: '#2c2028', hat: 'cap', hatCol: '#e8dcc0' },
+  add({ id: 'ladle', map: 'moonstreet', x: 14, y: 23, dir: 0, name: 'Spoon seller', look: { size: 'm', skin: '#a87858', hair: '#2c2028', top: '#4a8a80', legs: '#3a3040', apron: true, beard: '#2c2028', hat: 'cap', hatCol: '#e8dcc0' },
     talk: meet('ladle', [{ say: 'Spoons! Large spoons! You\'ll say, "When would I ever need one that big?" And then it\'ll be THEN, and you won\'t have one!', heart: 'the table' }], { say: 'You came back! They always come back, after the first soup.' }, [
       { label: 'I\'ll have a very large spoon. (40 copper)', if: (S, api) => !api.has('bigspoon'), then: [(S, api) => api.buy('bigspoon', 40), (S, api) => (api.has('bigspoon') ? [{ say: 'You won\'t regret it. If you do, it\'s also a very good paddle.', made: true }] : [])] },
       { label: 'Who buys these?', then: [{ say: 'I sold one to a Hound, before the trouble. She scooped a toad\'s eye out with it. She came all the way back to tell me. That\'s what it\'s all for.', heart: 'chapter 2' }] },
@@ -633,7 +635,7 @@ window.QT_HEART = (() => {
     } });
 
   // ----------------------------------------------------------- Brown Hollow
-  add({ id: 'borealis', map: 'brownhollow', x: 23, y: 20, dir: 0, name: 'Sergeant Borealis', faction: 'watch', look: { size: 'xl', skin: '#b08858', hair: '#4a3028', top: '#5a3a30', legs: '#3a2828', cut: 'bald', deep: { gnoll: true } },
+  add({ id: 'borealis', map: 'brownhollow', x: 23, y: 20, dir: 0, name: 'Sergeant Borealis', look: { size: 'xl', skin: '#b08858', hair: '#4a3028', top: '#5a3a30', legs: '#3a2828', cut: 'bald', deep: { gnoll: true } },
     talk: [(S) => { const q = S.quests.hollowbar || 0, met = S.flags['met:borealis']; S.flags['met:borealis'] = true; return [
       ...(q >= 3 ? [{ say: 'Full house. There isn\'t a house. What are you having?', made: true }] : met ? [{ say: 'What the hell are you doing in my office? ... It\'s that puddle. That\'s the office.', heart: 'chapter 4' }]
         : [{ say: 'What the hell are you doing in my office?', heart: 'chapter 4' }, n0('There isn\'t an office. There\'s a plank on two barrels, in the mud, with a very large gnoll behind it. He\'s got a pile of paperwork, and there\'s a stone on top to stop it blowing away.', { heart: 'the table' }), { say: 'Sergeant Borealis. This was the best bar in the Heart. Some people came in for a quiet drink, and now it\'s a view.' }]),
@@ -643,7 +645,7 @@ window.QT_HEART = (() => {
           n0('He looks at the bottles. He looks at the lute. He picks up the whole pile of paperwork, and he puts it in a barrel, and he puts the lid on.', { made: true }), { say: 'Tell people. We\'re open.' }, { do: (S2, api) => { api.take('bestbrandy'); api.take('oldlute'); api.untilDark(); } },
           n0('By the time the lamps are lit, half the town\'s standing in the mud. Philip holds the lute as if it were an egg. He plays the wrong note, and then a different wrong note. After that, he plays a tune.', { fx: 'badlute', made: true }), n0('Nobody cheers. They stop talking, which is better.'), { say: 'You. You got us here. What are we drinking to?' },
           { menu: [['People who aren\'t here.', 'absent', 'It goes very quiet. Somebody says a name, and then somebody else does. It takes a while to get round everybody, and nobody hurries it.'], ['The roof.', 'roof', 'Everybody looks up. There isn\'t one. "THE ROOF!" they all shout, and a goat falls over.'], ['Philip.', 'philip', 'Philip goes red, and then he goes white. Four hundred people say his name. He plays it again, and this time there\'s only one wrong note, and everybody waits for it.']].map(([label, v, say]) => ({ label, leave: true, then: [{ do: (S2) => { S2.flags.toast = v; } }, n0(say, { made: true })] })) },
-          { do: (S2, api) => { api.setQuest('hollowbar', 3); api.earn(200); api.shift('watch', 1, 'You got Sergeant Borealis\'s bar open.'); } } ] },
+          { do: (S2, api) => { api.setQuest('hollowbar', 3); api.earn(200); } } ] },
         { label: 'A small brandy. (15 copper)', if: (S2) => S2.quests.hollowbar >= 3, then: [(S2, api) => (api.pay(15) ? [n0(S2.race === 'munchkin' ? 'It does nothing at all for you. It tastes of plums and varnish. You still feel that you\'ve been somewhere.' : 'It tastes of plums and varnish. For a moment, you can remember every nice kitchen that you\'ve ever been in.')] : [{ say: 'Fifteen. It\'s The BEST Brandy. It isn\'t The Cheap Brandy.' }])] },
         alive('borealis', { say: 'What sort of a question\'s that? It\'s paperwork. You fill it in, and there\'s more, and nobody ever comes and says that you\'re finished.', made: true }, { say: 'And then some idiot sits down across the desk from you, and says something funny. And you wouldn\'t have been there, if it wasn\'t for the paperwork.' }),
         { label: 'Leave.', leave: true }] }]; }],
@@ -664,10 +666,10 @@ window.QT_HEART = (() => {
     ]), shrug: 'I just carry it. I don\'t know what\'s in it.', about: { brownhollow: { made: true, say: ['You get used to the smell. I don\'t know when it happens. One day you go somewhere nice, and it smells of nothing, and you think, "What\'s wrong with this place?"'] }, moonbeneath: { made: true, say: ['The woman with the antlers comes down for a drink on a Friday. She has to come in sideways.'] } } });
   add({ id: 'butcher', map: 'brownhollow', x: 6, y: 9, dir: 0, name: 'Butcher', look: { size: 'l', skin: '#c08a78', hair: '#2c2028', top: '#d8c8c0', legs: '#4a3038', apron: true, cut: 'bald', moustache: '#2c2028' },
     talk: [n0('He doesn\'t say anything. He never has. He looks at you, and at the block, and back at you, as if he\'s wondering what you\'d weigh.', { heart: 'the table' }), n0('Then he cuts the end off a sausage, and holds it out on the point of the knife. It\'s delicious. He nods, once. You feel that you\'ve been introduced.', { made: true })] });
-  add({ id: 'beggars', map: 'brownhollow', x: 4, y: 15, dir: 1, name: 'Three beggars', look: { size: 'm', skin: '#a88a88', hair: '#6a5a60', top: '#5a4a4a', legs: '#3a3034', robe: true, deep: { hood: '#5a4a4a' } },
-    talk: [n0('Three people are sitting in a row, in the same blanket. They hold out one hand each. None of them say anything.', { heart: 'chapter 3' }), { menu: [
+  const begging = [n0('Three people are sitting in a row, in the same blanket. They hold out one hand each. None of them say anything.', { heart: 'chapter 3' }), { menu: [
       { label: 'Give them a coin. (1 copper)', then: [(S, api) => { if (!api.pay(1)) return [n0('You haven\'t got one. The middle one gives YOU a coin.')]; const n = S.flags.screws = (S.flags.screws || 0) + 1; return [n0(n === 1 ? 'The one on the left takes it. The one on the right gives you a screw. It\'s a good screw.' : n < 5 ? `The one on the right gives you another screw. That\'s ${['', 'one', 'two', 'three', 'four'][n]}.` : n === 5 ? 'The one on the right gives you a fifth screw. Then all three of them lean forward, and point at your left boot. The heel\'s loose. You need five screws to mend it.' : 'They shake their heads, and give you the coin back. You\'re finished.', { heart: 'chapter 3' }), ...(n === 5 ? [(S2, a) => { a.token('Somebody noticed your boot.'); return []; }] : n > 5 ? [(S2, a) => { a.earn(1); return []; }] : [])]; }] },
-      { label: 'Leave.', leave: true }] }] });
+      { label: 'Leave.', leave: true }] }];
+  [14, 15, 16].forEach((y, i) => add({ id: 'beggar' + (i + 1), map: 'brownhollow', x: 4, y, dir: 1, name: 'Three beggars', look: { size: 'dms'[i], skin: ['#a88a88', '#c0948a', '#8a6a70'][i], hair: '#6a5a60', top: '#5a4a4a', legs: '#3a3034', robe: true, deep: { hood: '#5a4a4a' } }, talk: begging }));
 
   // -------------------------------------------------------- the line, west
   const guardLook = { size: 'l', skin: '#d0a088', hair: '#4a3a38', top: '#5a5a48', legs: '#3a3a30', deep: { kettle: '#8a8a70' } };
@@ -686,13 +688,13 @@ window.QT_HEART = (() => {
   add({ id: 'tullyschool', map: 'blacksands', x: 34, y: 14, dir: 2, name: 'Guard', look: guardLook, when: (S) => S.quests.outsign >= 3, talk: [(S) => [{ say: S.flags.signEnd === 'read' ? 'I\'m on the second book. There\'s a duck in it. I don\'t want to say what happens.' : 'I\'m on "B." It\'s for "bridge." I\'d have said "biscuit," but nobody asked me.', made: true, mood: 'pleased' }, n0('He\'s sitting on a mat that was made for somebody a quarter of his size, and he\'s holding the pencil very carefully.')]] });
 
   // ----------------------------------------------------------- Grip Station
-  add({ id: 'soggy', map: 'grip', x: 11, y: 11, dir: 1, name: 'Sage Soggy-bottom', faction: 'college', look: { size: 'm', skin: '#d8b0a0', hair: '#c8c0c0', top: '#5a4a8a', legs: '#3a3058', robe: true, beard: '#c8c0c0', hat: 'pointed', hatCol: '#5a4a8a' },
+  add({ id: 'soggy', map: 'grip', x: 11, y: 11, dir: 1, name: 'Sage Soggy-bottom', look: { size: 'm', skin: '#d8b0a0', hair: '#c8c0c0', top: '#5a4a8a', legs: '#3a3058', robe: true, beard: '#c8c0c0', hat: 'pointed', hatCol: '#5a4a8a' },
     talk: meet('soggy', [{ say: 'Get lost! Unless you\'ve got something to sell. Then you can sell it, and get lost.', heart: 'chapter 8' }, { say: 'I\'m Sage Soggy-bottom. It\'s an old family name. There was a pond.', made: true }], (S) => ({ say: S.quests.gripsong >= 2 ? 'It\'s singing. I haven\'t told anybody to get lost since Tuesday.' : 'Get lost. ... No, stay. It\'s got a bit quiet.' }), [
       { label: 'Why\'s everything so quiet?', then: [{ say: 'There were thirty of us. There was a flood, and then a fire, and then the roof. There are three of us left, and one\'s mostly smoke.', heart: 'chapter 9' }] }]),
     shrug: 'I don\'t know, and I\'ve got a rifle.',
     about: { grip: { heart: 'chapter 8', say: ['We were the Vermissian Sages. We studied the railway, so that it wouldn\'t eat anybody else. Then it ate us.', 'The station was meant to be beautiful. The people who built it wanted the passengers to look up.'], learn: ['pulsetrain'] }, pulsetrain: { heart: 'chapter 4', say: ['Eight lines, and they all went where they shouldn\'t. We\'ve still got the timetable. It\'s our best work of fiction.'] },
       delvers: { heart: 'chapter 9', say: ['They blew up the station. Then one of them ran back in, with his face all blood, and dragged three of us out. I was one of the three. I don\'t know what you do with that.'] }, stepwell: { heart: 'chapter 9', say: ['Three hours, down the stair. Don\'t eat the crabs. They pop.'] } } });
-  add({ id: 'moist', map: 'grip', x: 10, y: 12, dir: 3, name: 'Sage Moist-aline', faction: 'college', look: { size: 't', skin: '#b88a78', hair: '#e0d8dc', top: '#7a5a9a', legs: '#4a3a68', robe: true, cut: 'bun', specs: true },
+  add({ id: 'moist', map: 'grip', x: 10, y: 12, dir: 3, name: 'Sage Moist-aline', look: { size: 't', skin: '#b88a78', hair: '#e0d8dc', top: '#7a5a9a', legs: '#4a3a68', robe: true, cut: 'bun', specs: true },
     talk: [(S) => { const q = S.quests.gripnames || 0, met = S.flags['met:moist']; S.flags['met:moist'] = true; return [
       ...(q >= 3 ? [{ say: 'I say good morning to them. All twenty-four. It takes a while, and that\'s the nice part.', made: true }] : met ? [{ say: 'I keep thinking that if I stand here for long enough, I\'ll know which one\'s which.', made: true }]
         : [{ say: 'Would you walk round, please? It\'s only ash and pots, but it\'s our ash. I\'m Sage Moist-aline.', heart: 'chapter 8' }, { say: 'These were our friends. The urns broke when the roof came down, and they\'ve all got mixed up. Somebody tried to put it right, with his hands. He was very sorry about it. That\'s when they REALLY got mixed up.', heart: 'the table' }]),
@@ -704,7 +706,7 @@ window.QT_HEART = (() => {
         { label: 'Leave.', leave: true }] }]; }],
     shrug: 'I don\'t know. I used to know somebody who\'d have known.',
     about: { grip: { heart: 'chapter 8', say: ['The roof used to sing, all day, very quietly. You stopped hearing it after a week. I\'d give anything to stop hearing it again.'] }, delvers: { heart: 'chapter 9', say: ['Pamplemouse was one of us. He thought that the flood was his fault, and he carried that for six months, in full armour. It wasn\'t his fault.', 'I wrote and told him. I\'m not sure that he can read it, unless somebody\'s spilled something on it.'], mark: ['moonbeneath'] }, heart: { made: true, say: ['I came down here to find out what it is. I\'ve been here for thirty years, and I\'ve written one sentence. It\'s "Don\'t."'] } } });
-  add({ id: 'frumious', map: 'grip', x: 34, y: 13, dir: 0, name: 'Frumious', faction: 'college', look: { size: 'm', skin: '#d8a8b0', hair: '#e8e0f0', top: '#8450c4', legs: '#4a2a78', robe: true, hat: 'pointed', hatCol: '#c23c48', askew: true, beard: '#e8e0f0' },
+  add({ id: 'frumious', map: 'grip', x: 34, y: 13, dir: 0, name: 'Frumious', look: { size: 'm', skin: '#d8a8b0', hair: '#e8e0f0', top: '#8450c4', legs: '#4a2a78', robe: true, hat: 'pointed', hatCol: '#c23c48', askew: true, beard: '#e8e0f0' },
     talk: [(S) => { const q = S.quests.gripsong || 0, met = S.flags['met:frumious']; S.flags['met:frumious'] = true; return [
       ...(q >= 3 ? [{ say: 'Shh, shh. This is my favourite bit. It goes up. ... There! It went UP!', made: true, mood: 'pleased' }] : met ? [{ say: 'Hello again! Or is this the first one? I\'ve been doing them in the wrong order.', made: true }]
         : [{ say: 'Come in, come in, don\'t breathe! I\'m Frumious. I\'m an alchemist. I was asleep for the explosion. I\'m told that it was very loud.', heart: 'chapter 8' }, n0('He\'s got a floppy red hat on, and he\'s surrounded by purple smoke. When he waves it away, there\'s more of him behind it.', { heart: 'the table' })]),
@@ -752,7 +754,7 @@ window.QT_HEART = (() => {
       { label: 'I\'ve brought back three library books.', if: (S2, a) => a.has('lentbooks'), leave: true, then: [{ say: 'They\'ve come BACK? Books don\'t come back! Brother! BROTHER! There\'s one that\'s come BACK!', mood: 'pleased', made: true }, { do: (S2) => { S2.flags.libraryOpen = true; } }, n0('The rat takes a very large key from round his neck. The door opens, and some of the sea comes out.', { fx: 'creak' })] },
       { label: 'No. I just want to look.', then: [{ say: second, made: true }] }, { label: 'Leave.', leave: true }] }])];
   add({ id: 'rat1', map: 'stepwell', x: 32, y: 6, dir: 0, name: 'Rat monk', look: { size: 's', skin: '#8a7a80', hair: '#8a7a80', top: '#7a3a4a', legs: '#5a2a3a', robe: true, deep: { rat: '#8a7a80' } }, talk: ratTalk('Do go in. Wipe your feet. If they\'re wet, wipe the floor.', 'Everybody just wants to look. That\'s how a library gets empty. Bring us something with words in, and you can look at all of it.') });
-  add({ id: 'colophon', map: 'corallibrary', x: 13, y: 10, dir: 0, name: 'Brother Colophon', faction: 'college', look: { size: 's', skin: '#b0a4a0', hair: '#b0a4a0', top: '#2a6a6a', legs: '#1c4a4c', robe: true, specs: true, deep: { rat: '#b0a4a0' } },
+  add({ id: 'colophon', map: 'corallibrary', x: 13, y: 10, dir: 0, name: 'Brother Colophon', look: { size: 's', skin: '#b0a4a0', hair: '#b0a4a0', top: '#2a6a6a', legs: '#1c4a4c', robe: true, specs: true, deep: { rat: '#b0a4a0' } },
     talk: meet('colophon', [{ say: 'Welcome. I\'m Brother Colophon. Everything in here has been under the sea at least once. We find that it helps you to tell what\'s important.', made: true }], { say: 'We\'re on the letter "D" now, with the drying. It\'s been a damp letter.' }, [
       { label: 'Could you make this into a book?', if: (S) => S.quests.skylesson === 2, then: [{ say: 'It\'s about the SKY? We haven\'t got one about the sky! We\'ve got nine hundred about the sea, and all of them end the same way.', mood: 'pleased', made: true }, n0('He reads it standing up, with one paw on his whiskers. When he gets to the part about birds, he sits down.'), { say: 'Give me until the morning.' }, { do: (S, api) => { api.overnight(); api.take('skynotes'); api.give('skybook'); api.setQuest('skylesson', 3); } }, n0('You sleep in the bay marked "POETRY," because it\'s the driest. In the morning there\'s a green book next to your head.')] },
       { label: 'Here are Sister Arielle\'s books.', if: (S, api) => api.has('lentbooks'), then: [{ say: 'Three of them. She borrowed them when she was nineteen. ... She was only twenty-six, you know. The moon does that to them.', heart: 'chapter 13' }, { say: 'There\'s a fine. It\'s eleven silver. I\'m going to put it down as "Paid," and I\'d be obliged if you didn\'t mention it to the others.', made: true }, { do: (S, api) => { api.take('lentbooks'); S.flags.lentBack = true; api.earn(100); } }, n0('Then he gives you a silver. He says that it\'s the reward for bringing them back, and that nobody\'s ever claimed it before.')] },
@@ -762,7 +764,7 @@ window.QT_HEART = (() => {
 
   // ------------------------------------------------- things you can look at
   const U = W.uses, look = (id, ...lines) => { U[id] = lines.map((l) => (typeof l === 'string' ? n0(l, { made: true }) : l)); };
-  U.deepdown = [n0('The tunnel stops, and there\'s a hole with a rope down it. This is as far as the College has been. The air that comes up is warm, and it smells of pennies.', { made: true }), n0('Bob knows that smell. So does Iter. This is the way that they came up, out of the Heart.', { made: true, learn: ['heart'] }), { menu: [
+  U.deepdown = [n0('The tunnel stops, and there\'s a hole with a rope down it. This is as far as the College has been. The air that comes up is warm, and it smells of pennies.', { made: true }), n0('This is the way that Bob and Iter came up, out of the Heart.', { made: true, learn: ['heart'] }), { menu: [
     { label: 'Go down. (About a day)', leave: true, then: [(S, api) => api.travel('waydown', 14, 2, 0, 'You go down the rope, and then down some stairs, and then down something that isn\'t stairs. The walls are red. After a while you notice that they\'re warm. It takes most of a day.').then(() => [])] },
     { label: 'Not yet.', leave: true }] }];
   look('h_survey', 'There are eleven notebooks, and a very long piece of string. The last page says: "THE HEART. DEPTH: 40 M MORE THAN YESTERDAY. WIDTH: DON\'T KNOW. MOOD: BETTER."');
@@ -870,7 +872,7 @@ window.QT_HEART = (() => {
       const now = at + k;
       if (now[0] === 'r') return end('wrong', n0('You pull the red one. There\'s a small, polite "ping."', { made: true }), n0('Then there\'s a very large bang. When you can see again, you\'re sitting in an ore cart, and your eyebrows are warm. It\'s wonderfully quiet. It may be you, or it may be the engine.', { fx: 'boom' }));
       if (now === 'eor') return end('right', n0('You pull the red one. The engine slows down, and it slows down, and then it stops. You hadn\'t noticed how loud it was. You can hear your own coat.', { made: true, fx: 'clunk' }), n0('A slot opens in the front, and a little card comes out. It says "THANK YOU." You think that it\'s been waiting to print that for a very long time.'));
-      if (now === 'oe' || now === 'er' || now === 'or') { S.flags.engPull = ''; return [n0('The engine coughs. All the levers go back up by themselves, and it carries on. That wasn\'t the right order. There may be some instructions near the smelters.', { made: true, fx: 'clunk' })]; }
+      if (now === 'oe' || now === 'er' || now === 'or') { S.flags.engPull = ''; return [n0('The engine coughs. All the levers go back up by themselves, and it carries on. That wasn\'t the right order. There may be some instructions near the smelters.', { made: true, fx: 'clunk' }), ...U.h_engine]; }
       S.flags.engPull = now; return [n0(k === 'e' ? 'You pull the green one. The noise goes down, from a roar to a grumble.' : 'You pull the gold one. The grumble turns into a hum. The lamps go dim, and then they come back.', { made: true, fx: 'clunk' }), ...U.h_engine];
     }] });
     return [n0(at ? 'The engine\'s waiting for the next lever.' : 'It\'s as big as a house. It has three levers: a red one, a gold one and a green one. The wire from the back goes to every lamp in the village.', { made: true, fx: 'engine' }), { menu: [lever('red', 'r'), lever('gold', 'o'), lever('green', 'e'),
@@ -911,6 +913,10 @@ window.QT_HEART = (() => {
   look('h_ledge', 'It\'s a post for tying up boats. Under it, somebody\'s scratched "ROBERT WAS HERE," and under that, "SO WAS ROBERT."');
 
   // ------------------------------------------------ somebody you know already
+  const knows = (id, about) => Object.assign(W.npcs.find((n) => n.id === id).about, about);
+  knows('osric', { heart: { made: true, say: ['My sister Gwenda says that there\'s a whole country under the end of my rope. She went to measure it. She writes to me every week, and every week it\'s got deeper.'], mark: ['waydown'] }, waydown: { made: true, say: ['That\'s where Gwenda is. The way down\'s in the tunnels, a long way past the end of the rope. Take a light, and tell her that I\'m eating properly.'] } });
+  knows('hester', { heart: { made: true, say: ['The walls are WARM down there, and they\'ve got a pattern. Osric says that some rocks are warm. Nobody MAKES a pattern by accident, Osric!'], mark: ['waydown'] } });
+  knows('robert', { heart: { made: true, say: ['There was a Broken Drum down there, before there was one up here. I\'ve never been. I don\'t like a cellar that goes on.'] } });
   W.asides.robert = [...(W.asides.robert || []),
     { label: 'I\'ve got your bell. It\'s from the Broken Drum.', if: (S) => S.quests.lastorders === 2, leave: true, then: [n0('Robert puts down the glass that he\'s drying. He takes the bell in both hands, and he turns it round until he\'s found the writing.', { made: true }), { say: '"Last orders." Look at that. It\'s still got the salt on.', made: true },
       n0('He gets up on a stool, and hangs it over the bar. He rings it once. It goes all through the room, and everybody stops talking. A gnome takes his hat off, and he looks at it, as if he doesn\'t know why he did that.', { fx: 'heartbell' }), { say: 'I\'m not going to use it for closing time. I\'ll ring it when somebody\'s come home.', mood: 'pleased' }, { do: (S, api) => { api.take('drumbell'); api.setQuest('lastorders', 3); api.earn(200); api.token('There\'s a bell over the bar, and you know where it\'s been.'); } }] },
