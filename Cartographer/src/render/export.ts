@@ -13,12 +13,12 @@ const escape = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&apos;')
 
 const LAYER_ORDER = [
-  'farmland', 'field', 'forest', 'canopy', 'peak', 'sea', 'shallows',
+  'farmland', 'field', 'forest', 'canopy',
   'boundary', 'district', 'hollow', 'waterline', 'water', 'block', 'building',
   'precinct', 'court', 'range', 'keep', 'wall',
   'settlement', 'lane', 'laneline', 'roadway', 'railbed', 'rail',
 ]
-const PER_FEATURE_FILL = new Set(['building', 'field', 'laneline', 'shallows', 'farmland', 'peak'])
+const PER_FEATURE_FILL = new Set(['building', 'field', 'laneline', 'farmland', 'forest', 'canopy'])
 
 function toPath(points: Vec2[], closed: boolean): string {
   if (points.length < 2) return ''
@@ -30,7 +30,7 @@ function toPath(points: Vec2[], closed: boolean): string {
 /**
  * `detail` is a zoom level in LOD terms, and it now also decides *what* is
  * exported. Below the band where the City resolves into streets, the subject is
- * the whole Shire; above it, the City itself. Exporting the region at building
+ * all of Squishnestashire; above it, the City itself. Exporting the region at building
  * detail would be a hundred megabytes of roofs two pixels wide.
  */
 export function exportSvg(ir: MapIR, theme: Theme, detail = 4, margin = 80): string {

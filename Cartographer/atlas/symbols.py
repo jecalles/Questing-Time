@@ -1,4 +1,4 @@
-"""Hand-drawn symbols: trees, houses, towers, ships, and the rest.
+"""Hand-drawn symbols: trees, houses, towers, geese, and the rest.
 
 Each is a few strokes, drawn the way a cartographer's pen would abbreviate the
 thing: a fill, a darker side away from the light, a lighter one toward it, and
@@ -255,64 +255,6 @@ def waves(c: skia.Canvas, x: float, y: float, w: float, colour="#eaf6f4", a: flo
     c.drawPath(p, stroke(colour, width, a))
 
 
-def ship(c: skia.Canvas, x: float, y: float, s: float) -> None:
-    """A small sailing boat, for the coast's fishing and whaling."""
-    hull = skia.Path()
-    hull.moveTo(x - s, y - s * 0.12)
-    hull.quadTo(x - s * 0.6, y + s * 0.42, x, y + s * 0.42)
-    hull.quadTo(x + s * 0.7, y + s * 0.42, x + s * 1.1, y - s * 0.2)
-    hull.close()
-    c.drawPath(hull, fill("#8a5a2c"))
-    c.drawPath(hull, stroke(INK, max(1.0, s * 0.07)))
-    c.drawLine(x, y - s * 0.1, x, y - s * 1.5, stroke(INK, max(1.0, s * 0.07)))
-    sail = skia.Path()
-    sail.moveTo(x + s * 0.08, y - s * 1.42)
-    sail.quadTo(x + s * 0.95, y - s * 0.85, x + s * 0.08, y - s * 0.24)
-    sail.close()
-    c.drawPath(sail, fill("#fbf3dc"))
-    c.drawPath(sail, stroke(INK, max(1.0, s * 0.06)))
-    jib = skia.Path()
-    jib.moveTo(x - s * 0.08, y - s * 1.3)
-    jib.lineTo(x - s * 0.75, y - s * 0.26)
-    jib.lineTo(x - s * 0.08, y - s * 0.26)
-    jib.close()
-    c.drawPath(jib, fill("#f0e2bd"))
-    c.drawPath(jib, stroke(INK, max(1.0, s * 0.06)))
-    pen = skia.Path()
-    pen.moveTo(x, y - s * 1.5)
-    pen.lineTo(x + s * 0.45, y - s * 1.62)
-    pen.lineTo(x, y - s * 1.74)
-    c.drawPath(pen, fill("#d8312c"))
-    waves(c, x - s * 0.1, y + s * 0.66, s * 0.6, width=max(1.0, s * 0.07))
-
-
-def whale(c: skia.Canvas, x: float, y: float, s: float) -> None:
-    """A whale's back and tail breaking the surface. The coast goes whaling."""
-    back = skia.Path()
-    back.moveTo(x - s, y)
-    back.quadTo(x - s * 0.2, y - s * 0.72, x + s * 0.8, y)
-    back.close()
-    c.drawPath(back, fill("#3a5a78"))
-    c.drawPath(back, stroke(INK, max(1.0, s * 0.06)))
-    tail = skia.Path()
-    tail.moveTo(x + s * 1.3, y)
-    tail.quadTo(x + s * 1.38, y - s * 0.5, x + s * 1.05, y - s * 0.78)
-    tail.quadTo(x + s * 1.42, y - s * 0.62, x + s * 1.5, y - s * 0.86)
-    tail.quadTo(x + s * 1.62, y - s * 0.62, x + s * 1.95, y - s * 0.74)
-    tail.quadTo(x + s * 1.62, y - s * 0.46, x + s * 1.62, y)
-    tail.close()
-    c.drawPath(tail, fill("#3a5a78"))
-    c.drawPath(tail, stroke(INK, max(1.0, s * 0.06)))
-    spout = skia.Path()
-    spout.moveTo(x - s * 0.5, y - s * 0.5)
-    spout.quadTo(x - s * 0.62, y - s * 1.1, x - s * 0.95, y - s * 1.2)
-    spout.moveTo(x - s * 0.5, y - s * 0.5)
-    spout.quadTo(x - s * 0.44, y - s * 1.15, x - s * 0.15, y - s * 1.28)
-    c.drawPath(spout, stroke("#f2fbfa", max(1.2, s * 0.09), 0.95))
-    waves(c, x - s * 1.25, y + s * 0.2, s * 0.5, width=max(1.0, s * 0.07))
-    waves(c, x + s * 2.3, y + s * 0.15, s * 0.45, width=max(1.0, s * 0.07))
-
-
 def compass(c: skia.Canvas, x: float, y: float, r: float, f_n: skia.Font | None = None) -> None:
     """A sixteen-point rose."""
     c.drawCircle(x, y, r * 1.02, fill("#fbf1d2", 0.9))
@@ -510,6 +452,6 @@ def emblem_flame(c: skia.Canvas, x: float, y: float, r: float) -> None:
 EMBLEMS = [emblem_moth, emblem_mushroom, emblem_acorn, emblem_lens, emblem_shield, emblem_flame]
 
 __all__ = [
-    "blob", "tree", "fir", "house", "hamlet", "town", "tower", "castle", "marsh", "sparkle",
-    "waves", "ship", "whale", "compass", "EMBLEMS", "mix", "col",
+    "blob", "tree", "house", "hamlet", "town", "tower", "castle", "marsh", "sparkle",
+    "waves", "compass", "EMBLEMS", "mix", "col",
 ]

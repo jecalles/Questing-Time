@@ -3,7 +3,9 @@
 #
 # SOURCE
 #   The campaign vault this folder sits in (the parent folder), as built on
-#   2026-12-21 (Session Eleven and Alistrassa's side session, commit df3d0f6). The shapes come from
+#   2026-12-21 (Session Eleven and Alistrassa's side session, commit df3d0f6),
+#   and checked against 2026-12-23 (commit adc6907), which changed nothing here.
+#   The shapes come from
 #   `data/city.yaml` (the College's ring, wing and amphitheatre; the Castle) and
 #   the generated town around them, so this sheet and the City sheet agree.
 #

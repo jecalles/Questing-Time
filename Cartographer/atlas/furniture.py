@@ -6,7 +6,7 @@ built outside-in around what a printer does at the edge of a page:
     bleed   a plain dark band. A borderless printer enlarges the image and
             throws away a few millimetres; this is what it is allowed to eat.
     band    the ornament. Red brick for the City, which is ringed by it; a
-            fruiting vine for the Shire.
+            fruiting vine for Squishnestashire.
     fillet  a gold line and an ink line, and then the map.
 
 Six medallions sit in the border, one for each of the party. Four are in the

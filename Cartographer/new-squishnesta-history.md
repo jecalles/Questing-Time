@@ -6,9 +6,9 @@ tags: [world-lore, gm-reference, extrapolation]
 # How the City Got Its Shape
 
 *The source is the campaign vault that this folder sits in,
-[Questing Time!](../README.md), as built on
-2026-12-21 (Session Eleven, commit `df3d0f6`). This note separates what the vault **states** from what the map
-**infers**. Nothing here is new lore; where the map had to choose, the choice
+[Questing Time!](../README.md), as built on 2026-12-23 (commit `adc6907`), and
+its [Map Data](../Lore/Map%20Data.md) wins wherever a number is involved. This
+note separates what the vault **states** from what the map **infers**. Nothing here is new lore; where the map had to choose, the choice
 and the reason are written down so that a GM who disagrees can move one thing
 in `data/` and regenerate.*
 
@@ -35,16 +35,19 @@ with it. It is in the git history if anyone wants it.*
   brick. It has a well, a depot at the edge opposite the Castle, and the
   district's one fence round that depot.
 - The rail lines converge on the **Train Station** and run out radially.
-- The coast is north. **Hamlet** is a long day's walk north-west. The **Sharp
-  Forest** is a long way west-northwest, in a basin behind a mountain range
-  3,300 m tall. How far, and where it all sits on the continent, is not ruled.
-- A few hours past the last farm, on the road there, giant geese nest by a
-  **lake**.
+- The country is **Squishnestashire**: a shire, one of several, and never "the
+  Shire". Its one coast is in the **south-west**, with **Seaside** on it, about
+  320 km off. There is no northern coast.
+- **Hamlet** is a long day's walk north-west, and not halfway to anything.
+- The **Sharp Forest** is about 4,300 km **east-north-east**, in a basin behind
+  a mountain range 3,300 m tall.
+- On the road there, a few hours past the last farm, giant geese nest by a
+  **lake** with a tree line and a clearing.
 - One of the College's six spires — **Evocation's** — faces the Castle, and
   Evocation's hallway runs on to the College's front, where the archway is. The
   **amphitheatre** is Evocation's, by the hallway. Between the College and the
   Castle is a **narrow alley** of townhouses.
-- The Shire has **munchkin candy forests**.
+- Squishnestashire has **munchkin candy forests**.
 
 ## What the map infers
 
@@ -55,7 +58,7 @@ with it. It is in the git history if anyone wants it.*
 | Evocation's spire faces the Castle; its hallway runs to the College's front | The hexagon turned so a corner points at the Castle. The hallway runs on out past that spire to a front range, with the archway in its end, a forecourt on one side and the amphitheatre on the other |
 | Six spires, named | Clockwise from the Castle corner: Evocation, Restoration, Conjuration, Abjuration, Transmutation, Divination — a guess that puts Restoration beside Conjuration, which Session Five implies |
 | The City Council, the Mint, the deeds office, the finance department | All inside the Castle — a guess; the vault names them but does not place them. The College sheet keys them in italic |
-| Candy forests in the Shire | Three, north and east, clear of the Sharp Forest and the Hamlet road — a guess |
+| Candy forests in Squishnestashire | Three, north-east, south-east and south, clear of the roads to Hamlet and the Forest, because the party has walked both without meeting one — a guess |
 | A small bridge over the Brightwater between the College and the Red Line | The river's north-south reach lies between the hill and the Market; the bridge is on it |
 | The schoolhouse is across the river, past the inn; the Squirrel Tree is north-east of it | The river curves round the south of the hill as well, so "across the river" from the College can also mean south. The schoolhouse is south-west; the tree is on the north road |
 | Ellis is at the south end of town, by the Red Line; Bill's block is in its east | The Red Line is in the south-east |
@@ -64,9 +67,10 @@ with it. It is in the git history if anyone wants it.*
 | A third of the old district was ceded | An unlabelled quarter of Red Line streets between the Market and the ring, with Millbank Manor on the line |
 | The City was built over Munchkinland | It is assembled from a dozen old centres, each with its own street grain, rather than grown in rings |
 | Lines run radially and do not connect | Seven lines out of the Station, none meeting another. Hamlet is in the gap between two — the party walked |
-| The coast is north | The river rises in the south, on a moor nobody has named, and runs north to the sea |
-| The Forest is a long way west-northwest, over the mountains; the distance is not ruled | Mountains down the western edge, running off the sheet, and a signpost |
-| Giant geese at a lake past the last farm, on the way to the Forest | A lake north-west of Hamlet, between the farms, the coast and the mountains — a guess; the log gives no direction |
+| Seaside is 225 degrees and about 320 km off, on the one coast | A signpost at the south-west, and the Seaside Line running off that edge |
+| Which way the River Squish runs is open | South edge to north edge, because that is how it runs through the City — our invention, not canon |
+| The Forest is 67.5 degrees and about 4,300 km off; the mountains start at about 3,500 km | A signpost at the east, and no mountains |
+| Giant geese at a lake past the last farm, on the way to the Forest | A lake on the Forest Road, forty kilometres out and some ten past the farms, with trees beside it. The vault leaves open which side of the road it is on; north is a guess |
 | The College has a mess hall | On the west range, in the grey of the shared ground — a guess |
 
 ## What is deliberately left off

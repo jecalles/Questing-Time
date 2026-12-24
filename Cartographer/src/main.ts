@@ -122,7 +122,7 @@ function boot() {
   const pngBtn = document.getElementById('export-png') as HTMLButtonElement
   const slug = ir.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
-  // Zoomed out, the subject is the Shire; zoomed in, it is the City.
+  // Zoomed out, the subject is Squishnestashire; zoomed in, it is the City.
   const detailNow = () => Math.max(0.05, Math.min(6, view.relativeZoom))
   const nameNow = () => (view.relativeZoom < 0.35 ? `${slug}-shire` : slug)
 

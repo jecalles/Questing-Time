@@ -11,7 +11,7 @@
  * lanes become arterials. It produces loops, triangles and dead ends, and never
  * a wheel.
  *
- * Roads that leave the city report where and at what heading, so the Shire's
+ * Roads that leave the city report where and at what heading, so Squishnestashire's
  * lanes can start exactly where the arterials stop instead of near them.
  */
 
@@ -99,7 +99,7 @@ export function generateRoads(
   }
 
   // Roads out. Each peripheral village throws one clear of the built-up ground;
-  // where it ends is where the Shire's lanes pick it up.
+  // where it ends is where Squishnestashire's lanes pick it up.
   const exits: CityExit[] = []
   const outward = nuclei
     .map((n) => ({ n, d: Math.hypot(n.spec.at[0], n.spec.at[1]) }))

@@ -9,7 +9,7 @@
  * ruled, and that contrast is what makes the network legible without a legend.
  *
  * Canon also: the lines run *radially* out from the City, "with little or no
- * connection between villages", and that is on purpose. It keeps the Shire's
+ * connection between villages", and that is on purpose. It keeps Squishnestashire's
  * villages from organising against the City. So every line starts at the Train
  * Station and none of them meets another in the country.
  *
@@ -124,7 +124,7 @@ export function buildRail(
   // Picking the longest hauls first and rejecting anything within a minimum
   // angle of an existing pick reads like it spreads them, and does not: it is
   // greedy, so two towns in the same direction can both clear the threshold
-  // while a whole quarter of the Shire goes unserved. Dividing the circle into
+  // while a whole quarter of Squishnestashire goes unserved. Dividing the circle into
   // one sector per trunk and taking the best candidate in each guarantees the
   // Company reaches every part of the country it feeds.
   //
@@ -198,6 +198,8 @@ export interface AuthoredLine {
   name?: string
   via: RailTarget[]
   to: RailTarget
+  /** Runs on off the map: no depot at `to`. */
+  continues?: boolean
 }
 
 /**
@@ -231,7 +233,7 @@ export function buildRailLines(
     const waypoints: Vec2[] = [hub, ...line.via.map((v) => v.at), target.at]
     const points = through(waypoints, rng)
     courses.push({ points, kind: 'trunk', name: line.name })
-    stops.push({ at: target.at, kind: 'depot', name: target.name })
+    if (!line.continues) stops.push({ at: target.at, kind: 'depot', name: target.name })
     // A named place a line is authored to pass is a depot in its own right.
     for (const v of line.via) if (v.name) stops.push({ at: v.at, kind: 'depot', name: v.name })
 

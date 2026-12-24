@@ -11,7 +11,7 @@
  * And the city is assembled from *villages outward* rather than from a centre
  * out. There is no boundary anywhere in this file — the built-up edge is
  * wherever the union of the nuclei happens to stop, which is ragged, lobed, and
- * fades into the Shire without a line to cross.
+ * fades into Squishnestashire without a line to cross.
  *
  * Every stage draws from its own forked RNG stream, so editing one village
  * leaves the rest of the city untouched.
@@ -64,7 +64,7 @@ export interface CityResult {
   features: Feature[]
   stats: Record<string, number>
   bounds: { min: Vec2; max: Vec2 }
-  /** Where arterials leave town, so the Shire's lanes start on them exactly. */
+  /** Where arterials leave town, so Squishnestashire's lanes start on them exactly. */
   exits: CityExit[]
 }
 

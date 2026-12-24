@@ -253,8 +253,6 @@ export function parseRegion(source: string): RegionSpec {
   }
   if (!raw || typeof raw !== 'object') throw new SpecError('region.yaml is empty')
 
-  const coastRaw = (raw.coast ?? {}) as Record<string, unknown>
-  const moorRaw = (raw.moor ?? {}) as Record<string, unknown>
   const riverRaw = (raw.river ?? {}) as Record<string, unknown>
   const villagesRaw = (raw.villages ?? {}) as Record<string, unknown>
   const fieldsRaw = (raw.fields ?? {}) as Record<string, unknown>
@@ -268,7 +266,6 @@ export function parseRegion(source: string): RegionSpec {
       at: vec2(s.at, `settlements[${i}].at`),
       size: num(s.size, `settlements[${i}].size`, 0.5),
       kind: s.kind === 'town' ? 'town' : s.kind === undefined ? undefined : 'village',
-      snap: s.snap === 'coast' ? 'coast' : undefined,
       canon: !!s.canon,
     }),
   )
@@ -315,6 +312,7 @@ export function parseRegion(source: string): RegionSpec {
           ? (l.via as unknown[]).map((w, j) => waypoint(w, `rail.lines[${i}].via[${j}]`))
           : undefined,
         to: waypoint(l.to, `rail.lines[${i}].to`),
+        continues: !!l.continues,
       }))
     : undefined
 
@@ -343,22 +341,6 @@ export function parseRegion(source: string): RegionSpec {
     population: num(raw.population, 'population', 0),
     settledRadius: num(raw.settledRadius, 'settledRadius'),
     extent: num(raw.extent, 'extent'),
-    coast: {
-      at: vec2(coastRaw.at, 'coast.at'),
-      bearing: num(coastRaw.bearing, 'coast.bearing'),
-      roughness: num(coastRaw.roughness, 'coast.roughness', 0.15),
-      shallows: num(coastRaw.shallows, 'coast.shallows', 800),
-    },
-    moor: {
-      at: vec2(moorRaw.at, 'moor.at'),
-      radius: num(moorRaw.radius, 'moor.radius'),
-      roughness: num(moorRaw.roughness, 'moor.roughness', 0.2),
-    },
-    ranges: ((raw.ranges as Record<string, unknown>[]) ?? []).map((r, i) => {
-      const points = ((r.points as unknown[]) ?? []).map((p, j) => vec2(p, `ranges[${i}].points[${j}]`))
-      if (points.length < 2) fail(`ranges[${i}].points`, 'needs at least two points')
-      return { id: str(r.id, `ranges[${i}].id`), width: num(r.width, `ranges[${i}].width`), points }
-    }),
     lakes: ((raw.lakes as Record<string, unknown>[]) ?? []).map((l, i) => ({
       id: str(l.id, `lakes[${i}].id`),
       label: l.label == null ? undefined : str(l.label, `lakes[${i}].label`),
@@ -376,9 +358,10 @@ export function parseRegion(source: string): RegionSpec {
       name: str(riverRaw.name, 'river.name'),
       formerName: riverRaw.formerName == null ? undefined : str(riverRaw.formerName, 'river.formerName'),
       widthAtSource: num(riverRaw.widthAtSource, 'river.widthAtSource', 20),
-      widthAtCity:
-        riverRaw.widthAtCity === undefined ? undefined : num(riverRaw.widthAtCity, 'river.widthAtCity'),
-      widthAtMouth: num(riverRaw.widthAtMouth, 'river.widthAtMouth', 400),
+      widthAtCity: num(riverRaw.widthAtCity, 'river.widthAtCity', 34),
+      widest: num(riverRaw.widest, 'river.widest', 90),
+      rise: num(riverRaw.rise, 'river.rise', 33000),
+      growth: num(riverRaw.growth, 'river.growth', 4),
       approach,
       loop,
       exit: exitPts,

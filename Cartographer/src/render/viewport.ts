@@ -45,14 +45,14 @@ export function attachViewport(
       )
       .scale(baseScale)
 
-    // Far enough out to hold the whole Shire, with a little room to spare.
+    // Far enough out to hold all of Squishnestashire, with a little room to spare.
     const worldSpan = worldBounds
       ? Math.max(worldBounds.max[0] - worldBounds.min[0], worldBounds.max[1] - worldBounds.min[1])
       : Math.max(w, h)
     const minScale = Math.min(0.5, (Math.max(w, h) / worldSpan) * 0.8)
 
     behaviour = d3zoom<SVGSVGElement, unknown>()
-      // Out to the coast, in to a doorstep.
+      // Out to the signposts, in to a doorstep.
       .scaleExtent([baseScale * minScale, baseScale * 500])
       .on('zoom', (event: { transform: ZoomTransform }) => {
         const t = event.transform

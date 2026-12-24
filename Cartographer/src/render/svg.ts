@@ -26,7 +26,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg'
  */
 const LAYER_ORDER: LayerName[] = [
   // Region, from the ground up
-  'farmland', 'field', 'forest', 'canopy', 'peak', 'sea', 'shallows',
+  'farmland', 'field', 'forest', 'canopy',
   // City, sitting on it
   'boundary', 'district', 'hollow', 'clifftick', 'cliff', 'waterline', 'water', 'falls',
   'block', 'building', 'precinct', 'court', 'range', 'keep', 'wall',
@@ -40,15 +40,13 @@ const LAYER_ORDER: LayerName[] = [
  * per distinct appearance, not one attribute per path.
  */
 const PER_FEATURE_STYLE = new Set<LayerName>([
-  'building', 'field', 'laneline', 'railbed', 'rail', 'shallows', 'farmland',
+  'building', 'field', 'laneline', 'railbed', 'rail', 'farmland',
   // Open ground comes in several kinds — sunk, flooded, common, paved.
   'hollow',
   // The river is drawn heavier than a brook.
   'waterline',
   // Candy forests are not green, and the fire wizards' bowl is not a lawn.
-  'canopy', 'court',
-  // A mountain is rock, shadow and snow.
-  'peak',
+  'forest', 'canopy', 'court',
 ])
 
 /** Layers whose strokes are lines on the map rather than outlines of shapes. */
@@ -507,7 +505,7 @@ export class MapView {
     const lrel = rel * this.labelBoost
 
     // Towns and villages. Every one gets a mark whether or not it has a name —
-    // the vault names two places in the whole Shire, and the rest still exist.
+    // the vault names two places in all of Squishnestashire, and the rest still exist.
     const placeParts: string[] = []
     for (const f of this.ir.features) {
       if (f.layer !== 'place') continue
@@ -593,8 +591,7 @@ export class MapView {
       const size = (capital ? 19 : town ? 15 : 12.5) * LS
       // A lake is its own mark, and a signpost marks no point: it points.
       const undotted = capital || f.kindHint === 'lake' || f.kindHint === 'signpost'
-      const west = f.kindHint === 'signpost' && !!f.along && f.along[1][0] < f.along[0][0]
-      const name = f.kindHint === 'signpost' ? (west ? `← ${f.name}` : `${f.name} →`) : f.name ?? ''
+      const name = f.kindHint === 'signpost' && f.along ? withArrow(f.name ?? '', f.along) : f.name ?? ''
       const text = capital ? name.toUpperCase() : name
       // Above the mark if there is room; failing that below, then either side.
       // Only when all four are taken is the name dropped.
@@ -681,3 +678,13 @@ const scaleDash = (dash: string, k: number) =>
 
 const escape = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&apos;')
+
+/** A signpost's name with the nearest of eight arrows, on the side it points to. */
+function withArrow(name: string, along: Vec2[]): string {
+  const dx = along[1][0] - along[0][0]
+  const dy = along[1][1] - along[0][1]
+  const eighth = (Math.round(Math.atan2(dx, -dy) / (Math.PI / 4)) + 8) % 8
+  // U+FE0E keeps the diagonal arrows as type, not emoji.
+  const arrow = '↑↗→↘↓↙←↖'[eighth] + '\uFE0E'
+  return dx < 0 ? `${arrow} ${name}` : `${name} ${arrow}`
+}

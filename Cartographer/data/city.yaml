@@ -2,8 +2,8 @@
 #
 # SOURCE
 #   The campaign vault this folder sits in (the parent folder), as built on
-#   2026-12-07 (Session Nine, commit a41a236), and checked against 2026-12-21
-#   (Session Eleven, commit df3d0f6), which changed nothing here. "Canon" below means "stated in
+#   2026-12-07 (Session Nine, commit a41a236), and checked against 2026-12-23
+#   (commit adc6907), which changed nothing here. "Canon" below means "stated in
 #   that vault".
 #
 # CANON vs INVENTED
@@ -276,8 +276,8 @@ compounds:
     # vault fixes: Session Five's beam went in "between the Restoration spire
     # ... and the Conjuration spire", so they are put side by side; Restoration
     # takes the corner toward the town, where its clinic's patients come from;
-    # Divination takes the corner over the scarp, the cave mouth and the sea it
-    # digs and looks toward; Transmutation the one toward the Tanners.
+    # Divination takes the corner over the scarp, the cave mouth it
+    # digs toward; Transmutation the one toward the Tanners.
     spires: [Evocation, Restoration, Conjuration, Abjuration, Transmutation, Divination]
     # Evocation's hallway, on past its spire toward the Castle. Its end meets
     # the front range (reading room, offices; invented: its shape) on the scarp

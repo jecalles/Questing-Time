@@ -25,7 +25,7 @@ const args = process.argv.slice(2)
 // One letter page each by default; --two-page for 11 x 17.
 const two = args.includes('--two-page')
 const SHEETS = {
-  region: { inches: two ? [11, 17] : [8.5, 11], file: 'squishnestashire' },
+  region: { inches: two ? [17, 11] : [11, 8.5], file: 'squishnestashire' },
   city: { inches: two ? [17, 11] : [11, 8.5], file: 'new-squishnesta' },
 }
 

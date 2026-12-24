@@ -17,8 +17,7 @@
 
 import type { RegionSpec, SettlementSpec, Vec2, Waypoint } from '../types'
 import type { Rng } from './rng'
-import { dist, pointInPolygon, spline } from './geometry'
-import type { Coast } from './terrain'
+import { dist, spline } from './geometry'
 import type { Land } from './land'
 import type { Stream } from './hydrology'
 
@@ -51,16 +50,11 @@ const CITY_SKIRT = 2100
 
 interface Context {
   region: RegionSpec
-  coast: Coast
-  moor: Vec2[]
   land: Land
   streams: Stream[]
   crossings: Vec2[]
   exits: CityExit[]
 }
-
-const habitable = (p: Vec2, ctx: Context): boolean =>
-  !pointInPolygon(p, ctx.coast.sea) && !pointInPolygon(p, ctx.moor)
 
 /**
  * A road between two places, wandering the way roads do.
@@ -92,16 +86,6 @@ function route(a: Vec2, b: Vec2, rng: Rng, wander = 0.15): Vec2[] {
   return spline(pts, 9)
 }
 
-/** Trim a road where it runs into the sea. */
-function toShore(line: Vec2[], coast: Coast): Vec2[] {
-  const out: Vec2[] = []
-  for (const p of line) {
-    out.push(p)
-    if (pointInPolygon(p, coast.sea)) break
-  }
-  return out.length >= 2 ? out : line.slice(0, 2)
-}
-
 function gabrielEdges(points: Vec2[]): [number, number][] {
   const edges: [number, number][] = []
   for (let i = 0; i < points.length; i++) {
@@ -123,9 +107,10 @@ function gabrielEdges(points: Vec2[]): [number, number][] {
 function placeTowns(ctx: Context, count: number, fixed: Settlement[], rng: Rng): Settlement[] {
   const towns: Settlement[] = []
   const minSpacing = ctx.region.settledRadius * 0.34
-  // An authored town already holds its patch of country.
+  // An authored town already holds its patch of country, and a place the vault
+  // describes as remote does not get a market town for a neighbour.
   const crowded = (at: Vec2) =>
-    fixed.some((f) => f.kind === 'town' && dist(f.at, at) < minSpacing * 0.8)
+    fixed.some((f) => (f.kind === 'town' || f.canon) && dist(f.at, at) < minSpacing * 0.8)
 
   const candidates = [...ctx.crossings]
     .filter((p) => {
@@ -136,7 +121,6 @@ function placeTowns(ctx: Context, count: number, fixed: Settlement[], rng: Rng):
 
   for (const at of candidates) {
     if (towns.length >= count) break
-    if (!habitable(at, ctx)) continue
     if (towns.some((t) => dist(t.at, at) < minSpacing) || crowded(at)) continue
     towns.push({
       id: `town-${towns.length}`,
@@ -154,7 +138,6 @@ function placeTowns(ctx: Context, count: number, fixed: Settlement[], rng: Rng):
     const a = rng.range(0, Math.PI * 2)
     const r = rng.range(ctx.region.settledRadius * 0.3, ctx.region.settledRadius * 0.9)
     const at: Vec2 = [Math.cos(a) * r, Math.sin(a) * r]
-    if (!habitable(at, ctx)) continue
     if (ctx.land.quality(at) < 0.5) continue
     if (towns.some((t) => dist(t.at, at) < minSpacing) || crowded(at)) continue
     towns.push({
@@ -196,7 +179,6 @@ function placeVillages(ctx: Context, towns: Settlement[], count: number, rng: Rn
 
     const fromCity = Math.hypot(at[0], at[1])
     if (fromCity < CITY_SKIRT || fromCity > ctx.region.settledRadius * 1.05) continue
-    if (!habitable(at, ctx)) continue
     // Good ground carries people; heath and bog do not.
     if (!rng.chance(Math.pow(ctx.land.quality(at), 1.5))) continue
     if (out.some((s) => dist(s.at, at) < spacing)) continue
@@ -226,7 +208,6 @@ function placeFarmsteads(
     const a = rng.range(0, Math.PI * 2)
     const r = rng.range(CITY_SKIRT, ctx.region.settledRadius * 1.08)
     const at: Vec2 = [Math.cos(a) * r, Math.sin(a) * r]
-    if (!habitable(at, ctx)) continue
     if (!rng.chance(Math.pow(ctx.land.quality(at), 1.2) * 0.85)) continue
     if (taken.some((s) => dist(s.at, at) < 1150)) continue
     if (out.some((s) => dist(s.at, at) < 1000)) continue
@@ -245,8 +226,6 @@ function placeFarmsteads(
 
 export function populate(
   region: RegionSpec,
-  coast: Coast,
-  moor: Vec2[],
   land: Land,
   streams: Stream[],
   crossings: Vec2[],
@@ -255,7 +234,7 @@ export function populate(
   places: Map<string, Vec2>,
   rng: Rng,
 ): Placement {
-  const ctx: Context = { region, coast, moor, land, streams, crossings, exits }
+  const ctx: Context = { region, land, streams, crossings, exits }
   const { towns: townCount, villages: villageCount, farmsteads } = region.villages
 
   const fixed: Settlement[] = region.settlements.map((s) => ({
@@ -311,7 +290,7 @@ export function populate(
       const leg = route(pts[i], pts[i + 1], rrng, 0.07)
       line.push(...(i === 0 ? leg : leg.slice(1)))
     }
-    lanes.push({ points: toShore(line, coast), width: road.width ?? 30, name: road.name })
+    lanes.push({ points: line, width: road.width ?? 30, name: road.name })
     junctions.push(...pts.slice(1, -1))
   }
 
@@ -327,13 +306,13 @@ export function populate(
     for (const q of trunk) {
       if (dist(q, hub.at) < Math.min(direct * 0.62, dist(from, hub.at))) from = q
     }
-    lanes.push({ points: toShore(route(from, hub.at, rrng), coast), width: 34 })
+    lanes.push({ points: route(from, hub.at, rrng), width: 34 })
   }
 
   // Hub to hub, so the region has routes that never touch the city.
   const hubPts = hubs.map((h) => h.at)
   for (const [i, j] of gabrielEdges(hubPts)) {
-    lanes.push({ points: toShore(route(hubPts[i], hubPts[j], rrng), coast), width: 27 })
+    lanes.push({ points: route(hubPts[i], hubPts[j], rrng), width: 27 })
   }
 
   // ---------------------------------------------------------- local lanes --
@@ -374,12 +353,10 @@ export function populate(
     const a = skirt.range(0, Math.PI * 2)
     const r = skirt.range(CITY_SKIRT * 0.85, CITY_SKIRT * 2.6)
     const from: Vec2 = [Math.cos(a) * r, Math.sin(a) * r]
-    if (!habitable(from, ctx)) continue
     const len = skirt.range(600, 2200)
     const heading = a + skirt.gauss(0, 1.1)
     const to: Vec2 = [from[0] + Math.cos(heading) * len, from[1] + Math.sin(heading) * len]
-    if (!habitable(to, ctx)) continue
-    lanes.push({ points: toShore(route(from, to, skirt), coast), width: skirt.chance(0.4) ? 15 : 10 })
+    lanes.push({ points: route(from, to, skirt), width: skirt.chance(0.4) ? 15 : 10 })
   }
 
   // Any arterial nobody used still leaves town and becomes a country road.
@@ -390,7 +367,7 @@ export function populate(
       e.at[0] + Math.cos(e.heading) * region.extent,
       e.at[1] + Math.sin(e.heading) * region.extent,
     ]
-    lanes.push({ points: toShore(route(e.at, far, rrng), coast), width: 24 })
+    lanes.push({ points: route(e.at, far, rrng), width: 24 })
   }
 
   return { settlements: all, lanes }
@@ -433,7 +410,7 @@ export function settlementBuildings(
 }
 
 /**
- * Shire place names. The source names only Hamlet and describes the rest in
+ * Village names. The source names only Hamlet and describes the rest in
  * aggregate, so these are invented — but an unlabelled dot is not a place.
  */
 const HEAD = [

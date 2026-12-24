@@ -9,9 +9,9 @@ source is explicit that it "just becomes less dense" — so a separate regional
 map would have had to invent an edge that canon denies. Instead the same
 coordinate space carries outward: the City's arterials become country lanes,
 its density falloff keeps going as farmland thinning out, and the river it
-straddles rises in the bogland and reaches the sea. Zoom out and the City
-generalises into a single built-up mass in the middle of the Shire; zoom in and
-it resolves back into streets and roofs.
+straddles runs on to the edges of the map. Zoom out and the City generalises
+into a single built-up mass in the middle of Squishnestashire; zoom in and it
+resolves back into streets and roofs.
 
 ```bash
 npm install
@@ -21,19 +21,21 @@ npm run dev
 ## Where the canon comes from
 
 The map follows the campaign vault that this folder sits in,
-[Questing Time!](../README.md), as built on
-2026-12-21 (Session Eleven). `data/city.yaml` and `data/region.yaml` each open
+[Questing Time!](../README.md), as built on 2026-12-23. For anything with a number in it, the vault's
+[Map Data](../Lore/Map%20Data.md) wins: it says what is fixed, what is measured
+and what is still open. `data/city.yaml` and `data/region.yaml` each open
 with the spatial facts the vault actually states and mark everything else as
 invented. [new-squishnesta-history.md](new-squishnesta-history.md) says how
 those facts were turned into a layout. The short version:
 
-- The coast is **north**, so the **River Squish** (once Brightwater) rises on
-  high moor in the south and runs north through the City to the sea at
-  **Seaside**.
-- The **Sharp Forest** is off the sheet, a long way **west-northwest** behind a
-  mountain range. How far is not ruled, so the map draws mountains along its
-  western edge and a signpost, and commits to the direction only. The **giant
-  geese's lake** is on the way.
+- **Seaside** is on the one coast, about 320 km **south-west**. The Seaside Line
+  runs off that edge of the sheet, past a signpost.
+- The **Sharp Forest** is about 4,300 km **east-north-east**, behind mountains
+  that are nearly as far. It gets a signpost too. The road there passes the last
+  farm and the **giant geese's lake**.
+- Which way the **River Squish** (once Brightwater) runs is open in the vault.
+  The map takes it from the south edge to the north one, as our invention,
+  because that is how it already ran through the City.
 - A **scarp** runs through the middle of town. The **Castle** stands on its lip,
   the river goes over it at the **Falls** beside the Castle, and the mouth of
   the **UKaves** is at its foot. The **College** — six spires round one quad —
@@ -45,9 +47,9 @@ those facts were turned into a layout. The short version:
 - The city still grew by **swallowing villages** — Munchkinland's — rather than
   in rings, which is why `data/city.yaml` is a list of `nuclei` rather than a
   centre and a radius.
-- **Hamlet** is a long day's walk north-west, on the corner of a brook, and has
-  no rail line: the lines run radially out of the Train Station and Hamlet sits
-  in the gap between two of them.
+- **Hamlet** is a long day's walk north-west, 27 km as drawn, on the corner of a
+  brook, and has no rail line: the lines run radially out of the Train Station
+  and Hamlet sits in the gap between two of them.
 
 ## The idea
 
@@ -86,12 +88,12 @@ which is exactly what they looked like before this ordering.
 Canon: abjurative runes on the cars and on the rails repel each other, and a
 push of evocation moves the cars along. The lines run **radially** out of the
 City with little or no connection between villages, on purpose — it keeps the
-Shire from organising. They converge on the **Train Station**; there is a
+villages from organising. They converge on the **Train Station**; there is a
 **Seaside** line; and a rusted depot on the Red Line's far edge is where the
 Bootleggers cut cars off the College's trains.
 
-So the lines are authored, in `rail.lines` in `data/region.yaml`: one to
-Seaside, one round the east side of town past the Red Line Depot, and the rest
+So the lines are authored, in `rail.lines` in `data/region.yaml`: one
+south-west to Seaside, which `continues` off the map, one round the east side of town past the Red Line Depot, and the rest
 to invented country depots. Each is a waypoint list — a settlement id, a City
 landmark id, or a coordinate. None runs over Castle hill, and none goes to
 Hamlet.
@@ -104,7 +106,7 @@ happens to pass one, set on the line at the nearest point.
 
 Without `rail.lines` the generator falls back to choosing termini by **compass
 sector** — one sector per line, best candidate in each — rather than greedily,
-so no quarter of the Shire goes unserved.
+so no quarter of Squishnestashire goes unserved.
 
 Lines are drawn as a **white bed with dark ties** — the standard railway
 symbol, and the thing that survives being read across a busy quilt of fields.
@@ -116,7 +118,7 @@ symbol, and the thing that survives being read across a busy quilt of fields.
 
 ### Fading out, rather than stopping
 
-Three things ease the City into the Shire instead of ending it, on top of the
+Three things ease the City into Squishnestashire instead of ending it, on top of the
 suburban fringe:
 
 - **Field size follows distance from the market.** Small intensive plots close
@@ -124,16 +126,16 @@ suburban fringe:
   it does the visual easing for free.
 - **Farming thins to nothing at the rim.** Past a point fields simply stop being
   generated and the ground shows through, so the mapped country has no edge.
-- **The Shire's own outline is drawn three times**, at 1.30x, 1.18x and 1.08x
+- **The country's own outline is drawn three times**, at 1.30x, 1.18x and 1.08x
   the settled radius, each fainter than the last. One polygon leaves a hard line
-  where the Shire stops and unmapped country begins, and there is no such line
+  where Squishnestashire stops and unmapped country begins, and there is no such line
   on the ground — settlement just runs out.
 - **Field roads and farm tracks** scatter through the outskirts: stubs of
   streets that never became streets.
 
 ### Region: towns, water and land
 
-The Shire is not the city repeated at a larger scale. Three things shape it:
+Squishnestashire is not the city repeated at a larger scale. Three things shape it:
 
 - **A land quality field.** One noise field decides where the good ground is.
   Villages settle it, arable crops grow on it, and woods take what is left.
@@ -154,8 +156,8 @@ already connected, nearest first — which is how a lane network actually
 accretes, and it branches into trees hanging off each town instead of one
 straight line with every settlement threaded onto it.
 
-Roads have two representations. A 30 m lane is a quarter of a pixel across the
-whole Shire, so from far out they draw as screen-width **lines** and only become
+Roads have two representations. A 30 m lane is a quarter of a pixel wide with
+all of Squishnestashire on screen, so from far out they draw as screen-width **lines** and only become
 real **corridors** once a corridor is wide enough to see.
 
 **Water does not do the handover — it draws as both, always.** Swapping line for
@@ -180,27 +182,28 @@ spanning tree. Both were wrong for the same reason — they assume a centre. Thi
 city does not have one, so its roads are the tracks *between* the places it
 swallowed.
 
-Arterials that leave town report **where and at what heading**, and the Shire's
+Arterials that leave town report **where and at what heading**, and Squishnestashire's
 lanes start on those exact points. Starting them at a nominal radius instead
 leaves a visible seam where one network stops and another begins.
 
-## Scale, and the one number the source gives
+## Scale, and what lies off the sheet
 
-The vault gives one distance and two bearings: Hamlet is **a long day's walk
-north-west**, "roughly halfway in", and the coast is **north**. So the coast
-sits 34 km north of the City and Hamlet 24 km north-west — halfway to the coast
-along its own bearing, and about what a party covers in a long day. 300,000
-Shire folk across that country is a plausible density for farmland feeding a
-city.
+The vault's [Map Data](../Lore/Map%20Data.md) gives Hamlet as **a long day's walk
+north-west**, 25 to 30 km at 315 degrees, and the main farm country as 30 to
+60 km round the City. The map uses 27 km and 30 km. The near end of that range
+keeps Hamlet and the geese's lake on one sheet that can still be read.
 
-One more bearing came with Session Ten: the Sharp Forest is **west-northwest**,
-"a long way", over the mountains. The rest of the compass is *derived*: rivers
-run to the sea and the sea is north, so the Squish rises in the south.
+Seaside (225 degrees, about 320 km) and the Sharp Forest (67.5 degrees, about
+4,300 km) are far too distant for it. `signposts` in `data/region.yaml` says
+where each post stands, which way it points and what it says. The sheet is
+landscape, with the City west of centre, so that the line to one and the road to
+the other both have room to leave.
 
-Until then this map had the Forest across the south, reasoning that "deeper in"
-from a northern coast had to be south. That ground is now an unnamed moor with
-the same outline. The outline stayed because every village and wood is placed by
-a random stream that steps round it; removing it would have moved them all.
+Two earlier versions had this wrong, and Map Data lists the old facts to drop.
+The first put the coast 34 km north and the Forest across the south. The second
+followed Session Ten and pointed west-north-west, with mountains down that edge;
+the GM has since corrected the direction. The moor and the mountains those
+versions drew are gone.
 
 Deliberately absent: **Old Squishnesta**. The source says nobody knows its fate
 and some doubt it existed at all. Placing ruins would invent a fact rather than
@@ -359,9 +362,8 @@ bucket count by seven and change nothing else. Measured: 70 -> 107 DOM buckets,
 and pan redraw unchanged. At runtime there is no lighting work at all — the
 colours were computed once. The toggle costs a redraw and nothing more.
 
-Heights are not free invention: the river rises on the moor in the south
-and reaches the sea in the north, so the land has to fall that way or the water
-runs uphill.
+Heights are invented, but not freely: as drawn, the river runs from south to
+north, so the land has to fall that way or the water runs uphill.
 
 Light comes from the north-west because that is the cartographic convention —
 the eye reads north-west lighting as raised and anything else as sunken.
@@ -370,7 +372,7 @@ the eye reads north-west lighting as raised and anything else as sunken.
 
 The HUD carries a **Canon labels only** toggle. With it on, the map shows only
 names that appear in the campaign vault — the Castle, the Red Line, the
-Whitecourse, the Sharp Forest, Hamlet, Seaside — and hides everything this project
+Whitecourse, Hamlet, the signposts to Seaside and the Sharp Forest — and hides everything this project
 invented: the names given to unnamed quarters, the market towns, the parishes.
 The vault calls Hamlet "the only named village", so the print sheets are always
 canon-only: every other town and village is drawn, and none is named. It is a label filter, not a generation
@@ -379,8 +381,8 @@ unnamed. That is the version to hand a player if you want nothing on the page
 you did not write.
 
 Features carry `canon: true` through generation; districts and landmarks take
-it from the `invented:` flag in `city.yaml`, and in the Shire only Hamlet and
-Seaside qualify.
+it from the `invented:` flag in `city.yaml`, and in the country
+Hamlet is the only settlement that qualifies.
 
 ## Exports
 
@@ -408,7 +410,7 @@ differs from the screen in four ways, all set in `src/render/print.ts`:
   texture that drowns the layout. On a sheet each district's ground is tinted
   toward its own roof colour, so a district reads as one area and the arterial
   roads are the only light lines on the page.
-- **Lines are heavier** on the Shire sheet: rivers, roads and rail.
+- **Lines are heavier** on the Squishnestashire sheet: rivers, roads and rail.
 - **Names drop the article** unless it is part of the name — "Castle", "Train
   Station", but "The Red Line", "The Battered Drum". That is done in the data.
 
@@ -419,13 +421,17 @@ hand-drawn fantasy map: paper, washes, ink, tree and house symbols, lettering
 along rivers, and a painted border. See [atlas/README.md](atlas/README.md).
 
 ```bash
-npm run atlas                 # → maps/painted/*.png and a print-ready PDF
+npm run atlas                 # → maps/painted/*.jpg and a print-ready PDF
+npm run maps                  # the same, plus the plain sheets → maps/plain/
 ```
 
-`maps/` is not committed: the sheets come to about 150 MB, so build them
-locally.
+The finished sheets are committed in `maps/`, ready to open or print at 300 dpi:
+`painted/` and `plain/`, each with its sheets as JPEGs and as one PDF. The
+lossless PNGs they are made from stay in `out/`, which is not committed.
+Together the maps come to about 50 MB, and git keeps every version, so commit
+them when a map is finished, not for each proof.
 
-There are three sheets: the Shire, the City, and the College of Mages — the
+There are three sheets: Squishnestashire, the City, and the College of Mages — the
 College, the Castle and the streets between them at about 1:1000, with a key.
 What that sheet letters and keys, and which of it is a guess, is in
 `data/college.yaml`.
@@ -449,11 +455,9 @@ pre-modern city.
   layer order, but nothing models a crossing.
 - **Territory follows the villages.** A district is however much ground its
   nuclei cover; to resize one, move or resize its villages.
-- **The Sharp Forest is not drawn.** It is off the sheet, and the vault says
-  where the City, the Shire and the Forest sit on the continent "is not ruled
-  yet". When it is, it wants a continent sheet, not a bigger Shire.
-- **The mountains are symbols, not landform.** The relief shading does not know
-  about them. See `rangePeaks` in `src/generate/terrain.ts`.
+- **There is no continent sheet.** Seaside is about 320 km off and the Sharp
+  Forest about 4,300 km, so each is a signpost here. The vault's Map Data now
+  has the bearings, distances and latitudes a continent sheet would need.
 - **Canopy crowns are one size** within a wood. They read well across the region
   but turn into flat blobs at close zoom; they want a finer second layer.
 - **Woodland is unnamed.** The scattered woods are implied landscape,
@@ -465,7 +469,7 @@ pre-modern city.
   ink wobble displaces vertices *after* the carving. Sub-pixel at any zoom.
 - **Rivers run where they are told.** Relief is shading from a couple of dozen
   control points, not a surface the water is routed over.
-- **Field strips ignore terrain.** They avoid sea, moor and mountains but otherwise sit
+- **Field strips ignore terrain.** They avoid water and woods but otherwise sit
   wherever a settlement puts them.
 - **One theme.** `data/theme.json` is swappable but there is only the one.
 - **Bitmap textures.** The paper grain is procedural (`feTurbulence`); no bitmap

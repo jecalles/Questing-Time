@@ -2,20 +2,18 @@
  * Squishnestashire — the farm country the City sits in.
  *
  * The City has no walls and no border, so this is not a second map: it is the
- * same coordinate space carried outward until it reaches the sea. The City's
+ * same coordinate space carried outward until the farms give out. The City's
  * arterials become country lanes, its density falloff keeps going as farmland
- * thinning out, and the river it straddles rises on the boggy moor in the south
- * and ends in an estuary on the one northern coast. West-northwest are the
- * mountains, and the Sharp Forest a long way past them: off the map.
+ * thinning out, and the river it straddles runs on to the edges of the map. The
+ * coast is hundreds of kilometres off to the south-west and the Sharp Forest
+ * thousands to the east-north-east, so each gets a signpost.
  */
 
 import type { Feature, RegionSpec, Vec2, Waypoint } from '../types'
 import { makeRng, type Rng } from './rng'
 import { centroid, dist, pointInPolygon, polyArea, polygonArea, spline, thicken } from './geometry'
 import { makeRoughen } from './rough'
-import {
-  farmlandShape, lakeShape, moorShape, rangeDepth, rangePeaks, shallowsBand, type Coast,
-} from './terrain'
+import { farmlandShape, lakeShape } from './terrain'
 import { populate, settlementBuildings, type Settlement } from './settlements'
 import { makeLand, plantWood, scatterWoods } from './land'
 import type { Relief } from './relief'
@@ -26,7 +24,7 @@ import { subtractAll } from './clip'
 
 /** Zoom bands, as multiples of the fitted *city* view. */
 export const REGION_LOD = {
-  /** Roofs of 20 m are meaningless when the whole Shire is on screen. */
+  /** Roofs of 20 m are meaningless when all of Squishnestashire is on screen. */
   settlement: 0.35,
   canopy: 0.02,
   /** Below this, roads and streams are drawn as lines rather than corridors. */
@@ -65,17 +63,8 @@ export interface River {
   neck?: Vec2[]
 }
 
-/** Cut a line off where it first runs into the sea. */
-function toSea(line: Vec2[], coast: Coast | undefined, overrun = 2): Vec2[] {
-  if (!coast) return line
-  for (let i = 1; i < line.length; i++) {
-    if (pointInPolygon(line[i], coast.sea)) return line.slice(0, Math.min(line.length, i + overrun))
-  }
-  return line
-}
-
-/** Source on the moor, estuary at the sea — widening all the way. */
-export function buildRiver(spec: RegionSpec, coast?: Coast): River {
+/** The Squish, from one edge of the map to the other, widening as it goes. */
+export function buildRiver(spec: RegionSpec): River {
   const control: Vec2[] = [...spec.river.approach]
 
   if (spec.river.loop) {
@@ -95,32 +84,26 @@ export function buildRiver(spec: RegionSpec, coast?: Coast): River {
   }
 
   control.push(...spec.river.exit)
-  const line = toSea(spline(control, 12), coast)
+  const line = spline(control, 12)
 
   // Width follows distance travelled, not vertex count: the control points are
   // crowded together in the City, and a width indexed by vertex would do most
   // of its broadening inside the two kilometres where it matters least.
   const along: number[] = [0]
   for (let i = 1; i < line.length; i++) along.push(along[i - 1] + dist(line[i - 1], line[i]))
-  const total = along[along.length - 1] || 1
-
-  const { widthAtSource: a, widthAtMouth: b, widthAtCity: c } = spec.river
-  // Rivers gain most of their breadth in the last stretch, where the tide
-  // reaches. With a width stated for the City, solve the curve to pass through
-  // it; otherwise fall back to a curve that merely looks right.
-  let power = 2.1
-  if (c !== undefined && c > a && c < b) {
-    let nearest = 0
-    for (let i = 1; i < line.length; i++) {
-      if (Math.hypot(line[i][0], line[i][1]) < Math.hypot(line[nearest][0], line[nearest][1])) nearest = i
-    }
-    const tc = Math.min(0.95, Math.max(0.05, along[nearest] / total))
-    power = Math.log((c - a) / (b - a)) / Math.log(tc)
+  let atCity = 0
+  for (let i = 1; i < line.length; i++) {
+    if (Math.hypot(line[i][0], line[i][1]) < Math.hypot(line[atCity][0], line[atCity][1])) atCity = i
   }
+
+  const { widthAtSource: a, widthAtCity: c, widest, rise, growth } = spec.river
   // `thicken` hands back a fraction by vertex; turn that into a distance.
+  // Measured from the City, so that its banks there do not depend on how much
+  // of the river is drawn beyond it.
   const widthAt = (t: number) => {
     const i = Math.min(line.length - 1, Math.max(0, Math.round(t * (line.length - 1))))
-    return a + (b - a) * Math.pow(along[i] / total, power)
+    const grown = Math.max(0, 1 + (along[i] - along[atCity]) / rise)
+    return Math.min(widest, a + (c - a) * Math.pow(grown, growth))
   }
   const band = thicken(line, widthAt)
 
@@ -157,19 +140,19 @@ export interface Waters {
  * the region has to know where the City's roads leave — a loop that has to be
  * broken somewhere. Water depends on neither, so it goes first.
  */
-export function buildWaters(spec: RegionSpec, coast: Coast, rng: Rng): Waters {
-  const river = buildRiver(spec, coast)
+export function buildWaters(spec: RegionSpec, rng: Rng): Waters {
+  const river = buildRiver(spec)
   // The waters somebody has actually stood beside go where they were described,
   // and count as streams for everything downstream: fields stop at them, roofs
   // keep out of them, and a village may grow at a crossing.
   const authored: Stream[] = spec.streams.map((st) => {
-    const line = toSea(spline(st.points, 10), coast)
-    return { line, width: st.width, mouth: line[line.length - 1], order: 2, name: st.name }
+    const line = spline(st.points, 10)
+    return { line, width: st.width, mouth: line[0], order: 2, name: st.name }
   })
   const generated = buildTributaries(
     river.line, spec.extent, spec.tributaries, rng.fork('streams'),
     authored.map((st) => st.line),
-  ).map((st) => ({ ...st, line: toSea(st.line, coast) }))
+  )
   const streams = [...authored, ...generated]
   const bands = [
     river.band,
@@ -181,7 +164,6 @@ export function buildWaters(spec: RegionSpec, coast: Coast, rng: Rng): Waters {
 
 export interface RegionContext {
   exits: { at: Vec2; heading: number }[]
-  coast: Coast
   waters: Waters
   /** The Train Station: where the lines converge in the City. */
   railHub: Vec2 | undefined
@@ -190,21 +172,15 @@ export interface RegionContext {
   /** City landmarks by id, so a line or a road can be authored to pass one. */
   cityPlaces?: Map<string, Vec2>
   cityNames?: Map<string, string>
-  /** Shared landform, so City and Shire shade against the same relief. */
+  /** Shared landform, so City and country shade against the same relief. */
   relief: Relief
 }
 
 export interface RegionResult {
   features: Feature[]
   stats: Record<string, number>
-  coast: Coast
   extent: number
 }
-
-const centroidOf = (pts: Vec2[]): Vec2 => [
-  pts.reduce((a, p) => a + p[0], 0) / pts.length,
-  pts.reduce((a, p) => a + p[1], 0) / pts.length,
-]
 
 export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResult {
   const rng = makeRng(spec.seed)
@@ -213,78 +189,42 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
   const relief = ctx.relief
 
   // ------------------------------------------------------------------ land --
-  const coast = ctx.coast
-  // The fork keeps its old name, so the outline and all it shapes are unchanged.
-  const moor = moorShape(spec.moor, rng.fork('forest'))
   const lakes = spec.lakes.map((lake) => ({ lake, shore: lakeShape(lake, rng.fork(`lake:${lake.id}`)) }))
-  // Mountains and lakes take whatever would have stood on them. Tested after
+  // A lake takes whatever would have stood on it. Tested after
   // each thing is placed, never while placing it: the scatter draws from one
   // stream, and a candidate refused early moves every one that follows.
-  const cleared = (p: Vec2, room = 0): boolean =>
-    spec.ranges.some((r) => rangeDepth(p, r) < 1.15 + room) ||
+  const cleared = (p: Vec2): boolean =>
     lakes.some(({ lake }) =>
-      Math.hypot((p[0] - lake.at[0]) / lake.size[0], (p[1] - lake.at[1]) / lake.size[1]) < 1.35 + room)
+      Math.hypot((p[0] - lake.at[0]) / lake.size[0], (p[1] - lake.at[1]) / lake.size[1]) < 1.35)
 
   // Outermost and faintest first, so the tone steps up toward the settled core
-  // and the Shire has no edge to it — only a place where it stops being obvious.
+  // and Squishnestashire has no edge to it — only a place where it stops being obvious.
   const HALOS: [number, string][] = [
     [1.30, 'farmland-outer'],
     [1.18, 'farmland-mid'],
     [1.08, 'farmland-inner'],
   ]
   for (const [scale, style] of HALOS) {
-    for (const piece of farmlandShape(spec, coast, moor, rng.fork(`halo:${style}`), scale)) {
-      features.push({
-        layer: 'farmland', kind: 'polygon',
-        points: rough.ring(piece, ROUGH.farmland.amp * 1.4, ROUGH.farmland.step * 1.5),
-        // Unshaded. A ring seventy kilometres across has no slope to speak of,
-        // and lighting it from its centroid just tints the whole Shire.
-        style,
-      })
-    }
-  }
-
-  const farmland = farmlandShape(spec, coast, moor, rng.fork('farmland'))
-  for (const piece of farmland) {
     features.push({
       layer: 'farmland', kind: 'polygon',
-      points: rough.ring(piece, ROUGH.farmland.amp, ROUGH.farmland.step),
-      style: 'farmland',
+      points: rough.ring(
+        farmlandShape(spec, rng.fork(`halo:${style}`), scale),
+        ROUGH.farmland.amp * 1.4, ROUGH.farmland.step * 1.5,
+      ),
+      // Unshaded. A ring seventy kilometres across has no slope to speak of,
+      // and lighting it from its centroid just tints the whole sheet.
+      style,
     })
   }
 
+  const farmland = farmlandShape(spec, rng.fork('farmland'))
   features.push({
     layer: 'farmland', kind: 'polygon',
-    // Heath gives out gradually; the fine octave that shaped it is for trees.
-    points: moor.filter((_, i) => i % 8 === 0).map((_, i, ring) => {
-      const near = [-2, -1, 0, 1, 2].map((k) => ring[(i + k + ring.length) % ring.length])
-      return centroidOf(near)
-    }),
-    style: 'moor',
+    points: rough.ring(farmland, ROUGH.farmland.amp, ROUGH.farmland.step),
+    style: 'farmland',
   })
-  for (const range of spec.ranges) {
-    for (const peak of rangePeaks(range, rng.fork(`range:${range.id}`))) {
-      features.push({ layer: 'peak', kind: 'polygon', points: peak.outline, style: 'peak' })
-      features.push({ layer: 'peak', kind: 'polygon', points: peak.shade, style: 'peak-shade' })
-      if (peak.snow.length) features.push({ layer: 'peak', kind: 'polygon', points: peak.snow, style: 'peak-snow' })
-    }
-  }
 
   // ----------------------------------------------------------------- water --
-  features.push({ layer: 'sea', kind: 'polygon', points: coast.sea, style: 'sea' })
-  // Depth in bands rather than a smooth gradient. Stepped soundings are the
-  // hand-drawn convention, they cost three polygons instead of a shader, and
-  // they give the water somewhere to be read as deepening.
-  const depths: [number, string][] = [
-    [spec.coast.shallows * 2.6, 'shelf'],
-    [spec.coast.shallows * 1.5, 'shallows'],
-    [spec.coast.shallows * 0.55, 'shore'],
-  ]
-  for (const [width, style] of depths) {
-    for (const band of shallowsBand(coast, width)) {
-      features.push({ layer: 'shallows', kind: 'polygon', points: band, style })
-    }
-  }
   features.push({
     layer: 'water', kind: 'polygon', points: ctx.waters.river.band,
     style: 'water', name: spec.river.name,
@@ -321,7 +261,9 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
   }
   const crossings = crossingPoints(streams, 2600, rng.fork('fords'))
 
-  const nearWater = (p: Vec2) => streams.some((st) => st.line.some((q) => dist(q, p) < 700))
+  const nearWater = (p: Vec2) =>
+    streams.some((st) => st.line.some((q) => dist(q, p) < 700)) ||
+    ctx.waters.river.line.some((q) => dist(q, p) < 1500)
   // Authored woods first, so the scattered ones keep off them. Each has its own
   // stream, so moving one grove leaves the others and the scatter as they were.
   const groves = spec.groves.map((g) => ({ g, wood: plantWood(g.at, g.radius, rng.fork(`grove:${g.id}`)) }))
@@ -331,8 +273,6 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
     spec.settledRadius * 1.12,
     spec.woods,
     (p) =>
-      pointInPolygon(p, coast.sea) ||
-      pointInPolygon(p, moor) ||
       Math.hypot(p[0], p[1]) < 2600 ||
       nearWater(p) ||
       nearGrove(p),
@@ -347,7 +287,7 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
     for (const crown of wood.crowns) {
       features.push({
         layer: 'canopy', kind: 'polygon', points: crown,
-        style: `${g.style}-canopy`, minZoom: REGION_LOD.canopy,
+        style: g.style === 'forest' ? 'canopy' : `${g.style}-canopy`, minZoom: REGION_LOD.canopy,
       })
     }
   }
@@ -366,7 +306,7 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
   }
 
   // ------------------------------------------------- lanes and settlements --
-  // Anything a road or a line may be told to pass: settlements, the Shire's own
+  // Anything a road or a line may be told to pass: settlements, Squishnestashire's own
   // landmarks, and whatever the City exposes.
   const places = new Map<string, Vec2>(ctx.cityPlaces ?? [])
   const placeNames = new Map<string, string>(ctx.cityNames ?? [])
@@ -375,31 +315,18 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
     placeNames.set(l.id, l.name)
   }
 
-  // A coastal town goes where the coast actually is. The shoreline is noise;
-  // an authored coordinate can only ever be a guess at it.
-  const authoredSettlements = spec.settlements.map((st) => {
-    if (st.snap !== 'coast') return st
-    let best = coast.line[0]
-    for (const q of coast.line) if (dist(q, st.at) < dist(best, st.at)) best = q
-    const inland = 420
-    return {
-      ...st,
-      at: [best[0] - coast.seaward[0] * inland, best[1] - coast.seaward[1] * inland] as Vec2,
-    }
-  })
-  for (const st of authoredSettlements) {
+  for (const st of spec.settlements) {
     places.set(st.id, st.at)
     if (st.name) placeNames.set(st.id, st.name)
   }
 
   const { settlements, lanes } = populate(
-    { ...spec, settlements: authoredSettlements },
-    coast, moor, land, streams, crossings, ctx.exits, places, rng.fork('settle'),
+    spec, land, streams, crossings, ctx.exits, places, rng.fork('settle'),
   )
 
   for (const l of lanes) {
     // Two representations of one road. A 30 m lane is a quarter of a pixel
-    // across the whole Shire, so from afar it is drawn as a screen-width line
+    // across all of Squishnestashire, so from afar it is drawn as a screen-width line
     // and only becomes a real corridor once that corridor is wide enough to
     // see. Same generalisation the city uses for its own streets.
     features.push({
@@ -442,7 +369,7 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
           const to = resolve(l.to)
           if (!to) return []
           const via = (l.via ?? []).map(resolve).filter((v): v is { at: Vec2; name?: string } => !!v)
-          return [{ name: l.name, via, to }]
+          return [{ name: l.name, via, to, continues: l.continues }]
         }),
         passing, spec.rail.haltRadius, rng.fork('rail'),
       )
@@ -454,17 +381,8 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
         ctx.railWorks,
         passing,
         spec.rail.haltRadius,
-        // Stop short of the sea and of the unfarmed country beyond the Shire.
-        (bearing) => {
-          const step = 900
-          let r = step
-          while (r < spec.settledRadius * 1.05) {
-            const p: Vec2 = [Math.cos(bearing) * r, Math.sin(bearing) * r]
-            if (pointInPolygon(p, coast.sea)) break
-            r += step
-          }
-          return Math.max(spec.settledRadius * 0.4, r - step)
-        },
+        // Stop short of the unfarmed country beyond the last farms.
+        () => spec.settledRadius,
         rng.fork('rail'),
       )
     }
@@ -486,7 +404,7 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
       features.push({
         layer: 'railstop', kind: 'point', points: [st.at],
         style: st.kind === 'halt' ? 'halt' : 'depot',
-        // Halts are too small to see from across the Shire; depots are not.
+        // Halts are too small to see from across Squishnestashire; depots are not.
         minZoom: st.kind === 'halt' ? 0.5 : 0,
         name: inTown ? undefined : st.name, canon: !!st.name,
       })
@@ -504,8 +422,7 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
   // separate patches. Farmland has no gaps: every acre belongs to some field,
   // boundaries are shared, and what varies is the crop.
   // One predicate for anything that must not be built on.
-  const waterBodies: Vec2[][] = [...ctx.waters.bands, coast.sea]
-  const inWater = (p: Vec2) => waterBodies.some((w) => pointInPolygon(p, w))
+  const inWater = (p: Vec2) => ctx.waters.bands.some((w) => pointInPolygon(p, w))
 
   const barriers: Vec2[][] = [
     ...lanes.map((l) => thicken(l.points, l.width * 2.4)),
@@ -513,41 +430,37 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
     ...woods.map((w) => w.outline),
     ...groves.map(({ wood }) => wood.outline),
     ctx.waters.river.band,
-    moor,
-    coast.sea,
   ]
-  for (const piece of farmland) {
-    for (const parcel of subtractAll(piece, barriers)) {
-      if (polyArea(parcel) < FIELD_AREA * 0.4) continue
-      // Field size follows distance from the market, as it historically did:
-      // intensive smallholdings and market gardens close in, big arable blocks
-      // further out. It also does the visual work of easing the City outward
-      // instead of ending it.
-      const parcelAt = centroid(parcel[0])
-      const outness = Math.min(1, dist(parcelAt, [0, 0]) / spec.settledRadius)
-      const size = FIELD_AREA * (0.5 + 1.0 * Math.pow(outness, 0.8))
+  for (const parcel of subtractAll(farmland, barriers)) {
+    if (polyArea(parcel) < FIELD_AREA * 0.4) continue
+    // Field size follows distance from the market, as it historically did:
+    // intensive smallholdings and market gardens close in, big arable blocks
+    // further out. It also does the visual work of easing the City outward
+    // instead of ending it.
+    const parcelAt = centroid(parcel[0])
+    const outness = Math.min(1, dist(parcelAt, [0, 0]) / spec.settledRadius)
+    const size = FIELD_AREA * (0.5 + 1.0 * Math.pow(outness, 0.8))
 
-      for (const field of subdivide(parcel[0], size, frng, 0, 15)) {
-        if (polygonArea(field) < size * 0.18) continue
-        const here = centroid(field)
-        const q = land.quality(here)
-        // Farming thins to nothing at the edge of the mapped country, leaving
-        // open ground rather than a hard line where the Shire stops.
-        const reach = Math.min(1, dist(here, [0, 0]) / spec.settledRadius)
-        const worked = Math.max(0, 1 - Math.pow(reach, 5.0))
-        // Poor ground is not ploughed. Leaving it unfielded is what puts belts
-        // of rough grazing between the arable, instead of one uniform quilt.
-        if (!frng.chance((0.25 + q * 0.85) * worked)) continue
-        const crop = frng.pick(q > 0.55 ? ARABLE : GRAZING)
-        if (cleared(here)) continue
-        fieldCount++
-        features.push({
-          layer: 'field', kind: 'polygon',
-          points: rough.ring(field, ROUGH.field.amp, ROUGH.field.step),
-          style: crop, minZoom: REGION_LOD.canopy,
-          shade: relief.shadeAt(here),
-        })
-      }
+    for (const field of subdivide(parcel[0], size, frng, 0, 15)) {
+      if (polygonArea(field) < size * 0.18) continue
+      const here = centroid(field)
+      const q = land.quality(here)
+      // Farming thins to nothing at the edge of the mapped country, leaving
+      // open ground rather than a hard line where Squishnestashire stops.
+      const reach = Math.min(1, dist(here, [0, 0]) / spec.settledRadius)
+      const worked = Math.max(0, 1 - Math.pow(reach, 5.0))
+      // Poor ground is not ploughed. Leaving it unfielded is what puts belts
+      // of rough grazing between the arable, instead of one uniform quilt.
+      if (!frng.chance((0.25 + q * 0.85) * worked)) continue
+      const crop = frng.pick(q > 0.55 ? ARABLE : GRAZING)
+      if (cleared(here)) continue
+      fieldCount++
+      features.push({
+        layer: 'field', kind: 'polygon',
+        points: rough.ring(field, ROUGH.field.amp, ROUGH.field.step),
+        style: crop, minZoom: REGION_LOD.canopy,
+        shade: relief.shadeAt(here),
+      })
     }
   }
 
@@ -581,8 +494,8 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
     features.push({
       layer: 'landmark', kind: 'point', points: [st.at],
       style: 'landmark', name: st.name,
-      // Hamlet and Seaside are the settlements the vault names; every other
-      // place name in the Shire is this project's invention.
+      // Hamlet is the one settlement here the vault names; every other place
+      // name in Squishnestashire is this project's invention.
       canon: !!st.canon,
       kindHint: st.kind === 'town' ? 'port' : 'village',
       rank: st.kind === 'town' && st.canon ? 'town' : undefined,
@@ -614,26 +527,27 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
     const tip: Vec2 = [s.at[0] + Math.sin(a) * 3000, s.at[1] - Math.cos(a) * 3000]
     features.push({
       layer: 'landmark', kind: 'point', points: [s.at], along: [s.at, tip],
-      style: 'landmark', name: `To the ${s.name}`, kindHint: 'signpost', minZoom: 0, canon: true,
+      style: 'landmark', name: `To ${s.name}`, kindHint: 'signpost', minZoom: 0, canon: true,
     })
   }
-  // The river is named twice: once in the lower valley, once above the City.
+  // The river is named twice: once below the City, once above it.
   const riverLine = ctx.waters.river.line
   // By distance, not by vertex: the vertices crowd together in the City, and a
   // label placed by vertex count lands on top of it.
   const reach: number[] = [0]
   for (let i = 1; i < riverLine.length; i++) reach.push(reach[i - 1] + dist(riverLine[i - 1], riverLine[i]))
-  const labelAt = (fraction: number): { at: Vec2; along: Vec2[] } => {
-    const target = fraction * reach[reach.length - 1]
+  const atCity = riverLine.reduce((best, p, i) => (Math.hypot(...p) < Math.hypot(...riverLine[best]) ? i : best), 0)
+  const labelAt = (fromCity: number): { at: Vec2; along: Vec2[] } => {
+    const target = reach[atCity] + fromCity
     let i = 0
     while (i < reach.length - 1 && reach[i] < target) i++
     return { at: riverLine[i], along: riverLine.slice(Math.max(0, i - 14), i + 15) }
   }
-  for (const [fraction, name] of [
-    [0.74, spec.river.name],
-    [0.24, spec.river.formerName ? `${spec.river.name}, once ${spec.river.formerName}` : spec.river.name],
+  for (const [fromCity, name] of [
+    [18000, spec.river.name],
+    [-16500, spec.river.formerName ? `${spec.river.name}, once ${spec.river.formerName}` : spec.river.name],
   ] as [number, string][]) {
-    const { at, along } = labelAt(fraction)
+    const { at, along } = labelAt(fromCity)
     features.push({
       layer: 'landmark', kind: 'point', points: [at], along,
       style: 'landmark', name, minZoom: 0, maxZoom: 0.45, canon: true, rank: 'water',
@@ -642,7 +556,6 @@ export function generateRegion(spec: RegionSpec, ctx: RegionContext): RegionResu
 
   return {
     features,
-    coast,
     extent: spec.extent,
     stats: {
       towns: settlements.filter((s) => s.kind === 'town').length,

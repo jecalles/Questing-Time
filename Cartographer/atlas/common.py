@@ -106,12 +106,13 @@ class Sheet:
         # down less than that, because it still has to be read.
         self.u = dpi / 300.0 * (1.0 if two_page else 0.8)
         if kind == "region":
-            # Portrait: the sea at the top, the moor at the bottom.
-            self.inches = (11, 17) if two_page else (8.5, 11)
-            h = 84000.0
+            # Landscape: Seaside's line to the south-west, the road to the
+            # Sharp Forest to the east-north-east, the City west of centre.
+            self.inches = (17, 11) if two_page else (11, 8.5)
+            h = 69545.0
             w = h * self.inches[0] / self.inches[1]
-            self.x0, self.y0 = -w / 2, -47900.0
-            self.x1, self.y1 = w / 2, self.y0 + h
+            self.x0, self.y0 = 6500.0 - w / 2, -35000.0
+            self.x1, self.y1 = 6500.0 + w / 2, self.y0 + h
             self.title = "Squishnestashire"
         elif kind == "city":
             self.inches = (17, 11) if two_page else (11, 8.5)

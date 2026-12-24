@@ -84,7 +84,7 @@ export function spline(points: Vec2[], samplesPerSpan = 16): Vec2[] {
 }
 
 /** Turn a polyline into a band polygon. Width may vary along the line, which is
- *  what lets a river start as a brook and reach the sea as an estuary. */
+ *  what lets a river start as a brook and leave the map as a river. */
 export function thicken(line: Vec2[], width: number | ((t: number) => number)): Vec2[] {
   const widthAt = typeof width === 'function' ? width : () => width
   const left: Vec2[] = []

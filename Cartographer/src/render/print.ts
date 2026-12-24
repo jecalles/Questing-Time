@@ -55,19 +55,20 @@ function fitTo(b: { min: Vec2; max: Vec2 }, aspect: number, pad: number): { min:
 export function sheetFor(id: string, ir: MapIR, size: 'letter' | 'tabloid' = 'letter'): Sheet | null {
   const two = size === 'tabloid'
   if (id === 'region') {
-    // Portrait, because the Shire's story runs north to south: the sea, the
-    // coast, the farm country, the City, the farms giving out, the moor.
+    // Landscape, because the story runs across it: the line to Seaside leaves
+    // south-west, and the road to the Sharp Forest east-north-east, past the
+    // last farm and the geese's lake. The City sits west of centre to fit both.
     //
-    // On two pages there is a seam across the middle; the frame is set so that
-    // it falls in open farm country six kilometres north of the City.
-    const inches: [number, number] = two ? [11, 17] : [8.5, 11]
-    const height = 84000
+    // On two pages the seam falls in open farm country, six and a half
+    // kilometres east of the City.
+    const inches: [number, number] = two ? [17, 11] : [11, 8.5]
+    const height = 69545
     const width = (height * inches[0]) / inches[1]
     return {
       id: 'region',
       title: 'Squishnestashire',
-      subtitle: 'The farm country round the City, out to one northern coast',
-      frame: { min: [-width / 2, -47900], max: [width / 2, -47900 + height] },
+      subtitle: 'The farm country round the City',
+      frame: { min: [6500 - width / 2, -35000], max: [6500 + width / 2, -35000 + height] },
       inches,
       scaleBar: 10000,
       labelBoost: 1,
@@ -118,7 +119,7 @@ export function furniture(sheet: Sheet, width: number, height: number, theme: Th
   const m = 34 // margin
 
   // --- title block, top left
-  const tw = Math.max(sheet.title.length * 15.5, sheet.subtitle.length * 6.1) + 44
+  const tw = Math.max(sheet.title.length * 19, sheet.subtitle.length * 6.1) + 44
   const title =
     `<g transform="translate(${m},${m})">` +
     `<rect width="${tw}" height="74" fill="${paper}" fill-opacity="0.92" stroke="${ink}" stroke-width="1.4"/>` +

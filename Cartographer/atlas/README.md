@@ -20,9 +20,9 @@ skia-python pyyaml reportlab`.
 |---|---|
 | `common.py` | Sheet geometry (the same frames as `src/render/print.ts`), colour, noise, Skia helpers |
 | `painter.py` | The paint engine: paper, laying a layer as paint, lettering, label placement, the print grade |
-| `symbols.py` | Trees, geese, cottages, towers, the Castle, ships, the whale, the compass rose, the six emblems |
+| `symbols.py` | Trees, geese, cottages, towers, the Castle, signposts, the compass rose, the six emblems |
 | `furniture.py` | Border, title cartouche, scale bar, plates |
-| `region.py` | The Shire sheet |
+| `region.py` | Squishnestashire sheet |
 | `city.py` | The City sheet |
 | `college.py` | The College of Mages sheet: the College in plan, the Castle in roof view, a key |
 | `make.py`, `pdf.py` | Command line: paint the sheets, bind them into a PDF |
@@ -46,7 +46,7 @@ Lettering is kept on its own layer and goes on last, unwarped.
 - **Districts are areas, not roofs.** Ground, blocks and roofs are three steps
   of one hue per district; only the arterial roads are light.
 - **The border is the subject's.** Red brick for the City, which is ringed by
-  it; a fruiting vine for the Shire. The six medallions are the party: a moth,
+  it; a fruiting vine for Squishnestashire. The six medallions are the party: a moth,
   a mushroom, an acorn, a lens, a spined shield, a spanner and flame.
 - **Canon names only**, and without the article unless it is part of the name.
 

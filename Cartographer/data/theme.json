@@ -75,21 +75,6 @@
       "stroke": "#2f5430",
       "width": 0.3
     },
-    "moor": {
-      "fill": "#8c9563",
-      "stroke": "none"
-    },
-    "peak": {
-      "fill": "#b9ab8d",
-      "stroke": "#4a3b29",
-      "width": 0.6
-    },
-    "peak-shade": {
-      "fill": "#82755f"
-    },
-    "peak-snow": {
-      "fill": "#fbfaf4"
-    },
     "candy": {
       "fill": "#c77aa8",
       "stroke": "#8a3f6e",
@@ -104,14 +89,6 @@
       "fill": "#8a8178",
       "stroke": "#3f3a35",
       "width": 0.5
-    },
-    "sea": {
-      "fill": "#3f7f9e",
-      "stroke": "#2c6280",
-      "width": 0.6
-    },
-    "shallows": {
-      "fill": "#5f9db6"
     },
     "lane": {
       "fill": "#f3ecd8",
@@ -236,12 +213,6 @@
       "fill": "none",
       "stroke": "#fbf7ea",
       "width": 2.4
-    },
-    "shelf": {
-      "fill": "#4d8aa6"
-    },
-    "shore": {
-      "fill": "#79b3c6"
     },
     "farmland-outer": {
       "fill": "#87a15c"

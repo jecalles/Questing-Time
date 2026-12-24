@@ -211,7 +211,7 @@ export interface NarrowsSpec {
 
 export type LayerName =
   // Region
-  | 'wild' | 'farmland' | 'field' | 'forest' | 'canopy' | 'sea' | 'shallows' | 'peak'
+  | 'wild' | 'farmland' | 'field' | 'forest' | 'canopy'
   | 'lane' | 'laneline' | 'waterline' | 'railbed' | 'rail' | 'railstop' | 'settlement'
   | 'place'
   // City
@@ -258,7 +258,7 @@ export interface Feature {
 export interface MapIR {
   diag?: Record<string, unknown>
   name: string
-  /** What the initial view fits — the City, not the whole Shire. */
+  /** What the initial view fits — the City, not all of Squishnestashire. */
   bounds: { min: Vec2; max: Vec2 }
   /** Full extent, so zoom-out limits and culling cover the region. */
   worldBounds?: { min: Vec2; max: Vec2 }
@@ -269,28 +269,6 @@ export interface MapIR {
 
 // ------------------------------------------------------------------ region --
 
-export interface CoastSpec {
-  at: Vec2
-  /** Degrees; the direction the coastline runs. */
-  bearing: number
-  roughness: number
-  shallows: number
-}
-
-/** High, wet, unfarmed ground. Unnamed: the vault does not mention it. */
-export interface MoorSpec {
-  at: Vec2
-  radius: number
-  roughness: number
-}
-
-/** Mountains, as a line of drawn peaks. `width` is the depth of the range. */
-export interface RangeSpec {
-  id: string
-  width: number
-  points: Vec2[]
-}
-
 /** A lake the story has stood beside. `label` describes it; it has no name. */
 export interface LakeSpec {
   id: string
@@ -300,7 +278,8 @@ export interface LakeSpec {
   size: [number, number]
 }
 
-/** A place off the edge of the sheet, and the way to it. */
+/** A place off the edge of the sheet, and the way to it. A name that takes an
+ *  article carries it: "the Sharp Forest". */
 export interface SignpostSpec {
   id: string
   name: string
@@ -315,10 +294,15 @@ export interface RegionRiverSpec {
   /** What old maps and old people still call it. */
   formerName?: string
   widthAtSource: number
-  /** Width where it passes the origin. Sets how fast it broadens. */
-  widthAtCity?: number
-  widthAtMouth: number
-  /** Control points coming down out of the boglands to the loop. */
+  /** Width where it passes the origin. */
+  widthAtCity: number
+  /** It broadens downstream no further than this. */
+  widest: number
+  /** Metres upstream of the City over which it grows from a brook. */
+  rise: number
+  /** How late in that stretch the growing is done. 1 is steady. */
+  growth: number
+  /** Control points coming down from the edge of the map to the loop. */
   approach: Vec2[]
   /**
    * The oxbow. The meander here was so wide the land inside it was nearly an
@@ -327,7 +311,7 @@ export interface RegionRiverSpec {
    * between them — the short way is the neck.
    */
   loop?: { at: Vec2; radius: number; entry: number; exit: number }
-  /** Control points from the loop out to the sea. */
+  /** Control points from the loop to the far edge of the map. */
   exit: Vec2[]
 }
 
@@ -339,8 +323,6 @@ export interface SettlementSpec {
   size: number
   /** Authored rank. Defaults to a village. */
   kind?: 'town' | 'village'
-  /** Move it onto the generated coastline, wherever that turned out to run. */
-  snap?: 'coast'
   /** Named in the campaign vault. */
   canon?: boolean
 }
@@ -360,6 +342,8 @@ export interface RailLineSpec {
   name?: string
   via?: Waypoint[]
   to: Waypoint
+  /** It runs on past `to`, off the map, so there is no depot there. */
+  continues?: boolean
 }
 
 export interface RegionRoadSpec {
@@ -390,9 +374,6 @@ export interface RegionSpec {
   population: number
   settledRadius: number
   extent: number
-  coast: CoastSpec
-  moor: MoorSpec
-  ranges: RangeSpec[]
   lakes: LakeSpec[]
   signposts: SignpostSpec[]
   river: RegionRiverSpec
