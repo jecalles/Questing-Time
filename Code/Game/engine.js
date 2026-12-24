@@ -506,7 +506,9 @@
   // time goes slowly while there is a conversation to read as well, and stops where it cannot be seen.
   let notes = [], noteUp = null;
   /** `now` is for what you have just walked into: it does not wait its turn, and only the last one matters. */
+  let quiet = false; // true while something that will be summed up later is being done
   function toast(text, now) {
+    if (quiet) return;
     const at = performance.now(), last = notes[notes.length - 1];
     if (notes.some((n) => n.text === text)) return;
     if (now) { notes = notes.filter((n) => !n.now); notes.unshift({ text, now, at, up: 0 }); }
@@ -1648,25 +1650,39 @@
   for (const ev of ['pointerup', 'pointercancel']) stage.addEventListener(ev, () => { if (chart) chart.drag = null; });
 
   // ------------------------------------------------------------ the Board
-  function board() {
+  async function board() {
     SND.fx('paper');
-    return openPanel('boardp', (el, done, onClose) => {
+    const took = [], had = { ...S.marks }, knew = { ...S.known };
+    await openPanel('boardp', (el, done, onClose) => {
       onClose(() => done());
       el.append(topbar('The Questing Board', done), h('p', { class: 'kicker', text: 'Anyone can pin up a flyer. If you take one, the job\'s yours.' }));
       const wall = h('div', { class: 'flyers' });
-      for (const f of W.flyers) {
-        if (f.when && !f.when(S)) continue; // not pinned up yet
+      // The board stays open when you take one: you may want several.
+      const draw = () => wall.replaceChildren(...W.flyers.filter((f) => !f.when || f.when(S)).map((f) => { // the rest are not pinned up yet
         const stage = f.quest ? S.quests[f.quest] || 0 : 0;
         const card = h('article', { class: 'flyer' + (f.id === 'pin' ? ' blank' : '') },
           h('h3', { text: f.title }), h('p', { class: 'body', text: f.body }), h('p', { class: 'from', text: f.from }),
           h('p', { class: 'tag', text: f.tag }), h('p', { class: 'note', text: f.note }));
         if (f.quest) card.append(stage === 0
-          ? h('button', { type: 'button', text: 'Take this flyer', onclick: () => { api.setQuest(f.quest, 1); pencil(f.mark); learn(f.learn); save(); done(); } })
+          ? h('button', { type: 'button', 'data-job': f.quest, text: 'Take this flyer', onclick: (e) => take(f, e.detail > 0) })
           : h('p', { class: 'stamp', text: stage >= W.quests[f.quest].stages.length - 1 ? 'DONE' : 'YOURS' }));
-        wall.append(card);
-      }
+        return card;
+      }));
+      const take = (f, clicked) => {
+        const left = () => [...wall.querySelectorAll('[data-job]')], at = left().findIndex((x) => x.dataset.job === f.quest);
+        quiet = true; try { api.setQuest(f.quest, 1); pencil(f.mark); learn(f.learn); } finally { quiet = false; }
+        took.push(f); save(); draw();
+        (left()[at] || left()[0] || el.querySelector('.shut')).focus({ preventScroll: clicked }); // on to the next one: keys bring it into sight, a click leaves the board where it is
+      };
+      draw();
       el.append(wall);
     });
+    if (!took.length) return;
+    // The stamp says each one is yours. The notice waits for the board to close, so that it covers no flyers.
+    const fresh = (key, old) => [...new Set(took.flatMap((f) => f[key] || []))].filter((id) => !old[id]), marks = has('map') ? fresh('mark', had) : [], topics = fresh('learn', knew);
+    toast(took.length === 1 ? `New job: ${W.quests[took[0].quest].name}.` : `You took ${took.length} jobs. They're listed under Jobs.`);
+    if (marks.length) toast(marks.length > 3 ? `You pencil in ${marks.length} places.` : `You pencil in ${listed(marks.map(named))}.`);
+    if (topics.length) toast(topics.length > 3 ? `You have ${topics.length} new things to ask about.` : `Something to ask about: ${listed(topics.map((id) => W.topics[id].name.replace(/^The /, 'the ')))}.`);
   }
 
   // ---------------------------------------------------------------- shop
