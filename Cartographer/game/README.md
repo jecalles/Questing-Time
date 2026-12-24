@@ -66,6 +66,13 @@ now that is a camp past the goose lake. They belong to their players, so:
 **After a session,** open world.js, change where people are in `stands`, and
 bring `maps.camp` (or a new map) and the `party` list up to date.
 
+## Flags on the map
+
+A pink flag stands wherever a job you have goes next. `leads` in world.js says where:
+one entry for each stage of each job, in the same order as the job's `stages`, and
+`check-world.mjs` complains if a stage has none. Somewhere in the Red Line that you
+have not drawn, or have left off, gets its flag on the Red Line as a whole.
+
 ## The Red Line
 
 Nobody has mapped it, so walking there does not ink it. A place with

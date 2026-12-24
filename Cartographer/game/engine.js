@@ -1027,6 +1027,15 @@
   const NEAR = 3600, BESIDE = 2300; // metres you can see round a place, and either side of a road you walked
   const BLOCK = 230; // metres of street you can draw from one spot
 
+  /** Where your jobs go next: [{ job, place }]. A place the map has nothing for stands on the one it is part of. */
+  function leads() {
+    const out = [], on = (id) => (W.places[id].survey && !['ink', 'pencil'].includes(S.marks[id]) ? W.maps[W.places[id].go.map].place[0] : id);
+    for (const [job, stage] of Object.entries(S.quests)) {
+      const to = (W.leads[job] || [])[stage];
+      for (const place of new Set([].concat(typeof to === 'function' ? to(S) : to).filter(Boolean).map(on))) out.push({ job, place });
+    }
+    return out;
+  }
   /** Where a mark sits on its sheet, in metres. Pencil is a little out. */
   const markAt = (id) => (S.marks[id] === 'pencil' && W.places[id].sheet === 'shire' ? CHART.pencilled(id, at(id)) : at(id));
   function openSheet(sheet) {
@@ -1040,8 +1049,9 @@
     });
     g.putImageData(img, 0, 0);
     const ids = Object.keys(W.places).filter((id) => W.places[id].sheet === sheet && S.marks[id] && S.marks[id] !== 'off');
-    chart = { sheet, pic: c, w, h: hh, ids, x: null, y: null, tx: 0, ty: 0, sel: null, drag: null };
-    pinBox.replaceChildren(...ids.map((id) => h('button', { type: 'button', tabindex: -1, 'data-id': id, class: `pin ${S.marks[id]}`, text: W.places[id].name })),
+    const jobs = leads(), flags = ids.filter((id) => jobs.some((j) => j.place === id || (id === 'city' && W.places[j.place].sheet === 'city')));
+    chart = { sheet, pic: c, w, h: hh, ids, jobs, flags, x: null, y: null, tx: 0, ty: 0, sel: null, drag: null };
+    pinBox.replaceChildren(...ids.map((id) => h('button', { type: 'button', tabindex: -1, 'data-id': id, class: `pin ${S.marks[id]}${flags.includes(id) ? ' job' : ''}`, text: W.places[id].name })),
       ...(W.blanks || []).filter((b) => b.sheet === sheet).map((b) => h('span', { class: 'pin blank', text: b.text })));
     aim(ids.find((id) => cur.place.includes(id)) || ids[0]);
   }
@@ -1077,19 +1087,30 @@
       if (id === m.sel) for (const [a, b] of [[-5, -5], [4, -5], [-5, 4], [4, 4]]) { R(ctx, x + a, y + (b < 0 ? b : b + 1), 2, 1, '#3b2a1e'); R(ctx, x + (a < 0 ? a : a + 1), y + b, 1, 2, '#3b2a1e'); }
       pins[i].style.transform = `translate(${(x + 0.5) * SC}px, ${(y + 5) * SC}px) translate(-50%, 0)`;
     });
+    for (const [i, id] of m.flags.entries()) { // a flag wherever a job goes next
+      const [x, y0] = spot(markAt(id)), y = y0 - 3 - (reduced ? 0 : [0, 1, 2, 1][(Math.floor(t / 180) + i) % 4]);
+      R(ctx, x - 1, y - 12, 3, 13, '#3b2a1e'); R(ctx, x + 2, y - 12, 8, 7, '#3b2a1e');
+      R(ctx, x, y - 11, 1, 11, '#fff8ea'); R(ctx, x + 1, y - 11, 8, 5, '#ff4fa0'); R(ctx, x + 1, y - 7, 8, 1, '#c22a78'); R(ctx, x + 8, y - 9, 2, 1, '#3b2a1e');
+    }
     (W.blanks || []).filter((b) => b.sheet === m.sheet).forEach((b, i) => { const [x, y] = spot(b.at); pins[m.ids.length + i].style.transform = `translate(${x * SC}px, ${y * SC}px) translate(-50%, -50%)`; });
   }
   async function mapScreen() {
     mode = 'map'; SND.fx('paper'); $('#hud').hidden = true;
     for (const id of cur.place) if (S.marks[id] !== 'ink' && !W.places[id].survey) S.marks[id] = 'ink';
+    for (const { place } of leads()) if (!S.marks[place]) S.marks[place] = 'pencil'; // whoever gave you the job said where
     tagBox.replaceChildren();
     const go = await openPanel('mapp', (el, done, onClose) => {
       onClose(() => done());
       const list = (sheet, open) => {
         if (!chart || chart.sheet !== sheet) openSheet(sheet);
-        const rows = chart.ids.map((id) => h('button', { type: 'button', class: S.marks[id], 'data-id': id, 'data-first': id === (open || chart.sel), onfocus: () => aim(id), onclick: () => detail(id) },
-          W.places[id].name, h('small', { text: cur.place.includes(id) ? 'You are here' : S.marks[id] === 'ink' ? 'Inked' : 'Pencilled in' })));
-        el.replaceChildren(topbar(sheet === 'shire' ? 'The Shire' : 'The City', done), h('p', { class: 'small', text: `${today()}. Places in ink are where you've been. Places in pencil are only what you've been told.` }),
+        const jobsAt = (id) => chart.jobs.filter((j) => j.place === id).map((j) => W.quests[j.job].name);
+        const row = (id) => h('button', { type: 'button', class: S.marks[id], 'data-id': id, 'data-first': id === (open || chart.sel), onfocus: () => aim(id), onclick: () => detail(id) },
+          W.places[id].name, h('small', { text: cur.place.includes(id) ? 'You are here' : S.marks[id] === 'ink' ? 'Inked' : 'Pencilled in' }), jobsAt(id).map((t) => h('small', { class: 'lead', text: t })));
+        const over = [...new Set(chart.jobs.map((j) => j.place))].filter((id) => W.places[id].sheet !== sheet); // the other side of the map
+        const rows = [...chart.ids.filter((id) => jobsAt(id).length).map(row),
+          ...over.map((id) => h('button', { type: 'button', class: S.marks[id], onclick: () => { SND.fx('paper'); openSheet(W.places[id].sheet); detail(id); } }, W.places[id].name, h('small', { text: 'On the other side of the map' }), jobsAt(id).map((t) => h('small', { class: 'lead', text: t })))),
+          ...chart.ids.filter((id) => !jobsAt(id).length).map(row)];
+        el.replaceChildren(topbar(sheet === 'shire' ? 'The Shire' : 'The City', done), h('p', { class: 'small', text: `${today()}. Places in ink are where you've been. Places in pencil are only what you've been told.${chart.jobs.length ? ' A pink flag is where a job goes next.' : ''}` }),
           h('div', { class: 'marks' }, rows), h('div', { class: 'acts' },
             h('button', { type: 'button', class: 'quiet', text: 'Turn it over', onclick: () => { SND.fx('paper'); list(sheet === 'shire' ? 'city' : 'shire'); } })));
         onClose(() => done());
@@ -1108,7 +1129,9 @@
         if (can && km >= 1) { const w = CHART.walk(S.clock, need); lines.push(`If you set out now, you'll be there on day ${CHART.dayOf(w.clock)}, ${CHART.partOf(w.clock)}.`); }
         if (!sure) lines.push(`${p.sheet === 'shire' ? 'You\'ve only been told about it, so it may not be quite here. ' : ''}${p.way || ''}`);
         if (sure && !here && !byRail && !cur.outdoor) lines.push('You\'ll have to go outside before you can set off.');
-        el.replaceChildren(h('h2', { text: p.name }), ...lines.map((t) => h('p', { text: t })), h('div', { class: 'acts' },
+        const jobs = chart.jobs.filter((j) => j.place === id).map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), W.quests[j.job].stages[S.quests[j.job]]));
+        const inCity = id === 'city' ? chart.jobs.filter((j) => W.places[j.place].sheet === 'city').map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), `${W.places[j.place].name}, on the other side of the map.`)) : [];
+        el.replaceChildren(h('h2', { text: p.name }), ...lines.map((t) => h('p', { text: t })), ...jobs, ...inCity, h('div', { class: 'acts' },
           can ? h('button', { type: 'button', text: 'Walk there', onclick: () => done(id) }) : null,
           p.survey && sure ? h('button', { type: 'button', class: 'quiet', text: 'Scrape it off the map', onclick: () => { draw(id, 'off'); const s = chart.sheet; chart = null; list(s); } }) : null,
           h('button', { type: 'button', class: can ? 'quiet' : '', text: 'Back to the map', onclick: () => { SND.fx('back'); list(chart.sheet, id); } })));

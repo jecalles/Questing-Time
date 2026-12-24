@@ -4246,6 +4246,32 @@ window.QT_WORLD = (() => {
     ] },
   };
 
+  /*
+   * Where each job goes next, for the flags on the map: one entry for each stage, in the
+   * order of `stages` above. An entry is a place, a list of places, or a function of S that
+   * returns either. The first stage and the last have none.
+   * Somewhere in the Red Line that you have not drawn gets its flag on the Red Line as a
+   * whole, because the map has nothing there. So a flag never gives away a back door.
+   * If a job can end in a way you are meant to find for yourself, it is not listed here.
+   */
+  const same = (place, n) => ['', ...Array(n).fill(place), ''];
+  const leads = {
+    chit: same('college', 4), dragon: same('college', 3), bouts: same('college', 1), pot: same('college', 3),
+    floor: same('hamlet', 3),
+    doors: ['', 'bills', (S) => (fed(S) === 5 ? 'bills' : [['eager', 'polite', 'dark'].some((k) => !S.flags['fed:' + k]) && 'bills', ['pickles', 'grudge'].some((k) => !S.flags['fed:' + k]) && 'well']), ''],
+    blank: ['', (S) => (ready(S) ? 'board' : ['well', 'bills', 'oldest', 'library', 'manor'].filter((k) => !S.marks[k])), ''],
+    bridge: same('depot', 2),
+    specs: ['', 'bills', 'ellis', ''],
+    count: ['', (S) => (counted(S) === 3 ? 'well' : [!(S.flags['hand:decimal'] && S.flags['hand:blink']) && 'bills', !S.flags['hand:later'] && 'well']), ''],
+    petition: ['', 'hamlet', (S) => [!S.flags['pet:west'] && 'weststop', !S.flags['pet:north'] && 'northstop'], ['hamlet', 'station'], 'hamlet', ''],
+    pills: ['', 'bills', 'candywood', 'patch', 'well', ''],
+    goose2: ['', 'lake', 'lastfarm', ''],
+    nets: ['', (S) => (S.flags.wrenUp ? 'seaside' : 'station'), 'seaside', 'seaside', ''],
+    rope: ['', 'college', 'caves', 'caves', 'caves', 'college', ''],
+    washed: same('tanners', 4),
+    goose: ['', 'lastfarm', ['lastfarm', 'lake'], 'lastfarm', 'lastfarm', ''],
+  };
+
   // ------------------------------------ the candy forest, and Seaside
   // Everybody here is made up. Who buys the mushrooms is open at the table, so nobody in the game knows.
   const netsEnd = (end, copper) => ({ do: (S, api) => { S.flags.netEnd = end; api.earn(copper); api.setQuest('nets', 4); if (end !== 'landed') api.shift('homesteaders', 1, 'You got the whale out of the harbour alive.'); } });
@@ -5051,5 +5077,5 @@ window.QT_WORLD = (() => {
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 
-  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, rumours, smalltalk, plans, emblems, nights, names };
+  return { asOf, vaultUrl, races, abilities, factions, items, enemies, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, quests, leads, rumours, smalltalk, plans, emblems, nights, names };
 })();

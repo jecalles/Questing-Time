@@ -195,6 +195,26 @@ for (const [id, k] of Object.entries(W.names.people)) {
 for (const k of text.matchAll(/\.align\.(\w+)/g)) if (!W.factions[k[1]]) no('a condition names a faction that does not exist:', k[1]);
 for (const k of text.matchAll(/\.quests\.(\w+)/g)) if (!W.quests[k[1]]) no('a condition names a job that does not exist:', k[1]);
 
+// Every stage of a job that is under way has somewhere to put a flag on the map, however much of the stage is done.
+for (const [id, q] of Object.entries(W.quests)) {
+  const l = W.leads[id] || [];
+  if (l.length !== q.stages.length) no('job', id, 'has', q.stages.length, 'stages, but leads for', l.length);
+  if (l[0] || l[l.length - 1]) no('job', id, 'has a flag before it starts, or after it is done');
+  l.slice(1, -1).forEach((to, i) => {
+    if (typeof to !== 'function') { if (![].concat(to).length || [].concat(to).some((p) => !W.places[p])) no('job', id, 'stage', i + 1, 'has a flag nowhere:', to); return; }
+    const names = [...new Set([...text.matchAll(/'((?:fed|hand|pet|fits):\w+)'/g)].map((k) => k[1]).concat(['eager', 'polite', 'dark', 'pickles', 'grudge'].map((k) => 'fed:' + k), 'hand:decimal', 'hand:blink', 'hand:later', 'wrenUp'))];
+    for (let n = 0; n < 400; n++) { // any mixture of what could be done by then. A stage that is all done has moved on, so nothing left is only wrong when something is
+      const flags = Object.fromEntries(names.filter(() => Math.random() < n / 400).map((k) => [k, true])), marks = Object.fromEntries(['well', 'bills', 'oldest', 'library', 'manor'].filter(() => Math.random() < 0.5).map((k) => [k, Math.random() < 0.8 ? 'ink' : 'off']));
+      const got = [].concat(to({ flags, marks, items: {}, quests: { [id]: i + 1 } })).filter(Boolean);
+      if (got.some((p) => !W.places[p])) { no('job', id, 'stage', i + 1, 'has a flag nowhere:', got); break; }
+      const over = id === 'petition' && flags['pet:west'] && flags['pet:north'], few = id === 'blank' && Object.values(marks).length === 5;
+      if (!got.length && !over && !few) { no('job', id, 'stage', i + 1, 'has no flag with', Object.keys(flags).join(' ')); break; }
+    }
+  });
+}
+for (const id of Object.keys(W.leads)) if (!W.quests[id]) no('flags for a job that does not exist:', id);
+for (const [id, p] of Object.entries(W.places)) if (p.survey && p.go && W.places[W.maps[p.go.map].place[0]].survey) no(id, 'is not on the map, and neither is what it is part of');
+
 // The Codex names its pictures by page. codex.js is made again after each session, so a page can go or change its name.
 vm.runInNewContext(readFileSync(join(here, 'codex.js'), 'utf8'), box);
 const pages = [...box.window.QT_CODEX.places, ...box.window.QT_CODEX.people].map((e) => e.name);

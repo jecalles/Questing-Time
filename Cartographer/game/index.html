@@ -208,6 +208,9 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
 .panel.ask { inset: auto var(--right) var(--bottom) var(--left); max-height: calc(100% - var(--top) - var(--bottom)); }
 .marks { display: grid; gap: 5px; }
 .marks button { padding: 4px 9px; }
+.marks .lead::before { content: '⚑ '; }
+.lead, .marks small.lead { color: var(--gum); font-style: normal; }
+button.pin.job { box-shadow: 0 2px 0 #ff4fa0; }
 .marks button.pencil { border-style: dashed; font-style: italic; }
 .level { flex: none; display: flex; align-items: center; gap: 8px; }
 .level span { font: 15px var(--small); min-width: 5.5em; text-align: center; color: var(--butter); }
