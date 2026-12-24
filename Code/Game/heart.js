@@ -239,7 +239,7 @@ window.QT_HEART = (() => {
       text: 'It was a haven of thirty families, under a great aqueduct. The sea came up through it in one night, and most of them are still here.', way: 'Go down through the UKaves, and take the cliff path from the ledge halfway.' },
     blacksands: { sheet: 'heart', name: 'The black sands', at: under(-1, 46.3), wide: 5200, go: { map: 'blacksands', x: 20, y: 14, dir: 3 }, heart: 'chapter 3',
       text: 'It\'s a plain of black sand, outside the gate of the Moon Beneath. The people who got out are camping here, next to the ones who didn\'t.', way: 'Go down the big drain at the bottom of Divesse. It comes out on the sand.' },
-    moonbeneath: { sheet: 'heart', name: 'The Moon Beneath', at: under(3.6, 44.6), wide: 5000, go: { map: 'moonstreet', x: 18, y: 15, dir: 3 }, heart: 'chapter 3',
+    moonbeneath: { sheet: 'heart', name: 'The Moon Beneath', at: under(3.6, 44.6), wide: 5000, fast: true, go: { map: 'moonstreet', x: 18, y: 15, dir: 3 }, heart: 'chapter 3',
       text: 'It\'s a market street, a flight of steps, and a temple with one pillar left, and there\'s somebody on the pillar. There\'s a moon, and it\'s underground.', way: 'Go in at the gate from the black sands, and walk up the street.' },
     brownhollow: { sheet: 'heart', name: 'Brown Hollow', at: under(6.6, 46.3), wide: 2400, go: { map: 'brownhollow', x: 12, y: 13, dir: 0 }, heart: 'chapter 3',
       text: 'It\'s the bad end of town, and it\'s mostly mud. The best bar in the Heart was here, until it burned down with forty-one people in it.', way: 'Go east from Moon Street, and downhill. You\'ll smell it.' },

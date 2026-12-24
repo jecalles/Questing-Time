@@ -92,6 +92,8 @@ Nobody has mapped it, so walking there does not ink it. A place with
 `survey: true` asks you to draw it or leave it off, through a `{ survey: 'id' }`
 step in its map's `enter`. `S.marks` then holds `'ink'` or `'off'`.
 
+- `fast: true` on a place makes it a fast travel point: once you've stood in it, picking it on the map offers
+  "Fast travel" from anywhere. It needs a `go`, and you have to be able to walk there from the City.
 - A map's `doors` says who is behind each door tile.
 - `or` in the legend is what to draw until `art.js` has the first choice.
 - `when: (S) => ...` on a person says when they are there. The surveyor comes

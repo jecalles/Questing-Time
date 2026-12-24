@@ -160,7 +160,7 @@
     if (!fresh.length || !has('map')) return;
     const id = fresh[0], P0 = W.places[id];
     const out = was === 'pencil' && P0.sheet === 'shire' ? CHART.km(CHART.pencilled(id, at(id)), at(id)) : 0;
-    SND.fx('ink'); toast(`You ink in ${named(id)}.${out ? ` It's ${out.toFixed(1)} km from where you were told.` : ''}`);
+    SND.fx('ink'); toast(`You ink in ${named(id)}.${out ? ` It's ${out.toFixed(1)} km from where you were told.` : ''}${P0.fast ? ' From now on, you can fast travel here from your map.' : ''}`);
   }
   /** Nobody else has mapped this, so walking here does not ink it. You say whether it goes on: 'ink', or 'off'. */
   async function survey(id) {
@@ -369,7 +369,7 @@
   const below = (id) => !!id && W.places[id].sheet === 'heart'; // no hedges down there, and no sky
   const inTown = (id) => !!id && CHART.km(at(id), at('city')) < 3;
   async function cross(wp) {
-    const veil = $('#veil'), sky = $('#veil-sky'), a = placeOf(S.map), b = placeOf(wp.to), set = slept.to === S.clock && performance.now() - slept.at < 100 ? slept.from : S.clock;
+    const veil = $('#veil'), sky = $('#veil-sky'), a = wp.from || placeOf(S.map), b = placeOf(wp.to), set = slept.to === S.clock && performance.now() - slept.at < 100 ? slept.from : S.clock;
     const words = ((wp.travel || '') + journey(a, b, W.maps[wp.to], wp.rail, wp.free)).trim(), long = S.clock - set > 0.1; // does any time go by?
     SND.fx(wp.rail ? 'depart' : words || long ? 'road' : 'door');
     veil.classList.add('on');
@@ -1595,12 +1595,17 @@
     }
     (W.blanks || []).filter((b) => b.sheet === m.sheet).forEach((b, i) => { const [x, y] = spot(b.at); pins[m.ids.length + i].style.transform = `translate(${x * SC}px, ${y * SC}px) translate(-50%, -50%)`; });
   }
-  /** The way back to the square, where you started, from anywhere that you can read a map (but a dream, `dream` on the map, has to be woken up from): outdoors or in, by train if it's too far to walk. It takes as long as it takes. */
-  function homeward() {
-    const from = cur.place[0]; if (S.map === W.places.city.go.map || cur.dream) return null;
-    const km = CHART.km(at(from), at('city')), rail = W.places[from].rail || 0, hours = rail || CHART.hours(km), to = rail ? S.clock + rail : CHART.walk(S.clock, hours).clock;
-    return { rail: !!rail, when: km < 1 ? '' : `If you set out now, you'll be there on day ${CHART.dayOf(to)}, ${CHART.partOf(to)}.`,
-      text: rail ? 'You ride all the way back up the line to the City.' : below(from) ? 'You climb all the long way back up to the City.' : 'You walk back to the square.' };
+  /**
+   * Fast travel to a place with `fast`, once you've stood in it: from anywhere that you can read a map, indoors or out, but not from a dream
+   * (`dream` on the map), which has to be woken up from. If it's too far to walk from here, you take the train to the City first.
+   * It takes as long as the journey takes. Null if you can't.
+   */
+  function fastWay(id) {
+    const from = cur.place[0]; if (!W.places[id].fast || S.marks[id] !== 'ink' || cur.place.includes(id) || cur.dream) return null;
+    const rail = W.places[from].rail || 0, km = CHART.km(at(rail ? 'city' : from), at(id)), to = km < 1 ? S.clock + rail : CHART.walk(S.clock + rail, CHART.hours(km)).clock, down = below(id) && !below(from);
+    return { rail, when: km < 1 && !rail ? '' : `If you set out now, you'll be there on day ${CHART.dayOf(to)}, ${CHART.partOf(to)}.`,
+      text: id === 'city' ? (rail ? 'You ride all the way back up the line to the City.' : below(from) ? 'You climb all the long way back up to the City.' : 'You walk back to the square.')
+        : `${rail ? 'You ride back up the line to the City. ' : ''}${down ? `You climb all the long way down to ${named(id)}.` : `You walk to ${named(id)}.`}` };
   }
   async function mapScreen() {
     mode = 'map'; SND.fx('paper'); $('#hud').hidden = true;
@@ -1613,19 +1618,17 @@
         if (!chart || chart.sheet !== sheet) openSheet(sheet);
         const jobsAt = (id) => chart.jobs.filter((j) => j.place === id).map((j) => W.quests[j.job].name);
         const row = (id) => h('button', { type: 'button', class: S.marks[id], 'data-id': id, 'data-first': id === (open || chart.sel), onfocus: () => aim(id), onclick: () => detail(id) },
-          place(id).name, h('small', { text: cur.place.includes(id) ? 'You are here' : S.marks[id] === 'ink' ? 'Inked' : 'Pencilled in' }), jobsAt(id).map((t) => h('small', { class: 'lead', text: t })));
+          place(id).name, h('small', { text: cur.place.includes(id) ? 'You are here' : S.marks[id] !== 'ink' ? 'Pencilled in' : fastWay(id) ? 'Inked. You can fast travel here' : 'Inked' }), jobsAt(id).map((t) => h('small', { class: 'lead', text: t })));
         const over = [...new Set(chart.jobs.map((j) => j.place))].filter((id) => W.places[id].sheet !== sheet); // the other side of the map
         const rows = [...chart.ids.filter((id) => jobsAt(id).length).map(row),
           ...over.map((id) => h('button', { type: 'button', class: S.marks[id], onclick: () => { SND.fx('paper'); openSheet(W.places[id].sheet); detail(id); } }, place(id).name, h('small', { text: below(id) ? 'On your map of the Heart' : sheet === 'heart' ? 'On the official map' : 'On the other side of the map' }), jobsAt(id).map((t) => h('small', { class: 'lead', text: t })))),
           ...chart.ids.filter((id) => !jobsAt(id).length).map(row)];
         const turn = (to, text) => h('button', { type: 'button', class: 'quiet', text, onclick: () => { SND.fx('paper'); list(to); } }), deep = Object.keys(S.marks).some(below);
-        const back = homeward();
         el.replaceChildren(topbar(SHEETS[sheet], done), h('p', { class: 'small', text: `${today()}. Places in ink are where you've been. Places in pencil are only what you've been told.${chart.jobs.length ? ' A pink flag is where a job goes next.' : ''}` }),
-          back ? h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Go back to the square', onclick: () => done('home') })) : null, back && back.when ? h('p', { class: 'small', text: back.when.replace('set out', 'go back to the square') }) : null, // above the list, which gets long
           h('div', { class: 'marks' }, rows), h('div', { class: 'acts' },
             sheet === 'heart' ? turn('shire', 'Back to the official map') : turn(sheet === 'shire' ? 'city' : 'shire', 'Turn it over'), deep && sheet !== 'heart' ? turn('heart', 'Unfold the Heart') : null));
         onClose(() => done());
-        (el.querySelector(`[data-id="${open || chart.sel}"]`) || el.querySelector('.marks button, .marks ~ .acts button')).focus({ preventScroll: true });
+        (el.querySelector(`[data-id="${open || chart.sel}"]`) || el.querySelector('.marks button, .acts button')).focus({ preventScroll: true });
       };
       const detail = (id) => {
         const p = place(id), sure = S.marks[id] === 'ink', here = cur.place.includes(id), km = CHART.km(at(cur.place.find((k) => W.places[k].sheet === p.sheet) || cur.place[0]), at(id)), need = CHART.hours(km);
@@ -1635,21 +1638,21 @@
         const byRail = !here && (p.rail || W.places[cur.place[0]].rail); // too far to walk, there or back
         if (far) lines.push(far);
         if (here) lines.push('You are here.');
-        else if (byRail) lines.push(`It's too far to walk. The train takes ${CHART.spell(byRail)}.`);
+        else if (byRail) lines.push(`It's too far to walk. The train ${p.rail || id === 'city' ? '' : 'back to the City '}takes ${CHART.spell(byRail)}.`);
         else if (far) lines.push('Nobody\'s told you how long it takes to walk.');
         else if (km < 1) lines.push('A few minutes from here.');
         else lines.push(`${sure ? '' : 'Something like '}${sure ? km.toFixed(1) : Math.round(km)} km. On foot, ${CHART.spell(need)}.`);
-        const roam = cur.outdoor || cur.roam, can = sure && !here && !byRail && p.go && roam, back = id === 'city' && !can && homeward(); // you can always go back to the square
-        if (back && back.when) lines.push(back.when);
+        const roam = cur.outdoor || cur.roam, fast = fastWay(id), can = !fast && sure && !here && !byRail && p.go && roam;
+        if (fast && fast.when) lines.push(fast.when);
         if (can && km >= 1) { const w = CHART.walk(S.clock, need); lines.push(`If you set out now, you'll be there on day ${CHART.dayOf(w.clock)}, ${CHART.partOf(w.clock)}.`); }
         if (!sure) lines.push(`${p.sheet === 'shire' && !far ? 'You\'ve only been told about it, so it may not be quite here. ' : ''}${p.way || ''}`);
-        if (sure && !here && !byRail && !roam && !back) lines.push('You\'ll have to go outside before you can set off.');
+        if (sure && !here && !byRail && !roam && !fast) lines.push(cur.dream ? 'You\'ll have to wake up before you can set off.' : 'You\'ll have to go outside before you can set off.');
         const jobs = chart.jobs.filter((j) => j.place === id).map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), W.quests[j.job].stages[S.quests[j.job]]));
         const inCity = id === 'city' ? chart.jobs.filter((j) => W.places[j.place].sheet === 'city').map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), `${place(j.place).name}, on the other side of the map.`)) : [];
         el.replaceChildren(h('h2', { text: p.name }), ...lines.map((t) => h('p', { text: t })), ...jobs, ...inCity, h('div', { class: 'acts' },
-          can ? h('button', { type: 'button', text: 'Walk there', onclick: () => done(id) }) : back ? h('button', { type: 'button', text: 'Go back to the square', onclick: () => done('home') }) : null,
+          fast || can ? h('button', { type: 'button', text: fast ? 'Fast travel' : 'Walk there', onclick: () => done(id) }) : null,
           p.survey && sure ? h('button', { type: 'button', class: 'quiet', text: 'Scrape it off the map', onclick: () => { draw(id, 'off'); const s = chart.sheet; chart = null; list(s); } }) : null,
-          h('button', { type: 'button', class: can || back ? 'quiet' : '', text: 'Back to the map', onclick: () => { SND.fx('back'); list(chart.sheet, id); } })));
+          h('button', { type: 'button', class: fast || can ? 'quiet' : '', text: 'Back to the map', onclick: () => { SND.fx('back'); list(chart.sheet, id); } })));
         onClose(() => { SND.fx('back'); list(chart.sheet, id); });
         refocus();
       };
@@ -1658,8 +1661,9 @@
     });
     pinBox.replaceChildren(); pinBox.onclick = null; chart = null; mode = 'world'; $('#hud').hidden = false; refreshHud();
     if (!go) return SND.fx('paper');
-    const back = go === 'home' && homeward(), g = W.places[back ? 'city' : go].go;
-    await cross({ to: g.map, x: g.x, y: g.y, dir: g.dir, rail: !!back && back.rail, travel: back ? back.text : `You walk to ${named(go)}.` });
+    const g = W.places[go].go, fast = fastWay(go), via = fast && fast.rail && go !== 'city'; // by train to the City, and on from there
+    if (via) skip(S.clock + fast.rail);
+    await cross({ to: g.map, x: g.x, y: g.y, dir: g.dir, from: via ? 'city' : null, rail: !!fast && !!fast.rail && !via, travel: fast ? fast.text : `You walk to ${named(go)}.` });
     if (cur.enter) await run(cur.enter).finally(() => { dlg.hidden = true; advance = null; });
   }
   stage.addEventListener('pointerdown', (e) => {

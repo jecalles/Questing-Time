@@ -1820,7 +1820,7 @@ window.QT_WORLD = (() => {
       text: 'It\'s up on the hill, near the aristocracy. Don\'t sniff.', way: 'Go over the river to the College, and take the road up the hill, across from the arch.' },
     caves: { sheet: 'city', name: 'The cave mouth', at: 'The UKaves', go: { map: 'cliff', x: 17, y: 17, dir: 3 }, src: 'Lore/Places/The UKaves.md',
       text: 'It\'s at the foot of the Castle\'s cliff. The caves go deep, and nobody will say more than that.', way: 'Go through the Tanners, and down the steps. There are 311 of them, or 319.' },
-    city: { sheet: 'shire', name: 'New Squishnesta', at: 'New Squishnesta', go: { map: 'square', x: 15, y: 9, dir: 0 }, src: 'Lore/New Squishnesta.md',
+    city: { sheet: 'shire', name: 'New Squishnesta', at: 'New Squishnesta', fast: true, go: { map: 'square', x: 15, y: 9, dir: 0 }, src: 'Lore/New Squishnesta.md',
       text: 'This is the City. Every railway line starts here.' },
     squirreltree: { sheet: 'shire', name: 'The squirrel tree', at: 'Squirrel Tree', go: { map: 'road', x: 22, y: 8, dir: 3 }, src: 'Lore/Places/The Squirrel Tree.md',
       text: 'It\'s a landmark on the long walk to Hamlet.', way: 'Take the road out of the top of the square.' },
