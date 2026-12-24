@@ -27,7 +27,7 @@ There is no build step and nothing to install. These files make the page:
 | `weather.js` | What the sky is doing, from the game's clock. Checked by `tools/check-weather.mjs` | Rarely |
 | `save.js` | The one saved game, and filling in old ones. Checked by `tools/check-saves.mjs` | When a save gains something |
 | `here.js` | Asks who else is playing, and says where you are | Rarely |
-| `bag.js` | The bean bag on the quad, for one to six players. Checked by `tools/check-bag.mjs` | Rarely |
+| `bag.js` | The bean bag, on the quad and in the town square, for one to six players in each. To put one somewhere else, add it to `PLACES`. Checked by `tools/check-bag.mjs` | Rarely |
 | `arena.js` | The rules of the mixed one, the group fight in Fillibus's arena, for two to four. How hard it is, is four numbers near the top. Checked by `tools/check-arena.mjs`, which also says how often people win | When it's too hard or too easy |
 | `table.js` | The rules of the Feast Week table on Bill's block, for one to six. The foods, and how hard each one is, are near the top. Checked by `tools/check-table.mjs`, which also says how often a plate gets sent | When it's too hard or too easy |
 | `api/here.mjs` | The small service that answers it, everywhere but in the artifact. Checked by `tools/check-here.mjs` | Rarely |

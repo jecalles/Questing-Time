@@ -17,11 +17,18 @@ function dice(a) { return () => { a = (a + 0x6D2B79F5) | 0; let k = Math.imul(a 
 const bell = (roll) => Math.sqrt(-2 * Math.log(1 - roll())) * Math.cos(2 * Math.PI * roll());
 
 // ---- the place
-const quad = W.maps.quad, spots = [...B.SEATS, ...B.HOSTS.map((k) => k.at)];
-for (const [x, y] of spots) { const c = W.legend[quad.rows[y][x]]; if (!c || c.solid || c.use || (quad.warps || {})[`${x},${y}`]) no('nobody can stand at', x, y); }
-if (new Set(spots.map(String)).size !== spots.length) no('two people stand in one place');
-for (const k of B.HOSTS) if (!W.npcs.some((n) => n.id === k.id && n.map === 'quad')) no(k.id, 'is not on the quad');
-for (const n of W.npcs) if (n.map === 'quad' && !B.HOSTS.some((k) => k.id === n.id) && B.SEATS.some(([x, y]) => Math.abs(x - n.x) + Math.abs(y - n.y) <= 2)) no(n.id, 'is in the way');
+for (const [id, at] of Object.entries(B.PLACES)) {
+  const m = W.maps[id], spots = [...at.seats, ...at.hosts.map((k) => k.at)], [x0, y0] = at.middle;
+  for (const [x, y] of spots) { const c = W.legend[m.rows[y][x]]; if (!c || c.solid || c.use || (m.warps || {})[`${x},${y}`]) no('nobody can stand on', id, 'at', x, y); }
+  for (const [x, y] of spots) if ([1, 2].some((k) => (W.legend[m.rows[y + k][x]] || {}).solid)) no('something hides whoever stands on', id, 'at', x, y);
+  for (let y = y0 - 2; y <= y0 + 2; y++) for (let x = x0 - 3; x <= x0 + 3; x++) { const c = W.legend[m.rows[y][x]], corner = Math.abs(x - x0) === 3 && Math.abs(y - y0) === 2; if (!corner && (!c || c.solid)) no('there is something in the middle of the ring on', id, 'at', x, y); }
+  if (new Set(spots.map(String)).size !== spots.length) no('two people stand in one place on', id);
+  for (const k of at.hosts) if (!W.npcs.some((n) => n.id === k.id && n.map === id)) no(k.id, 'is not on', id);
+  for (const n of W.npcs) if (n.map === id && !at.hosts.some((k) => k.id === n.id) && at.seats.some(([x, y]) => Math.abs(x - n.x) + Math.abs(y - n.y) <= 2)) no(n.id, 'is in the way');
+  if (!W.uses[at.use]) no('nobody can join in on', id);
+  const r = B.ring({ at: id, seat: 0, nonce: 1 }); r.kick(1000); const p = r.where(1000); // the bag starts with the first of the two
+  if (!p || String([p.x, p.y]) !== String(at.hosts[0].at)) no('the bag on', id, 'starts somewhere else');
+}
 
 // ---- what goes down the line
 const good = [2, 123456, 7, 40, 1, 2];

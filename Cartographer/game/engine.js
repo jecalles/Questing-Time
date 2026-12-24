@@ -173,7 +173,11 @@
     S.marks[id] = mark; SND.fx(mark === 'ink' ? 'ink' : 'paper'); save();
     toast(mark === 'ink' ? `You draw in ${named(id)}. Anyone who sees your map can find it now.` : `You leave ${named(id)} off your map. You still know where it is.`);
   }
-  const named = (id) => W.places[id].name.replace(/^The /, 'the ');
+  /** A place, as it is now. Some change: `later` is what is different once its flag is set. */
+  const place = (id) => { const p = W.places[id], k = p.later; return k && S.flags[k.flag] ? { ...p, ...k } : p; };
+  /** You did the work there yourself, so it goes on in ink without your having to stand in it. */
+  const built = () => Object.keys(W.places).filter((id) => W.places[id].later && place(id).ink);
+  const named = (id) => place(id).name.replace(/^The /, 'the ');
   const listed = (a) => (a.length < 2 ? a[0] : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
   /** Let the time a journey takes go by. Returns what to say about it. */
   function journey(from, to, map, rail) {
@@ -239,7 +243,7 @@
     goIn();
     $('#place').textContent = cur.name;
     $('#place-sub').textContent = cur.sub || '';
-    ink(cur.place); drawMoonChip(); sketch();
+    ink([...cur.place, ...built()]); drawMoonChip(); sketch();
     if (homes(cur).length && S.heard.late !== nightNo()) { S.heard.late = nightNo(); toast('It\'s late, and most people have gone home. If there\'s a light under a door, you can knock.'); }
     refreshHud(); announce();
   }
@@ -423,7 +427,7 @@
     // In the ring you look at all of it, a little below the count, and not at yourself.
     // At the table you look at the whole length of it, in what the panel leaves.
     const under = mode === 'table' ? panel.getBoundingClientRect().height / SC : 0;
-    const [fx, fy] = mode === 'bag' ? [BAG.MIDDLE[0] * TS + 8, BAG.MIDDLE[1] * TS - 8] : mode === 'table' ? [17 * TS, 9 * TS + under / 2 - 4] : [P.px + 8, P.py + 4];
+    const [fx, fy] = mode === 'bag' ? [ringAt().middle[0] * TS + 8, ringAt().middle[1] * TS - 8] : mode === 'table' ? [17 * TS, 9 * TS + under / 2 - 4] : [P.px + 8, P.py + 4];
     cam.x = m.w * TS <= VW ? (m.w * TS - VW) / 2 : Math.max(0, Math.min(m.w * TS - VW, fx - VW / 2));
     cam.y = m.h * TS <= VH ? (m.h * TS - VH) / 2 : Math.max(0, Math.min(m.h * TS - VH + under, fy - VH / 2));
     const cx = Math.round(cam.x), cy = Math.round(cam.y);
@@ -1182,7 +1186,7 @@
   }
 
   // --------------------------------------------------------------- asking
-  const subject = (id) => (W.topics[id] || W.places[id]).name;
+  const subject = (id) => (W.topics[id] || place(id)).name;
   /** Everything you know enough to ask about, and what this person makes of it. */
   async function askAbout(npc) {
     const about = npc.about || {};
@@ -1249,7 +1253,7 @@
     const ids = Object.keys(W.places).filter((id) => W.places[id].sheet === sheet && S.marks[id] && S.marks[id] !== 'off');
     const jobs = leads(), flags = ids.filter((id) => jobs.some((j) => j.place === id || (id === 'city' && W.places[j.place].sheet === 'city')));
     chart = { sheet, pic: c, w, h: hh, ids, jobs, flags, x: null, y: null, tx: 0, ty: 0, sel: null, drag: null };
-    pinBox.replaceChildren(...ids.map((id) => h('button', { type: 'button', tabindex: -1, 'data-id': id, class: `pin ${S.marks[id]}${flags.includes(id) ? ' job' : ''}`, text: W.places[id].name })),
+    pinBox.replaceChildren(...ids.map((id) => h('button', { type: 'button', tabindex: -1, 'data-id': id, class: `pin ${S.marks[id]}${flags.includes(id) ? ' job' : ''}`, text: place(id).name })),
       ...(W.blanks || []).filter((b) => b.sheet === sheet).map((b) => h('span', { class: 'pin blank', text: b.text })));
     aim(ids.find((id) => cur.place.includes(id)) || ids[0]);
   }
@@ -1294,7 +1298,7 @@
   }
   async function mapScreen() {
     mode = 'map'; SND.fx('paper'); $('#hud').hidden = true;
-    for (const id of cur.place) if (S.marks[id] !== 'ink' && !W.places[id].survey) S.marks[id] = 'ink';
+    for (const id of [...cur.place, ...built()]) if (S.marks[id] !== 'ink' && !W.places[id].survey) S.marks[id] = 'ink';
     for (const { place } of leads()) if (!S.marks[place]) S.marks[place] = 'pencil'; // whoever gave you the job said where
     tagBox.replaceChildren(); sayBox.replaceChildren();
     const go = await openPanel('mapp', (el, done, onClose) => {
@@ -1303,10 +1307,10 @@
         if (!chart || chart.sheet !== sheet) openSheet(sheet);
         const jobsAt = (id) => chart.jobs.filter((j) => j.place === id).map((j) => W.quests[j.job].name);
         const row = (id) => h('button', { type: 'button', class: S.marks[id], 'data-id': id, 'data-first': id === (open || chart.sel), onfocus: () => aim(id), onclick: () => detail(id) },
-          W.places[id].name, h('small', { text: cur.place.includes(id) ? 'You are here' : S.marks[id] === 'ink' ? 'Inked' : 'Pencilled in' }), jobsAt(id).map((t) => h('small', { class: 'lead', text: t })));
+          place(id).name, h('small', { text: cur.place.includes(id) ? 'You are here' : S.marks[id] === 'ink' ? 'Inked' : 'Pencilled in' }), jobsAt(id).map((t) => h('small', { class: 'lead', text: t })));
         const over = [...new Set(chart.jobs.map((j) => j.place))].filter((id) => W.places[id].sheet !== sheet); // the other side of the map
         const rows = [...chart.ids.filter((id) => jobsAt(id).length).map(row),
-          ...over.map((id) => h('button', { type: 'button', class: S.marks[id], onclick: () => { SND.fx('paper'); openSheet(W.places[id].sheet); detail(id); } }, W.places[id].name, h('small', { text: 'On the other side of the map' }), jobsAt(id).map((t) => h('small', { class: 'lead', text: t })))),
+          ...over.map((id) => h('button', { type: 'button', class: S.marks[id], onclick: () => { SND.fx('paper'); openSheet(W.places[id].sheet); detail(id); } }, place(id).name, h('small', { text: 'On the other side of the map' }), jobsAt(id).map((t) => h('small', { class: 'lead', text: t })))),
           ...chart.ids.filter((id) => !jobsAt(id).length).map(row)];
         el.replaceChildren(topbar(sheet === 'shire' ? 'Squishnestashire' : 'The City', done), h('p', { class: 'small', text: `${today()}. Places in ink are where you've been. Places in pencil are only what you've been told.${chart.jobs.length ? ' A pink flag is where a job goes next.' : ''}` }),
           h('div', { class: 'marks' }, rows), h('div', { class: 'acts' },
@@ -1315,7 +1319,7 @@
         (el.querySelector(`[data-id="${open || chart.sel}"]`) || el.querySelector('.acts button')).focus({ preventScroll: true });
       };
       const detail = (id) => {
-        const p = W.places[id], sure = S.marks[id] === 'ink', here = cur.place.includes(id), km = CHART.km(at(cur.place.find((k) => W.places[k].sheet === p.sheet) || cur.place[0]), at(id)), need = CHART.hours(km);
+        const p = place(id), sure = S.marks[id] === 'ink', here = cur.place.includes(id), km = CHART.km(at(cur.place.find((k) => W.places[k].sheet === p.sheet) || cur.place[0]), at(id)), need = CHART.hours(km);
         SND.fx('pick'); aim(id);
         const lines = [p.text];
         const far = p.far ? `It's about ${p.far.toLocaleString('en-GB')} km from the City, off the edge of this map.` : '';
@@ -1331,7 +1335,7 @@
         if (!sure) lines.push(`${p.sheet === 'shire' && !far ? 'You\'ve only been told about it, so it may not be quite here. ' : ''}${p.way || ''}`);
         if (sure && !here && !byRail && !cur.outdoor) lines.push('You\'ll have to go outside before you can set off.');
         const jobs = chart.jobs.filter((j) => j.place === id).map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), W.quests[j.job].stages[S.quests[j.job]]));
-        const inCity = id === 'city' ? chart.jobs.filter((j) => W.places[j.place].sheet === 'city').map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), `${W.places[j.place].name}, on the other side of the map.`)) : [];
+        const inCity = id === 'city' ? chart.jobs.filter((j) => W.places[j.place].sheet === 'city').map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), `${place(j.place).name}, on the other side of the map.`)) : [];
         el.replaceChildren(h('h2', { text: p.name }), ...lines.map((t) => h('p', { text: t })), ...jobs, ...inCity, h('div', { class: 'acts' },
           can ? h('button', { type: 'button', text: 'Walk there', onclick: () => done(id) }) : null,
           p.survey && sure ? h('button', { type: 'button', class: 'quiet', text: 'Scrape it off the map', onclick: () => { draw(id, 'off'); const s = chart.sheet; chart = null; list(s); } }) : null,
@@ -1435,7 +1439,7 @@
       ['M', 'Your map, once you\'ve bought one.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map.'], ['T', 'Talk to another player who\'s next to you. You type, and it shows over your head.'],
     ].flatMap(([k, t]) => [h('dt', { text: k }), h('dd', { text: t })])),
     h('p', { text: 'On a phone, the arrows walk, A is yes and B is the Sheet.' }),
-    h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and press Space to wave at them, or to say something. On the College quad, up to six of you can keep the bean bag up together: ask Tibb or Orsa.' }),
+    h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and press Space to wave at them, or to say something. Up to six of you can keep a bean bag up together: ask Posy or Bess, by the stalls in the square.' }),
   ];
   /** Who is behind it, as Ash asked for it to be put. */
   const credits = () => [
@@ -1694,14 +1698,14 @@
     try {
       showFace(p ? heroLook(p.r, p.o, false) : null);
       dlgWho.textContent = p ? p.n : ''; dlgWho.hidden = !p; dlgText.textContent = p ? 'Somebody else who is playing.' : 'Everybody here can see you.';
-      const o = await choose([...(p && p.g && S.map === 'quad' ? [{ label: 'Join in with the bean bag', join: 'beanbag' }] : []), ...(p && p.a && !p.a[2] && S.map === 'arena' ? [{ label: `Fight the mixed one with ${p.n}`, join: 'mixed' }] : []), ...(p && p.plate && S.map === 'block' ? [{ label: 'Sit down at the table', join: 'feasttable' }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...EMOTES.map(([kind, label]) => ({ kind, label })),
+      const o = await choose([...(p && p.g && BAG.PLACES[S.map] ? [{ label: 'Join in with the bean bag', join: BAG.PLACES[S.map].use }] : []), ...(p && p.a && !p.a[2] && S.map === 'arena' ? [{ label: `Fight the mixed one with ${p.n}`, join: 'mixed' }] : []), ...(p && p.plate && S.map === 'block' ? [{ label: 'Sit down at the table', join: 'feasttable' }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...EMOTES.map(([kind, label]) => ({ kind, label })),
         ...(p ? [{ label: p.quiet ? 'Listen to them again' : 'Stop listening to them', hush: true }] : []), { label: 'Never mind' }]);
       join = o.join; talk = !!o.talk;
       if (o.hush) { const on = !p.quiet, id = p.id; if (on) hushed.add(id); else hushed.delete(id); const q = peers.get(id); if (q) { q.quiet = on; q.say = null; } toast(on ? `You won't see what ${p.n} says until you listen to them again.` : `You can see what ${p.n} says again.`); }
       if (o.kind) { me.n = (me.n + 1) % 1e6; me.em = { kind: o.kind, at: performance.now() }; SND.fx('em-' + o.kind); }
     } finally { dlg.hidden = true; focusBox = null; busy = false; announce(); }
     if (talk) return chat(p.id);
-    if (join) script(W.uses[join], W.npcs.find((n) => n.id === { beanbag: 'tibb', mixed: 'fillibus' }[join]));
+    if (join) script(W.uses[join], W.npcs.find((n) => n.id === { beanbag: 'tibb', squarebag: 'posy', mixed: 'fillibus' }[join]));
   }
   // Talking: you type, and it shows in a bubble over your head, for anybody on the same map. Nothing is kept.
   // `me.words` are the last few things you said, each until everybody has had time to hear it.
@@ -1801,21 +1805,23 @@
   let ring = null, ringSeat = null, ringOver = null, ringBeat = false, ringWas = '';
   const kicks = {}; // who kicked last, and when: a seat or a host's id
   const kicking = (who) => (ring && performance.now() - (kicks[who] || 0) < 170 ? 1 : 0);
-  const ringClaims = () => [...peers.values()].filter((p) => p.m === 'quad' && p.g).map((p) => p.g);
-  const inSeat = (seat) => (seat === ringSeat ? 'you' : ([...peers.values()].find((p) => p.m === 'quad' && p.g && p.g[0] === seat) || { n: 'somebody' }).n);
+  const ringAt = () => BAG.PLACES[ring ? ring.map : S.map]; // where it is, or where there could be one
+  const ringClaims = () => [...peers.values()].filter((p) => p.m === (ring ? ring.map : S.map) && p.g).map((p) => p.g);
+  const inSeat = (seat) => (seat === ringSeat ? 'you' : ([...peers.values()].find((p) => p.m === S.map && p.g && p.g[0] === seat) || { n: 'somebody' }).n);
   const kickCount = (n) => `${n} kick${n === 1 ? '' : 's'}`;
-  /** Tibb and Orsa come and stand where they play, and go back afterwards. Look at the middle, everybody. */
+  /** The two people whose bean bag it is come and stand where they play, and go back afterwards. Look at the middle, everybody. */
   function hosts(on) {
-    for (const k of BAG.HOSTS) {
-      const n = maps.quad.npcs.find((q) => q.def.id === k.id); if (!n || !n.life) continue;
+    const at = ring && ring.map; if (!at) return;
+    for (const k of BAG.PLACES[at].hosts) {
+      const n = maps[at].npcs.find((q) => q.def.id === k.id); if (!n || !n.life) continue;
       const [x, y] = on ? k.at : [n.home.x, n.home.y];
-      if (on) { n.life.wait = 9; n.x = x; n.y = y; if (n.px === x * TS && n.py === y * TS) n.dir = y < BAG.MIDDLE[1] ? 0 : 3; } else if (n.inRing) { n.x = x; n.y = y; n.dir = n.home.dir; }
+      if (on) { n.life.wait = 9; n.x = x; n.y = y; if (n.px === x * TS && n.py === y * TS) n.dir = y < BAG.PLACES[at].middle[1] ? 0 : 3; } else if (n.inRing) { n.x = x; n.y = y; n.dir = n.home.dir; }
       n.inRing = on;
     }
   }
-  const facingIn = ([x, y]) => (x < BAG.MIDDLE[0] ? 1 : x > BAG.MIDDLE[0] ? 2 : y < BAG.MIDDLE[1] ? 0 : 3);
+  const facingIn = ([x, y]) => { const [mx, my] = ringAt().middle; return x < mx ? 1 : x > mx ? 2 : y < my ? 0 : 3; };
   function ringEvent(what, who, n) {
-    if (S.map !== 'quad') return;
+    if (!ring || S.map !== ring.map) return;
     const near = ringSeat !== null ? 1 : 0.5;
     if (what === 'kick') { kicks[who] = performance.now(); SND.fx('sack', near, 1 + Math.min(n || 0, 70) * 0.006); }
     if (what === 'over' || what === 'lost') SND.fx('bump', 0.8 * near);
@@ -1823,7 +1829,7 @@
     if (what === 'clean') { ringSay('A clean kick!'); SND.fx('pick', 0.7); }
     if (what === 'scuff') ringSay('You only just got it. The next one will be wild.');
     if (what === 'early') ringSay('Too early!');
-    if (what === 'move') { const [x, y] = BAG.SEATS[who]; ringSeat = who; placePlayer('quad', x, y, facingIn([x, y])); }
+    if (what === 'move') { const [x, y] = ringAt().seats[who]; ringSeat = who; placePlayer(ring.map, x, y, facingIn([x, y])); }
     if (what === 'full') { ringOver = 'full'; if (closer) closer(); }
     if (what === 'over' || what === 'lost') {
       const { cur: c, partOf } = ring.state(), best = S.flags.bagBest || 0;
@@ -1835,17 +1841,18 @@
   let ringRun = { best: 0, last: 0, played: false }, ringTold = { text: '', until: 0 };
   function ringSay(text, stay) { ringTold = { text, until: performance.now() + (stay ? 1e9 : 900) }; }
   function ringNews() {
+    if (!S) return;
     const claims = ringClaims();
-    if (!ring && claims.length && S && S.map === 'quad') ring = BAG.ring({ on: ringEvent }); // nothing to do with you, but you can watch
+    if (!ring && claims.length && BAG.PLACES[S.map]) ring = BAG.ring({ at: S.map, on: ringEvent }); // nothing to do with you, but you can watch
     if (ring) ring.hear(claims, performance.now());
   }
   /** Once a frame. Is there anything to draw? */
   function ringTick(t) {
     if (!ring) return false;
-    if (ringSeat === null && (S.map !== 'quad' || !ringClaims().length)) { ring = null; hosts(false); return false; }
+    if (ringSeat === null && (S.map !== ring.map || !ringClaims().length)) { hosts(false); ring = null; return false; }
     hosts(true); ring.tick(t);
     if (ringSeat !== null) ringWords(t);
-    return S.map === 'quad';
+    return S.map === ring.map;
   }
   function ringWords(t) {
     const n = ring.count(t), { next, players } = ring.state(), live = ring.live(), touch = window.matchMedia('(max-width: 620px), (pointer: coarse)').matches, press = touch ? 'Press A, or tap,' : 'Press Space';
@@ -1855,24 +1862,25 @@
     const start = `${press} to start.`;
     const text = !live ? `${ringTold.until > t ? ringTold.text + ' ' : ''}${ringRun.last || ringTold.until > t ? `${press} to go again.` : start}`
       : ringTold.until > t ? ringTold.text : next === ringSeat ? (n < 5 ? `${press} as the bag reaches your foot.` : 'It\'s coming to you!') : `It's going to ${inSeat(next)}.`;
-    const best = `${S.flags.bagBest ? `Your best: ${S.flags.bagBest}. ` : ''}Tibb and Orsa's best: ${BAG.RECORD}.${players.length > 1 ? ` Playing: ${listed([...players.filter((k) => k !== ringSeat), ringSeat].map(inSeat))}.` : ''}`;
+    const best = `${S.flags.bagBest ? `Your best: ${S.flags.bagBest}. ` : ''}${ringAt().best}: ${BAG.RECORD}.${players.length > 1 ? ` Playing: ${listed([...players.filter((k) => k !== ringSeat), ringSeat].map(inSeat))}.` : ''}`;
     const all = `${n}|${text}|${best}`; if (all === ringWas) return; ringWas = all;
     $('#ring-n').textContent = n; if ($('#ring-say').textContent !== text) $('#ring-say').textContent = text; $('#ring-best').textContent = best;
   }
   /** Play until you have had enough. What it gives back is how it went: { played, best, last, full }. */
   function beanBag() {
-    const claims = ringClaims(), seat = BAG.seatFor(claims);
-    if (S.map !== 'quad' || seat < 0) return Promise.resolve({ full: true, best: 0 });
+    if (ring && ring.map !== S.map) { hosts(false); ring = null; }
+    const at = S.map, claims = ringClaims(), seat = BAG.seatFor(claims);
+    if (!BAG.PLACES[at] || seat < 0) return Promise.resolve({ full: true, best: 0 });
     return new Promise((res) => {
-      const [x, y] = BAG.SEATS[seat], stop = $('#ring-stop'), before = closer;
+      const [x, y] = BAG.PLACES[at].seats[seat], stop = $('#ring-stop'), before = closer;
       ringSeat = seat; ringOver = null; ringRun = { best: 0, last: 0, played: false }; ringTold = { text: '', until: 0 }; ringWas = '';
-      ring = BAG.ring({ seat, nonce: Math.floor(Math.random() * 1e6), die: S.dice.pro, tell: () => announce(), on: ringEvent });
-      placePlayer('quad', x, y, facingIn([x, y])); mode = 'bag'; letGo();
+      ring = BAG.ring({ at, seat, nonce: Math.floor(Math.random() * 1e6), die: S.dice.pro, tell: () => announce(), on: ringEvent });
+      placePlayer(at, x, y, facingIn([x, y])); mode = 'bag'; letGo();
       ring.hear(claims, performance.now()); announce();
       const kick = () => ring && ring.kick(performance.now());
       const done = () => {
         advance = null; closer = before; cv.removeEventListener('pointerdown', kick); $('#ring').hidden = true; $('#hud').hidden = false; stop.onclick = null;
-        ringSeat = null; ring = null; mode = 'world'; if (!ringClaims().length) hosts(false); else ringNews();
+        ringSeat = null; mode = 'world'; if (!ringClaims().length) hosts(false); ring = null; ringNews();
         announce(); save(); res({ ...ringRun, full: ringOver === 'full' });
       };
       advance = kick; closer = done; cv.addEventListener('pointerdown', kick);
@@ -2197,7 +2205,7 @@
   let last = 0, ticks = 0;
   function frame(t) {
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
-    if (mode === 'world') updateWorld(dt); else if (mode === 'bag') stroll(dt, true); // Tibb and Orsa walk to where they play
+    if (mode === 'world') updateWorld(dt); else if (mode === 'bag') stroll(dt, true); // the hosts walk to where they play
     if (mode === 'title') LAND.draw(ctx, t, { VW, VH, ...view, still: reduced }); else if (mode === 'battle' && bat) drawBattle(t); else if (mode === 'map' && chart) drawMap(t); else if (cur) drawWorld(t);
     matchTick(performance.now()); feastTick(performance.now()); blink(t); rollOn(dt); showNotes(dt);
     if (cur && ticks++ % 15 === 0) soundScene();

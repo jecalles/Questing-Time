@@ -92,6 +92,8 @@ window.QT_WORLD = (() => {
       text: 'A weapon for fighting up close. With it, you don\'t have disadvantage when you swing.' },
     map: { learn: ['maps'], name: 'Official map', kind: 'gear', price: 50, made: true,
       text: 'Squishnestashire on one side and the City on the other. "Complete and correct." Press M, or the Map button, to open it.' },
+    sockbag: { name: 'Bean bag made from a sock', kind: 'keep', made: true,
+      text: 'Posy and Bess gave you this in the town square, for keeping it up for more than forty-one kicks. It\'s very well darned.' },
     beanbag: { name: 'Old bean bag', kind: 'keep', made: true,
       text: 'Tibb and Orsa gave you this for beating their record on the College quad. It isn\'t good for anything, and you wouldn\'t swap it.' },
     feastspoon: { name: 'Somebody else\'s spoon', kind: 'keep', made: true,
@@ -674,8 +676,8 @@ window.QT_WORLD = (() => {
       .put(25, 18, '$').put(13, 7, 'S').put(27, 7, 'S').put(5, 5, '$').put(4, 11, '$')
       .put(17, 11, '[').put(18, 11, ']')
       .many('L', [[9, 8], [27, 9], [9, 15], [27, 15]])
-      .put(24, 11, 'A').put(25, 11, 'a').put(22, 14, 'A').put(23, 14, 'a').put(11, 13, 'A').put(12, 13, 'a')
-      .many('B', [[20, 6], [26, 11], [13, 13]]).many('C', [[21, 6], [24, 14], [10, 13]])
+      .put(24, 11, 'A').put(25, 11, 'a').put(22, 14, 'A').put(23, 14, 'a').put(11, 15, 'A').put(12, 15, 'a')
+      .many('B', [[20, 6], [26, 11], [13, 15]]).many('C', [[21, 6], [24, 14], [10, 15]])
       .house(8, 18, 5, 2, '3', { door: 2, doorCh: 'd', windows: [0, 4] })
       .house(15, 18, 6, 2, '4', { door: 3, windows: [1, 5] }).put(20, 22, '$')
       .fill(34, 15, 2, 1, '#').fill(32, 16, 4, 1, '#')
@@ -1509,11 +1511,14 @@ window.QT_WORLD = (() => {
     kitchens: { sheet: 'city', survey: true, name: 'The back of Bill\'s', at: [1600, 1130], src: 'Lore/Factions.md#the-butcher',
       text: 'There\'s a door behind the crates, and warm air comes under it.' },
     college: { sheet: 'city', name: 'The College of Mages', at: 'College of Mages', src: 'Lore/The College of Mages.md',
-      text: 'It has six schools, with a spire each.', go: { map: 'quad', x: 22, y: 28, dir: 3 }, way: 'Go down Bridge Street and over the river, once somebody\'s mended the bridge.' },
+      text: 'It has six schools, with a spire each.', go: { map: 'quad', x: 22, y: 28, dir: 3 }, way: 'Go down Bridge Street and over the river, once somebody\'s mended the bridge.',
+      later: { flag: 'bridged', way: 'Go down Bridge Street and over the river.' } },
     castle: { sheet: 'city', name: 'The Castle', at: 'Castle', src: 'Lore/Places/The Castle.md',
       text: 'This is the seat of culture and power.', way: 'It\'s over the river, and past the College. Somebody blew up the road. That part of the game isn\'t finished yet.' },
     bridge: { sheet: 'city', name: 'The broken bridge', at: 'Broken Bridge', src: 'Sessions/Session Six.md',
-      text: 'There\'s a gap of fifteen feet in the middle of it.', way: 'Go down Bridge Street, on the west side of the square.' },
+      text: 'There\'s a gap of fifteen feet in the middle of it.', way: 'Go down Bridge Street, on the west side of the square.',
+      // `later`: what is different once that flag is set. `ink`: you did it yourself, so you are sure of it.
+      later: { flag: 'bridged', ink: true, name: 'The mended bridge', text: 'There was a gap of fifteen feet in the middle of it. Now there\'s a train car in the gap. You put it there.' } },
     station: { sheet: 'city', name: 'The Train Station', at: 'Train Station', src: 'Lore/Questing Time! Geography.md',
       text: 'All the train lines meet here.', go: { map: 'station', x: 21, y: 21, dir: 3 }, way: 'Go up Station Road, on the east side of the square.' },
     // The Cartographer has a village at each of these, on its line, and no name on either. How the stops are counted is made up.
@@ -1748,6 +1753,30 @@ window.QT_WORLD = (() => {
       { who: 'Tibb', say: 'Yes! Stand there. When the bag comes down to your foot, kick it. Don\'t kick it before that. I always kick it before that.', made: true },
       { who: 'Orsa', say: 'If you kick it cleanly, it flies nicely for the next person. If you only just get it, it goes all over the place.' },
     ]), bagGame,
+  ] };
+  // The other bean bag, in the town square, with the lamplighters. The number to beat is still Tibb and Orsa's.
+  const squareGame = { bag: (S, api, r) => {
+    if (r.full) return [{ who: '', say: 'There are six people playing with the bean bag already. There isn\'t room for one more, but you can watch.' }];
+    if (!r.played) return [];
+    const n = r.best, first = !S.flags.bagPlayed; S.flags.bagPlayed = true;
+    if (n > 41 && !S.flags.sockWon) return [
+      { do: (S2) => { S2.flags.sockWon = true; } },
+      { who: 'Posy', say: `That was ${n} kicks! Two students over at the College can only do forty-one, and they've told everybody about it.`, made: true },
+      { who: 'Bess', say: `I counted it too, and it was ${n}. You should have the bean bag. I'll make us another one. I've got plenty of socks.` },
+      { do: () => api.give('sockbag') },
+      { who: '', say: 'Bess gives you the bean bag. It\'s still warm from being kicked.' },
+    ];
+    return [{ who: 'Posy', made: true, say: n > 41 ? `${n} kicks! People have stopped shopping to watch you.`
+      : first ? `${n === 0 ? 'That was no kicks' : `That was ${n} kicks`}. That's fine for a first go. On my first go I kicked Bess.`
+        : n < 10 ? `That was ${n} kicks. We can go again. The lamps don't need us until it gets dark.`
+          : n < 30 ? `That was ${n} kicks! That's a good one. Bess and I usually drop it before that.`
+            : `That was ${n} kicks! The best anybody's done at the College is forty-one. You nearly had them.` }];
+  } };
+  const playSquare = { label: 'Can I play with the bean bag?', then: [
+    (S) => (S.flags.bagPlayed ? [] : [
+      { who: 'Posy', say: 'Yes, come and stand in the ring. When the bag comes down to your foot, kick it. If you kick too early, you\'ll miss it.', made: true },
+      { who: 'Bess', say: 'A clean kick makes it easier for the next person. A bad one makes it harder. There\'s room for six, if you\'ve got friends with you.' },
+    ]), squareGame,
   ] };
   const askOr = (extra) => ({ menu: [{ label: 'Ask about...', then: [{ ask: true }] }, ...extra, { label: 'Leave.', leave: true }] });
   // Ellis's three pairs. Each went to the wrong person, and each of them is being polite about it.
@@ -2484,6 +2513,31 @@ window.QT_WORLD = (() => {
         bridge: { made: true, say: ['They say the gap in the bridge is fifteen foot. We\'ve got cargo cars longer than that.', 'I\'m not suggesting anything. I\'m only saying how long they are.'] },
         station: { made: true, say: ['The Train Station\'s the College\'s, and it\'s polished. Ours is the depot, with the holes in it.'] },
         college: { src: 'Lore/Places/The Red Line Depot.md', say: ['The College is a contractor at our depot. They\'ll tell you it\'s the other way about.'] },
+      } },
+    // They are here day and night: they light the lamps, wait, and put them out again.
+    { id: 'posy', map: 'square', x: 11, y: 10, dir: 1, name: 'Posy', faction: 'merchants', made: true,
+      look: { size: 'm', skin: '#b9825a', hair: '#2f2118', top: '#d08a2e', legs: '#4a4038', hat: 'cap', hatCol: '#4a4038' },
+      talk: meet('posy', [
+        { say: 'Bess and I light the lamps in this square. We light them when it gets dark, and we put them out in the morning. In between, we play with a bean bag.', made: true },
+        { say: 'Do you want a go?', made: true },
+      ], { say: 'The lamps are all looked after, so we\'re playing with the bean bag. Do you want a go?', made: true }, [playSquare]),
+      shrug: 'I don\'t know about that. I only know about lamps.',
+      about: {
+        college: { made: true, say: ['There are two students at the College who play with a bean bag too. They say their best is forty-one kicks. When they get past ten, you can hear them shouting from here.'] },
+        board: { made: true, say: ['Our lamps are bright enough to read the Board by at night. That was meant to be a good thing. Now people stand there all night, reading it.'] },
+        redline: { made: true, say: ['We only do the lamps on this side of the red brick. I asked Bess why, and she said that\'s as far as she wants to carry the ladder.'] },
+      } },
+    { id: 'bess', map: 'square', x: 13, y: 10, dir: 2, name: 'Bess', faction: 'merchants', made: true,
+      look: { size: 'm', skin: '#e6b694', hair: '#c9c4bc', top: '#4f7a78', legs: '#4a4038', apron: true },
+      talk: meet('bess', [
+        { say: 'I\'ve been lighting the lamps in this square for thirty years. Posy started in the spring, and brought the bean bag idea along. I made the bag, out of a sock.', made: true },
+        { say: 'You can have a go with it, if you like.', made: true },
+      ], { say: 'Posy counts the kicks out loud. I count them again, properly. Do you want a go?', made: true }, [playSquare]),
+      shrug: 'Nobody\'s told me anything about that.',
+      about: {
+        bridge: { made: true, say: (S) => (S.flags.bridged ? ['People can get over the river again, now that there\'s a train car in the gap. I\'ve walked across it twice, just to have a look at it.'] : ['The bridge has a gap in the middle, so hardly anybody comes up Bridge Street now. That does leave more room for the bean bag.']) },
+        drum: { made: true, say: ['When people come out of the Drum at night, they stop under our lamps to count their money. Then they sigh, and go home.'] },
+        hamlet: { made: true, say: ['The mist in Hamlet shines by itself, so they don\'t need a lamplighter. I wouldn\'t like to live there.'] },
       } },
     { id: 'cornerkid', map: 'square', x: 29, y: 19, dir: 2, name: 'Corner kid', faction: 'families',
       look: { size: 's', skin: '#e8b48a', hair: '#2a1c24', top: '#ff7ab8', legs: '#2f3640', hat: 'cap', hatCol: '#ffd166' },
@@ -3796,7 +3850,7 @@ window.QT_WORLD = (() => {
       { who: '', say: 'There are hoof prints on the road. Two horses went on east.', mark: ['camp'], src: 'Sessions/Session Eleven.md' },
   ];
   const uses = {
-    beanbag: [bagGame], // joining somebody else who is playing
+    beanbag: [bagGame], squarebag: [squareGame], // joining somebody else who is playing
     mixed: [mixedFight], // the same, in the arena
     feasttable: [tableGame], // and at the table on Bill's block
     // Ellis's shop
@@ -5092,6 +5146,8 @@ window.QT_WORLD = (() => {
     hallow: { rain: 'It\'s raining. Have some soup.', storm: 'There\'s a storm. Have some soup, and sit away from the window.', wind: 'The wind gets in the flue, and the bread comes out leaning. It\'s still bread.', snow: 'It\'s snowing, so there\'s soup, and there\'s a pudding, and I won\'t be argued with.' },
     oldmunchkin: { rain: 'Good, it\'s raining. The river was looking thin.', storm: 'You can hear the river from here. You\'re not meant to hear the river from here.', wind: 'The wind\'s blowing upstream. The river doesn\'t know which way to go.', snow: 'Snow doesn\'t settle on the river. The river\'s never once let it.' },
     student: { rain: 'I know there\'s a spell for rain. We do it next year.', storm: 'That bang was thunder. I think that one was thunder.', wind: 'Those were my notes that just blew past.', snow: 'The snow isn\'t magic. I checked. I was a little disappointed.' },
+    posy: { rain: 'The bean bag\'s full of water. It weighs as much as a cat.', storm: 'Bess says we can\'t go up the ladder in a storm. I didn\'t want to go up the ladder in a storm.', wind: 'The wind keeps blowing the lamps out. I light one, and I hear the last one go.', snow: 'The snow makes the lamps look much brighter. People keep saying well done to me.' },
+    bess: { rain: 'I\'ve got a dry sock in my pocket, in case we need another bean bag.', storm: 'I\'ve put the ladder flat on the ground. That\'s the safest place for a ladder in a storm.', wind: 'We can still play in the wind. We just have to run more.', snow: 'I like the snow. When you drop the bean bag, it doesn\'t make a noise, so nobody knows.' },
     farmer: { rain: 'That rain\'s done more work today than I have all week.', storm: 'The squash will be flat by morning. All of it. Flat and wet.', wind: 'Hold on to your hat. Mine blew off, and it\'s in Hamlet.', snow: 'There\'s snow on the field, so that\'s the field done for today. That\'s all the fields done for today.' },
     dwarf: { rain: 'So water falls on top of the ground, up here? No wonder nobody lives up here.', storm: 'We don\'t have thunder under the ground.', wind: 'I can hear something loose, up there in the wind. Somebody should tighten it.', snow: 'The sky\'s coming down in pieces. Is that right? Is it meant to do that?' },
     cornerkid: { rain: 'I\'m not wet. This is a look.', storm: 'I\'m not scared of thunder. I\'m just standing in a doorway. Near a doorway.', wind: 'Did you see a hat go past? No reason.', snow: 'I\'m not building a snowman. I\'m standing near one, and I\'ve got a carrot.' },

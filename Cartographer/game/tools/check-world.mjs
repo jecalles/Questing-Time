@@ -200,6 +200,14 @@ for (const [id, k] of Object.entries(W.names.people)) {
   for (const w of k.name.split(' ')) if (new RegExp(`\\b${w}\\b`).test(canon)) no(id, 'has a name that is in the vault:', w);
 }
 
+// A place that changes does it when something in a script sets the flag, and says something different afterwards.
+for (const [id, p] of Object.entries(W.places)) if (p.later) {
+  if (!text.includes(`flags.${p.later.flag} = true`)) no('place', id, 'waits for a flag that nothing sets:', p.later.flag);
+  for (const k of ['name', 'text', 'way']) if (p.later[k] && p.later[k] === p[k]) no('place', id, 'has the same', k, 'afterwards');
+}
+// And if you did it yourself, it has to go on your map in ink, because there is nowhere to stand that would do it.
+if (!W.places.bridge.later || !W.places.bridge.later.ink) no('the bridge stays broken on the map');
+
 // Conditions in scripts name real factions and real jobs.
 for (const k of text.matchAll(/\.align\.(\w+)/g)) if (!W.factions[k[1]]) no('a condition names a faction that does not exist:', k[1]);
 for (const k of text.matchAll(/\.quests\.(\w+)/g)) if (!W.quests[k[1]]) no('a condition names a job that does not exist:', k[1]);

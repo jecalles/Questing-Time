@@ -601,6 +601,10 @@ somebody who is playing. One person can play with the two of them, and so can si
   goes to the next person. How that works is at the top of `bag.js`, and
   `tools/check-bag.mjs` plays it with slow lines and people who walk off.
 - The weather changes nothing, and it can be played at night.
+- There is a second one in the town square, by the stalls, with Posy and Bess, who
+  light the lamps. Ash said yes to it on 24 December, because the College is over
+  the broken bridge, and new players could not get to it. The number to beat is the
+  same, and the prize is a different bean bag. The two rings are separate.
 
 The second is built too: **the mixed one**, in Fillibus's arena, for two to four.
 Ask Fillibus for all four at once, or walk up to somebody who is waiting. If

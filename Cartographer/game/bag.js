@@ -1,9 +1,10 @@
 /*
- * The bean bag on the quad: a ring of people keeping it in the air. One person
- * can play, with Tibb and Orsa, and so can six.
+ * The bean bag: a ring of people keeping it in the air. One person can play, and
+ * so can six. There is a ring on the College quad, with Tibb and Orsa, and one in
+ * the town square, with Posy and Bess. The two have nothing to do with each other.
  *
- * Between two people who are playing, the bag always goes by way of Tibb or
- * Orsa, who never miss. So the count goes up by two each time somebody kicks.
+ * Between two people who are playing, the bag always goes by way of one of those
+ * hosts, who never miss. So the count goes up by two each time somebody kicks.
  *
  * Players hear from each other about once a second, and nobody is in charge.
  * So everybody carries a claim, the last thing they did with the bag:
@@ -22,9 +23,17 @@
 window.QT_BAG = (() => {
   'use strict';
   const OVER = 9, RECORD = 41;
-  // Where everybody stands on the quad, in cells. A seat is a place in this list.
-  const SEATS = [[15, 12], [21, 12], [16, 14], [20, 10], [16, 10], [20, 14]], MIDDLE = [18, 12];
-  const HOSTS = [{ id: 'tibb', at: [18, 10] }, { id: 'orsa', at: [18, 14] }];
+  // Where everybody stands, in cells from the middle of the ring. A seat is a place in this list.
+  const ROUND = [[-3, 0], [3, 0], [-2, 2], [2, -2], [-2, -2], [2, 2]];
+  /** One ring, on one map. `use` is what world.js calls joining in, and `best` is what the panel says there is to beat. */
+  const pitch = (middle, north, south, use, best) => ({
+    middle, use, best, seats: ROUND.map(([x, y]) => [middle[0] + x, middle[1] + y]),
+    hosts: [{ id: north, at: [middle[0], middle[1] - 2] }, { id: south, at: [middle[0], middle[1] + 2] }],
+  });
+  const PLACES = {
+    quad: pitch([18, 12], 'tibb', 'orsa', 'beanbag', 'Tibb and Orsa\'s best'),
+    square: pitch([12, 10], 'posy', 'bess', 'squarebag', 'The best at the College'),
+  };
   const DROP = 240, PASS = 520, RISE = 700, EARLY = 0.4, CLEAN = 55, LOST = 9000, GRACE = 1500;
 
   const whole = (n, most) => Number.isInteger(n) && n >= 0 && n <= most;
@@ -32,7 +41,7 @@ window.QT_BAG = (() => {
   function clean(c) {
     if (!Array.isArray(c) || c.length !== 6) return null;
     const [seat, nonce, run, count, to, wild] = c;
-    return whole(seat, SEATS.length - 1) && whole(nonce, 1e6) && whole(run, 1e6) && whole(count, 998) && (whole(to, SEATS.length - 1) || to === OVER) && whole(wild, 3) ? [seat, nonce, run, count, to, wild] : null;
+    return whole(seat, ROUND.length - 1) && whole(nonce, 1e6) && whole(run, 1e6) && whole(count, 998) && (whole(to, ROUND.length - 1) || to === OVER) && whole(wild, 3) ? [seat, nonce, run, count, to, wild] : null;
   }
   /** Is claim a further on than claim b? Everybody gets the same answer, whatever order they hear in. */
   function further(a, b) {
@@ -53,14 +62,14 @@ window.QT_BAG = (() => {
   const flight = (run, count, wild) => Math.round(Math.max(600, 1150 - count * 9) * (1 + (chance(run, count) - 0.5) * (0.2 + wild * 0.14)));
   /** How far out you can be, either way, in ms. `die` is your Prowess. */
   const leeway = (count, die, wild) => Math.max(80, 95 + die * 8 - wild * 9 - Math.max(0, count - RECORD - 1));
-  const host = (count) => HOSTS[(count >> 1) % 2];
 
   /**
-   * One person's view of the ring. `seat` is null for somebody who is only watching.
+   * One person's view of the ring on the map `at`. `seat` is null for somebody who is only watching.
    *   tell(claim)     say it to everybody else
    *   on(what, who)   'kick' (seat, or a host's id), 'clean', 'scuff', 'early', 'over' (count), 'lost' (count), 'move' (seat), 'full'
    */
-  function ring({ seat = null, nonce = 0, die = 6, tell = () => {}, on = () => {} }) {
+  function ring({ at: map = 'quad', seat = null, nonce = 0, die = 6, tell = () => {}, on = () => {} }) {
+    const { seats: SEATS, middle: MIDDLE, hosts: HOSTS } = PLACES[map], host = (count) => HOSTS[(count >> 1) % 2];
     let others = [], cur = null, legs = [], mine = seat === null ? null : [seat, nonce, 0, 0, OVER, 0];
     let swung = false, topRun = 0, played = 0, stopped = 0, given = null; // given up on: a claim that nobody ever answered
     const taken = () => [...others.map((c) => c[0]), ...(seat === null ? [] : [seat])].sort((a, b) => a - b);
@@ -140,7 +149,7 @@ window.QT_BAG = (() => {
     }
 
     return {
-      hear, tick, kick, where, live, yours,
+      map, hear, tick, kick, where, live, yours,
       /** For drawing: when it reaches your foot, and how close is close enough. */
       due() { if (!yours() || swung) return null; const k = legs[legs.length - 1]; return { at: k.t0 + k.ms, from: k.t0, room: leeway(cur[3], die, cur[5]) }; },
       /** The count to show: the bag in the air has been kicked this many times. */
@@ -148,6 +157,6 @@ window.QT_BAG = (() => {
       state: () => ({ cur, seat, mine, players: taken(), next: live() ? cur[4] : null, partOf: !!cur && played === cur[2] }),
     };
   }
-  const seatFor = (claims) => SEATS.findIndex((_, i) => !claims.some((c) => c && c[0] === i));
-  return { OVER, RECORD, SEATS, MIDDLE, HOSTS, clean, further, flight, leeway, ring, seatFor };
+  const seatFor = (claims) => ROUND.findIndex((_, i) => !claims.some((c) => c && c[0] === i));
+  return { OVER, RECORD, PLACES, clean, further, flight, leeway, ring, seatFor };
 })();
