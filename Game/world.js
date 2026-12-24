@@ -857,7 +857,7 @@ window.QT_WORLD = (() => {
       .fill(8, 5, 21, 12, ':')
       .many(',', [[4, 5], [5, 9], [30, 4], [32, 8], [31, 10], [4, 18], [22, 18], [24, 19], [6, 21], [21, 22], [33, 2], [30, 17], [33, 19], [27, 22], [35, 9]])
       .many('T', [[4, 0], [10, 0], [11, 0], [14, 0], [18, 0], [24, 0], [27, 0], [28, 0], [32, 0], [34, 0], [35, 0],
-        [4, 3], [3, 8], [4, 16], [3, 20], [5, 22], [31, 3], [34, 5], [30, 7], [33, 10], [24, 22], [23, 20], [33, 21], [28, 20], [35, 18]])
+        [4, 3], [3, 8], [4, 16], [3, 20], [5, 22], [31, 3], [34, 5], [30, 7], [33, 10], [25, 21], [23, 20], [33, 21], [28, 20], [35, 18]])
       .many('t', [[9, 3], [10, 4], [30, 10], [32, 14], [11, 17], [19, 17], [22, 17], [6, 16], [30, 21], [26, 18]])
       .fill(0, 1, 3, 1, 'Z').fill(3, 1, 33, 1, 'X')
       .many('Y', [[10, 1], [18, 1], [26, 1], [34, 1]])
@@ -869,11 +869,11 @@ window.QT_WORLD = (() => {
       .house(22, 3, 7, 2, '2', { door: 3, windows: [1, 5] })
       .put(13, 7, 'S').put(22, 7, 'S').put(27, 7, 'S').put(5, 5, '$').put(4, 11, '$')
       .put(17, 11, '[').put(18, 11, ']')
-      .many('L', [[9, 8], [27, 9], [9, 15], [27, 15]])
-      .put(24, 11, 'A').put(25, 11, 'a').put(22, 14, 'A').put(23, 14, 'a').put(11, 15, 'A').put(12, 15, 'a')
-      .many('B', [[9, 6], [26, 11], [13, 15]]).many('C', [[10, 6], [24, 14], [10, 15]])
+      .many('L', [[9, 7], [27, 9], [9, 15], [27, 15]])
+      .put(26, 11, 'A').put(27, 11, 'a').put(22, 14, 'A').put(23, 14, 'a').put(11, 15, 'A').put(12, 15, 'a')
+      .many('B', [[9, 6], [28, 10], [8, 15]]).many('C', [[10, 6], [24, 14], [10, 15]])
       .house(8, 18, 5, 2, '3', { door: 2, doorCh: 'd', windows: [0, 4] })
-      .house(15, 18, 6, 2, '4', { door: 3, windows: [1, 5] }).put(20, 22, '$').put(15, 22, '$')
+      .house(15, 18, 6, 2, '4', { door: 3, windows: [1, 5] }).put(22, 21, '$').put(12, 17, '$')
       // The Red Line is at the bottom: a road between the two houses, then the red brick, which is a road as well, and goes all the way round it.
       .fill(13, 17, 2, 6, '=').fill(3, 23, 33, 2, '#').fill(3, 25, 33, 3, ';')
       .house(6, 25, 6, 1, '6', { door: 2, doorCh: 'd', windows: [0, 4], win: 'h' }).house(17, 25, 7, 1, '6', { door: 4, doorCh: 'd', windows: [1, 5], win: 'h' }).house(27, 25, 6, 1, '6', { door: 1, doorCh: 'd', windows: [3], win: 'h' })
@@ -894,8 +894,8 @@ window.QT_WORLD = (() => {
       ...Object.fromEntries([13, 14].map((x) => [`${x},27`, { to: 'well', x: x + 3, y: 1, dir: 0, travel: 'You walk over the red brick.' }])),
     },
     signs: {
-      '15,22': { say: 'The sign says MILLBANK STREET. It\'s on the wrong side of the red brick, outside the Red Line. Somebody keeps it clean.', learn: ['millbank'], src: 'Lore/Factions.md#the-millbanks' },
-      '20,22': { say: 'ELLIS. SPECTACLES. Under that, in smaller letters: NEAR, FAR, AND BOTH. Under that, in tiny letters: YOU SHOULD COME IN.', mark: ['ellis'], made: true },
+      '12,17': { say: 'The sign says MILLBANK STREET. It\'s on the wrong side of the red brick, outside the Red Line. Somebody keeps it clean.', learn: ['millbank'], src: 'Lore/Factions.md#the-millbanks' },
+      '22,21': { say: 'ELLIS. SPECTACLES. Under that, in smaller letters: NEAR, FAR, AND BOTH. Under that, in tiny letters: YOU SHOULD COME IN.', mark: ['ellis'], made: true },
       '13,7': 'THE BATTERED DRUM. Formerly the Broken Drum. Formerly the Mended Drum.',
       '27,7': 'GENERAL STORE. A bit of everything.',
       '22,7': { say: 'STATION ROAD. Vegetables keep left.', mark: ['station'] },
@@ -1225,13 +1225,16 @@ window.QT_WORLD = (() => {
       .house(11, 17, 6, 2, '6', { door: 2, doorCh: 'Δ', windows: [0, 4], win: 'h' })
       .house(19, 17, 7, 2, 'υ', { door: 3, doorCh: 'd', windows: [1, 5] })
       .house(28, 16, 7, 2, 'ς', { door: 1, doorCh: 'd', windows: [3, 5], win: 'h' })
+      // Streets of older stone go to all four ways out, and there are houses along the edge everywhere else.
+      .fill(16, 0, 2, 9, 'º').fill(8, 0, 1, 9, 'º').fill(8, 8, 9, 1, 'º').fill(16, 9, 4, 3, 'º').fill(20, 10, 16, 2, 'º').fill(17, 12, 2, 12, 'º')
+      .fill(35, 0, 1, 9, '6').put(35, 9, 'h').fill(35, 13, 1, 10, '6').fill(1, 22, 16, 1, '6').fill(1, 23, 16, 1, 'h').fill(19, 22, 17, 1, '6').fill(19, 23, 17, 1, 'h')
       .put(17, 10, 'ξ').put(18, 10, 'Ξ')
       .put(23, 9, 'φ').put(24, 9, 'Φ')
-      .many('Ψ', [[8, 6], [25, 6], [9, 14], [26, 14]])
-      .many('ψ', [[5, 6], [19, 6], [33, 7], [7, 13], [27, 21], [15, 22]])
+      .many('Ψ', [[7, 6], [25, 6], [9, 14], [26, 14], [16, 16], [19, 16]])
+      .many('ψ', [[5, 6], [19, 6], [33, 7], [7, 13], [27, 21], [13, 21]])
       .many('ε', [[11, 7], [33, 13]]).many('ν', [[12, 7], [34, 6]])
-      .put(29, 12, 'ω').put(30, 12, 'Ω')
-      .put(15, 6, 'ζ').put(33, 9, 'ζ').put(28, 9, 'Վ').put(29, 9, 'Տ')
+      .put(29, 13, 'ω').put(30, 13, 'Ω')
+      .put(15, 6, 'ζ').put(33, 9, 'ζ').put(9, 6, 'ζ').put(21, 16, 'ζ').put(28, 9, 'Վ').put(29, 9, 'Տ')
       .done(),
     warps: {
       ...Object.fromEntries([16, 17].map((x) => [`${x},0`, { to: 'square', x: x - 3, y: 26, dir: 3, travel: 'You walk back over the red brick.' }])),
@@ -1252,7 +1255,9 @@ window.QT_WORLD = (() => {
       ] },
     ],
     doors: { '12,4': 'pickles', '28,4': 'grudge', '13,20': 'missed' },
-    signs: { '15,6': 'WELCOME TO MUNCHKINLAND. Somebody\'s painted over the word MUNCHKINLAND, and somebody else has painted it back.', '33,9': { say: 'B. BUTCHERSON, HIGH CLASS BUTCHER. This way. It\'s Feast Week, so don\'t bring money.', mark: ['bills'] } },
+    signs: { '15,6': 'WELCOME TO MUNCHKINLAND. Somebody\'s painted over the word MUNCHKINLAND, and somebody else has painted it back.', '9,6': { say: 'MILLBANK MANOR. Under that, in small, neat letters: "Kindly wipe your feet."', mark: ['manor'], made: true },
+      '21,16': { say: 'THE OLDEST STREET. Somebody\'s added: "And the quietest. Keep it that way."', mark: ['oldest'], made: true },
+      '33,9': { say: 'B. BUTCHERSON, HIGH CLASS BUTCHER. This way. It\'s Feast Week, so don\'t bring money.', mark: ['bills'] } },
     bumps: { locked: 'The door\'s boarded up. It looks as if it\'s been that way for years.' },
   };
 
@@ -1270,13 +1275,14 @@ window.QT_WORLD = (() => {
       .house(22, 12, 6, 2, '6', { door: 2, doorCh: 'd', windows: [0, 4], win: 'h' })
       .house(30, 12, 8, 2, 'ς', { door: 4, doorCh: 'Δ', windows: [1, 6] })
       .fill(0, 22, 40, 2, '6').fill(0, 23, 40, 1, 'h').fill(18, 22, 3, 2, 'ρ').put(22, 18, 'э').put(17, 21, 'ζ')
+      .fill(0, 0, 1, 6, '6').put(0, 6, 'h').fill(0, 10, 1, 12, '6').fill(0, 7, 4, 3, 'º')
       .put(19, 6, 'β').put(26, 6, 'κ')
       .many('φ', [[12, 9], [14, 9], [16, 9], [18, 9], [20, 9]]).many('Φ', [[13, 9], [15, 9], [17, 9], [19, 9], [21, 9]]) // one long table. table.js says who sits where
       .put(7, 6, 'ω').put(8, 6, 'Ω')
-      .many('Ψ', [[4, 10], [24, 10], [37, 10], [20, 17]])
+      .many('Ψ', [[4, 10], [24, 10], [37, 10], [17, 17]])
       .many('ψ', [[34, 6], [28, 10], [9, 18], [25, 20], [38, 18]])
       .many('ε', [[15, 6], [31, 6]]).many('ν', [[16, 6], [30, 20]])
-      .put(3, 7, 'ζ').put(10, 6, 'ζ')
+      .put(3, 6, 'ζ').put(10, 6, 'ζ')
       .done(),
     warps: {
       '0,7': { to: 'well', x: 34, y: 10, dir: 2 }, '0,8': { to: 'well', x: 34, y: 11, dir: 2 }, '0,9': { to: 'well', x: 34, y: 12, dir: 2 },
@@ -1285,7 +1291,7 @@ window.QT_WORLD = (() => {
     },
     enter: [{ survey: 'bills' }],
     doors: { '4,4': 'eager', '14,15': 'polite', '34,15': 'dark' },
-    signs: { '3,7': { say: 'THE WELL. Mind the step. There is no step. Mind it anyway.', mark: ['well'] }, '17,21': { say: 'THE DEPOT. This is not a short cut.', mark: ['depot'] }, '10,6': 'FEAST WEEK. Take what you need. Then take a bit more.' },
+    signs: { '3,6': { say: 'THE WELL. Mind the step. There is no step. Mind it anyway.', mark: ['well'] }, '17,21': { say: 'THE DEPOT. This is not a short cut.', mark: ['depot'] }, '10,6': 'FEAST WEEK. Take what you need. Then take a bit more.' },
     bumps: { locked: 'Nobody answers.' },
   };
 
@@ -1311,16 +1317,16 @@ window.QT_WORLD = (() => {
       .house(10, 2, 13, 3, '6', { door: 6, windows: [1, 3, 9, 11] })
       .house(26, 3, 6, 2, 'υ', { door: 2, windows: [4], win: 'h' })
       .fill(0, 15, 34, 2, 'ς').fill(0, 17, 34, 1, 'h')
-      .many('Ψ', [[13, 8], [19, 8], [4, 12], [29, 12]])
+      .many('Ψ', [[12, 7], [20, 7], [4, 12], [29, 12]])
       .put(9, 11, 'φ').put(10, 11, 'Φ').put(22, 11, 'φ').put(23, 11, 'Φ')
-      .many('ψ', [[31, 13], [2, 9]]).many('ε', [[31, 8]]).put(26, 8, 'ζ')
+      .many('ψ', [[31, 13], [2, 9]]).many('ε', [[31, 8]]).put(26, 7, 'ζ')
       .done(),
     warps: {
       '16,0': { to: 'well', x: 17, y: 22, dir: 3 }, '17,0': { to: 'well', x: 18, y: 22, dir: 3 },
       '16,6': { to: 'parlour', x: 7, y: 8, dir: 3 }, '28,6': { to: 'library', x: 7, y: 8, dir: 3 },
     },
     enter: [{ survey: 'oldest' }],
-    signs: { '26,8': 'BOOKS MENDED. The word MENDED is in newer paint than the rest.' },
+    signs: { '26,7': 'BOOKS MENDED. The word MENDED is in newer paint than the rest.' },
     bumps: { locked: 'The doorstep\'s worn down in the middle, it\'s so old. Nobody answers.' },
   };
   maps.parlour = {
@@ -1370,7 +1376,7 @@ window.QT_WORLD = (() => {
       .put(8, 14, 'ц').put(15, 15, 'ц').put(33, 14, 'ц')
       .house(2, 7, 11, 2, 'й', { wall: 'и', door: 5 })
       .house(27, 6, 10, 2, 'й', { wall: 'и' })
-      .put(18, 8, 'ы').many('щ', [[14, 9], [25, 9], [6, 18]]).many('б', [[27, 18], [28, 18], [33, 18], [12, 19]])
+      .put(17, 8, 'ы').many('щ', [[14, 9], [25, 9], [6, 18]]).many('б', [[27, 18], [28, 18], [33, 18], [12, 19]])
       .many('л', [[16, 7], [24, 12], [32, 19], [10, 12]]).put(22, 6, 'д').put(25, 18, 'д').put(23, 8, 'エ').put(24, 8, 'オ')
       .done(),
     warps: { ...Object.fromEntries([18, 19, 20].map((x) => [`${x},0`, { to: 'block', x, y: 22, dir: 3 }])), '7,10': { to: 'warehouse', x: 6, y: 8, dir: 3 } },
@@ -1430,14 +1436,14 @@ window.QT_WORLD = (() => {
       .house(35, 8, 6, 4, 'à', { door: 3, doorCh: 'í', windows: [1, 5], win: 'é', wall: 'è' })
       .house(11, 18, 6, 4, 'à', { door: 3, doorCh: 'í', windows: [1, 5], win: 'é', wall: 'è' })
       .house(27, 18, 6, 4, 'à', { door: 3, doorCh: 'í', windows: [1, 5], win: 'é', wall: 'è' })
-      .fill(23, 11, 4, 3, 'ö').put(28, 12, 'ê').many('ĺ', [[13, 9], [30, 9], [13, 16], [30, 16], [18, 21], [25, 21]])
+      .fill(23, 11, 4, 3, 'ö').put(28, 12, 'ê').many('ĺ', [[12, 9], [31, 9], [12, 16], [31, 16], [18, 21], [25, 21]])
       .fill(0, 26, 48, 1, 't').fill(20, 26, 5, 1, 'ü').fill(21, 26, 3, 1, 'ä').put(22, 26, 'ò')
       .fill(21, 27, 3, 2, '=').fill(0, 29, 48, 2, '=')
       .many('F', [[10, 27], [10, 28], [10, 31], [10, 32], [10, 33]])
-      .fill(5, 28, 5, 4, 'ï').put(7, 30, 'î').put(12, 28, 'ô').many('ó', [[19, 24], [16, 7], [28, 7], [12, 24], [28, 24], [40, 14]])
+      .fill(5, 28, 5, 4, 'ï').put(7, 30, 'î').put(12, 28, 'ô').put(20, 27, '$').many('ó', [[12, 7], [32, 7], [12, 24], [32, 24], [40, 14]])
       .fill(21, 31, 3, 3, '=').put(25, 32, '$')
       .fill(45, 0, 3, 34, '~').fill(45, 29, 3, 2, 'b')
-      .many('T', [[1, 2], [4, 1], [7, 4], [20, 1], [23, 2], [36, 2], [40, 4], [43, 1], [1, 9], [43, 11], [1, 17], [5, 20], [2, 23], [8, 24], [37, 19], [41, 22], [43, 17], [36, 24], [15, 33], [28, 33], [36, 32], [42, 33], [1, 32], [2, 28]])
+      .many('T', [[1, 2], [4, 1], [7, 4], [20, 1], [23, 2], [36, 2], [40, 4], [43, 1], [1, 9], [43, 11], [1, 17], [2, 20], [2, 23], [9, 21], [37, 19], [41, 22], [43, 17], [36, 24], [15, 33], [28, 33], [36, 32], [42, 33], [1, 32], [2, 28]])
       .many('t', [[9, 7], [34, 7], [9, 17], [34, 17], [18, 5], [25, 5], [38, 28], [30, 28]])
       .many(',', [[6, 6], [22, 4], [38, 6], [4, 17], [39, 17], [6, 22], [38, 21], [16, 28], [26, 32], [33, 31], [18, 32]])
       .done(),
@@ -1446,16 +1452,16 @@ window.QT_WORLD = (() => {
       '47,30': { to: 'square', x: 2, y: 12, dir: 1, travel: 'You walk back over the river.' },
       '5,13': { to: 'hall', x: 3, y: 7, dir: 3 }, '14,6': { to: 'arena', x: 12, y: 13, dir: 3 },
       '30,6': { to: 'clinic', x: 6, y: 8, dir: 3 }, '14,23': { to: 'labs', x: 9, y: 10, dir: 3 }, '30,23': { to: 'divination', x: 11, y: 10, dir: 3 }, '38,13': { to: 'abjuration', x: 11, y: 11, dir: 3 },
-      ...Object.fromEntries([21, 22, 23].map((x) => [`${x},33`, { to: 'tanners', x: 34, y: 9, dir: 2, travel: 'You walk up the hill.' }])),
+      ...Object.fromEntries([21, 22, 23].map((x) => [`${x},33`, { to: 'tanners', x: 34, y: 10, dir: 2, travel: 'You walk up the hill.' }])),
     },
     signs: {
-      '16,7': 'CONJURATION. There\'s a second door behind this one, and a third behind that. Please shut all three.',
-      '28,7': 'RESTORATION. "Bumps and bruises, ground floor. Surgery, upstairs." Under that: "We don\'t do karma."',
+      '12,7': 'CONJURATION. There\'s a second door behind this one, and a third behind that. Please shut all three.',
+      '32,7': 'RESTORATION. "Bumps and bruises, ground floor. Surgery, upstairs." Under that: "We don\'t do karma."',
       '40,14': 'ABJURATION. "Come in, and shut the door behind you." The step\'s warm. You feel a good deal safer while you\'re standing on it.',
       '12,24': 'TRANSMUTATION. "We helped build the train lines." The rest of the sign keeps turning into a slightly different sign.',
-      '28,24': 'DIVINATION. There\'s a card under the sign: WE KNOW YOU\'RE HERE. COME IN.',
+      '32,24': 'DIVINATION. There\'s a card under the sign: WE KNOW YOU\'RE HERE. COME IN.',
       '25,32': { say: 'THE TANNERS, ON THE HILL. Somebody\'s added: AND THE CAVES, IF YOU MUST.', mark: ['tanners', 'caves'] },
-      '19,24': { say: 'THE COLLEGE OF MAGES. VISITORS: the public reading room is in the long hall. Go in at Evocation, on your left. Kindly keep off the new stone in the lawn.', mark: ['college'] },
+      '20,27': { say: 'THE COLLEGE OF MAGES. VISITORS: the public reading room is in the long hall. Go in at Evocation, on your left. Kindly keep off the new stone in the lawn.', mark: ['college'] },
       '12,28': { say: 'ROAD CLOSED. The Castle is straight ahead. You can\'t go straight ahead.', mark: ['castle'], src: 'Lore/The College of Mages.md' },
     },
     enter: [{ if: (S) => !S.flags.sawQuad, then: [
@@ -1669,7 +1675,7 @@ window.QT_WORLD = (() => {
       .fill(0, 7, 36, 5, ':')
       .house(3, 2, 8, 3, '1', { door: 3, doorCh: 'd', windows: [1, 5, 6] }).house(14, 2, 7, 3, '4', { door: 3, doorCh: 'd', windows: [1, 5] }).house(24, 2, 9, 3, '1', { door: 4, doorCh: 'd', windows: [1, 2, 6, 7] })
       .house(6, 14, 7, 3, '4', { door: 3, doorCh: 'd', windows: [1, 5] }).house(20, 14, 9, 3, '1', { door: 4, doorCh: 'd', windows: [1, 2, 6, 7] })
-      .put(18, 9, 'ჲ').put(29, 8, 'ჲ').many('L', [[5, 8], [15, 11], [25, 8], [32, 11]]).put(12, 7, 'S').put(2, 11, 'S')
+      .put(18, 9, 'ჲ').put(29, 8, 'ჲ').many('L', [[6, 8], [15, 11], [25, 8], [29, 11]]).put(12, 7, 'S').put(2, 12, '$')
       .many('t', [[2, 6], [12, 5], [22, 5], [34, 5], [4, 13], [14, 13], [18, 13], [30, 13]]).many('T', [[1, 1], [12, 1], [22, 1], [34, 2], [3, 16], [16, 17], [32, 16], [1, 20], [15, 20], [30, 20], [34, 19]])
       .many(',', [[2, 4], [13, 3], [33, 4], [2, 14], [17, 15], [31, 18], [10, 20], [24, 20]])
       .done(),
@@ -1679,7 +1685,7 @@ window.QT_WORLD = (() => {
     },
     signs: {
       '12,7': 'THE TANNERS. Under that: "Nobody has tanned any leather here for two hundred years. Kindly do not sniff."',
-      '2,11': { say: 'TO THE CAVES. 311 STEPS. Under that, somebody\'s scratched "319."', mark: ['caves'] },
+      '2,12': { say: 'TO THE CAVES. 311 STEPS. Under that, somebody\'s scratched "319."', mark: ['caves'] },
     },
     bumps: { locked: 'The brass knocker\'s in the shape of a hand. You feel that it doesn\'t want to shake yours. Nobody answers.' },
   };
@@ -1693,7 +1699,7 @@ window.QT_WORLD = (() => {
       .many('T', [[1, 9], [30, 9], [32, 12], [2, 17], [28, 17], [25, 18], [10, 18]]).many('t', [[4, 9], [12, 8], [26, 8], [29, 14], [3, 15], [23, 15], [13, 16]])
       .many(',', [[7, 9], [24, 12], [20, 14], [9, 16], [27, 11], [31, 16], [14, 18]])
       .done(),
-    warps: { '17,7': { to: 'dig', x: 13, y: 14, dir: 3 }, '16,19': { to: 'tanners', x: 1, y: 9, dir: 1, travel: 'You climb back up all the steps. You count 319.' }, '17,19': { to: 'tanners', x: 1, y: 9, dir: 1, travel: 'You climb back up all the steps. You count 319.' }, '18,19': { to: 'tanners', x: 1, y: 9, dir: 1, travel: 'You climb back up all the steps. You count 319.' } },
+    warps: { '17,7': { to: 'dig', x: 13, y: 14, dir: 3 }, '16,19': { to: 'tanners', x: 1, y: 10, dir: 1, travel: 'You climb back up all the steps. You count 319.' }, '17,19': { to: 'tanners', x: 1, y: 10, dir: 1, travel: 'You climb back up all the steps. You count 319.' }, '18,19': { to: 'tanners', x: 1, y: 10, dir: 1, travel: 'You climb back up all the steps. You count 319.' } },
     signs: { '13,10': { say: 'THE UKAVES. PROPERTY OF THE COLLEGE, AS FAR AS THE ROPE GOES. Under that: "We didn\'t choose the name."', mark: ['caves'], src: 'Lore/Places/The UKaves.md' } },
   };
   maps.dig = {
@@ -1719,7 +1725,7 @@ window.QT_WORLD = (() => {
       .dig([[41, 23], [41, 28], [44, 28], [44, 32]], 'ბ').dig([[42, 8], [45, 8], [45, 13]], 'ბ').fill(45, 14, 2, 1, 'ჹ')
       .fill(5, 21, 2, 2, 'დ').many('ტ', [[8, 20], [10, 21], [4, 24], [9, 25], [7, 23]])
       .put(8, 7, 'უ').put(9, 7, 'ფ').put(39, 7, 'ქ').put(40, 21, 'ღ').put(41, 21, 'ყ').many('დ', [[43, 18], [44, 18], [44, 19]])
-      .many('ს', [[5, 10], [13, 8], [36, 10], [42, 6], [37, 23], [19, 5], [29, 28], [10, 30], [23, 28], [33, 24], [26, 18]])
+      .many('ს', [[5, 10], [13, 8], [36, 10], [42, 6], [37, 23], [19, 5], [29, 28], [10, 30], [12, 10], [33, 24], [42, 10]])
       .put(44, 32, 'ჺ').put(45, 32, 'ჺ').faces('გ').done(),
     warps: { '23,33': { to: 'dig', x: 13, y: 1, dir: 0 }, '24,33': { to: 'dig', x: 14, y: 1, dir: 0 }, '44,33': { to: 'sewer', x: 8, y: 20, dir: 3 }, '45,33': { to: 'sewer', x: 8, y: 20, dir: 3 } },
     tread: Object.fromEntries([[32, 21], [33, 21], [32, 22], [33, 22], [31, 21], [31, 22]].map(([x, y]) => [`${x},${y}`, 'hello'])),
@@ -2327,7 +2333,7 @@ window.QT_WORLD = (() => {
         ruby: { src: 'Lore/Factions.md#the-corner-crew', say: ['Ruby keeps a book of what every corner earns. She checks my numbers against it. They\'ve never been different.'] },
         candy: { made: true, say: ['I count the candy. I don\'t eat it. You can\'t do both.'] },
       } },
-    { id: 'blink', map: 'block', x: 20, y: 18, dir: 3, name: 'Blink', faction: 'families',
+    { id: 'blink', map: 'block', x: 21, y: 18, dir: 3, name: 'Blink', faction: 'families',
       look: { size: 's', skin: '#f0c9a8', hair: '#a8452c', top: '#8a4f7a', legs: '#4a3a52', cut: 'tuft' },
       talk: [(S, api) => (S.quests.count === 1 && !S.flags['hand:blink'] ? [
         { say: 'I\'m the lookout. I look at things. I watched that bag from Decimal\'s hand to the end of the street.', made: true },
@@ -2509,7 +2515,7 @@ window.QT_WORLD = (() => {
   /** Hand the sheet over for good. `end` is who has it. */
   const handOver = (end) => ({ do: (S, api) => { S.flags.mapEnd = end; api.setQuest('blank', 2); } });
   const redline2 = [
-    { id: 'mapmaker', map: 'square', x: 21, y: 9, dir: 0, name: 'Assistant mapmaker', faction: 'college',
+    { id: 'mapmaker', map: 'square', x: 22, y: 9, dir: 0, name: 'Assistant mapmaker', faction: 'college',
       look: { size: 'm', skin: '#e2b48e', hair: '#5a4632', top: '#6d7fae', legs: '#3e4560', robe: true, specs: true },
       talk: [(S, api) => {
         const q = S.quests.blank || 0;
@@ -2555,7 +2561,7 @@ window.QT_WORLD = (() => {
       shrug: 'Hold still.', about: { maps: { made: true, say: ['You can\'t do anything with a place until it\'s on a map. Then you can do all sorts.'] } } },
 
     // ------------------------------------------------- the oldest street
-    { id: 'doorman', map: 'oldest', x: 18, y: 7, dir: 0, name: 'Doorman', faction: 'families',
+    { id: 'doorman', map: 'oldest', x: 18, y: 7, dir: 0, still: true, name: 'Doorman', faction: 'families',
       look: { size: 's', skin: '#c08a62', hair: '#2a2024', top: '#2f2b3a', legs: '#2f2b3a', hat: 'cap', hatCol: '#7a2f3c' },
       talk: meet('doorman', [
         { say: 'It\'s Feast Week, so the door\'s open. It\'ll stay open for as long as you\'re polite.', made: true, learn: ['don', 'feast'] },
@@ -3030,7 +3036,7 @@ window.QT_WORLD = (() => {
         families: { src: 'Player Materials/Player Primer.md#names-everyone-knows', say: ['There are five families. You won\'t hear me say so near the Castle.'] },
         candy: { src: 'Lore/Places/The Red Line.md', say: ['Candy was a treat, once. You had it at harvest time.', 'Now look how much of it\'s on the pavement, and tell me it\'s a treat.'] },
       } },
-    { id: 'student', map: 'square', x: 20, y: 9, dir: 0, name: 'College student', faction: 'college',
+    { id: 'student', map: 'square', x: 19, y: 9, dir: 0, name: 'College student', faction: 'college',
       look: { size: 'm', skin: '#f1d2b0', hair: '#e9e2a8', top: '#3b5fa8', legs: '#3b5fa8', robe: true, ears: true },
       talk: meet('student', [
         { say: 'The trains don\'t cancel gravity, whatever you\'ve heard.', learn: ['trains'], src: 'Lore/New Squishnesta.md#the-trains' },
@@ -3048,7 +3054,7 @@ window.QT_WORLD = (() => {
         maps: { src: 'Lore/Places/The Red Line.md', say: ['The College\'s mapmakers did that map. "Complete and correct", they say.', 'The bit in the corner that says "of no interest"? I haven\'t been there either.'], mark: ['redline'] },
         bridge: { src: 'Sessions/Session Six.md', say: ['The bridge came down the same night as the road. I have to walk round by the Tanners to get to a lecture.'] },
       } },
-    { id: 'farmer', map: 'square', x: 26, y: 12, dir: 2, name: 'Homesteader', faction: 'homesteaders',
+    { id: 'farmer', map: 'square', x: 28, y: 11, dir: 2, name: 'Homesteader', faction: 'homesteaders',
       look: { size: 'm', skin: '#d9a273', hair: '#6b4423', top: '#7c9a3d', legs: '#5a4630', hat: 'straw' },
       talk: meet('farmer', [
         { say: 'I\'m up from Squishnestashire with the squash. They load the train cars out there, and they float in here.', learn: ['trains'], src: 'Lore/Places/Squishnestashire.md' },
@@ -3066,7 +3072,7 @@ window.QT_WORLD = (() => {
         geese: { made: true, say: (S) => (S.quests.goose >= 5 ? ['You\'re the one who sorted out that goose? I heard about it from a man who heard it on the squash train.'] : ['Ordinary geese are fine. You mean the ones at the lake? No. Those aren\'t geese, those are weather.']), mark: ['lake'] },
         maps: { made: true, say: ['Your map\'s got the railway on it, and the City. The rest\'s just yellow. I live in the yellow.'] },
       } },
-    { id: 'dwarf', map: 'square', x: 21, y: 15, dir: 3, name: 'Depot hand', faction: 'mechanics',
+    { id: 'dwarf', map: 'square', x: 22, y: 15, dir: 3, name: 'Depot hand', faction: 'mechanics',
       look: { size: 'd', skin: '#d9a273', hair: '#a8562a', top: '#5a6b7c', legs: '#2f3640', beard: '#a8562a', hat: 'cap', hatCol: '#39424e' },
       talk: meet('dwarf', [
         { say: 'A cargo car\'s an open stone basin. It\'s got no roof and no doors. Freight goes in over the side and comes out the same way.', learn: ['trains'], src: 'Lore/New Squishnesta.md#the-trains' },
@@ -3373,7 +3379,7 @@ window.QT_WORLD = (() => {
       } },
 
     // ---------------------------------------------------- Hamlet
-    { id: 'elder', map: 'hamlet', x: 16, y: 8, dir: 0, name: 'Old woman', faction: 'homesteaders', voice: { pace: 0.85, breath: 2 },
+    { id: 'elder', map: 'hamlet', x: 16, y: 7, dir: 0, name: 'Old woman', faction: 'homesteaders', voice: { pace: 0.85, breath: 2 },
       look: { size: 'm', skin: '#e8b48a', hair: '#d9d9e0', top: '#6d597a', legs: '#6d597a', robe: true },
       talk: [(S, api) => {
         const letter = (S.items.oldletters ? [{ who: '', say: 'You give her the letter that was meant for her. She knows the handwriting on the other one, the one that never left the City. It\'s her own.' }, { do: () => { api.take('oldletters'); S.flags.elderLetter = true; } }] : []); // she gets it whoever has the petition
@@ -3454,7 +3460,7 @@ window.QT_WORLD = (() => {
         township: { made: true, say: (S) => (S.quests.petition ? ['I signed something! There was finally something to sign!'] : ['I\'d sign something to get our township back. If there was something to sign.']) },
         petition: { made: true, say: ['I\'m the third name on the petition. I pressed quite hard. You can feel me on the back.'] },
       } },
-    { id: 'child', map: 'hamlet', x: 19, y: 9, dir: 2, name: 'Child', faction: 'homesteaders',
+    { id: 'child', map: 'hamlet', x: 19, y: 10, dir: 2, name: 'Child', faction: 'homesteaders',
       look: { size: 's', skin: '#f1d2b0', hair: '#c99a2e', top: '#7fe0b0', legs: '#355070' },
       talk: meet('child', [
         { say: 'The night the floor broke, there was a man in the tavern in black armour. It was so black it ate the light.', learn: ['armour'], src: 'Sessions/Session Zero.md' },
@@ -3821,7 +3827,7 @@ window.QT_WORLD = (() => {
         seaside: { made: true, say: ['Is the sea bigger than a cabbage field? I bet it isn\'t greener.'] },
         geese: { made: true, say: ['A giant goose flew over last week. I said hello to it. I was under the car at the time.'] },
       } },
-    { id: 'nell', map: 'weststop', x: 12, y: 13, dir: 2, name: 'Nell', faction: 'homesteaders',
+    { id: 'nell', map: 'weststop', x: 12, y: 12, dir: 2, name: 'Nell', faction: 'homesteaders',
       look: { size: 's', skin: '#f1d2b0', hair: '#a8562a', top: '#e07a4a', legs: '#355070' },
       talk: meet('nell', [
         { say: 'Have you ever had an ONION?', made: true },
@@ -3836,7 +3842,7 @@ window.QT_WORLD = (() => {
         party: { made: true, say: ['Is it true that one of those adventurers has squirrels? How many? Do they TALK?'] },
       } },
     // ---------------------------- the fourth stop on the North Line
-    { id: 'onley', map: 'northstop', x: 8, y: 7, dir: 0, name: 'Josper Onley', faction: 'homesteaders',
+    { id: 'onley', map: 'northstop', x: 9, y: 6, dir: 0, name: 'Josper Onley', faction: 'homesteaders',
       look: { size: 's', skin: '#c98d62', hair: '#8c8c96', top: '#8a5a6a', legs: '#4a3626', hat: 'straw', beard: '#8c8c96' },
       talk: [(S, api) => {
         const met = S.flags['met:onley']; S.flags['met:onley'] = true;
@@ -3982,7 +3988,7 @@ window.QT_WORLD = (() => {
         college: { made: true, say: ['In term time this queue goes all the way back to the door. You make friends. I made one. She got to the front.'] },
         tea: { made: true, say: ['I was in the queue for breakfast the day of the poisoning. I was the whole queue. Then I thought I\'d give it a minute.'] },
       } },
-    { id: 'crome', map: 'hall', x: 13, y: 6, dir: 2, name: 'Mr Crome', faction: 'college',
+    { id: 'crome', map: 'hall', x: 12, y: 6, dir: 2, name: 'Mr Crome', faction: 'college',
       look: { size: 'm', skin: '#e8cdb4', hair: '#6a6470', top: '#4c5058', legs: '#3a3c46', specs: true, cut: 'short' },
       talk: [(S, api) => {
         const q = S.quests.pot || 0, n = ['book', 'seen', 'card'].filter((k) => S.flags['pot:' + k]).length;
@@ -5778,7 +5784,7 @@ window.QT_WORLD = (() => {
     piano: same('well', 1), bigrune: same('college', 2),
     hours: ['', (S) => [!(S.flags['saw:blink'] && S.flags['saw:bambi']) && 'bills', !S.flags['saw:mrsmillbank'] && 'manor'], 'depot', ''],
     doors: ['', 'bills', (S) => (fed(S) === 5 ? 'bills' : [['eager', 'polite', 'dark'].some((k) => !S.flags['fed:' + k]) && 'bills', ['pickles', 'grudge'].some((k) => !S.flags['fed:' + k]) && 'well']), ''],
-    blank: ['', (S) => (ready(S) ? 'board' : ['well', 'bills', 'oldest', 'library', 'manor'].filter((k) => !S.marks[k])), ''],
+    blank: ['', (S) => (ready(S) ? 'board' : asked.filter((k) => S.marks[k] !== 'ink' && S.marks[k] !== 'off')), ''],
     bridge: same('depot', 2),
     specs: ['', 'bills', 'ellis', ''],
     count: ['', (S) => (counted(S) === 3 ? 'well' : [!(S.flags['hand:decimal'] && S.flags['hand:blink']) && 'bills', !S.flags['hand:later'] && 'well']), ''],
@@ -6270,7 +6276,7 @@ window.QT_WORLD = (() => {
         caves: { made: true, say: ['Two people came up those steps from the caves, right past my window. She was leading him, and he was GREY. I\'d put the kettle on before I\'d even thought about it. But by the time I got the door open, they\'d gone.'] },
         halfway: { made: true, say: (S) => (S.flags.washEnd === 'down' ? ['Halfway\'s kept every single thing she\'s found. There\'s a glove of mine down there, from when I was nine. She\'d put a LABEL on it.'] : ['I beg your pardon? Halfway to what?']) },
       } },
-    { id: 'buckle', map: 'tanners', x: 27, y: 10, dir: 0, name: 'Mr Buckle', faction: 'merchants', voice: { pace: 0.85, pitch: 0.9, breath: 1.8 },
+    { id: 'buckle', map: 'tanners', x: 27, y: 8, dir: 0, name: 'Mr Buckle', faction: 'merchants', voice: { pace: 0.85, pitch: 0.9, breath: 1.8 },
       look: { size: 'm', skin: '#d8a888', hair: '#e2e2e6', top: '#6a5a4a', legs: '#4a4038', beard: '#e2e2e6', cut: 'bald', hunch: true },
       talk: [(S, api) => {
         const met = S.flags['met:buckle']; S.flags['met:buckle'] = true;

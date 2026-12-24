@@ -335,12 +335,17 @@
     });
   }
 
+  /** The first few steps in from every way out of a map. Nobody stops there. tools/check-paths.mjs says the same of anything that stands still. */
+  const lanes = (m) => (m.lanes = m.lanes || new Set(Object.keys(m.warps || {}).flatMap((k) => {
+    const [x, y] = k.split(',').map(Number), [i, j] = y === 0 ? [0, 1] : x === 0 ? [1, 0] : x === m.w - 1 ? [-1, 0] : y === m.h - 1 ? [0, -1] : [0, 1];
+    return [1, 2, 3, 4, 5].map((n) => `${x + i * n},${y + j * n}`);
+  })));
   /** People turn round and potter about. While somebody is talking (`paused`) they only finish the step they are on. */
   function stroll(dt, paused) {
     const m = cur, people = m.npcs.filter(here);
     const free = (x, y) => {
       const c = cell(m, x, y);
-      return !solid(c) && !c.use && !(m.warps && m.warps[`${x},${y}`]) && !people.some((n) => n.x === x && n.y === y)
+      return !solid(c) && !c.use && !(m.warps && m.warps[`${x},${y}`]) && !lanes(m).has(`${x},${y}`) && !people.some((n) => n.x === x && n.y === y)
         && !(P.x === x && P.y === y) && !(P.moving && P.tx === x && P.ty === y);
     };
     window.QT_LIFE.tick(m, people, performance.now(), dt, { free, player: P, paused });

@@ -169,6 +169,7 @@ and `far` in `places` says how many kilometres off they are.
 
 ```bash
 node Game/tools/check-world.mjs   # exits, signs, people and vault citations
+node Game/tools/check-paths.mjs   # every way out is easy to see, and nothing small stands in the way
 node Game/tools/check-sound.mjs   # every tune adds up, every sound exists
 node Game/tools/check-voice.mjs   # every line can be spoken, in the time there is
 node Game/tools/build-pictures.mjs # share.png and icon.png again, from the drawing code. Needs Chrome
