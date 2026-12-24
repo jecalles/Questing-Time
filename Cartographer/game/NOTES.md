@@ -41,7 +41,8 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
   vault page of its own.
 - The official map, its price, and that what people tell you goes on it a little
   wrong.
-- The exact spot of the last farm.
+- The exact spots of the last farm and the camp. The vault puts both on the road
+  to the Sharp Forest, with the lake a few hours past the farm.
 - Where exactly the party's camp is, how it is laid out, and what the party do
   with their hands while you talk to them. What they say is quoted from the
   logs, or is a drafted line that their players are trying out.

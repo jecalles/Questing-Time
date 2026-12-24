@@ -37,6 +37,10 @@ window.QT_SAVE = (() => {
     // from before you could choose how you look
     s.body = { ...bodyFor(s.race, s.kit || 0), ...s.body }; // the lists have grown since some of them
     for (const [id, f] of Object.entries(W.factions)) if (s.align[id] === undefined) s.align[id] = 1 + (f.kin.includes(s.race) ? 1 : 0);
+    // from before the last farm, the lake and the camp were on the Forest road: you got to them from the City, and not by way of Hamlet
+    const east = ['lastfarm', 'lake', 'camp'], north = ['hamlet', 'squirreltree', 'weststop', 'northstop'];
+    s.walked = [...new Set(s.walked.map((k) => { const [a, b] = k.split('-'), far = [a, b].find((q) => east.includes(q)); return far && [a, b].some((q) => north.includes(q)) ? ['city', far].sort().join('-') : k; }))];
+    if (s.map === 'camp' && s.x > 27) s.x = 27; // the road goes on at that end now
     // the ground may have changed under somebody since
     const row = W.maps[s.map] && W.maps[s.map].rows[s.y], c = row && W.legend[row[s.x]];
     if (!c || (c.solid && !c.unless && !(c.alt || []).some((a) => s.flags[a.flag] && !a.solid))) Object.assign(s, { map: W.start.map, x: W.start.x, y: W.start.y, dir: W.start.dir });

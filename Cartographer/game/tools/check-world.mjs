@@ -108,6 +108,15 @@ for (const [id, p] of Object.entries(W.places)) {
     if (W.npcs.some((n) => n.map === p.go.map && n.x === p.go.x && n.y === p.go.y)) no('place', id, 'arrives on top of somebody');
   }
 }
+// Walk off the left of a map, and you should be going west.
+for (const [id, m] of Object.entries(W.maps)) for (const [k, wp] of Object.entries(m.warps || {})) {
+  const [a, b] = [m, W.maps[wp.to]].map((q) => q.outdoor && (q.place || []).map((r) => W.places[r]).find((r) => r && r.sheet === 'shire')), x = xy(k)[0], side = x === 0 ? -1 : x === m.rows[0].length - 1 ? 1 : 0;
+  if (!a || !b || !side || wp.rail) continue;
+  const [p, q] = [chart.where(a), chart.where(b)], dx = q[0] - p[0];
+  if (Math.abs(dx) > Math.abs(q[1] - p[1]) && Math.sign(dx) !== side) no(id, 'exit at', k, `goes ${side < 0 ? 'west' : 'east'}, and ${wp.to} is the other way`);
+}
+// It is a shire, and there are others (Lore/Map Data.md). Only a logged quote may call it "the Shire".
+text.split('\n').forEach((l, i) => { if (/\bthe shire\b/i.test(l.replace(/quote\('(?:[^'\\]|\\.)*'/g, ''))) no('line', i + 1, 'says "the Shire"'); });
 for (const [id, m] of Object.entries(W.maps)) {
   for (const k of m.place || ['(none)']) if (!W.places[k]) no(id, 'is marked as a place that does not exist:', k);
   if (m.music !== null && !score.tunes[m.music]) no(id, 'has no tune called', m.music);

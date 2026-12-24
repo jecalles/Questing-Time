@@ -74,7 +74,7 @@ window.QT_WORLD = (() => {
   // stranger from Misaligned to Neutral (Mechanics, Racial Identity).
   const factions = {
     homesteaders: { name: 'The Homesteaders', kin: ['human', 'munchkin'],
-      text: 'The farm folk of the Shire and their kin in the City. They want to be left alone.' },
+      text: 'The farm folk of Squishnestashire and their kin in the City. They want to be left alone.' },
     families: { name: 'The Five Families', kin: ['munchkin'],
       text: "Five crime families running the Red Line's underground trade." },
     college: { name: 'The College of Mages', kin: [],
@@ -91,7 +91,7 @@ window.QT_WORLD = (() => {
     stick: { name: 'Walking stick', kind: 'weapon', made: true,
       text: 'A weapon for fighting up close. With it, you don\'t have disadvantage when you swing.' },
     map: { learn: ['maps'], name: 'Official map', kind: 'gear', price: 50, made: true,
-      text: 'The Shire on one side and the City on the other. "Complete and correct." Press M, or the Map button, to open it.' },
+      text: 'Squishnestashire on one side and the City on the other. "Complete and correct." Press M, or the Map button, to open it.' },
     beanbag: { name: 'Old bean bag', kind: 'keep', made: true,
       text: 'Tibb and Orsa gave you this for beating their record on the College quad. It isn\'t good for anything, and you wouldn\'t swap it.' },
     feastspoon: { name: 'Somebody else\'s spoon', kind: 'keep', made: true,
@@ -651,7 +651,7 @@ window.QT_WORLD = (() => {
 
   // The square is laid out for the game. Its bearings follow the vault and
   // the Cartographer: river to the west, the Red Line to the south-east,
-  // the Hamlet road leaving north-west.
+  // the Hamlet road leaving north-west, and the Forest road leaving east.
   maps.square = {
     name: 'New Squishnesta', sub: 'The town square', outdoor: true, fog: 'redline',
     place: ['city', 'board'], music: 'city', amb: 'square',
@@ -660,13 +660,14 @@ window.QT_WORLD = (() => {
       .fill(8, 5, 21, 12, ':')
       .many(',', [[4, 5], [5, 9], [30, 4], [32, 8], [31, 12], [4, 18], [22, 18], [24, 19], [13, 22], [21, 22], [33, 2]])
       .many('T', [[4, 0], [10, 0], [11, 0], [14, 0], [18, 0], [19, 0], [24, 0], [27, 0], [28, 0], [32, 0], [34, 0], [35, 0],
-        [4, 3], [3, 8], [4, 16], [3, 20], [5, 22], [31, 3], [34, 5], [30, 7], [33, 10], [35, 12], [31, 14],
+        [4, 3], [3, 8], [4, 16], [3, 20], [5, 22], [31, 3], [34, 5], [30, 7], [33, 10],
         [3, 23], [9, 23], [14, 23], [22, 23], [24, 22], [23, 20]])
       .many('t', [[9, 3], [10, 4], [21, 3], [30, 10], [32, 13], [11, 17], [14, 17], [19, 17], [22, 17], [6, 16]])
       .fill(0, 1, 3, 1, 'Z').fill(3, 1, 33, 1, 'X')
       .many('Y', [[10, 1], [18, 1], [26, 1], [34, 1]])
       .fill(6, 0, 2, 13, '=').put(6, 1, 'x').put(7, 1, 'x')
       .fill(29, 8, 7, 2, '=').put(31, 10, '$')
+      .fill(29, 12, 7, 2, '=').put(29, 11, '$')
       .fill(3, 12, 3, 1, '=').fill(0, 12, 3, 1, 'b').put(0, 12, 'u')
       .house(12, 2, 8, 3, '1', { door: 3, windows: [1, 5, 6] })
       .house(22, 3, 7, 2, '2', { door: 3, windows: [1, 5] })
@@ -693,6 +694,8 @@ window.QT_WORLD = (() => {
       '0,12': { to: 'quad', x: 44, y: 29, dir: 2, travel: 'You climb down into the stone train car, walk across it, and climb out on the other side. It makes a good bridge.' },
       '35,8': { to: 'station', x: 21, y: 21, dir: 3, travel: 'You go round the back of the store, and up Station Road.' },
       '35,9': { to: 'station', x: 22, y: 21, dir: 3, travel: 'You go round the back of the store, and up Station Road.' },
+      '35,12': { to: 'lastfarm', x: 1, y: 9, dir: 1, travel: 'You take the Forest road out of the City. You walk past one field after another, until there\'s only one farm left.' },
+      '35,13': { to: 'lastfarm', x: 1, y: 10, dir: 1, travel: 'You take the Forest road out of the City. You walk past one field after another, until there\'s only one farm left.' },
       '15,6': { to: 'drum', x: 7, y: 8, dir: 3 },
       '25,6': { to: 'store', x: 5, y: 6, dir: 3 },
       '18,21': { to: 'ellis', x: 5, y: 6, dir: 3 },
@@ -706,6 +709,7 @@ window.QT_WORLD = (() => {
       '27,7': 'GENERAL STORE. A bit of everything.',
       '31,10': { say: 'STATION ROAD. Vegetables keep left.', mark: ['station'] },
       '5,5': { say: "HAMLET. A long day's walk, north-west. Well past the squirrel tree.", mark: ['hamlet', 'squirreltree'] },
+      '29,11': { say: 'THE FOREST ROAD. The last farm, most of a day\'s walk. The Sharp Forest, a great deal further.', mark: ['lastfarm', 'sharp'] },
       '4,11': { say: 'BRIDGE STREET. The Castle. The College of Mages.', mark: ['castle', 'college'] },
     },
     bumps: {
@@ -757,7 +761,7 @@ window.QT_WORLD = (() => {
   };
 
   maps.road = {
-    name: 'The Shire', sub: 'The road to Hamlet', outdoor: true,
+    name: 'Squishnestashire', sub: 'The road to Hamlet', outdoor: true,
     place: ['squirreltree'], music: 'shire', amb: 'fields',
     rows: mk(44, 16, '.')
       .fill(33, 2, 9, 8, 'g').fill(2, 6, 10, 8, 'g').fill(18, 10, 10, 5, 'f').fill(18, 0, 9, 2, 'f')
@@ -785,12 +789,12 @@ window.QT_WORLD = (() => {
   // Session Zero: "a handful of buildings on the corner of a brook, a stone
   // bridge into town", under a shiny mist.
   maps.hamlet = {
-    name: 'Hamlet', sub: 'The only named village in the Shire', outdoor: true, mist: true,
+    name: 'Hamlet', sub: 'The only named village in Squishnestashire', outdoor: true, mist: true,
     place: ['hamlet'], music: 'mist', amb: 'hamlet',
     rows: mk(30, 20, '.')
       .fill(0, 0, 5, 7, 'g')
       .fill(22, 0, 2, 17, '~').fill(0, 15, 24, 2, '~')
-      .fill(22, 8, 2, 2, 'b').fill(24, 8, 6, 2, '=').fill(0, 8, 22, 2, '=')
+      .fill(22, 8, 2, 2, 'b').fill(24, 8, 6, 2, '=').fill(3, 8, 19, 2, '=')
       .house(8, 2, 7, 3, '5', { door: 3, windows: [1, 5] }).put(11, 7, '=').put(12, 7, '$').put(2, 10, '$')
       .house(16, 3, 5, 2, '5', { door: 2, doorCh: 'd', windows: [0, 4] })
       .house(4, 10, 5, 2, '5', { door: 2, doorCh: 'd', windows: [0, 4] })
@@ -799,7 +803,7 @@ window.QT_WORLD = (() => {
         [21, 18], [29, 0], [0, 12], [20, 12]])
       .many('t', [[5, 7], [15, 7], [21, 7], [10, 12], [19, 14], [26, 11], [3, 11]])
       .many(',', [[17, 7], [7, 14], [11, 14], [27, 15], [24, 4], [19, 11]])
-      .many('y', [[5, 3], [5, 5]]).many('F', [[5, 0], [5, 1], [5, 2], [5, 4], [5, 6]])
+      .many('y', [[5, 3], [5, 5]]).many('F', [[5, 0], [5, 1], [5, 2], [5, 4], [5, 6], [2, 8], [2, 9]])
       .done(),
     // Session Zero has only Iter hear it, and Iter is a Drau. That any Drau would is made up.
     enter: [{ if: (S) => S.race === 'drau' && !S.flags.heardLute, then: [
@@ -811,10 +815,8 @@ window.QT_WORLD = (() => {
       '29,8': { to: 'road', x: 1, y: 2, dir: 1, travel: 'You walk the long road back.' },
       '29,9': { to: 'road', x: 1, y: 3, dir: 1, travel: 'You walk the long road back.' },
       '11,6': { to: 'barley', x: 7, y: 8, dir: 3 },
-      '0,8': { to: 'lastfarm', x: 32, y: 9, dir: 2, travel: 'You walk on, to where the farms end.' },
-      '0,9': { to: 'lastfarm', x: 32, y: 10, dir: 2, travel: 'You walk on, to where the farms end.' },
     },
-    signs: { '12,7': 'THE TAVERN. M. Barley, keep.', '2,10': { say: 'THE LAST FARM. There aren\'t any more after it.', mark: ['lastfarm'] } },
+    signs: { '12,7': 'THE TAVERN. M. Barley, keep.', '2,10': 'HAMLET ENDS HERE. The road does, too.' },
     bumps: { locked: 'The door\'s shut.' },
   };
 
@@ -835,10 +837,10 @@ window.QT_WORLD = (() => {
   };
 
   // Session Eleven: "a few hours past the last farm of Squishnestashire, by a
-  // lake". The farm has no name in the vault, so it has none here. The way
-  // there from Hamlet follows the Cartographer's guess at where the lake is.
+  // lake". The farm has no name in the vault, so it has none here. It is
+  // on the road to the Sharp Forest, which leaves the City east-north-east (Lore/Map Data.md).
   maps.lastfarm = {
-    name: 'The Last Farm', sub: 'Where the Shire stops', outdoor: true,
+    name: 'The Last Farm', sub: 'Where the farms stop', outdoor: true,
     place: ['lastfarm'], music: 'edge', amb: 'farm',
     rows: mk(34, 18, '.')
       .fill(0, 9, 34, 2, '=').fill(1, 13, 13, 4, 'f').fill(18, 13, 14, 4, 'g')
@@ -851,12 +853,12 @@ window.QT_WORLD = (() => {
       .many(',', [[8, 7], [14, 7], [20, 11], [5, 11], [28, 12], [26, 2]])
       .done(),
     warps: {
-      '33,9': { to: 'hamlet', x: 1, y: 8, dir: 1, travel: 'You walk back to Hamlet.' },
-      '33,10': { to: 'hamlet', x: 1, y: 9, dir: 1, travel: 'You walk back to Hamlet.' },
-      '0,9': { to: 'lake', x: 34, y: 12, dir: 2, travel: 'You walk for a few hours past the last farm.' },
-      '0,10': { to: 'lake', x: 34, y: 13, dir: 2, travel: 'You walk for a few hours past the last farm.' },
+      '0,9': { to: 'square', x: 34, y: 12, dir: 2, travel: 'You walk back to the City.' },
+      '0,10': { to: 'square', x: 34, y: 13, dir: 2, travel: 'You walk back to the City.' },
+      '33,9': { to: 'lake', x: 1, y: 12, dir: 1, travel: 'You walk for a few hours past the last farm.' },
+      '33,10': { to: 'lake', x: 1, y: 13, dir: 1, travel: 'You walk for a few hours past the last farm.' },
     },
-    signs: { '30,8': 'THE LAST FARM. No salesmen. No army recruiters. No geese.', '3,8': { say: 'THIS WAY TO THE LAKE. If you go past the lake, take care.', mark: ['lake'] } },
+    signs: { '3,8': 'THE LAST FARM. No salesmen. No army recruiters. No geese.', '30,8': { say: 'THIS WAY TO THE LAKE. If you go past the lake, take care.', mark: ['lake'] } },
     bumps: { locked: 'The door\'s barred from the inside. It sounds as if somebody\'s pushed a dresser against it, too.' },
   };
 
@@ -879,17 +881,17 @@ window.QT_WORLD = (() => {
       .many(',', [[14, 10], [22, 10], [31, 11], [20, 15], [26, 18], [8, 16], [8, 11]])
       .done(),
     warps: {
-      '35,12': { to: 'lastfarm', x: 1, y: 9, dir: 1, travel: 'You walk back to the last farm.' },
-      '35,13': { to: 'lastfarm', x: 1, y: 10, dir: 1, travel: 'You walk back to the last farm.' },
-      '0,12': { to: 'camp', x: 28, y: 12, dir: 2, travel: 'You walk on along the road.' },
-      '0,13': { to: 'camp', x: 28, y: 13, dir: 2, travel: 'You walk on along the road.' },
+      '0,12': { to: 'lastfarm', x: 32, y: 9, dir: 2, travel: 'You walk back to the last farm.' },
+      '0,13': { to: 'lastfarm', x: 32, y: 10, dir: 2, travel: 'You walk back to the last farm.' },
+      '35,12': { to: 'camp', x: 1, y: 12, dir: 1, travel: 'You walk on along the road.' },
+      '35,13': { to: 'camp', x: 1, y: 13, dir: 1, travel: 'You walk on along the road.' },
     },
   };
 
   // ---------------------------------------------------------- the railway
   // "The lines run radially out from the City, with little or no connection between villages. That is a design, not an accident."
   // And: "The trains are set up for agriculture and goods, not people." There is a passenger train (Session Four).
-  // The vault calls Hamlet the only named village in the Shire, so the two stops here have no names, and the people in them mind.
+  // The vault calls Hamlet the only named village in Squishnestashire, so the two stops here have no names, and the people in them mind.
   maps.station = {
     name: 'The Train Station', sub: 'Where the lines meet', outdoor: true, weather: false,
     place: ['station'], music: 'rails', amb: 'station',
@@ -1194,7 +1196,7 @@ window.QT_WORLD = (() => {
     name: 'A Camp', sub: 'On the road to the Sharp Forest', outdoor: true, dark: 'You see a fire after dark.', moon: 0, weather: false,
     place: ['camp'], music: 'camp', amb: 'camp',
     rows: mk(30, 19, '.')
-      .fill(2, 12, 28, 2, '=').fill(0, 12, 2, 2, 'U')
+      .fill(0, 12, 28, 2, '=').fill(28, 12, 2, 2, 'U')
       .put(15, 8, 'λ').put(13, 7, 'ι').put(17, 9, 'ι').put(13, 9, 'ι')
       .put(10, 4, 'Λ').put(11, 4, 'δ').put(14, 3, 'Λ').put(15, 3, 'δ').put(18, 4, 'Λ').put(19, 4, 'δ')
       .put(12, 5, 'π').put(21, 5, 'π')
@@ -1206,8 +1208,8 @@ window.QT_WORLD = (() => {
       .many(',', [[9, 8], [11, 11], [19, 11], [22, 7], [16, 5], [8, 14], [17, 15]])
       .done(),
     warps: {
-      '29,12': { to: 'lake', x: 1, y: 12, dir: 1, travel: 'You walk back to the lake.' },
-      '29,13': { to: 'lake', x: 1, y: 13, dir: 1, travel: 'You walk back to the lake.' },
+      '0,12': { to: 'lake', x: 34, y: 12, dir: 2, travel: 'You walk back to the lake.' },
+      '0,13': { to: 'lake', x: 34, y: 13, dir: 2, travel: 'You walk back to the lake.' },
     },
     bumps: { coast: { say: 'The road goes on to the Sharp Forest. That part of the game isn\'t finished yet.', mark: ['sharp'] } },
   };
@@ -1464,18 +1466,19 @@ window.QT_WORLD = (() => {
       text: 'It\'s a landmark on the long walk to Hamlet.', way: 'Take the road out of the top of the square.' },
     hamlet: { sheet: 'shire', name: 'Hamlet', at: 'Hamlet', go: { map: 'hamlet', x: 24, y: 9, dir: 2 }, src: 'Lore/Places/Hamlet.md',
       text: 'Fewer than a hundred people live here, under a shiny mist.', way: 'Take the road out of the top of the square, and keep on past the squirrel tree.' },
-    // "A few hours past the last farm" to the lake (Session Eleven) puts the farm close to Hamlet. The exact spot is made up.
-    lastfarm: { sheet: 'shire', name: 'The last farm', at: [-17500, -18600], go: { map: 'lastfarm', x: 30, y: 9, dir: 2 }, src: 'Sessions/Session Eleven.md',
-      text: 'There aren\'t any more farms after this one.', way: 'Go through Hamlet, and out the far side.' },
-    lake: { sheet: 'shire', name: 'The goose lake', at: 'Giant Geese', go: { map: 'lake', x: 32, y: 12, dir: 2 }, src: 'Sessions/Session Eleven.md',
+    // "Under a day" from the City, and "a few hours" short of the lake, on the road to the Forest (Lore/Map Data.md). The exact spot is made up.
+    lastfarm: { sheet: 'shire', name: 'The last farm', at: [28000, -12110], go: { map: 'lastfarm', x: 3, y: 9, dir: 1 }, src: 'Sessions/Session Eleven.md',
+      text: 'There aren\'t any more farms after this one.', way: 'Take the Forest road, out of the east side of the square. It\'s most of a day\'s walk.' },
+    lake: { sheet: 'shire', name: 'The goose lake', at: 'Giant Geese', go: { map: 'lake', x: 3, y: 12, dir: 1 }, src: 'Sessions/Session Eleven.md',
       text: 'Giant geese nest by the water.', way: 'It\'s a few hours past the last farm.' },
     // Session Eleven gives "at camp", on the road past the lake. The exact spot is made up.
-    camp: { sheet: 'shire', name: 'The party\'s camp', at: [-21050, -26300], go: { map: 'camp', x: 27, y: 12, dir: 2 }, src: 'Sessions/Session Eleven.md',
+    camp: { sheet: 'shire', name: 'The party\'s camp', at: [43310, -18225], go: { map: 'camp', x: 2, y: 12, dir: 1 }, src: 'Sessions/Session Eleven.md',
       text: 'There\'s a fire by the road, with two horses and a goose.', way: 'Go on past the goose lake.' },
-    sharp: { sheet: 'shire', name: 'To the Sharp Forest', at: 'To the Sharp Forest', src: 'Lore/Sharp Forest.md',
-      text: 'The road there goes by the coast, and over the mountains.', way: 'It\'s a long way. That part of the game isn\'t finished yet.' },
+    // `far`: how many kilometres off it is, for somewhere that is not on the sheet. The mark is where the way there leaves it.
+    sharp: { sheet: 'shire', name: 'To the Sharp Forest', at: [50300, -21050], far: 4300, src: 'Lore/Map Data.md',
+      text: 'The road there goes over plains, through scrub and woods, and over the mountains.', way: 'That part of the game isn\'t finished yet.' },
     // `rail`: hours by train. Nobody walks to a place that has it, there or back (Ash, 23 December).
-    seaside: { sheet: 'shire', name: 'Seaside', at: 'Seaside', rail: 9, go: { map: 'seaside', x: 15, y: 19, dir: 3 }, src: 'Sessions/Session Five.md',
+    seaside: { sheet: 'shire', name: 'Seaside', at: [-31000, 32150], far: 320, rail: 9, go: { map: 'seaside', x: 15, y: 19, dir: 3 }, src: 'Sessions/Session Five.md',
       text: 'There\'s a beach here. People save up for the ticket.', way: 'The Seaside train goes there, when it\'s running. Ask at the Station.' },
     // The Cartographer has three candy forests, all guesses. This is the edge of the one the East Line goes by.
     candywood: { sheet: 'shire', name: 'The candy forest', at: [20300, 2400], go: { map: 'candywood', x: 18, y: 2, dir: 0 }, src: 'Lore/Places/Squishnestashire.md',
@@ -1769,11 +1772,11 @@ window.QT_WORLD = (() => {
   const printIt = { label: 'Could you print this?', if: (S) => S.quests.petition === 3, leave: true, then: [
     { who: '', say: 'Errata reads the petition. Errata reads all of the names.' },
     { say: 'Two villages we\'ve never heard of have signed this. And a cat.', made: true },
-    { say: 'People here think the Shire\'s one farmer with a bad attitude. People there think we\'re a heap of sugar with knives. How many copies do you want? Don\'t answer. It\'s a lot.' },
+    { say: 'People here think Squishnestashire\'s one farmer with a bad attitude. People there think we\'re a heap of sugar with knives. How many copies do you want? Don\'t answer. It\'s a lot.' },
     { menu: [
       { label: 'Print it. (Copies go out in the crates)', leave: true, then: [
-        { who: '', say: 'The copies go out hidden in the empty crates on their way back to the Shire. Nobody ever checks an empty crate.', fx: 'press' },
-        petitionEnd('press'), { do: (S, api) => { api.take('petition'); api.setQuest('petition', 4); api.shift('families', 1, 'The Red Line printed Hamlet\'s petition for you.'); api.shift('homesteaders', 1, 'There\'s a copy of the petition in every crate in the Shire.'); } },
+        { who: '', say: 'The copies go out hidden in the empty crates on their way back to Squishnestashire. Nobody ever checks an empty crate.', fx: 'press' },
+        petitionEnd('press'), { do: (S, api) => { api.take('petition'); api.setQuest('petition', 4); api.shift('families', 1, 'The Red Line printed Hamlet\'s petition for you.'); api.shift('homesteaders', 1, 'There\'s a copy of the petition in every crate in Squishnestashire.'); } },
       ] },
       { label: 'Let me think about it.', leave: true, then: [{ say: 'Good. That\'s what the chairs are for.' }] },
     ] },
@@ -2186,7 +2189,7 @@ window.QT_WORLD = (() => {
                 { label: 'Give it to the library. (No pay. They\'ll print it for everyone)', leave: true, then: [
                   { if: () => drawn(S, risky) > 0, then: [{ who: '', say: 'Errata looks at your map, picks up a knife, and very gently scrapes something off. "Not that one," Errata says. "People could get hurt if that\'s on there."' }, { do: () => { for (const id of risky) if (S.marks[id] === 'ink') S.marks[id] = 'off'; } }] },
                   { who: '', say: 'The press starts before you\'ve even let go of the map.', fx: 'press' }, handOver('library'),
-                  { do: () => api.shift('families', 1, 'The library printed your map for everybody in the Red Line.') }, { do: () => api.shift('homesteaders', 1, 'A copy of your map got as far as the Shire.') },
+                  { do: () => api.shift('families', 1, 'The library printed your map for everybody in the Red Line.') }, { do: () => api.shift('homesteaders', 1, 'A copy of your map got as far as Squishnestashire.') },
                 ] },
                 { label: 'I\'m still thinking.', leave: true, then: [{ say: 'Good. That\'s what the chairs are for.' }] },
               ] },
@@ -2452,7 +2455,7 @@ window.QT_WORLD = (() => {
     { id: 'farmer', map: 'square', x: 26, y: 12, dir: 2, name: 'Homesteader', faction: 'homesteaders',
       look: { size: 'm', skin: '#d9a273', hair: '#6b4423', top: '#7c9a3d', legs: '#5a4630', hat: 'straw' },
       talk: meet('farmer', [
-        { say: 'I\'m up from the Shire with the squash. They load the train cars out there, and they float in here.', learn: ['trains'], src: 'Lore/Places/Squishnestashire.md' },
+        { say: 'I\'m up from Squishnestashire with the squash. They load the train cars out there, and they float in here.', learn: ['trains'], src: 'Lore/Places/Squishnestashire.md' },
         { say: 'The trains don\'t stop for us, though. If you want to see your cousin two villages over, you walk. Mostly we want to be left alone.', mark: ['station'] },
       ], { say: 'Want a squash?' }),
       shrug: 'I don\'t know. I grow squash.',
@@ -2679,7 +2682,7 @@ window.QT_WORLD = (() => {
         squirreltree: { made: true, say: ['The squirrel tree\'s a tree, and it\'s got squirrels in it. People come all the way out from the City to be told that.'] },
         hamlet: { src: 'Sessions/Session Zero.md', say: ['Follow the road. When the air gets shiny, you\'re in Hamlet.'], learn: ['mist'] },
         trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['The train goes over my field and never stops. I wave at it, but it\'s full of squash, and squash doesn\'t wave back.'] },
-        party: { src: 'Sessions/Session Eleven.md', say: ['Two horses, a wizard, and somebody the size of a barn came by. They went that way, toward the last farm.'], mark: ['lastfarm'] },
+        party: { src: 'Sessions/Session Eleven.md', say: ['Two horses, a wizard, and somebody the size of a barn? I\'d have noticed. They\'ll have gone out by the Forest road, on the other side of the City.'], mark: ['lastfarm'] },
       } },
 
     // ---------------------------------------------------- Hamlet
@@ -2856,7 +2859,7 @@ window.QT_WORLD = (() => {
         if (q >= 5) {
           const g = S.quests.goose2 || 0;
           if (g === 2) return [
-            ...(S.flags.goose2End === 'woken' ? [{ say: 'I heard that other goose wake up. Everybody heard it wake up. There\'s a man in Hamlet who\'s gone to stay with his sister.', made: true }] : [{ say: 'There are two of those geese out there now. They just flew over, low, round and round. They weren\'t after anything. They were just doing it together.', made: true, mood: 'pleased' }]),
+            ...(S.flags.goose2End === 'woken' ? [{ say: 'I heard that other goose wake up. Everybody heard it wake up. The man on the next farm back has gone to stay with his sister.', made: true }] : [{ say: 'There are two of those geese out there now. They just flew over, low, round and round. They weren\'t after anything. They were just doing it together.', made: true, mood: 'pleased' }]),
             { say: 'I blew the dinner horn for the lads just now, and both geese came. It\'s hours to that lake, and they were here before the lads were.' },
             { say: 'You\'d better have the horn. I\'ll use a bell. Here\'s four silver as well, and be careful where you blow that.' },
             { do: () => { api.earn(400); api.give('horn'); api.setQuest('goose2', 3); } },
@@ -3025,7 +3028,7 @@ window.QT_WORLD = (() => {
         if (S.flags['pet:west']) return [{ say: S.flags.westVote === 'dawn' ? 'You chose dawn, so dawn it is. I ring the bell, and they groan, and they get up. It\'s lovely.' : 'You chose breakfast, so breakfast it is. It turns out they were all awake at dawn anyway. They\'d been lying there, waiting to be cross.', made: true }, askOr([])];
         if (S.quests.petition !== 2) return [...hello, { say: 'There are fourteen houses here, and every vote comes out seven against seven. Old Hob was the fifteenth, and he died.', made: true }, askOr([])];
         if (!S.flags.westWork) return [...hello,
-          { say: 'You\'re from Hamlet? Is that a real place? It\'s on the map, but so\'s the sea.', made: true },
+          { say: 'You\'re from Hamlet? Is that a real place? It\'s on the map, but so\'s Seaside, and I\'ve never met anybody who\'s been there.', made: true },
           { say: 'If you want us to sign that, there\'ll have to be a vote. And it\'ll come out seven against seven. Every vote has, for eleven years, since old Hob died. He was the fifteenth.', learn: ['petition'] },
           { say: 'You could be our fifteenth. You have to live here, or have done a day\'s work here. That\'s the rule. Wat\'s got a train car that needs filling. Go and help him.' }, askOr([])];
         return [
@@ -3787,10 +3790,10 @@ window.QT_WORLD = (() => {
         tiers: [
           [5, 'Something very large lay down under each of these heaps, or was laid there. Then somebody covered it with leaves. It looks almost kind.'],
           [10, 'The air here smells sweet and wrong. Whatever slept here was gassed, but not to kill it.'],
-          [15, 'Two trails lead out of the clearing. One goes west beside a person\'s footprints, keeping pace with them. The other goes round in circles, and then east, toward the last farm.'],
+          [15, 'Two trails lead out of the clearing. One goes east beside a person\'s footprints, keeping pace with them. The other goes round in circles, and then west, toward the last farm.'],
         ] } },
       { if: (S) => !S.flags.heapsSeen, then: [{ who: '', say: 'Whatever\'s under the third heap is still asleep. That\'s a job for another day, and possibly for someone else.' }, { do: (S) => { S.flags.heapsSeen = true; } }] },
-      { who: '', say: 'There are hoof prints on the road. Two horses went on west.', mark: ['camp'], src: 'Sessions/Session Eleven.md' },
+      { who: '', say: 'There are hoof prints on the road. Two horses went on east.', mark: ['camp'], src: 'Sessions/Session Eleven.md' },
   ];
   const uses = {
     beanbag: [bagGame], // joining somebody else who is playing
@@ -4024,7 +4027,7 @@ window.QT_WORLD = (() => {
       { who: '', say: 'Somebody has built this fire to last. Somebody moves over, and there is room.', fx: 'crackle', made: true },
       { menu: [
         { label: 'Sleep here.', leave: true, then: [
-          { do: (S, api) => { api.rest(); return api.travel('lake', 2, 12, 1, 'You sleep warm, and wake mended. In the morning you go back up the road, with the smoke still rising behind you.'); } },
+          { do: (S, api) => { api.rest(); return api.travel('lake', 33, 12, 2, 'You sleep warm, and wake mended. In the morning you go back up the road, with the smoke still rising behind you.'); } },
         ] },
         { label: 'Just sit a while.', leave: true, then: [{ who: '', say: 'The fire crackles. The stars are very bright.', src: 'Sessions/Session Eleven.md' }] },
       ] },
@@ -4220,7 +4223,7 @@ window.QT_WORLD = (() => {
     { id: 'floor', quest: 'floor', mark: ['hamlet'], learn: ['floor'], title: 'FLOOR', from: 'M. Barley, the tavern, Hamlet',
       body: 'Help wanted. There are toadstools coming up through my tavern floor. Not the giant mushroom, I can live with that. Fair pay. No wizards.',
       tag: 'New for the game', note: 'Grown from one line in the vault: "the tavern floor has not recovered."' },
-    { id: 'goose', quest: 'goose', mark: ['lastfarm', 'hamlet'], learn: ['geese'], title: 'GOOSE', from: 'The last farm, past Hamlet',
+    { id: 'goose', quest: 'goose', mark: ['lastfarm'], learn: ['geese'], title: 'GOOSE', from: 'The last farm, on the Forest road',
       body: 'There\'s a goose sitting on my hay. It isn\'t a normal goose. Fair pay to whoever takes it away. Don\'t wear white.',
       tag: 'New for the game', note: 'Grown from Session Eleven: three geese were laid under leaves in a clearing, and one of them went on with the party.' },
     { id: 'rope', quest: 'rope', mark: ['college', 'caves'], learn: ['dig'], title: 'A STEADY HAND', from: 'Lartha, front desk, Divination, the College',
@@ -4236,7 +4239,7 @@ window.QT_WORLD = (() => {
       body: 'Wanted, somebody to draw the Red Line for the City map, which at present says it\'s of no interest. Must own boots. Please be discreet when asking questions, but not when drawing.',
       tag: 'New for the game', note: 'It\'s canon that the official map has nothing there. The job, the people who want the map, and all four endings are made up. They stay inside the game unless John wants them.' },
     { id: 'maps', title: 'MAPS', from: 'The General Store, on this square',
-      body: 'The Shire on one side and the City on the other, by the College\'s own mapmakers. Complete and correct. Fifty copper.',
+      body: 'Squishnestashire on one side and the City on the other, by the College\'s own mapmakers. Complete and correct. Fifty copper.',
       tag: 'New for the game', note: 'It\'s canon that official maps leave out the Red Line. The shop, the price and the boast are made up.' },
     { id: 'road', title: 'NOTICE', from: 'By order of the City',
       body: 'The road between the College and the Castle is closed until further notice. So is the bridge over the Brightwater.',
@@ -4255,7 +4258,7 @@ window.QT_WORLD = (() => {
       tag: 'New for the game', note: 'It\'s canon that Hamlet was a township and was dissolved, that it\'s the only village with a name, and that the lines were laid so villages can\'t meet. The petition, the two stops and everybody in them are made up. However it ends, Hamlet isn\'t a township again: that would be John\'s to say.' },
     { id: 'nets', quest: 'nets', mark: ['seaside', 'station'], learn: ['nets'], title: 'ANOTHER PAIR OF HANDS', from: 'H. Brack, the quay, Seaside',
       body: 'There\'s something big stuck in our net, and the train can\'t run until it\'s out. We need help for a day. You\'ll get wet, and it\'ll look at you. Ask the railway if they\'re sending anybody.',
-      tag: 'New for the game', note: 'Seaside, its beach, its one passenger train and the sand are canon. So is "minor fishing and whaling off the northern coast". Everybody there, and what\'s in the nets, are made up. Lugg\'s missing barrel doesn\'t add up, and the game doesn\'t know the answer.' },
+      tag: 'New for the game', note: 'Seaside, its beach, its one passenger train and the sand are canon. So is "minor fishing and whaling off the southwest coast". Everybody there, and what\'s in the nets, are made up. Lugg\'s missing barrel doesn\'t add up, and the game doesn\'t know the answer.' },
     { id: 'pin', title: 'YOUR FLYER HERE', from: 'The custom',
       body: 'Anyone can pin up a flyer. You don\'t need an introduction. If you take one, the job\'s yours.',
       tag: 'How the game grows', note: 'New jobs arrive as flyers. This one is waiting for the next.' },
@@ -4296,7 +4299,7 @@ window.QT_WORLD = (() => {
       'Matthew Barley of Hamlet wants help with his tavern floor. Hamlet is a long day\'s walk north-west.',
       'Clear the toadstools from round the hole in the Hamlet tavern. You can fight them, or talk them into leaving.',
       'The toadstools are gone. Go and tell Matthew Barley.',
-      'Done. You\'ve been paid, and people in the Shire think better of you.',
+      'Done. You\'ve been paid, and people in Squishnestashire think better of you.',
     ] },
     doors: { name: 'Open doors', stages: [
       '',
@@ -4367,14 +4370,14 @@ window.QT_WORLD = (() => {
     washed: { name: 'What the sewer took', stages: [
       '',
       'Tuck Welt has lost something green down a drain in the Tanners. Ask him about it. The Tanners is up the hill from the College.',
-      'Tuck\'s tortoise, Admiral, was washed down the drain. His mother says it\'s gone to live in the Shire. Tuck doesn\'t believe her. Climb down the grate in the middle of the street, and look for him.',
+      'Tuck\'s tortoise, Admiral, was washed down the drain. His mother says it\'s gone to live in Squishnestashire. Tuck doesn\'t believe her. Climb down the grate in the middle of the street, and look for him.',
       'Admiral\'s alive. He\'s asleep in a box of straw, by Halfway\'s stove, and he mustn\'t be woken until spring. Talk to Halfway, and decide what\'s best for him.',
       'Go back up to the Tanners, and tell Tuck.',
       'Done. He paid you four copper, and a button.',
     ] },
     goose: { name: 'A goose on the hay', stages: [
       '',
-      'A farmer at the last farm wants a goose taken away. Take the road on past Hamlet.',
+      'A farmer at the last farm wants a goose taken away. Take the Forest road, out of the east side of the square.',
       'A giant goose thinks a hayrick is its egg. Go up to the lake to find out what happened to it, or deal with it here.',
       'The goose\'s real egg is in a nest at the lake, going cold. Get the goose home to it.',
       'The goose is off the hayrick. Go and tell the farmer.',
@@ -4739,7 +4742,7 @@ window.QT_WORLD = (() => {
         return [...hello, { menu: [
           { label: 'Who\'s Admiral?', if: () => q < 2, leave: true, then: [
             { say: 'He\'s my tortoise. He\'s older than Grandad. He was on his boat, in the gutter, and it was raining, and then it was raining MORE.', made: true },
-            { say: 'Mum says he\'s gone to live in the Shire, on a farm. But I saw him go. He went DOWN.' },
+            { say: 'Mum says he\'s gone to live in Squishnestashire, on a farm. But I saw him go. He went DOWN.' },
             { say: 'You could go down and look for him. You\'re big. You\'ve got hands that can hold a whole tortoise.' },
             { do: () => api.setQuest('washed', 2) },
           ] },
@@ -4768,7 +4771,7 @@ window.QT_WORLD = (() => {
       ], (S, api) => [{ say: S.quests.washed >= 5 ? ({ up: 'I\'ve been told not to use my own stove, in case I wake the tortoise.', ticket: 'I\'ve told Tuck that spring\'s a long way off. He says it\'s ninety-one tooth-cleanings.', down: 'I\'m making a cushion for Halfway\'s chair. It has to be a dark colour, because of where it\'s going.' })[S.flags.washEnd] : api.night() ? 'I\'ve had to put Tuck to bed twice. He keeps going to the window to wave at the drain.' : 'Tuck\'s still at that grate. I can see him from the window. I can see him from all of the windows.', made: true }], [
         { label: 'Your boy\'s asked me to find his tortoise.', if: (S) => S.flags['met:tuck'] && (S.quests.washed || 0) < 3, leave: true, then: [
           { say: 'Oh, he hasn\'t.', made: true }, { say: 'It went down the drain in October, in all that rain. I heard it go. It went round twice, and then it went.' },
-          { say: 'I told Tuck it had gone to live in the Shire. It\'s what my mother told me, about a horse.' },
+          { say: 'I told Tuck it had gone to live in Squishnestashire. It\'s what my mother told me, about a horse.' },
           { say: 'If you do go down there, and you find it... find the shell, I mean. Would you tell him you saw it in a field?' },
           { do: (S, api) => { if ((S.quests.washed || 0) < 2) api.setQuest('washed', 2); } },
         ] },
@@ -5103,7 +5106,7 @@ window.QT_WORLD = (() => {
     mistfarmer: { rain: 'The rain comes down shiny, here. I\'ve stopped looking.', storm: 'You can\'t see a storm coming through the mist. You just get it.', wind: 'Look at that. The wind blows right through the mist, and the mist stays where it is.', snow: 'It\'s white snow on shiny mist. I\'ve been walking with my hands out in front.' },
     child: { rain: 'I\'m a fish.', storm: 'That bang was the BIGGEST one.', wind: 'If I jump, the wind takes me further. Watch. Did you see? Watch.', snow: 'I ATE some snow.' },
     barley: { rain: 'The rain\'s on the roof, and it isn\'t on me. That\'s all I ask of a roof.', storm: 'I\'ve counted the leaks, and I\'ve counted the buckets. I\'m one bucket short.', wind: 'If the wind has the sign down, it has it down. I know what it says.', snow: 'Snow makes the tavern look closed. I\'ve been out twice, to stand there looking open.' },
-    lastfarmer: { rain: 'After our farm, the rain\'s got nothing left to fall on.', storm: 'That storm comes in off the empty side. We get it first.', wind: 'There\'s nothing between here and the coast to stop the wind. There\'s me.', snow: 'You can\'t see where the farm stops, under the snow. It\'s never looked so big.' },
+    lastfarmer: { rain: 'After our farm, the rain\'s got nothing left to fall on.', storm: 'That storm comes in off the empty side. We get it first.', wind: 'There\'s nothing between here and the mountains to stop the wind. There\'s me.', snow: 'You can\'t see where the farm stops, under the snow. It\'s never looked so big.' },
     bambi: { rain: 'The bread comes out soft on a wet day. People say they like it. They\'re being kind.', storm: 'Come under the awning, out of the storm. It\'s mostly holes, but it\'s an awning.', wind: 'The wind\'s put flour in everybody\'s hair. I\'m so sorry.', snow: 'Snow looks just like flour, and now I don\'t know which one I\'m sweeping.' },
     kathy: { rain: 'The rain\'s put that candle out four times. I\'ve lit it five.', storm: 'Now there\'s a storm, they all want candles. On a clear day, nobody does.', wind: 'Don\'t say it. I know. I sell candles, and it\'s windy.', snow: 'Snow\'s the best weather there is for a window with one candle in it. I sell the candle.' },
     decimal: { rain: 'Forty-one puddles on this street. I\'ve been here a while.', storm: 'I counted six between the flash and the bang. Now it\'s five.', wind: 'I\'d got the money in a neat pile, until the wind.', snow: 'I got to nine hundred snowflakes, and then they all touched.' },

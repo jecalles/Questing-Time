@@ -149,7 +149,11 @@ node game/tools/build-atlas.mjs
 ```
 
 A place goes on the player's map through `places` in `world.js`, by its name on
-the Cartographer's map. Anything the Cartographer marks secret is left out.
+the Cartographer's map. Anything the Cartographer marks secret is left out. The
+country side covers the same ground as the Cartographer's own sheet, so if that
+frame changes, change the numbers in `build-atlas.mjs`. The Sharp Forest and
+Seaside are off the edge: their marks sit where the way there leaves the sheet,
+and `far` in `places` says how many kilometres off they are.
 
 ## Checking a change
 

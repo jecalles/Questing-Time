@@ -136,7 +136,7 @@ window.QT_SCORE = (() => {
         A4 - C5 - E5 - | G5 - - - E5 - | D5 - B4 - G4 - | A4 - - - - . |
         F5 - E5 - C5 - | E5 - - - G4 - | F4 - A4 - D5 - | B4 - G#4 - E4 - |
         A4 - C5 - E5 - | D5 - G5 - D5 - | C5 - A4 - C5 - | A4 - - - - .` } },
-    camp: { level: 0.75, name: 'Farthest from the Shire', per: 6, speed: 2.1, rest: 90, chords: 'D G D A Bm G Em A G D Bm A G D A D', comp: 'roll', compWith: 'pluck', compV: 0.2,
+    camp: { level: 0.75, name: 'Farthest from Squishnestashire', per: 6, speed: 2.1, rest: 90, chords: 'D G D A Bm G Em A G D Bm A G D A D', comp: 'roll', compWith: 'pluck', compV: 0.2,
       lead: { with: 'flute', v: 0.36, notes: `F#5 - - D5 - A4 | B4 - - D5 - - | F#5 - E5 D5 - - | E5 - - - . . |
         D5 - - B4 - F#4 | G4 - B4 D5 - - | E5 - G5 F#5 - E5 | A4 - - - . . |
         B4 - D5 G5 - - | F#5 - - D5 - - | D5 - C#5 B4 - - | A4 - - - . . |

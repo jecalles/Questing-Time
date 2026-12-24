@@ -1235,12 +1235,12 @@
     return out;
   }
   /** Where a mark sits on its sheet, in metres. Pencil is a little out. */
-  const markAt = (id) => (S.marks[id] === 'pencil' && W.places[id].sheet === 'shire' ? CHART.pencilled(id, at(id)) : at(id));
+  const markAt = (id) => (S.marks[id] === 'pencil' && W.places[id].sheet === 'shire' && !W.places[id].far ? CHART.pencilled(id, at(id)) : at(id));
   function openSheet(sheet) {
     const { w, h: hh } = CHART.size(sheet), c = document.createElement('canvas');
     c.width = w; c.height = hh;
     const g = c.getContext('2d'), img = g.createImageData(w, hh);
-    // Only the Shire fills in as you walk it. What the City sheet leaves out, the Red Line, has to be drawn by hand.
+    // Only Squishnestashire fills in as you walk it. What the City sheet leaves out, the Red Line, has to be drawn by hand.
     CHART.paint(sheet, img.data, {
       near: Object.keys(S.marks).filter((id) => S.marks[id] === 'ink' && W.places[id].sheet === sheet && (sheet === 'shire' || W.places[id].survey)).map((id) => [at(id), sheet === 'shire' ? NEAR : BLOCK]),
       along: S.walked.concat(S.rode || []).map((k) => k.split('-')).filter(([a, b]) => W.places[a] && W.places[b] && (W.places[a].sheet === sheet || W.places[b].sheet === sheet && sheet === 'shire')).map(([a, b]) => [at(a), at(b), BESIDE]),
@@ -1308,7 +1308,7 @@
         const rows = [...chart.ids.filter((id) => jobsAt(id).length).map(row),
           ...over.map((id) => h('button', { type: 'button', class: S.marks[id], onclick: () => { SND.fx('paper'); openSheet(W.places[id].sheet); detail(id); } }, W.places[id].name, h('small', { text: 'On the other side of the map' }), jobsAt(id).map((t) => h('small', { class: 'lead', text: t })))),
           ...chart.ids.filter((id) => !jobsAt(id).length).map(row)];
-        el.replaceChildren(topbar(sheet === 'shire' ? 'The Shire' : 'The City', done), h('p', { class: 'small', text: `${today()}. Places in ink are where you've been. Places in pencil are only what you've been told.${chart.jobs.length ? ' A pink flag is where a job goes next.' : ''}` }),
+        el.replaceChildren(topbar(sheet === 'shire' ? 'Squishnestashire' : 'The City', done), h('p', { class: 'small', text: `${today()}. Places in ink are where you've been. Places in pencil are only what you've been told.${chart.jobs.length ? ' A pink flag is where a job goes next.' : ''}` }),
           h('div', { class: 'marks' }, rows), h('div', { class: 'acts' },
             h('button', { type: 'button', class: 'quiet', text: 'Turn it over', onclick: () => { SND.fx('paper'); list(sheet === 'shire' ? 'city' : 'shire'); } })));
         onClose(() => done());
@@ -1318,14 +1318,17 @@
         const p = W.places[id], sure = S.marks[id] === 'ink', here = cur.place.includes(id), km = CHART.km(at(cur.place.find((k) => W.places[k].sheet === p.sheet) || cur.place[0]), at(id)), need = CHART.hours(km);
         SND.fx('pick'); aim(id);
         const lines = [p.text];
+        const far = p.far ? `It's about ${p.far.toLocaleString('en-GB')} km from the City, off the edge of this map.` : '';
         const byRail = !here && (p.rail || W.places[cur.place[0]].rail); // too far to walk, there or back
+        if (far) lines.push(far);
         if (here) lines.push('You are here.');
         else if (byRail) lines.push(`It's too far to walk. The train takes ${CHART.spell(byRail)}.`);
+        else if (far) lines.push('Nobody\'s told you how long it takes to walk.');
         else if (km < 1) lines.push('A few minutes from here.');
         else lines.push(`${sure ? '' : 'Something like '}${sure ? km.toFixed(1) : Math.round(km)} km. On foot, ${CHART.spell(need)}.`);
         const can = sure && !here && !byRail && p.go && cur.outdoor;
         if (can && km >= 1) { const w = CHART.walk(S.clock, need); lines.push(`If you set out now, you'll be there on day ${CHART.dayOf(w.clock)}, ${CHART.partOf(w.clock)}.`); }
-        if (!sure) lines.push(`${p.sheet === 'shire' ? 'You\'ve only been told about it, so it may not be quite here. ' : ''}${p.way || ''}`);
+        if (!sure) lines.push(`${p.sheet === 'shire' && !far ? 'You\'ve only been told about it, so it may not be quite here. ' : ''}${p.way || ''}`);
         if (sure && !here && !byRail && !cur.outdoor) lines.push('You\'ll have to go outside before you can set off.');
         const jobs = chart.jobs.filter((j) => j.place === id).map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), W.quests[j.job].stages[S.quests[j.job]]));
         const inCity = id === 'city' ? chart.jobs.filter((j) => W.places[j.place].sheet === 'city').map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), `${W.places[j.place].name}, on the other side of the map.`)) : [];

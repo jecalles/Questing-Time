@@ -3,8 +3,8 @@
  * No page and no game state in here, so tools/check-world.mjs can run it too.
  *
  * A place is blank until somebody mentions it, in pencil until you have stood
- * there, and in ink after that. The official sheet comes with the sea, the
- * rivers, the mountains, the railway and the City printed on it. Everything
+ * there, and in ink after that. The official sheet comes with the
+ * rivers, the railway and the City printed on it. Everything
  * else shows once you have been near it.
  */
 window.QT_CHART = (() => {

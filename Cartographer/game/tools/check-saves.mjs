@@ -34,6 +34,10 @@ for (const f of files) {
   for (const k of ['flags', 'quests', 'items']) if (JSON.stringify(s[k]) !== JSON.stringify(old[k])) no(f, `came back with different ${k}`);
   if (s.body.cloth !== old.kit) no(f, 'came back in different clothes');
   if (!stands(s)) no(f, 'is standing on something solid');
+  for (const k of s.walked) { // you get to the last farm, the lake and the camp from the City, whatever the save says
+    const [a, b] = k.split('-'), east = ['lastfarm', 'lake', 'camp'], north = ['hamlet', 'squirreltree', 'weststop', 'northstop'];
+    if ((east.includes(a) && north.includes(b)) || (east.includes(b) && north.includes(a))) no(f, 'still has a road that has moved:', k);
+  }
   const twice = JSON.stringify(s); if (JSON.stringify(K.fill(W, copy(s), bodyFor)) !== twice) no(f, 'changes again when it is loaded a second time');
   console.log(`  ${f.padEnd(24)} ${s.name}, day ${1 + Math.floor(s.clock / 24)}, ${W.maps[s.map].name}`);
 }

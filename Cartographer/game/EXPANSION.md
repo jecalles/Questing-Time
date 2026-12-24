@@ -10,13 +10,13 @@ game, and is the GM's to keep, rewrite or strike. Lines of dialogue are drafts.
 ## The short version
 
 - The party has left the City for the Sharp Forest. That leaves the City, the
-  College and the Shire free for a player who cleans up behind them, and can
+  College and Squishnestashire free for a player who cleans up behind them, and can
   catch them up.
 - The spine is **a map you fill in yourself**. The official one leaves the Red
   Line blank, because official cartographers do not map it
   ([The Red Line](../../Lore/Places/The%20Red%20Line.md)). Filling in that
   blank is the main job, and who gets to see it is the main choice.
-- Four chapters: the Red Line, the College, the Shire by rail, and under the
+- Four chapters: the Red Line, the College, Squishnestashire by rail, and under the
   City. Fourteen jobs. All but one, the arena, can be finished without a fight.
 - The party is out there too, where the last session left them, and you can
   talk to them.
@@ -47,16 +47,17 @@ The Cartographer's positions are in metres, so journeys have real lengths:
 | Trip | Straight line | On foot |
 |---|---|---|
 | City to the squirrel tree | 3.4 km | Under an hour |
-| Hamlet to the geese's lake | 11.6 km | A few hours |
-| City to Hamlet | 24 km | A long day (canon) |
-| City to Seaside | 34 km on the drawn map | Nobody walks it. A day by train |
+| City to Hamlet | 27 km | A long day (canon) |
+| City to the last farm, on the Forest road | 31 km | Most of a day. The spot is made up |
+| The last farm to the geese's lake | 11 km | A few hours (canon) |
+| City to Seaside | 320 km | Nobody walks it. A day by train |
+| City to the Sharp Forest | 4,300 km | Not in the game yet |
 
 Rail is fast but only runs in and out of the City. Canon says the lines are
 spokes, laid so that villages cannot organise
 ([Geography](../../Lore/Questing%20Time!%20Geography.md)). The player would
-feel that. On the Cartographer's sheet, Little Mill and Bellthorpe are 2.6 km
-apart on foot and about 12 km apart by train, through the City. (Both names
-are the Cartographer's inventions.)
+feel that. Two villages a short walk apart are a long way from each other by
+train, through the City.
 
 ### 3. Streets that match the map
 
@@ -80,9 +81,17 @@ each mark is worth something to somebody, and a risk to somebody else. See
 - The export already marks each feature canon or not. The game keeps that
   mark, so invented villages show as invented.
 - The game draws the map in its own pixel style. The painted sheets are too
-  heavy to be the working map (one is about 1 MB even when shrunk), and the
-  ones on disk are from 10 December, before the Sharp Forest moved. A fresh
-  one would make a good title screen or a poster on a wall.
+  heavy to be the working map (one is about 1 MB even when shrunk). One would
+  make a good poster on a wall.
+
+**Redrawn (24 December):** the country side follows [Map Data](../../Lore/Map%20Data.md)
+and the Cartographer's sheet that was drawn to it. The last farm, the lake and
+the party's camp moved from beyond Hamlet to the Forest road, which leaves the
+City to the east. Seaside is off the sheet to the south-west and the Forest off it
+to the east, so each has a mark where the way there leaves the paper. Everybody
+says "Squishnestashire" in full, except Pudge, whose "Squishnestashire" is in the log.
+Ash kept the mountains and the sea on the title screen. They aren't canon, and
+they look good.
 
 **Decided (Ash, 23 December):** the map is the spine. 1 and 2 are built. 3 is
 for the Red Line only, to see if it saves work. 4 comes with the Red Line's
@@ -142,7 +151,7 @@ then Sound. Nothing in the game is told by sound alone.
 **Built:**
 
 - **Seventeen tunes:** the table's own theme tune for the title, note for note
-  from `Questing_Time_Theme.mid`; a waltz for the City, a jig for the taverns, and one each for the Shire, Hamlet's mist, the last farm
+  from `Questing_Time_Theme.mid`; a waltz for the City, a jig for the taverns, and one each for Squishnestashire, Hamlet's mist, the last farm
   and lake, and fights. The camp has a quiet one, and the Red Line has five: the
   City's waltz with a wrong note in it, Bill's block, the oldest street, the
   manor and the depot. The College is thin and echoing, and the Station has a
@@ -229,12 +238,12 @@ The semester is over and the halls are quiet.
 | **The invisible dragon** | Eustace, over Muriel's objections | He says the crate holds one. She says it is empty. Settle it |
 | **Bouts** | Fillibus | The Conjuration arena needs someone to stand against conjured elementals. Repeatable fights, each with one new rule |
 
-## Chapter three: the Shire by rail
+## Chapter three: Squishnestashire by rail
 
 **Places.** The train station, two villages on different lines, a candy forest,
 and Seaside with its harbour and beach. *Canon:* the station, the forests, and
 Seaside. *Made up:* the villages. They have no names in the game, only a line and
-a stop, because canon calls Hamlet the only named village in the Shire. That
+a stop, because canon calls Hamlet the only named village in Squishnestashire. That
 turned out to be the better joke, and it gives them something to want.
 
 **Riding.** The lines carry vegetables. A stranger can go out in an empty car
@@ -249,9 +258,9 @@ find out what is holding it.
 | **The other goose** *(built)* | The last farmer | One goose is still asleep under the leaves at the lake. Wake it, gently. If the first one likes you, it will help, and you will have to sit on its egg |
 | **A day at Seaside** *(built)* | A fishing crew | They are short a hand. Something large is in the nets, and the nets are tied to the railway. Four endings, and one of them needs the geese |
 
-The petition is the Shire's answer to the Red Line map: in both, you connect
+The petition is Squishnestashire's answer to the Red Line map: in both, you connect
 people whom somebody took care to keep apart. *Canon:* the Homesteaders are
-slow to rouse and fearsome when they are, and Red Line and Shire Munchkins no
+slow to rouse and fearsome when they are, and Red Line and country Munchkins no
 longer agree on much.
 
 ## Chapter four: under the City
@@ -724,7 +733,7 @@ Each step can be played when it is done.
    endings), "The pot", "The invisible dragon" (three endings) and "Bouts" (four
    fights, each with a rule of its own). Abjuration, Divination and the way on to
    the Castle are shut.
-7. **The Shire by rail.** *Built.* The Train Station, a stop at the end of the
+7. **Squishnestashire by rail.** *Built.* The Train Station, a stop at the end of the
    West Line and one on the North, the candy forest and Seaside, and riding in the
    empties. The jobs are "Hamlet wants its name back" (three endings), "Sour
    first, then sweet" (the game does not say who buys the mushrooms, because at
