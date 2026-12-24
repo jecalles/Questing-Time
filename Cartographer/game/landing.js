@@ -356,12 +356,11 @@ window.QT_LANDING = (() => {
   const LEATHER = T4('#8a5f3c'), STEEL = ['#4a4a66', '#74768f', '#a3a6b8', '#d6d8e0'], NIGHT = ['#1a1524', '#2b2539', '#463d5e', '#71668f'];
 
   const DRAWN = {
-    /** Pudge, sitting on a log and facing us, with the bone over his knees. f is what his free hand is doing times 8, and where he is looking.
+    /** Pudge, cross-legged on the grass and facing us, with the bone over his knees. f is what his free hand is doing times 8, and where he is looking.
         The hand: 0 on the bone, 1 down at the woodpile, 2 with a log in it, 3 having let go of the log. Looking: 0 at us, 1 blinking, 2 right, 3 left, 4 up at the squirrel. */
     pudge(g, f) {
       const K = T4('#c99a78'), H = T4('#4a3428'), L = T4('#5b4436'), B = T4('#5a3a34'), hand = f >> 3, look = f & 7;
-      limb(g, 17, 66, 56, 66, 9, 9, TRUNK, -0.2); ell(g, 14, 66, 3, 4.6, ['#a87850', '#c8966a', '#d8a878', '#ecc89a'], 0.2); R(g, 13, 65, 2, 2, '#a87850'); // what he is sitting on
-      g.save(); g.translate(0, 11);
+      g.save(); g.translate(0, 15);
       const bound = (x, y) => { dots(g, [[x, y, 6, 4]], '#f6efe0'); dots(g, [[x, y + 3, 6, 1]], '#d2c4c0'); dots(g, [[x + 1, y - 1, 2, 1], [x + 4, y + 4, 2, 1]], PAL.leaf[3]); }; // leaves, and a clean strip over them
       cloth(g, [[27, 24, 48], [30, 19, 53], [38, 20, 52], [50, 23, 49], [54, 23, 49]], LEATHER);
       for (const y of [35, 42]) for (let x = 21; x < 51; x++) R(g, x, y + ((x - 36) ** 2 > 120 ? -1 : 0), 1, 1, LEATHER[1]);
@@ -375,8 +374,9 @@ window.QT_LANDING = (() => {
       };
       const fist = (x, y) => { ell(g, x, y, 4.3, 3.8, K, 0.4); dots(g, [[x - 4, y - 1, 4, 1], [x - 4, y + 1, 4, 1]], K[1]); dots(g, [[x - 3, y - 3, 3, 1]], K[3]); };
       const pads = () => { ell(g, 21, 30, 5, 3.6, LEATHER, 0.4); ell(g, 51, 30, 5, 3.6, LEATHER); };
-      const Q = T4('#86735c'); limb(g, 33, 52, 23, 50, 9, 9, Q, 0.2); limb(g, 23, 50, 22, 57, 8, 7, Q, 0.1); limb(g, 39, 52, 49, 50, 9, 9, Q, -0.1); limb(g, 49, 50, 50, 57, 8, 7, Q, -0.4); ell(g, 23, 49, 4, 3.4, Q, 0.8); ell(g, 49, 49, 4, 3.4, Q, 0.4); // knees
-      for (const [x, k] of [[16, 1], [45, 0]]) { R(g, x + 1, 56, 9, 7, B[1]); R(g, x + 1, 55, 9, 2, '#b08a62'); R(g, x + 1, 55, 6, 1, '#d8b98a'); R(g, x + 1, 58, 4, 3, B[2 + k]); R(g, x, 60, 11, 3, B[1 + k]); R(g, x, 60, 8, 1, B[2 + k]); R(g, x, 62, 11, 1, '#2e1f26'); }
+      const Q = T4('#86735c'), boot = (x, y, way, k) => { const X = (i, w) => (way > 0 ? x + i : x - i - w + 1); R(g, X(-1, 12), y - 1, 12, 7, '#2e1f26'); R(g, X(0, 3), y, 3, 5, '#b08a62'); R(g, X(0, 3), y, 3, 1, '#d8b98a'); R(g, X(3, 6), y, 6, 5, B[1 + k]); R(g, X(3, 6), y, 6, 1, B[2 + k]); R(g, X(9, 2), y + 1, 2, 4, B[1 + k]); R(g, X(9, 2), y + 1, 2, 1, B[2 + k]); g.clearRect(X(10, 1), y - 1, 1, 1); }; // a boot on its side, toe that way
+      R(g, 18, 44, 36, 5, Q[0]); limb(g, 40, 50, 55, 51, 9, 8.6, Q, 0); limb(g, 32, 50, 17, 51, 9, 8.6, Q, 0.4); // his knees, out to the sides
+      limb(g, 56, 55, 42, 56, 7, 6, [Q[0], Q[0], Q[0], Q[0]]); limb(g, 56, 55.6, 42, 56.4, 6, 5, Q, -0.3); boot(33, 53, -1, 0); limb(g, 16, 54.6, 34, 56, 7.4, 6.4, [Q[0], Q[0], Q[0], Q[0]]); limb(g, 16, 55.4, 34, 56.6, 6.2, 5, Q, 0.4); boot(37, 54, 1, 1); // and one shin over the other
       femur(54, 44, 12, 42); limb(g, 20, 32, 14, 41, 7, 6.4, K); limb(g, 14, 40, 25, 42, 6, 4.6, K, 0.3); bound(12, 35); fist(26, 42); pads();
       const [ex, ey, hx, hy] = [[58, 40, 47, 43], [60, 40, 65, 50], [62, 42, 64, 30], [60, 35, 69, 34]][hand]; limb(g, 52, 33, ex, ey, 7, 6.2, K, -0.3); if (hand === 2) { limb(g, 56, 28, 70, 26, 5, 5, TRUNK, 0.5); ell(g, 56, 28, 1.6, 2.4, ['#a87850', '#c8966a', '#d8a878', '#ecc89a'], 0.4); } limb(g, ex, ey, hx, hy, 6, 4.8, K); if (hand === 3) { ell(g, hx, hy, 2.8, 3, K, 0.3); R(g, hx, hy - 4, 2, 3, K[2]); } else fist(hx, hy); ell(g, 51, 30, 5, 3.6, LEATHER);
       // his head. Everything on it goes across a little when he looks to one side
@@ -392,7 +392,7 @@ window.QT_LANDING = (() => {
       const pink = mix(K[2], '#ff7888', 0.35); P(30 + d, 21, 3, 1, pink); if (!side) P(40, 21, 3, 1, pink); P(33 + d, 23, side ? 5 : 6, 1, '#8a4a48'); P(32 + d, 22, 1, 1, '#8a4a48'); if (!side) P(39, 22, 1, 1, '#8a4a48'); P(34 + d, 25, 4, 1, K[1]); // he promises he is not scary
       g.restore();
     },
-    /** Bob: bald, a white beard, and what used to be a white robe. 0 sits hunched with his arms round his knees, 1 is getting up, 2 is standing, and there is a great deal of him. */
+    /** Bob: bald, a white beard, and what used to be a white robe. 0 sits hunched with his arms round his knees, 1 is getting up, 2 is standing, and there is a great deal of him. 3 has his hands together and is looking up. */
     bob(g, f) {
       const T = ['#877d92', '#b9afba', '#e4dcd8', '#fbf7ef'], ROPE = '#b8945e', K = T4('#d0a184'), W = ['#a59cb0', '#d2cbd4', '#f0ecea', '#ffffff'];
       const patch = (x, y) => { R(g, x, y, 5, 4, '#cdbfae'); dots(g, [[x, y + 4], [x + 2, y + 4], [x + 4, y - 1]], T[0]); };
@@ -400,7 +400,13 @@ window.QT_LANDING = (() => {
       const ash = (n, x0, y0, w, h) => { for (let i = 0; i < n; i++) R(g, x0 + Math.floor(rnd2(i, 61) * w), y0 + Math.floor(rnd2(i, 62) * h), 1, 1, i % 3 ? '#a79fa8' : '#6e6670'); };
       const bell = (x, y) => { R(g, x, y, 5, 5, '#e2b04a'); R(g, x, y, 2, 4, '#ffe08a'); R(g, x + 2, y + 4, 1, 1, '#6a4420'); };
       /** His head, three quarters on, looking left at the others. */
-      const head = (x, y) => {
+      const head = (x, y, high) => {
+        if (high) { // his face is turned to the sky, so there is less of the top of his head and more under his chin
+          ell(g, x, y, 6.8, 7, K, 0.4); R(g, x + 4, y + 1, 2, 4, K[2]); R(g, x + 5, y + 2, 1, 3, K[1]); dots(g, [[x - 5, y - 4, 4, 1]], '#fbe2cc');
+          dots(g, [[x - 7, y - 4, 3, 1], [x - 1, y - 5, 4, 1]], W[3]); dots(g, [[x - 5, y - 2, 2, 1], [x, y - 3, 2, 1]], '#fff4ea'); dots(g, [[x - 5, y - 3, 1, 1], [x, y - 4, 1, 1]], '#3a2440'); R(g, x - 4, y - 3, 2, 3, K[3]); R(g, x - 5, y - 1, 2, 1, K[1]);
+          for (let j = 0; j < 12; j++) { const q = j < 3 ? 5.6 : 6 - (j - 3) * 0.5, cx = x - 2.4 - j * 0.1, l = Math.round(cx - q), r = Math.round(cx + q); for (let a = l; a < r; a++) R(g, a, y + 2 + j, 1, 1, tone(W, 2.9 - ((a - l) / (r - l)) * 1.7 - ((a + (j >> 1)) % 3 === 0 ? 0.6 : 0))); }
+          R(g, x + 2, y + 1, 2, 3, W[1]); R(g, x - 6, y + 2, 6, 1, W[3]); R(g, x - 5, y + 3, 4, 1, '#8a5258'); return;
+        }
         ell(g, x, y, 6.6, 7.6, K, 0.35); dots(g, [[x - 4, y - 6, 4, 1], [x - 5, y - 5, 3, 1]], '#fbe2cc'); // the light on top of it
         R(g, x + 4, y, 2, 4, K[2]); R(g, x + 5, y + 1, 1, 3, K[1]); R(g, x - 6, y - 1, 9, 1, K[1]);
         dots(g, [[x - 6, y - 2, 3, 1], [x - 1, y - 2, 4, 1]], W[3]); dots(g, [[x - 5, y, 1, 2], [x, y, 1, 2]], '#3a2440'); R(g, x - 4, y, 2, 4, K[1]); R(g, x - 4, y, 1, 3, K[3]); // brows, eyes, and a nose that has been broken
@@ -416,16 +422,17 @@ window.QT_LANDING = (() => {
         ell(g, 24, 60, 3.9, 3.2, K, 0.4); dots(g, [[21, 59, 1, 3], [23, 61, 1, 2], [25, 61, 1, 2]], K[1]);
         R(g, 45, 69, 12, 2, ROPE); for (let x = 46; x < 57; x += 3) R(g, x, 70, 1, 1, '#80623c'); bell(49, 68); ash(18, 30, 52, 26, 20); head(35, 40);
       } else {
-        const up = f === 2 ? 0 : 8, y = (n) => n + (n < 46 ? up : 0); // getting up is the same man with less of him unfolded
+        const up = f > 1 ? 0 : 8, y = (n) => n + (n < 46 ? up : 0); // getting up is the same man with less of him unfolded
         cloth(g, [[y(20), 28, 45], [y(24), 21, 52], [y(32), 22, 51], [46, 26, 47], [58, 25, 48], [73, 22, 51]], T, 0.1); // shoulders, then hardly any waist
         for (const x of [30, 36, 42]) for (let j = 50; j < 72; j++) R(g, x + ((j >> 4) & 1), j, 1, 1, T[1]); patch(39, 60); hem(22, 51, 73);
         for (let j = 0; j < 13; j++) { const w = Math.round((13 - j) * 0.42); R(g, 35 - w, y(21 + j), w * 2 + 1, 1, K[j < 9 ? 2 : 1]); } R(g, 35, y(25), 1, 6, K[1]); dots(g, [[30, y(28), 4, 1], [36, y(28), 4, 1]], K[1]); // open at the chest, which is also large
         R(g, 27, 73, 6, 1, K[2]); R(g, 40, 73, 6, 1, K[1]);
-        const [ax, ay, hx, hy] = f === 2 ? [15, 36, 17, 48] : [15, 46, 20, 55]; // arms: a shoulder, an upper arm, and a forearm, and you can tell which is which
-        limb(g, 20, y(26), ax, ay, 9, 8.4, K, 0.4); limb(g, ax, ay, hx, hy, 8.4, 5, K, 0.3); ell(g, hx, hy + 2, 3.5, 3.6, K, 0.2); limb(g, 53, y(26), 72 - ax, ay, 9, 8.4, K, -0.2); limb(g, 72 - ax, ay, 72 - hx, hy, 8.4, 5, K, -0.3); ell(g, 72 - hx, hy + 2, 3.5, 3.6, K, -0.2);
+        const pray = f === 3, [ax, ay, hx, hy] = pray ? [15, 38, 30, 39] : f === 2 ? [15, 36, 17, 48] : [15, 46, 20, 55]; // arms: a shoulder, an upper arm, and a forearm, and you can tell which is which
+        limb(g, 20, y(26), ax, ay, 9, 8.4, K, 0.4); if (!pray) { limb(g, ax, ay, hx, hy, 8.4, 5, K, 0.3); ell(g, hx, hy + 2, 3.5, 3.6, K, 0.2); } limb(g, 53, y(26), 72 - ax, ay, 9, 8.4, K, -0.2); if (!pray) { limb(g, 72 - ax, ay, 72 - hx, hy, 8.4, 5, K, -0.3); ell(g, 72 - hx, hy + 2, 3.5, 3.6, K, -0.2); }
         dots(g, [[ax - 1, ay - 3, 1, 4], [ax + 1, ay + 1, 3, 1], [72 - ax + 1, ay - 3, 1, 4], [72 - ax - 2, ay + 1, 3, 1]], K[1]);
         ell(g, 21, y(24), 6, 5, T, 0.6); ell(g, 52, y(24), 6, 5, T); for (let x = 15; x < 27; x++) { R(g, x, y(28) + ((x * 5) % 3), 1, 2, T[x & 1 ? 1 : 2]); R(g, x + 31, y(28) + ((x * 7) % 3), 1, 2, T[x & 1 ? 0 : 1]); } // what is left of the sleeves
-        R(g, 26, 46, 22, 2, ROPE); R(g, 26, 47, 22, 1, '#80623c'); R(g, 43, 48, 2, 9, ROPE); bell(28, 48); ash(26, 24, y(24), 25, 46); R(g, 33, y(17), 6, 5, K[1]); head(36, y(9));
+        R(g, 26, 46, 22, 2, ROPE); R(g, 26, 47, 22, 1, '#80623c'); R(g, 43, 48, 2, 9, ROPE); bell(28, 48); ash(26, 24, y(24), 25, 46); R(g, 33, y(17), 6, 5, K[1]); head(36, y(9), pray);
+        if (pray) { limb(g, 16, 39, 31, 36, 8, 5, K, 0.3); limb(g, 56, 39, 41, 36, 8, 5, K, -0.3); limb(g, 36, 38, 36, 26.5, 11, 6, [K[0], K[0], K[0], K[0]]); limb(g, 33.6, 38, 34.6, 28, 4.6, 3, K, 1); limb(g, 38.4, 38, 37.4, 28, 4.6, 3, K, 0.4); R(g, 36, 27, 1, 13, K[0]); dots(g, [[33, 34, 2, 1], [38, 34, 2, 1], [33, 36, 2, 1], [38, 36, 2, 1]], K[1]); } // palm to palm
       }
       g.globalCompositeOperation = 'source-atop'; for (let x = 12; x < 62; x++) { const n = 3 + Math.floor(rnd2(x >> 1, 8) * 4); R(g, x, 74 - n, 1, n, 'rgba(74,84,132,.34)'); } g.globalCompositeOperation = 'source-over'; // the wet has got into the hem
     },
@@ -487,13 +494,13 @@ window.QT_LANDING = (() => {
     },
     /** Winkel, over by the golem, writing it all down. 0 and 1 write, 2 looks up. */
     winkel(g, f) {
-      const K = T4('#dcb498'), H = T4('#8a5434'), C = T4('#6f6250'), P = T4('#4c4a5c'), X = T4('#5a3a30');
-      R(g, 31, 66, 4, 5, P[2]); R(g, 37, 66, 4, 5, P[1]); R(g, 29, 70, 7, 4, X[2]); R(g, 36, 70, 7, 4, X[1]); R(g, 29, 70, 6, 1, X[3]);
-      cloth(g, [[55, 31, 41], [59, 29, 42], [69, 27, 44]], C); R(g, 40, 57, 2, 11, '#b89a70'); R(g, 31, 62, 10, 1, C[0]); for (let x = 27; x < 44; x++) { const n = Math.floor(rnd2(x, 9) * 3); if (n) g.clearRect(x, 70 - n, 1, n); } R(g, 32, 64, 3, 3, '#8a7a9c'); dots(g, [[31, 63], [35, 67]], C[0]); // a coat out of the camp, and mended
-      limb(g, 36, 58, 43, f === 1 ? 59 : 57, 4, 3.4, C, 0.2); ell(g, 45, f === 1 ? 59 : 57, 1.8, 1.8, K); R(g, 46, f === 1 ? 57 : 55, 3, 1, '#d8c070'); R(g, 48, f === 1 ? 56 : 54, 1, 2, '#ffe9a0');
-      R(g, 42, 61, 9, 2, '#8a4a5c'); R(g, 42, 60, 9, 1, '#fff6e0'); R(g, 46, 59, 5, 1, '#fff6e0'); dots(g, [[43, 60, 3, 1]], '#8a7ac0'); // the notes so far
-      const y = f === 2 ? 47 : 48; profile(g, 36, y, 1, K, H, { up: f === 2 }); dots(g, [[30, y - 7, 2, 2], [33, y - 9, 2, 3], [37, y - 8, 3, 2], [41, y - 7, 2, 2], [29, y - 3, 2, 2]], H[2]); dots(g, [[33, y - 9], [37, y - 8]], H[3]); dots(g, [[42, y + 1, 2, 2]], K[2]); dots(g, [[33, y - 1, 2, 1], [32, y - 2, 1, 1]], K[2]); // a gnome's nose
-      R(g, 26, 60, 5, 5, '#b0803c'); dots(g, [[27, 61, 2, 2], [29, 63]], '#7ce0d8'); dots(g, [[26, 60, 5, 1], [26, 60, 1, 5]], '#e2b45c'); // the device, under his arm
+      const K = T4('#dcb498'), H = T4('#8a5434'), C = T4('#6f6250'), y = f === 2 ? 58 : 59; // he is a gnome, and as far off as the golem is
+      R(g, 33, 70, 2, 3, '#4c4a5c'); R(g, 37, 70, 2, 3, '#3a384a'); R(g, 32, 72, 4, 2, '#5a3a30'); R(g, 37, 72, 4, 2, '#4a2e28');
+      cloth(g, [[63, 33, 39], [66, 32, 40], [71, 31, 41]], C); R(g, 39, 65, 1, 6, '#b89a70'); R(g, 33, 67, 6, 1, C[0]); R(g, 34, 69, 2, 1, '#8a7a9c'); // a coat out of the camp, and mended
+      R(g, 39, 66, 6, 1, '#fff6e0'); R(g, 39, 67, 6, 1, '#8a4a5c'); limb(g, 35, 64, 39, 65, 2.6, 2.2, C, 0.3); R(g, 40, f === 1 ? 65 : 64, 2, 1, K[2]); R(g, 42, f === 1 ? 64 : 63, 1, 1, '#d8c070'); R(g, 43, f === 1 ? 63 : 62, 1, 1, '#ffe9a0'); // the notes so far
+      ell(g, 36, y, 3.7, 3.8, K, 0.4); blob(g, 35.6, y - 0.6, 4.5, 4.6, (a, b) => (a - 36 < (b < y - 2 ? 9 : b < y ? -0.5 : -1.6) && b < y + 3 ? tone(H, 1.9 - (a - 36) * 0.16 - (b - y) * 0.2) : null)); dots(g, [[33, y - 6], [36, y - 6, 2, 1], [39, y - 5]], H[2]);
+      R(g, 38, y - (f === 2 ? 1 : 0), 1, 1, '#3a2440'); R(g, 40, y + 1, 1, 1, K[3]); R(g, 38, y + 2, 1, 1, K[1]); R(g, 34, y, 2, 1, K[2]); // a gnome's nose
+      R(g, 31, 65, 3, 3, '#b0803c'); R(g, 32, 66, 1, 1, '#7ce0d8'); // the device, under his arm
     },
     /** Lark, off the ground, counting. f: which way the arm goes, 0 to 3; 4 to 7 the same with the wings down. Looks left. */
     lark(g, f) {
@@ -543,8 +550,8 @@ window.QT_LANDING = (() => {
       const c = raw(FW, FH), g = c.getContext('2d', { willReadFrequently: true }); DRAWN[name](g, f); const p = g.getImageData(0, 0, FW, FH), a = p.data;
       for (let y = 0; y < FH; y++) for (let i = 0, d = 0; i < FW; i++) {
         const x = way < 0 ? i : FW - 1 - i, o = (y * FW + x) * 4; if (a[o + 3] < 128) { d = Math.max(0, d - 3); a[o + 3] = 0; continue; }
-        const lit = (a[o] * 0.3 + a[o + 1] * 0.59 + a[o + 2] * 0.11) / 255, k = 0.16 + 0.84 * Math.max(0, 1 - d / 17) ** 1.4; d++;
-        a[o] = 255; a[o + 1] = 118 + lit * 40; a[o + 2] = 26 + lit * 22; a[o + 3] = Math.round(255 * k * (0.12 + lit * 0.88));
+        const lit = (a[o] * 0.3 + a[o + 1] * 0.59 + a[o + 2] * 0.11) / 255, k = 0.16 + 0.84 * Math.max(0, 1 - d / 22) ** 1.4; d++;
+        a[o] = 255; a[o + 1] = 118 + lit * 40; a[o + 2] = 26 + lit * 22; a[o + 3] = Math.round(255 * k * (0.1 + 0.9 * lit ** 0.6));
       }
       g.putImageData(p, 0, 0); return c;
     });
@@ -575,9 +582,9 @@ window.QT_LANDING = (() => {
   }
   // Where each of them is, along from the right of the tree and up from the grass, on a screen 318 across. A wider or narrower
   // one moves them apart or together, so that they fill it from side to side and nobody is off the end.
-  const WIDE = { pack: [-81, 5], alistrassa: [-50, 3], lark: [5, 0], ruck: [19, -4], pudge: [58, 2], pile: [77, -6], fire: [98, 3], golem: [116, -21], winkel: [140, -19], bob: [154, 4], iter: [187, 3] };
+  const WIDE = { pack: [-81, 5], alistrassa: [-50, 3], lark: [5, 0], ruck: [19, -4], pudge: [58, 2], pile: [77, -6], fire: [98, 3], golem: [116, -21], winkel: [138, -20], bob: [154, 4], iter: [187, 3] };
   // Upright there is not the width, so they are in two rows, and nobody is out of the picture.
-  const TALL = { ruck: [80, -3], alistrassa: [17, 0], lark: [55, 0], pudge: [34, 30], pile: [52, 20], fire: [71, 27], winkel: [98, -18], golem: [122, -20], pack: [129, 1], bob: [112, 31], iter: [156, 33] };
+  const TALL = { ruck: [80, -3], alistrassa: [17, 0], lark: [55, 0], pudge: [34, 30], pile: [52, 20], fire: [71, 27], winkel: [100, -19], golem: [122, -20], pack: [129, 1], bob: [112, 31], iter: [156, 33] };
   function party(ctx, T, v, B, still) {
     const { L } = B, near = L.near, PLACE = Object.fromEntries(Object.entries(L.tall ? TALL : WIDE).map(([n, [x, y]]) => [n, [Math.round(x * near), y]])), x0 = L.party, y0 = L.feet, warm = clamp(B.lamps, 0, 1);
     if (!L.tall) PLACE.pudge[0] = Math.max(PLACE.pudge[0], PLACE.fire[0] - 40), PLACE.pile[0] = Math.round((PLACE.pudge[0] + PLACE.fire[0]) / 2); // however wide it is, he can reach
@@ -588,8 +595,12 @@ window.QT_LANDING = (() => {
     // Pudge has the fire to look after. Every so often he takes a log off the pile and puts it on, and for a while there is more fire
     const p = still ? 0 : T % 24000, fed = p - 14150, high = !still && fed > 0 && fed < 5000 ? Math.min(1, fed / 160) * (1 - Math.max(0, fed - 1800) / 3200) : 0, burn = (still ? 1 : 1 + Math.sin(T / 130) * 0.05 + Math.sin(T / 57) * 0.04) + high * 0.4;
     /** How the fire falls on somebody. Most of it only shows when there is not much other light. */
-    const lit = (name, f, k, flip = 1, dy = 0) => { const [x, y] = PLACE[name], way = (PLACE.fire[0] < x ? -1 : 1) * flip; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = clamp((0.1 + warm * 0.9) * k * burn, 0, 1); put(warmth(name, f, way), x0 + x, y0 + y + dy, flip); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; };
-    for (const [n, q, d] of [['alistrassa', 15, 4], ['lark', 8], ['pudge', 21], ['iter', 15], ['golem', 13], ['winkel', 9], ['bob', 20], ['ruck', 12], ['pack', 12], ['pile', 11]]) shade(n, q, d);
+    const lit = (name, f, k, flip = 1, dx = 0, dy = 0) => { const [x, y] = PLACE[name], way = (PLACE.fire[0] < x ? -1 : 1) * flip; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = clamp((0.1 + warm * 0.9) * k * burn, 0, 1); put(warmth(name, f, way), x0 + x + dx, y0 + y + dy, flip); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; };
+    /** And the glow round somebody who is right beside it. */
+    const beside = (name) => { const [x, y] = PLACE[name]; light(x0 + x + (PLACE.fire[0] < x ? -14 : 14), y0 + y - 16, 26, '#ff8a3c', 0.05 + warm * burn * 0.36); };
+    // Lark does not keep still in the air, in any direction
+    const roam = still ? 0 : Math.round(Math.sin(T / 3300) * 6 + Math.sin(T / 1270) * 2);
+    for (const [n, q, d] of [['alistrassa', 15, 4], ['lark', 8, roam], ['pudge', 21], ['iter', 15], ['golem', 13], ['winkel', 6], ['bob', 20], ['ruck', 12], ['pack', 12], ['pile', 11]]) shade(n, q, d);
     { // where Bob sits is wet. It stays wet when he gets up
       const x = x0 + PLACE.bob[0] - 33, y = y0 + PLACE.bob[1] - 6; ctx.drawImage(wet(B), x, y);
       for (const [i, j, w, n] of [[9, 9, 3, 1], [14, 11, 4, 2], [22, 12, 3, 3], [12, 13, 2, 4]]) { const k = still ? 0.6 : 0.5 + 0.5 * Math.sin(T / 310 + n * 2.1); ctx.globalAlpha = warm * (0.3 + k * 0.5); R(ctx, x + i, y + j, w, 1, k > 0.6 ? '#ffd28a' : '#f0924c'); } // the fire, in the water
@@ -598,9 +609,9 @@ window.QT_LANDING = (() => {
     }
 
     // the golem has gone and sat by itself, over at the edge of the hill
-    show('golem', 0); lit('golem', 0, 0.3); { const x = x0 + PLACE.golem[0], y = y0 + PLACE.golem[1] - 29, k = 0.55 + 0.45 * Math.sin(T / 1500), n = 0.35 + 0.65 * warm; light(x, y, 10, '#ff4a3c', (0.35 + k * 0.4) * n); light(x, y + 13, 12, '#e83a3c', (0.18 + k * 0.25) * n); for (const i of [-2, 1]) R(ctx, x + i, y, 2, 1, k > 0.5 ? '#ff8a70' : '#ff5a48'); }
+    show('golem', 0); lit('golem', 0, 0.45); { const x = x0 + PLACE.golem[0], y = y0 + PLACE.golem[1] - 29, k = 0.55 + 0.45 * Math.sin(T / 1500), n = 0.35 + 0.65 * warm; light(x, y, 10, '#ff4a3c', (0.35 + k * 0.4) * n); light(x, y + 13, 12, '#e83a3c', (0.18 + k * 0.25) * n); for (const i of [-2, 1]) R(ctx, x + i, y, 2, 1, k > 0.5 ? '#ff8a70' : '#ff5a48'); }
     // and Winkel is next to it, writing down what it does, which is nothing
-    { const f = still ? 0 : T % 12000 > 9600 ? 2 : Math.floor(T / 240) & 1, way = PLACE.golem[0] < PLACE.winkel[0] ? -1 : 1; show('winkel', f, way); lit('winkel', f, 0.3, way); }
+    { const f = still ? 0 : T % 12000 > 9600 ? 2 : Math.floor(T / 240) & 1, way = PLACE.golem[0] < PLACE.winkel[0] ? -1 : 1; show('winkel', f, way); lit('winkel', f, 0.6, way); }
 
     // the tree, and who lives in it today
     const sway = still ? 0 : Math.round(Math.sin(T / 2600) * (B.w && B.w.kind !== 'snow' ? 1.6 : 0.8)), tx = treeAt(L), ty = y0 - 120;
@@ -608,21 +619,21 @@ window.QT_LANDING = (() => {
     const flick = (n) => (!still && Math.floor(T / 260 + n * 7) % 11 < 2 ? 1 : 0), sq = (n, x, y, turn) => { const c = fig(B, 'squirrel', n * 2 + flick(n)); if (turn) { ctx.save(); ctx.translate(x + 12, y); ctx.scale(-1, 1); ctx.drawImage(c, 0, 0); ctx.restore(); } else ctx.drawImage(c, x, y); };
     sq(0, tx - 17, y0 - 58); sq(1, tx - 31, y0 - 61, true);
 
-    show('pack', 0);
+    show('pack', 0); lit('pack', 0, L.tall ? 0.6 : 0.15);
     // Alistrassa. The light is hers: a lamp to cut by, and a rune going into the glass
-    const a = T % 14000, gaze = !still && a > 9400, cut = gaze ? 2 : Math.floor(T / 420) & 1; show('alistrassa', cut);
+    const a = T % 14000, gaze = !still && a > 9400, cut = gaze ? 2 : Math.floor(T / 420) & 1; show('alistrassa', cut); lit('alistrassa', cut, 0.25);
     { const x = x0 + PLACE.alistrassa[0] + 15, y = y0 - 28 + (gaze ? 5 : 0); if (warm > 0.2) light(x, y + 4, 30, '#ffb860', warm * 0.55); light(x, y, 9, '#7ce4ff', 0.5 + 0.3 * Math.sin(T / 500)); if (!gaze && !still) for (let i = 0; i < 3; i++) { const k = wrap(T / 420 + i / 3, 1); ctx.globalAlpha = 1 - k; R(ctx, Math.round(x + (rnd2(i, Math.floor(T / 420 + i / 3)) - 0.3) * 12 * k), Math.round(y - 2 + k * k * 9 - k * 4), 1, 1, i ? '#fff0b0' : '#a8f0ff'); } ctx.globalAlpha = 1; }
 
-    show('ruck', 0);
+    show('ruck', 0); lit('ruck', 0, 0.45);
     // Lark counts. Two in the tree, two on the grass having words, and one on Pudge
-    const say = Math.floor((T % 9000) / 1000), bald = say === 4, turned = say > 1 && say < 5, up = still ? 0 : Math.round(Math.sin(T / 560) * 2), arm = say < 2 ? 0 : say < 4 ? 2 : bald ? 0 : 3, f = arm + (!still && Math.floor(T / 90) & 1 ? 4 : 0), lx = x0 + PLACE.lark[0], ly = y0 - 9 + up;
+    const say = Math.floor((T % 9000) / 1000), bald = say === 4, turned = say > 1 && say < 5, up = still ? 0 : Math.round(Math.sin(T / 560) * 2), arm = say < 2 ? 0 : say < 4 ? 2 : bald ? 0 : 3, f = arm + (!still && Math.floor(T / 90) & 1 ? 4 : 0), lx = x0 + PLACE.lark[0] + roam, ly = y0 - 9 + up;
     light(lx, ly - 26, 24, '#9a5ce0', 0.3 + warm * 0.3);
     if (turned) { ctx.save(); ctx.translate(lx + FX, ly - FY); ctx.scale(-1, 1); ctx.drawImage(fig(B, 'lark', f), 0, 0); ctx.restore(); } else ctx.drawImage(fig(B, 'lark', f), lx - FX, ly - FY);
-    lit('lark', f, 0.45, turned ? -1 : 1, up - 9 - PLACE.lark[1]);
+    lit('lark', f, 0.35, turned ? -1 : 1, roam, up - 9 - PLACE.lark[1]);
 
     // Pudge, by the fire. He looks about him, and once up, at what is on his head
     { const at = still ? null : [[1500, 3300, 3], [5200, 6900, 4], [8600, 10400, 2], [12500, 15400, 2], [18200, 20600, 3]].find(([a, b]) => p >= a && p < b), hand = still ? 0 : p < 12800 ? 0 : p < 13250 ? 1 : p < 13750 ? 2 : p < 14400 ? 3 : 0, f = hand * 8 + (at ? at[2] : !still && T % 4700 < 140 ? 1 : 0);
-      show('pile', 0); show('pudge', f); lit('pudge', f, 0.55); sq(4, x0 + PLACE.pudge[0] - 6, y0 + PLACE.pudge[1] - 63 - (!still && p >= 12800 && p < 12920 ? 2 : !still && p >= 13750 && p < 13900 ? 3 : 0)); } // which has to hold on
+      show('pile', 0); lit('pile', 0, 0.8); show('pudge', f); lit('pudge', f, 1); beside('pudge'); sq(4, x0 + PLACE.pudge[0] - 6, y0 + PLACE.pudge[1] - 59 - (!still && p >= 12800 && p < 12920 ? 2 : !still && p >= 13750 && p < 13900 ? 3 : 0)); } // which has to hold on
 
     // Yes and No, having words on the grass between the fire and Bob
     { const x = x0 + (L.tall ? 43 : Math.round((PLACE.fire[0] + PLACE.bob[0]) / 2) - 13), y = y0 - (L.tall ? 12 : 14); sq(2, x, y + (still ? 0 : Math.floor(T / 180) % 9 === 0 ? -1 : 0), true); sq(3, x + 13, y + 1 + (still ? 0 : Math.floor(T / 180) % 9 === 5 ? -1 : 0)); }
@@ -632,18 +643,18 @@ window.QT_LANDING = (() => {
     if (!still) for (let i = 0; i < 5; i++) { const k = wrap(T / 11000 + i / 5, 1), q = 1.6 + k * 3.4; ctx.globalAlpha = (1 - k) * Math.min(1, k * 6) * 0.3; blob(ctx, Math.round(fx + k * k * 9 + Math.sin(k * 5 + i) * 2), Math.round(fy - 24 - k * 34), q, q * 0.85, () => mix('#efe6ee', B.mul, 0.4)); } ctx.globalAlpha = 1;
     ctx.drawImage(once('blaze' + blaze, () => flames(blaze)), fx - 14, fy - 34);
     if (!still) for (let i = 0; i < 7; i++) { const b = T / 1700 + rnd2(i, 51), n = Math.floor(b), k = b - n; ctx.globalAlpha = 1 - k; R(ctx, Math.round(fx + (rnd2(i, n) - 0.5) * 12 + Math.sin(k * 7 + i) * 3), Math.round(fy - 14 - k * 32), 1, 1, k < 0.5 ? '#ffd87c' : '#ff8a48'); } ctx.globalAlpha = 1;
-    if (p >= 13750 && fed < 0) { const k = 1 + fed / 400, x = x0 + PLACE.pudge[0] + 33; ctx.drawImage(fig(B, 'billet'), Math.round(x + (fx - x) * k) - FX, Math.round(y0 + PLACE.pudge[1] - 31 + (fy - 8 - y0 - PLACE.pudge[1] + 31) * k * k - Math.sin(k * Math.PI) * 7) - FY + 4); } // on it goes
+    if (p >= 13750 && fed < 0) { const k = 1 + fed / 400, x = x0 + PLACE.pudge[0] + 33; ctx.drawImage(fig(B, 'billet'), Math.round(x + (fx - x) * k) - FX, Math.round(y0 + PLACE.pudge[1] - 28 + (fy - 8 - y0 - PLACE.pudge[1] + 28) * k * k - Math.sin(k * Math.PI) * 7) - FY + 4); } // on it goes
     if (!still && fed > 0 && fed < 1500) for (let i = 0; i < 20; i++) { const k = fed / (800 + rnd2(i, 71) * 700); if (k < 1) { ctx.globalAlpha = 1 - k; R(ctx, Math.round(fx + (rnd2(i, 72) - 0.5) * (10 + k * 40)), Math.round(fy - 10 - Math.sin(k * 1.9) * (16 + rnd2(i, 73) * 32)), 1, 1, i % 3 ? '#ffd87c' : '#fff4c8'); } } ctx.globalAlpha = 1;
 
-    // Bob drops ash. Once in a long while he stands up straight
-    const b = still ? 0 : (T + 14000) % 100000, bf = b > 88000 && b < 95000 ? (b < 88500 || b > 94500 ? 1 : 2) : 0, bx = x0 + PLACE.bob[0], by = y0 + PLACE.bob[1]; show('bob', bf); lit('bob', bf, 1); { const w = clamp(warm, 0, 1) * burn, m = PLACE.fire[0] < PLACE.bob[0] ? -1 : 1; light(bx + m * 14, by - 16, 26, '#ff8a3c', 0.05 + w * 0.36); } // he is nearest to it
-    if (!still) { for (let i = 0; i < 9; i++) { const k = wrap(T / 5200 + rnd2(i, 31), 1), n = Math.floor(T / 5200 + rnd2(i, 31)), high = bf === 2 ? 56 : 26; ctx.globalAlpha = (1 - k) * 0.8; R(ctx, Math.round(bx + (rnd2(i, n) - 0.5) * 34 + k * 9 + Math.sin(k * 9 + i) * 2), Math.round(by - high + k * high * (0.6 + rnd2(n, i) * 0.4)), 1, 1, mix(i % 3 ? '#b8b2b4' : '#6a6670', B.near, 0.35)); } ctx.globalAlpha = 1; }
-    { const q = T / 900, x = Math.round(bx + Math.cos(q) * 19), y = Math.round(by - (bf === 2 ? 64 : 38) + Math.sin(q * 1.7) * 6), o = !still && Math.floor(T / 100) & 1, c = mix('#f6ecd0', B.near, 0.3); R(ctx, x, y, 1, 2, '#8a7660'); if (o) { R(ctx, x - 2, y - 1, 2, 2, c); R(ctx, x + 1, y - 1, 2, 2, c); } else { R(ctx, x - 2, y + 1, 2, 1, c); R(ctx, x + 1, y + 1, 2, 1, c); } } // the moth is out of its cage
+    // Bob drops ash. Once in a long while he stands up straight, puts his hands together, and looks up
+    const b = still ? 0 : (T + 14000) % 100000, bf = b > 84000 && b < 97000 ? (b < 84500 || b > 96500 ? 1 : b < 85500 || b > 95600 ? 2 : 3) : 0, bx = x0 + PLACE.bob[0], by = y0 + PLACE.bob[1]; show('bob', bf); lit('bob', bf, 1); beside('bob');
+    if (!still) { for (let i = 0; i < 9; i++) { const k = wrap(T / 5200 + rnd2(i, 31), 1), n = Math.floor(T / 5200 + rnd2(i, 31)), high = bf > 1 ? 56 : 26; ctx.globalAlpha = (1 - k) * 0.8; R(ctx, Math.round(bx + (rnd2(i, n) - 0.5) * 34 + k * 9 + Math.sin(k * 9 + i) * 2), Math.round(by - high + k * high * (0.6 + rnd2(n, i) * 0.4)), 1, 1, mix(i % 3 ? '#b8b2b4' : '#6a6670', B.near, 0.35)); } ctx.globalAlpha = 1; }
+    { const q = T / 900, x = Math.round(bx + Math.cos(q) * 19), y = Math.round(by - (bf > 1 ? 66 : 38) + Math.sin(q * 1.7) * 6), o = !still && Math.floor(T / 100) & 1, c = mix('#f6ecd0', B.near, 0.3); R(ctx, x, y, 1, 2, '#8a7660'); if (o) { R(ctx, x - 2, y - 1, 2, 2, c); R(ctx, x + 1, y - 1, 2, 2, c); } else { R(ctx, x - 2, y + 1, 2, 1, c); R(ctx, x + 1, y + 1, 2, 1, c); } } // the moth is out of its cage
 
     // Iter. Now and then she turns her hand over, and things come up out of the ground, and breathe out, and go back
     { const C = 20000, q = still ? 9000 : (T + 3000) % C, n = Math.floor((T + 3000) / C), hand = q < 4300 || q > 13200 ? 0 : q < 4520 || q > 12980 ? 1 : 2, turn = !still && q > 15500 && q < 18700 ? Math.floor((q - 15500) / 200) & 3 : 0, f = hand * 4 + turn, ix = x0 + PLACE.iter[0], iy = y0 + PLACE.iter[1];
       const come = (from, to) => clamp(Math.min((q - from) / 260, (to - q) / 260), 0, 4), glow = clamp(Math.min((q - 4300) / 1500, (13600 - q) / 1500), 0, 1);
-      show('iter', f); lit('iter', f, 0.35);
+      show('iter', f); lit('iter', f, 0.45);
       if (glow > 0) { light(ix, iy - 44, 22, '#8fe8c0', glow * (0.16 + warm * 0.42)); light(ix, iy, 30, '#7fd8b8', glow * (0.06 + warm * 0.26)); } // her head does this when she tells it to
       const up = [[-20, 1, 1, 4], [19, 1, 0, 4], [-13, 4, 0, 2], [13, 5, 2, 2], [-5, 6, 2, 2], [6, 6, 1, 4]].map(([x, y, kind, most], i) => [x, y, kind, 1700 + i * 430, 13800 + i * 260, 6000 + i * 520, most]); if (hand === 2) up.push([-17, -27, 0, 4700, 12900, 7200, 2]); // and one in her hand
       for (const [x, y, kind, from, to, , most] of up) { const k = Math.min(most, Math.ceil(come(from, to))); if (k > 0) ctx.drawImage(fig(B, 'shroom', kind * 4 + (k > 3 ? 2 : k === 3 ? 3 : k - 1)), ix + x - FX, iy + y - FY); }
