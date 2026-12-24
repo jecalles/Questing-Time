@@ -691,7 +691,7 @@ window.QT_WORLD = (() => {
     'e': { g: 'mat' },
     // the goose job. `alt` takes over once its flag is set.
     // the piano, in the yard by the Well and then in the mess hall. It is two cells wide, and the first one draws it
-    'Վ': { g: 'rlstreet', or: 'cobble2', o: 'piano', os: 'crate', solid: true, use: 'yardpiano', alt: [{ flag: 'pianoUp', g: 'rlstreet', or: 'cobble2' }, { flag: 'pianoDone', g: 'rlstreet', or: 'cobble2', o: 'dustsheet', os: 'leafflat', flat: true }] },
+    'Վ': { g: 'rlstreet', or: 'cobble2', o: 'pianosheet', os: 'crate', solid: true, use: 'yardpiano', alt: [{ flag: 'pianoUp', g: 'rlstreet', or: 'cobble2' }, { flag: 'pianoDone', g: 'rlstreet', or: 'cobble2', o: 'dustsheet', os: 'leafflat', flat: true }] },
     'Տ': { g: 'rlstreet', or: 'cobble2', solid: true, use: 'yardpiano', alt: [{ flag: 'pianoUp', g: 'rlstreet', or: 'cobble2' }, { flag: 'pianoDone', g: 'rlstreet', or: 'cobble2' }] },
     // The Red Lady's meadow; a mushroom by itself in the candy forest; and the warm patch of sand beside Ra
     'タ': { g: 'sand', or: 'road', solid: true, lit: 44, glow: '#8a5a20' }, 'チ': { g: 'candymoss', or: 'grass', o: 'palering', os: 'toadstools', solid: true, use: 'greyshroom' },
@@ -863,6 +863,10 @@ window.QT_WORLD = (() => {
     'Ꮔ': { g: 'rlstreet', or: 'cobble2', o: 'diner1', os: 'stool', solid: true, use: 'feast' }, 'Ꮕ': { g: 'rlstreet', or: 'cobble2', o: 'diner2', os: 'stool', solid: true, use: 'feast' }, // the neighbours who can't stand each other
     'Ꮖ': { g: 'track', or: 'road', o: 'cabbagehalf', os: 'cabbagecar', solid: true, use: 'westhalf', alt: [{ flag: 'westWork', g: 'track', or: 'road', o: 'cabbagecar', solid: true, use: 'westhome' }] },
     'Ꮗ': { g: 'road', o: 'bigfeather', os: 'leafflat', flat: true, alt: [{ flag: 'gooseGone', g: 'road' }] },
+    'Ꮘ': { g: 'cobble2', over: 'washing1' }, 'Ꮙ': { g: 'cobble2', over: 'washing2' }, 'Ꮚ': { g: 'wall', solid: true, alt: [{ when: (S) => S.flags.mapEnd === 'library', g: 'wall', o: 'mapposter', os: 'wallshelf', solid: true, use: 'mapposter' }] },
+    'Ꮛ': { g: 'cobble', o: 'gatepost', os: 'lamp', solid: true }, 'Ꮜ': { g: 'rug', o: 'dontable', os: 'table', solid: true }, 'Ꮝ': { g: 'rug', o: 'donchair', os: 'stool', solid: true }, 'Ꮞ': { g: 'floor', o: 'gunstand', os: 'barrel', solid: true, use: 'gunstand' },
+    'Ꮟ': { g: 'floor', o: 'sidetable', os: 'table', solid: true }, 'Ꮠ': { g: 'floor', o: 'hearthplain', os: 'stove', solid: true, lit: 60 }, 'Ꮡ': { g: 'floor', solid: true }, 'Ꮢ': { g: 'floor', o: 'stove', os: 'furnace', solid: true, lit: 50 },
+    'Ꮣ': { g: 'wallface', o: 'meatrail', os: 'wallshelf', solid: true }, 'Ꮤ': { g: 'floor', o: 'counter', over: 'meatparcels', solid: true, counter: true }, 'Ꮥ': { g: 'floor', o: 'crate', over: 'warmcrack', solid: true, use: 'kitchens' },
   };
 
   const maps = {};
@@ -897,7 +901,7 @@ window.QT_WORLD = (() => {
       .house(15, 18, 6, 2, '4', { door: 3, windows: [1, 5] }).put(22, 21, '$').put(12, 17, '$')
       // The Red Line is at the bottom: a road between the two houses, then the red brick, which is a road as well, and goes all the way round it.
       .fill(13, 17, 2, 6, '=').fill(3, 23, 33, 2, '#').fill(3, 25, 33, 3, ';')
-      .house(6, 25, 6, 1, '6', { door: 2, doorCh: 'd', windows: [0, 4], win: 'h' }).house(17, 25, 7, 1, '6', { door: 4, doorCh: 'd', windows: [1, 5], win: 'h' }).house(27, 25, 6, 1, '6', { door: 1, doorCh: 'd', windows: [3], win: 'h' })
+      .house(6, 25, 6, 1, '6', { door: 2, doorCh: 'd', windows: [3, 5], win: 'h' }).house(17, 25, 7, 1, '6', { door: 4, doorCh: 'd', windows: [1, 5], win: 'h' }).house(27, 25, 6, 1, '6', { door: 1, doorCh: 'd', windows: [3], win: 'h' })
       .fill(13, 25, 2, 3, 'º')
       .put(26, 11, 'Ꮂ').put(8, 7, 'Ꮁ').put(11, 22, 'Ꮃ')
       .done(),
@@ -1250,12 +1254,12 @@ window.QT_WORLD = (() => {
     place: ['redline', 'well'], music: 'redline', amb: 'redline',
     rows: mk(36, 24, 'ρ')
       .fill(0, 0, 1, 24, '#').fill(0, 0, 36, 1, '#')
-      .house(2, 1, 6, 2, 'υ', { door: 2, doorCh: 'd', windows: [0, 4], win: 'h' })
+      .house(2, 1, 6, 2, 'υ', { door: 2, doorCh: 'd', windows: [3, 5], win: 'h' })
       .house(9, 1, 7, 2, 'ς', { door: 3, doorCh: 'Δ', windows: [1, 5] })
       .house(18, 1, 6, 2, '6', { door: 4, doorCh: 'd', windows: [1], win: 'h' })
       .house(26, 1, 8, 2, 'υ', { door: 2, doorCh: 'Δ', windows: [0, 5] })
       .house(2, 16, 7, 2, 'ς', { door: 5, doorCh: 'd', windows: [1, 3], win: 'h' })
-      .house(11, 17, 6, 2, '6', { door: 2, doorCh: 'Δ', windows: [0, 4], win: 'h' })
+      .house(11, 17, 6, 2, '6', { door: 2, doorCh: 'Δ', windows: [1, 3], win: 'h' })
       .house(19, 17, 7, 2, 'υ', { door: 3, doorCh: 'd', windows: [1, 5] })
       .house(28, 16, 7, 2, 'ς', { door: 1, doorCh: 'd', windows: [3, 5], win: 'h' })
       // Streets of older stone go to all four ways out, and there are houses along the edge everywhere else.
@@ -1269,6 +1273,7 @@ window.QT_WORLD = (() => {
       .put(29, 13, 'ω').put(30, 13, 'Ω')
       .put(15, 6, 'ζ').put(33, 9, 'ζ').put(9, 6, 'ζ').put(21, 16, 'ζ').put(28, 9, 'Վ').put(29, 9, 'Տ')
       .put(23, 10, 'Ꮔ').put(24, 10, 'Ꮕ')
+      .put(16, 3, 'Ꮘ').put(17, 3, 'Ꮙ').put(3, 4, 'Ꮚ').put(9, 4, 'Ꮚ').put(21, 4, 'Ꮚ').put(30, 4, 'Ꮚ').put(4, 19, 'Ꮚ').put(33, 19, 'Ꮚ')
       .done(),
     warps: {
       ...Object.fromEntries([16, 17].map((x) => [`${x},0`, { to: 'square', x: x - 3, y: 26, dir: 3, travel: 'You walk back over the red brick.' }])),
@@ -1292,7 +1297,7 @@ window.QT_WORLD = (() => {
     signs: { '15,6': 'WELCOME TO MUNCHKINLAND. Somebody\'s painted over the word MUNCHKINLAND, and somebody else has painted it back.', '9,6': { say: 'MILLBANK MANOR. Under that, in small, neat letters: "Kindly wipe your feet."', mark: ['manor'], made: true },
       '21,16': { say: 'THE OLDEST STREET. Somebody\'s added: "And the quietest. Keep it that way."', mark: ['oldest'], made: true },
       '33,9': { say: 'B. BUTCHERSON, HIGH CLASS BUTCHER. This way. It\'s Feast Week, so don\'t bring money.', mark: ['bills'] } },
-    bumps: { locked: 'The door\'s boarded up. It looks as if it\'s been that way for years.' },
+    bumps: { locked: 'Nobody answers. The door\'s been painted shut. It looks as if it\'s been that way for years.' },
   };
 
   maps.block = {
@@ -1303,10 +1308,10 @@ window.QT_WORLD = (() => {
       .house(9, 1, 8, 2, 'ς', { door: 3, windows: [1, 5, 6], win: 'χ' }).put(14, 5, 'α').put(15, 5, 'Ω')
       .house(17, 1, 7, 2, '4', { door: 5, doorCh: 'd', windows: [1, 3], win: 'χ' })
       .house(24, 1, 6, 2, '3', { door: 4, doorCh: 'd', windows: [1], win: 'χ' })
-      .house(32, 1, 7, 2, 'υ', { door: 2, doorCh: 'd', windows: [0, 5], win: 'h' })
+      .house(32, 1, 7, 2, 'υ', { door: 2, doorCh: 'd', windows: [3, 5], win: 'h' })
       .house(2, 12, 7, 2, 'υ', { door: 5, doorCh: 'd', windows: [1, 3], win: 'h' })
       .house(11, 12, 7, 2, 'ς', { door: 3, doorCh: 'Δ', windows: [1, 5] })
-      .house(22, 12, 6, 2, '6', { door: 2, doorCh: 'd', windows: [0, 4], win: 'h' })
+      .house(22, 12, 6, 2, '6', { door: 2, doorCh: 'd', windows: [3, 5], win: 'h' })
       .house(30, 12, 8, 2, 'ς', { door: 4, doorCh: 'Δ', windows: [1, 6] })
       .fill(0, 22, 40, 2, '6').fill(0, 23, 40, 1, 'h').fill(18, 22, 3, 2, 'ρ').put(22, 18, 'э').put(17, 21, 'ζ')
       .fill(0, 0, 1, 6, '6').put(0, 6, 'h').fill(0, 10, 1, 12, '6').fill(0, 7, 4, 3, 'º')
@@ -1338,6 +1343,7 @@ window.QT_WORLD = (() => {
       .fill(2, 3, 10, 1, 'c').many('k', [[2, 2], [13, 2]]).many('q', [[14, 2], [14, 3]])
       .many('J', [[1, 5], [1, 6]]).put(14, 6, 'ю').put(12, 6, 'o').put(11, 6, 's').put(13, 6, 's')
       .put(7, 9, 'e').put(8, 9, 'e')
+      .put(7, 1, 'Ꮣ').put(4, 3, 'Ꮤ').put(10, 3, 'Ꮤ').put(1, 2, 'Ꮢ').put(14, 5, 'Ꮥ').put(14, 6, 'Ꮥ')
       .done(),
     warps: { '7,9': { to: 'block', x: 12, y: 5, dir: 0 }, '8,9': { to: 'block', x: 12, y: 5, dir: 0 } },
   };
@@ -1350,7 +1356,7 @@ window.QT_WORLD = (() => {
       .fill(0, 0, 34, 1, '6').fill(16, 0, 2, 1, 'ρ')
       .house(1, 3, 7, 2, 'υ', { door: 3, doorCh: 'd', windows: [1, 5] })
       .house(10, 2, 13, 3, '6', { door: 6, windows: [1, 3, 9, 11] })
-      .house(26, 3, 6, 2, 'υ', { door: 2, windows: [4], win: 'h' })
+      .house(26, 3, 6, 2, 'υ', { door: 2, windows: [5], win: 'h' })
       .fill(0, 15, 34, 2, 'ς').fill(0, 17, 34, 1, 'h')
       .many('Ψ', [[12, 7], [20, 7], [4, 12], [29, 12]])
       .put(9, 11, 'φ').put(10, 11, 'Φ').put(22, 11, 'φ').put(23, 11, 'Φ')
@@ -1373,6 +1379,7 @@ window.QT_WORLD = (() => {
       .fill(8, 4, 5, 4, 'r').put(12, 6, 'ж').put(13, 2, 'J').put(14, 2, 'J')
       .fill(2, 3, 4, 1, 'c').many('k', [[1, 2]]).put(1, 6, 'o').put(2, 6, 's')
       .put(7, 9, 'e').put(8, 9, 'e')
+      .put(9, 5, 'Ꮜ').put(10, 4, 'Ꮝ').put(6, 8, 'Ꮞ').put(14, 5, 'Ꮟ').put(6, 2, 'Ꮠ').put(7, 2, 'Ꮡ').put(2, 2, 'Ꮢ')
       .done(),
     warps: { '7,9': { to: 'oldest', x: 16, y: 7, dir: 0 }, '8,9': { to: 'oldest', x: 16, y: 7, dir: 0 } },
   };
@@ -1398,6 +1405,7 @@ window.QT_WORLD = (() => {
       .many('t', [[12, 8], [17, 8], [12, 10], [17, 10], [12, 12], [17, 12], [12, 14], [17, 14], [6, 4], [23, 4]])
       .many('T', [[2, 2], [4, 6], [1, 10], [4, 14], [25, 2], [27, 6], [28, 11], [25, 14], [8, 13], [21, 13]])
       .many(',', [[7, 9], [10, 11], [20, 9], [23, 11], [9, 15], [20, 15]])
+      .put(13, 16, 'Ꮛ').put(16, 16, 'Ꮛ')
       .done(),
     warps: { '14,16': { to: 'well', x: 8, y: 1, dir: 0 }, '15,16': { to: 'well', x: 8, y: 1, dir: 0 } },
     enter: [{ survey: 'manor' }],
@@ -2642,7 +2650,7 @@ window.QT_WORLD = (() => {
         const met = S.flags['met:munge']; S.flags['met:munge'] = true;
         const cork = [
           { check: { stat: 'ins', dc: 5, label: 'Put the cork in very, very gently', planned: true }, pass: [
-            { who: '', say: 'You push the cork into the wide end of the blunderbuss. It fits. Munge breathes out, and all the curtains move.', made: true },
+            { who: '', say: 'You push the cork into the wide end of the blunderbuss. It fits. Munge breathes out, and all the jars on the shelves rattle.', made: true },
             { do: () => { S.flags.mungeCork = true; } }, { say: 'Now it looks different at each end. Thank you. I was going to save this, but I\'d like you to have half.', mood: 'pleased' },
             { who: '', say: 'He snaps a candy bar in two with enormous care, and gives you the bigger half.' }, { do: () => { api.heal(1); api.shift('families', 1, 'You put a cork in Munge\'s blunderbuss.'); } },
           ], fail: [{ who: '', say: 'There\'s a loud pop, and the cork hits the ceiling. Everybody in the room lies down on the floor, except Slo Mo. Munge finds the cork, and holds it out to you in the palm of his hand.', made: true, fx: 'thunk' }] },
@@ -4951,7 +4959,7 @@ window.QT_WORLD = (() => {
       ];
     }],
     payclock: [{ who: '', say: 'It\'s the depot\'s pay office: a hatch, a counter, and a very large clock. Under the clock it says THIS IS THE TIME.', made: true }],
-    yardpiano: [{ who: '', say: 'It\'s an upright piano, standing in the street under a clean sheet. Somebody\'s tied a label to it that says "MESS HALL".', made: true, learn: ['piano'] }, (S) => (S.quests.piano === 1 ? [{ menu: [carryIt, { label: 'Leave the piano here for now.', leave: true }] }] : [{ who: '', say: 'Minnie Crotchet is watching you, to see if you have jam on your hands.', made: true }])],
+    yardpiano: [{ who: '', say: 'It\'s an upright piano, standing in the street on a clean sheet. Somebody\'s tied a label to it that says "MESS HALL".', made: true, learn: ['piano'] }, (S) => (S.quests.piano === 1 ? [{ menu: [carryIt, { label: 'Leave the piano here for now.', leave: true }] }] : [{ who: '', say: 'Minnie Crotchet is watching you, to see if you have jam on your hands.', made: true }])],
     messpiano: [(S, api) => { api.song(S.flags.pianoKeys); return [{ who: '', say: `You play the only song that Minnie Crotchet teaches. ${S.flags.pianoKeys >= 70 ? 'It comes out nearly perfect, and somebody at the far end of the hall hums the last part.' : S.flags.pianoKeys >= 45 ? 'It has a few holes in it, and you hum those bits yourself.' : 'Most of the keys only go "thunk". It\'s still better than listening to people chew.'}`, made: true }]; }],
     // the smooth stone in the quad
     plugstone: [(S, api) => {
@@ -5198,6 +5206,8 @@ window.QT_WORLD = (() => {
     drumfire: [{ who: '', say: 'The fire\'s lit. There are two pairs of socks drying in front of it, and nobody in the Tavern will say whose they are.', made: true }],
     leanshelf: [{ who: '', say: 'It\'s a crooked shelf, with a crooked glass bowl on it. Between them, they\'ve come out level.', src: 'NPC Sheets/Snarfa.md' }],
     buckets: [{ who: '', say: 'There are two buckets, to catch what comes through the roof. The floor used to do that job.', made: true }],
+    mapposter: [{ who: '', say: 'It\'s a copy of your map of the Red Line, pasted on the wall. Somebody\'s written HELLO on it.', made: true }],
+    gunstand: [{ who: '', say: 'There are two umbrellas in the umbrella stand, and a Tommy gun. It\'s Feast Week, so the gun has to stay in there.', made: true }],
     warshelf: [{ who: '', say: 'The label on this shelf says THE WAR. It\'s a good shelf. There\'s nothing on it.', made: true }],
     ropeheap: [{ who: '', say: 'It\'s a heap of rope, as high as your chest. This is all the rope that the railway\'s got. Wren has to take it to Seaside.', made: true }],
     councilslot: [{ who: '', say: 'It\'s a brass slot in the wall of the ticket office. It\'s marked THE COUNCIL. Anything that you put in it goes to the Castle.', made: true }],
@@ -6707,7 +6717,7 @@ window.QT_WORLD = (() => {
     rivet: { rain: 'You call it rain. I call it rust, falling.', storm: 'Don\'t touch the chain while there\'s lightning. I mean it, today.', wind: 'Hear that rattling? That\'s every bolt I haven\'t got to yet.', snow: 'Snow makes everything quiet. I don\'t like it quiet. I can\'t hear what\'s loose.' },
     bill: { rain: 'The awning leaks on one side. Stand on the other side, love. No, that side.', storm: 'Sit in the back till the storm\'s over. There\'s soup. There\'s always soup.', wind: 'The wind\'s had my sign off twice. I hung it back up both times. It\'s a nice sign.', snow: 'Everybody gets a bone for the pot when it snows. Everybody. Tell them I said.' },
     don: { rain: 'It rains on everybody. I have never heard anyone say that was fair.', storm: 'The storm will pass. Things that shout generally do.', wind: 'That draught means somebody has left a window open. Somebody will close it.', snow: 'Snow covers everything, and nobody can say who was where. I have always liked it.' },
-    winnie: { rain: 'I like it out here in the rain. Nobody comes to fetch me.', storm: 'Everyone else has gone in out of the storm. Look how much garden there is.', wind: 'The wind took one of Grandmother\'s hats. I\'m supposed to be looking for it.', snow: 'The snow\'s covered the red bricks. You can\'t tell which side you\'re on. Somebody ought to write that down.' },
+    winnie: { rain: 'I like it out here in the rain. Nobody comes to fetch me.', storm: 'Everyone else has gone in out of the storm. Look how much garden there is.', wind: 'The wind took one of Grandmother\'s hats. I\'m supposed to be looking for it.', snow: 'The snow\'s covered the path. You can\'t tell where our garden stops. Somebody ought to write that down.' },
     mrsmillbank: { rain: 'The rain is so good for the hedges.', storm: 'How very loud that thunder is. I am sure it does not mean it.', wind: 'One does wish that the wind would choose a direction.', snow: 'How nice snow is. Everything has been put away.' },
     bramblebeard: { rain: 'RAIN! On a sailor! It doesn\'t know who it\'s talking to!', storm: 'NOW it\'s a voyage! Hold on to something! Not that!', wind: (S) => (S.flags.tableBare ? 'She loved a wind like this! You could feel her pull! She was a table! But you could feel her pull!' : 'She wants to be off, in this wind! Feel her pull! She\'s a table! But feel her pull!'), snow: 'It\'s snowing in my cup, and I haven\'t thrown away one drop!' },
   } };
