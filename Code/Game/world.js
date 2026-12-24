@@ -737,6 +737,9 @@ window.QT_WORLD = (() => {
     'ю': { g: 'floor', o: 'crate', solid: true, use: 'kitchens' }, 'п': { g: 'floor', o: 'crate', solid: true, use: 'press' },
     'я': { g: 'yard', or: 'cobble2' }, 'т': { g: 'track', or: 'road', solid: true, use: 'track' }, 'ф': { g: 'yard', or: 'cobble2', o: 'tallfence', solid: true, use: 'tallfence' },
     'ц': { g: 'track', or: 'road', o: 'cargocar', solid: true, use: 'cargocar' }, 'щ': { g: 'yard', or: 'cobble2', o: 'chains', solid: true },
+    // Bramblebeard's table is a car. If you win it, the cloth comes off, and then it goes to be the bridge.
+    'Ŵ': { g: 'yard', or: 'cobble2', o: 'tablecar', os: 'cargocar', solid: true, use: 'cartable', alt: [{ flag: 'tableGone', g: 'yard', or: 'cobble2' }, { flag: 'tableBare', g: 'yard', or: 'cobble2', o: 'yardcar', os: 'cargocar', solid: true, use: 'cartable' }] },
+    'ŵ': { g: 'yard', or: 'cobble2', solid: true, use: 'cartable', alt: [{ flag: 'tableGone', g: 'yard', or: 'cobble2' }] },
     'й': { g: 'roof_ware', or: 'roof_faded', solid: true }, 'и': { g: 'wall_ware', or: 'wall_boarded', solid: true },
     'ы': { g: 'yard', or: 'cobble2', o: 'crate', solid: true, use: 'mug' }, 'б': { g: 'yard', or: 'cobble2', o: 'barrel', solid: true },
     'л': { g: 'yard', or: 'cobble2', o: 'lamp', solid: true }, 'д': { g: 'yard', or: 'cobble2', o: 'sign', solid: true, use: 'sign' },
@@ -1378,6 +1381,7 @@ window.QT_WORLD = (() => {
       .house(27, 6, 10, 2, 'й', { wall: 'и' })
       .put(17, 8, 'ы').many('щ', [[14, 9], [25, 9], [6, 18]]).many('б', [[27, 18], [28, 18], [33, 18], [12, 19]])
       .many('л', [[16, 7], [24, 12], [32, 19], [10, 12]]).put(22, 6, 'д').put(25, 18, 'д').put(23, 8, 'エ').put(24, 8, 'オ')
+      .fill(29, 19, 3, 2, 'ŵ').put(30, 20, 'Ŵ')
       .done(),
     warps: { ...Object.fromEntries([18, 19, 20].map((x) => [`${x},0`, { to: 'block', x, y: 22, dir: 3 }])), '7,10': { to: 'warehouse', x: 6, y: 8, dir: 3 } },
     signs: { '22,6': 'NO ENTRY. NO CLIMBING. WE CAN HEAR YOU.', '25,18': 'THE DOCKS. There\'s no water here. Do not mention it.' },
@@ -2855,7 +2859,7 @@ window.QT_WORLD = (() => {
               { check: { stat: 'int', dc: 6, label: 'Chalk the sigils', planned: true },
                 pass: [{ who: '', say: 'The car settles into the gap like a cat into a chair, and stops a hand\'s width above nothing.', fx: 'carhum' }],
                 fail: [{ who: '', say: 'The car settles into the gap at a slant, wobbles, and stops. It\'s level, if you lean.', fx: 'carhum' }] },
-              { do: () => { S.flags.bridged = true; api.setQuest('bridge', 3); api.earn(500); api.overnight(); return api.travel('square', 3, 12, 2, 'You and six dwarves work by one lamp for most of the night.'); } },
+              { do: () => { S.flags.bridged = true; if (S.flags.car === 'won') S.flags.tableGone = true; api.setQuest('bridge', 3); api.earn(500); api.overnight(); return api.travel('square', 3, 12, 2, 'You and six dwarves work by one lamp for most of the night.'); } },
               { who: '', say: 'Phineas is sitting on the riverbank with the lamp between his boots. It\'s morning. He\'s forgotten to put it out.' },
               { say: 'Here\'s five silver. It was in my engineer\'s mug. He wouldn\'t mind.' },
               { say: 'Nobody ordered this bridge, and nobody\'s going to pay for it. So nobody can tell us to take it out.' },
@@ -2942,7 +2946,7 @@ window.QT_WORLD = (() => {
         bartholomew: { src: 'NPC Sheets/Bartholomew Groundshaker.md', say: ['Bartholomew used to talk to the sigils. We laughed at him. They haven\'t been the same since he went.'] },
         bramblebeard: { made: true, say: ['Don\'t drink with Bramblebeard. If you must drink with him, eat first.'] },
       } },
-    { id: 'bramblebeard', map: 'depot', x: 30, y: 18, dir: 0, name: 'Bramblebeard', faction: 'families',
+    { id: 'bramblebeard', map: 'depot', x: 30, y: 18, dir: 0, still: true, name: 'Bramblebeard', faction: 'families',
       look: { size: 's', skin: '#e0a27c', hair: '#b5482e', top: '#6a2f4a', legs: '#2f2a3a', beard: '#b5482e', hat: 'tricorn', hatCol: '#2f2433', eyepatch: true },
       talk: [(S) => {
         const met = S.flags['met:bramble']; S.flags['met:bramble'] = true;
@@ -2955,7 +2959,7 @@ window.QT_WORLD = (() => {
               { menu: [
                 { label: 'Pour.', leave: true, then: [
                   { drink: { foe: 'Bramblebeard', die: 10, target: 24, label: 'Drink against Bramblebeard for the car' },
-                    win: [{ say: 'Did you see that? Did everybody see that? I\'m going to lie down here now! I was going to anyway!' }, { who: '', say: 'His crew take the tablecloth off the car and fold it. One of them shakes your hand.' }, { do: (S2, api) => { S2.flags.car = 'won'; api.setQuest('bridge', 2); } }],
+                    win: [{ say: 'Did you see that? Did everybody see that? I\'m going to lie down here now! I was going to anyway!' }, { who: '', say: 'His crew take the tablecloth off the car and fold it. One of them shakes your hand.' }, { do: (S2, api) => { S2.flags.car = 'won'; S2.flags.tableBare = true; api.setQuest('bridge', 2); } }],
                     lose: [{ who: '', say: 'It\'s morning. There\'s a tooth in your pocket. You check. It isn\'t one of yours.', src: 'Lore/Factions.md#the-bootleggers' }, { do: (S2, api) => { api.overnight(); } }, { say: 'You went down like a gentleman! Again tonight?' }] },
                 ] },
                 { label: 'Perhaps not.', leave: true, then: [{ say: 'Wise! Dull, but wise!' }] },
@@ -5249,6 +5253,10 @@ window.QT_WORLD = (() => {
     cat: [{ who: '', say: 'It\'s the Don\'s cat. It looks at you as if it\'s heard good things, but wants to see for itself.', src: 'NPC Sheets/Don Aldo Zuccaro.md', fx: 'purr' }],
     mug: [{ who: '', say: 'It\'s a mug on a crate. It says B. GROUNDSHAKER. Somebody\'s washed it, and nobody\'s used it since.', made: true, learn: ['bartholomew'] }],
     track: [{ who: '', say: 'There\'s a rune every hand\'s width along the rail. They push up at the runes under the cars, and the cars push back.', src: 'Lore/New Squishnesta.md#the-trains', fx: 'sigil' }],
+    cartable: [(S) => (S.flags.tableBare ? [{ who: '', say: 'This was Bramblebeard\'s table. Without the tablecloth it\'s a cargo car again, and it\'s yours. Phineas is waiting to take it to the river.', made: true }] : [
+      { who: '', say: 'It\'s a cargo car with a checked tablecloth over the middle of it. There are four mugs on it, and a big jar of something made from honey. Somebody\'s bitten one of the mugs.', made: true },
+      ...(S.quests.bridge === 1 ? [{ who: '', say: 'It\'s the car that Phineas is missing. It\'d reach right across the gap in the bridge. Bramblebeard sees you looking, and moves his mug a little closer to himself.', made: true }] : []),
+    ])],
     cargocar: [{ who: '', say: 'It\'s an open stone basin the size of a cottage, and it isn\'t touching the ground. You put a hand on it, and it leans on your hand.', src: 'Lore/New Squishnesta.md#the-trains', fx: 'sigil' }],
     tallfence: [{ who: '', say: 'It\'s a fence, ten foot high. You touch one plank, and the creak tells the whole yard.', src: 'Lore/Places/The Red Line Depot.md', fx: 'creak' }],
     feast: [
@@ -6637,7 +6645,7 @@ window.QT_WORLD = (() => {
     don: { rain: 'It rains on everybody. I have never heard anyone say that was fair.', storm: 'The storm will pass. Things that shout generally do.', wind: 'That draught means somebody has left a window open. Somebody will close it.', snow: 'Snow covers everything, and nobody can say who was where. I have always liked it.' },
     winnie: { rain: 'I like it out here in the rain. Nobody comes to fetch me.', storm: 'Everyone else has gone in out of the storm. Look how much garden there is.', wind: 'The wind took one of Grandmother\'s hats. I\'m supposed to be looking for it.', snow: 'The snow\'s covered the red bricks. You can\'t tell which side you\'re on. Somebody ought to write that down.' },
     mrsmillbank: { rain: 'The rain is so good for the hedges.', storm: 'How very loud that thunder is. I am sure it does not mean it.', wind: 'One does wish that the wind would choose a direction.', snow: 'How nice snow is. Everything has been put away.' },
-    bramblebeard: { rain: 'RAIN! On a sailor! It doesn\'t know who it\'s talking to!', storm: 'NOW it\'s a voyage! Hold on to something! Not that!', wind: 'She wants to be off, in this wind! Feel her pull! She\'s a table! But feel her pull!', snow: 'It\'s snowing in my cup, and I haven\'t thrown away one drop!' },
+    bramblebeard: { rain: 'RAIN! On a sailor! It doesn\'t know who it\'s talking to!', storm: 'NOW it\'s a voyage! Hold on to something! Not that!', wind: (S) => (S.flags.tableBare ? 'She loved a wind like this! You could feel her pull! She was a table! But you could feel her pull!' : 'She wants to be off, in this wind! Feel her pull! She\'s a table! But feel her pull!'), snow: 'It\'s snowing in my cup, and I haven\'t thrown away one drop!' },
   } };
 
   // Where people are after dark, from seven until six. Only invented people:

@@ -383,7 +383,8 @@
     const w = WX.sky(S.clock), mine = W.smalltalk.lines[def.id], day = CHART.dayOf(S.clock), key = `sky:${def.id}`;
     if (!w || !mine || !mine[w.kind] || S.heard[key] === day || cur.weather === false) return [];
     S.heard[key] = day;
-    return [{ say: mine[w.kind], made: true }];
+    const words = mine[w.kind];
+    return [{ say: typeof words === 'function' ? words(S) : words, made: true }];
   }
   /** What somebody says in the Tavern of an evening, the first time you find them there that night. */
   function evening(n) {
@@ -485,7 +486,7 @@
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = cell(m, x, y); if (c && c.use && !gone(c)) star(x * TS - cx + 8, y * TS - cy + 3, x * 3 + y); }
       for (const n of m.npcs) if (here(n)) star(n.x * TS - cx + 8, n.y * TS - cy - 12, n.x * 5 + n.y);
     }
-    drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, ...(m.id === 'quad' && S.flags.greatLight > S.clock ? { night: false, hour: 18.6 } : { night: CHART.isNight(S.clock), hour: S.clock % 24 }), weather: weatherNow(), home: homes(m) }); // a greater light rune makes the quad's night look like late afternoon
+    drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, ...(m.id === 'quad' && S.flags.greatLight > S.clock ? { night: false, hour: 18.6 } : { night: CHART.isNight(S.clock), hour: S.clock % 24 }), weather: weatherNow(), home: homes(m), day: Math.floor((S.clock - 4.5) / 24), covered: $('#veil').classList.contains('on') }); // a greater light rune makes the quad's night look like late afternoon
     drawDark(m, cx, cy, t);
     if (inRing) drawBag(cx, cy);
     for (const [em, d, x, y] of bubbles) if (showing(em) && ART.emote) { const c = ART.emote(em.kind === 'point' ? `point-${d}` : em.kind); if (c) ctx.drawImage(c, x + 8 - (c.width >> 1), y - 13 - c.height); }

@@ -43,6 +43,8 @@ window.QT_SAVE = (() => {
     const east = ['lastfarm', 'lake', 'camp'], north = ['hamlet', 'squirreltree', 'weststop', 'northstop'];
     s.walked = [...new Set(s.walked.map((k) => { const [a, b] = k.split('-'), far = [a, b].find((q) => east.includes(q)); return far && [a, b].some((q) => north.includes(q)) ? ['city', far].sort().join('-') : k; }))];
     if (s.map === 'camp' && s.x > 27) s.x = 27; // the road goes on at that end now
+    // from before you could see Bramblebeard's table
+    if (s.flags.car === 'won') { s.flags.tableBare = true; if (s.flags.bridged) s.flags.tableGone = true; }
     // the ground may have changed under somebody since
     const row = W.maps[s.map] && W.maps[s.map].rows[s.y], c = row && W.legend[row[s.x]];
     if (!c || (c.solid && !c.unless && !(c.alt || []).some((a) => s.flags[a.flag] && !a.solid))) Object.assign(s, { map: W.start.map, x: W.start.x, y: W.start.y, dir: W.start.dir });

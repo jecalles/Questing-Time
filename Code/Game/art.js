@@ -1118,7 +1118,7 @@ window.QT_ART = (() => {
     return n && c.width !== 32 ? withShadow(c, n) : c;
   }
   const MOVES = { campfire: 130, candles: 240, cargocar: 620, cabbagecar: 620, onioncar: 620, coach: 700, departures: 850, departuresall: 850, gooseswim: 900, whaleback: 1500, rowboat: 900, trolley: 700, pails: 520, ropelamp: 1300, glowshrooms: 1100, floorcrack: 640, drainpipe: 420, stove: 240, tortoisebox: 1900, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110, hearth: 120, runecouch: 1500, writingdesk: 420, wardline: 300, snarfabed: 380, lensdrawer: 700, radeck: 260 }; // the ones that move, and how long each picture is up
-  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1, cabbageheap: 1, luggage: 1, scales: 1, candyhedge: 1, stump: 1, bollard: 1, lobsterpots: 1, sandbarrels: 1, cavemouth: 1, spoil: 1, mugstall: 1, deckchair: 1, buffer: 1, bufferrope: 1, rowboat: 1, piano: 1, dustsheet: 1 };
+  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1, cabbageheap: 1, luggage: 1, scales: 1, candyhedge: 1, stump: 1, bollard: 1, lobsterpots: 1, sandbarrels: 1, cavemouth: 1, spoil: 1, mugstall: 1, deckchair: 1, buffer: 1, bufferrope: 1, rowboat: 1, piano: 1, dustsheet: 1, tablecar: 1, yardcar: 1 };
   function pose(name, x, y, t) {
     if (name === 'fence') return fences[fenceRun] || art.fence;
     if (name === 'stall' && vary.stallshut && (sky.hour >= 20.5 || sky.hour < 6.5)) return vary.stallshut[0][0];
@@ -1594,6 +1594,20 @@ window.QT_ART = (() => {
     };
     const lifted = (name, dy) => { for (const c of vary[name]) { const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-over'; blob(g, 26, 34 + dy, 17, 2.4, (x) => (x % 5 < 2 ? 'rgba(190,232,255,.75)' : 'rgba(95,180,255,.5)')); blob(g, 26, 34 + dy, 24, 4.6, () => SHADOW); g.globalCompositeOperation = 'source-over'; } };
     moving('cargocar', 2, 54, 40, (g, f) => basin(g, f)); lifted('cargocar', 0);
+    // Bramblebeard's table: a car that is off its rail, so it stands on the ground, with a cloth over the middle of it. `yardcar` is the same one after the cloth is folded.
+    const grounded = [27, 41, 25, 3.4];
+    sprite('yardcar', 54, 46, (g) => basin(g, 13), grounded);
+    sprite('tablecar', 54, 46, (g) => {
+      basin(g, 13); const C = ['#8e3040', '#c04a50', '#f6e9d8', '#d9bfb4'];
+      for (let x = 9; x < 44; x++) {
+        const d = Math.sqrt(1 - ((x - 26) / 25) ** 2) * 9.6, y0 = Math.round(27 - d), y1 = Math.round(27 + d), hem = y1 + 5 + ((x >> 2) & 1), edge = x === 9 || x === 43;
+        for (let y = y0; y < hem; y++) { const odd = ((x - 1) >> 2) + ((y - (y < y1 ? 0 : 1)) >> 2) & 1, front = y >= y1; R(g, x, y, 1, 1, y === y1 - 1 ? (odd ? '#dd7470' : '#fffaf0') : y === hem - 1 ? C[0] : odd ? C[front || edge ? 0 : 1] : C[front || edge ? 3 : 2]); }
+      }
+      const mug = (x, y, side) => { R(g, x, y, 5, 6, T[1]); R(g, x, y, 2, 6, T[3]); R(g, x, y + 2, 5, 1, '#8a8298'); R(g, x + (side ? 5 : -1), y + 2, 1, 3, T[2]); R(g, x, y - 1, 5, 2, '#fff3d6'); R(g, x + 1, y - 2, 2, 1, '#fffaf0'); };
+      mug(13, 19, 0); mug(28, 18, 1); mug(35, 27, 1); mug(16, 28, 0);
+      blob(g, 25, 28, 5.4, 2.6, () => '#e9e2ea'); blob(g, 25, 27.4, 3.8, 1.9, (x, y) => (y < 27 ? '#f0b868' : '#c07a40')); R(g, 23, 26, 1, 2, '#fbe0a8'); R(g, 26, 26, 1, 2, '#fbe0a8');
+      R(g, 36, 13, 7, 9, '#c9822c'); R(g, 36, 13, 2, 9, '#f2bd55'); R(g, 42, 14, 1, 8, '#8a5226'); R(g, 37, 10, 5, 3, '#f6dc9a'); R(g, 37, 9, 5, 1, T[2]); R(g, 38, 15, 3, 3, '#fff0c8'); // the honey stuff
+    }, grounded);
     // The same car, heaped. The heap goes in the basin, so it is painted back to front inside the rim.
     const heaped = (name, one, rows) => { moving(name, 2, 54, 54, (g, f) => { basin(g, f + 14); for (const [y, half, q, n] of rows) for (let i = 0; i < n; i++) { const x = 26 + (n > 1 ? (i / (n - 1)) * 2 - 1 : 0) * half; one(g, x + (rnd2(i, y) - 0.5) * 1.4, y + f + (rnd2(y, i) - 0.5) * 1.6, q, n < 5 ? i + y : 0); } }); lifted(name, 14); };
     heaped('cabbagecar', cabbage, [[20, 13, 5, 4], [14, 8, 5, 3], [24, 18, 5, 5], [18, 11, 5.4, 3], [11, 0, 5, 1], [28, 14, 5.4, 4]]);
@@ -3013,6 +3027,12 @@ window.QT_ART = (() => {
       hp(0, 1, 10, 3, B[2]); hp(1, 0, 8, 1, B[2]); hp(2, -1, 6, 1, B[2]); hp(2, 0, 3, 1, B[3]); hp(1, 1, 2, 2, B[3]); hp(8, 1, 2, 3, B[1]); hp(4, -2, 2, 1, B[3]);
       if (dir === 0) { R(g, hx, hy + 4, 10, 1, B[1]); R(g, hx + 1, hy + 4, 7, 1, B[0]); } else if (side) { hp(7, 3, 6, 1, B[2]); hp(6, 4, 7, 1, B[0]); }
     }
+    if (sp.eyepatch && dir !== 3) { const i = side ? 7 : 6; hp(i, 6, 3, 2, '#1f1828'); hp(i - 1, 5, 2, 1, '#1f1828'); if (!side) hp(2, 4, 3, 1, '#1f1828'); }
+    if (sp.hat === 'tricorn') { // low in front, and up at the corners
+      const B = tones(sp.hatCol || '#2f2433'), E = '#e2b04a';
+      hp(2, -3, 6, 2, B[2]); hp(2, -3, 3, 1, B[3]); hp(1, -1, 8, 2, B[2]); hp(-1, 1, 12, 2, B[1]); hp(-2, -1, 3, 3, B[2]); hp(9, -1, 3, 3, B[1]); hp(1, 3, 8, 1, B[0]);
+      hp(-2, -2, 2, 1, E); hp(10, -2, 2, 1, E); hp(0, -1, 1, 1, E); hp(9, -1, 1, 1, E); hp(1, 0, 8, 1, E); if (!dir) { hp(4, 1, 2, 1, '#f6efe4'); hp(4, 2, 2, 1, '#cfc4c4'); }
+    }
     if (sp.face && sp.hat) hats(sp, dir, hp);
     kit.onHead(hp);
   }
@@ -3170,6 +3190,12 @@ window.QT_ART = (() => {
     if (sp.hat === 'fedora') { const B = tones(sp.hatCol || '#5a5060'); blob(g, 24, cy - 10, 12.5, 9, (x, y) => (y > cy - 7 || (x > 22 && x < 26 && y < cy - 16) ? null : pick4(B, 2.7 - ((x - 14) / 20) * 1.6))); R(g, 12, cy - 9, 24, 3, '#2a2030'); blob(g, 24, cy - 6, 20, 2.8, (x, y) => (y > cy - 6 ? B[0] : x < 22 ? B[3] : B[2])); }
     if (sp.hat === 'straw') { const B = PAL.thatch; blob(g, 24, cy - 10, 11, 9, (x, y) => (y > cy - 7 ? null : (x + y) % 3 === 0 ? B[2] : x < 21 ? B[4] : x > 30 ? B[2] : B[3])); R(g, 13, cy - 9, 22, 2, '#c8584a'); blob(g, 24, cy - 6, 22, 3.2, (x, y, k) => (y > cy - 5 ? B[1] : (x + y * 2) % 5 === 0 ? B[2] : x < 24 ? B[4] : B[3])); }
     if (sp.hat === 'cap') { const B = tones(sp.hatCol || '#c2452f'); blob(g, 24, cy - 7, rx + 1.6, 10, (x, y, k) => (y > cy - 5 ? null : x === 24 || edge(x - 24) === 7 ? B[1] : lit(B, x, y, k, 2.4))); blob(g, 25, cy - 4, 14, 2.6, (x, y) => (y > cy - 4 ? B[0] : B[2])); R(g, 23, cy - 18, 3, 2, B[3]); }
+    if (sp.eyepatch) { for (let i = 0; i < 22; i++) R(g, 14 + i, ey - 5 + Math.round(i * 0.34), 1, 1, '#1f1828'); blob(g, 30, ey + 2.4, 4.6, 4.2, (x, y) => (x + y < 30 + ey ? '#4a3f58' : '#1f1828')); }
+    if (sp.hat === 'tricorn') {
+      const B = tones(sp.hatCol || '#2f2433'); blob(g, 24, cy - 11, 12, 8, (x, y) => (y > cy - 7 ? null : pick4(B, 2.8 - ((x - 14) / 20) * 1.5)));
+      for (let x = 3; x < 46; x++) { const t = Math.abs(x - 24.5) / 21.5, y0 = Math.round(cy - 10 - t * t * 6), y1 = Math.round(cy - 5 - t * t * 5); for (let y = y0; y < y1; y++) R(g, x, y, 1, 1, y === y0 ? '#e2b04a' : y === y1 - 1 ? B[0] : B[x < 20 ? 3 : x < 34 ? 2 : 1]); }
+      blob(g, 24, cy - 8, 2.4, 1.8, () => '#f6efe4'); R(g, 23, cy - 8, 1, 1, '#2b2140'); R(g, 25, cy - 8, 1, 1, '#2b2140');
+    }
     if (sp.face && sp.hat) hatsOn(P);
     if (sp.glasses) { for (const x of [14, 27]) { R(g, x, ey - 2, 7, 1, GOLD); R(g, x, ey + 6, 7, 1, '#b98f3c'); R(g, x - 1, ey - 1, 1, 7, GOLD); R(g, x + 7, ey - 1, 1, 7, '#b98f3c'); R(g, x + 5, ey, 1, 2, '#e4fbff'); } R(g, 22, ey, 4, 1, GOLD); blob(g, 36, ey - 7, 4, 4, (x, y, k) => (k > 0.55 ? GOLD : x + y < 36 + ey - 7 ? '#d6f8ff' : '#6fd8f0')); R(g, 35, ey - 3, 1, 2, GOLD); } // and one of the spare lenses, slid up
     if (sp.horns) for (const m of [-1, 1]) for (let i = 0; i < 13; i++) { const x = 24 + m * (5 + Math.sin(i / 5) * 5), y = cy - 10 - i, n = i > 9 ? 2 : i > 5 ? 3 : 4; R(g, Math.round(x - n / 2), Math.round(y), n, 1, i % 3 === 0 ? BONE[0] : BONE[m < 0 ? 2 : 1]); if (i % 3) R(g, Math.round(x - n / 2), Math.round(y), 1, 1, BONE[3]); }
@@ -3539,18 +3565,22 @@ window.QT_ART = (() => {
   /** How far a wet sky dims everything under it. */
   const greyed = () => mix('#ffffff', sky.kind === 'storm' ? '#8c96bc' : '#b4bfd8', Math.min(1, sky.amount * 1.3));
 
-  // The clock jumps when somebody travels or sleeps. The light does not: it goes forward from the old hour to the new one, in one to four and a half seconds.
-  const dusk = { to: null, from: 0, span: 0, run: 0, last: 0, age: 1e9, map: '', veil: '#ffffff', was: '#ffffff', shown: 12 };
+  // The clock jumps when somebody travels or sleeps. The light does not: it goes forward from the old hour to the new one, in one to four and a half
+  // seconds, or twice that if there was a night in between. If you spent that night getting somewhere, it is still dark when you get there, for a second.
+  const DARK = 4.5, STILL_DARK = 1000;
+  const dusk = { to: null, from: 0, span: 0, run: 0, last: 0, day: 0, map: '', night: false, behind: false, veil: '#ffffff', was: '#ffffff', shown: 12 };
   /** The next picture is not a later moment of the last one: somebody has been at the title, and it may be another game. */
   const settle = () => { dusk.to = null; };
-  /** The hour to light a map by. `k` is how much of the change has happened, 0 to 1. */
-  function easing(hour, t, map) {
-    const D = dusk, dt = clamp(t - D.last, 0, 100); D.last = t; D.age += dt; D.run += dt;
-    if (D.to == null || still) { D.to = D.from = hour; D.span = 0; D.age = 1e9; D.was = null; }
-    else if (hour !== D.to) { D.from = D.shown; D.span = wrap(hour - D.shown, 24); D.to = hour; D.was = D.veil; D.run = D.age = 0; }
-    else if (map !== D.map && D.age < 3500) { D.run = 0; D.age = 1e9; } // it began behind the curtain, on the way here: once more, where it can be seen
-    D.map = map;
-    const u = D.span ? clamp(D.run / clamp(700 + D.span * 350, 1000, 4500), 0, 1) : 1, k = u * u * (3 - 2 * u);
+  /** The hour to light a map by. `day` goes up by one each night, and `covered` is while the curtain is down. The answer is how much of the change has happened, 0 to 1. */
+  function easing(hour, t, map, day, covered) {
+    const D = dusk; D.run += clamp(t - D.last, 0, 100); D.last = t;
+    if (D.to == null || still) { D.to = D.from = hour; D.span = 0; D.was = null; D.behind = false; }
+    else if (hour !== D.to) { D.from = D.shown; D.span = wrap(hour - D.shown, 24); D.to = hour; D.was = D.veil; D.run = 0; D.night = day > D.day; D.behind = !!covered; }
+    if (D.behind && map !== D.map && D.night) { D.from = hour >= DARK && hour < 19 ? DARK : hour; D.span = hour - D.from; D.was = null; }
+    if (D.behind) { D.run = D.night && map !== D.start ? -STILL_DARK : 0; if (!covered) D.behind = false; } // nothing happens where it cannot be seen
+    else D.start = map;
+    D.map = map; D.day = day;
+    const u = D.span ? clamp(D.run / (clamp(700 + D.span * 350, 1000, 4500) * (D.night ? 2 : 1)), 0, 1) : 1, k = u * u * (3 - 2 * u);
     if (k === 1) D.was = null;
     D.shown = k === 1 ? hour : wrap(D.from + D.span * k, 24);
     return k;
@@ -3580,12 +3610,13 @@ window.QT_ART = (() => {
 
   /**
    * Weather, light and anything overhead. v = { cx, cy, VW, VH, x0, x1, y0, y1, night, hour, weather, home }, in world pixels; `hour` runs 0 to 24.
+   * `day` is a number that goes up each night, and `covered` is true while something hides the map: the light waits until it can be seen.
    * `home` is the doors with somebody behind them who will answer, as [x, y] cells. Left out, there are none.
    * `weather` is { kind: 'rain' | 'storm' | 'snow' | 'wind', amount: 0 to 1 }, or nothing for a clear day.
    */
   function drawOver(ctx, m, t, v) {
     const { cx, cy, VW, VH } = v, a = about(m), T = still ? 0 : t;
-    const eased = easing(v.hour == null ? (v.night ? 23 : 12) : v.hour, t, m.id), hour = dusk.shown, lamps = lampsAt(hour);
+    const eased = easing(v.hour == null ? (v.night ? 23 : 12) : v.hour, t, m.id, v.day || 0, v.covered), hour = dusk.shown, lamps = lampsAt(hour);
     const wx = v.weather || null, wet = wx && (wx.kind === 'rain' || wx.kind === 'storm');
     sky.hour = hour; sky.kind = wx && m.outdoor ? wx.kind : ''; sky.amount = wx && m.outdoor ? wx.amount == null ? 0.6 : wx.amount : 0;
     sky.roofed = !!a.roofed; // the Station has a glass roof: daylight, but no clouds, no long shadows and no fireflies
