@@ -881,10 +881,10 @@ table has open. They come into a job as somebody you help or somebody you ask.
 | **Munge** | Gone to the Don, since Session Four | At the Don's house, being careful with the furniture. He would like somebody to show him how a blunderbuss works, or better, to take it away | Nothing |
 | **Slo Mo** and **Ziggy** | The Don's house | One will not hurry, and the other cannot wait. They are the way in to the Don for somebody the Families do not know yet | Nothing |
 | **Snarfa** | Incapacitated, in the Restoration clinic | You can sit with him. He is asleep, and the smoke over the bed still makes runes. Jimmy from his band is there with a guitar, not playing it. When the table wakes him, he wakes here | Nothing, asleep. The table, awake |
-| **Ada Crane** | At the College, in Session Seven | In the reading room, in a very bad disguise. In **E** you copy out a page of her figures, and check it the next day. It has changed. You can prove that it changes, and never why | Nothing |
-| **Ra** | An aspect of him, at the College | On the beach at Seaside, by the water, with a drink. He has many aspects, so one more moves nobody. He is good company, and will not discuss the Moon | Nothing |
-| **The Red Lady** | A slate-grey meadow, in visions | A mushroom from the candy forest, if you want it, puts you in the meadow for one short talk. She could be a patron, in the magic below | Nothing |
-| **Tommy Two Cheeks** | With the party, since Session One | Nobody has said where he went, so the game may put him somewhere | Nothing |
+| **Ada Crane** | At the College, in Session Seven | In the reading room, in a very bad disguise. In **E** you copy out a page of her figures, and check it the next day. It has changed. You can prove that it changes, and never why. ***Built*** | Nothing |
+| **Ra** | An aspect of him, at the College | On the beach at Seaside, by the water, with a drink. He has many aspects, so one more moves nobody. He is good company, and will not discuss the Moon. ***Built:*** *he would like an ice* | Nothing |
+| **The Red Lady** | A slate-grey meadow, in visions | A mushroom from the candy forest, if you want it, puts you in the meadow for one short talk. She could be a patron, in the magic below. ***Built:*** *the pale mushrooms are at the south-east end of the forest* | Nothing |
+| **Tommy Two Cheeks** | With the party, since Session One | Nobody has said where he went, so the game may put him somewhere. ***Built:*** *by the lane at the last farm, writing notes instead of talking. The Don is waiting for his letter* | Nothing |
 
 **Not to be met:** Seamus, who is missing, and is only wanted by people who mean him
 harm. Thornbush, who was not in his room. Bartholomew, who is on another plane; his

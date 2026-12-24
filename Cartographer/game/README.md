@@ -122,6 +122,8 @@ These can be set on any map in world.js:
 - `plan: true` is for a map that nobody has drawn. The player draws it by walking,
   while they hold the item that `plans` in world.js names. The Map button shows
   it. What has been drawn is in `S.drawn`.
+- Somebody drawn as a piece of scenery (Ra, in his deckchair) has `prop: 'name'` as well
+  as a `look`. The look is still used for their face and voice
 - `tread: { 'x,y': 'id' }` runs `uses.id` when somebody steps there. Return `[]`
   when there is nothing to say.
 - `echo` is how many seconds a footstep takes to come back.

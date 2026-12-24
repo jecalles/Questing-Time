@@ -419,6 +419,7 @@
   }
   /** One of the people. If art.js does not know their size yet, they are drawn large. */
   function figure(n, x, y) {
+    if (n.def.prop) { const a = ART.propAt(n.def.prop, n.x, n.y, performance.now()); if (a) return ctx.drawImage(a, x - (a.width === 32 ? 0 : (a.width - TS) / 2), y + TS - a.height); } // somebody who is part of the furniture
     try { blitChar(ctx, n.def.look, n.dir, n.f || kicking(n.def.id), x, y); } catch (e) {
       if (n.def.look.size === 'l') throw e;
       n.def.look = { ...n.def.look, size: 'l' };

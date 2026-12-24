@@ -78,6 +78,15 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
   she says about her department is a drafted line.
 - The five rejected lenses, and that the rig is kept in that room. The night the sun god
   etched fifty-one lenses without a miss is canon, and none of those are in the drawer.
+- That an aspect of Ra is on the beach at Seaside, and wants an ice. That he has many
+  aspects, that he can't be anybody's light source, and that he and the Moon used to go
+  out together are canon.
+- The pale mushrooms in the candy forest, and most of what the Red Lady says. The grey
+  meadow, how she looks, and that she is worried for the Moon are canon. She does not
+  say what about.
+- That Tommy Two Cheeks is at the last farm, that he writes instead of talking, and his
+  letter to the Don. That he travels with the party, and reports back, is canon. The
+  letter tells the Don nothing.
 - What is down the Well.
 - Using a cargo car as a bridge, and all three ways to get one. Rivet, Errata,
   the doorman, and the assistant mapmaker.

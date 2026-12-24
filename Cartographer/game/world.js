@@ -99,6 +99,8 @@ window.QT_WORLD = (() => {
   const figure = (S) => { const n = (S.seed || 0) + (S.flags.figTry || 0); return { what: GOODS[n % 4], was: SUMS[(n * 3 + 1) % 4], now: SUMS[(n * 3 + 2) % 4] }; };
   const figDue = (S) => Math.floor(S.clock / 24) > (S.flags.figDay || 0);
   const items = {
+    rasice: { name: 'An ice, for the gentleman in the deckchair', kind: 'job', made: true, text: 'It\'s a double, with butterscotch. Mr Pomfret has wrapped it in four towels.' },
+    tommyletter: { name: 'Tommy\'s letter to the Don', kind: 'job', made: true, text: (S) => (S.flags.tommyRead ? 'It\'s four pages long, and it says that there\'s nothing to report. You know, because you read it.' : 'It\'s four pages long, and it\'s sealed with a boiled sweet. It\'s addressed to the Don.') },
     deptlist: { name: 'Alistrassa\'s list', kind: 'job', made: true,
       text: 'It says: "1. A desk, for an assistant. Not HIS desk. Nobody is to move his desk. 2. A chair. 3. A sign for the door. 4. Please do not tidy anything." There\'s a 5, but it\'s been crossed out very hard.' },
     deptchair: { name: 'A chair for the department', kind: 'job', made: true, text: (S) => CHAIRS[S.flags.deptChair || 'mess'].text },
@@ -615,6 +617,9 @@ window.QT_WORLD = (() => {
     // the piano, in the yard by the Well and then in the mess hall. It is two cells wide, and the first one draws it
     'Վ': { g: 'rlstreet', or: 'cobble2', o: 'piano', os: 'crate', solid: true, use: 'yardpiano', alt: [{ flag: 'pianoUp', g: 'rlstreet', or: 'cobble2' }, { flag: 'pianoDone', g: 'rlstreet', or: 'cobble2', o: 'dustsheet', os: 'leafflat', flat: true }] },
     'Տ': { g: 'rlstreet', or: 'cobble2', solid: true, use: 'yardpiano', alt: [{ flag: 'pianoUp', g: 'rlstreet', or: 'cobble2' }, { flag: 'pianoDone', g: 'rlstreet', or: 'cobble2' }] },
+    // The Red Lady's meadow; a mushroom by itself in the candy forest; and the warm patch of sand beside Ra
+    'タ': { g: 'sand', or: 'road', solid: true, lit: 44, glow: '#8a5a20' }, 'チ': { g: 'candymoss', or: 'grass', o: 'glowshrooms', os: 'toadstools', solid: true, use: 'greyshroom' },
+    'ツ': { g: 'slategrass', or: 'grass' }, 'テ': { g: 'slategrass2', or: 'road' }, 'ト': { g: 'slategrass', or: 'grass', o: 'slatestone', os: 'bush', solid: true }, 'ナ': { g: 'slategrass', or: 'grass', o: 'slatereeds', os: 'bush', solid: true },
     // Alistrassa's room, off the Dean's study: the sign, the rig and its drawer, the old desk, the new one, and the case files
     'ク': { g: 'wallface', o: 'notice', solid: true, use: 'karmicsign' }, 'ケ': { g: 'woodhall', or: 'floor', o: 'lensrig', os: 'workbench', solid: true, use: 'lensrig' },
     'コ': { g: 'woodhall', or: 'floor', o: 'lensdrawer', os: 'tallshelf', solid: true, use: 'lensdrawer' }, 'サ': { g: 'woodhall', or: 'floor', o: 'ledgerdesk', os: 'readtable', solid: true, use: 'olddesk' },
@@ -1094,7 +1099,7 @@ window.QT_WORLD = (() => {
       .house(23, 5, 6, 2, '5', { door: 2, doorCh: 'd', windows: [0, 4] })
       .put(8, 8, 'О').put(20, 4, 'Р').many('Н', [[21, 8], [30, 8], [12, 7], [15, 8]])
       .put(10, 16, 'И').put(14, 18, 'К').put(18, 18, 'М').put(23, 18, 'Л').put(27, 16, 'Й')
-      .fill(0, 20, 38, 1, 'Ж').put(30, 20, 'З').put(20, 22, 'П')
+      .fill(0, 20, 38, 1, 'Ж').put(30, 20, 'З').put(20, 22, 'П').put(35, 13 + 6, 'チ')
       .many('Г', [[1, 1], [5, 2], [9, 1], [13, 2], [16, 4], [22, 2], [27, 1], [31, 3], [35, 1], [3, 5], [11, 5], [34, 6], [1, 9], [36, 9], [2, 16], [6, 18], [32, 17], [36, 15], [2, 22], [12, 22], [35, 22]])
       .many('Д', [[3, 3], [7, 4], [11, 0], [15, 1], [24, 3], [29, 2], [33, 1], [36, 4], [1, 6], [6, 6], [13, 4], [32, 7], [4, 11], [34, 11], [4, 15], [1, 18], [34, 18], [7, 22], [16, 22], [27, 22]])
       .many('Е', [[8, 2], [18, 11], [26, 11], [30, 5], [9, 11], [21, 15], [16, 15], [30, 15], [8, 19], [36, 19], [24, 22], [33, 22]].filter(([x]) => x !== 18))
@@ -1115,7 +1120,7 @@ window.QT_WORLD = (() => {
       .fill(0, 11, 24, 4, 'У').house(1, 11, 6, 2, '6', { door: 2, doorCh: 'd', windows: [0, 4] }).house(10, 11, 7, 2, '5', { door: 3, doorCh: 'd', windows: [1, 5] })
       .fill(0, 15, 43, 2, '=').fill(43, 15, 1, 2, 'U').fill(14, 17, 3, 2, '=').fill(4, 19, 26, 2, 'Í').fill(0, 21, 28, 2, 'É').put(20, 21, 'Э').put(28, 21, 'Ю')
       .put(16, 8, 'в').put(8, 8, 'Ш').put(5, 8, 'Ш').many('Я', [[1, 9], [19, 12], [21, 12]]).many('Щ', [[21, 8], [22, 8], [22, 9]])
-      .put(34, 11, 'Ъ').many('Ы', [[30, 9], [32, 8], [39, 12]]).put(40, 9, 'Ь').put(27, 13, 'з').put(18, 18, '$').put(8, 10, 'г')
+      .put(34, 11, 'Ъ').put(32, 12, 'タ').many('Ы', [[30, 9], [32, 8], [39, 12]]).put(40, 9, 'Ь').put(27, 13, 'з').put(18, 18, '$').put(8, 10, 'г')
       .many('T', [[1, 18], [36, 18], [41, 20], [33, 21], [38, 23], [31, 24]]).many('t', [[8, 18], [22, 18], [30, 18], [35, 22], [42, 23]]).many(',', [[11, 17], [27, 17], [39, 18], [33, 19], [36, 21], [10, 23], [20, 24], [3, 24]])
       .done(),
     warps: {}, // the only way in or out is the railway: see `rail` on the place
@@ -1481,6 +1486,14 @@ window.QT_WORLD = (() => {
       .done(),
     warps: { '7,9': { to: 'study', x: 11, y: 2, dir: 0 }, '8,9': { to: 'study', x: 11, y: 2, dir: 0 } },
   };
+  // "A slate-grey meadow with one scarlet figure in it." You can only get here by eating something.
+  maps.meadow = {
+    name: 'A slate-grey meadow', sub: 'You\'re asleep, probably', place: ['candywood'], music: null, amb: 'meadow',
+    rows: mk(22, 15, 'ツ').fill(10, 6, 2, 9, 'テ').fill(9, 5, 4, 1, 'テ')
+      .many('ト', [[3, 2], [17, 1], [6, 7], [16, 9], [2, 11], [19, 12], [13, 1]]).many('ナ', [[1, 5], [2, 5], [7, 3], [15, 4], [16, 4], [20, 7], [5, 10], [6, 10], [14, 12], [18, 9], [3, 13], [8, 12]])
+      .done(),
+    warps: Object.fromEntries([10, 11].map((x) => [`${x},14`, { to: 'candywood', x: 34, y: 19, dir: 0, travel: 'The grey goes thin, and you can see candy trees through it. You wake up with moss on your face.' }])),
+  };
   // Behind the curtain. "Snarfa is stable, and incapacitated." When he wakes at the table, he wakes here.
   maps.bedside = {
     name: 'Behind the curtain', sub: 'Somebody\'s asleep', music: 'college', amb: 'clinic', place: ['college'],
@@ -1738,6 +1751,9 @@ window.QT_WORLD = (() => {
     piano: { name: 'The piano', kind: 'things' },
     figures: { name: 'The figures that change', kind: 'things' },
     lenses: { name: 'The night of the lenses', kind: 'things' },
+    ra: { name: 'The sun god', kind: 'people' },
+    redlady: { name: 'The Red Lady', kind: 'people' },
+    tommy: { name: 'Tommy Two Cheeks', kind: 'people' },
     hours: { name: 'The night the moon stood still', kind: 'things' },
     crates: { name: 'The staircase of crates', kind: 'things' },
     sleeper: { name: 'The man under the squirrel tree', kind: 'people' },
@@ -2441,6 +2457,7 @@ window.QT_WORLD = (() => {
       ]),
       shrug: 'Eat.',
       about: {
+        tommy: { made: true, say: ['Tommy? He\'s a good boy. He\'s got no room in his mouth for my cooking, and he eats it anyway. I don\'t ask how.'] },
         don: { src: 'NPC Sheets/Don Aldo Zuccaro.md', say: ['The Don\'s my great-nephew. I\'ve seen him in the bath. Everybody\'s afraid of him, and that\'s nice for him.'] },
         party: { src: 'Sessions/Session One.md', say: ['Those travellers ate here. One of them didn\'t finish the plate. They told me it was a bad stomach. That\'s what they told me.'] },
         bill: { made: true, say: ['Bill sends us sausages. I send them back with a sauce on.'] },
@@ -2509,10 +2526,16 @@ window.QT_WORLD = (() => {
       talk: meet('ziggy', [
         { say: 'What? Who are you? You want the Don? That\'s the Don, there, in the white suit. I\'m Ziggy. I\'m his son. Are we done?', src: 'Player Materials/People You\'ve Met.md#ziggy', learn: ['don'] },
       ], { say: 'Is it still Feast Week? It was Feast Week the last time I asked. How long is a WEEK?', made: true }, [
+        { label: 'Is there any work?', if: (S) => !S.quests.tommy, leave: true, then: [
+          { say: 'YES! My father wants a letter from Tommy. Tommy Two Cheeks! He\'s gone off with those travellers, and he\'s meant to write home, and he\'s LATE. I\'d go myself! I\'d be there and back by now!', made: true, learn: ['tommy'] },
+          { say: 'He was at the last farm, on the Forest road. Hat on sideways. You can\'t miss him. He won\'t say anything. He never says anything! I don\'t know how he stands it!' },
+          { do: (S, api) => api.setQuest('tommy', 1) },
+        ] },
         { label: 'Ask where his Tommy gun is.', then: [{ say: 'It\'s in the umbrella stand. It\'s Feast Week, so it has to stay in the umbrella stand. I go and look at it sometimes.', made: true }] },
       ]),
       shrug: 'I don\'t know! Ask somebody! I\'d go and ask them for you, but I\'m not allowed out!',
       about: {
+        tommy: { made: true, say: ['Tommy\'s the best of us, and he never says a word! He just NODS! I asked him a question in March, and he nodded, and I still don\'t know which bit he was nodding at!'] },
         don: { src: 'Player Materials/People You\'ve Met.md#ziggy', say: ['When my father starts a sentence, I\'m out of the door before he\'s finished it. It saves time. Sometimes I have to come back and ask how it ended.'] },
         finnegan: { src: 'Sessions/Session One.md', say: ['We brought Finnegan in here in the autumn. I did the talking, and Slo Mo did the walking, and we got here in the end. Then somebody took him off us. If it weren\'t Feast Week, I\'d be out looking.'] },
         feast: { made: true, say: ['Nobody can be hurt in Feast Week, and nobody can be hurried. I don\'t mind the first one.'] },
@@ -2552,6 +2575,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'That is a fair question.',
       about: {
+        tommy: { src: 'NPC Sheets/Tommy Two Cheeks.md', say: ['Tommy does not talk. So people forget that he is listening. I have never had a better man, or a worse speller.'] },
         chits: { src: 'Mechanics/Items and Equipment.md#ways-and-means-chits', say: ['I do not touch chits. The last person to hold one is in jail, or he is dead. Now and then he is on fire.', 'A man can take back his word. A piece of paper simply goes and does what it says.'] },
         redline: { src: 'NPC Sheets/Don Aldo Zuccaro.md', say: ['My people were here before the City. There was a village here. Then there was a wall round it, and they told us the wall was a road.'] },
         families: { src: 'Lore/Factions.md#the-don', say: ['When the families quarrel, there is a table. They sit down at it, and then they do not have to do the other thing. I own the table.'] },
@@ -3352,6 +3376,45 @@ window.QT_WORLD = (() => {
       } },
 
     // ---------------------------------------------- the last farm
+    // Nobody at the table has said where he is, so the game puts him an hour behind the party. He does not talk. He writes.
+    { id: 'tommy', map: 'lastfarm', x: 26, y: 8, dir: 0, name: 'Tommy Two Cheeks', faction: 'families',
+      look: { size: 's', skin: '#ecb48c', hair: '#8a4a2c', top: '#5a4a5e', legs: '#5a4a5e', cut: 'short', pin: true, tie: '#4f9a8a', hat: 'fedora', hatCol: '#6a5870', askew: true, dent: true, cheeks: true, codex: 'Tommy Two Cheeks' },
+      talk: [(S, api) => {
+        const met = S.flags['met:tommy'], q = S.quests.tommy || 0; S.flags['met:tommy'] = true;
+        const note = (t) => ({ who: '', say: `He writes something down, and holds it up. It says: "${t}"`, made: true });
+        const give = [
+          { who: '', say: 'You tell him that the Don is waiting for a letter. He goes red, right up to the dent. He takes four folded pages out of his hat, and seals them with a boiled sweet.', made: true },
+          { do: () => { api.give('tommyletter'); if (q) api.reach('tommy', 2); else { api.setQuest('tommy', 1); S.quests.tommy = 2; } } },
+          note('For the Don. Please don\'t bend it.'),
+          { who: '', say: 'You\'re hardly back on the lane when the boiled sweet starts to come unstuck.' },
+          { menu: [
+            { label: 'Press it down again.', leave: true, then: [{ who: '', say: 'You press it down with your thumb, and hold it there until it sets. Now your thumb\'s sticky, and your conscience is clear.' }] },
+            { label: 'Read the letter.', leave: true, then: [{ do: () => { S.flags.tommyRead = true; } },
+              { who: '', say: 'It says: "Dear Don. There is nothing to report. On Monday they shared their soup with me and there was nothing to report. On Tuesday one of them asked about my head and listened to the end. Nothing to report."', made: true },
+              { who: '', say: 'It goes on like that for four pages. You fold it up very carefully, and press the sweet back down.' }] },
+          ] },
+        ];
+        return [
+          ...(met ? [note(q >= 3 ? 'He wrote back. It just says "Good." I\'m keeping it.' : 'Hello again. I\'m still here.')] : [
+            { who: '', say: 'A Munchkin in a good suit is sitting by the lane. His hat\'s on sideways, because there\'s a dent in his head, and his cheeks are packed with candy. He doesn\'t say anything.', src: 'Player Materials/People You\'ve Met.md#tommy-two-cheeks', learn: ['tommy'] },
+            note('Mouth full. I\'m Tommy. I\'m with them, up the road. I\'m giving them an hour, so that they can have a talk without me.'),
+          ]),
+          askOr([
+            { label: 'The Don is waiting for your letter.', if: () => q === 1, leave: true, then: give },
+            { label: 'What are you writing?', if: () => !q, leave: true, then: [note('A letter to the Don. I tell him what they do. I\'ve done four pages. It\'s hard, because I like them.'), { menu: [{ label: 'I\'ll take it to him.', leave: true, then: give }, { label: 'Good luck with it.', leave: true }] }] },
+            { label: 'Offer him a sweet.', if: () => !S.flags.tommySweet, then: [{ do: () => { S.flags.tommySweet = true; } }, { who: '', say: 'He looks at the sweet. He looks at you. It takes him a minute to find room for it, but he finds room for it.', made: true }, note('Thank you. That\'s a pear one.')] },
+          ]),
+        ];
+      }],
+      shrug: { who: '', say: 'Tommy thinks about it. Then he writes: "I don\'t know. I wasn\'t listening. I was meant to be."' },
+      about: {
+        tommy: { src: 'Sessions/Session One.md', say: ['He writes: "Somebody dropped a brick on me. It wasn\'t anybody\'s fault. It was a brick."'] },
+        party: { src: 'NPC Sheets/Tommy Two Cheeks.md', say: ['He writes: "They know that I tell the Don what they do. They give me breakfast anyway. The big one cuts the crusts off."'] },
+        don: { made: true, say: ['He writes: "He\'s waiting for me to write something bad about them. I\'ll let him know."'] },
+        finnegan: { src: 'Sessions/Session One.md', say: ['He writes: "I asked him how his sister was. She\'s well."'] },
+        candy: { made: true, say: ['He opens his mouth to show you. There are eleven kinds in there, and he\'s got them in order.'] },
+        geese: { made: true, say: ['He writes the word "GEESE", and underlines it. Then he moves so that you\'re between him and the lake.'] },
+      } },
     { id: 'lastfarmer', map: 'lastfarm', x: 16, y: 8, dir: 2, name: 'Farmer', faction: 'homesteaders',
       look: { size: 'm', skin: '#c98d62', hair: '#8c8c96', top: '#6b7f3a', legs: '#4a3626', hat: 'straw' },
       talk: [(S, api) => {
@@ -4164,6 +4227,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I don\'t know about that. I only really know about runes.',
       about: {
+        ra: { made: true, say: ['He\'s really nice. He asked me what I was drawing, and he waited for the whole answer. The table was on fire, but he did wait.'] },
         lenses: { src: 'Sessions/Side Session - Alistrassa\'s Lenses.md', say: ['Snarfa phoned the sun god, and the sun god came to our writing room. I couldn\'t do the flick, before that week. Then I could. I\'ve still got a bit of the paper.', 'He did fifty-one lenses in a row, and he didn\'t miss once. And there was a party going on the whole time, and the music was his heart.'] },
         snarfa: { made: true, say: ['I take my notes down to the clinic, and read them to Snarfa. He\'s taken my course eleven times. If I get something wrong, I\'m sure his ear twitches.'] },
         squirrel: { made: true, say: ['Oh, it\'s got into the ink. No, don\'t move it. Those are quite good, actually. That one\'s nearly a rune.'] },
@@ -4833,6 +4897,16 @@ window.QT_WORLD = (() => {
         { who: '', say: 'It isn\'t much. But an hour ago it was a room where somebody had stopped working. Now it\'s a room where somebody\'s about to start.', fx: 'coin' },
         { do: (S2, api) => { S2.flags.deptDone = true; api.take('deptchair'); api.take('deptsign'); api.take('deptlist'); api.setQuest('depart', 4); } },
       ])],
+    greyshroom: [(S) => [
+      { who: '', say: 'There\'s a ring of small pale mushrooms here, a long way from all the others. They don\'t smell of sugar. They smell of rain.', made: true, learn: ['redlady'] },
+      { menu: [
+        { label: S.flags['met:redlady'] ? 'Eat one, and go back to the grey meadow.' : 'Eat one.', leave: true, then: [
+          { who: '', say: 'It tastes the way that a cellar smells. You sit down to think about it. Then you lie down to think about it.' },
+          { do: (S2, api) => api.travel('meadow', 10, 12, 3, 'Everything that\'s pink goes grey.') },
+        ] },
+        { label: 'Leave them alone.', leave: true },
+      ] },
+    ]],
     lensdrawer: [
       { who: '', say: 'The drawer\'s labelled "REJECTS". There are five lenses in it, each in its own dent in the velvet. One of them has NO written on it. You could try them in the rig.', made: true, learn: ['lenses'] },
       (S) => (S.flags.lensDone && !S.flags.noLens ? [{ menu: [
@@ -5286,6 +5360,18 @@ window.QT_WORLD = (() => {
   const shops = { general: { name: 'The General Store', stock: ['map', 'lantern', 'sunglasses'], faction: 'merchants', haggle: 'lantern', haggleDC: 9 } };
 
   const quests = {
+    tommy: { name: 'Nothing to report', stages: [
+      '',
+      'The Don is waiting for a letter from Tommy Two Cheeks. Tommy travels with the party, and he sends reports home. Find him by the lane at the last farm, on the Forest road, east of the City.',
+      'Tommy has given you his letter. Take it to the Don, in the oldest street of the Red Line.',
+      'Done. The Don has his report from Tommy. It says that there\'s nothing to report.',
+    ] },
+    ices: { name: 'A god wants an ice', stages: [
+      '',
+      'Ra, the sun god, is in a deckchair on the beach at Seaside. He\'d like an ice, but they melt before he can reach them. Ask Mr Pomfret, at the cart further along the beach.',
+      'You have an ice wrapped in four towels. Take it to Ra, in his deckchair on the beach, quickly.',
+      'Done. The sun god has had an ice.',
+    ] },
     depart: { name: 'A department from nothing', stages: [
       '',
       'Alistrassa has six weeks to build a whole department at the College, and she\'s left a list. It needs a desk, a chair and a sign for the door. Somebody has to sign for the desk first. See Dean Alistair, at the top of the Restoration spire.',
@@ -5460,7 +5546,7 @@ window.QT_WORLD = (() => {
   const same = (place, n) => ['', ...Array(n).fill(place), ''];
   const leads = {
     chit: same('college', 4), dragon: same('college', 3), damp: same('college', 10), bouts: same('college', 1), pot: same('college', 3),
-    floor: same('hamlet', 3), figures: same('college', 2), depart: same('college', 4),
+    floor: same('hamlet', 3), figures: same('college', 2), depart: same('college', 4), tommy: ['', 'lastfarm', 'oldest', ''], ices: same('seaside', 2),
     overdue: ['', (S) => [!S.flags['book:harmonics'] && 'camp', !(S.flags['book:waves'] && S.flags['book:keel'] && S.flags['book:lost']) && 'college'], 'college', ''],
     piano: same('well', 1),
     hours: ['', (S) => [!(S.flags['saw:blink'] && S.flags['saw:bambi']) && 'bills', !S.flags['saw:mrsmillbank'] && 'manor'], 'depot', ''],
@@ -5486,6 +5572,38 @@ window.QT_WORLD = (() => {
     { who: '', say: 'At four o\'clock the train from the City comes in. Only one person gets off. She\'s wearing a hat.', fx: 'depart' },
   ];
   const coast = [
+    { id: 'redlady', map: 'meadow', x: 11, y: 5, dir: 0, still: true, name: 'The Red Lady', codex: 'Red Lady', faction: null,
+      look: { size: 'm', skin: '#f4606a', hair: '#5e1430', top: '#c81e36', legs: '#f4606a', cut: 'long', hat: 'wide', hatCol: '#d8243c', bauble: true, dress: true, unseen: true, codex: 'Red Lady' },
+      talk: [(S, api) => {
+        const met = S.flags['met:redlady']; S.flags['met:redlady'] = true;
+        return [
+          ...(met ? [{ say: S.flags.way === 'gifted' ? 'There you are. Your handwriting\'s improving. Praying\'s a sort of handwriting.' : 'You came back. Hardly anybody does it twice. It\'s the taste.', made: true }] : [
+            { who: '', say: 'Everything here is grey, except for her. She has a short scarlet dress and a wide pointed hat, and she\'s turning a silver bauble over in her fingers. You can\'t see her face.', src: 'NPC Sheets/Red Lady.md' },
+            { say: 'You\'re new. You aren\'t the one I was expecting. Did you eat something that you found on the ground? They always do. It\'s how I meet people.', made: true, learn: ['redlady', 'moon'] },
+            { say: 'I\'m the Red Lady. Sit down, if you can find any down.' },
+          ]),
+          askOr([
+            { label: 'You look worried.', if: () => !S.flags.redWorry, then: [{ do: () => { S.flags.redWorry = true; } },
+              { say: 'Is it so easy to see? You can\'t even see my face. I\'ve got a friend who\'s having a bad time, and she hasn\'t asked me for help. So I\'m standing in a field, not helping.', src: 'NPC Sheets/Red Lady.md' },
+              { menu: [
+                { label: '"You could just tell her that you\'re here."', leave: true, then: [{ say: 'I could. If I say the wrong thing, I\'ll only push her further off. But I don\'t suppose that "I\'m here" is the wrong thing. Hm.', made: true }] },
+                { label: '"She\'s lucky to have you."', leave: true, then: [{ say: 'Oh, don\'t. I\'ll cry, and it\'s the wrong colour.', made: true }] },
+                { label: 'Sit with her for a while.', leave: true, then: [{ who: '', say: 'You sit in the grey grass. She goes on turning the bauble. After a time she stops, and just holds it.', made: true }] },
+              ] },
+              { do: () => api.token('You kept the Red Lady company.') },
+            ] },
+          ]),
+        ];
+      }],
+      shrug: 'I don\'t know. I haven\'t got answers today. I\'ve only got questions and concerns.',
+      about: {
+        moon: { src: 'NPC Sheets/Red Lady.md', say: ['She\'s my friend, and she\'s been waning more than she\'s been waxing. I won\'t tell a stranger more than that. But if you\'re ever out at night, look up, would you? She likes to be looked at by somebody who doesn\'t want anything.'] },
+        redlady: { made: true, say: ['I look after people who eat mushrooms, and people who are bleeding, and anybody who has to ask for help and hates it. There\'s a good deal of overlap.'] },
+        party: { src: 'NPC Sheets/Red Lady.md', say: ['One of them\'s mine. She talks to me in the small hours, and brings birds. I want her to befriend a tree. That isn\'t a riddle. I just think that it would do her good.'] },
+        ra: { made: true, say: ['The sun? He\'s very jolly. You can\'t have a quiet word with him. There\'s no shade in it.'] },
+        candy: { made: true, say: ['The mushrooms were there before the candy was. They think that it\'s a phase.'] },
+        college: { made: true, say: ['I\'m told that they work me out on a blackboard there. I hope that it comes to something nice.'] },
+      } },
     { id: 'tansy', map: 'candywood', x: 22, y: 9, dir: 0, name: 'Tansy Brittle', faction: 'homesteaders',
       look: { size: 's', skin: '#c98d62', hair: '#e6e2da', top: '#c05a7a', legs: '#5a4630', cut: 'bun', apron: true },
       talk: meet('tansy', [
@@ -5507,6 +5625,7 @@ window.QT_WORLD = (() => {
       ]),
       shrug: 'I only know trees. Does it come out of a tree?',
       about: {
+        redlady: { made: true, say: ['I ate one of those pale mushrooms once, by mistake. I dreamed about a grey field, with a woman in red standing in it, and she asked ME if I was all right. I\'ve never picked that sort since. I\'ve never pulled them up, either.'] },
         candy: { made: true, say: ['The pink sap\'s from the young trees, and the amber\'s from the old ones. Never tap a mint tree in a frost, or you\'ll lose the pail.', 'City people ask me what\'s in candy. It\'s tree. It\'s just tree.'] },
         pills: { made: true, say: (S) => (S.flags.tansyKnows ? ['I\'ve picked those mushrooms for four years, every new moon. I used to choose the nice ones.'] : ['Pills? I had a pill once. It didn\'t agree with me.']) },
         candywood: { src: 'Lore/Places/Squishnestashire.md', say: ['There are three candy forests, and this is the best of them. They say that in the other two as well.'] },
@@ -5590,6 +5709,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I know the sea, and I know boats. That isn\'t either.',
       about: {
+        ra: { made: true, say: ['There\'s a man in a deckchair with a bird\'s head. He\'s no trouble. He dried all our nets by waving at them.'] },
         nets: { made: true, say: (S) => (S.flags.netEnd ? ['I\'ve put Gran\'s harpoon over the door. I\'ve carved the date she lost it, and the date it came back.'] : ['Whatever\'s in that net has moved the quay by a yard. The quay\'s been there since they built the Station. I measured it twice.']) },
         seaside: { made: true, say: ['It\'s only called Seaside because the railway needed something to write on the front of the train. We always called it "home".'] },
         sand: { src: 'Sessions/Session Four.md', say: ['We don\'t touch the barrels of sand. They\'re on the quay when we get up, and Lugg sees them on to a train. It isn\'t our sand. We\'ve got plenty of our own.'] },
@@ -5636,6 +5756,50 @@ window.QT_WORLD = (() => {
         college: { made: true, say: ['The College always pays for its sand on the day. You\'d think I\'d like that.'] },
         seaside: { made: true, say: ['Seaside\'s a hundred and ninety people, forty boats and one hill. I don\'t know why the visitors come. But I don\'t know why I\'d ever leave.'] },
       } },
+    // He has many aspects, so one more on a beach moves nobody.
+    { id: 'ra', map: 'seaside', x: 31, y: 12, dir: 0, still: true, prop: 'radeck', name: 'Ra', faction: null,
+      look: { size: 'l', skin: '#d08a3c', hair: '#ffc83c', top: '#fffaf0', legs: '#fffaf0', cut: 'short', codex: 'Ra' },
+      talk: [(S, api) => {
+        const met = S.flags['met:ra'], q = S.quests.ices || 0, night = S.clock % 24 >= 19 || S.clock % 24 < 6, day = Math.floor(S.clock / 24); S.flags['met:ra'] = true;
+        return [
+          ...(met ? [{ say: night ? 'It\'s night, so I\'m not working. Pull up some sand.' : 'You again! Pull up some sand. It\'s warm on this side.', made: true, mood: 'pleased' }] : [
+            { who: '', say: 'It\'s December everywhere else on this beach. Round this deckchair, it\'s July. The man in it is golden, and he has the head of an eagle, and he\'s holding a drink with a parasol in it.', made: true, learn: ['ra', 'lenses'] },
+            { say: 'Hello! Sit down. I\'m Ra. I\'m the sun. Well, this is an aspect of mine. The rest of me\'s up there, working.', src: 'NPC Sheets/Ra.md' },
+          ]),
+          askOr([
+            { label: 'Can I get you anything?', if: () => !q, leave: true, then: [
+              { say: 'Would you? I\'d love an ice. There\'s a man with a cart, just over there. I\'ve tried to buy one three times. As soon as I walk up to him, he hasn\'t got ices any more. He\'s got soup.', made: true },
+              { do: () => api.setQuest('ices', 1) },
+            ] },
+            { label: 'Give him the ice.', if: () => q === 2, leave: true, then: [
+              { who: '', say: 'You unwrap the first towel, and the second, and the third, and the fourth. For about as long as it takes to blink, the sun god is holding an ice.', made: true },
+              { who: '', say: 'Then he\'s holding a stick.' },
+              { say: 'That was INCREDIBLE. Was that vanilla? It had something in it. It was COLD! Is it always cold?', mood: 'pleased' },
+              { do: () => { api.take('rasice'); api.setQuest('ices', 3); api.heal(4); api.token('You bought an ice for the sun.'); } },
+              { who: '', say: 'He pats you on the shoulder. You\'re warm right through, down to a bruise that you\'d forgotten about, and then you haven\'t got the bruise.' },
+            ] },
+            { label: 'Sit in the sun for a while.', if: () => S.flags.raDay !== day, then: [
+              { do: () => { S.flags.raDay = day; api.heal(1); } },
+              { who: '', say: 'You sit down in the warm sand. Neither of you says anything. It\'s a very good quiet, and you feel better for it.', made: true },
+            ] },
+            { label: 'Could you come and light something for me?', then: [
+              { say: 'People do ask. I can\'t be your light source. I\'ll tell you what I told the last one. I\'m up there every day, and I don\'t charge.', src: 'NPC Sheets/Ra.md' }, { who: '', say: 'He points straight up. You look, and then you wish you hadn\'t.' },
+            ] },
+          ]),
+        ];
+      }],
+      shrug: 'I\'ve got no idea. I only ever see the tops of things.',
+      about: {
+        moon: { src: 'Sessions/Session Five.md', say: ['The Moon and I used to go out together. It didn\'t go well. I\'m on holiday, so that\'s all that you\'re getting.'] },
+        ra: { src: 'NPC Sheets/Ra.md', say: ['I\'ve got a lot of aspects. There\'s one at the College, I think, and there\'s this one. I put as much of me into each one as I think is polite. This one\'s mostly holiday.', 'Now and then somebody wonders if they could kill me. Nobody big enough has tried for a while. I don\'t find it a very relaxing topic.'] },
+        lenses: { src: 'Sessions/Side Session - Alistrassa\'s Lenses.md', say: ['Fifty-one! In a row! I kept time with my heart, and I never missed once. It\'s the best party I\'ve ever done any work at.'] },
+        snarfa: { made: true, say: ['Snarfa\'s the only person who phones me just to talk. Everybody else wants a harvest. I\'ve told him that I\'ll pick up whenever he wants me. So I\'m waiting for him to want me.'] },
+        party: { made: true, say: ['There was an accident, with those travellers. I went off early, and one of them was standing in the way. He got better. I\'ve thought about it more than I\'d expected to.'] },
+        seaside: { made: true, say: ['I\'ve looked at this sea every day since there was a sea. I\'d never put my feet in it. It\'s WET.'] },
+        nets: { made: true, say: (S) => (S.flags.netEnd ? ['That was a big animal. I waved. I think that it waved.'] : ['Something very big\'s in that net. I can see it from upstairs. It isn\'t angry. It\'s a long way from home.']) },
+        sky: { made: true, say: ['The night when the sky went white? People keep looking at me when they say that. I do DAYS.'] },
+        college: { made: true, say: ['I like the College. I burned a hole in it once. They were very nice about it, and they\'ve asked me not to stand on the lawn.'] },
+      } },
     { id: 'pomfret', map: 'seaside', x: 35, y: 11, dir: 2, still: true, name: 'Mr Pomfret', faction: null,
       look: { size: 'l', skin: '#f0cfae', hair: '#8a8f98', top: '#f0e6e6', legs: '#c86a7a', apron: true, hat: 'straw', beard: '#8a8f98' },
       talk: meet('pomfret', [
@@ -5645,6 +5809,7 @@ window.QT_WORLD = (() => {
       ]),
       shrug: 'I couldn\'t tell you. I could put it in a cone.',
       about: {
+        ra: { made: true, say: ['I\'ve got nothing against the gentleman. He\'s very polite. It\'s just that when he comes over, I\'m not in the ice business any more.'] },
         seaside: { src: 'Sessions/Session Five.md', say: ['Visitors save up for years to come here. Then they get off that train, and they just stand and look at the sea. I wouldn\'t try to sell them an ice for the first ten minutes. Not for the world.'] },
         nets: { made: true, say: ['I threw an ice in for whatever\'s in the net. I think it liked it.'] },
         candy: { made: true, say: ['I get the butterscotch from a gentleman with a beard. It gets here at night, and so does he.'] },
@@ -6327,6 +6492,19 @@ window.QT_WORLD = (() => {
   const seen = ['blink', 'bambi', 'mrsmillbank'], saw = (k) => ({ do: (S, api) => { S.flags['saw:' + k] = true; if (seen.every((x) => S.flags['saw:' + x])) api.setQuest('hours', 2); } });
   const moonAsk = (k, ...then) => ({ label: 'Did you see the moon stand still, in October?', if: (S) => S.quests.hours === 1 && !S.flags['saw:' + k], leave: true, then: [...then, saw(k)] });
   const asides = {
+    don: [{ label: 'Give him the letter from Tommy.', if: (S) => S.quests.tommy === 2, leave: true, then: [(S) => [
+      ...(S.flags.tommyRead ? [{ who: '', say: 'The Don looks at the boiled sweet on the back of the letter. It isn\'t quite where Tommy put it. He looks at you, and he does not say anything about it.', made: true }] : []),
+      { who: '', say: 'He puts on a pair of small gold spectacles, and he reads all four pages, and he folds them up again.', made: true },
+      { say: 'He says that there is nothing to report. He says it for four pages. He says that they are kind to him, and that nobody has laughed at his hat.' },
+      { say: 'I sent him to find out what they are. Well. Now I know what they are.' },
+      { who: '', say: 'He puts the letter in his inside pocket, and not in the drawer with the others.' },
+      { do: (S2, api) => { api.take('tommyletter'); api.setQuest('tommy', 3); api.earn(150); api.shift('families', 1, 'You brought the Don a letter from Tommy.'); } },
+    ]] }],
+    pomfret: [{ label: 'I need an ice for the gentleman in the deckchair.', if: (S) => S.quests.ices === 1, leave: true, then: [
+      { say: 'HIM? He\'s been over here three times. Each time I had forty ices, and then I had a puddle. ... He wants a FOURTH?', made: true },
+      { say: 'No, it\'s on the house. That\'s the only customer I\'ve had since October who\'s come BACK. Butterscotch. Four towels. Now RUN!', mood: 'pleased' },
+      { do: (S, api) => { api.give('rasice'); api.reach('ices', 2); } },
+    ] }],
     penny: [
       { label: 'I\'m here about Alistrassa\'s list.', if: (S) => !S.quests.depart, leave: true, then: [
         { say: 'Oh, good! She left it with me, and I\'ve got exams. She\'s an underdean now. She\'s got six weeks to make a whole department, and at the moment it\'s one room, and somebody died in it.', src: 'Sessions/Session Nine.md', learn: ['dean', 'lenses'] },

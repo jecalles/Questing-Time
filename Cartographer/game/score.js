@@ -243,6 +243,8 @@ window.QT_SCORE = (() => {
     camp: [wind, { fx: 'crackle', every: [0.12, 0.7], v: 0.7 }, { fx: 'cricket', every: [1.2, 3], v: 0.4 }, { fx: 'goosesnore', every: [5, 8], v: 0.4 }, { fx: 'whicker', every: [18, 45], v: 0.3 }, { fx: 'owl', every: [20, 50], v: 0.5 }],
     station: [{ n: 'brown', lp: 420, v: 0.15, sway: [0.09, 0.4] }, { fx: 'carhum', every: [6, 15], v: 0.7 }, { fx: 'flaps', every: [14, 34], v: 0.45 }, { fx: 'sigil', every: [7, 18], v: 0.3 }, { fx: 'tick', every: [1, 1], v: 0.25 }],
     stop: [...fields, { fx: 'carhum', every: [16, 40], v: 0.5 }],
+    // Where the Red Lady is: wind, and nothing for it to blow against.
+    meadow: [wind, { n: 'brown', lp: 260, v: 0.12, sway: [0.05, 0.6] }, { fx: 'shimmer', every: [9, 24], v: 0.25 }],
     candywood: [wind, { fx: 'drip', every: [0.8, 3], v: 0.5 }, { fx: 'sugar', every: [2, 6], v: 0.35 }, { fx: 'bird', every: [5, 14], v: 0.5, when: dryday }, { fx: 'owl', every: [12, 34], v: 0.5, when: night }, { fx: 'shimmer', every: [9, 24], v: 0.25 }],
     seaside: [{ n: 'brown', lp: 620, v: 0.24, sway: [0.11, 0.85] }, { n: 'pink', hp: 1200, v: 0.05, sway: [0.11, 0.9] }, { fx: 'surf', every: [5, 9], v: 0.6 }, { fx: 'gull', every: [4, 14], v: 0.5, when: dryday },
       { fx: 'creak', every: [6, 16], v: 0.35 }, { fx: 'whale', every: [13, 28], v: 0.45, when: (s) => !s.flags.netEnd }],
