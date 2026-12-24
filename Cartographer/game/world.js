@@ -104,6 +104,8 @@ window.QT_WORLD = (() => {
       text: 'An old woman gave you this at the Feast Week table, for a plate twenty inches high. There\'s no record that you have it.' },
     rosette: { name: 'Singed rosette', kind: 'keep', made: true,
       text: 'Fillibus gave you this for beating all four of his elementals at once. It says BEST IN SHOW. It was singed before you got it.' },
+    squirrel: { name: (S) => `${S.flags.squirrel}, your squirrel`, kind: 'friend', made: true,
+      text: (S) => (S.flags.squirrelTaught ? 'It lives in here now. Lark\'s squirrels have taught it to ask for things. It\'s good at finding what\'s small, and going where you won\'t fit.' : 'It lives in here now, and it\'s eaten one corner of everything. It\'s good at finding what\'s small, and going where you won\'t fit.') },
     lantern: { name: 'Lantern', kind: 'gear', price: 200, made: true,
       text: 'You can see in the dark with it. In a fight, lighting it is one way to get out of a swarm.' },
     sunglasses: { name: 'Sunglasses', kind: 'gear', price: 100, src: 'Mechanics/Items and Equipment.md#sunglasses',
@@ -1596,6 +1598,7 @@ window.QT_WORLD = (() => {
   const topics = {
     runes: { name: 'Runes', kind: 'things' },
     darkroom: { name: 'The library that went dark', kind: 'things' },
+    squirrel: { name: 'Your squirrel', kind: 'things' },
     party: { name: 'The party', kind: 'people' },
     finnegan: { name: 'Finnegan Bramblebush', kind: 'people' },
     bartholomew: { name: 'Bartholomew Groundshaker', kind: 'people' },
@@ -1742,6 +1745,21 @@ window.QT_WORLD = (() => {
         tell('A small fae with purple markings is leaning on a giant goose. The goose is asleep. She is talking to it anyway.'),
         said('Oh, hello! This is my goose. We met today. We are taking it slowly.', 'Robyn'),
       ], [said('The goose remembers you. I can tell. It did not wake up.', 'Robyn'), quote('Karma\'s bent, because karma\'s mushrooms.', 'Session Six')], [
+        { label: 'I have got a squirrel now. Do you want to see?', if: (S) => !!S.flags.squirrel, then: [(S) => (S.flags.squirrelTaught ? [
+          said(`How is ${S.flags.squirrel}? Is it eating? It should always be eating.`, 'Robyn'),
+          tell(`${S.flags.squirrel} goes to see the other five, and comes back with something that it did not have before.`, { made: true }),
+        ] : [
+          tell('She is holding out both hands before you have finished asking.', { made: true }),
+          said('Oh, look at you! What is it called?', 'Robyn'),
+          tell(`You tell her that it is called ${S.flags.squirrel}.`, { made: true }),
+          said(`Hello, ${S.flags.squirrel}. This is Larry, and Curly, and Yes, and No, and that one is The Bald One, I Think.`, 'Robyn'),
+          tell(`${S.flags.squirrel} goes in under her cloak. The heap of squirrels gets bigger, and turns over.`, { made: true }),
+          said('Now I have to count them all again. Six. Seven? One of those was my elbow.', 'Robyn'),
+          tell(`When ${S.flags.squirrel} comes out, it smells of mushrooms, and it looks very pleased with itself.`, { made: true }),
+          said('They have taught it how to ask for things. It is going to be so much more use to you now. And it is going to want things.', 'Robyn'),
+          { do: (S2) => { S2.flags.squirrelTaught = true; } },
+          tell(`From now on, ${S.flags.squirrel} is a bigger help when you roll for something.`, { made: true }),
+        ])] },
         { label: 'How many squirrels do you have?', then: [said('There are five. Count them for me? I keep getting a different number.', 'Robyn')] },
         asks(said('Have you got any mushrooms on you? Any kind. I am not fussy.', 'Robyn'),
           ['No, sorry.', tell('She does not seem to mind. She tells the goose.')], ['I am not sure.', tell('She looks at you with a great deal more interest.')]),
@@ -2665,6 +2683,7 @@ window.QT_WORLD = (() => {
       ],
       shrug: 'I just pour the drinks. I only know what I overhear, and I haven\'t overheard that.',
       about: {
+        squirrel: { made: true, say: ['I\'ve nothing against squirrels. I\'m told they\'ve had one in the tavern in Hamlet, and it cost them a floor. Keep yours in the bag.'] },
         drum: { src: 'Lore/Places/The Tavern.md', say: ['This place was the Broken Drum, then the Mended Drum, and now it\'s the Battered Drum.', 'If anybody asks what the official name is, they\'ve come about the taxes.'] },
         finnegan: { src: 'Lore/Places/The Tavern.md', say: ['Finnegan Bramblebush worked out of that table by the wall, handing jobs to whoever answered.', 'He sent four strangers to Hamlet for an envelope a while back. I haven\'t seen him since.', 'I\'ve seen a good many people looking for him.'], learn: ['party'] },
         party: { src: 'Sessions/Session Zero.md', say: ['Finnegan\'s four strangers met in here. One of them sat waiting for a day and a half first.', 'I hear about them more than I see them now. It\'s generally about something that needs mending.'] },
@@ -2727,6 +2746,7 @@ window.QT_WORLD = (() => {
       ],
       shrug: 'We might have one out the back! That\'s just an expression.',
       about: {
+        squirrel: { made: true, say: ['That\'s a lovely squirrel. It\'s just that I had eleven walnuts on this counter when you came in.'] },
         maps: { made: true, say: ['The map\'s our best seller! It\'s complete and correct. It says so on the front.', 'If it\'s missing from the map, we don\'t stock it.'] },
         store: { src: 'Lore/Places/The General Store.md', say: ['We sell a bit of everything! Everything you can see, at any rate.'] },
         ellis: { made: true, say: ['If you want to look good, we do sunglasses! If you want to see, try Ellis at the bottom of the square!'] },
@@ -2801,6 +2821,7 @@ window.QT_WORLD = (() => {
       ], { say: 'Still here. Still the same field.', made: true }),
       shrug: 'I couldn\'t say. I\'ve been in this field all day.',
       about: {
+        squirrel: { made: true, say: ['You climbed the squirrel tree, and you came back with a squirrel. Well, I don\'t know what else you\'d come back with.'] },
         squirreltree: { made: true, say: ['The squirrel tree\'s a tree, and it\'s got squirrels in it. People come all the way out from the City to be told that.'] },
         hamlet: { src: 'Sessions/Session Zero.md', say: ['Follow the road. When the air gets shiny, you\'re in Hamlet.'], learn: ['mist'] },
         trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['The train goes over my field and never stops. I wave at it, but it\'s full of squash, and squash doesn\'t wave back.'] },
@@ -2896,6 +2917,7 @@ window.QT_WORLD = (() => {
       ], { say: 'I\'m not supposed to go in the tavern.', made: true }),
       shrug: 'I don\'t know. Do you know?',
       about: {
+        squirrel: { made: true, say: ['Does it BITE? A squirrel bit a man in the face in our tavern. Is it that one?'] },
         armour: { src: 'Sessions/Session Zero.md', say: ['The man in black armour had one arm. The other one was gone. He listened to the Munchkin talk, and he left early.', 'I looked in at him through the window. He looked back.'] },
         floor: { src: 'Sessions/Session Zero.md', say: (S) => (S.quests.floor >= 4 ? ['You FIXED the tavern floor. There was a hole, and you could see all the way down.', 'It was better before.'] : ['A squirrel bit a man in the FACE.', 'And then a mushroom as big as a tree came up through the tavern floor. It was the best night.']) },
         party: { made: true, say: ['One of those people\'s a GIANT. I\'d never seen one before. I\'m going to be one.'] },
@@ -3023,6 +3045,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I wouldn\'t know. News runs out before it gets this far up the road.',
       about: {
+        squirrel: { made: true, say: ['It\'s a small one, isn\'t it? Good. I\'ve had enough of the big sort of animal.'] },
         geese: { src: 'NPC Sheets/Untitled Goose Friend.md', say: ['The geese nest by the lake. Some of them are eleven foot tall. They\'ve got teeth in their beaks. I don\'t know who the teeth are for.', 'You can talk to one of those geese. You wouldn\'t want to talk to two.'] },
         party: { src: 'Sessions/Session Eleven.md', say: ['They had two horses and no wagon. There are feathers on the road past my gate, and some of them are longer than I am.', 'They didn\'t come back this way. So either it went well, or it didn\'t.'], mark: ['lake'] },
         lake: { src: 'Sessions/Session Eleven.md', say: ['The lake\'s a few hours on. It\'s pretty. Don\'t get between a goose and the water.'] },
@@ -3214,6 +3237,7 @@ window.QT_WORLD = (() => {
       ], { say: 'What\'s an onion like? Is it like a cabbage?' }),
       shrug: 'I don\'t know. We only do cabbages here.',
       about: {
+        squirrel: { made: true, say: ['Is there a squirrel in your bag? Is it a WILD one? I had a wild beetle, but it went back.'] },
         stops: { made: true, say: ['There\'s another village. Nobody believes me, but I saw the smoke. It\'s THAT way, and it\'s a day\'s walk, and they have onions.'], mark: ['northstop'] },
         hamlet: { made: true, say: (S) => (S.flags['pet:west'] ? ['Hamlet\'s got a shiny MIST? And a hole in the floor? And we\'ve been stuck HERE?'] : ['Gammer Thrupp says Hamlet\'s only on the map to fill in the corner.']) },
         trains: { made: true, say: ['One day I\'m going to get in a train car. I\'ll lie flat and pretend I\'m a cabbage, and I\'ll see where they go.'] },
@@ -3536,7 +3560,7 @@ window.QT_WORLD = (() => {
           { say: 'Sorting doesn\'t make mistakes. Sorting does what a chit tells it to do. Sometimes the chit\'s a hundred years old.', made: true },
           { who: '', say: 'Behind the desk is a wall of paper on hooks, as thick as your hand is wide. They\'re standing chits. Every one of them is still doing what it says.' },
           { say: 'They\'re in order. They\'re in order of who put them there. I know who put most of them there.' },
-          { check: { stat: 'int', dc: 6, label: 'Find the chit that swapped your book', planned: true },
+          { check: { stat: 'int', dc: 6, label: 'Find the chit that swapped your book', planned: true, pal: 'runs up the wall of paper, and looks behind the hooks' },
             pass: [{ who: '', say: 'You stop reading the words, and look at the hooks. One of them has been worn shiny. The chit on it must get used a lot.' }],
             fail: [{ who: '', say: 'You read a great many chits. One of them has been wishing somebody a happy birthday since before there was a railway. The one you want is the very last one you try.' }] },
           { who: '', say: 'It says "Let any who ask after the Red Line be given something useful instead."' },
@@ -3584,6 +3608,7 @@ window.QT_WORLD = (() => {
       ] : [{ say: S.quests.chit >= 5 ? 'Somebody returned a book today. I\'ve put it where I can see it.' : 'If you\'ve borrowed a book, I know about it. I\'m not cross.', made: true }, askOr([])])],
       shrug: 'I only remember what people have borrowed. So if I don\'t know it, it must still be in.',
       about: {
+        squirrel: { made: true, say: ['If it eats a page, I need to know which page. That\'s all. I don\'t judge.'] },
         chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['When you borrow a book, you get a chit back, to say you\'ve got it. We don\'t have fines. You just have me, knowing.'] },
         college: { made: true, say: ['There are eleven thousand, four hundred and six books out on loan. I could tell you who\'s got each one. I go through them on the way home. It\'s a comfort.'] },
         geese: { made: true, say: ['We\'ve got ON GEESE, and that\'s out on loan. We\'ve got ON GEESE, A SECOND OPINION. That\'s out too, to the same person. I hope they\'re all right.'] },
@@ -3620,6 +3645,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I just wash the pots.',
       about: {
+        squirrel: { made: true, say: ['It can have the crust off this. Mrs Hallow doesn\'t allow animals in the mess, so if she asks, it\'s a hat.'] },
         tea: { src: 'Sessions/Session Eleven.md', say: (S) => (S.quests.pot > 2 ? ['The form says "Not known", so it doesn\'t say me. I\'ve got used to it. It\'s a funny thing to be glad about.'] : ['There\'s a pot of oolong here at eight every morning. There always has been. I don\'t know who it\'s for. I keep thinking about that.']) },
         party: { src: 'Sessions/Session Eleven.md', say: ['The big one, in the leather, drank that tea. I never saw him do it. I only saw the chair. They say he got up again. I\'d like to have told him I\'m sorry.'] },
         college: { made: true, say: ['In term time there are two hundred of them in here, and you can\'t hear yourself think. I moan about it. Then they go home, and I lay the table for two hundred anyway.'] },
@@ -3705,6 +3731,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I don\'t know about that. I only really know about runes.',
       about: {
+        squirrel: { made: true, say: ['Oh, it\'s got into the ink. No, don\'t move it. Those are quite good, actually. That one\'s nearly a rune.'] },
         runes: { src: 'NPC Sheets/Penny.md', say: ['I like runes because they\'re pretty. You\'re meant to say that it\'s because they\'re the grammar of the universe. They are that as well.', 'A rune\'s a sort of filter. It lets one thing through, and it keeps everything else out. That\'s all magic is, if you write it down.'] },
         darkroom: { src: 'Sessions/Session Eight.md', say: (S) => (S.flags.stacksLit ? ['The library\'s all right now. I still don\'t know what happened up there that night. I don\'t think anybody who does is going to tell a first-year.'] : ['I was asleep down here, under a blanket, the night that the library went dark. There was a bang, and then some more bangs. Then a lot of squirrels came down the stairs.']) },
         party: { src: 'Sessions/Session Six.md', say: ['I did some runes for them. There\'s a parasol, and a cloak, and both of them keep out anything that would hurt you. It was physical harm they asked for. You have to choose.', 'They left for the forest. I hope the runes hold. I checked them four times.'] },
@@ -4179,7 +4206,7 @@ window.QT_WORLD = (() => {
       { menu: [{ label: 'Climb on top of the onions. (Back to the City)', leave: true, then: [{ do: (S2, api) => api.ride('station', 34, 9, 0, 'By the time you\'re near enough to see the City, your eyes are streaming too much to see it.') }] }, { label: 'Not yet.', leave: true }] }]],
     deadletters: [(S, api) => (S.quests.petition === 2 && S.flags.northAsked && !api.has('oldletters') && !S.flags['pet:north'] ? [
       { who: '', say: 'There are pigeonholes from floor to ceiling, and every one\'s stuffed with letters that nobody delivered. The awful thing is that somebody\'s filed them beautifully.' },
-      { check: { stat: 'int', dc: 8, label: 'Find a letter from twenty years ago', planned: true },
+      { check: { stat: 'int', dc: 8, label: 'Find a letter from twenty years ago', planned: true, pal: 'goes in and out of the pigeonholes, and sneezes at the oldest ones' },
         pass: [{ who: '', say: 'They\'re filed by line, then by stop, then by year. You find it in ten minutes.' }],
         fail: [{ who: '', say: 'They\'re filed by line, then by stop, then by year. You only work that out at dusk, after you\'ve searched them all by hand.' }, { do: () => api.untilDark() }] },
       { who: '', say: 'It says "To the Township of HAMLET. From the FOURTH STOP, NORTH." It\'s never been opened. There\'s a stamp across the front: NO SUCH LINE.', fx: 'paper' },
@@ -4279,7 +4306,7 @@ window.QT_WORLD = (() => {
       if (q !== 7) return [{ who: '', say: api.sees() || api.runeLit() ? 'There\'s an enormous mushroom in the middle of the room. It\'s come up through the floorboards. You\'d want some proper light before you did anything about it.' : 'There\'s something in the middle of the room. It\'s as big as a cow, and it\'s soft. It\'s too dark to see what it is, so you stop touching it.', made: true }];
       return [{ who: '', say: 'The mushroom\'s pale, and taller than you are. Somebody must have grown it in a great hurry. There are split boards all round the foot of it, and it\'s still growing, very slowly.', made: true }, { menu: [
         { label: 'Keep it. (Mend the floor round it, so that it stops growing)', leave: true, then: [mendFloor('shroomStay')] },
-        { label: 'Pull it up. (Then mend the hole in the floor)', leave: true, then: [{ check: { stat: 'con', dc: 6, label: 'Pull up the mushroom', planned: true, once: 'shroom' },
+        { label: 'Pull it up. (Then mend the hole in the floor)', leave: true, then: [{ check: { stat: 'con', dc: 6, label: 'Pull up the mushroom', planned: true, pal: 'eats round the bottom of the mushroom', once: 'shroom' },
           pass: [{ do: () => { S.flags.shroomOut = true; } }, { who: '', say: 'You put your arms round the mushroom, and lean back. It comes up with a noise like a boot coming out of mud, and you sit down with it in your lap.', fx: 'thunk' }, { who: '', say: 'Two books come and take it away. You don\'t ask. Now there\'s a hole in the floor.' }, mendFloor('shroomGone')],
           fail: [{ who: '', say: 'You pull, and the mushroom pulls back. It lets out a puff of something that smells of autumn, and you sneeze eleven times.' }] }] },
         { label: 'Leave it for now.', leave: true },
@@ -4496,21 +4523,29 @@ window.QT_WORLD = (() => {
       { who: '', say: 'A flyer\'s pinned beside it, for a job. It says to fetch one sealed envelope from the tavern in Hamlet, a long day\'s walk north-west. It doesn\'t say what it pays.', src: 'Sessions/Session Zero.md' },
       { who: '', say: 'Somebody\'s written TAKEN across the flyer.' },
     ],
+    // You can adopt a squirrel from the top (Ash asked for it). It rides in your bag, and `pal` on a check is what it does to help.
     squirreltree: [
       { who: '', say: 'This is the squirrel tree. It\'s a landmark on the long walk to Hamlet.', src: 'Lore/Places/The Squirrel Tree.md' },
-      { if: (S) => !S.flags.climbed, then: [
+      (S) => (!S.flags.climbed ? [
         { menu: [
           { label: 'Climb the tree. (Prowess)', leave: true, then: [
-            { check: { stat: 'pro', dc: 8, label: 'Climb the squirrel tree', planned: true },
+            { check: { stat: 'pro', dc: 8, label: 'Climb the squirrel tree', planned: true, once: 'squirreltree' },
               pass: [
                 { who: '', say: 'From the top you can see Hamlet. It\'s a handful of roofs on the corner of a brook, under a shiny mist.', src: 'Sessions/Session Zero.md' },
-                { do: (S) => { S.flags.climbed = true; } },
+                { do: (S2) => { S2.flags.climbed = true; } },
+                adopting,
               ],
               fail: [{ who: '', say: 'You get as far as the first branch. A squirrel watches you come back down.' }] },
           ] },
           { label: 'Walk on.', leave: true },
         ] },
-      ] },
+      ] : S.flags.squirrel ? [{ who: '', say: `${S.flags.squirrel} puts its head out of your bag, and looks up at the tree. Then it goes back in.`, made: true }]
+        : S.flags.squirrelShy !== undefined && !later(S, 'squirrelShy') ? [{ who: '', say: 'You can hear squirrels up there, but they\'ve all gone in for the day. You could come back tomorrow, and try again.', made: true }] : [
+          { menu: [
+            { label: 'Climb back up to the squirrels.', leave: true, then: [{ who: '', say: 'You know the way now, and you go straight up.' }, adopting] },
+            { label: 'Walk on.', leave: true },
+          ] },
+        ]),
     ],
     swarm: [(S, api) => {
       if (S.flags.swarmCleared) return [
@@ -4838,7 +4873,7 @@ window.QT_WORLD = (() => {
           { menu: [
             { label: 'Cut the net, and let her go. (They lose the net)', leave: true, then: [
               { say: 'That\'s the only net we\'ve got. ... Yes. All right. Dob, fetch the big knife.' },
-              { check: { stat: 'pro', dc: 6, label: 'Cut the whale free', planned: true },
+              { check: { stat: 'pro', dc: 6, label: 'Cut the whale free', planned: true, pal: 'goes along the net, and starts on the knots with its teeth' },
                 pass: [{ who: '', say: 'There are three turns of net round her tail, and you cut through all three. You feel each one go, all the way up your arm.' }], fail: [{ who: '', say: 'You drop the knife in the sea. Dob, without a word, passes you another one. He\'d thought you might need it.' }] },
               { who: '', say: 'For a moment the whale doesn\'t know she\'s free. Then the whole harbour drops by a foot, and she\'s outside it.', fx: 'splash' }, { who: '', say: 'There are two whales out there now, going away. The little one swims round and round the big one, all the way to the horizon.', fx: 'whale' },
               netsEnd('cut', 600), { say: 'Here\'s six silver. It\'s everything in the tin. We\'ll need a new net. But if she\'d stayed, we\'d have needed a new quay.' }, ...trainIn,
@@ -4898,6 +4933,7 @@ window.QT_WORLD = (() => {
         { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }])],
       shrug: 'Shh. I\'m listening.',
       about: {
+        squirrel: { made: true, say: ['I\'m not allowed a squirrel on the boat. I\'m not allowed anything on the boat that\'s cleverer than Dob.'] },
         nets: { made: true, say: (S) => (S.flags.netEnd ? ['I gave the whale a name. It\'s a secret. It\'s "Brack".'] : ['There are two voices singing. One\'s in the net, and one\'s out past the wall. The one out there doesn\'t know any of the words yet.']) },
         seaside: { made: true, say: ['When it\'s foggy, I\'m in charge of the bell. I\'ve only fallen in once. I rang it on the way down.'] },
         geese: { made: true, say: (S) => (S.flags.netEnd === 'geese' ? ['The geese and the whale. BEST DAY.'] : ['Are the giant geese really that big? I bet I could ride one.']) },
@@ -5000,6 +5036,26 @@ window.QT_WORLD = (() => {
     { if: (S, api) => api.has('lamp'), then: [{ say: 'Keep the lamp. You\'re going to need it. I won\'t say when. It would only worry you.' }] },
   ] });
   const washedEnd = (end) => ({ do: (S, api) => { S.flags.washEnd = end; S.flags.washDay = Math.floor(S.clock / 24); api.setQuest('washed', 5); } });
+  const pet = (S) => S.flags.squirrel || 'your squirrel';
+  /** At the top of the squirrel tree. */
+  const adopting = (S, api) => [
+    { who: '', say: 'There\'s a squirrel up here as well. It\'s on the next branch, an arm\'s length away, and it hasn\'t run off.', made: true },
+    { menu: [
+      { label: 'Try to adopt it. (Charisma)', leave: true, then: [
+        { who: '', say: 'You hold out your hand, and keep very still.' },
+        { check: { stat: 'cha', dc: 6, label: 'Adopt a squirrel', planned: true, once: 'squirrel' },
+          pass: [
+            { who: '', say: 'It puts one paw on your finger, and thinks about it. Then it runs up your arm, gets into your bag, and turns round twice.', fx: 'take' },
+            { name: { title: 'You\'ve got a squirrel', text: 'What will you call it?', idea: ['Biscuit', 'Conker', 'Mr Teeth', 'Button', 'Crumb', 'Acorn', 'Pocket', 'Nutmeg', 'Bandit', 'Twig'] },
+              then: (S2, name) => [{ do: (S3, api2) => { S3.flags.squirrel = name; api2.give('squirrel'); } },
+                { who: '', say: `${name} is asleep in your bag before you get to the ground. You can hear it snoring.`, learn: ['squirrel'] },
+                { who: '', say: 'It\'ll help you when a job needs somebody small. If you get into a fight, you can ask it to join in. You can ask people what they think of it, too.' }] },
+          ],
+          fail: [{ who: '', say: 'It smells your fingers, and finds out that they aren\'t food. Then it goes round to the other side of the trunk. You could come back tomorrow, and try again.' }, { do: (S2) => { S2.flags.squirrelShy = Math.floor(S2.clock / 24); } }] },
+      ] },
+      { label: 'Leave it where it is.', leave: true, then: [{ who: '', say: 'You climb back down. The squirrel watches you all the way.' }] },
+    ] },
+  ];
   const later = (S, key) => S.flags[key] !== undefined && Math.floor(S.clock / 24) > S.flags[key];
 
   const below = [
@@ -5106,6 +5162,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'Is it a sort of tortoise?',
       about: {
+        squirrel: { made: true, say: ['Can it meet Admiral? It\'d have to be quiet. And it\'d have to wait until spring.'] },
         admiral: { made: true, say: (S) => (S.quests.washed >= 5 ? ['Admiral\'s a hundred and four. I\'m seven and a bit. He was here first, so he\'s in charge.'] : ['Admiral\'s a tortoise. He\'s green, and he\'s got a chip out of his shell just here, and he likes to eat yellow things. If you see one without a chip, that\'s a different tortoise.']) },
         sewers: { made: true, say: ['The sewer goes all the way to the sea. Or it goes all the way to the middle of the world. Mr Buckle says one, and Mum says the other, and then she says to come away from there.'] },
         caves: { made: true, say: ['I\'m not allowed in the caves. I\'m not allowed on the steps EITHER. I\'m allowed as far as the lamp.'] },
@@ -5275,6 +5332,7 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I haven\'t heard anything about that down here. I\'ll keep listening at the drains.',
       about: {
+        squirrel: { made: true, say: ['Is it lost? Oh, it\'s yours. That\'s nice. I don\'t get many things down here that are already somebody\'s.'] },
         admiral: { made: true, say: (S) => (S.quests.washed >= 3 ? ['Admiral\'s no trouble. He\'s the best company I\'ve ever had, and he\'s been asleep for most of it.'] : ['Is that the tortoise\'s name? I\'ve been calling him Sir.']) },
         caves: { src: 'Lore/Places/The UKaves.md', say: ['It\'s a long way down through the caves. My feet hurt just from telling you.', 'I won\'t draw you a map of the way down. It isn\'t a secret. It\'s just that you\'d go.'] },
         sewers: { made: true, say: ['They built this sewer to wash away what was left of the cows. I\'ve never seen a cow. I keep a space for one on the shelf.', 'The pink stuff\'s sugar. It comes from the Red Line, after a holiday, and it sets hard. There\'s a great lump of it on the second wheel. You\'ll have met it.'] },
@@ -5367,7 +5425,7 @@ window.QT_WORLD = (() => {
         { who: '', say: 'There\'s a second wheel under here somewhere. All you can see is a great lump of taffy. It\'s been washing down from the Red Line for years, and it\'s got boots stuck in it, and spoons, and somebody\'s hat.', made: true },
         { who: '', say: 'The lump turns round, so that the hat\'s facing you.', fx: 'clog' },
         { menu: [
-          { label: 'Wind it round the wheel. (Intelligence)', leave: true, then: [{ check: { stat: 'int', dc: 6, planned: true, label: 'Find the end of the taffy, and wind' }, pass: [{ who: '', say: 'You find a loose end, hook it on the wheel, and turn. The taffy comes off the wall and winds round and round, with a noise like a very long complaint. Now you\'ve got the largest sweet in the City.' }, { who: '', say: 'You roll it into the channel, and it floats off into the dark. The hat\'s the last thing you see. It seems to be raised, to say goodbye.' }, ...free], fail: [{ who: '', say: 'You find a loose end, and pull. The taffy swings a boot at you.' }, { battle: 'clog', win: [{ who: '', say: 'The taffy\'s had enough. It lets go of the wheel, pours itself into the channel, and floats away. It takes the hat.' }, ...free], lose: clogLose(api) }] }] },
+          { label: 'Wind it round the wheel. (Intelligence)', leave: true, then: [{ check: { stat: 'int', dc: 6, planned: true, label: 'Find the end of the taffy, and wind', pal: 'goes round the lump of taffy with its nose down, looking for an end' }, pass: [{ who: '', say: 'You find a loose end, hook it on the wheel, and turn. The taffy comes off the wall and winds round and round, with a noise like a very long complaint. Now you\'ve got the largest sweet in the City.' }, { who: '', say: 'You roll it into the channel, and it floats off into the dark. The hat\'s the last thing you see. It seems to be raised, to say goodbye.' }, ...free], fail: [{ who: '', say: 'You find a loose end, and pull. The taffy swings a boot at you.' }, { battle: 'clog', win: [{ who: '', say: 'The taffy\'s had enough. It lets go of the wheel, pours itself into the channel, and floats away. It takes the hat.' }, ...free], lose: clogLose(api) }] }] },
           { label: 'Fight the taffy. (Prowess)', leave: true, then: [{ battle: 'clog', win: [{ who: '', say: 'The taffy\'s had enough. It lets go of the wheel, pours itself into the channel, and floats away. It takes the hat.' }, ...free], lose: clogLose(api) }] },
           { label: 'Leave it alone.', leave: true },
         ] },

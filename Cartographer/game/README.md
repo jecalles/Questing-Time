@@ -229,6 +229,15 @@ What you have learned is a flag, `rune:light`, and `runes` in world.js is how th
 Bag shows it. `mends` is people who own something broken. The engine adds the offer
 to their choices once you know the mending rune.
 
+### Your squirrel
+
+You can adopt a squirrel at the top of the squirrel tree, and name it. The name is
+the flag `squirrel`, and the animal is an item in the Bag. Put `pal: 'what it does'`
+on a check, and somebody who has a squirrel gets two on the roll, or three once Lark
+has met it. The words follow its name: "Biscuit *goes in and out of the
+pigeonholes*." In a fight it can be sent in once. A script step of
+`{ name: { title, text, idea }, then: (S, name) => [...] }` asks for a name.
+
 ## What comes next
 
 [EXPANSION.md](EXPANSION.md) is the plan: areas, jobs, people, and how the

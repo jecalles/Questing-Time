@@ -630,7 +630,19 @@
     box.note.textContent = bits.join('. ');
   }
 
-  /** A check against a DC. Returns { pass, total, dc }. */
+  /** A name for something of yours. Gives back what was typed, or an idea if nothing was. */
+  function nameIt(spec) {
+    const idea = () => spec.idea[Math.floor(Math.random() * spec.idea.length)];
+    return openPanel('check naming', (el, done) => {
+      const box = h('input', { type: 'text', maxlength: 16, autocomplete: 'off', value: idea(), 'aria-label': spec.text, 'data-first': '1' });
+      const ok = () => done(box.value.trim() || idea());
+      box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); ok(); } });
+      el.append(h('h2', { text: spec.title }), h('p', { text: spec.text }), box, h('div', { class: 'acts' },
+        h('button', { type: 'button', text: 'That\'s its name', onclick: ok }), h('button', { type: 'button', class: 'quiet', text: 'Another idea', onclick: () => { box.value = idea(); SND.fx('rattle'); } })));
+    });
+  }
+
+  /** A check against a DC. Returns { pass, total, dc }. `pal` is what your squirrel does, if you have one, and it adds a little. */
   function check(spec) {
     const die = S.dice[spec.stat];
     const tier = spec.faction ? S.align[spec.faction] : 2;
@@ -642,7 +654,7 @@
     const fibber = spec.lie && can('trickster'); // a lie, told by somebody who is good at them
     if (fibber) flags.push(1);
     const md = netMode(flags), planned = spec.planned || fibber;
-    const auto = planned && dc <= die / 2;
+    const auto = planned && dc <= die / 2, pal = spec.pal && has('squirrel') ? (S.flags.squirrelTaught ? 3 : 2) : 0, extra = (spec.bonus || 0) + pal;
     return openPanel('check', (el, done) => {
       const box = dieEl(`Your ${STAT[spec.stat]}`, die);
       const lines = h('div', { class: 'lines' });
@@ -655,6 +667,7 @@
       }
       if (fibber) add('Trickster: this is a lie, so you have advantage.');
       if (spec.bonus && !auto) add(`Your rune adds ${spec.bonus} to the roll.`);
+      if (pal && !auto) add(`${S.flags.squirrel} ${spec.pal}. That adds ${pal} to the roll.`);
       if (md) add(md > 0 ? 'Rolled with advantage.' : 'Rolled with disadvantage.');
       else if (fibber) add('Something else is against you, so this is an ordinary roll.');
       el.append(h('h2', { text: spec.label }), h('p', { class: 'kicker', text: `${STAT[spec.stat]} check, DC ${dc}. ${planned ? 'A Planned Action.' : 'A Snap Decision.'}` }), lines, box.el, out, acts);
@@ -675,7 +688,7 @@
         acts.replaceChildren();
         const r = roll(die, md, dc);
         await spin(box, r);
-        let total = r.total + (spec.bonus || 0);
+        let total = r.total + extra;
         const settle = () => {
           const diff = total - dc;
           out.replaceChildren(h('p', { class: diff >= 0 ? 'win' : 'lose', text: diff >= 0
@@ -907,6 +920,7 @@
         continue;
       }
       if (st.rune) { dlg.hidden = true; const r = await castRune(st.rune), more = !r ? st.away : r.pass ? st.pass : st.fail; await run(typeof more === 'function' ? more(r) : more, npc); continue; }
+      if (st.name) { dlg.hidden = true; await run(st.then(S, await nameIt(st.name)), npc); continue; }
       if (st.check) { dlg.hidden = true; const r = await check(st.check); await run(r.pass ? st.pass : st.fail, npc); continue; }
       if (st.look) { dlg.hidden = true; await run((await look(st.look)).map((text) => ({ who: '', say: text, src: st.look.src })), npc); continue; }
       if (st.battle) { dlg.hidden = true; const r = await battle(st.battle); await run(r === 'win' ? st.win : st.lose, npc); continue; }
@@ -925,7 +939,7 @@
 
   // ---------------------------------------------------------------- battle
   let bat = null; // { f, t0 }: the fight being drawn
-  const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), trickster: can('trickster'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood'), ward: knows('ward') });
+  const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), trickster: can('trickster'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood'), ward: knows('ward'), pal: has('squirrel') ? S.flags.squirrel : '' });
   function setDie(box, n) { box.n = n; box.face.dataset.d = n; box.face.lastChild.textContent = 'd' + n; box.face.firstChild.textContent = '?'; box.face.classList.remove('boom'); box.note.textContent = ''; }
 
   /** The parts a fight and a Roll Till You Sum share: dice, log, and playing events out. */
@@ -1578,10 +1592,10 @@
         h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet danger', text: 'Start over with a new adventurer', onclick: () => { save(); done('restart'); } })),
       ];
       const bag = () => {
-        const ids = Object.keys(S.items).filter(has);
+        const ids = Object.keys(S.items).filter(has), now2 = (v) => (typeof v === 'function' ? v(S) : v);
         return [h('h2', { text: 'Bag' }), ...ids.map((id) => {
           const it = W.items[id];
-          const row = h('div', { class: 'row' }, h('div', {}, h('strong', { text: `${it.name}${S.items[id] > 1 ? ' ×' + S.items[id] : ''}` }), h('p', { text: it.text })));
+          const row = h('div', { class: 'row' }, h('div', {}, h('strong', { text: `${now2(it.name)}${S.items[id] > 1 ? ' ×' + S.items[id] : ''}` }), h('p', { text: now2(it.text) })));
           if (id === 'giggle') row.append(h('button', { type: 'button', text: 'Drink', onclick: () => {
             S.items.giggle -= 1;
             if (can('sweetblood')) { S.giggle = true; toast('Your Prowess steps up a die for the next fight, and you\'ll feel fine whatever happens to you.'); }
@@ -1727,7 +1741,7 @@
       if (again && saved) sure(); else front();
     }).then(begin);
   }
-  /** Where a save puts you. A map can have been redrawn since, so nobody wakes up inside a wall, or somewhere with no way out. */
+  /** Where a save puts you. save.js sees to anybody inside a wall. This is for a map redrawn so that there is no way out of where you were. */
   function footing(mapId, x, y) {
     const m = maps[mapId], open = (a, b) => { const c = cell(m, a, b); return c && !solid(c); }, outs = Object.keys(m.warps || {});
     const flood = (from) => { const seen = new Set(from), q = [...from]; while (q.length) { const [a, b] = q.shift().split(',').map(Number); for (const [i, j] of DIRS) { const k = `${a + i},${b + j}`; if (!seen.has(k) && open(a + i, b + j)) { seen.add(k); q.push(k); } } } return seen; };

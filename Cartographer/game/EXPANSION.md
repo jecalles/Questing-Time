@@ -522,7 +522,7 @@ windows come on.
 | Who | What they are doing | From |
 | --- | --- | --- |
 | Alistrassa | Cutting a rune, with her lens to it. Looks up at the College | Her sheet |
-| Bob | Sitting hunched in the robe, in wet grass, dropping ash. Once in a long while he stands up straight, and is enormous, and puts his hands together and looks up | His sheet: they have seen him do it once |
+| Bob | Sitting hunched in the robe, in wet grass, dropping ash. Every so often he stands up straight, and is enormous, and puts his hands together and looks up | His sheet: they have seen him do it once |
 | Iter | Under the parasol, sunglasses on, facing away from the light. Now and then she turns a hand over, her head glows, and mushrooms come up round her hem, let out spores and go back | Her sheet |
 | Lark | In the air, drifting about, counting squirrels. There are five. One is on Pudge | Her sheet |
 | Pudge | Sitting cross-legged on the grass by the fire, facing us, with the bone over his knees. Now and then he puts a log on | His sheet |
@@ -796,7 +796,8 @@ jobs, and everything marked "made up", are drafts.
    there. The Forest road is the only way out to the east. *Built, 24 December.*
 4. **A squirrel of your own** (Ash, 24 December). If you get to the top of the squirrel
    tree, you can try to adopt one. It rides in your bag, a job or two has a use for
-   it, and Lark has something to say about it.
+   it, and Lark has something to say about it. *Built, 24 December: it helps with the
+   lost letters, the tube room, the whale, the taffy and the mushroom, and in fights.*
 5. **Setting out together,** and the first job for two or more.
 6. **People at home:** the Dean and Dartha, Jeremy, Munge, Slo Mo and Ziggy, and
    Snarfa's bedside. Each is small, and they can go in one at a time.
@@ -818,7 +819,7 @@ find is **what a bystander saw, what was left behind, and what people say.**
 | **A** | [Two](../../Sessions/Session%20Two.md) | **Six hours owed.** *Canon:* one night at the depot, the moon did not move for six hours. *Made up:* the night shift wants paying for them, and the pay office says that the clock says otherwise. You find people who saw the moon stand still, and decide what goes on the timesheet. Nobody knows why it happened | A job |
 | **B** | [Two](../../Sessions/Session%20Two.md) | **The staircase of crates** is still standing in a warehouse. Nobody at the depot built it, and nobody will take it down | A room |
 | **C** | [Seven](../../Sessions/Session%20Seven.md) | **The man under the squirrel tree.** Three travellers saw a very large person carry a sleeping man away from it. Each tells it differently, and one of them has made it a love story | Talk |
-| **D** | [Seven](../../Sessions/Session%20Seven.md) | **Overdue.** Jeremy, the rude librarian, sends you after books that never came back. One is *Aspectual Harmonics*, and it left the City in somebody's pack | A job |
+| **D** | [Seven](../../Sessions/Session%20Seven.md) | **Overdue.** Jeremy, the rude librarian, sends you after books that never came back. One is *Aspectual Harmonics*, and it left the City in somebody's pack. One book is behind a shelf, where only a squirrel would fit | A job |
 | **E** | [Seven](../../Sessions/Session%20Seven.md) | **The figures that change.** Ada Crane, below | A job |
 | **F** | [Eight](../../Sessions/Session%20Eight.md) | **The library after dark.** *Canon:* the lights went out in the Abjuration library, and there was a fight with salt, spores and squirrels. *Made up:* the salt is still across the doorway, and the mushroom has got into the floorboards. The porters have it down as "damp". You help Penny put the room right, one rune at a time. ***Built:*** *see `damp` in world.js* | A chapter |
 | **G** | [Nine](../../Sessions/Session%20Nine.md) | **A department from nothing.** *Canon:* Alistrassa has six weeks to build one. *Made up:* she left a list, and you find a desk, a chair, and a sign for the door. Whether the Dean gives her a seal is the table's | A job |

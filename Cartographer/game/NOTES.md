@@ -51,6 +51,8 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
 - Tibb and Orsa's bean bag game, their record, and everything they say about it.
 - Posy and Bess, who light the lamps in the town square, and their bean bag. That
   the square's lamps need lighting is made up too.
+- Adopting a squirrel from the squirrel tree, and what everybody says about it. That
+  Lark's five teach it to ask for things. The five, and their names, are canon.
 - What is down the Well.
 - Using a cargo car as a bridge, and all three ways to get one. Rivet, Errata,
   the doorman, and the assistant mapmaker.
@@ -132,5 +134,8 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
 - A common rune costs nothing and uses no slot, because the magic is in the ink.
   Drawing one is an Intelligence roll and a Planned Action, at DC 4 or 5. How well
   the player draws it adds up to three.
+- There are no rules yet for a companion once you have one. Adopting a squirrel is
+  a Charisma roll at DC 6. It adds two to some rolls, or three once Lark has met it.
+  In a fight you can send it in once, on Charisma against DC 5.
 - A ward drawn in a fight takes the turn. If it works, it is advantage on every
   resistance roll until the fight is over. It can be tried once.

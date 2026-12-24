@@ -104,6 +104,7 @@ window.QT_RULES = (() => {
       }
       if (f.tricks().length) o.push({ id: 'try', label: 'Try something', hint: 'One idea for each stat. Each works once.' });
       if (hero.ward && !f.used.ward) o.push({ id: 'ward', label: 'Draw a ward', hint: `Intelligence d${hero.dice.int}, DC 5. If it works, you have advantage on every resistance roll in this fight. You can try once.` });
+      if (hero.pal && !f.used.pal) o.push({ id: 'pal', label: `Send in ${hero.pal}`, hint: `Charisma d${hero.dice.cha}, DC 5. ${def.plural ? 'They lose' : 'It loses'} a turn, and your next attack has advantage. You can ask once.` });
       o.push({ id: 'guard', label: 'Defend', hint: 'Advantage on your next resistance roll this round' });
       if (!f.moved) {
         if (f.near()) o.push({ id: 'back', label: 'Fall back', hint: 'Leave its zone. It may get a swing.' });
@@ -152,6 +153,13 @@ window.QT_RULES = (() => {
         const r = roll(hero.dice.int, hinder('int'), 5), ok = r.total >= 5;
         if (ok) f.shield = true; else hero.tokens += 1;
         out.push({ roll: { la: 'Your Intelligence', na: hero.dice.int, a: r, dc: 5 }, say: `${r.total} against DC 5. ${ok ? 'You draw a ward on your sleeve, and the ink takes. It\'ll hold until the fight\'s over.' : 'You draw a ward on your sleeve, and it smudges. Now you\'ve got ink on your sleeve, and a Determination Token.'}`, hit: ok ? 1 : 0 });
+        return { events: out, done: true };
+      }
+      if (id === 'pal') { // your squirrel, from the top of the squirrel tree
+        f.used.pal = true;
+        const r = roll(hero.dice.cha, hinder('cha'), 5), ok = r.total >= 5;
+        if (ok) { f.edge = true; f.dazed = Math.max(f.dazed, 1); } else hero.tokens += 1;
+        out.push({ roll: { la: 'Your Charisma', na: hero.dice.cha, a: r, dc: 5 }, hit: ok ? 1 : 0, say: `${r.total} against DC 5. ${ok ? `${hero.pal} comes out of your bag like a cork, and goes everywhere at once. ${def.plural ? 'They don\'t' : 'It doesn\'t'} know where to look.` : `${hero.pal} looks out of your bag, and goes back in. You take a Determination Token.`}` });
         return { events: out, done: true };
       }
       const t = def.tricks.find((k) => 'trick:' + k.stat === id);
