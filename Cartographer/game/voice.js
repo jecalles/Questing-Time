@@ -33,7 +33,8 @@ window.QT_VOICE = (() => {
   const semis = (n) => 2 ** (n / 12);
 
   /** `own` is a person's `voice` in world.js, and each part of it is optional: { pitch, throat, pace, loud, breath } all as multiples. */
-  function who(seed, size, own = {}) {
+  function who(seed, size, own) {
+    own = own || {}; // somebody who is not in the list of people has none
     const r = dice(seed), [hz, throat, pace] = BODY[size] || BODY.m, range = size === 'm' ? 7 : 3.5;
     return { seed, hz: hz * semis((r() - 0.5) * 2 * range) * (own.pitch || 1), throat: throat * (0.95 + r() * 0.1) * (own.throat || 1), pace: pace * (0.9 + r() * 0.2) * (own.pace || 1), loud: own.loud || 1, breath: (0.5 + r()) * (own.breath || 1), lilt: 0.7 + r() * 0.6 };
   }

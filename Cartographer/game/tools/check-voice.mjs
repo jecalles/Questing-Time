@@ -35,6 +35,10 @@ lines.forEach((text, i) => {
   }
   if (JSON.stringify(P) !== JSON.stringify(V.plan(text, who, { room, mood: moods[i % 3] }))) no('not the same twice:', JSON.stringify(text.slice(0, 60)));
 });
+// people who say something without being in the list of people ('A child', 'Mum'), whom the engine hands over with no voice of their own
+const extras = [...new Set([...src.matchAll(/who: '((?:[^'\\\n]|\\.)+)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1')))].filter((w) => !W.npcs.some((n) => n.name === w));
+for (const w of extras) for (const own of [null, undefined]) try { if (!V.plan('Is it a tortoise?', V.who(hash(w), 'm', own)).seg.length) no(w, 'is silent'); } catch (e) { no(w, 'cannot speak:', e.message); }
+if (!extras.length) no('found nobody outside the list of people, so this did not look properly');
 const q = V.plan('Is it a tortoise?', V.who(9, 'm')).seg, a = V.plan('It is a tortoise.', V.who(9, 'm')).seg;
 if (!(q[q.length - 1].hz > q[0].hz * 0.98 && a[a.length - 1].hz < a[0].hz)) no('a question should go up at the end, and an answer down');
 console.log(`${said} lines, ${people.length} voices, the longest ${longest.toFixed(1)} s, ${over} a little over their time, ${bad} problem${bad === 1 ? '' : 's'}`);
