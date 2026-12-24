@@ -193,9 +193,10 @@ for (const [id, k] of Object.entries(W.names.people)) {
   if (!n) { no('a name for nobody:', id); continue; }
   if (n.party || !n.about) no(id, 'cannot be asked for a name');
   if (!k.name && !k.not) no(id, 'neither tells you nor refuses');
-  if (k.name && !(k.say || []).length) no(id, 'does not say it');
+  const canonical = k.name && n.codex === k.name; // somebody from the vault in disguise: their own job says the name
+  if (canonical ? !text.includes(`S.heard['name:${id}'] = 1`) : k.name && !(k.say || []).length) no(id, 'does not say it');
   if (k.when && !k.not) no(id, 'has nothing to say until then');
-  if (!k.name) continue;
+  if (!k.name || canonical) continue;
   if (called.has(k.name)) no(id, 'has the same name as somebody:', k.name);
   called.add(k.name);
   for (const w of k.name.split(' ')) if (new RegExp(`\\b${w}\\b`).test(canon)) no(id, 'has a name that is in the vault:', w);

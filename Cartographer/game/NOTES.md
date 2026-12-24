@@ -63,8 +63,14 @@ Every entry in `world.js` says which it is, with `src:` or `made: true`.
 - The night shift at the depot, the pay office and Mr Tock, and the three people who
   saw the moon stand still. That it stood still for six hours is canon, and nobody in
   the game knows why. That the staircase of crates is still standing is made up.
-- Hob Nettle, Florian Vane and Mrs Pell, who each saw Pudge carry Bob away from the
+- Hob Nettle, Florian Moue and Mrs Trundle, who each saw Pudge carry Bob away from the
   squirrel tree. What Pudge and Bob say about it are drafted lines.
+- That four books are overdue, who has three of them, and the gap behind the bookcase.
+  That Alistrassa sent for *Aspectual Harmonics* is canon. What she says about it is
+  a drafted line.
+- That Ada Crane asks for a witness, page forty, and what the figures on it say. Ada,
+  her disguise, and accounts that change from one day to the next are canon. The game
+  never says who changes them, or how, or why.
 - What is down the Well.
 - Using a cargo car as a bridge, and all three ways to get one. Rivet, Errata,
   the doorman, and the assistant mapmaker.
