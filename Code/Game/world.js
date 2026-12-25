@@ -1820,7 +1820,7 @@ window.QT_WORLD = (() => {
       text: 'It\'s up on the hill, near the aristocracy. Don\'t sniff.', way: 'Go over the river to the College, and take the road up the hill, across from the arch.' },
     caves: { sheet: 'city', name: 'The cave mouth', at: 'The UKaves', go: { map: 'cliff', x: 17, y: 17, dir: 3 }, src: 'Lore/Places/The UKaves.md',
       text: 'It\'s at the foot of the Castle\'s cliff. The caves go deep, and nobody will say more than that.', way: 'Go through the Tanners, and down the steps. There are 311 of them, or 319.' },
-    city: { sheet: 'shire', name: 'New Squishnesta', at: 'New Squishnesta', fast: true, go: { map: 'square', x: 15, y: 9, dir: 0 }, src: 'Lore/New Squishnesta.md',
+    city: { sheet: 'shire', name: 'New Squishnesta', at: 'New Squishnesta', go: { map: 'square', x: 15, y: 9, dir: 0 }, src: 'Lore/New Squishnesta.md',
       text: 'This is the City. Every railway line starts here.' },
     squirreltree: { sheet: 'shire', name: 'The squirrel tree', at: 'Squirrel Tree', go: { map: 'road', x: 22, y: 8, dir: 3 }, src: 'Lore/Places/The Squirrel Tree.md',
       text: 'It\'s a landmark on the long walk to Hamlet.', way: 'Take the road out of the top of the square.' },
@@ -1837,9 +1837,12 @@ window.QT_WORLD = (() => {
     // `far`: how many kilometres off it is, for somewhere that is not on the sheet. The mark is where the way there leaves it.
     sharp: { sheet: 'shire', name: 'To the Sharp Forest', at: [50300, -21050], far: 4300, src: 'Lore/Map Data.md',
       text: 'The road there goes over plains, through scrub and woods, and over the mountains.', way: 'That part of the game isn\'t finished yet.' },
-    // `rail`: hours by train. Nobody walks to a place that has it, there or back (Ash, 23 December).
+    // `rail`: hours by train. Nobody walks to a place that has it, there or back (Ash, 23 December). `line` is how you get there and back from the
+    // map: the same train, fare and trolley that you find at the platforms. Without `leaves`, you go through the night.
     seaside: { sheet: 'shire', name: 'Seaside', at: [-31000, 32150], far: 320, rail: 9, go: { map: 'seaside', x: 15, y: 19, dir: 3 }, src: 'Sessions/Session Five.md',
-      text: 'There\'s a beach here. People save up for the ticket.', way: 'The Seaside train goes there, when it\'s running. Ask at the Station.' },
+      text: 'There\'s a beach here. People save up for the ticket.', way: 'The Seaside train goes there, when it\'s running. Ask at the Station.',
+      line: (S) => (S.flags.netEnd ? { name: 'train', fare: 200, leaves: [7, 9], late: 'You sleep on the platform, and catch the morning train.', out: 'You spend the whole day on the train to Seaside, watching fields go by.', home: 'You ride all the way back up the line to the City.' }
+        : { name: 'trolley', out: 'You pump the handle of Wren\'s trolley right through the night and most of the next day, all the way to Seaside.', home: 'You pump the handle of Wren\'s trolley right through the night and most of the next day, all the way back to the City.' }) },
     // The Cartographer has three candy forests, all guesses. This is the edge of the one the East Line goes by.
     candywood: { sheet: 'shire', name: 'The candy forest', at: [20300, 2400], go: { map: 'candywood', x: 18, y: 2, dir: 0 }, src: 'Lore/Places/Squishnestashire.md',
       text: 'You smell it before you see it.', way: 'Climb in an empty car on the East Line, and get down at the sixth stop.' },

@@ -92,7 +92,7 @@ window.QT_HEART = (() => {
   const maps = W.maps;
   maps.tunnels.enter = maps.tunnels.enter || [];
   maps.waydown = {
-    name: 'The long way down', sub: 'A ledge, about halfway', place: ['waydown'], roam: true, music: null, amb: 'waydown', air: 'way', echo: 0.35, weather: false,
+    name: 'The long way down', sub: 'A ledge, about halfway', place: ['waydown'], music: null, amb: 'waydown', air: 'way', echo: 0.35, weather: false,
     rows: plot(30, 20, 'heartrock').cave(3, 5, 23, 7, 'heartfloor').fill(14, 0, 2, 6, 'heartfloor').fill(0, 8, 5, 2, 'heartfloor').fill(3, 12, 24, 6, 'abyss')
       .many('lights', [[8, 14], [19, 15], [13, 16]]).many('foot', [[3, 9], [6, 9], [9, 8], [11, 7], [13, 5], [14, 3], [14, 1]])
       .put(20, 7, 'survey').put(23, 9, 'bedrollheart').put(7, 6, 'cairn').put(17, 6, 'milestone').many('tealtorch', [[5, 6], [12, 6], [24, 7]]).many('reedlamp', [[18, 10]])
@@ -102,7 +102,7 @@ window.QT_HEART = (() => {
     signs: { '17,6': { say: 'It\'s a milestone. It says "SPIRE 26 UP. THE HEART, A LONG WAY DOWN." Somebody has scratched out the number and written "DON\'T."', learn: ['heart'] } },
   };
   maps.divesse = {
-    name: 'Divesse', sub: 'Everybody clapped', place: ['divesse'], roam: true, music: null, amb: 'divesse', air: 'ember', echo: 0.2, weather: false,
+    name: 'Divesse', sub: 'Everybody clapped', place: ['divesse'], music: null, amb: 'divesse', air: 'ember', echo: 0.2, weather: false,
     rows: plot(40, 28, 'heartrock').cave(2, 5, 36, 18, 'heartfloor').fill(34, 13, 6, 2, 'heartfloor').fill(18, 20, 2, 8, 'heartfloor').fill(12, 11, 16, 8, 'viaduct').fill(18, 18, 2, 6, 'viaduct')
       .cave(25, 18, 6, 4, 'puddle').cave(4, 17, 6, 4, 'puddle').cave(29, 6, 5, 3, 'puddle')
       .many('aqueduct', [[6, 9], [9, 9], [12, 9], [15, 9]]).put(18, 9, 'aqueductend').many('big', [[5, 9], [8, 9], [11, 9], [14, 9], [17, 9]])
@@ -120,7 +120,7 @@ window.QT_HEART = (() => {
     warps: row([[8, 11], [9, 11]], { to: 'divesse', x: 9, y: 16, dir: 0 }), signs: {},
   };
   maps.blacksands = {
-    name: 'The black sands', sub: 'Outside the gate, when it was shut', place: ['blacksands'], roam: true, music: 'moonbeneath', amb: 'sands', air: 'moon', echo: 0.12, weather: false,
+    name: 'The black sands', sub: 'Outside the gate, when it was shut', place: ['blacksands'], music: 'moonbeneath', amb: 'sands', air: 'moon', echo: 0.12, weather: false,
     rows: plot(42, 28, 'heartrock').cave(2, 7, 38, 19, 'blacksand').fill(3, 7, 36, 3, 'blacksand').fill(0, 15, 5, 3, 'blacksand').fill(8, 22, 3, 6, 'blacksand').fill(4, 0, 35, 6, 'mooncap').fill(19, 0, 3, 8, 'moonpave').fill(33, 0, 2, 8, 'mud').fill(19, 8, 3, 5, 'moonpave')
       .faces('mooncap', 'moonwall').faces('heartrock', 'heartface')
       .many('stakes', [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 35, 36, 37, 38].map((x) => [x, 6])).put(20, 6, 'gatehouse').many('big', [[18, 6], [22, 6]]).put(33, 6, 'stakegap')
@@ -133,7 +133,7 @@ window.QT_HEART = (() => {
     signs: { '22,8': { say: 'It says "THE TEMPLE OF THE MOON BENEATH. ALL WELCOME." The word ALL is new. There\'s a board nailed over what it used to say, and there are holes in the board, at about head height.', mark: ['moonbeneath'], made: true } },
   };
   maps.moonstreet = {
-    name: 'Moon Street', sub: 'The Temple of the Moon Beneath', place: ['moonbeneath'], roam: true, music: 'moonbeneath', amb: 'moontown', air: 'moon', echo: 0.12, weather: false,
+    name: 'Moon Street', sub: 'The Temple of the Moon Beneath', place: ['moonbeneath'], music: 'moonbeneath', amb: 'moontown', air: 'moon', echo: 0.12, weather: false,
     rows: plot(38, 34, 'mooncap').fill(8, 9, 23, 22, 'moonpave').fill(16, 28, 6, 6, 'moonpave').fill(30, 21, 8, 3, 'moonpave').fill(34, 21, 4, 3, 'mud').fill(9, 4, 19, 5, 'blacksand')
       .faces('mooncap', 'moonwall')
       .big(18, 9, 'templedoor', 3, 4).big(27, 11, 'rubble', 2, 2, 'rubbleuse').put(12, 11, 'shrine')
@@ -158,7 +158,7 @@ window.QT_HEART = (() => {
     warps: row([[17, 25], [18, 25], [19, 25]], { to: 'moonstreet', x: 18, y: 11, dir: 0 }), signs: {},
   };
   maps.brownhollow = {
-    name: 'Brown Hollow', sub: 'You can smell why', place: ['brownhollow'], roam: true, music: 'hollow', amb: 'hollow', air: 'mud', echo: 0.08, weather: false,
+    name: 'Brown Hollow', sub: 'You can smell why', place: ['brownhollow'], music: 'hollow', amb: 'hollow', air: 'mud', echo: 0.08, weather: false,
     rows: plot(38, 28, 'heartrock').cave(2, 5, 34, 19, 'mud').fill(0, 11, 5, 3, 'mud').fill(8, 21, 2, 7, 'mud').fill(2, 12, 33, 1, 'duckboard').fill(9, 13, 1, 11, 'duckboard').fill(23, 13, 1, 6, 'duckboard')
       .faces('heartrock', 'heartface')
       .big(28, 10, 'emporium', 2, 3, 'emporiumuse').big(9, 9, 'hollowshack', 1, 2).big(17, 9, 'hollowshack', 1, 2).big(14, 19, 'hollowshack', 1, 2).big(33, 19, 'hollowshack', 1, 1).put(12, 10, 'needle').put(5, 9, 'block')
@@ -168,7 +168,7 @@ window.QT_HEART = (() => {
     warps: { ...row([[0, 11], [0, 12], [0, 13]], { to: 'moonstreet', x: 35, y: 22, dir: 2 }), ...row([[8, 27], [9, 27]], { to: 'blacksands', x: 33, y: 2, dir: 0 }) }, signs: {},
   };
   maps.pulseline = {
-    name: 'The Pulse Line', sub: 'No service', place: ['pulse'], roam: true, music: null, amb: 'pulse', air: 'dark', echo: 0.4, weather: false,
+    name: 'The Pulse Line', sub: 'No service', place: ['pulse'], music: null, amb: 'pulse', air: 'dark', echo: 0.4, weather: false,
     rows: plot(44, 18, 'abyss').fill(0, 0, 44, 4, 'heartrock').fill(0, 5, 44, 5, 'viaduct').fill(0, 7, 44, 1, 'pulserail').fill(0, 4, 44, 1, 'heartrock').fill(19, 5, 6, 5, 'abyss').fill(0, 10, 2, 8, 'heartrock').fill(42, 10, 2, 8, 'heartrock')
       .faces('heartrock', 'heartface').fill(19, 4, 6, 1, 'heartface').many('ropewalk', [[19, 8], [20, 8], [21, 8], [22, 8], [23, 8], [24, 8]]).put(18, 6, 'knot').put(25, 6, 'knot').many('deadlamp', [[6, 5], [13, 5], [31, 5], [38, 5]]).put(10, 6, 'cart').many('cartuse', [[9, 6], [11, 6]]).many('lights', [[8, 14], [29, 15], [22, 16]]).put(35, 5, 'sign')
       .many('stain', [[17, 8]]).many('splash', [[26, 8]]).done(),
@@ -176,7 +176,7 @@ window.QT_HEART = (() => {
     signs: { '35,5': { say: 'It\'s a railway timetable. Every train on it is marked "DELAYED," except one. That one\'s marked "DO NOT LET IT STOP HERE."', learn: ['pulsetrain'], made: true } },
   };
   maps.outpost = {
-    name: 'Grip Mining Outpost', sub: 'Labour wanted', place: ['outpost'], roam: true, music: null, amb: 'outpost', air: 'soot', echo: 0.14, weather: false,
+    name: 'Grip Mining Outpost', sub: 'Labour wanted', place: ['outpost'], music: null, amb: 'outpost', air: 'soot', echo: 0.14, weather: false,
     rows: plot(46, 33, 'heartrock').cave(2, 5, 42, 24, 'soot').fill(3, 7, 40, 21, 'soot').fill(3, 0, 5, 8, 'soot').fill(22, 26, 3, 7, 'soot').fill(3, 26, 4, 5, 'soot').fill(5, 0, 1, 30, 'pulserail')
       .faces('heartrock', 'heartface')
       .many('fence', [...[8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38].map((x) => [x, 27])])
@@ -188,7 +188,7 @@ window.QT_HEART = (() => {
     signs: { '7,9': { say: 'It\'s an arrow, pointing north. It says "TO GRIP STATION," and under that, "MIND THE CEILING."', mark: ['grip'], heart: 'the table' } },
   };
   maps.grip = {
-    name: 'Grip Station', sub: 'Please look up', place: ['grip'], roam: true, music: 'gripair', amb: 'grip', air: 'grip', echo: 0.4, weather: false,
+    name: 'Grip Station', sub: 'Please look up', place: ['grip'], music: 'gripair', amb: 'grip', air: 'grip', echo: 0.4, weather: false,
     rows: plot(42, 28, 'heartrock').fill(3, 5, 36, 14, 'gripfloor').fill(0, 13, 4, 3, 'gripfloor').fill(38, 14, 4, 3, 'gripfloor').fill(3, 19, 36, 1, 'gripfloor').fill(3, 20, 36, 1, 'pulserail').fill(3, 21, 36, 5, 'abyss')
       .faces('heartrock', 'heartface')
       .big(20, 10, 'heapgrip', 2, 2, 'heapgripuse').big(15, 18, 'station', 1, 0).many('names', [[7, 8], [8, 8], [9, 8], [7, 9], [8, 9], [9, 9], [7, 10], [8, 10], [9, 10]]).put(8, 7, 'urns').many('part', [[7, 7], [9, 7]]).put(12, 9, 'sagebench')
@@ -209,7 +209,7 @@ window.QT_HEART = (() => {
     warps: { ...row([[6, 0], [7, 0], [8, 0], [9, 0]], { to: 'grip', x: 2, y: 14, dir: 1, travel: 'You climb for three hours. There\'s a landing where everybody has sat down. Some of them haven\'t got up.' }), ...row([[6, 33], [7, 33], [8, 33], [9, 33]], { to: 'stepwell', x: 3, y: 15, dir: 1 }) }, signs: {},
   };
   maps.stepwell = {
-    name: 'Stepwell', sub: 'The court of the Drowned Queen', place: ['stepwell'], roam: true, music: 'stepwell', amb: 'stepwell', air: 'brine', echo: 0.45, weather: false,
+    name: 'Stepwell', sub: 'The court of the Drowned Queen', place: ['stepwell'], music: 'stepwell', amb: 'stepwell', air: 'brine', echo: 0.45, weather: false,
     rows: plot(42, 32, 'coralrock').fill(3, 5, 36, 23, 'stepstone').fill(0, 14, 4, 4, 'stepstone').fill(4, 9, 11, 1, 'stepface').fill(27, 9, 11, 1, 'stepface').fill(8, 22, 26, 1, 'stepstone').fill(4, 24, 13, 1, 'stepface').fill(25, 24, 13, 1, 'stepface')
       .fill(11, 13, 20, 8, 'brine').fill(17, 11, 8, 4, 'shallows').fill(3, 26, 36, 2, 'shallows')
       .faces('coralrock', 'coralface')
@@ -233,13 +233,13 @@ window.QT_HEART = (() => {
   // The distances are made up, except that the stair to Stepwell takes three hours, and it does.
   const MOUTH = [262, -572], under = (x, deep) => [Math.round(MOUTH[0] + x * 1000), Math.round(MOUTH[1] + deep * 1000)];
   Object.assign(W.places, {
-    waydown: { sheet: 'heart', name: 'The long way down', at: under(0, 26), wide: 5200, go: { map: 'waydown', x: 14, y: 9, dir: 0 }, made: true,
+    waydown: { sheet: 'heart', name: 'The long way down', goal: 'the ledge halfway to the Heart', at: under(0, 26), wide: 5200, go: { map: 'waydown', x: 14, y: 9, dir: 0 }, made: true,
       text: 'It\'s a ledge, halfway to the Heart. Two people came up this way, and one was leading the other. Most people don\'t come up.', way: 'Go into the UKaves, and past the College\'s dig. In the upper tunnels, keep going east and then down.' },
     divesse: { sheet: 'heart', name: 'Divesse', at: under(-14, 38), wide: 5600, go: { map: 'divesse', x: 19, y: 16, dir: 0 }, heart: 'chapter 1',
       text: 'It was a haven of thirty families, under a great aqueduct. The sea came up through it in one night, and most of them are still here.', way: 'Go down through the UKaves, and take the cliff path from the ledge halfway.' },
     blacksands: { sheet: 'heart', name: 'The black sands', at: under(-1, 46.3), wide: 5200, go: { map: 'blacksands', x: 20, y: 14, dir: 3 }, heart: 'chapter 3',
       text: 'It\'s a plain of black sand, outside the gate of the Moon Beneath. The people who got out are camping here, next to the ones who didn\'t.', way: 'Go down the big drain at the bottom of Divesse. It comes out on the sand.' },
-    moonbeneath: { sheet: 'heart', name: 'The Moon Beneath', at: under(3.6, 44.6), wide: 5000, fast: true, go: { map: 'moonstreet', x: 18, y: 15, dir: 3 }, heart: 'chapter 3',
+    moonbeneath: { sheet: 'heart', name: 'The Moon Beneath', at: under(3.6, 44.6), wide: 5000, go: { map: 'moonstreet', x: 18, y: 15, dir: 3 }, heart: 'chapter 3',
       text: 'It\'s a market street, a flight of steps, and a temple with one pillar left, and there\'s somebody on the pillar. There\'s a moon, and it\'s underground.', way: 'Go in at the gate from the black sands, and walk up the street.' },
     brownhollow: { sheet: 'heart', name: 'Brown Hollow', at: under(6.6, 46.3), wide: 2400, go: { map: 'brownhollow', x: 12, y: 13, dir: 0 }, heart: 'chapter 3',
       text: 'It\'s the bad end of town, and it\'s mostly mud. The best bar in the Heart was here, until it burned down with forty-one people in it.', way: 'Go east from Moon Street, and downhill. You\'ll smell it.' },

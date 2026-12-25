@@ -237,7 +237,8 @@ for (const [id, q] of Object.entries(W.quests)) {
   });
 }
 for (const id of Object.keys(W.leads)) if (!W.quests[id]) no('flags for a job that does not exist:', id);
-for (const [id, p] of Object.entries(W.places)) if (p.fast && (!p.go || p.rail || !W.maps[p.go.map].place.includes(id))) no(id, 'is a fast travel point, so it needs a `go` that lands in it, and you have to be able to walk there from the City');
+for (const [id, p] of Object.entries(W.places)) if (p.go && !W.maps[p.go.map].place.includes(id)) no(id, 'can be fast travelled to, but its `go` lands somewhere else');
+for (const [id, p] of Object.entries(W.places)) if (!!p.rail !== !!p.line) no(id, 'needs both `rail` and `line`, or neither');
 for (const [id, p] of Object.entries(W.places)) if (p.survey && p.go && W.places[W.maps[p.go.map].place[0]].survey) no(id, 'is not on the map, and neither is what it is part of');
 
 // Everything that a tile says is standing on it has been drawn, and everything drawn in frames says how fast it moves. Without that it isn't drawn at all.
