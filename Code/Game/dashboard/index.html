@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Questing Time! How everybody's getting on</title>
+<meta name="theme-color" content="#1a1224">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Jersey+20&display=swap">
+<style>
+/* The same colours and letters as the game: see the top of its index.html. */
+:root { --night: #1a1224; --plum: #2a1c38; --plum-2: #3d2a52; --plum-3: #5d4578; --ink: #f6ecd9; --dim: #bfb0cf; --gum: #ff7ab8; --butter: #ffd166; --mint: #7fe0b0; --bar: #d64c90;
+  --display: 'Jersey 20', ui-monospace, 'Courier New', monospace; --small: 'Jersey 15', ui-monospace, 'Courier New', monospace; color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; } [hidden] { display: none !important; }
+body { margin: 0; background: var(--night); color: var(--ink); font: 20px/1.25 var(--display); padding: 24px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
+main { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; font-weight: 400; } ul { padding: 0; list-style: none; }
+h1 { font-size: clamp(36px, 7vw, 52px); line-height: 1; color: var(--gum); } h2 { font-size: 26px; color: var(--mint); }
+a { color: var(--gum); } a:focus-visible, summary:focus-visible, .col:focus-visible { outline: 3px solid var(--butter); outline-offset: 2px; }
+small, .small { font: 17px/1.3 var(--small); color: var(--dim); }
+header { display: grid; gap: 6px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.tile, .box, .card { background: var(--plum); border: 2px solid var(--plum-3); border-radius: 6px; padding: 12px 16px; }
+.tile b { display: block; font-weight: 400; font-size: 40px; line-height: 1.05; }
+.box { display: grid; gap: 12px; }
+.chart { position: relative; height: 210px; margin: 8px 0 0 44px; }
+.rule { position: absolute; left: 0; right: 0; height: 1px; background: rgba(191, 176, 207, .2); } .rule.base { background: var(--plum-3); }
+.rule span { position: absolute; right: 100%; top: -.65em; padding-right: 8px; white-space: nowrap; font: 16px/1.3 var(--small); color: var(--dim); }
+.cols { position: absolute; inset: 0 0 26px; display: flex; gap: 2px; }
+.col { position: relative; flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: center; border-radius: 3px; }
+.col i { display: block; width: 100%; max-width: 24px; background: var(--bar); border-radius: 4px 4px 0 0; } .col:hover, .col:focus-visible { background: rgba(255, 255, 255, .07); }
+.col span { position: absolute; top: 100%; padding-top: 5px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 16px/1.2 var(--small); color: var(--dim); }
+.col:first-child span.edge { left: 0; transform: none; } .col:last-child span { left: auto; right: 0; transform: none; }
+#tip { position: absolute; z-index: 2; pointer-events: none; max-width: 240px; padding: 7px 11px; background: #120d16; border: 2px solid var(--plum-3); border-radius: 4px; font: 17px/1.3 var(--small); } #tip b { display: block; font: 20px/1.2 var(--display); }
+details summary { cursor: pointer; color: var(--dim); font: 17px/1.4 var(--small); width: fit-content; }
+table { border-collapse: collapse; font: 17px/1.3 var(--small); font-variant-numeric: tabular-nums; margin-top: 8px; } th, td { text-align: left; padding: 3px 22px 3px 0; font-weight: 400; } th { color: var(--dim); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px; align-items: start; }
+.card { display: grid; gap: 12px; } .card.past { opacity: .75; }
+.who { display: flex; gap: 14px; align-items: center; } .who canvas { width: 72px; height: 72px; image-rendering: pixelated; border: 2px solid var(--plum-3); border-radius: 4px; flex: none; }
+.who h3 { font-size: 26px; line-height: 1.1; overflow-wrap: anywhere; } .now { color: var(--mint); }
+.meter { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; } .meter div { grid-column: 1 / -1; height: 10px; background: #120d16; border-radius: 5px; overflow: hidden; } .meter i { display: block; height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; }
+dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; } dt { font: 16px/1.2 var(--small); color: var(--dim); }
+details ul { margin: 6px 0 10px; font: 17px/1.35 var(--small); } details h4 { margin: 8px 0 0; font: 400 17px/1.3 var(--small); color: var(--mint); }
+@media (max-width: 480px) { .tile b { font-size: 32px; } .tiles { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Questing Time!</h1><p>How everybody's getting on. <a href="/">Go and play</a></p><p class="small" id="when" role="status">Asking the server...</p></header>
+  <section class="tiles" id="tiles" aria-label="All together"></section>
+  <section class="box" id="time" hidden><h2>Hours played each day</h2><div class="chart" id="chart"></div>
+    <details><summary>Show it as a table</summary><div id="table"></div></details></section>
+  <section class="cards" id="cards" aria-label="Adventurers"></section>
+</main>
+<!-- The game's own files, for the names of things, and for people's faces. -->
+<script src="/heartart.js"></script><script src="/art.js"></script><script src="/rules.js"></script><script src="/atlas.js"></script><script src="/chart.js"></script><script src="/world.js"></script><script src="/heart.js"></script>
+<script>
+(() => {
+  'use strict';
+  const W = window.QT_WORLD, ART = window.QT_ART, $ = (q) => document.querySelector(q);
+  // Everything that players typed goes in as text, and never as HTML.
+  const h = (tag, attrs = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'text') el.textContent = v; else if (k in el && typeof v === 'function') el[k] = v; else if (v !== null && v !== undefined && v !== false) el.setAttribute(k, v); } el.append(...kids.flat().filter((k) => k !== null && k !== undefined)); return el; };
+  const total = (o) => Object.values(o).reduce((a, b) => a + b, 0), many = (n, one) => `${n.toLocaleString('en-GB')} ${one}${n === 1 ? '' : 's'}`;
+  const spell = (s) => (s < 60 ? (s ? '< 1 min' : 'none yet') : s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`);
+  const dayName = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const ago = (t) => { const m = (Date.now() - new Date(t)) / 60000; return m < 2 ? null : m < 60 ? `${Math.round(m)} minutes ago` : m < 120 ? 'an hour ago' : m < 1440 ? `${Math.round(m / 60)} hours ago` : m < 2880 ? 'yesterday' : `${Math.round(m / 1440)} days ago`; };
+  const coins = (c) => [['gold', 1000], ['silver', 100], ['copper', 1]].reduce(([left, out], [n, k]) => [left % k, left >= k ? [...out, `${Math.floor(left / k)} ${n}`] : out], [c, []])[1].slice(0, 2).join(', ') || 'none';
+
+  // What there is to find: the places that you can stand in, or have built, and the jobs.
+  const PLACES = [...new Set([...Object.values(W.maps).flatMap((m) => m.place), ...Object.keys(W.places).filter((id) => W.places[id].later)])].filter((id) => W.places[id]), JOBS = Object.keys(W.quests), CARDS = W.cards.set.length;
+  const isDone = (id, stage) => stage >= W.quests[id].stages.length - 1;
+  function know(p) {
+    const quests = Object.entries(p.quests).filter(([id]) => Object.hasOwn(W.quests, id)), been = new Set([...p.been.filter((m) => Object.hasOwn(W.maps, m)).flatMap((m) => W.maps[m].place), ...p.marks]);
+    return { ...p, secs: total(p.days), done: quests.filter(([id, k]) => isDone(id, k)).map(([id]) => id), doing: quests.filter(([id, k]) => !isDone(id, k)).map(([id]) => id), places: PLACES.filter((id) => been.has(id)) };
+  }
+
+  function tiles(all) {
+    const tile = (n, what) => h('div', { class: 'tile' }, h('b', { text: n }), h('small', { text: what }));
+    $('#tiles').replaceChildren(tile(all.length.toLocaleString('en-GB'), all.length === 1 ? 'adventurer' : 'adventurers'), tile(spell(all.reduce((a, p) => a + p.secs, 0)), 'played'),
+      tile(all.reduce((a, p) => a + p.done.length, 0).toLocaleString('en-GB'), 'jobs done'), tile(`${new Set(all.flatMap((p) => p.places)).size} of ${PLACES.length}`, 'places found, between everybody'));
+  }
+
+  function chart(all) {
+    const by = {}; for (const p of all) for (const [d, s] of Object.entries(p.days)) (by[d] = by[d] || []).push([p.name, s]);
+    const known = Object.keys(by).sort(); $('#time').hidden = !known.length; if (!known.length) return;
+    const key = (t) => t.toISOString().slice(0, 10), end = new Date(`${[known[known.length - 1], key(new Date())].sort()[1]}T12:00:00Z`), days = [];
+    for (let i = 29; i >= 0; i--) days.push(key(new Date(end - i * 86400000)));
+    while (days.length > 14 && days[0] < known[0]) days.shift(); // two weeks at least, and a month at most
+    const sums = days.map((d) => (by[d] || []).reduce((a, [, s]) => a + s, 0) / 3600), top = Math.max(...sums), step = [0.25, 0.5, 1, 2, 5, 10, 20, 50, 100].find((k) => top / k <= 4) || 200, high = Math.max(step, Math.ceil(top / step) * step);
+    const box = $('#chart'), tip = h('div', { id: 'tip', hidden: '' }), show = (el, d) => {
+      const who = (by[d] || []).slice().sort((a, b) => b[1] - a[1]);
+      tip.replaceChildren(h('b', { text: spell(who.reduce((a, [, s]) => a + s, 0)) }), h('div', { text: dayName(d) }), ...who.slice(0, 8).map(([n, s]) => h('div', { text: `${n}: ${spell(s)}` })), ...(who.length > 8 ? [h('div', { text: `and ${who.length - 8} more` })] : []));
+      tip.hidden = false; const left = el.offsetLeft - tip.offsetWidth - 6, right = el.offsetLeft + el.offsetWidth + 6; tip.style.left = `${left >= 0 ? left : Math.min(right, box.clientWidth - tip.offsetWidth)}px`; // beside the day, and not over it
+      tip.style.top = '0px';
+    }, hide = () => { tip.hidden = true; };
+    const rules = []; for (let v = 0; v <= high + 1e-9; v += step) rules.push(h('div', { class: `rule${v ? '' : ' base'}`, style: `bottom: calc(26px + (100% - 26px) * ${v / high})` }, h('span', { text: v ? `${v} h` : '0' })));
+    const every = Math.ceil(days.length / Math.max(2, Math.floor(box.clientWidth / 74)));
+    box.replaceChildren(...rules, h('div', { class: 'cols' }, days.map((d, i) => { const named = (days.length - 1 - i) % every === 0; const el = h('div', { class: 'col', tabindex: 0, role: 'img', 'aria-label': `${dayName(d)}: ${spell(sums[i] * 3600)}` }, sums[i] ? h('i', { style: `height: max(2px, ${(sums[i] / high) * 100}%)` }) : null, named ? h('span', { class: i ? '' : 'edge', text: dayName(d) }) : null); el.onpointerenter = el.onfocus = () => show(el, d); el.onpointerleave = el.onblur = hide; return el; })), tip);
+    $('#table').replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: 'Day' }), h('th', { text: 'Played' }), h('th', { text: 'Who' }))), h('tbody', {}, known.slice().reverse().map((d) => h('tr', {}, h('td', { text: dayName(d) }), h('td', { text: spell(by[d].reduce((a, [, s]) => a + s, 0)) }), h('td', { text: by[d].map(([n, s]) => `${n} (${spell(s)})`).join(', ') }))))));
+  }
+
+  function face(p) {
+    const c = h('canvas', { width: 48, height: 48, 'aria-hidden': 'true' });
+    try { c.getContext('2d').drawImage(ART.portrait(ART.heroLook(p.race, { ...ART.bodyFor(p.race, p.kit), ...p.body }, false), 'calm'), 0, 0); } catch (e) { /* no face */ }
+    return c;
+  }
+  const meter = (what, n, of) => h('div', { class: 'meter' }, h('span', { text: what }), h('span', { text: `${n} of ${of}` }), h('div', {}, h('i', { style: `width: ${(100 * n) / of}%` })));
+  function card(p) {
+    const since = ago(p.seen), fact = (k, v) => h('div', {}, h('dt', { text: k }), h('dd', { text: v })), list = (title, ids, name) => (ids.length ? [h('h4', { text: title }), h('ul', {}, ids.map((id) => h('li', { text: name(id) })))] : []);
+    return h('article', { class: `card${p.current ? '' : ' past'}` }, h('div', { class: 'who' }, face(p), h('div', {}, h('h3', { text: p.name }), h('small', { text: `${(W.races[p.race] || { name: 'Somebody' }).name.replace(/ \(.*/, '')}, on day ${p.day}` }), h('br'), h('small', !p.current ? { text: `Retired. Last played ${since || 'just now'}` } : since ? { text: `Last played ${since}` } : { class: 'now', text: 'Playing now' }))),
+      meter('Jobs done', p.done.length, JOBS.length), meter('Places found', p.places.length, PLACES.length),
+      h('dl', {}, fact('Time played', spell(p.secs)), fact('Jobs on the go', p.doing.length), fact('Money', coins(p.copper)), fact('Fights won', p.tally.fights || 0), fact('Chits sent', p.tally.chits || 0), fact('Cards', `${Math.min(CARDS, p.cards.length)} of ${CARDS}`)),
+      p.done.length + p.doing.length + p.places.length ? h('details', {}, h('summary', { text: 'Which jobs and places' }), list('Doing now', p.doing, (id) => W.quests[id].name), list('Done', p.done, (id) => W.quests[id].name), list('Been to', p.places, (id) => W.places[id].name)) : null);
+  }
+
+  let all = [], width = 0;
+  async function ask() {
+    try {
+      const r = await fetch('/api/stats'); if (!r.ok) throw new Error(r.status);
+      const k = await r.json(); all = k.heroes.map(know).sort((a, b) => b.current - a.current || new Date(b.seen) - new Date(a.seen));
+      $('#when').textContent = all.length ? `Up to date at ${new Date(k.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. Time played has been counted since 26 December 2026, and fights and chits too.` : 'Nobody has played yet.';
+      tiles(all); chart(all); $('#cards').replaceChildren(...all.map(card));
+    } catch (e) { $('#when').textContent = 'The server isn\'t answering. Try again in a minute.'; }
+  }
+  new ResizeObserver(() => { const w = $('main').clientWidth; if (w !== width) { width = w; if (all.length) chart(all); } }).observe($('main'));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ask(); });
+  ask();
+})();
+</script>
+</body>
+</html>

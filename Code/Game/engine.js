@@ -72,15 +72,21 @@
   const bodyFor = window.QT_ART.bodyFor || ((race, kit) => ({ cloth: kit % 6 }));
   const heroLook = window.QT_ART.heroLook || ((race, body, shades) => lookFor(race, body.cloth || 0, shades));
   const myLook = () => heroLook(S.race, S.body, has('sunglasses'));
-  let S = null, elsewhere = false; // `elsewhere`: another tab has started somebody new, and this one must not write over them
-  function save() { if (S && !elsewhere) KEEP.write(S); }
+  let S = null, elsewhere = false; // `elsewhere`: another tab has started somebody new ('tab'), or another device has carried on ('device'), and this one must not write over them
+  const SYNC = window.QT_SYNC;
+  function save() { if (S && !elsewhere) { KEEP.write(S); SYNC.wrote(); } }
   const load = (raw) => { try { return KEEP.fill(W, raw || KEEP.read(), bodyFor); } catch (e) { return null; } };
   window.addEventListener('storage', (e) => {
     if (e.key !== KEEP.KEY || !S || elsewhere || !e.newValue) return;
     try { if (JSON.parse(e.newValue).seed === S.seed) return; } catch (x) { return; }
-    elsewhere = true; toast(`Somebody new has started a game in another tab. ${S.name} is no longer being saved here.`);
+    elsewhere = 'tab'; toast(`Somebody new has started a game in another tab. ${S.name} is no longer being saved here.`);
   });
-  for (const [on, ev] of [[window, 'pagehide'], [document, 'visibilitychange']]) on.addEventListener(ev, () => { if (mode === 'world' && !busy && (ev === 'pagehide' || document.hidden)) save(); });
+  for (const [on, ev] of [[window, 'pagehide'], [document, 'visibilitychange']]) on.addEventListener(ev, () => { if (!(ev === 'pagehide' || document.hidden)) return void catchUpWithSelf(); if (mode === 'world' && !busy) save(); if (S && !elsewhere) SYNC.push(true); });
+  // Another device has carried on with your game. It waits here until you have a hand free, and then you are asked.
+  let news = null;
+  SYNC.on((k) => { news = k; if (S) elsewhere = elsewhere || 'device'; });
+  /** You have come back to this page. Has anything happened somewhere else? */
+  async function catchUpWithSelf() { if (!S || elsewhere) return; const k = await SYNC.check(); if (S && (k.what === 'newer' || k.what === 'both')) { news = k; elsewhere = elsewhere || 'device'; } }
   const has = (id) => (S.items[id] || 0) > 0;
   /** One more of something that is only counted: fights won, chits sent. */
   function tally(what) { S.tally[what] = (S.tally[what] || 0) + 1; }
@@ -268,6 +274,7 @@
   function updateWorld(dt) {
     if (busy) { stroll(dt, true); return; }
     if (!P.moving) {
+      if (ousted()) return;
       if (troopTick()) return;
       const dir = [0, 1, 2, 3].find((k) => held[k]);
       if (dir != null) tryStep(dir);
@@ -1942,6 +1949,7 @@
   ];
   /** Who is behind it, as Ash asked for it to be put. */
   const credits = () => [
+    ...(SYNC.state() === 'off' ? [] : [h('h3', { text: 'What the game keeps' }), h('p', { text: 'Your game is kept on the game\'s own server as well as in this browser, so that you can carry on from another device. It counts how long you play, where you\'ve been and which jobs you\'ve done, and the other players can see those next to your adventurer\'s name. It doesn\'t ask for your email or your real name.' })]),
     h('h3', { text: 'Credits' }),
     h('p', {}, h('strong', { text: 'John' }), ', Dungeon Master. The world of Questing Time! is his.'),
     h('p', {}, h('strong', { text: 'Ash' }), ', AKA Baeon "Bob" Oberoni. This game.'),
@@ -1970,7 +1978,7 @@
         h('h3', { text: 'Alignment' }),
         ...Object.entries(W.factions).map(([id, f]) => h('p', {}, h('strong', { text: `${f.name}: ${TIERS[S.align[id]]}. ` }), f.text)),
         h('h3', { text: 'Tonight' }), h('p', { text: `${today()}. ${moonNow().text}. ${moonNow().gives}` }),
-        h('p', { class: 'small', text: elsewhere ? 'Not being saved: somebody new has started in another tab.' : KEEP.said() }),
+        keptBox(),
         h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet danger', text: 'Start over with a new adventurer', onclick: () => { save(); done('restart'); } })),
       ];
       const bag = () => {
@@ -2051,6 +2059,47 @@
     }).then((v) => (v === 'restart' ? title(true) : v && v.film ? screening(v.film, true) : undefined));
   }
 
+  // ------------------------------------------------------ your code, and other devices
+  const hoursOf = (s) => { const t = Object.values(s.days || {}).reduce((a, b) => a + b, 0) / 60; return t < 1 ? '' : t < 90 ? ` ${Math.round(t)} minute${Math.round(t) === 1 ? '' : 's'} played.` : ` ${(t / 60).toFixed(1)} hours played.`; };
+  const doneOf = (s) => { const n = Object.entries(s.quests || {}).filter(([id, k]) => W.quests[id] && k >= W.quests[id].stages.length - 1).length; return ` ${n} job${n === 1 ? '' : 's'} done.`; };
+  /** Two saves, and you pick one. Gives back 'here' or 'there'. */
+  function pickSave(el, there, pick) {
+    const here2 = KEEP.read(), card = (s, title, k) => { const f = KEEP.fill(W, JSON.parse(JSON.stringify(s)), bodyFor); return h('button', { type: 'button', class: 'go-on', 'data-k': k, onclick: () => pick(k) }, headshot(f), h('span', {}, `${title}: ${f.name}`, h('small', { text: `${whereabouts(f)}${doneOf(f)}${hoursOf(f)}` }))); };
+    el.replaceChildren(h('h2', { text: 'Which one do you want to keep?' }), h('p', { text: 'You\'ve played on another device, and on this one as well, and each game has something that the other hasn\'t. You can only carry on with one of them.' }),
+      h('div', { class: 'acts' }, card(there, 'The other device', 'there'), card(here2, 'This device', 'here')));
+    el.querySelector('[data-k]').focus({ preventScroll: true });
+  }
+  /** Somebody carried on from another device while this page was open. True if there was something to ask you. */
+  function ousted() {
+    if (!news) return false;
+    const k = news; news = null; busy = true; letGo();
+    openPanel('ask', (el, done) => {
+      if (k.what === 'both' && KEEP.read()) return pickSave(el, k.save, done);
+      el.append(h('h2', { text: 'You\'ve been playing somewhere else' }), h('p', { text: `You've carried on with ${k.save.name} on another device, so this page is behind. ${whereabouts(KEEP.fill(W, JSON.parse(JSON.stringify(k.save)), bodyFor))}` }),
+        h('div', { class: 'acts' }, h('button', { type: 'button', 'data-first': '', text: 'Carry on from there', onclick: () => done('there') })));
+    }).then((which) => { if (which === 'here') SYNC.keep(k); else SYNC.take(k); busy = false; elsewhere = false; S = load(); begin(); });
+    return true;
+  }
+  const ADDRESS = `${location.origin}${location.pathname}`;
+  /** What the Sheet says about where your game is kept. */
+  function keptBox() {
+    const box = h('div', {}), state = SYNC.state(), code = SYNC.code(), small = (text) => h('p', { class: 'small', text });
+    if (elsewhere === 'tab') return small('Not being saved: somebody new has started in another tab.');
+    if (elsewhere) return small('Not being saved: you\'ve carried on with this game on another device.');
+    if (state === 'off') return small(`${KEEP.said()} It saves by itself.`);
+    if (state === 'out') return small(`${KEEP.said()} It isn't being sent to the server, because you got a new code on another device. Choose "I have a code" on the front page, and type the new one.`);
+    if (!code) return small(`${KEEP.said()} It'll be on the server as well as soon as there's a connection.`);
+    const said = h('p', { class: 'small', role: 'status' }), again = h('button', { type: 'button', class: 'quiet', text: 'Get a new code', onclick: async () => {
+      if (again.dataset.sure !== '1') { again.dataset.sure = '1'; again.textContent = 'Yes, get a new code'; said.textContent = `${code} will stop working, and your other devices will need the new code.`; return; }
+      again.disabled = true; const r = await SYNC.recode();
+      if (r === 'ok') { const b = keptBox(); box.replaceWith(b); b.querySelector('button').focus({ preventScroll: true }); } else { again.disabled = false; said.textContent = r === 'slow' ? 'That\'s enough new codes for today.' : 'The server isn\'t answering. Your code hasn\'t changed.'; }
+    } });
+    box.append(h('h3', { text: 'Your code' }), h('p', { class: 'code', text: code }),
+      h('p', { text: 'To carry on from another device, open the game there, choose "I have a code", and type this. Keep it to yourself, because anybody who has it can play as you.' }),
+      h('div', { class: 'acts' }, h('button', { type: 'button', class: 'quiet', text: 'Copy a link with your code in it', onclick: async (e) => { const to = `${ADDRESS}#${code}`; try { await navigator.clipboard.writeText(to); said.textContent = 'Copied. Open it on your other device.'; } catch (x) { said.textContent = to; } e.target.focus({ preventScroll: true }); } }), again), said,
+      small(`${KEEP.said()} ${state === 'kept' ? 'It\'s on the server as well.' : 'It\'ll be on the server as well when there\'s a connection.'} It saves by itself.`));
+    return box;
+  }
   // --------------------------------------------------------------- title
   let view = {}; // what the hilltop looks out on: the day you left it, or an evening
   /** A 48 by 48 face for a save or for somebody not started yet. */
@@ -2107,8 +2156,9 @@
   }
   function title(again) {
     mode = 'title'; S = null; troop = null; cur = maps.square; $('#hud').hidden = true;
-    const saved = load();
-    view = saved ? { hour: saved.clock % 24, weather: WX.at(saved.clock, maps.square), moon: moonNow(saved), bridged: !!saved.flags.bridged } : { moon: moonNow() };
+    let saved = load(); news = null;
+    const looks = () => { view = saved ? { hour: saved.clock % 24, weather: WX.at(saved.clock, maps.square), moon: moonNow(saved), bridged: !!saved.flags.bridged } : { moon: moonNow() }; };
+    looks();
     SND.wake();
     openPanel('title', (el, done) => {
       const start = () => creator(el, done, () => front('new'));
@@ -2116,23 +2166,57 @@
       const sure = () => {
         el.classList.remove('front', 'creator');
         el.replaceChildren(h('h2', { text: `And ${saved.name}?` }), h('div', { class: 'who' }, headshot(saved), h('p', { text: `${saved.name} the ${W.races[saved.race].name.replace(/ \(.*/, '')}. ${whereabouts(saved)} ${coin(saved.copper)}.` })),
-          h('p', { text: `This browser can only keep one adventurer. If you make somebody new, ${saved.name} will be gone, and you can't get them back.` }),
+          h('p', { text: `You can only have one adventurer at a time. If you make somebody new, ${saved.name} will be gone${SYNC.code() ? ' from all your devices' : ''}, and you can't get them back.` }),
           h('div', { class: 'acts' }, h('button', { type: 'button', 'data-first': true, text: `Keep ${saved.name}`, onclick: () => front('new') }), h('button', { type: 'button', class: 'quiet danger', text: 'Make somebody new', onclick: start })));
         closer = () => front('new'); el.querySelector('[data-first]').focus({ preventScroll: true });
+      };
+      // Another device may have carried on since. The page is up at once, and this puts it right when the server answers.
+      let asked = null;
+      const settle = (k, then) => {
+        const go = (which) => { if (which === 'here') SYNC.keep(k); else SYNC.take(k); saved = load(); looks(); then(); };
+        if (k.what === 'newer') go('there'); else if (k.what === 'both') { el.classList.remove('front', 'creator'); closer = null; pickSave(el, k.save, go); } else then();
+      };
+      const ask = () => { const mine = asked = SYNC.check(); mine.then((k) => { if (asked !== mine || !el.classList.contains('front') || el.hidden) return; asked = null; if (k.what === 'newer' || k.what === 'both') settle(k, () => front()); }); };
+      const goOn = async (b) => {
+        const mine = asked; asked = null; let k = null;
+        if (mine) { b.disabled = true; b.querySelector('small').textContent = 'Fetching your game...'; k = await Promise.race([mine, new Promise((r) => setTimeout(r, 3000))]); if (!k) mine.then((late) => { if (late.what === 'newer' || late.what === 'both') { news = late; elsewhere = elsewhere || 'device'; } }); }
+        settle(k || { what: 'none' }, () => { elsewhere = false; S = saved; done(); });
+      };
+      /** You have played on another device, and have its code. */
+      const enter = (given = '') => {
+        el.classList.remove('front', 'creator'); asked = null;
+        const own = SYNC.code(), note = h('p', { class: 'small', role: 'status' }), box = h('input', { id: 'code', type: 'text', maxlength: 12, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', placeholder: 'baruda', 'aria-label': 'Your code' }), back = () => front('code');
+        box.value = given;
+        const fetchIt = async () => {
+          const code = box.value.trim(); if (!code) return box.focus();
+          go.disabled = true; note.textContent = 'Fetching your game...';
+          const r = await SYNC.join(code); go.disabled = false;
+          if (r === 'ok') { saved = load(); looks(); return front(); }
+          note.textContent = r === 'wrong' ? 'Nobody has that code. It\'s six letters, and it\'s on your Sheet on the other device.' : r === 'slow' ? 'There have been too many wrong codes today. Try again tomorrow.' : 'The server isn\'t answering. Nothing has changed here. Try again in a minute.';
+          box.focus();
+        };
+        const go = h('button', { type: 'button', text: 'Fetch my game', onclick: fetchIt });
+        el.replaceChildren(h('h2', { text: 'Carry on from another device' }), h('p', { text: 'Your code is on the Sheet, on the device where you\'ve been playing.' }),
+          ...(saved ? [h('p', { text: own ? `${saved.name} is on this device now. To come back to ${saved.name}, you'll need this code, so write it down: ${own}.` : `${saved.name} is on this device now, and will be replaced.` })] : []),
+          h('div', { class: 'choices' }, h('label', { for: 'code', text: 'Code' }), box), h('div', { class: 'acts' }, go, h('button', { type: 'button', class: 'quiet', text: 'Back', onclick: back })), note);
+        box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); fetchIt(); } });
+        closer = back; box.focus({ preventScroll: true });
       };
       const front = (focus) => {
         el.classList.remove('creator'); el.classList.add('front'); closer = null; pager = null;
         el.replaceChildren(h('h1', { class: 'logo', text: 'Questing Time!' }),
         h('p', { class: 'kicker', text: 'A city that runs on magic, money and candy. Somebody has to clean up after the party.' }),
         h('div', { class: 'acts' },
-          saved ? h('button', { type: 'button', class: 'go-on', onclick: () => { elsewhere = false; S = saved; done(); } }, headshot(saved), h('span', {}, `Continue as ${saved.name}`, h('small', { text: whereabouts(saved) }))) : null,
+          saved ? h('button', { type: 'button', class: 'go-on', onclick: (e) => goOn(e.currentTarget) }, headshot(saved), h('span', {}, `Continue as ${saved.name}`, h('small', { text: whereabouts(saved) }))) : null,
           h('button', { type: 'button', class: saved ? 'quiet' : '', 'data-k': 'new', text: 'New adventurer', onclick: () => (saved ? sure() : start()) })),
           KEEP.keeps() ? '' : h('p', { class: 'kicker', text: 'This browser isn\'t saving games. Yours will be gone when you close the page.' }),
-          h('div', { class: 'acts more' }, h('button', { type: 'button', class: 'quiet', 'data-k': 'help', text: 'How to play', onclick: help }), soundSwitch(front), APP ? null : fullSwitch(front), installSwitch()));
+          h('div', { class: 'acts more' }, SYNC.state() === 'off' ? null : h('button', { type: 'button', class: 'quiet', 'data-k': 'code', text: 'I have a code', onclick: () => enter() }), h('button', { type: 'button', class: 'quiet', 'data-k': 'help', text: 'How to play', onclick: help }), soundSwitch(front), APP ? null : fullSwitch(front), installSwitch()));
         if (focus) el.querySelector(`[data-k="${focus}"]`).focus({ preventScroll: true });
       };
       const help = () => { el.classList.remove('front'); el.replaceChildren(h('h2', { text: 'How to play' }), ...howTo(), ...credits(), h('p', { class: 'small', text: `Current to ${W.asOf.label}.` }), h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Back', onclick: () => front('help') }))); refocus(); };
-      if (again && saved) sure(); else front();
+      const given = /^#([a-z]{6})$/.exec(location.hash); // the link from the Sheet. It is taken out of the address, so that nobody shares it by accident
+      if (given) history.replaceState(null, '', location.pathname + location.search);
+      if (again && saved) sure(); else if (given && given[1] !== SYNC.code()) enter(given[1]); else { front(); ask(); }
     }).then(begin);
   }
   /** Where a save puts you. save.js sees to anybody inside a wall. This is for a map redrawn so that there is no way out of where you were. */
@@ -2149,7 +2233,7 @@
     muster(); delete S.flags.pianoUp; // it was put down when the page was
     const at = footing(S.map, S.x, S.y);
     placePlayer(S.map, at.x, at.y, S.dir);
-    refreshHud(); save();
+    refreshHud(); save(); SYNC.push(); if (SYNC.behind()) catchUpWithSelf();
     if (!S.flags.started) {
       S.flags.started = true;
       script([

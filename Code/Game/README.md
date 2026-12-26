@@ -231,6 +231,7 @@ node Code/Game/tools/check-voice.mjs   # every line can be spoken, in the time t
 node Code/Game/tools/build-pictures.mjs # share.png and icon.png again, from the drawing code. Needs Chrome
 node Code/Game/tools/build-icons.mjs    # favicon.ico and icon-app.png, from icon.png. Run it after build-pictures.mjs
 node Code/Game/tools/build-site.mjs <folder>  # the folder for the public page. How to put it up is in EXPANSION.md
+node Code/Game/tools/check-sync.mjs    # carrying on from another device, with lines that drop. Needs `npm install` in Code/Game once
 node Code/Game/tools/check-saves.mjs   # an old saved game still loads, and nothing in it is lost
 node Code/Game/tools/sim-fights.mjs    # plays every fight thousands of times, per race
 ```

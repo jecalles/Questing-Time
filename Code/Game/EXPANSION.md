@@ -659,7 +659,8 @@ small sound, and if it was meant for somebody, they are told, and turn round.
 - **`here.js` is the one place that asks** who else is here. In the artifact, the
   page's own room answers. Anywhere else, `api/here.mjs` does: a small service
   that takes a position, gives back everybody else's, and forgets people twenty
-  seconds after they stop asking. No accounts, no addresses, no history.
+  seconds after they stop asking. It has no accounts, no addresses and no history.
+  (Saves are kept separately: see [Saves on the server](#saves-on-the-server).)
 - `tools/serve.mjs` runs the same service, so two windows on a local copy can see
   each other.
 - The party in the camp do not use emotes: their gestures are their players'.
@@ -778,6 +779,53 @@ flyer is on the board once the bridge is mended.
 **Fighting side by side,** and **trading,** are built as well: see
 [More to do together](#more-to-do-together). Two people who have not
 set out together can still be on one map on different days. That is fine for waving.
+
+### Saves on the server
+
+Asked for by Ash, 26 December, so that players can carry on from another device or
+another browser, and so that there is a [dashboard](#the-dashboard).
+
+- **You still play from the copy in your browser.** `sync.js` sends it to `api/save.mjs`
+  a few seconds after it changes, and at least every twenty seconds while you play. With
+  no connection, the game goes on, and catches up later.
+- **Your code** is three syllables, such as "baruda" (Ash's choice). It is on the Sheet.
+  On another device, choose "I have a code", or open the link that the Sheet copies.
+  Nobody is asked for an email or a name. "Get a new code" stops the old one, and signs
+  the other devices out.
+- A code that short could be guessed by a machine, so wrong ones are counted: twenty a
+  day from one place, and three hundred a day from everywhere. After that, nobody can
+  use a code on a new device until tomorrow (UTC). Devices that are signed in already
+  are not affected.
+- **Two devices at once:** the last one to save is the one that counts, and the other is
+  told, once it has a hand free. If both have more than two minutes that the other has
+  not, you choose. A cut scene seen on either one stays seen.
+- **Older copies** are kept: one for every ten minutes of play (the newest sixty), the
+  first of each day for ninety days, and any that lost out when somebody had to choose.
+- The database is Neon's free plan, through Vercel. It has its own 6 hours of history, and no
+  more, which is why the game keeps copies of its own. Redis is still only for who is
+  about, so running out of one does not stop the other.
+- `tools/check-sync.mjs` plays it with several devices and lines that drop. It needs
+  `npm install` in this folder first, for a small Postgres to try it on.
+
+**To help somebody,** open the database's SQL editor (Vercel, Storage, then Open in Neon):
+
+```sql
+-- the code for somebody who has lost it
+SELECT p.code, h.save::json->>'name' AS name, h.updated FROM players p JOIN heroes h ON h.player = p.id AND h.hero = p.hero ORDER BY h.updated DESC;
+-- the older copies of an adventurer
+SELECT c.id, c.at, c.why, c.save::json->>'clock' AS clock, c.save::json->'quests' AS jobs FROM copies c JOIN players p ON p.id = c.player WHERE p.code = 'baruda' ORDER BY c.at DESC;
+-- go back to one of them. Everybody's devices pick it up the next time they look
+WITH c AS (SELECT * FROM copies WHERE id = 123), h AS (UPDATE heroes SET save = c.save, updated = now() FROM c WHERE heroes.player = c.player AND heroes.hero = c.hero)
+UPDATE players SET rev = rev + 1, hero = c.hero, mark = 'putbackbyhand' FROM c WHERE players.id = c.player;
+```
+
+### The dashboard
+
+<https://qt.aeldritch.com/dashboard>, for anybody who has the link. It asks search engines
+to leave it out. It is read out of the saves, so it needs nothing of its own: time
+played, jobs, places, money, cards, fights won and chits sent. The numbers by themselves are at
+`/api/stats`. Codes never go out. Time, fights and chits are counted from 26
+December 2026, because nothing counted them before.
 
 ### The public page
 

@@ -59,5 +59,7 @@ mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'index.html'), html);
 mkdirSync(join(out, 'api'), { recursive: true });
 files.push('api/here.mjs'); // who else is in the world. It needs a Redis beside it on Vercel: see the top of that file
+files.push('api/save.mjs', 'api/_db.mjs', 'package.json', 'package-lock.json'); // saved games, which need a Postgres. Vercel installs the driver for it
+files.push('api/stats.mjs', 'dashboard/index.html'); mkdirSync(join(out, 'dashboard'), { recursive: true }); // how everybody is getting on
 for (const f of files) copyFileSync(join(game, f), join(out, f));
 console.log(`${files.length + 1} files in ${out}, for ${site}. Nothing has been put on the internet.`);

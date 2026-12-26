@@ -265,6 +265,7 @@ button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1;
 .planp canvas { position: static; width: 100%; max-width: 560px; height: auto; image-rendering: pixelated; border: 2px solid #3f2a17; }
 .planp .spots { margin: 0; padding-left: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 2px 26px; width: 100%; }
 .panel.ask { inset: auto var(--right) var(--bottom) var(--left); max-height: calc(100% - var(--top) - var(--bottom)); }
+.panel .code { margin: 0; font-size: calc(30px * var(--ui, 1)); letter-spacing: .12em; color: var(--butter); user-select: all; }
 .marks { display: grid; gap: 5px; }
 .marks button { padding: 4px 9px; }
 .marks .lead::before { content: '⚑ '; }
@@ -514,6 +515,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 <script src="weather.js"></script>
 <script src="sky.js"></script>
 <script src="save.js"></script>
+<script src="sync.js"></script>
 <script src="here.js"></script>
 <script src="bag.js"></script>
 <script src="step.js"></script>

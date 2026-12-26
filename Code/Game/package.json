@@ -1,0 +1,7 @@
+{
+  "name": "questing-time",
+  "private": true,
+  "description": "The database driver for api/save.mjs and api/stats.mjs. The game itself needs nothing installed.",
+  "dependencies": { "@neondatabase/serverless": "1.2.2" },
+  "devDependencies": { "@electric-sql/pglite": "0.6.4" }
+}

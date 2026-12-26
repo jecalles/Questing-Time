@@ -10,13 +10,15 @@
 window.QT_SAVE = (() => {
   const KEY = 'qt-board-save-v1';
   const some = (n) => Math.floor(Math.random() * n);
+  /** A name for one adventurer that no other has, so that a server can tell them apart. It is not a secret. */
+  const newHero = () => Array.from({ length: 3 }, () => some(36 ** 5).toString(36).padStart(5, '0')).join('');
 
   /** Somebody new, standing in the square on the first morning. */
   function fresh(W, name, race, body) {
     const align = {};
     for (const [id, f] of Object.entries(W.factions)) align[id] = 1 + (f.kin.includes(race) ? 1 : 0);
     return {
-      v: 1, name, race, body, kit: body.cloth % 6 || 0, dice: { ...W.races[race].dice }, health: 0, tokens: 0,
+      v: 1, hero: newHero(), name, race, body, kit: body.cloth % 6 || 0, dice: { ...W.races[race].dice }, health: 0, tokens: 0,
       copper: W.start.copper, items: { ...W.start.items }, flags: {}, quests: {}, align,
       map: W.start.map, x: W.start.x, y: W.start.y, dir: W.start.dir, ale: 0, lit: false, giggle: false,
       clock: 8, seed: some(1e9), marks: {}, walked: [], known: {}, heard: {}, been: {}, days: {}, tally: {},
@@ -41,6 +43,7 @@ window.QT_SAVE = (() => {
     // from before anybody kept a list of the maps you have stood on. It says where you can follow somebody to
     if (!s.been) { s.been = {}; for (const [id, how] of Object.entries(s.marks)) if (how === 'ink' && W.places[id] && W.places[id].go) s.been[W.places[id].go.map] = 1; }
     // from before anybody counted how long you play (seconds, for each real day), or how often you do some things
+    if (!s.hero) s.hero = newHero();
     if (!s.days) s.days = {};
     if (!s.tally) s.tally = {};
     const east = ['lastfarm', 'lake', 'camp'], north = ['hamlet', 'squirreltree', 'weststop', 'northstop'];
@@ -67,7 +70,7 @@ window.QT_SAVE = (() => {
   function said() {
     if (!keeps()) return 'This browser is not keeping your game. It will be gone when you close the page.';
     const m = Math.floor((Date.now() - last) / 60000);
-    return `Saved ${!last || m < 1 ? 'just now' : m === 1 ? 'a minute ago' : `${m} minutes ago`}, in this browser. It saves by itself.`;
+    return `Saved ${!last || m < 1 ? 'just now' : m === 1 ? 'a minute ago' : `${m} minutes ago`}, in this browser.`;
   }
   return { KEY, fresh, fill, read, write, keeps, said };
 })();
