@@ -26,6 +26,8 @@
   const HEALTH = ['Normal', 'Minor Damage', 'Major Damage', 'Critical Damage', 'Incapacitated', 'Dead'];
   const TIERS = ['Enemy', 'Misaligned', 'Neutral', 'Aligned', 'Ally'];
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** Whether the arrows, A and B are on the screen. The same rule shows them, in index.html (`.pad`). */
+  const onPad = () => matchMedia('(max-width: 620px), (pointer: coarse)').matches;
 
   const $ = (s, root = document) => root.querySelector(s);
   function h(tag, attrs, ...kids) {
@@ -2066,14 +2068,26 @@
   const offered = () => { for (const b of document.querySelectorAll('[data-k="install"]')) b.hidden = !canInstall(); };
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; offered(); });
   addEventListener('appinstalled', () => { offer = null; offered(); toast('Installed. Look for the Board among your apps.'); });
-  const howTo = () => [
-    h('dl', { class: 'keys' }, [
-      ['Arrows or WASD', 'Walk. In a list, move up and down it. In the Sheet, up and down scroll.'], ['Space or Enter', 'Talk, read, say yes, and skip to the end of a journey.'], ['X or Esc', 'Open the Sheet, or go back.'],
-      ['M', 'Your map, once you\'ve bought one. Pick a place that you\'ve been to, and you can fast travel there. It also shows where everybody else is.'], ['N', 'Send a chit: a line of writing that flies to everybody who\'s playing, wherever they are.'], ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help. Once you can do magic, G is the Magic page.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map. If you\'ve set out with somebody, it also takes you to them.'], ['T', 'Talk to another player who\'s next to you. You type, and it shows over your head.'],
-    ].flatMap(([k, t]) => [h('dt', { text: k }), h('dd', { text: t })])),
-    h('p', { text: 'On a phone, the arrows walk, A is yes and B is the Sheet.' }),
-    h('p', { text: 'Walk up to people and things, and press Space. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and press Space to wave at them, to say something, to trade, or to set out together. If you set out together, you share a clock, and you can go wherever they go. Up to six of you can keep a bean bag up together: ask Posy or Bess, by the stalls in the square.' }),
+  // How to play, for whichever controls this device has. With the keyboard:
+  const KEYS = [
+    ['Arrows or WASD', 'Walk. In a list, move up and down it. In the Sheet, up and down scroll.'], ['Space or Enter', 'Talk, read, say yes, and skip to the end of a journey.'], ['X or Esc', 'Open the Sheet, or go back.'],
+    ['M', 'Your map, once you\'ve bought one. Pick a place that you\'ve been to, and you can fast travel there. It also shows where everybody else is.'], ['N', 'Send a chit: a line of writing that flies to everybody who\'s playing, wherever they are.'],
+    ['1 to 6', 'The pages of the Sheet. Left and right turn them.'], ['B, J, C, H', 'Bag, Jobs, Codex and Help. Once you can do magic, G is the Magic page.'], ['F', 'Full screen, and back again. Esc also leaves it.'], ['E', 'Wave, bow, laugh or dance, when somebody else is playing on the same map. If you\'ve set out with somebody, it also takes you to them.'], ['T', 'Talk to another player who\'s next to you. You type, and it shows over your head.'],
   ];
+  // And on a touch screen. The arrows, A and B are only there while you're walking about, so everything else is tapped.
+  const TAPS = [
+    ['The arrows', 'Walk. Hold one down to keep going.'], ['A', 'Talk to whoever is in front of you, or have a look at what\'s there.'], ['B', 'Open the Sheet. It has your bag, your jobs, the Codex and this page. The Sheet button at the top does the same.'],
+    ['Tap', 'Pick from a list, hear the next thing somebody says, and skip to the end of a journey. The × closes whatever is open.'],
+    ['Map', 'This button is at the top once you\'ve bought a map. Drag the map to move it. Tap a place that you\'ve been to, and you can fast travel there. It also shows where everybody else is.'],
+    ['Players', 'When other people are playing, a number at the top says how many. Tap it to send them all a chit, which is a line of writing that flies to them wherever they are. You can wave, bow, laugh or dance from there too, if somebody is on the same map. If you\'ve set out with somebody, it also takes you to them.'],
+  ];
+  const howTo = () => {
+    const pad = onPad(), press = pad ? 'press A' : 'press Space';
+    return [
+      h('dl', { class: 'keys' }, (pad ? TAPS : KEYS).flatMap(([k, t]) => [h('dt', { text: k }), h('dd', { text: t })])),
+      h('p', { text: `Walk up to people and things, and ${press}. Jobs are pinned to the Board in the square. Anyone else who is playing now shows up in the world with you. Walk up to them and ${press} to wave at them, to say something, to trade, or to set out together. If you set out together, you share a clock, and you can go wherever they go. Up to six of you can keep a bean bag up together: ask Posy or Bess, by the stalls in the square.` }),
+    ];
+  };
   /** Who is behind it, as Ash asked for it to be put. */
   const credits = () => [
     ...(SYNC.state() === 'off' ? [] : [h('h3', { text: 'What the game keeps' }), h('p', { text: 'Your game is kept on the game\'s own server as well as in this browser, so that you can carry on from another device. It counts how long you play, where you\'ve been and which jobs you\'ve done, and the other players can see those next to your adventurer\'s name. It doesn\'t ask for your email or your real name.' })]),
@@ -3017,7 +3031,7 @@
     return S.map === ring.map;
   }
   function ringWords(t) {
-    const n = ring.count(t), { next, players } = ring.state(), live = ring.live(), touch = window.matchMedia('(max-width: 620px), (pointer: coarse)').matches, press = touch ? 'Press A, or tap,' : 'Press Space';
+    const n = ring.count(t), { next, players } = ring.state(), live = ring.live(), press = onPad() ? 'Press A, or tap,' : 'Press Space';
     if (live && ringTold.until > t + 1000) ringTold.until = 0; // a new run
     if (live && n > BAG.RECORD && !ringBeat) { ringBeat = true; SND.fx('win'); ringSay(`${n}! That beats twenty-one!`); ringTold.until = t + 1900; }
     if (!live) ringBeat = false;
