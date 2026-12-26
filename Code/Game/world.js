@@ -5192,7 +5192,7 @@ window.QT_WORLD = (() => {
       { who: '', say: S.flags.lensDone ? 'The lamp\'s still warm, and somebody\'s slotted in a different rune. You could have another go.' : 'A wooden rig, with a lamp at one end and slots for three lenses along it. Stand a rune in front of the lamp and the light throws it through all three, on to the wall.', src: 'Sessions/Side Session - Alistrassa\'s Lenses.md', learn: ['lenses'] },
       { menu: [
         { label: 'Try the rejected lenses in it.', leave: true, then: [{ lens: (S2, a, won) => (!won ? [{ who: '', say: 'You give up for now, and tuck the lenses back into their velvet.', made: true }] : [
-          { who: '', say: 'The rune swings the right way up on the wall, and it lights. It\'s the rune for light, as tall as you are, and it floods the room until every corner is as bright as midday.', made: true, fx: 'shimmer' },
+          { who: '', say: 'The rune swings the right way up on the wall and lights up. It\'s the rune for light, as tall as you are, and it floods the room until every corner is as bright as midday.', made: true, fx: 'shimmer' },
           { do: () => { S2.flags.runeLight = Math.max(S2.flags.runeLight || 0, S2.clock + 12); S2.flags.lensTry = (S2.flags.lensTry || 0) + 1; } },
           ...(S2.flags.lensDone ? [{ who: '', say: 'Some of the light clings to you again, same as last time. It\'ll be with you for half a day.' }] : [
             { who: '', say: 'You did that with rejects. There isn\'t a good lens among them, but what\'s wrong with one puts right what\'s wrong with the next.' },
