@@ -326,6 +326,7 @@ button.pin.job { box-shadow: 0 2px 0 #ff4fa0; }
 /* a cut scene: a bar above it, and one below it with the words in */
 #film { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; color: var(--parch); }
 .filming .pad, .filming #ring, .filming #tags { display: none; }
+#film-top { position: relative; z-index: 1; }
 #film-top, #film-low { background: #120d16; transition: transform .5s ease-in; }
 #film-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(var(--safe-t) + 5px) max(12px, var(--safe-r)) 5px max(14px, var(--safe-l)); }
 #film-top p { margin: 0; font: calc(20px * var(--ui, 1))/1.1 var(--display); color: var(--butter); } #film-top span { font: calc(15px * var(--ui, 1)) var(--small); color: var(--dim); margin-left: 6px; }
@@ -337,16 +338,21 @@ button.pin.job { box-shadow: 0 2px 0 #ff4fa0; }
 #film-text { margin: 2px 0 0; font-size: calc(25px * var(--ui, 1)); line-height: 1.15; max-width: 27em; text-wrap: balance; } #film-text .unsaid { opacity: 0; }
 #film.open #film-top { transform: translateY(-100%); } #film.open #film-low { transform: translateY(100%); }
 @media (max-width: 620px) { #film-low { height: calc(128px + var(--safe-b)); } #film-text { font-size: 22px; } #film-say { gap: 11px; } .stage #film-face { width: 76px; height: 76px; } }
-#veil { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: #120d16; color: var(--parch);
-  font-family: var(--flyer); font-style: italic; font-size: 44px; line-height: 1.15; text-align: center; padding: 20px 20px 56px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+/* Words on a dark screen, between one place and another, or before a cut scene */
+.between { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: #120d16; color: var(--parch);
+  font-family: var(--flyer); font-style: italic; font-size: 44px; line-height: 1.15; text-align: center; padding: 20px 20px 56px; box-sizing: border-box; }
+.between[hidden] { display: none; }
+.between > * { flex: none; }
+.between p { margin: 0; }
+#veil { z-index: 6; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #veil.on { opacity: 1; pointer-events: auto; }
-#veil > * { flex: none; }
-#veil p { margin: 0; }
+#film-card { padding-top: calc(var(--safe-t) + 52px); font-size: 36px; }
+#film-intro { max-width: 23em; text-wrap: balance; }
 #veil-text { max-width: 20em; text-wrap: balance; }
 #veil-text:empty { display: none; }
-.stage #veil-sky { position: static; flex: 0 1 38%; min-height: 60px; width: min(100%, 780px); border: 3px solid var(--plum-3); border-radius: 6px; }
-#veil-when { font: 26px var(--display); color: var(--butter); }
-#veil-more { position: absolute; left: 0; right: 0; bottom: 24px; font-style: normal; font-size: 22px; color: var(--butter); animation: nod 1s steps(2) infinite; }
+.stage .between-sky { position: static; flex: 0 1 38%; min-height: 60px; width: min(100%, 780px); border: 3px solid var(--plum-3); border-radius: 6px; }
+.between .between-when { font: 26px var(--display); color: var(--butter); }
+.between-more { position: absolute; left: 0; right: 0; bottom: 24px; font-style: normal; font-size: 22px; color: var(--butter); animation: nod 1s steps(2) infinite; }
 #toast.in { animation: arrive .18s ease-out; }
 @keyframes arrive { from { opacity: 0; transform: translate(-50%, -8px); } }
 #toast { cursor: pointer; position: absolute; left: 50%; top: calc(var(--top) + 44px); transform: translateX(-50%); z-index: 7; width: max-content; max-width: min(90%, 460px); padding: 6px 12px;
@@ -434,7 +440,8 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
   .hud .me { font: 15px var(--small); gap: 2px 8px; }
   .hud .me button { padding: 3px 7px; }
 }
-@media (max-height: 520px) { #veil { font-size: 28px; gap: 10px; padding: 10px 20px 40px; } #veil-more { bottom: 10px; } #veil-when { font-size: 20px; } }
+@media (max-width: 620px) { #film-card { font-size: 28px; } }
+@media (max-height: 520px) { .between { font-size: 28px; gap: 10px; padding: 10px 20px 40px; } #film-card { font-size: 23px; gap: 8px; padding-top: calc(var(--safe-t) + 42px); padding-bottom: 32px; } .between-more { bottom: 10px; } #film-card .between-more { bottom: 4px; } .between .between-when { font-size: 20px; } .stage #film-sky { flex-shrink: 1; min-height: 40px; } }
 @media (max-height: 520px) and (min-width: 621px) { /* a phone on its side */
   .panel.battle { max-height: 70%; padding-top: 6px; padding-bottom: max(8px, var(--safe-b)); gap: 4px; }
   .panel.battle .log { min-height: 0; } .panel.battle .log p:nth-child(n+2) { display: none; }
@@ -446,7 +453,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
   .bout > .bar { height: 7px; } .bout.ideas .folk, .bout.going > .small { display: none; }
 }
 @media (max-height: 520px) and (min-width: 621px) { .mirror .figure { width: 96px; height: 120px; } .mirror .bust .face { width: 64px; height: 64px; } .panel.creator { grid-template-columns: 130px minmax(0, 480px); } }
-@media (prefers-reduced-motion: reduce) { #dlg-more, #veil-more, #toast.in, .die.boom { animation: none; } .bar i, #veil { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #dlg-more, .between-more, #toast.in, .die.boom { animation: none; } .bar i, #veil { transition: none; } }
 </style>
 
 <main class="stage" id="stage">
@@ -494,10 +501,11 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
     </div>
   </div>
   <div id="film" hidden>
+    <div id="film-card" class="between"><canvas id="film-sky" class="between-sky" aria-hidden="true"></canvas><p id="film-ago" class="between-when"></p><p id="film-intro" role="status"></p><span class="between-more" aria-hidden="true">▼</span></div>
     <div id="film-top"><p><b id="film-name"></b> <span id="film-when"></span></p><button type="button" class="quiet" id="film-skip">Skip</button></div>
     <div id="film-low"><div id="film-say"><canvas id="film-face" width="48" height="48" aria-hidden="true"></canvas><div><div id="film-who"></div><p id="film-text" role="status"></p></div></div></div>
   </div>
-  <div id="veil"><canvas id="veil-sky" aria-hidden="true" hidden></canvas><div role="status"><p id="veil-text"></p><span id="veil-said" class="sr"></span></div><p id="veil-when" aria-hidden="true" hidden></p><span id="veil-more" aria-hidden="true" hidden>▼</span></div>
+  <div id="veil" class="between"><canvas id="veil-sky" class="between-sky" aria-hidden="true" hidden></canvas><div role="status"><p id="veil-text"></p><span id="veil-said" class="sr"></span></div><p id="veil-when" class="between-when" aria-hidden="true" hidden></p><span id="veil-more" class="between-more" aria-hidden="true" hidden>▼</span></div>
 </main>
 <script src="heartart.js"></script>
 <script src="art.js"></script>

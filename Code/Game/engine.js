@@ -535,6 +535,22 @@
   // It is kept in the save which ones you have seen, so somebody who has been playing for a while still gets each of them once.
   let film = null; // { id, P, t, map, home, end }
   const filmBox = $('#film'), filmSay = $('#film-say'), filmWho = $('#film-who'), filmText = $('#film-text'), filmFace = $('#film-face');
+  const filmCard = $('#film-card'), filmSky = $('#film-sky');
+  /** How long ago it was. `days` is counted back from the morning that the game begins, so it goes on getting longer as you play. */
+  function longAgo(days) {
+    const n = days + CHART.dayOf(S.clock) - 1, say = (k, what) => `${COUNT[k] || k} ${what}${k === 1 ? '' : 's'} ago`, big = (t) => t[0].toUpperCase() + t.slice(1);
+    return n < 1 ? 'Earlier today' : n < 2 ? 'Yesterday' : n < 14 ? big(say(n, 'day')) : n < 56 ? `About ${say(Math.round(n / 7), 'week')}` : n < 700 ? `About ${say(Math.round(n / 30), 'month')}` : big(say(Math.round(n / 365), 'year'));
+  }
+  const COUNT = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'];
+  const WHEN = { night: 'in the middle of the night', dawn: 'at dawn', morning: 'in the morning', afternoon: 'in the afternoon', evening: 'in the evening' };
+  /** The screen before it: what has been going on, and how long ago. The sky runs back to that day. Gives back what takes it away again. */
+  function introduce(spec) {
+    const to = (1 - spec.ago) * 24 + spec.hour, words = spec.intro, ms = 1400 + words.length * 58, a = placeOf(spec.map);
+    $('#film-ago').textContent = `${longAgo(spec.ago)}, ${spec.hour >= 21 ? 'at night' : WHEN[CHART.partOf(spec.hour)]}`; $('#film-intro').textContent = words;
+    filmCard.hidden = false; $('#film-when').textContent = '';
+    const stop = SKY.play(filmSky, { from: to + 40, to, ms: Math.min(3400, ms * 0.6), town: inTown(a), deep: below(a), still: reduced, moon: () => (spec.moon != null ? spec.moon : 1), tell() {} });
+    return { ms, end() { stop(); filmCard.hidden = true; $('#film-when').textContent = longAgo(spec.ago); } };
+  }
   const seenFilms = () => Object.keys(SCENES).filter((id) => S.heard[`film:${id}`]);
   /** If something happened here, and this character has not seen it, show it. */
   function premiere() {
@@ -554,24 +570,29 @@
       for (const c of Object.values(spec.cast)) if (c.npc && !c.set) { const n = W.npcs.find((k) => k.id === c.npc); Object.assign(c, { set: true, name: n.name, voice: n.voice, look: { ...n.look, ...c.look } }); }
       const end = () => {
         if (!film) return;
+        if (film.card) film.card.end();
         SND.hush(); film = null; mode = was.mode; advance = was.advance; closer = was.closer; filmBox.hidden = true; stage.classList.remove('filming'); $('#hud').hidden = false;
         S.heard[`film:${id}`] = 1; if (!again) save(); refreshHud(); announce(); res();
       };
       film = { id, spec, P: FILM.plan(spec), t: 0, beat: null, said: null, looks: {}, end, ...stageSet(spec) };
       letGo(); mode = 'film'; dlg.hidden = true; focusBox = null; if (document.activeElement) document.activeElement.blur();
-      filmSay.classList.remove('on'); filmText.textContent = filmWho.textContent = ''; $('#film-name').textContent = spec.name; $('#film-when').textContent = spec.when;
+      filmSay.classList.remove('on'); filmText.textContent = filmWho.textContent = ''; $('#film-name').textContent = spec.name;
       filmBox.hidden = false; stage.classList.add('filming'); $('#hud').hidden = true;
+      film.card = introduce(spec); film.wait = film.card.ms;
       closer = end; // X, Esc, and the button
       const from = performance.now();
       advance = () => { // on to the next line. Not with the press that opened the door
         if (!film || performance.now() - from < 500) return;
+        if (film.card) { film.wait = 0; return; }
         const b = film.P.beats.find((k) => k.from > film.t + 0.05); SND.hush(); if (b && film.t < film.P.now) film.t = b.from; else end();
       };
     });
   }
   /** Move it on, make the noises, and keep the words in step. */
   function filmTick(dt) {
-    const f = film, was = f.t; f.t += dt;
+    const f = film, was = f.t;
+    if (f.card) { f.wait -= dt * 1000; if (f.wait > 0) return; f.card.end(); f.card = null; SND.fx('page'); }
+    f.t += dt;
     if (f.t >= f.P.dur) return f.end();
     for (const c of FILM.between(f.P, was, f.t)) if (c.fx) SND.fx(c.fx, c.v || 1, c.pitch || 1);
     const b = f.P.beats.find((k) => f.t >= k.from && f.t < k.to) || null;
@@ -590,6 +611,7 @@
     }
   }
   function drawFilm(t) {
+    if (film.card) return R(ctx, 0, 0, VW, VH, '#120d16');
     const f = film, N = FILM.at(f.P, f.t), here2 = f.spec.map === cur.id;
     const top = $('#film-top').getBoundingClientRect().height / SC, low = $('#film-low').getBoundingClientRect().height / SC;
     if (N.today && here2) drawWorld(t); else {

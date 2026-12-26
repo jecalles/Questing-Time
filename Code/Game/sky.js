@@ -8,7 +8,7 @@
  * candle in a cave, which burns down as the hours go, one candle to twelve hours.
  *
  *   QT_SKY.play(canvas, { from, to, ms, moon, town, still, tell })
- *       from, to   hours on the game's clock
+ *       from, to   hours on the game's clock. It can run backwards, which is how a cut scene begins
  *       ms         how long to take over it
  *       moon       (clock) => the phase of that night's moon, 0 to 3
  *       town       true for a way that never leaves the City: roofs, not fields
@@ -102,7 +102,7 @@ window.QT_SKY = (() => {
     return { c, shelf, mid: Math.round(mid) };
   }
   function burning(ctx, W, H, clock, o, T) {
-    const { c, shelf, mid } = B.once(`cave${W}/${H}`, () => cave(W, H)), gone = Math.max(0, clock - o.from) / LASTS, used = Math.floor(gone), tall = Math.min(34, shelf - 14), h = Math.max(2, Math.round(tall * (1 - (gone - used)))), top = shelf - h;
+    const { c, shelf, mid } = B.once(`cave${W}/${H}`, () => cave(W, H)), gone = Math.max(0, clock - Math.min(o.from, o.to)) / LASTS, used = Math.floor(gone), tall = Math.min(34, shelf - 14), h = Math.max(2, Math.round(tall * (1 - (gone - used)))), top = shelf - h;
     const flick = o.still ? 0 : Math.sin(T / 90) * 0.5 + Math.sin(T / 37 + 2) * 0.5, lean = Math.round(flick * 0.8);
     ctx.globalAlpha = 1; ctx.drawImage(c, 0, 0);
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8 + flick * 0.08; ctx.drawImage(B.once('candle', () => B.bloom(70, '#e0702c', 0.5)), mid - 70, top - 75); ctx.globalAlpha = 1; ctx.drawImage(B.once('candle2', () => B.bloom(18, '#ffc870', 0.6)), mid - 18, top - 23); ctx.globalCompositeOperation = 'source-over';

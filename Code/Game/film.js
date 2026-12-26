@@ -17,6 +17,7 @@
  *   { go: id, to: [x, y], up }   somebody moves; `up` throws them that many pixels into the air on the way
  *   { face: id, dir }            0 down, 1 right, 2 left, 3 up
  *   { look: id, ...fields }      part of how they look changes: { lie: 1 } puts them on the floor
+ *   { lift: id, up }            somebody is picked up, that many pixels, and stays there. 0 puts them down
  *   { exit: id }                 they are not there any more
  *   { throw: what, from, to, up, stay }  a small thing in the air: 'envelope', 'squirrel', 'bomb'
  *   { puff: colour, on: [x, y], size }   a cloud
@@ -28,11 +29,11 @@
  *   { now: true }                from here on it is the place as it is today. The smoke clears after it.
  */
 window.QT_FILM = (() => {
-  const MOST = 30, IN = 0.7, OUT = 0.3; // seconds: the longest a scene may be, and how long it takes to open and to close
+  const MOST = 60, IN = 0.7, OUT = 0.3; // seconds. Half a minute is about right, and some need longer. Nobody should sit through more than a minute of it. IN and OUT are how long it takes to open and to close
   /** How long a line stays up, in seconds. */
   const hold = (text) => 0.75 + text.length * 0.045;
   const WALK = 5.2; // cells a second, for anybody who is not told how long to take
-  const LAST = { throw: 0.4, puff: 0.9, rune: 1.6, rise: 0.5, wreck: 0.6, shake: 0.35, flash: 0.3, smoke: 0.8, cam: 0 };
+  const LAST = { throw: 0.4, puff: 0.9, rune: 1.6, rise: 0.5, wreck: 0.6, shake: 0.35, flash: 0.3, smoke: 0.8, cam: 0, lift: 0.3 };
 
   function plan(scene) {
     const cues = [], beats = [], cast = {};
@@ -68,12 +69,13 @@ window.QT_FILM = (() => {
 
   function at(P, t) {
     const now = { t, people: [], tricks: [], cam: { x: P.scene.cam[0], y: P.scene.cam[1], zoom: 1 }, shake: 0, music: P.scene.music, wreck: null, today: t >= P.now };
-    const gone = new Set(), face = {}, look = {};
+    const gone = new Set(), face = {}, look = {}, high = {};
     for (const c of P.cues) {
       if (c.at > t) break;
       const u = c.in ? Math.min(1, (t - c.at) / c.in) : 1;
       if (c.exit) gone.add(c.exit);
       if (c.face) face[c.face] = c;
+      if (c.lift) high[c.lift] = (high[c.lift] || 0) + (c.up - (high[c.lift] || 0)) * u;
       if (c.look) { const { look: id, at: when, ...rest } = c; look[id] = { ...look[id], ...rest }; }
       if (c.music) now.music = c.music;
       if (c.wreck) now.wreck = { x: c.wreck[0], y: c.wreck[1], far: ((t - c.at) / c.in) * 9 };
@@ -88,7 +90,7 @@ window.QT_FILM = (() => {
       if (k && k.far > 0.05) dir = Math.abs(k.x1 - k.x0) >= Math.abs(k.y1 - k.y0) ? (k.x1 > k.x0 ? 1 : 2) : k.y1 > k.y0 ? 0 : 3;
       if (going && k.spin) dir = [0, 1, 3, 2][Math.floor(t * 12) % 4];
       if (face[a.id] && (!k || face[a.id].at >= k.at)) dir = face[a.id].dir;
-      now.people.push({ id: a.id, x: s.x, y: s.y, up: s.up, dir, f: going && !k.up ? [1, 0, 2, 0][Math.floor((s.u * k.far) * 2.4) % 4] : 0, look: look[a.id] || null });
+      now.people.push({ id: a.id, x: s.x, y: s.y, up: s.up + (high[a.id] || 0), dir, f: going && !k.up ? [1, 0, 2, 0][Math.floor((s.u * k.far) * 2.4) % 4] : 0, look: look[a.id] || null });
     }
     now.beat = P.beats.find((b) => t >= b.from && t < b.to) || null;
     return now;

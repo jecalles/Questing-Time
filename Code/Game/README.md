@@ -41,7 +41,7 @@ There is no build step and nothing to install. These files make the page:
 | `greater.js` | The greater light rune, which two people draw, half each: how hard it is, and how much of it has to hold. The words are `greater` in `world.js`, and the shapes are in `rune.js`. Checked by `tools/check-greater.mjs`, which also says how often it works | When it's too hard or too easy |
 | `lens.js` | The lens rig in Karmic Restoration: what each rejected lens does to a rune on the wall, and the four ways it can begin. Checked by `tools/check-lens.mjs`, which tries every way of filling the slots |
 | `magic.js` | The six small spells, and the three ways to cast them: what you roll, which school suits which way, and what the moon does. The words, and who answers in their own way, are `magic` in `world.js`. Checked by `tools/check-magic.mjs` |
-| `film.js`, `scenes.js` | The cut scenes: how one runs, and what happens in each. See [Cut scenes](#cut-scenes). Checked by `tools/check-film.mjs`, which holds them to thirty seconds and looks up the lines that are word for word |
+| `film.js`, `scenes.js` | The cut scenes: how one runs, and what happens in each. See [Cut scenes](#cut-scenes). Checked by `tools/check-film.mjs`, which looks up the lines that are word for word |
 | `api/here.mjs` | The small service that answers it, everywhere but in the artifact. Checked by `tools/check-here.mjs` | Rarely |
 | `engine.js` | Movement, dialogue, the map screen, and running a fight | Only when the game needs a new verb |
 | `index.html` | The page and its styles | Rarely |
@@ -348,16 +348,23 @@ beat is listed at the top of `film.js`. It plays in the room itself: `was` and `
 the room before, `then` is the room after the damage, and `{ now: true }` is the moment
 when it turns into the room of today. That happens behind smoke.
 
-- Thirty seconds at the most, from what the sessions say happened.
+A dark screen comes first, like the one for travelling. It says how long ago this was
+(`ago`, in days, counted back from the morning that the game begins, so it goes on growing
+as you play), and what was going on (`intro`), while the sky runs back to that day.
+
+- Half a minute is about right. Some play better with more, and `check-film.mjs` allows a minute.
+- The introduction is for somebody who wasn't there: who these people are, and what they want.
 - The players have agreed to have their words tightened for these, and only for these.
-  A line that is word for word has `exact` and the log it's in. If only part of it is,
-  that goes in `part`.
+  A line that is word for word in a log has `exact` and the log it's in. One that is word for
+  word in the recording of a session has `heard: 'session 0'`. If only part of it is, that goes in `part`.
+- The recordings are private, and are not in the vault. With a copy of them, set `QT_TRANSCRIPTS`
+  to the folder and the check looks the lines up. Without one, it says how many it couldn't.
 - Nothing that the table has left open is settled, and Ember stays out.
 - A close-up (`zoom: 2`) shows three rows of cells on a phone held sideways, so put `cam`
   on whoever is talking.
 
-`__qt.play('barley')` in the console plays one, and `__qt.film().t = 12` goes to the
-twelfth second.
+`__qt.play('barley')` in the console plays one. `__qt.film().wait = 0` ends the introduction, and
+then `__qt.film().t = 12` goes to the twelfth second.
 
 ## What comes next
 
