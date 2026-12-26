@@ -2799,7 +2799,7 @@ window.QT_ART = (() => {
 
   /** A suit of armour that walks about. There is nobody in it: the visor is dark all the way back. */
   function drawArmour(g, ox, oy, sp, dir, f) {
-    const M = ['#474c66', ...tones(sp.top).slice(1)], side = dir === 1 || dir === 2, flip = dir === 2, dip = f ? 1 : 0, by = oy + 9 + dip, hy = by - 11, P = (i, j, w, n, c) => R(g, flip ? ox + 16 - i - w : ox + i, j, w, n, c), RED = tones('#c2404a');
+    const M = ['#474c66', ...tones(sp.top).slice(1)], side = dir === 1 || dir === 2, flip = dir === 2, dip = f ? 1 : 0, by = oy + 9 + dip, hy = by - 11, P = (i, j, w, n, c) => R(g, flip ? ox + 16 - i - w : ox + i, j, w, n, c), RED = tones(sp.plume || '#c2404a');
     for (const [x, up, k] of side ? [[f === 1 ? 8 : 6, f === 2, 1], [f === 1 ? 5 : f ? 8 : 6, 0, 2]] : [[3, f === 1, 2], [9, f === 2, 1]]) { const n = up ? 1 : 0; P(x, oy + 17, 4, 5 - n, M[k]); P(x, oy + 17, 1, 5 - n, M[k + 1 > 3 ? 3 : k + 1]); P(x, oy + 19, 4, 1, M[0]); P(x - (side ? 0 : 0), oy + 21 - n, side ? 5 : 4, 2, M[k]); P(x, oy + 21 - n, 3, 1, M[3]); }
     const x0 = side ? 4 : 3, w = side ? 8 : 10; P(x0, by, w, 6, M[2]); P(x0, by, w, 1, M[3]); P(x0, by + 1, 2, 4, M[3]); P(x0 + w - 2, by + 1, 2, 5, M[1]); P(x0 + 1, by + 6, w - 2, 2, M[1]); P(x0 + 1, by + 6, w - 2, 1, M[0]); if (dir === 0) { P(7, by + 1, 2, 5, M[3]); P(9, by + 1, 1, 5, M[0]); } if (dir === 3) for (const j of [2, 4]) P(5, by + j, 6, 1, M[1]);
     const arm = (x, sw, k) => { P(x, by + 1, 3, 6 + sw, M[k]); P(x, by + 4, 3, 1, M[0]); P(x, by + 7 + sw, 3, 2, M[k + 1 > 3 ? 3 : k + 1]); }; if (side) arm(7 + (f === 1 ? -2 : f ? 2 : 0), 0, 2); else { arm(0, f === 1 ? 1 : 0, 2); arm(13, f === 2 ? 1 : 0, 1); }
@@ -3286,7 +3286,7 @@ window.QT_ART = (() => {
     for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x += 1) R(G, x, y, 1, 1, Math.hypot(x - 17, y - 15) < 21 + rnd2(x, y) * 3 ? mix(bg, '#fff6dc', 0.4) : x + y > 74 + rnd2(y, x) * 4 ? mix(bg, '#6a4a80', 0.2) : bg);
   }
   function armourFace(sp, mood) { // a tilt of the visor is all the expression there is
-    const one = cvs(48, 48), g = one.getContext('2d', { willReadFrequently: true }), M = ['#474c66', ...tones(sp.top).slice(1)], RED = tones('#c2404a'), v = mood === 'cross' ? 2 : mood === 'pleased' ? -1 : 0;
+    const one = cvs(48, 48), g = one.getContext('2d', { willReadFrequently: true }), M = ['#474c66', ...tones(sp.top).slice(1)], RED = tones(sp.plume || '#c2404a'), v = mood === 'cross' ? 2 : mood === 'pleased' ? -1 : 0;
     for (let i = 0; i < 16; i++) { const a = i / 15, x = 24 + Math.sin(a * 2.4) * 16, y = 9 - Math.sin(a * 2.2) * 7 + a * 16; blob(g, x, y, 4.4 - a, 4 - a, (p, q) => (p + q < x + y - 2 ? RED[3] : i % 4 === 3 ? RED[0] : RED[2])); }
     blob(g, 24, 53, 23, 13, (x, y, k) => (y > 47 ? null : k > 0.82 ? M[3] : x < 20 ? M[2] : M[1])); for (const m of [-1, 1]) blob(g, 24 + m * 17, 44, 8, 6.4, (x, y, k) => (y > 47 ? null : k > 0.72 && y > 45 ? M[0] : x + y < 24 + m * 17 + 42 ? M[3] : M[m < 0 ? 2 : 1])); R(g, 15, 38, 18, 4, M[1]); R(g, 15, 38, 18, 1, M[3]); R(g, 15, 41, 18, 1, M[0]);
     blob(g, 24, 22, 13, 16.5, (x, y, k) => pick4(M, 2.7 - ((x - 16) / 18) * 1.7 + (x < 20 && y < 16 ? 0.7 : 0) - (k > 0.85 && x > 24 ? 0.6 : 0))); R(g, 11, 27, 26, 1, M[0]); R(g, 23, 6, 2, 13, M[3]); R(g, 25, 6, 1, 13, M[0]);

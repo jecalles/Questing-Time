@@ -369,10 +369,16 @@ When you write one:
   word in the recording of a session has `heard: 'session 0'`. If only part of it is, that goes in `part`.
 - The recordings are private, and are not in the vault. With a copy of them, set `QT_TRANSCRIPTS`
   to the folder and the check looks the lines up. Without one, it says how many it couldn't.
+- A scene in the Heart has `heart: 'chapter 11'` where the others have `src`, and so does a line that is word
+  for word in *The Drowning Heart*. A line from the old recordings has `heart: 'the table'`. Those are looked up
+  with `QT_HEART_TEXT`, which is the book, and `QT_HEART_TAPES`, which is the folder of recordings.
 - Nothing that the table has left open is settled, and Ember stays out.
 - A close-up (`zoom: 2`) shows three rows of cells on a phone held sideways, so put `cam`
   on whoever is talking.
 - A line with no `who` is a caption. Use one to say that time has gone by.
+
+To watch them all, run `tools/serve.mjs` and go to `/scenes`. It lists every one, plays any of them as often as
+you like, and never touches your save. A change to `scenes.js` is there when you refresh. The public page doesn't have it.
 
 `__qt.play('barley')` in the console plays one. `__qt.film().wait = 0` ends the introduction, and
 then `__qt.film().t = 12` goes to the twelfth second.

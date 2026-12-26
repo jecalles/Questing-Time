@@ -10,8 +10,10 @@
  *
  * A line marked `heard` has to be in the recording of that session. Those are private, so
  * they are looked up only where there is a copy: in QT_TRANSCRIPTS, or in Sessions/transcripts.
+ * A line marked `heart` is from the book of the campaign before this one (QT_HEART_TEXT), or, for
+ * `heart: 'the table'`, from its recordings (QT_HEART_TAPES).
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -22,12 +24,16 @@ const { QT_WORLD: W, QT_FILM: F, QT_SCENES: SCENES, QT_SCORE: SC } = box.window,
 let bad = 0, id = '';
 const no = (...a) => { bad++; console.log(`  ${id}: ${a.join(' ')}`); };
 const plain = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').toLowerCase();
-const DOES = ['go', 'face', 'look', 'lift', 'exit', 'throw', 'puff', 'rune', 'rise', 'wreck', 'enter', 'turn', 'shot', 'burst', 'cell', 'beam', 'dark', 'light', 'pool', 'cam', 'shake', 'flash', 'smoke', 'fx', 'music', 'now'];
+const DOES = ['go', 'face', 'look', 'lift', 'exit', 'throw', 'puff', 'rune', 'rise', 'wreck', 'enter', 'turn', 'shot', 'burst', 'cell', 'beam', 'dark', 'light', 'pool', 'ring', 'cam', 'shake', 'flash', 'smoke', 'fx', 'music', 'now'];
 const FASTEST = 21; // letters a second. Subtitles in films go up to about this
 const maps = new Set();
 // The recordings were written down by a machine, so only the letters count.
 const TAPES = process.env.QT_TRANSCRIPTS || join(vault, 'Sessions/transcripts'), letters = (s) => plain(s).replace(/[^a-z0-9]+/g, ''), tapes = {}; let unheard = 0;
 const tape = (n) => tapes[n] || (tapes[n] = letters(readFileSync(join(TAPES, `${n}.txt`), 'utf8').split('\n').map((l) => l.replace(/^[^:]{1,40}: /, '')).join(' ')));
+// The same for the Heart: the book in QT_HEART_TEXT, and a folder of its recordings in QT_HEART_TAPES. Neither is in the vault.
+const { QT_HEART_TEXT, QT_HEART_TAPES } = process.env, bare = (s) => letters(s.split('\n').map((l) => l.replace(/^\[[^\]]*\]:? ?/, '').replace(/^[^:]{1,40}: /, '')).join(' '));
+const book = QT_HEART_TEXT && existsSync(QT_HEART_TEXT) ? letters(readFileSync(QT_HEART_TEXT, 'utf8')) : null, spoken = QT_HEART_TAPES && existsSync(QT_HEART_TAPES) ? readdirSync(QT_HEART_TAPES).filter((f) => f.endsWith('.txt')).map((f) => bare(readFileSync(join(QT_HEART_TAPES, f), 'utf8'))).join(' ') : null;
+const drawn = (o) => art.includes(`'${o}'`) || art.includes(`${o}:`) || art.includes(`art.${o}`);
 
 for (const [k, spec] of Object.entries(SCENES)) {
   id = k; const m = W.maps[spec.map], P = F.plan(spec);
@@ -37,32 +43,35 @@ for (const [k, spec] of Object.entries(SCENES)) {
   if (room.rows.some((r) => [...r].length !== [...room.rows[0]].length)) no('its rows are not all as long as each other');
   for (const f of ['name', 'place', 'music', 'amb', 'intro', 'ago', 'hour']) if (!spec[f]) no('has no', f);
   if (!SC.tunes[spec.music]) no('no tune called', spec.music); if (!SC.places[spec.amb]) no('no background called', spec.amb);
-  if (!spec.src || !existsSync(join(vault, spec.src))) no('its source is not in the vault:', spec.src);
+  if (spec.heart ? !/^chapter ([1-9]|1[0-3])$/.test(spec.heart) : !spec.src || !existsSync(join(vault, spec.src))) no('its source is not in the vault:', spec.src || spec.heart);
+  for (const r of [...room.rows].flatMap((q) => [...q])) { const c = W.legend[r]; if (!c) no('no cell like', r); else if (c.o && !drawn(c.o)) no('no picture called', c.o); }
   if ((spec.intro || '').length > 170) no('has an introduction too long for a phone:', spec.intro.length);
   if (spec.haze && !F.CLOUD[spec.haze]) no('no cloud of', spec.haze);
   if (P.dur > F.MOST) no(`lasts ${P.dur.toFixed(1)} seconds`);
   if (spec.set) { if (P.now !== P.dur) no('has a set of its own, so it cannot turn into today'); } else if (P.now === P.dur) no('never comes back to today'); else if (P.dur - P.now < 1.3) no('ends before the smoke has cleared');
-  if (/ember/i.test(JSON.stringify(spec))) no('has Ember in it');
+  if (/ember/i.test(JSON.stringify(spec).replace('"air":"ember"', ''))) no('has Ember in it');
 
   // who is in it
   for (const [who, c] of Object.entries(spec.cast)) { const n = c.npc && W.npcs.find((q) => q.id === c.npc); if (c.npc && !n) no('nobody in the game is called', c.npc); if (c.art && !art.includes(`'${c.art}'`)) no('no picture called', c.art); if (!c.npc && !c.look && !c.art) no(who, 'does not look like anything'); }
   for (const b of spec.beats) {
+    if (b.say && b.say.heart && !spec.heart) no('a line from the Heart, and it does not happen there:', b.say.text);
     if (!b.say && !b.for) no('a beat with no line and no length');
     if (b.say) {
-      const { who, text, exact, part, heard } = b.say, long = b.for || F.hold(text), c = spec.cast[who];
+      const { who, text, exact, part, heard, heart } = b.say, long = b.for || F.hold(text), c = spec.cast[who];
       if (!who) { if (exact || heard) no('a caption that somebody is meant to have said:', text); } else if (!c) no('a line for somebody who is not there:', who); else if (!c.npc && !c.name) no(who, 'speaks, and has no name');
       if (text.length / (long - 0.3) > FASTEST) no(`only ${long} seconds for "${text}"`);
       if (text.length > 74) no('too long for two lines on a phone:', text);
       if (exact) { const f = join(vault, exact); if (!existsSync(f)) no('no such log:', exact); else if (!plain(readFileSync(f, 'utf8')).includes(plain(part || text).replace(/[.,!?]$/, ''))) no('that is not in', exact + ':', part || text); }
       if (heard) { if (!existsSync(join(TAPES, `${heard}.txt`))) unheard++; else if (!tape(heard).includes(letters(part || text))) no('nobody says that in', heard + ':', part || text); }
+      if (heart) { if (!/^(chapter ([1-9]|1[0-3])|the table)$/.test(heart)) no('no such chapter:', heart); const from = heart === 'the table' ? spoken : book; if (!from) unheard++; else if (!from.includes(letters(part || text))) no('that is not in', heart + ':', part || text); }
       if (part && !text.toLowerCase().includes(part.toLowerCase())) no('the line does not have its own part in it:', text);
     }
     for (const c of b.do || []) {
       const does = DOES.filter((d) => c[d] !== undefined); if (does.length !== 1) no('one thing has to happen in each part, and not', does.length, JSON.stringify(c));
       if ((c.at || 0) >= (b.for || F.hold(b.say.text)) + 0.001) no('something happens after its beat is over:', JSON.stringify(c));
       for (const who of [c.go, c.face, c.look, c.exit, c.lift, c.enter, c.turn, typeof c.light === 'string' ? c.light : null]) if (who && !spec.cast[who]) no('nobody is called', who);
-      if (c.fx && !SC.fx[c.fx]) no('no sound called', c.fx); if (c.music && !SC.tunes[c.music]) no('no tune called', c.music);
-      if (c.throw && !F.SMALL[c.throw]) no('nothing to throw called', c.throw); if (c.puff && !F.CLOUD[c.puff]) no('no cloud of', c.puff); if (c.burst && !F.BITS[c.burst]) no('no bits of', c.burst); if (c.beam && c.ink && !F.LIGHT[c.ink]) no('no light called', c.ink); if (c.cell && !W.legend[c.as]) no('no cell like', c.as);
+      if (c.fx && !SC.fx[c.fx]) no('no sound called', c.fx); if (c.music && c.music !== 'none' && !SC.tunes[c.music]) no('no tune called', c.music);
+      if (c.throw && !F.SMALL[c.throw]) no('nothing to throw called', c.throw); if (c.puff && !F.CLOUD[c.puff]) no('no cloud of', c.puff); if (c.burst && !F.BITS[c.burst]) no('no bits of', c.burst); if (c.beam && c.ink && !F.LIGHT[c.ink]) no('no light called', c.ink); if (c.cell && !W.legend[c.as]) no('no cell like', c.as); if (c.ring && c.ink && !F.LIGHT[c.ink]) no('no light called', c.ink); if (c.cell && W.legend[c.as] && W.legend[c.as].o && !drawn(W.legend[c.as].o)) no('no picture called', W.legend[c.as].o);
       if (c.till && !spec.beats.some((q) => q.mark === c.till)) no('goes on until a beat that is not there:', c.till);
       if (c.rise && !art.includes(`'${c.rise}'`)) no('no picture called', c.rise);
     }
@@ -88,6 +97,6 @@ for (const [k, spec] of Object.entries(SCENES)) {
     before = N;
   }
   const secs = P.beats.filter((b) => b.say);
-  console.log(`${spec.name}: ${P.dur.toFixed(1)} seconds, ${secs.length} lines (${secs.filter((b) => b.say.exact || b.say.heard).length} word for word), ${Object.keys(spec.cast).length} people`);
+  console.log(`${spec.name}: ${P.dur.toFixed(1)} seconds, ${secs.length} lines (${secs.filter((b) => b.say.exact || b.say.heard || b.say.heart).length} word for word), ${Object.keys(spec.cast).length} people`);
 }
 console.log(`${Object.keys(SCENES).length} scenes, ${bad} problems${unheard ? `, and ${unheard} lines from recordings that are not on this computer` : ''}`); process.exitCode = bad ? 1 : 0;

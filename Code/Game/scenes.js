@@ -27,6 +27,38 @@ window.QT_SCENES = (() => {
   const snarfa = { name: 'Snarfa', voice: { pitch: 1.02, pace: 0.9, breath: 1.3 }, look: { size: 'm', skin: '#edb650', hair: '#c98838', top: '#9fc4e0', legs: '#f28a78', cut: 'short', dog: true, codex: 'Snarfa' } };
   const pirate = { voice: { pitch: 0.85, throat: 0.9 }, look: { size: 's', skin: '#dca37e', hair: '#5a2f2a', top: '#6a3f58', legs: '#2f2a3a', hat: 'cap', hatCol: '#2f2433', hold: 'blunderbuss', eyepatch: true } };
 
+  // The Heart. The party before this one, as they were at the time, and the rooms that they left in pieces.
+  const { plot, tile } = window.QT_HEART, W = window.QT_WORLD;
+  const guard = W.npcs.find((n) => n.id === 'tully').look, bone = (skin, top, more) => ({ size: 'm', skin, hair: skin, top, legs: '#8a7a78', cut: 'bald', deep: { skull: true, coral: true, ...more } });
+  const old = {
+    aspic: { name: 'Aspic', voice: { pitch: 1.12, pace: 1.08 }, look: { size: 'm', skin: '#d8a890', hair: '#e4ecf4', top: '#2f5a94', legs: '#4a4a5a', ears: true, cut: 'long', deep: { shoulders: true } } },
+    medulla: { npc: 'medulla', look: { deep: { fur: true } } },
+    yuu: { name: 'Yuu Hai', voice: { pitch: 0.86, pace: 0.86, breath: 1.2 }, look: { size: 't', skin: '#ecd8cc', hair: '#f0ecf4', top: '#33408a', legs: '#1c2450', robe: true, ears: true, cut: 'long', deep: { tallhat: '#3a4a8a' } } },
+    ynneth: { npc: 'ynneth', look: { deep: { glyphhat: true } } },
+    pamplemouse: { npc: 'pamplemouse', look: { armour: true, deep: null, top: '#a08a68', plume: '#8a8494' } },
+    tevin: { look: bone('#e8dcc8', '#a8743c', { dog: true }) },
+  };
+  // And once the Heart had finished with them.
+  const drowned = {
+    aspic: { ...old.aspic, look: { ...old.aspic.look, skin: '#a8b8c4', hair: '#b4ccec', legs: '#c8a898' } }, medulla: { npc: 'medulla' }, ynneth: { npc: 'ynneth' }, pamplemouse: { npc: 'pamplemouse' },
+    yuu: { ...old.yuu, look: { ...old.yuu.look, skin: '#e4d8c4', deep: { tallhat: '#3a4a8a', bone: true } } },
+  };
+  const bob = (skin, top, hair) => ({ size: 'm', skin, hair: hair || skin, top, legs: '#4a4058', robe: true, cut: hair ? 'short' : 'bald' });
+  /** Water coming up through a room, from `[x, y]` outwards. It leaves out whatever is standing on the floor. */
+  const flood = (m, [x0, y0, x1, y1], [x, y], long, as) => {
+    const dry = new Set(['floor', 'viaduct'].map((g) => tile(g))), out = [], rows = m.map((r) => [...r]);
+    for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) if (dry.has(rows[j][i])) { const far = Math.hypot(i - x, j - y); out.push({ at: Math.round(Math.min(long, (far / 18) * long) * 100) / 100, cell: [i, j], as }); }
+    return out;
+  };
+  const drum = plot(68, 16, 'heartrock').fill(2, 3, 16, 9, 'floor').fill(9, 12, 2, 2, 'floor').fill(35, 4, 31, 11, 'viaduct').faces('heartrock', 'heartface')
+    .put(13, 3, 'o:hearth').put(5, 4, 'o:counter').put(4, 4, 'o:counter').put(6, 4, 'o:counter').put(3, 5, 'o:barrel').put(16, 4, 'o:caskrow').put(6, 8, 'o:table').put(14, 8, 'o:table').put(16, 10, 'o:barrel')
+    .many('o:aqueduct', [[38, 8], [41, 8], [44, 8], [47, 8], [50, 8], [53, 8], [56, 8], [59, 8]]).put(62, 8, 'o:aqueductend').put(48, 10, 'o:well').put(40, 11, 'o:stall').put(58, 11, 'o:stall').put(54, 10, 'o:stallbare').many('o:reedlamp', [[44, 9], [51, 9], [60, 9]]).done();
+  const hollow = plot(66, 16, 'heartrock').fill(2, 3, 18, 9, 'floor').fill(10, 12, 2, 2, 'floor').fill(34, 5, 30, 10, 'mud').faces('heartrock', 'heartface')
+    .put(9, 5, 'part').put(10, 5, 'o:plankbar').put(11, 5, 'part').put(13, 3, 'o:caskrow').put(4, 4, 'o:campfire').put(5, 9, 'o:table').put(16, 9, 'o:table').put(18, 4, 'o:barrel')
+    .put(48, 8, 'o:hollowshack').many('part', [[47, 8], [49, 8], [47, 7], [48, 7], [49, 7]]).many('o:reedlamp', [[43, 9], [56, 8]]).put(39, 8, 'o:barrel').done();
+  const study = plot(22, 17, 'heartrock').fill(3, 5, 16, 9, 'gripfloor').fill(6, 7, 10, 5, 'carpet').faces('heartrock', 'heartface')
+    .many('o:tallshelf', [[4, 5], [5, 5], [17, 5], [18, 5]]).put(14, 5, 'o:templedesk').put(7, 5, 'o:safebox').put(18, 12, 'o:readtable').put(3, 12, 'o:urnrow').done();
+
   return {
     // Session Zero, in the tavern in Hamlet. The mushroom and the hole are still there.
     barley: {
@@ -488,6 +520,253 @@ window.QT_SCENES = (() => {
         { say: { who: 'lark2', text: 'I have this gigantic goose.', heard: 'session 11', mood: 'pleased' }, do: [{ music: 'shire' }, { exit: 'lark' }, { exit: 'g1' }, { exit: 'g2' }, { exit: 'g3' }, { enter: 'lark2' }, { enter: 'g4' }, { go: 'lark2', to: [17.4, 13], in: 0.8 }, { go: 'g4', to: [14.4, 13.4], in: 1 }, { at: 0.9, face: 'lark2', dir: 0 }, { at: 0.2, go: 'alistrassa', to: [20.6, 12.2], in: 0.9 }, { at: 1.1, face: 'alistrassa', dir: 2 }, { at: 1.4, face: 'pudge', dir: 0 }] },
         { say: { who: 'alistrassa', text: 'I have little trust for geese at this time in my life.', heard: 'session 11' }, do: [{ cam: [18.4, 11.8], zoom: 2 }] },
         { mark: 'end', for: 2.3, do: [{ cam: [18.4, 11], zoom: 1 }, { at: 0.1, fx: 'honk', v: 0.7 }, { at: 0.3, smoke: true, in: 0.7 }, { at: 1.1, now: true }] },
+      ],
+    },
+
+    // The Heart, chapter 1. Nobody in the game says who the stranger was, or whether it was true.
+    divesse: {
+      name: 'A Blood Cell', place: 'Divesse', map: 'divesse', heart: 'chapter 1', ago: 40, hour: 18, haze: 'black',
+      intro: 'It\'s the Festival of Earth, and everybody in Divesse is out in the square. Medulla and Yuu Hai, who are new here, have gone to the Broken Drum instead.',
+      music: 'tavern', amb: 'tavern', cam: [9.5, 7], set: { rows: drum, air: 'ember' },
+      cast: {
+        medulla: { ...old.medulla, at: [4.8, 8], dir: 1 }, yuu: { ...old.yuu, at: [7.3, 8], dir: 2 }, keeper: { name: 'Barkeep', voice: { pitch: 0.8, throat: 0.6 }, at: [8, 5.6], dir: 0, look: { size: 'l', skin: '#c89078', hair: '#5a3a30', top: '#d8ccb8', legs: '#4a3038', apron: true, beard: '#5a3a30', cut: 'bald' } },
+        d1: { at: [12.8, 8.1], dir: 1, look: { size: 'm', skin: '#c08a70', hair: '#3a2430', top: '#7a4a5a', legs: '#3a2c38' } }, d2: { at: [15.2, 8], dir: 2, look: { size: 's', skin: '#e0b090', hair: '#c05a30', top: '#4a6a5a', legs: '#3a2c38', beard: '#c05a30' } }, d3: { at: [15.4, 5.4], dir: 3, look: { size: 'd', skin: '#d0a088', hair: '#8a8088', top: '#8a5a3a', legs: '#3a3040', beard: '#8a8088' } },
+        cloak: { name: 'Stranger', voice: { pitch: 0.55, pace: 0.7, throat: 1, breath: 1.4 }, at: [9.5, 13], dir: 3, later: true, look: { size: 'l', skin: '#3a4a52', hair: '#2a3440', top: '#34424c', legs: '#232c36', robe: true, cut: 'bald', deep: { hood: '#34424c' } } },
+        cloak2: { name: 'Stranger', voice: { pitch: 0.55, pace: 0.7, throat: 1, breath: 1.4 }, at: [9.5, 9.6], dir: 2, later: true, look: { ...bone('#c8d0c0', '#34424c'), size: 'l' } },
+        aspic: { ...old.aspic, at: [50, 11.2], dir: 2 }, ynneth: { ...old.ynneth, at: [51.4, 11.5], dir: 2 }, medulla2: { ...old.medulla, at: [44, 12], dir: 1, later: true }, yuu2: { ...old.yuu, at: [43, 12.2], dir: 1, later: true },
+        ...Object.fromEntries([[42.6, 11.2, 'm', '#e0b090', '#c88a4a', '#c8504a'], [44.2, 11.6, 's', '#c08a70', '#3a2430', '#4a8a8a'], [46, 10.8, 'm', '#a87858', '#2c2028', '#d8a04a'], [47.4, 11.9, 'd', '#d8a888', '#a8503a', '#6a5a9a'], [55.4, 11.4, 'm', '#e8c0a8', '#5a3a30', '#5a8a5a'], [56.6, 11.8, 's', '#c89078', '#7a2c30', '#e0d4c0'], [53.2, 11.8, 'l', '#b08068', '#3a3040', '#8a4a5a'], [45.4, 9.8, 'm', '#d0a088', '#e0d0a0', '#4a6aa0']].map(([x, y, size, skin, hair, top], i) => [`c${i}`, { at: [x, y], dir: [1, 2, 3, 3, 0, 2, 2, 1][i], look: { size, skin, hair, top, legs: '#3a3040', dress: i % 3 === 1, cut: i % 2 ? 'long' : 'short' } }])),
+        ...Object.fromEntries([38, 44, 50, 56].map((x, i) => [`w${i}`, { at: [x, 8.2], dir: 0, up: 84, later: true, look: { size: 'm', skin: '#3a4a52', hair: '#2a3440', top: '#34424c', legs: '#232c36', robe: true, deep: { hood: '#34424c' } } }])),
+      },
+      beats: [
+        { say: { who: 'medulla', text: 'This is called a Blood Cell. It\'s disgusting.' }, do: [{ cam: [6.4, 7.6], zoom: 2 }, { throw: 'cup', from: [5.4, 7.6], to: [5.4, 7.6], in: 2.4 }] },
+        { say: { who: 'yuu', text: 'I asked for the most expensive thing in the house. It\'s chewy.' }, do: [{ throw: 'cup', from: [6.8, 7.6], to: [6.8, 7.6], in: 2.6 }, { at: 0.8, face: 'yuu', dir: 3 }] },
+        { say: { who: 'keeper', text: 'The finest! There\'s just a wee bit of human in it.', part: 'just a wee bit', heart: 'chapter 1', mood: 'pleased' }, do: [{ face: 'keeper', dir: 0 }, { at: 1.6, face: 'yuu', dir: 1 }] },
+        { for: 2.2, do: [
+          { cam: [9.5, 8.4], zoom: 1 }, { fx: 'door' }, { music: 'gripair' }, { at: 0.1, enter: 'cloak' }, { at: 0.1, go: 'cloak', to: [9.5, 9.6], in: 1.7 }, ...[0.3, 0.8, 1.3, 1.8].flatMap((t, i) => [{ at: t, fx: 'squelch', v: 0.7 }, { at: t, burst: 'splash', on: [9.5, 12.6 - i * 0.8], wide: 0.4, in: 0.5 }]),
+          { at: 0.5, face: 'medulla', dir: 1 }, { at: 0.6, face: 'yuu', dir: 1 }, { at: 0.6, face: 'd1', dir: 2 }, { at: 0.7, face: 'd3', dir: 0 }, { at: 0.8, dark: 0.4, in: 1 }, { at: 0.8, light: 'cloak', size: 120, colour: '#2a5a68', till: 'burst' },
+        ] },
+        { say: { who: 'medulla', text: 'You\'re soaking wet. Here, use my rag.' }, do: [{ go: 'medulla', to: [6, 9.4], in: 0.5 }, { at: 0.5, go: 'medulla', to: [8, 9.7], in: 0.7 }, { at: 1.3, throw: 'towel', from: [8, 9.4], to: [8.8, 9.4], in: 0.8 }] },
+        { say: { who: 'cloak', text: 'Murderer.', heart: 'chapter 1' }, for: 2, do: [{ cam: [8.8, 9], zoom: 2 }, { face: 'cloak', dir: 2 }, { fx: 'heartbell', pitch: 0.5 }] },
+        { say: { who: 'cloak2', text: 'Murdered me. Murdered my son. Why? Why?', heart: 'chapter 1', mood: 'cross' }, for: 2.9, do: [{ exit: 'cloak' }, { enter: 'cloak2' }, { fx: 'crabclack' }, { burst: 'splash', on: [9.5, 9], wide: 0.8 }, { at: 0.2, go: 'medulla', to: [7.4, 9.8], in: 0.4 }, { at: 0.6, face: 'medulla', dir: 1 }, { at: 1.4, shake: 2, in: 1.4 }, { at: 1.2, go: 'yuu', to: [7, 9], in: 0.8 }] },
+        { mark: 'burst', for: 2.2, do: [
+          { cam: [9, 8], zoom: 1 }, { go: 'cloak2', to: [8.4, 9.7], up: 6, in: 0.25 }, { go: 'yuu', to: [5, 10], up: 12, in: 0.35 }, { go: 'medulla', to: [4.2, 10.4], up: 8, in: 0.35 }, { at: 0.35, look: 'medulla', lie: 2 }, { at: 0.35, look: 'yuu', lie: 2 },
+          { at: 0.3, exit: 'cloak2' }, { at: 0.3, fx: 'boom' }, { at: 0.3, fx: 'surf' }, { at: 0.3, fx: 'splash' }, { at: 0.3, shake: 8, in: 1 }, { at: 0.3, ring: [8.4, 9.7], ink: 'water', size: 170 }, { at: 0.3, burst: 'splash', on: [8.4, 9.2], wide: 3, in: 1.2 }, { at: 0.4, burst: 'splash', on: [6.4, 8.4], wide: 3, in: 1.4 }, { at: 0.4, burst: 'splash', on: [11.4, 8.4], wide: 3, in: 1.4 },
+          ...flood(drum, [2, 3, 17, 13], [8.4, 9.7], 0.7, tile('shallows')).map((c) => ({ ...c, at: c.at + 0.35 })), { at: 0.5, go: 'd1', to: [12.6, 6.4], up: 8, in: 0.3 }, { at: 0.5, go: 'd2', to: [15.6, 6.8], up: 8, in: 0.3 }, { at: 1.1, dark: 0.15 },
+        ] },
+        { for: 2.4, do: [{ cam: [49, 9.4] }, { music: 'shire' }, { dark: 0, in: 0.01 }, { at: 0.9, fx: 'drip' }, { at: 0.8, throw: 'drip', from: [51, 2.6], to: [51, 8], in: 0.5 }, { at: 1.3, burst: 'splash', on: [51, 8.4], wide: 0.4, in: 0.4 }, { at: 1.5, face: 'aspic', dir: 3 }, { at: 1.9, fx: 'drip' }, { at: 1.8, throw: 'drip', from: [51, 2.6], to: [51, 8], in: 0.4 }] },
+        { say: { who: 'aspic', text: 'Isn\'t that aqueduct supposed to be dry?' }, for: 2.3, do: [{ at: 0.5, face: 'ynneth', dir: 3 }, { at: 0.7, cam: [49, 7.5], zoom: 1, in: 0.5 }, ...[0, 0.12, 0.3, 0.4].flatMap((t, i) => [{ at: t + 0.9, enter: `w${i}` }]), { at: 0.9, fx: 'heartbell', pitch: 0.5 }] },
+        { for: 3.2, do: [
+          { music: 'fight' }, { fx: 'surf' }, { fx: 'rumble' }, { shake: 5, in: 2.4 }, ...[38, 44, 50, 56].map((x, i) => ({ at: i * 0.1, beam: [x, 7.6], from: [x, 2.4], ink: 'water', wide: 26, in: 30 })), ...[41, 47, 53, 59].map((x, i) => ({ at: 0.8 + i * 0.1, beam: [x, 7.6], from: [x, 2.4], ink: 'water', wide: 18, in: 30 })), ...[38, 44, 50, 56].map((x) => ({ at: 0.2, burst: 'splash', on: [x, 8], wide: 2, in: 1.4 })),
+          ...flood(drum, [35, 4, 65, 14], [49, 7], 1.5, tile('shallows')), { at: 0.6, cell: [48, 10], as: tile('viaduct', 'o:wetfountain') }, { at: 0.6, burst: 'splash', on: [48, 8.8], wide: 1.4 },
+          ...[0, 1, 2, 3, 7].map((i) => ({ at: 0.3 + i * 0.07, go: `c${i}`, to: [36.4 + (i % 4) * 0.7, 12 + (i % 2) * 0.6], in: 2.6 })), ...[4, 5, 6].map((i) => ({ at: 0.3 + i * 0.05, go: `c${i}`, to: [63 - i * 0.6, 12 + (i % 3) * 0.5], in: 2 })), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ at: 1.1, look: `c${i}`, sunk: 5 })), { at: 1.1, look: 'aspic', sunk: 5 }, { at: 1.1, look: 'ynneth', sunk: 5 },
+          { at: 1.6, exit: 'medulla' }, { at: 1.6, exit: 'yuu' }, { at: 1.6, enter: 'medulla2' }, { at: 1.6, enter: 'yuu2' }, { at: 1.6, go: 'medulla2', to: [48.2, 11.6], in: 1.4 }, { at: 1.6, go: 'yuu2', to: [46.8, 11.8], in: 1.4 }, { at: 2.9, face: 'aspic', dir: 2 },
+        ] },
+        { say: { who: 'medulla2', text: 'What the fuck was that about?', heart: 'chapter 10', mood: 'cross' }, for: 2.1, do: [{ cam: [49, 10.8], zoom: 2 }, { face: 'medulla2', dir: 1 }] },
+        { say: { who: 'aspic', text: 'I don\'t know! Get to the train tunnel!' }, for: 2.2, do: [{ at: 0.5, look: 'aspic', sunk: 9 }, { at: 0.5, look: 'ynneth', sunk: 9 }, { at: 0.5, look: 'medulla2', sunk: 9 }, { at: 0.5, look: 'yuu2', sunk: 9 }, { fx: 'surf', v: 0.7 }] },
+        { say: { text: 'By the morning, Divesse was under water.' }, for: 3, do: [{ cam: [51, 7.8], zoom: 1 }, { go: 'aspic', to: [59, 12.4], in: 2.4 }, { go: 'ynneth', to: [60, 12.8], in: 2.4 }, { go: 'medulla2', to: [57, 12.4], in: 2.4 }, { go: 'yuu2', to: [56, 12.8], in: 2.4 }, { at: 0.8, smoke: true, in: 1.4 }, { music: 'gripair' }] },
+        { for: 0.5 },
+      ],
+    },
+
+    // Chapter 4. The bar was a barracks once, and it is a hole in the mud now.
+    brownhollow: {
+      name: 'If you smash it', place: 'Brown Hollow', map: 'brownhollow', heart: 'chapter 4', ago: 39, hour: 18, haze: 'black',
+      intro: 'Sergeant Borealis\'s Bar is the only place in Brown Hollow to get a decent drink. Pamplemouse, who\'s a knight, doesn\'t care for the music.',
+      music: 'hollow', amb: 'tavern', cam: [10.5, 7], set: { rows: hollow, air: 'mud' },
+      cast: {
+        philip: { npc: 'philip', at: [17, 6], dir: 0, look: { deep: null, hold: 'guitar' } }, barmaid: { npc: 'barmaid', at: [10, 4], dir: 0 }, pamplemouse: { ...old.pamplemouse, at: [8.4, 7.6], dir: 1 }, aspic: { ...old.aspic, at: [7, 7], dir: 1 }, yuu: { ...old.yuu, at: [4, 7], dir: 1 }, medulla: { ...old.medulla, at: [6.4, 10], dir: 1 }, ynneth: { ...old.ynneth, at: [3.6, 10.2], dir: 1 },
+        d1: { at: [14.8, 9.2], dir: 2, look: { size: 'm', skin: '#c08a70', hair: '#3a2430', top: '#7a5a3a', legs: '#3a2c38' } }, d2: { at: [17.2, 9.4], dir: 3, look: { size: 'd', skin: '#d8a888', hair: '#a8503a', top: '#5a6a4a', legs: '#3a3040', beard: '#a8503a' } }, d3: { at: [14.6, 11], dir: 3, look: { size: 'l', skin: '#b08068', hair: '#2c2028', top: '#6a4a5a', legs: '#3a3040', cut: 'bald' } },
+        aargh: { name: 'Aargh', voice: { pitch: 0.7, throat: 0.8 }, at: [10.5, 13], dir: 3, later: true, look: { size: 'xl', skin: '#a8705a', hair: '#3a2028', top: '#7a6a58', legs: '#4a3a38', cut: 'long' } }, thug: { at: [18.6, 7.6], dir: 2, later: true, look: { size: 'l', skin: '#c89078', hair: '#4a3a38', top: '#7e7890', legs: '#3a3448', hold: 'blunderbuss', deep: { hood: '#7e7890' } } },
+        ...Object.fromEntries([['p', 'pamplemouse', 44.6, 11], ['a', 'aspic', 46.4, 11.4], ['m', 'medulla', 47.8, 12], ['y', 'yuu', 49.4, 11.6], ['n', 'ynneth', 51, 11.2]].map(([k, who, x, y]) => [`${k}2`, { ...old[who], at: [48, 9.4], dir: 0, later: true, to: [x, y] }])), philip2: { npc: 'philip', at: [48, 9.4], dir: 0, later: true, look: { deep: { burned: true } } }, barmaid2: { npc: 'barmaid', at: [48, 9.4], dir: 0, later: true }, borealis: { npc: 'borealis', at: [48, 9.4], dir: 0, later: true },
+      },
+      beats: [
+        { for: 2, do: [{ fx: 'badlute' }, { at: 0.4, go: 'pamplemouse', to: [15.8, 6.4], in: 1.4 }, { at: 0.9, face: 'd3', dir: 1 }, ...[0.5, 0.9, 1.3, 1.7].map((t) => ({ at: t, fx: 'clunk', v: 0.5 }))] },
+        { for: 2, do: [{ cam: [15.4, 6.4], zoom: 2 }, { at: 0.4, fx: 'pluck' }, { at: 0.4, look: 'philip', hold: null }, { at: 0.4, throw: 'lute', from: [16.8, 5.6], to: [15.8, 5.2], up: 6, in: 1.6 }, { at: 0.9, face: 'philip', dir: 2 }, { at: 1.3, throw: 'drip', from: [16.8, 5.4], to: [16.7, 6.2], in: 0.4 }] },
+        { say: { who: 'barmaid', text: 'A round of beers for your whole crew, if you smash it.', part: 'A round of beers for your whole crew', heart: 'chapter 4' }, do: [{ cam: [11.4, 6], zoom: 1 }, { go: 'pamplemouse', to: [11.6, 6.4], in: 0.9 }, { throw: 'lute', from: [15.8, 5.2], to: [11.6, 5], in: 0.9 }, { at: 0.9, face: 'pamplemouse', dir: 3 }, { at: 0.9, throw: 'lute', from: [11.6, 5], to: [11.6, 5], in: 5 }, { at: 0.3, go: 'philip', to: [13, 6], in: 1.1 }] },
+        { for: 1.8, do: [{ cam: [11, 5.6], zoom: 2 }, { throw: 'lute', from: [11.6, 5], to: [11.2, 3.4], in: 0.4 }, { at: 0.45, throw: 'lute', from: [11.2, 3.4], to: [10.6, 4.8], in: 0.12 }, { at: 0.57, burst: 'wood', on: [10.6, 4.4], wide: 1.6, in: 1 }, { at: 0.57, fx: 'crackle' }, { at: 0.57, fx: 'pianobump' }, { at: 0.57, shake: 5 }, { at: 0.75, fx: 'badlute', pitch: 0.6, v: 0.5 }, ...['d1', 'd2', 'd3', 'aspic'].map((k, i) => ({ at: 0.7 + i * 0.06, lift: k, up: 7, in: 0.15 })), ...['d1', 'd2', 'd3', 'aspic'].map((k, i) => ({ at: 0.9 + i * 0.06, lift: k, up: 0, in: 0.15 })), { at: 0.8, look: 'philip', lie: 0, sunk: 0 }] },
+        { say: { who: 'barmaid', text: 'Round of beers!', heart: 'the table', mood: 'pleased' }, for: 1.7, do: [{ cam: [10.5, 6.6], zoom: 1 }, { fx: 'clink' }, { throw: 'cup', from: [9.4, 4.4], to: [7.2, 6.6], up: 12, in: 0.6 }, { at: 0.2, throw: 'cup', from: [10.4, 4.4], to: [6.6, 9.4], up: 14, in: 0.7 }, { at: 0.6, go: 'philip', to: [16.8, 6.4], in: 1 }] },
+        { say: { text: 'Upstairs, the Sergeant gave them a key. Then somebody else came in for it.' }, do: [{ dark: 0.5, in: 0.8 }, { at: 1.4, fx: 'door' }, { at: 1.5, enter: 'aargh' }, { at: 1.5, enter: 'thug' }, { at: 1.5, go: 'aargh', to: [10.2, 9.4], in: 1.4 }, { at: 1, go: 'pamplemouse', to: [13.4, 6.4], in: 1 }, { at: 1.2, go: 'aspic', to: [7.6, 8.2], in: 0.8 }, { at: 2, face: 'aspic', dir: 1 }, { at: 1.8, dark: 0.12, in: 1 }, { at: 1.6, music: 'fight' }] },
+        { say: { who: 'aargh', text: 'You have something I need. The key.', part: 'You have something I need', heart: 'chapter 4' }, do: [{ cam: [9, 8], zoom: 2 }, { go: 'aargh', to: [9.4, 8.6], in: 0.4 }, { at: 0.5, face: 'aargh', dir: 2 }] },
+        { say: { who: 'aspic', text: 'I could have the key. It\'s hard to say.', part: 'I could have the key', heart: 'the table' } },
+        { say: { who: 'aargh', text: 'Ah, fuck it.', heart: 'chapter 4', mood: 'cross' }, for: 1.5, do: [{ at: 0.4, throw: 'axe', from: [9.8, 8], to: [9.6, 6.4], in: 1.1 }] },
+        { for: 1.3, do: [{ cam: [9, 7.8], zoom: 1 }, { throw: 'axe', from: [9.6, 6.4], to: [8, 8], up: -4, in: 0.14 }, { at: 0.14, fx: 'chain' }, { at: 0.14, fx: 'hit' }, { at: 0.14, shake: 6 }, { at: 0.14, burst: 'sparkle', on: [7.8, 7.6], wide: 0.8, in: 0.5 }, { at: 0.15, go: 'aspic', to: [5.6, 7.6], up: 10, in: 0.35 }, { at: 0.5, look: 'aspic', lie: 2 }, { at: 0.5, fx: 'thud' }] },
+        { say: { who: 'yuu', text: 'We must expel them from the premises!', part: 'We must expel them from the premises', heart: 'the table', mood: 'cross' }, do: [{ face: 'yuu', dir: 1 }, { at: 0.3, fx: 'puff' }, ...[[4.6, 6.6], [8, 7], [11.4, 7.4], [14.8, 7.2]].map((on, i) => ({ at: 0.3 + i * 0.3, puff: 'white', on, size: 44, in: 3.4 })), { at: 1, look: 'aspic', lie: 0 }] },
+        { for: 2.4, do: [
+          { at: 0.1, go: 'pamplemouse', to: [17.2, 7.4], in: 0.6 }, { at: 0.7, fx: 'hammer' }, { at: 0.7, fx: 'hit' }, { at: 0.7, shake: 5 }, { at: 0.72, burst: 'blood', on: [18.2, 7], in: 0.7 }, { at: 0.75, look: 'thug', lie: 2, hold: null }, { at: 0.2, go: 'medulla', to: [8.4, 10.2], in: 0.8 }, { at: 1, look: 'medulla', lie: 1 }, { at: 1, fx: 'splash', v: 0.5 }, { at: 1, burst: 'splash', on: [8.6, 10.4], wide: 0.6, in: 0.5 },
+          { at: 1.2, fx: 'crackle' }, ...[[2, 4], [2, 5], [3, 3], [3, 5], [4, 3], [5, 3]].map((cell, i) => ({ at: 1.2 + i * 0.12, cell, as: tile('floor', 'o:blaze') })), { at: 1.3, light: [3.4, 4.4], size: 120, colour: '#a85020', till: 'out' }, { at: 1.4, dark: 0.35 }, { at: 1.3, go: 'yuu', to: [6, 7], in: 0.6 }, { at: 1.2, go: 'ynneth', to: [6.2, 10.4], in: 0.5 }, { at: 1.7, go: 'ynneth', to: [6.5, 9.2], in: 0.3 }, { at: 2, face: 'ynneth', dir: 1 },
+        ] },
+        { for: 1.9, do: [{ at: 0.2, shot: [7, 9], to: [9.4, 8.6] }, { at: 0.2, fx: 'boom', v: 0.7 }, { at: 0.55, shot: [7, 9], to: [9.4, 8.6] }, { at: 0.55, fx: 'boom', v: 0.7 }, { at: 0.6, burst: 'blood', on: [9.6, 8.2], wide: 1.4 }, { at: 0.6, go: 'aargh', to: [12.6, 9], up: 14, in: 0.45 }, { at: 0.65, look: 'aargh', lie: 2 }, { at: 1.05, fx: 'thud' }, { at: 1.05, shake: 4 }, { at: 1.1, look: 'medulla', lie: 0 }] },
+        { say: { who: 'aspic', text: 'The barrels are on fire! Everybody out!' }, for: 2.4, do: [
+          { cam: [11, 7], zoom: 1 }, { fx: 'crackle' }, ...[[12, 3], [14, 3], [13, 4], [15, 3], [16, 3], [17, 3], [6, 3], [7, 3], [18, 5]].map((cell, i) => ({ at: 0.1 + i * 0.12, cell, as: tile('floor', 'o:blaze') })), { at: 0.2, light: [14, 4.4], size: 130, colour: '#a85020', till: 'out' }, { at: 0.2, go: 'ynneth', to: [7.4, 9.6], in: 0.3 }, { at: 0.5, go: 'ynneth', to: [7.6, 10.8], in: 0.2 }, { at: 0.7, go: 'ynneth', to: [10, 11], in: 0.6 }, ...['aspic', 'medulla', 'yuu', 'd1', 'd2', 'philip', 'd3'].map((k, i) => ({ at: 0.3 + i * 0.12, go: k, to: [10 + (i % 2), 11], in: 1.1 })), { at: 0.6, go: 'pamplemouse', to: [11, 10], in: 1.1 }, { at: 0.1, go: 'barmaid', to: [7.8, 4.3], in: 0.4 }, { at: 0.5, go: 'barmaid', to: [8, 6.6], in: 0.4 }, { at: 0.9, go: 'barmaid', to: [10, 11], in: 0.9 },
+          ...[1.45, 1.6, 1.75, 1.9].map((t, i) => ({ at: t, exit: ['aspic', 'medulla', 'd1', 'yuu'][i] })),
+        ] },
+        { mark: 'out', for: 3, do: [
+          { cam: [48, 9] }, { dark: 0.3, in: 0.01 }, { light: [48, 7.6], size: 190, colour: '#b05a20', in: 30 }, { fx: 'crackle' }, { burst: 'fire', on: [48, 5.6], wide: 1.6, in: 1.4 }, ...['a', 'm', 'y', 'n', 'p'].flatMap((k, i) => [{ at: 0.05 + i * 0.14, enter: `${k}2` }, { at: 0.05 + i * 0.14, go: `${k}2`, to: [[46.4, 11.4], [47.8, 12.4], [49.4, 12], [51, 11.4], [44.6, 11.4]][i], in: 0.8 }]),
+          { at: 0.8, enter: 'barmaid2' }, { at: 0.8, go: 'barmaid2', to: [52.8, 11.8], in: 0.9 }, { at: 0.9, enter: 'borealis' }, { at: 0.9, go: 'borealis', to: [54.4, 11.2], in: 1 }, { at: 1, enter: 'philip2' }, { at: 1, go: 'philip2', to: [51.6, 13], in: 0.9 }, ...[1.1, 1.3, 1.5].map((t, i) => ({ at: t, throw: 'letter', from: [48, 5], to: [50 + i * 1.6, 9.8], up: 18, in: 0.7 })),
+          { at: 1.9, fx: 'boom' }, { at: 1.9, fx: 'rumble' }, { at: 1.9, shake: 7, in: 0.9 }, { at: 1.9, flash: '#ffb43c', in: 0.4 }, { at: 1.9, cell: [48, 8], as: tile('mud', 'o:burntshell') }, { at: 1.9, burst: 'fire', on: [48, 6], wide: 3, in: 1.1 }, { at: 1.95, burst: 'wood', on: [48, 6.4], wide: 3, in: 1 }, { at: 1.95, puff: 'black', on: [48, 6.6], size: 40, in: 1.6 }, ...['a2', 'm2', 'y2', 'n2', 'p2'].map((k) => ({ at: 2, face: k, dir: 3 })),
+        ] },
+        { say: { who: 'philip2', text: 'She said that you could smash the LUTE!', mood: 'cross' }, do: [{ cam: [50.4, 11.4], zoom: 2 }, { face: 'philip2', dir: 2 }, { throw: 'halflute', from: [51.2, 12.2], to: [51.2, 12.2], in: 9 }, { at: 0.8, face: 'n2', dir: 0 }, { at: 0.9, face: 'y2', dir: 0 }, { at: 1, burst: 'fire', on: [48, 6.6], wide: 1.6, in: 1.4 }] },
+        { for: 1.6, do: [{ cam: [49.4, 9.6], zoom: 1 }, { at: 0.1, face: 'philip2', dir: 0 }, { at: 0.3, fx: 'badlute', pitch: 0.7, v: 0.4 }, { at: 0.6, smoke: true, in: 0.9 }] },
+      ],
+    },
+
+    // Chapter 7. She only wanted to be a distraction. The people who worked there are nowhere near it.
+    outpost: {
+      name: 'Paperwork', place: 'Grip Mining Outpost', map: 'outpost', heart: 'chapter 7', ago: 37, hour: 11, haze: 'green',
+      intro: 'Aspic isn\'t really a Hound, but she does have the badge. She\'s going to bluff her way into a weapons factory, so that her friends can sneak in after her.',
+      music: 'hollow', amb: 'outpost', cam: [23, 26],
+      was: Object.fromEntries(['stain', 'splash', 'smear', 'trail', 'hands', 'stamped', 'bones', 'outsign', 'deadlamp'].map((k) => [tile('soot', k), k === 'deadlamp' ? tile('soot', 'reedlamp') : tile('soot')])),
+      put: { '29,24': tile('soot', 'o:spirebarrels'), '30,25': tile('soot', 'o:spirebarrels'), '31,24': tile('soot', 'o:spirebarrels'), '29,21': tile('soot', 'o:rustshack'), '37,24': tile('soot', 'o:rustshack') },
+      cast: {
+        aspic: { ...old.aspic, at: [23, 31], dir: 3 }, tully: { npc: 'tully', at: [22, 28], dir: 0 }, other: { name: 'Another guard', voice: { pitch: 0.75, throat: 0.5 }, at: [24.2, 28], dir: 0, look: { ...guard, skin: '#b08068', beard: '#3a2a28' } },
+        cart: { art: 'meatcart', at: [23, 31.6], later: true }, yuu: { ...old.yuu, at: [23, 31.7], dir: 3, up: 15, later: true }, bobby: { at: [23, 31.9], dir: 3, later: true, look: bob('#d8a888', '#8a7a68') }, g3: { at: [27.6, 21], dir: 0, look: guard },
+        aspic2: { ...old.aspic, at: [35.6, 28], dir: 2, later: true, look: { ...old.aspic.look, hold: 'blunderbuss' } },
+      },
+      beats: [
+        { say: { who: 'tully', text: 'State your business.', part: 'State your business', heart: 'chapter 7' }, for: 1.9, do: [{ go: 'aspic', to: [23, 29.4], in: 1.1 }] },
+        { say: { who: 'aspic', text: 'Business for Mr. Bay.', part: 'Business for Mr. Bay', heart: 'chapter 7' }, for: 1.8, do: [{ cam: [23, 28], zoom: 2 }] },
+        { say: { who: 'tully', text: 'Well, I can\'t let you in without any paperwork.', part: 'I can\'t let you in without any paperwork', heart: 'the table' } },
+        { say: { who: 'aspic', text: 'I have so much paperwork.', heart: 'the table', mood: 'pleased' }, for: 2.1, do: [{ at: 0.4, throw: 'letter', from: [23, 28.8], to: [22.4, 27.6], up: 8, in: 0.4 }, { at: 0.4, fx: 'paper' }, { at: 0.8, throw: 'letter', from: [22.4, 27.6], to: [22.4, 27.6], till: 'crying' }] },
+        { say: { who: 'aspic', text: 'Can you read?', heart: 'the table' }, for: 1.6 },
+        { say: { who: 'tully', text: 'Of course I can read! ... What does this say?', part: 'Of course I can read', heart: 'the table' }, do: [{ at: 1.5, face: 'tully', dir: 1 }, { at: 1.7, face: 'other', dir: 2 }] },
+        { say: { who: 'other', text: 'All looks in order. Don\'t dawdle.', part: 'All looks in order', heart: 'chapter 7' } },
+        { say: { who: 'aspic', text: 'You\'re working really hard. I hope you get to learn how to read someday.', part: 'I hope you get to learn how to read someday', heart: 'the table' }, do: [{ face: 'tully', dir: 0 }, { face: 'other', dir: 0 }] },
+        { mark: 'crying', say: { who: 'tully', text: 'No one\'s ever said that to me before.', heart: 'the table' }, do: [{ throw: 'letter', from: [22.4, 28.4], to: [22.4, 28.4], in: 10 }, { at: 1, throw: 'drip', from: [22, 27.2], to: [22, 28], in: 0.5 }, { at: 1.8, throw: 'drip', from: [22, 27.2], to: [22, 28], in: 0.5 }] },
+        { say: { who: 'tully', text: 'Bugger off.', part: 'Bugger off', heart: 'chapter 7' }, for: 1.7, do: [{ at: 0.3, face: 'tully', dir: 2 }, { at: 0.8, go: 'aspic', to: [23, 27], in: 0.5 }] },
+        { for: 2.7, do: [{ cam: [23, 26], zoom: 1 }, { go: 'aspic', to: [23, 22.4], in: 1 }, { at: 1, go: 'aspic', to: [20, 20.6], in: 0.7 }, { at: 1.7, exit: 'aspic' }, { at: 0.7, enter: 'cart' }, { at: 0.7, enter: 'yuu' }, { at: 0.7, enter: 'bobby' }, { at: 0.7, go: 'cart', to: [23, 24.4], in: 2 }, { at: 0.7, go: 'yuu', to: [23, 24.5], in: 2 }, { at: 0.7, go: 'bobby', to: [23, 25.5], in: 1.9 }, { at: 0.9, face: 'other', dir: 1 }, ...[0.8, 1.2, 1.6, 2, 2.4].map((t) => ({ at: t, fx: 'squelch', v: 0.6 }))] },
+        { for: 1.8, do: [{ cam: [31.6, 25.4], zoom: 1 }, { enter: 'aspic2' }, { go: 'aspic2', to: [34, 28], in: 0.9 }, { at: 0.9, face: 'aspic2', dir: 2 }, { at: 1.3, fx: 'clack' }] },
+        { for: 2.8, do: [
+          { shot: [33.6, 28], to: [31, 25] }, { fx: 'boom', v: 0.6 }, { at: 0.1, go: 'aspic2', to: [36.4, 28], up: 10, in: 0.4 }, { at: 0.5, look: 'aspic2', lie: 2 },
+          ...[0.15, 0.5, 0.85].flatMap((t, i) => { const [x, y] = [[31, 24], [30, 25], [29, 24]][i]; return [{ at: t, fx: 'boom' }, { at: t, flash: '#a6e650', in: 0.4 }, { at: t, ring: [x, y], ink: 'green', size: 200 }, { at: t, burst: 'fire', on: [x, y], wide: 2.4, in: 1.2 }, { at: t, puff: 'green', on: [x, y - 0.6], size: 46, in: 2 }, { at: t, cell: [x, y], as: tile('soot') }, { at: t, shake: 8, in: 0.7 }]; }),
+          { at: 0.9, cell: [29, 21], as: tile('soot', 'o:spoil') }, { at: 0.95, burst: 'wood', on: [29, 20.4], wide: 2.6, in: 1.2 }, { at: 0.95, exit: 'g3' }, { at: 0.95, burst: 'blood', on: [27.6, 20.6], wide: 1.2, in: 0.9 }, { at: 1.1, cell: [37, 24], as: tile('soot', 'o:spoil') }, { at: 1.1, burst: 'wood', on: [37, 23.4], wide: 2.4, in: 1.2 }, { at: 1.1, puff: 'black', on: [33, 23], size: 60, in: 1.7 }, { at: 1.4, fx: 'townbell', v: 0.6 }, { at: 1.8, look: 'aspic2', lie: 0 },
+        ] },
+        { say: { who: 'aspic2', text: 'You\'re welcome, guys.', heart: 'the table', mood: 'pleased' }, for: 2, do: [{ cam: [36, 27.4], zoom: 2 }, { face: 'aspic2', dir: 0 }, { at: 0.9, fx: 'townbell', v: 0.5 }] },
+        { say: { text: 'The guard was fine. He still had her paperwork. It was upside down.' }, do: [{ cam: [22.6, 27.4], zoom: 2 }, { exit: 'cart' }, { exit: 'yuu' }, { exit: 'bobby' }, { throw: 'letter', from: [22.4, 28.4], to: [22.4, 28.4], in: 9 }, { face: 'tully', dir: 0 }, { face: 'other', dir: 3 }] },
+        { for: 2.3, do: [{ smoke: true, in: 0.7 }, { at: 1, now: true }] },
+      ],
+    },
+
+    // Chapter 9. Nobody touches the lamp. The signature on the telegram isn't read out.
+    grip: {
+      name: 'How magic works', place: 'Grip Station', map: 'grip', heart: 'chapter 9', ago: 37, hour: 15, haze: 'white',
+      intro: 'There\'s a safe in a dead man\'s study, and there\'s a spell on it. Pamplemouse knew the man. He\'s cried until his armour has rusted solid.',
+      music: 'gripair', amb: 'grip', cam: [11, 8.6], set: { rows: study, air: 'grip' },
+      cast: {
+        lamp: { art: 'gaslamp', at: [11, 9.4], up: 50 }, dead: { at: [14.6, 6.5], look: { size: 'm', skin: '#b8b0a8', hair: '#d8ccA0'.toLowerCase(), beard: '#d8cca0', top: '#5a4a8a', legs: '#3a3058', robe: true, lie: 2 } },
+        aspic: { ...old.aspic, at: [8.6, 7.4], dir: 1 }, ynneth: { ...old.ynneth, at: [8, 9.4], dir: 1 }, medulla: { ...old.medulla, at: [13.4, 9.8], dir: 2 }, yuu: { ...old.yuu, at: [11, 11.6], dir: 0 }, pamplemouse: { ...old.pamplemouse, at: [15.4, 11.6], dir: 0, look: { ...old.pamplemouse.look, lie: 1, top: '#a8643c' } },
+        ghost: { ...old.yuu, at: [12.8, 9.6], up: 40, pale: 0.72, later: true, dir: 0 },
+      },
+      beats: [
+        { say: { who: 'aspic', text: 'If the safe\'s attached to the lamp, can we fuck up the lamp?', part: 'attached to the lamp, can we fuck up the lamp', heart: 'chapter 9' }, do: [{ dark: 0.2 }, { light: [11, 6.4], size: 150, colour: '#a87830', till: 'fall' }, { at: 0.4, face: 'aspic', dir: 3 }, { at: 1.4, face: 'aspic', dir: 1 }] },
+        { say: { who: 'aspic', text: 'I don\'t know how magic works. I\'m just a cop.', part: 'I don\'t know how magic works. I\'m just a cop', heart: 'the table' }, do: [{ cam: [10, 8.4], zoom: 2 }] },
+        { for: 1.8, do: [{ cam: [11, 8.4], zoom: 1 }, { at: 0.1, look: 'yuu', pale: 1, skin: '#b8b0b8' }, { at: 0.2, fx: 'shimmer' }, { at: 0.2, turn: 'ghost', by: 180, in: 0.01 }, { at: 0.3, enter: 'ghost' }, { at: 0.3, burst: 'sparkle', on: [12.8, 7], in: 1.2 }, { at: 0.2, light: [12.8, 7.4], size: 60, colour: '#8aa8e8', till: 'fall' }, { at: 0.8, face: 'medulla', dir: 3 }, { at: 0.8, face: 'aspic', dir: 3 }, { at: 0.9, face: 'ynneth', dir: 3 }] },
+        { say: { who: 'medulla', text: 'There\'s some religiously magical shit going on up there.', part: 'religiously magical shit', heart: 'the table' } },
+        { say: { who: 'ghost', text: 'I got this, guys.', heart: 'the table', mood: 'pleased' }, for: 2.4, do: [{ cam: [11.8, 7.4], zoom: 2 }, { at: 0.7, rune: [11, 8.2], in: 2.4 }, { at: 0.6, fx: 'sigil' }] },
+        { for: 1.7, do: [{ cam: [11, 8.6], zoom: 1 }, { light: [11, 6], size: 170, colour: '#7a3ac0', in: 1.7 }, { ring: [11, 6.4], ink: 'violet', size: 150, in: 1.4 }, { fx: 'rumble' }, { shake: 3, in: 1.7 }, { at: 0.2, go: 'lamp', to: [11.3, 9.4], in: 0.3 }, { at: 0.5, go: 'lamp', to: [10.7, 9.4], in: 0.3 }, { at: 0.8, go: 'lamp', to: [11.2, 9.4], in: 0.3 }, { at: 1.1, go: 'lamp', to: [11, 9.4], in: 0.2 }, { at: 1.2, exit: 'ghost' }, { at: 1.2, look: 'yuu', skin: '#ecd8cc' }] },
+        { mark: 'fall', for: 1.5, do: [{ lift: 'lamp', up: 0, in: 0.2 }, { at: 0.2, exit: 'lamp' }, { at: 0.2, fx: 'boom' }, { at: 0.2, fx: 'crystalfall' }, { at: 0.2, shake: 7 }, { at: 0.2, burst: 'glass', on: [11, 9], wide: 2, in: 1 }, { at: 0.2, burst: 'fire', on: [11, 9.2], wide: 1.2, in: 1 }, { at: 0.2, flash: '#c49af6', in: 0.5 }, { at: 0.25, cell: [11, 9], as: tile('carpet', 'o:blaze') }, { at: 0.5, cell: [12, 8], as: tile('carpet', 'o:blaze') }, { at: 0.8, cell: [12, 7], as: tile('carpet', 'o:blaze') }, { at: 0.2, light: [11.4, 8.4], size: 130, colour: '#a85020', in: 30 }, { at: 0.2, dark: 0.45, in: 0.2 }, { at: 0.25, go: 'aspic', to: [7.6, 7.4], up: 6, in: 0.3 }, { at: 0.6, face: 'aspic', dir: 1 }, { at: 0.25, go: 'medulla', to: [14, 10], up: 5, in: 0.25 }, { at: 0.5, face: 'medulla', dir: 2 }] },
+        { say: { who: 'ynneth', text: 'I knew it.', heart: 'the table' }, for: 1.8 },
+        { say: { who: 'aspic', text: 'Time to go!', heart: 'chapter 9' }, for: 2.2, do: [{ cam: [9, 7.6], zoom: 2 }, { go: 'aspic', to: [7.4, 6.4], in: 0.3 }, { at: 0.3, face: 'aspic', dir: 3 }, { at: 0.5, fx: 'clunk' }, { at: 0.7, fx: 'clunk' }, { at: 0.8, cell: [7, 5], as: tile('gripfloor', 'o:safeopen') }, { at: 0.8, fx: 'creak' }, ...[1, 1.2, 1.4, 1.6].map((t, i) => ({ at: t, throw: i % 2 ? 'book' : 'letter', from: [7, 5], to: [7.8, 6.2], up: 10, in: 0.35 }))] },
+        { for: 1.9, do: [{ cam: [11, 8.6], zoom: 1 }, { music: 'none' }, { at: 0.2, fx: 'gripnote4' }, { at: 0.4, dark: 0.1 }, { at: 0.4, light: [11, 4], size: 230, colour: '#7a4ac0', in: 6 }, { at: 0.9, fx: 'gripnote4' }, ...['aspic', 'ynneth', 'medulla', 'yuu'].map((k, i) => ({ at: 0.5 + i * 0.1, face: k, dir: 3 })), { at: 1.5, fx: 'gripnote4' }] },
+        { say: { who: 'medulla', text: 'Wake the fuck up! We have to go. You can be like this later.', part: 'We have to go. You can be like this later', heart: 'the table', mood: 'cross' }, do: [{ cam: [14.4, 10.2], zoom: 2 }, { go: 'medulla', to: [14.2, 11.4], in: 0.4 }, { at: 0.5, face: 'medulla', dir: 1 }, { fx: 'gripnote4' }, { at: 1.6, fx: 'gripnote3' }] },
+        { say: { who: 'pamplemouse', text: 'Just leave me to my sorrow.', heart: 'the table' }, for: 2.2, do: [{ at: 1.6, throw: 'drip', from: [14.6, 10.6], to: [15.2, 11.4], up: 4, in: 0.3 }, { at: 1.9, fx: 'squelch' }, { at: 1.9, burst: 'sparkle', on: [15.4, 11.2], wide: 0.6, in: 0.6 }] },
+        { for: 1.7, do: [{ cam: [11, 9], zoom: 1 }, { music: 'fight' }, { look: 'pamplemouse', lie: 0, top: '#a08a68' }, { fx: 'crystalfall' }, { shake: 6, in: 1.7 }, ...[[9, 9.4], [14, 7.4], [6.6, 11], [16.6, 9.6], [11.6, 12]].flatMap(([x, y], i) => [{ at: 0.1 + i * 0.26, throw: 'shard', from: [x + 0.4, -1], to: [x, y], in: 0.25 }, { at: 0.35 + i * 0.26, burst: 'glass', on: [x, y], wide: 1.2, in: 0.7 }, { at: 0.35 + i * 0.26, fx: 'boom', v: 0.5 }]), ...['aspic', 'ynneth', 'medulla', 'pamplemouse', 'yuu'].map((k, i) => ({ at: 0.4 + i * 0.08, go: k, to: [7 + i * 1.9, 13], in: 1.1 }))] },
+        { say: { who: 'aspic', text: 'We\'re just leaving a trail of fucking destruction everywhere we go.', heart: 'the table' }, do: [{ at: 0.1, smoke: true, in: 0.8 }, { at: 0.3, fx: 'rumble' }, { at: 0.3, shake: 6, in: 1.4 }, { at: 1.2, fx: 'crystalfall' }] },
+        { for: 0.8 },
+      ],
+    },
+
+    // Chapter 11. At the table it was a farce with one cold minute in it.
+    stepwell: {
+      name: 'I do', place: 'Stepwell', map: 'stepwell', heart: 'chapter 11', ago: 36, hour: 17, haze: 'black',
+      intro: 'To get out of Stepwell alive, somebody had to win the Drowned Queen\'s game. Aspic\'s won it. She\'s lost her trousers, and nobody\'s said what the prize is.',
+      music: 'stepwell', amb: 'stepwell', cam: [21, 11],
+      was: Object.fromEntries(['ratbones', 'stain', 'splash', 'bones', 'drowner'].map((k) => [tile('stepstone', k), tile('stepstone')])), put: { '18,10': tile('stepstone', 'o:rubychest') },
+      cast: {
+        aspic: { ...old.aspic, at: [19.4, 11.4], dir: 1, look: { ...old.aspic.look, legs: '#c8a088' } }, queen: { name: 'The Drowned Queen', voice: { pitch: 0.95, pace: 0.72, breath: 1.3 }, at: [21, 9.6], dir: 0, look: { size: 'xl', skin: '#e4ecfa', hair: '#2f62b0', top: '#1f4488', legs: '#142c5c', robe: true, dress: true, ears: true, cut: 'long', deep: { crown: true } } },
+        priest: { name: 'Vassal', voice: { pitch: 1.25, throat: 0.7 }, at: [21, 10.4], dir: 0, later: true, look: bone('#f0e4cc', '#2c2438', { tallhat: '#7a3a4a' }) },
+        medulla: { ...drowned.medulla, at: [16.6, 9.8], dir: 1 }, yuu: { ...drowned.yuu, at: [15.4, 10.6], dir: 1 }, ynneth: { ...drowned.ynneth, at: [25.4, 9.8], dir: 2 }, pamplemouse: { ...drowned.pamplemouse, at: [26.6, 10.4], dir: 2 }, tevin: { ...old.tevin, at: [27.6, 9.6], dir: 2 },
+        ...Object.fromEntries([[14.2, 11.8, '#f0e4cc', '#4a6a7a'], [15.8, 12, '#e8dcd0', '#7a4a5a'], [12, 12, '#ece4d8', '#5a7a5a'], [26, 11.9, '#f4ecd8', '#7a6a4a'], [27.6, 12, '#e8dcd0', '#4a5a7a'], [30, 11.8, '#f0e4cc', '#6a4a6a']].map(([x, y, skin, top], i) => [`v${i}`, { at: [x, y], dir: x < 21 ? 1 : 2, look: { ...bone(skin, top), size: 'msdmtm'[i] } }])),
+      },
+      beats: [
+        { say: { who: 'queen', text: 'Sufficient.', part: 'Sufficient', heart: 'chapter 11' }, for: 2.4, do: [...[0, 0.6, 1.2].map((t) => ({ at: t, fx: 'clack', pitch: 0.7 })), { at: 0.2, go: 'queen', to: [21, 10.6], in: 1.4 }] },
+        { say: { who: 'queen', text: 'I do not need a warrior. I do not need a diplomat. I need a Consort.', heart: 'chapter 11' }, do: [{ cam: [20.6, 10.4], zoom: 2 }, { go: 'queen', to: [22, 11.4], in: 0.8 }, { at: 0.9, face: 'queen', dir: 2 }] },
+        { say: { who: 'aspic', text: 'There\'s other ones here that would be so much more into this.', part: 'would be so much more into this', heart: 'the table' }, do: [{ at: 0.6, face: 'aspic', dir: 0 }, { at: 1.3, cam: [22.4, 10.4], zoom: 1, in: 0.4 }, { at: 1.7, lift: 'ynneth', up: 7, in: 0.15 }, { at: 1.9, lift: 'ynneth', up: 0, in: 0.15 }, { at: 2.2, lift: 'ynneth', up: 7, in: 0.15 }, { at: 2.4, lift: 'ynneth', up: 0, in: 0.15 }] },
+        { say: { who: 'priest', text: 'We are gathered to witness!', part: 'We are gathered to witness', heart: 'the table' }, for: 2.1, do: [{ enter: 'priest' }, { cam: [20.8, 10.6], zoom: 2 }, { fx: 'crabclack' }, { burst: 'splash', on: [21, 10.4], wide: 0.6, in: 0.6 }, { face: 'aspic', dir: 1 }] },
+        { say: { who: 'aspic', text: 'If I say yes, do we live?', heart: 'chapter 11' }, for: 2.4, do: [{ face: 'aspic', dir: 2 }, { at: 1.1, face: 'aspic', dir: 1 }] },
+        { say: { who: 'queen', text: 'You will live. And you will be mine.', heart: 'chapter 11' }, for: 2.8, do: [{ music: 'gripair' }, { at: 0.2, dark: 0.35 }, { light: 'queen', size: 130, colour: '#2a5a90', till: 'kiss' }] },
+        { say: { who: 'priest', text: 'Say I do.', heart: 'the table' }, for: 1.7, do: [{ cam: [21, 11], zoom: 1 }, { at: 0.2, face: 'priest', dir: 2 }, ...[0, 1, 2, 3, 4, 5].flatMap((i) => [0, 0.3, 0.6].flatMap((t) => [{ at: t + i * 0.04, lift: `v${i}`, up: 3, in: 0.08 }, { at: t + 0.15 + i * 0.04, lift: `v${i}`, up: 0, in: 0.08 }])), ...[0, 0.3, 0.6, 0.9].map((t) => ({ at: t, fx: 'crabclack', v: 0.8 }))] },
+        { say: { who: 'aspic', text: 'Um, yeah. I do.', part: 'I do', heart: 'chapter 11' }, for: 2, do: [{ cam: [20.8, 10.8], zoom: 2 }] },
+        { mark: 'kiss', for: 2.6, do: [{ music: 'none' }, { exit: 'priest' }, { go: 'queen', to: [20.5, 11.4], in: 0.7 }, { at: 0.6, fx: 'heartbell', pitch: 0.4 }, { at: 0.5, dark: 0.85, in: 0.9 }, { at: 0.4, light: [20, 11.2], size: 90, colour: '#2a7a98', in: 2.2 }, { at: 0.9, look: 'aspic', skin: '#a8b8c4', hair: '#b4ccec' }, ...[0.9, 1.2, 1.5, 1.8].map((t, i) => ({ at: t, burst: 'splash', on: [19.4 + (i % 2) * 0.4, 11], wide: 0.4, in: 0.7 })), { at: 1.7, fx: 'heartbell', pitch: 0.4 }] },
+        { for: 3.4, do: [{ cam: [21, 16.4], zoom: 1, in: 1.4 }, { at: 0.2, fx: 'bubble' }, { at: 0.6, throw: 'eye', from: [21, 17], to: [21, 17], in: 2.8 }, { at: 1.1, fx: 'rumble', pitch: 0.6 }, { at: 0.6, light: [21, 17], size: 130, colour: '#1a6a70', in: 2.8 }, { at: 1.6, fx: 'heartbell', pitch: 0.3 }] },
+        { say: { who: 'queen', text: 'You are free to leave with your companions.', heart: 'the table' }, do: [{ cam: [21, 11], zoom: 1 }, { dark: 0, in: 0.6 }, { music: 'stepwell' }, { go: 'queen', to: [21.6, 10.6], in: 0.8 }, { at: 0.9, face: 'queen', dir: 2 }, { at: 0.5, face: 'aspic', dir: 0 }, { at: 0.6, burst: 'splash', on: [19.4, 11.6], wide: 0.4, in: 0.6 }] },
+        { say: { who: 'aspic', text: 'So I\'m married to somebody who lives in a well.', part: 'married to somebody who lives in a well', heart: 'the table' }, do: [{ cam: [19.4, 10.8], zoom: 2 }, ...[0.3, 0.9, 1.5, 2.1].flatMap((t) => [{ at: t, fx: 'drip' }, { at: t, throw: 'drip', from: [19.8, 11.2], to: [19.8, 12], in: 0.4 }])] },
+        { for: 2.3, do: [{ cam: [21, 11], zoom: 1 }, { smoke: true, in: 0.7 }, { at: 1, now: true }] },
+      ],
+    },
+
+    // Chapter 13, when they came back. The people at the gate had done nothing wrong either.
+    blacksands: {
+      name: 'Very strange', place: 'The black sands', map: 'blacksands', heart: 'chapter 13', ago: 34, hour: 16, haze: 'black',
+      intro: 'The Queen\'s flood is coming. The temple is the last dry place, and its gate is shut. The party have what could save it, but they don\'t look like themselves any more.',
+      music: 'moonbeneath', amb: 'sands', cam: [20.4, 14.6],
+      was: Object.fromEntries([...['shrouds', 'drowner', 'stain', 'splash', 'smear', 'trail', 'graves', 'footlook'].flatMap((k) => ['blacksand', 'moonpave'].map((g) => [tile(g, k), tile(g)])), [tile('blacksand', 'easel'), tile('blacksand')], [tile('blacksand', 'stove'), tile('blacksand', 'campfire')]]),
+      put: Object.fromEntries([19, 20, 21].map((x) => [`${x},7`, tile('moonpave', 'o:sewergate')])),
+      cast: {
+        ynneth: { ...drowned.ynneth, at: [18.6, 15], dir: 1 }, aspic: { ...drowned.aspic, at: [17.4, 15.4], dir: 1 }, yuu: { ...drowned.yuu, at: [20.4, 14.6], dir: 1 }, medulla: { ...drowned.medulla, at: [23.2, 15], dir: 2 }, pamplemouse: { ...drowned.pamplemouse, at: [21.8, 15.2], dir: 2 }, tevin: { ...old.tevin, at: [18, 16.4], dir: 1 },
+        babbi: { name: 'Babbi Bob', voice: { pitch: 1.5, pace: 1.1 }, at: [20.4, 16], dir: 3, look: { ...bob('#e0b090', '#a89a88', '#a8683a'), size: 's' } }, bobs: { name: 'The Bobs', voice: { pitch: 0.8, throat: 0.5 }, at: [19.4, 16.8], dir: 3, look: bob('#c89078', '#8a7a88') },
+        b2: { at: [20.6, 17.2], dir: 3, look: bob('#d8a888', '#7a8088', '#5a3a30') }, b3: { at: [21.8, 16.8], dir: 3, look: bone('#ece4d8', '#8a8090', { hood: '#8a8090' }) }, b4: { at: [22.8, 17.2], dir: 3, look: bone('#e8dcd0', '#7a7080', { hood: '#7a7080' }) },
+        arielle: { name: 'Sister Arielle', voice: { pitch: 1.35, pace: 1.1, throat: 0.4 }, at: [19.4, 7.2], dir: 0, up: 60, look: { size: 't', skin: '#d8b0a0', hair: '#f0ecf4', top: '#c8d0e8', legs: '#8a94b8', robe: true, cut: 'bun', deep: { moon: true } } }, whyspers: { npc: 'whyspers', at: [20.8, 7.2], dir: 2, up: 60 },
+        ...Object.fromEntries([[16.6, 10, 'm'], [17.6, 9.4, 's'], [18.8, 9, 'm'], [19.8, 8.8, 'd'], [20.8, 9.2, 'm'], [21.4, 10.2, 'l'], [22.8, 9.4, 'm'], [23.8, 10, 's'], [19.2, 10.4, 'm'], [20.3, 10.6, 'l'], [24.8, 9.2, 'm'], [17.2, 11.8, 'd'], [21, 11.8, 'm'], [23.2, 11.6, 'm']].map(([x, y, size], i) => [`r${i}`, { at: [x, y], dir: 3, look: { size, skin: ['#e0b090', '#a87858', '#c89078', '#d8a888'][i % 4], hair: ['#3a2430', '#8a5a3a', '#c8c0c0', '#5a3a30', '#a8503a'][i % 5], top: ['#7a6a68', '#5a6a5a', '#8a5a4a', '#5a5a7a', '#8a7a5a', '#6a4a5a'][i % 6], legs: '#3a3040', cut: i % 2 ? 'long' : 'short', dress: i % 4 === 1, robe: i % 5 === 3 } }])),
+      },
+      beats: [
+        { say: { who: 'ynneth', text: 'Which one of us looks the least fucked up?', heart: 'chapter 13' }, do: [{ at: 0.2, fx: 'rumble', v: 0.4 }, { at: 1.4, cam: [20.4, 14.8], zoom: 2, in: 0.5 }] },
+        { say: { who: 'pamplemouse', text: 'I suppose that would be me, but I can\'t see.', part: 'I suppose that would be me', heart: 'chapter 13' }, do: [{ face: 'yuu', dir: 0 }] },
+        { say: { who: 'medulla', text: 'You\'re wearing a loincloth.', part: 'You\'re wearing a loincloth', heart: 'chapter 13' }, for: 2 },
+        { say: { who: 'pamplemouse', text: 'I don\'t look fucked up. I just look very strange.', heart: 'chapter 13' }, do: [{ face: 'pamplemouse', dir: 1 }] },
+        { say: { who: 'pamplemouse', text: 'Very well.', heart: 'chapter 13' }, for: 2, do: [{ cam: [21.6, 14], zoom: 1 }, { at: 0.5, go: 'pamplemouse', to: [27, 15.8], in: 1.5 }, { at: 1.2, face: 'medulla', dir: 1 }] },
+        { say: { who: 'medulla', text: 'You\'re blind. Fuck.', heart: 'chapter 13', mood: 'cross' }, for: 2, do: [{ go: 'medulla', to: [26, 15.4], in: 0.7 }, { at: 0.8, go: 'pamplemouse', to: [23.6, 15.4], in: 1 }, { at: 0.8, go: 'medulla', to: [22.6, 15.2], in: 1 }] },
+        { for: 2.1, do: [{ cam: [20.4, 11.6], zoom: 1, in: 0.6 }, { go: 'yuu', to: [20.4, 15], in: 0.3 }, { throw: 'stone', from: [20.4, 14.4], to: [20.4, 15.2], in: 0.3 }, { at: 0.3, go: 'babbi', to: [21.2, 14], in: 0.5 }, { at: 0.8, go: 'babbi', to: [19.6, 13], in: 0.6 }, { at: 1.4, go: 'babbi', to: [20.4, 12.6], in: 0.5 }, { at: 0.3, throw: 'stone', from: [20.4, 15], to: [21.2, 13], in: 0.5 }, { at: 0.8, throw: 'stone', from: [21.2, 13], to: [19.6, 12], in: 0.6 }, { at: 1.4, throw: 'stone', from: [19.6, 12], to: [20.4, 11.6], in: 0.5 }, { at: 1.9, throw: 'stone', from: [20.4, 11.6], to: [20.4, 11], till: 'lane' }, { at: 1.9, light: [20.4, 11.6], size: 70, colour: '#6a88c0', till: 'lane' }] },
+        { say: { who: 'babbi', text: 'BEHOLD! THE GLORY OF THE PROTHET YUU HAI!', heart: 'chapter 13', mood: 'pleased' }, do: [{ fx: 'shimmer' }, { burst: 'sparkle', on: [20.4, 11.2], in: 1.6 }, { at: 0.6, face: 'r12', dir: 0 }, { at: 0.7, face: 'r9', dir: 0 }, { at: 0.8, face: 'r13', dir: 2 }] },
+        { say: { who: 'bobs', text: 'PRAISE BE!', heart: 'chapter 13' }, for: 1.6, do: [{ cam: [20.4, 13.4], zoom: 1 }, ...['bobs', 'b2', 'b3', 'b4'].flatMap((k, i) => [{ at: 0.1 + i * 0.05, lift: k, up: 7, in: 0.15 }, { at: 0.35 + i * 0.05, lift: k, up: 0, in: 0.15 }])] },
+        { say: { who: 'arielle', text: 'THEY HAVE THE WARDING RUNES! OPEN THE GATES!', part: 'THEY HAVE THE WARDING RUNES', heart: 'chapter 13' }, do: [{ cam: [20.2, 3.7], zoom: 2 }, { at: 0.8, face: 'arielle', dir: 1 }, ...[1.2, 1.4, 1.6, 1.8, 2, 2.2].map((t, i) => ({ at: t, go: 'whyspers', to: [20.8 + (i % 2 ? 0 : 0.35), 7.2], in: 0.18 }))] },
+        { say: { who: 'whyspers', text: 'Alright, open the gate. But only them. Don\'t let anyone else in.', heart: 'chapter 13' }, do: [{ face: 'whyspers', dir: 0 }] },
+        { mark: 'lane', for: 3.6, do: [
+          { cam: [20.4, 11], zoom: 1 }, { fx: 'chain' }, { fx: 'creak' }, ...[19, 20, 21].map((x) => ({ at: 0.4, cell: [x, 7], as: tile('moonpave') })), ...[[16, 10.4], [16.6, 9.2], [17.4, 9.4], [17.8, 8.8], [23.4, 9], [23.8, 10.6], [24, 9.2], [24.8, 10.2], [17, 10.2], [23.4, 10.1], [25.6, 9.2], [16.4, 12], [24.4, 11.8], [25, 11.4]].map((to, i) => ({ at: 0.3 + (i % 5) * 0.08, go: `r${i}`, to, in: 0.7 })), ...Array.from({ length: 14 }, (_, i) => ({ at: 1.2, face: `r${i}`, dir: [0, 1, 1, 1, 2, 2, 2, 2, 1, 2, 2, 1, 2, 2][i] })),
+          ...['babbi', 'yuu', 'pamplemouse', 'medulla', 'ynneth', 'aspic', 'tevin', 'bobs', 'b2', 'b3', 'b4'].flatMap((k, i) => [{ at: 0.7 + i * 0.13, go: k, to: [20 + (i % 2) * 0.8, 11], in: 0.6 }, { at: 1.3 + i * 0.13, go: k, to: [20 + (i % 2) * 0.8, 5], in: 0.95 }, { at: 2.25 + i * 0.13, exit: k }]),
+        ] },
+        { for: 1.3 },
+        { for: 2.6, do: [{ music: 'fight' }, { fx: 'rumble' }, { shake: 4, in: 2.4 }, ...Array.from({ length: 14 }, (_, i) => { const t = ((i * 7) % 14) * 0.06, x = [16, 16.6, 17.4, 17.8, 23.4, 23.8, 24, 24.8, 17, 23.4, 25.6, 16.4, 24.4, 25][i] < 20 ? 17.4 : 23.2; return [{ at: t, go: `r${i}`, to: [x, 9.8], in: 0.35 }, { at: t + 0.35, go: `r${i}`, to: [19.3 + (i % 3) * 0.8, 9.8], in: 0.4 }, { at: t + 0.75, go: `r${i}`, to: [19.3 + (i % 3) * 0.8, 5], in: 0.75 }]; }).flat(), ...[0.7, 1.1, 1.5].flatMap((t, i) => [{ at: t, shot: [18.6 + i * 1.8, 4], to: [16 + i * 4, 10] }, { at: t, fx: 'boom', v: 0.6 }, { at: t + 0.15, burst: 'sand', on: [16 + i * 4, 10], wide: 0.7, in: 0.6 }]), { at: 1.8, smoke: true, in: 0.7 }] },
+        { for: 1.9, do: [{ at: 0.4, now: true }] },
+      ],
+    },
+
+    // Chapter 13 again. It ends on the white, because what was left there is not for a cut scene to say.
+    moontemple: {
+      name: 'The pillar', place: 'The Temple of the Moon Beneath', map: 'moontemple', heart: 'chapter 13', ago: 34, hour: 18, haze: 'white',
+      intro: 'The Drowned Queen is at the temple door, and she\'s wearing Aspic. Yuu Hai has a rune that can stop time. It takes years off you.',
+      music: 'fight', amb: 'moontemple', cam: [18, 17],
+      was: Object.fromEntries([...['stain', 'splash', 'smear', 'trail', 'hands', 'arielle', 'twobobs', 'prophet', 'ward', 'ash'].map((k) => [tile('moonfloor', k), tile('moonfloor')]), [tile('moonfloor', 'stump'), tile('moonfloor', 'pillar')]]),
+      cast: {
+        queen: { npc: 'queen', name: 'The Drowned Queen', at: [18, 24], dir: 3, up: 10 }, pamplemouse: { ...drowned.pamplemouse, at: [17.4, 19], dir: 3 }, medulla: { ...drowned.medulla, at: [19, 18.8], dir: 3 }, yuu: { ...drowned.yuu, at: [14.2, 7.6], dir: 2 },
+        arielle: { name: 'Sister Arielle', voice: { pitch: 1.35, pace: 1.1, throat: 0.4 }, at: [16.4, 9], dir: 2, look: { size: 't', skin: '#d8b0a0', hair: '#f0ecf4', top: '#c8d0e8', legs: '#8a94b8', robe: true, cut: 'bun', deep: { moon: true } } }, big: { at: [12.4, 6.6], up: 12, dir: 0, look: { ...bob('#e8c0a8', '#e8e4f0'), size: 'xl', lie: 2 } },
+        b1: { at: [10.4, 9.4], dir: 1, look: bob('#c89078', '#8a7a88') }, b2: { at: [11.6, 10.4], dir: 3, look: bob('#d8a888', '#7a8088', '#5a3a30') }, heap: { art: 'towerfall', at: [18.2, 19.8], later: true }, stone: { art: 'towerfall', at: [18.2, 15], up: 90, later: true },
+      },
+      beats: [
+        { say: { who: 'arielle', text: 'We\'re not ready! We don\'t have time!', heart: 'the table', mood: 'cross' }, for: 2.4, do: [{ cam: [14, 8.6], zoom: 1 }, { at: 0.3, face: 'arielle', dir: 0 }, { fx: 'surf' }, { shake: 2, in: 1.6 }] },
+        { say: { who: 'queen', text: 'I will make you all understand what it means to betray me.', heart: 'chapter 13', mood: 'cross' }, do: [{ cam: [18, 22.4], zoom: 2 }, { dark: 0.25 }, { light: 'queen', size: 150, colour: '#2a6a90', till: 'blast' }, ...[0, 0.6, 1.2, 1.8, 2.4].map((t) => ({ at: t, burst: 'splash', on: [18, 24], wide: 1.2, in: 0.8 }))] },
+        { mark: 'blast', for: 2.6, do: [{ cam: [18, 19], zoom: 1 }, { fx: 'boom' }, { fx: 'thunder' }, { flash: '#bfe8f4', in: 0.5 }, { ring: [18, 23], ink: 'moon', size: 300, in: 1.2 }, { shake: 9, in: 1.6 }, { at: 0.35, cell: [14, 16], as: tile('moonfloor', 'stump') }, { at: 0.35, cell: [22, 16], as: tile('moonfloor', 'stump') }, { at: 0.35, burst: 'stone', on: [14, 14.6], wide: 2, in: 1.2 }, { at: 0.35, burst: 'stone', on: [22, 14.6], wide: 2, in: 1.2 }, { at: 0.4, enter: 'stone' }, { at: 0.4, go: 'stone', to: [18.2, 19.8], in: 0.4 }, { at: 0.4, lift: 'stone', up: 0, in: 0.4 }, { at: 0.8, exit: 'stone' }, { at: 0.8, exit: 'medulla' }, { at: 0.8, exit: 'pamplemouse' }, { at: 0.8, enter: 'heap' }, { at: 0.8, fx: 'boom' }, { at: 0.8, puff: 'grey', on: [18, 19], size: 50, in: 1.6 }, { at: 0.8, burst: 'stone', on: [18, 18.6], wide: 3, in: 1.2 }, { at: 1, music: 'none' }, { at: 1.2, face: 'yuu', dir: 0 }] },
+        { say: { who: 'yuu', text: 'Welcome to the cult, bro.', part: 'Welcome to the cult, bro', heart: 'chapter 13' }, for: 2.4, do: [{ cam: [13.4, 7.6], zoom: 2 }, { face: 'yuu', dir: 2 }, { at: 1, light: [12.4, 6], size: 90, colour: '#8aa8e8', in: 3 }] },
+        { for: 1.3, do: [{ cam: [13.4, 8], zoom: 1 }, { fx: 'swell' }, { burst: 'sparkle', on: [12.4, 6], wide: 2, in: 1.2 }, { look: 'big', skin: '#ffffff', top: '#ffffff', hair: '#ffffff', legs: '#ffffff' }, { at: 0.2, lift: 'big', up: 22, in: 0.7 }, { at: 0.9, flash: '#ffffff', in: 1.6 }, { at: 0.9, ring: [12.4, 6], ink: 'moon', size: 260, in: 0.8 }, { at: 0.95, exit: 'big' }] },
+        { say: { text: 'Time went back by half a minute, and it stopped.' }, for: 3, do: [
+          { cam: [18, 19.4], zoom: 1 }, { dark: 0.12, in: 0.01 }, { fx: 'shimmer', pitch: 0.5 }, { cell: [14, 16], as: tile('moonfloor', 'pillar') }, { cell: [22, 16], as: tile('moonfloor', 'pillar') }, { exit: 'heap' }, { enter: 'pamplemouse' }, { enter: 'medulla' }, { throw: 'drops', from: [18, 21], to: [18, 21], till: 'again' }, { throw: 'drops', from: [22, 16], to: [22, 16], till: 'again' }, { beam: [18.2, 18.2], ink: 'moon', wide: 13, till: 'again' },
+          { at: 0.4, go: 'yuu', to: [17.4, 10.4], in: 1.6 }, { at: 2, go: 'yuu', to: [19.8, 16], in: 1.4 },
+        ] },
+        { for: 2.8, do: [{ look: 'yuu', hair: '#ffffff', skin: '#cfc8c0' }, { at: 0.6, face: 'yuu', dir: 0 }, { at: 1.3, go: 'yuu', to: [21.3, 16.4], in: 1.4 }, { at: 1.3, look: 'yuu', skin: '#b0a8a8', top: '#6a7098' }, { at: 0.6, fx: 'heartbell', pitch: 0.6 }] },
+        { say: { who: 'yuu', text: 'The moon is the pillar of the world.', part: 'The moon is the pillar of the world', heart: 'chapter 13' }, do: [{ cam: [21.6, 15], zoom: 2 }, { face: 'yuu', dir: 1 }] },
+        { say: { who: 'yuu', text: 'I can be the structure. I can be the moon.', part: 'I can be the moon', heart: 'chapter 13' }, do: [{ go: 'yuu', to: [21.45, 16.4], in: 0.4 }] },
+        { mark: 'again', say: { who: 'yuu', text: 'I REGRET NOTHING!', heart: 'chapter 13', mood: 'pleased' }, for: 2.8, do: [{ cam: [19.8, 17.4], zoom: 1 }, { fx: 'boom' }, { fx: 'thunder' }, { ring: [18, 23], ink: 'moon', size: 320, in: 1 }, { shake: 9, in: 1.4 }, { at: 0.2, light: [21.5, 15.6], size: 200, colour: '#c8dcff', in: 3 }, { at: 0.5, ring: [21.5, 15.8], ink: 'moon', size: 300, in: 1 }, { at: 1, flash: '#ffffff', in: 2.2 }, { at: 1.1, smoke: true, in: 0.7 }] },
+        { say: { text: 'The arch held.' }, for: 2.6, do: [{ music: 'moonbeneath' }, { at: 1, cam: [18, 18], zoom: 1 }] },
+        { for: 2, do: [{ at: 0.3, now: true }] },
       ],
     },
   };

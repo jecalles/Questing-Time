@@ -1160,4 +1160,10 @@ and had the recordings of the sessions to write the lines from.
 | Behind the curtain | 10 | Hailey, the Moon, and Snarfa | Built |
 | The mess hall | 11 | Pudge's tea. Nobody is seen near it before him | Built |
 | The goose lake | 11 | "I cast Gun." | Built |
-| Divesse, the black sands, Brown Hollow, the Mining Outpost, Grip Station, Stepwell, the Temple of the Moon Beneath | The Heart | One each, as dark as that chapter is. The last one cuts to white before it shows what was left | |
+| Divesse | The Heart, 1 | The stranger in the Broken Drum, and the dry aqueduct | Built |
+| Brown Hollow | The Heart, 4 | The lute, the key, and the end of Sergeant Borealis's roof | Built |
+| The Mining Outpost | The Heart, 7 | Aspic's paperwork | Built |
+| Grip Station | The Heart, 9 | The safe, the lamp, and what was tied to it | Built |
+| Stepwell | The Heart, 11 | Aspic wins the Queen's game | Built |
+| The black sands | The Heart, 13 | The old party coming back to the shut gate, not the first time they saw it | Built |
+| The Temple of the Moon Beneath | The Heart, 13 | Yuu Hai and the pillar. It cuts to white before it shows what was left | Built |

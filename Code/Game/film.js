@@ -27,28 +27,30 @@
  *   { turn: id, by }             tips somebody over, by so many degrees, and leaves them there
  *   { throw: what, from, to, up, stay }  a small thing in the air: see SMALL
  *   { shot: [x, y], to }         a gun goes off
+ *   { ring: [x, y], ink, size }  a shock wave, spreading out along the ground
  *   { burst: what, on, wide }    a lot of small things at once: see BITS
  *   { puff: colour, on: [x, y], size }   a cloud
  *   { rune: [x, y] }             a rune goes off
  *   { rise: art, on: [x, y] }    something comes up through the floor, and stays up
  *   { cell: [x, y], as }         one cell of the room turns into something else, a letter from the legend
- *   { beam: [x, y], from, wide, ink }  light comes down: out of the sky, or from somewhere. ink is 'sun', 'moon' or 'red'
+ *   { beam: [x, y], from, wide, ink }  light comes down: out of the sky, or from somewhere. ink is 'sun', 'moon', 'red', 'violet', or 'water', which pours
  *   { dark: 0 to 1 }             how dark it is. { light: [x, y] or id, size, colour } can be seen by
  *   { pool: [x, y], ink }        something spreads out on the floor, and stays
  *   { wreck: [x, y] }            the room turns into what it is `then`, outwards from here
  *   { cam: [x, y], zoom }        look at this
- *   { shake: pixels }  { flash: colour }  { smoke: true }  { fx: sound, v, pitch }  { music: tune }
+ *   { shake: pixels }  { flash: colour }  { smoke: true }  { fx: sound, v, pitch }  { music: tune, or 'none' }
  *   { now: true }                from here on it is the place as it is today. The smoke clears after it.
  *
  * Somebody in the cast is `npc` (a person in the game), or `look`, or `art` (a picture out of art.js:
  * a goose, a train). `away: true` is for a voice, with nobody to see. `scale` makes them bigger.
+ * `up` is for somebody who begins in the air, or on top of something, that many pixels.
  */
 window.QT_FILM = (() => {
   const MOST = 60, IN = 0.7, OUT = 0.3; // seconds. Half a minute is about right, and some need longer. Nobody should sit through more than a minute of it. IN and OUT are how long it takes to open and to close
   /** How long a line stays up, in seconds. */
   const hold = (text) => 0.75 + text.length * 0.045;
   const WALK = 5.2; // cells a second, for anybody who is not told how long to take
-  const LAST = { throw: 0.4, puff: 0.9, rune: 1.6, rise: 0.5, wreck: 0.6, shake: 0.35, flash: 0.3, smoke: 0.8, cam: 0, lift: 0.3, turn: 0.4, shot: 0.22, burst: 0.9, beam: 1.5, light: 1.5, dark: 0.5, pool: 1.6 };
+  const LAST = { throw: 0.4, puff: 0.9, rune: 1.6, rise: 0.5, wreck: 0.6, shake: 0.35, flash: 0.3, smoke: 0.8, cam: 0, lift: 0.3, turn: 0.4, shot: 0.22, burst: 0.9, beam: 1.5, light: 1.5, dark: 0.5, pool: 1.6, ring: 1.1 };
 
   function plan(scene) {
     const cues = [], beats = [], cast = {}, marks = {};
@@ -62,7 +64,7 @@ window.QT_FILM = (() => {
     }
     cues.sort((a, b) => a.at - b.at);
     const P = { scene, dur: t + OUT, beats, cues, cast };
-    for (const [id, c] of Object.entries(scene.cast)) if (!c.away) cast[id] = { id, x: c.at[0], y: c.at[1], dir: c.dir || 0, later: c.later, legs: [] };
+    for (const [id, c] of Object.entries(scene.cast)) if (!c.away) cast[id] = { id, x: c.at[0], y: c.at[1], dir: c.dir || 0, later: c.later, high: c.up || 0, legs: [] };
     for (const c of cues) {
       const kind = Object.keys(LAST).find((k) => c[k] !== undefined);
       if (c.till) c.in = Math.max(0.1, marks[c.till] - c.at);
@@ -86,7 +88,7 @@ window.QT_FILM = (() => {
 
   function at(P, t) {
     const now = { t, people: [], tricks: [], cam: { x: P.scene.cam[0], y: P.scene.cam[1], zoom: 1 }, shake: 0, music: P.scene.music, wreck: null, today: t >= P.now, dark: P.scene.dark || 0, lights: [], cells: [] };
-    const gone = new Set(Object.values(P.cast).filter((a) => a.later).map((a) => a.id)), tip = {}, face = {}, look = {}, high = {};
+    const gone = new Set(Object.values(P.cast).filter((a) => a.later).map((a) => a.id)), tip = {}, face = {}, look = {}, high = Object.fromEntries(Object.values(P.cast).map((a) => [a.id, a.high]));
     for (const c of P.cues) {
       if (c.at > t) break;
       const u = c.in ? Math.min(1, (t - c.at) / c.in) : 1;
@@ -99,11 +101,11 @@ window.QT_FILM = (() => {
       if (c.face) face[c.face] = c;
       if (c.lift) high[c.lift] = (high[c.lift] || 0) + (c.up - (high[c.lift] || 0)) * u;
       if (c.look) { const { look: id, at: when, ...rest } = c; look[id] = { ...look[id], ...rest }; }
-      if (c.music) now.music = c.music;
+      if (c.music) now.music = c.music === 'none' ? null : c.music;
       if (c.wreck) now.wreck = { x: c.wreck[0], y: c.wreck[1], far: ((t - c.at) / c.in) * 9 };
       if (c.cam) { const k = c.in ? u * u * (3 - 2 * u) : 1, was = now.cam; now.cam = { x: was.x + (c.cam[0] - was.x) * k, y: was.y + (c.cam[1] - was.y) * k, zoom: c.zoom || 1 }; }
       if (c.shake && u < 1) now.shake = Math.max(now.shake, c.shake * (1 - u));
-      if (c.rise || c.pool || ((c.throw || c.puff || c.rune || c.flash || c.shot || c.burst || c.beam) && (u < 1 || c.stay)) || c.smoke) now.tricks.push({ ...c, u, t: t - c.at });
+      if (c.rise || c.pool || ((c.throw || c.puff || c.rune || c.flash || c.shot || c.burst || c.beam || c.ring) && (u < 1 || c.stay)) || c.smoke) now.tricks.push({ ...c, u, t: t - c.at });
     }
     for (const a of Object.values(P.cast)) {
       if (gone.has(a.id)) continue;
@@ -143,6 +145,20 @@ window.QT_FILM = (() => {
     phone(R, x, y) { R(x - 3, y - 5, 6, 10, '#241c30'); R(x - 2, y - 4, 4, 8, '#8fe0ff'); R(x - 2, y - 4, 4, 1, '#ffffff'); },
     orb(R, x, y, way, k) { const q = Math.floor(k * 6) % 2; R(x - 6 - q, y - 2, 13 + 2 * q, 5, '#ff9a2c'); R(x - 2, y - 6 - q, 5, 13 + 2 * q, '#ff9a2c'); R(x - 5, y - 5, 11, 11, '#ff9a2c'); R(x - 4, y - 4, 9, 9, '#ffd45a'); R(x - 3, y - 3, 6, 6, '#fffbe0'); },
     comet(R, x, y, way, k) { for (let i = 9; i > 0; i--) R(x - way * i * 4, y - i, 5, Math.max(1, 5 - (i >> 1)), i > 5 ? '#5a7fc0' : '#9fc4f0'); R(x - 2, y - 2, 6, 6, '#c8e8ff'); R(x - 1, y - 1, 3, 3, '#ffffff'); },
+    lute(R, x, y) { for (let i = 0; i < 8; i++) R(x + 1 + i, y - 1 - i, 2, 2, i % 2 ? '#5a3424' : '#8a5a34'); R(x - 6, y - 2, 9, 8, '#4a2a1c'); R(x - 5, y - 1, 7, 6, '#d8944a'); R(x - 5, y - 1, 4, 2, '#f4c47a'); R(x - 3, y + 1, 3, 2, '#3a1c18'); R(x + 8, y - 10, 3, 3, '#4a2a1c'); },
+    halflute(R, x, y) { for (let i = 0; i < 8; i++) R(x - 3 + i, y + 3 - i, 2, 2, i % 2 ? '#5a3424' : '#8a5a34'); R(x + 4, y - 6, 3, 3, '#4a2a1c'); R(x - 5, y + 2, 3, 3, '#d8944a'); R(x + 5, y - 3, 1, 9, '#e8e0f0'); },
+    stone(R, x, y) { R(x - 5, y - 6, 10, 12, '#2f3a68'); R(x - 4, y - 5, 8, 10, '#8fa8e0'); R(x - 4, y - 5, 2, 10, '#dfe8ff'); R(x - 1, y - 3, 1, 6, '#ffffff'); R(x, y - 3, 3, 1, '#ffffff'); R(x, y, 2, 1, '#ffffff'); },
+    shard(R, x, y) { for (let j = -8; j < 9; j++) { const w = Math.max(1, 5 - Math.abs(j) * 0.55); R(x - w / 2, y + j, w, 1, '#955ad8'); R(x - w / 2, y + j, 1, 1, '#f2e4ff'); } },
+    axe(R, x, y) { for (let i = 0; i < 16; i++) R(x - 1, y - 6 + i, 2, 1, i % 3 ? '#8a5a34' : '#5a3424'); R(x - 8, y - 12, 16, 10, '#241c30'); R(x - 7, y - 11, 14, 8, '#7c7e9a'); R(x - 7, y - 11, 14, 2, '#d4d8e8'); R(x - 8, y - 9, 2, 5, '#e8ecf8'); R(x + 6, y - 9, 2, 5, '#a4a8c0'); R(x - 1, y - 13, 2, 11, '#5a3424'); },
+    drip(R, x, y) { R(x, y - 2, 1, 1, '#bfe8f4'); R(x - 1, y - 1, 3, 3, '#7fc0d8'); R(x - 1, y - 1, 1, 2, '#ffffff'); },
+    // drops of water that have stopped in the air
+    drops(R, x, y) { for (let i = 0; i < 46; i++) { const a = Math.round(x + (rnd(i, 21) - 0.5) * 250), b = Math.round(y + (rnd(i, 22) - 0.5) * 120), n = i % 3 ? 1 : 2; R(a, b, n, n + 1, i % 4 ? '#bfe8f4' : '#ffffff'); R(a, b + n + 1, n, 1, '#5a9ac0'); } },
+    // something under the water, looking up. It takes its time
+    eye(R, x, y, way, k) {
+      const open = Math.max(0, Math.min(1, (k - 0.5) / 0.9)), look = Math.round(Math.sin(k * 1.3) * 3);
+      for (let j = -17; j <= 17; j++) { const w = Math.round(44 * Math.sqrt(Math.max(0, 1 - (j / 17) ** 2))), lid = Math.abs(j) > 13 * open; R(x - w, y + j, w * 2, 1, lid ? '#0d2436' : '#07121e'); if (!lid) { R(x - w, y + j, 3, 1, '#2a8a94'); R(x + w - 3, y + j, 3, 1, '#1c5a6c'); const q = Math.round(15 * Math.sqrt(Math.max(0, 1 - (j / 14) ** 2))); R(x - q + look, y + j, q * 2, 1, '#2fb0a4'); R(x - Math.round(q * 0.3) + look, y + j, Math.round(q * 0.6), 1, '#02060c'); } }
+      if (open > 0.5) { R(x - 10 + look, y - 7, 4, 3, '#eafffa'); R(x + 7 + look, y + 4, 2, 1, '#66e4d2'); }
+    },
     bomb(R, x, y, way, k) { R(x - 2, y - 2, 5, 5, '#3a2a48'); R(x - 1, y - 3, 3, 7, '#3a2a48'); R(x - 1, y - 1, 1, 1, '#a592d8'); R(x + 1, y - 5, 1, 2, '#c8a878'); if (Math.floor(k * 20) % 2) R(x + 1, y - 6, 2, 2, '#ffd23a'); },
   };
   /** A bank of cloud: [x, y, size, how solid] for each lump. All the dark goes on first and the light last, so that they run together. */
@@ -162,11 +178,11 @@ window.QT_FILM = (() => {
     stone: [['#8d86a0', '#c8c2d4', '#5a5068'], 22, 26, 3], splash: [['#bfe8f4', '#7fc0d8', '#ffffff'], 26, 24, 2], feathers: [['#fffaf0', '#d6d2e4', '#ffffff'], 24, 14, 3], sand: [['#ffe9a8', '#e8c060', '#fff8d8'], 26, 16, 1], sparkle: [['#ffffff', '#dff6ff', '#ffe9a8'], 26, 12, 2],
     salt: [['#ffffff', '#e8e4f0'], 30, 14, 1], ash: [['#8d86a0', '#5a5068', '#b8b2c4'], 34, 10, 2], blood: [['#a81830', '#d8303a', '#6a1020'], 20, 14, 2], fire: [['#ffd23a', '#ff8a2c', '#e8402c', '#fff0a8'], 34, 30, 3], glass: [['#d8f4fc', '#8fd0ff', '#ffffff', '#c8a0f0'], 34, 20, 2], wood: [['#8a5a34', '#c8905a', '#5a3a24'], 24, 26, 3], leaves: [['#6aa84a', '#8cc46c', '#c8903a'], 20, 12, 2],
   };
-  const LIGHT = { sun: ['#ff9a2c', '#ffd45a', '#fffbe0'], moon: ['#7f9fe8', '#c8dcff', '#ffffff'], red: ['#8a1024', '#e8303a', '#ffd0c0'] };
+  const LIGHT = { sun: ['#ff9a2c', '#ffd45a', '#fffbe0'], moon: ['#7f9fe8', '#c8dcff', '#ffffff'], red: ['#8a1024', '#e8303a', '#ffd0c0'], violet: ['#6a3fb8', '#b07af0', '#f4e4ff'], green: ['#2c7a1c', '#8ad040', '#f2ffc8'], water: ['#1f6a86', '#66b8d0', '#e4fbff'] };
   const CLOUD = { grey: ['#5a5068', '#8d86a0', '#c8c2d4'], violet: ['#6a3f8c', '#a06be0', '#dcc0ff'], dust: ['#6e5648', '#a58a72', '#dcc7a8'], black: ['#120d16', '#2a2036', '#4a3f5e'], green: ['#3a6a3a', '#7ab85a', '#d0f0a0'], white: ['#b8c4dc', '#e4ecf8', '#ffffff'] };
 
   /** What gives its own light, and so is as bright at night as it is by day. */
-  const shines = (k) => !!(k.beam || k.shot || k.flash || k.rune || k.throw === 'comet' || k.throw === 'orb' || ['fire', 'sparkle', 'glass'].includes(k.burst));
+  const shines = (k) => !!(k.beam || k.ring || k.shot || k.flash || k.rune || k.throw === 'comet' || k.throw === 'orb' || ['fire', 'sparkle', 'glass'].includes(k.burst));
   /** v: { px, py } turns a cell into a place on the screen, { VW, VH } is how much there is, `still` is for somebody who has asked for less movement. `lit` draws only what shines, and without it, only what doesn't. */
   function tricks(g, now, v, lit) {
     const R = (x, y, w, hh, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, hh); };
@@ -189,6 +205,11 @@ window.QT_FILM = (() => {
         const [x0, y0, x1, y1] = [v.px(k.shot[0]) + 8, v.py(k.shot[1]) - 2, v.px(k.to[0]) + 8, v.py(k.to[1]) - 2], far = Math.hypot(x1 - x0, y1 - y0) || 1;
         for (let q = Math.max(0, k.u * 1.3 - 0.35) * far; q < Math.min(1, k.u * 1.3) * far; q += 2) R(x0 + ((x1 - x0) * q) / far, y0 + ((y1 - y0) * q) / far, 2, 1, q % 6 < 3 ? '#fff6c0' : '#ffb04a');
         if (k.u < 0.5) for (const [w, c] of [[9, '#ff8a2c'], [6, '#ffd23a'], [3, '#ffffff']]) { R(x0 - w / 2, y0 - 1, w, 3, c); R(x0 - 1, y0 - w / 2, 3, w, c); }
+      }
+      if (k.ring) {
+        const x = v.px(k.ring[0]) + 8, y = v.py(k.ring[1]) + 8, ink = LIGHT[k.ink || 'moon'], size = k.size || 190;
+        for (const m of [0, 0.13, 0.26]) { const q = Math.max(0, k.u - m) * size; if (q < 2) continue; g.globalAlpha = Math.max(0, 1 - k.u) * (1 - m * 2); const n = Math.round(24 + q * 0.9); for (let i = 0; i < n; i++) { const a = (i / n) * 6.283; R(x + Math.cos(a) * q - 2, y + Math.sin(a) * q * 0.62 - 1, 4, 3, ink[m ? 1 : 2]); } }
+        g.globalAlpha = 1;
       }
       if (k.beam) {
         const ink = LIGHT[k.ink || 'moon'], x1 = v.px(k.beam[0]) + 8, y1 = v.py(k.beam[1]) + 12, x0 = k.from ? v.px(k.from[0]) + 8 : x1, y0 = k.from ? v.py(k.from[1]) : -20, on = Math.min(1, k.t / 0.16) * (k.stay ? 1 : Math.min(1, (1 - k.u) * k.in / 0.25)), wide = (k.wide || 18) * on, shake = v.still ? 0 : Math.sin(k.t * 40) * 0.8;

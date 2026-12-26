@@ -65,7 +65,7 @@ window.QT_HEART = (() => {
   function letter(g, t) {
     const key = `${g}|${t || ''}`;
     if (!letters.has(key)) {
-      const T = t ? things[t] : {}; if (!T) throw new Error(`nothing is called ${t}`);
+      const T = !t ? {} : things[t] || (t.startsWith('o:') ? { o: t.slice(2), solid: true } : null); if (!T) throw new Error(`nothing is called ${t}`);
       const ch = String.fromCharCode(next++), rock = ROCKS.includes(g); letters.set(key, ch);
       W.legend[ch] = { g, ...(rock && T.solid === undefined && !T.o ? { solid: true } : {}), ...T, ...(T.alt ? { alt: T.alt.map((a) => ({ g, ...a })) } : {}) };
     }
@@ -979,5 +979,5 @@ window.QT_HEART = (() => {
     post('drum', [n0('Robert reads it standing up. Then he sits down, and he reads it again. It\'s from the man who kept the Broken Drum, in Divesse.', { made: true }), { say: 'He says, "They\'ve got my name over your door. I\'m not asking for it back. I bolted the cellar door, to keep the water in. There were nine people down there. I heard the bell, and I kept going."', made: true }, n0('He folds it up, along the same folds, and he puts it behind the till.'),
       { say: 'He wants to know if he could come in, one Thursday, and just sit. ... Nine. I\'ll put nine glasses out. And one for him. He\'ll have to look at them. But he can sit.', made: true }], [{ say: 'That isn\'t for me. It\'s a nice letter, though. I hope that he gets it.', made: true }]),
   ];
-  return { LETTERS, SKY, VIRTUES, TUNE, HUES };
+  return { LETTERS, SKY, VIRTUES, TUNE, HUES, plot, tile: letter }; // the last two are for the rooms in the cut scenes that aren't there any more
 })();

@@ -581,7 +581,7 @@
         if (!film) return;
         if (film.card) film.card.end();
         SND.hush(); film = null; relight(); mode = was.mode; advance = was.advance; closer = was.closer; filmBox.hidden = true; stage.classList.remove('filming'); $('#hud').hidden = false;
-        S.heard[`film:${id}`] = 1; if (!again) save(); refreshHud(); announce(); res();
+        if (!again) { S.heard[`film:${id}`] = 1; save(); } refreshHud(); announce(); res();
       };
       film = { id, spec, P: FILM.plan(spec), t: 0, beat: null, said: null, looks: {}, end, ...stageSet(spec) };
       letGo(); mode = 'film'; dlg.hidden = true; focusBox = null; if (document.activeElement) document.activeElement.blur();
