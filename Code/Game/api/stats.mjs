@@ -30,7 +30,7 @@ export async function GET() {
   if (!(await ready())) return say(503, { error: 'There are no saves here.' });
   try {
     const rows = await ask('SELECT h.save, h.made, h.updated, (p.hero = h.hero) AS current FROM heroes h JOIN players p ON p.id = h.player ORDER BY h.updated DESC LIMIT 300');
-    const heroes = rows.map((r) => { const k = sum(r.save); return k && { ...k, current: r.current, made: new Date(r.made).toISOString(), seen: new Date(r.updated).toISOString() }; }).filter(Boolean);
+    const heroes = rows.map((r) => { const k = sum(r.save); return k && { ...k, current: r.current, made: new Date(r.made).toISOString(), seen: new Date(r.updated).toISOString() }; }).filter((k) => k && (Object.keys(k.quests).length || Object.values(k.days).reduce((a, b) => a + b, 0) >= 60)); // and not somebody who only looked in
     return say(200, { at: new Date().toISOString(), heroes }, { 'cache-control': 'public, max-age=0, s-maxage=30', 'x-robots-tag': 'noindex' });
   } catch (e) { console.error(e); return say(502, { error: 'Cannot get at the saves.' }); }
 }

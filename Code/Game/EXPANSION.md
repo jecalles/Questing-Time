@@ -823,7 +823,7 @@ UPDATE players SET rev = players.rev + 1, hero = c.hero, mark = 'putbackbyhand' 
 
 <https://qt.aeldritch.com/dashboard>, for anybody who has the link. It asks search engines
 to leave it out. It is read out of the saves, so it needs nothing of its own: time
-played, jobs, places, money, cards, fights won and chits sent. The numbers by themselves are at
+played, jobs, places, money, cards, fights won and chits sent. Somebody who has played for less than a minute, and has no job, is left out. The numbers by themselves are at
 `/api/stats`. Codes never go out. Time, fights and chits are counted from 26
 December 2026, because nothing counted them before.
 
