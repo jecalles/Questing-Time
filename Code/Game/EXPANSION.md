@@ -816,7 +816,7 @@ SELECT p.code, h.save::json->>'name' AS name, h.updated FROM players p JOIN hero
 SELECT c.id, c.at, c.why, c.save::json->>'clock' AS clock, c.save::json->'quests' AS jobs FROM copies c JOIN players p ON p.id = c.player WHERE p.code = 'baruda' ORDER BY c.at DESC;
 -- go back to one of them. Everybody's devices pick it up the next time they look
 WITH c AS (SELECT * FROM copies WHERE id = 123), h AS (UPDATE heroes SET save = c.save, updated = now() FROM c WHERE heroes.player = c.player AND heroes.hero = c.hero)
-UPDATE players SET rev = rev + 1, hero = c.hero, mark = 'putbackbyhand' FROM c WHERE players.id = c.player;
+UPDATE players SET rev = players.rev + 1, hero = c.hero, mark = 'putbackbyhand' FROM c WHERE players.id = c.player;
 ```
 
 ### The dashboard
