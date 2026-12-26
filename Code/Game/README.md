@@ -294,8 +294,8 @@ be another way to get something done, but a job must never need one.
 ### How people talk
 
 [WRITING.md](WRITING.md) says how the game should sound, and has a voice for each person
-who has been written with it so far: the Don's house, Bill's shop and the depot. The rest
-of the game was written to an older set of rules, and hasn't been gone over yet.
+in it. The whole game was gone over to match in December 2026, apart from the lines that
+belong to the party's players or are word for word from somewhere.
 
 ### Runes
 
