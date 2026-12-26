@@ -90,12 +90,14 @@ Not at the table. In play he was still in the story.
 - Yuhai's voice called from elsewhere. Bob tasted Yuhai's ashes from his vial and followed. Yuhai crouched in the grove holding a glowing, angular sheet like metal paper cut with fine channels. "This is the key to everything." "It's sand." Bob touched it and it dissolved into glowing sand.
 - Woke shouting. Doubts Yuhai now, and.
 - After the break, joined the party round the figure with [Pudge](../Player%20Sheets/Pudge.md) and Patsy, and stayed in the dark hall behind [Alistrassa](../Player%20Sheets/Alistrassa.md) as backup.
+- Held the figure in a chokehold, which woke him. Saw he had been born yesterday (Instinct 17), loosened his grip, and he broke free and swung. Bob rolled clear when [Iter](../Player%20Sheets/Iter%20Bravus.md) told him to (Constitution and Prowess, 12), no damage.
 
 **State at close:** Health Normal · Tokens 8 (as at Session Five; not given at Session Eight) · Deaths 3 · Gold 20 (+20 in the group fund).
 
 ## Session Nine (2026-12-02)
 
 - Ran for the chairs with the party and ran out of breath (Constitution 2). The hall stretched, and the crossing took hours.
+- Touched the empty chair: oddly cool for a seat someone had just sat in.
 - Asked the sand what it was and rolled 2: "It's just sand."
 - Pooled memory with [Iter](../Player%20Sheets/Iter%20Bravus.md) of [the Moon](../NPC%20Sheets/The%20Moon.md) and [the Red Lady](../NPC%20Sheets/Red%20Lady.md) (Wisdom total 7). The Moon showed understanding and also reservation, as if she held a part of the puzzle the Red Lady lacks. Yuhai's part stayed confused.
 -

@@ -57,11 +57,11 @@ it. Anyone else would have died on the spot. Pudge's armour swallowed
 the discharge and two of his spines cracked; everyone else felt it as a
 sick lurch and took minor damage. The seal on the envelope matched the
 seal over the College's own archway. Pudge, having read the thing meant
-to kill his employer's courier, went cold on Finnegan for exactly as
-long as it took to roll a natural 20 and charm him back. Finnegan is
-smitten.
+to kill his employer's courier, went cold on Finnegan. Iter picked him up
+by the scruff, told him he had nearly died, set him down gently, and
+rolled a natural 20 to charm him. Finnegan is smitten.
 
-Then Bob mentioned that killing Finnegan "seems to be of interest to my
+Then Pudge mentioned that killing Finnegan "seems to be of interest to my
 master," and Finnegan ran. Lark's vapour caught him at the door and
 filled his head with the endless need to keep running. Bob smashed the
 cage off his pack, and the moth inside reverberated the room until
