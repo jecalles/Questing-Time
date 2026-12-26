@@ -282,8 +282,7 @@ How it is put together is under "The Heart" in the [README](README.md#the-heart)
 campaign before this one. Bob and Iter came up into Squishnestashire through the
 UKaves, and what they came up from was the Heart. This chapter goes back down.
 
-**When it is.** About three months after *The Drowning Heart* ends. Bob had been in the caves for three weeks before
-Session Zero, which is in October, and it's December now. The water has gone
+**When it is.** A few weeks after *The Drowning Heart* ends. The water has gone
 down and most of the party has gone home, or can't. You walk in afterwards, as you do in
 the rest of the game, and find out what they left behind.
 

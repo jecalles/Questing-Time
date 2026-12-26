@@ -2955,17 +2955,17 @@ window.QT_WORLD = (() => {
       look: { size: 'd', skin: '#c08a62', hair: '#c86a3a', top: '#4a5a6a', legs: '#3b3a48', cut: 'bun' },
       talk: [(S, api) => {
         const q = S.quests.hours || 0, met = S.flags['met:dagny']; S.flags['met:dagny'] = true;
-        if (q === 3) return [{ say: ({ paid: 'It\'s on my pay slip. "Six hours, moon." I\'ve had it framed. I\'ve had a bath, too, and I\'ve been to bed. I recommend it.', off: 'We took our six hours off, all of us, at once. I slept through mine. It was the best thing I\'ve ever been given.', clock: 'You put the clock right, and it turned out that it was home time. It had been home time for two months.' })[S.flags.hoursEnd], made: true }, askOr([])];
+        if (q === 3) return [{ say: ({ paid: 'It\'s on my pay slip. "Six hours, moon." I\'ve had it framed. I\'ve had a bath, too, and I\'ve been to bed. I recommend it.', off: 'We took our six hours off, all of us, at once. I slept through mine. It was the best thing I\'ve ever been given.', clock: 'You put the clock right, and it turned out that it was home time. It had been home time for more than a week.' })[S.flags.hoursEnd], made: true }, askOr([])];
         if (q === 2) return [{ say: 'You\'ve got three of them? Then go and see Mr Tock, by the big clock. Don\'t let him tell you about the boxes on the form.', made: true }, askOr([])];
         if (q === 1) return [{ say: `Have you found anybody who saw it? ${[!S.flags['saw:blink'] && 'Try Blink, the lookout on Bill\'s block.', !S.flags['saw:bambi'] && 'Try Bambi, the baker. She\'s up all night.', !S.flags['saw:mrsmillbank'] && 'Try Mrs Millbank, up at the Manor. She doesn\'t sleep. She sits up and disapproves.'].filter(Boolean).join(' ')}`, made: true }, askOr([])];
         return [
           { say: met ? 'We\'re still on shift. Do you have any news about our six hours?' : 'Talk quietly. That\'s Ottar, and he\'s asleep. He\'s asleep standing up, because if he lies down, that means we\'ve knocked off.', made: true, learn: ['hours'] },
-          { say: 'One night in October, the moon stopped. We knock off when it goes behind the warehouse, and it didn\'t go behind the warehouse for six hours. So we went on working.', src: 'Sessions/Session Two.md' },
-          { say: 'The pay office says there weren\'t any extra hours. So we haven\'t knocked off. We\'ve been on the same shift since October.', made: true },
+          { say: 'One night last week, the moon stopped. We knock off when it goes behind the warehouse, and it didn\'t go behind the warehouse for six hours. So we went on working.', src: 'Sessions/Session Two.md' },
+          { say: 'The pay office says there weren\'t any extra hours. So we haven\'t knocked off. We\'ve been on the same shift ever since.', made: true },
           askOr([{ label: 'I\'ll find you some people who saw it.', leave: true, then: [{ do: () => api.setQuest('hours', 1) }, { say: 'Three should do it. Ask people who were up all night. There\'s Blink, the lookout on Bill\'s block, and Bambi, the baker. And there\'s Mrs Millbank, up at the Manor. She doesn\'t sleep. She sits up and disapproves.' }] }]),
         ];
       }],
-      shrug: 'I don\'t know. I\'ve been awake since October.',
+      shrug: 'I don\'t know. I\'ve been awake since the moon stopped.',
       about: {
         hours: { made: true, say: ['I don\'t know why the moon stopped. Nobody does. I don\'t need to know why. I need six hours\' pay.'] },
         moon: { made: true, say: ['I used to like the moon. Now I look at it the way you\'d look at somebody who\'d been late with the rent.'] },
@@ -2981,7 +2981,7 @@ window.QT_WORLD = (() => {
         const q = S.quests.hours || 0, day = Math.floor(S.clock / 24), met = S.flags['met:tock']; S.flags['met:tock'] = true;
         const end = (how, copper, ...more) => [...more, { do: () => { S.flags.hoursEnd = how; api.setQuest('hours', 3); api.earn(copper); api.shift('mechanics', 1, 'You got the night shift what they were owed.'); } },
           { who: 'Dagny Coalbright', say: 'Ottar. OTTAR. You can lie down now.' }, { who: '', say: 'Ottar lies down where he is. The bird comes back, and settles on his boots.' }, { who: 'Dagny Coalbright', say: `The shift had a whip-round for you. It's ${copper} copper. Thank you. Now I'm going to bed.` }];
-        if (q === 3) return [{ say: ({ paid: 'I\'ve drawn a new box on the form. It says "Moon". I hope very much that nobody ever needs it.', off: 'The night shift\'s had its six hours off. I\'ve written it down as weather.', clock: 'This clock\'s now correct. I\'ve been having my breakfast at lunchtime since October, and I\'d put it down to nerves.' })[S.flags.hoursEnd], made: true }, askOr([])];
+        if (q === 3) return [{ say: ({ paid: 'I\'ve drawn a new box on the form. It says "Moon". I hope very much that nobody ever needs it.', off: 'The night shift\'s had its six hours off. I\'ve written it down as weather.', clock: 'This clock\'s now correct. I\'ve been having my breakfast at lunchtime since the moon stopped, and I\'d put it down to nerves.' })[S.flags.hoursEnd], made: true }, askOr([])];
         if (q !== 2) return [{ say: met ? 'The pay office is open. If it\'s about the six hours, the answer\'s on the clock.' : 'This is the pay office. I\'m Mr Tock. If it\'s on the clock, I pay it. If it isn\'t on the clock, it didn\'t happen.', made: true, learn: ['hours'] }, askOr([])];
         return [
           { who: '', say: 'You put three things on the counter: a loaf of bread like a brick, a pressed flower, and a piece of paper signed "A Lamp Post".', made: true },
@@ -2992,7 +2992,7 @@ window.QT_WORLD = (() => {
                 fail: [{ do: () => { S.flags.tockDay = day; } }, { say: 'There isn\'t a box on the form for "moon". Come back tomorrow, and there still won\'t be one. But you\'re welcome to come back.' }] },
             ] },
             { label: 'Ask for six hours off for them, instead of the money.', leave: true, then: end('off', 120, { say: 'Time off? I can give them time off. There\'s a box for that. Nobody\'s ever asked for it before.' }) },
-            { label: 'Ask him what he sets the clock by.', if: () => S.flags.clockSeen, leave: true, then: end('clock', 300, { say: 'I set it by the moon, of course. Every night at ten, when the moon\'s over the...' }, { who: '', say: 'Mr Tock stops. He looks at the clock. He looks at the sky. He takes his spectacles off, cleans them, and looks at the clock again.' }, { say: 'Then this clock\'s been six hours slow since October. Everybody in this yard has been six hours late for two months. Including me.' }, { who: '', say: 'He winds the clock on by six hours. It strikes home time, and forty people put down whatever they were holding.', fx: 'townbell' }) },
+            { label: 'Ask him what he sets the clock by.', if: () => S.flags.clockSeen, leave: true, then: end('clock', 300, { say: 'I set it by the moon, of course. Every night at ten, when the moon\'s over the...' }, { who: '', say: 'Mr Tock stops. He looks at the clock. He looks at the sky. He takes his spectacles off, cleans them, and looks at the clock again.' }, { say: 'Then this clock\'s been six hours slow since the moon stopped. Everybody in this yard has been six hours late for more than a week. Including me.' }, { who: '', say: 'He winds the clock on by six hours. It strikes home time, and forty people put down whatever they were holding.', fx: 'townbell' }) },
             { label: 'Come back later.', leave: true },
           ] },
         ];
@@ -5599,7 +5599,7 @@ window.QT_WORLD = (() => {
       body: 'Must have neat handwriting, a good memory, and no connection with the City Council. I haven\'t got any connection with the City Council either. Look for the moustache.',
       tag: 'New for the game', note: 'Ada Crane, her disguise, and figures that change from one day to the next are from Sessions Six and Seven. The witness is made up. The game doesn\'t say why they change, because the table hasn\'t found out.' },
     { id: 'hours', quest: 'hours', mark: ['redline', 'depot'], learn: ['hours'], title: 'SIX HOURS. WE WANT THEM.', from: 'The night shift, the Red Line Depot',
-      body: 'One night in October, the moon stood still for six hours, and we went on working. We want paying for it. Did you see it? Do you know somebody who did? Come to the depot and ask for Dagny. We\'re awake.',
+      body: 'One night last week, the moon stood still for six hours, and we went on working. We want paying for it. Did you see it? Do you know somebody who did? Come to the depot and ask for Dagny. We\'re awake.',
       tag: 'New for the game', note: 'It\'s canon that the moon didn\'t move for six hours, one night at the depot, and that there was a party. The night shift, the pay office and the witnesses are made up. The game doesn\'t say why the moon stopped, because nobody in it knows.' },
     { id: 'piano', quest: 'piano', when: (S) => S.flags.bridged, mark: ['redline', 'college'], learn: ['piano'], title: 'TWO PEOPLE WANTED. ONE PIANO.', from: 'Mrs Hallow, the mess hall, the College',
       body: 'I\'ve bought a piano on the Red Line, and it needs carrying to the College. See Minnie Crotchet, in the yard by the Well. Two silver, and five copper more for every key that still works when it gets here. I\'ll count them.',
@@ -6658,7 +6658,7 @@ window.QT_WORLD = (() => {
   // talks about yesterday's.
   const smalltalk = { made: true, lines: {
     hob: { rain: 'Everything I cut in the morning has grown back by tea. That\'s rain for you.', storm: 'I\'ve come down off the ladder. I\'m not stupid.', wind: 'You can\'t cut a hedge straight in this wind. It keeps leaning out of the way.', snow: 'Snow on a hedge makes it look level. I leave it on as long as I can.' },
-    dagny: { rain: 'It\'s raining. That\'s the most like a bath I\'ve been since October.', storm: 'Don\'t tell Ottar that there\'s a storm. He\'s holding a spanner.', wind: 'If the wind blows Ottar over, does that count as lying down? I\'ll have to ask.', snow: 'There\'s snow on Ottar\'s shoulders. I\'ll brush him off at dinner time.' },
+    dagny: { rain: 'It\'s raining. That\'s the most like a bath I\'ve been since the moon stopped.', storm: 'Don\'t tell Ottar that there\'s a storm. He\'s holding a spanner.', wind: 'If the wind blows Ottar over, does that count as lying down? I\'ll have to ask.', snow: 'There\'s snow on Ottar\'s shoulders. I\'ll brush him off at dinner time.' },
     ziggy: { rain: 'It\'s raining. I\'d run between the drops, if I was allowed to run.', storm: 'That was thunder. Was that a job? That sounded like a job.', wind: 'Even the WIND\'s going somewhere.', snow: 'It\'s snowing. It\'s so SLOW. Look at it.' },
     minnie: { rain: 'Rain makes the high notes go flat. It makes everything go flat, if you leave it out.', storm: 'Thunder comes in too early. It always has.', wind: 'Hold on to your music, if you have any.', snow: 'Put your gloves on. A pianist looks after her fingers, and so should everybody.' },
     barrow: { rain: 'Things are heavier when they\'re wet.', storm: 'I don\'t carry metal in this.', wind: 'I was carrying a mattress on a day like this. I ended up in Hamlet.', snow: 'You can slide things, in snow. It feels like cheating.' },
@@ -6832,7 +6832,7 @@ window.QT_WORLD = (() => {
   // Things that are broken, and who owns them. The offer is one of the choices when you talk to them, once you know the mending rune.
   // What somebody can also be asked, in the menu that has "Ask about...": mostly parts of jobs that began somewhere else.
   const seen = ['blink', 'bambi', 'mrsmillbank'], saw = (k) => ({ do: (S, api) => { S.flags['saw:' + k] = true; if (seen.every((x) => S.flags['saw:' + x])) api.setQuest('hours', 2); } });
-  const moonAsk = (k, ...then) => ({ label: 'Did you see the moon stand still, in October?', if: (S) => S.quests.hours === 1 && !S.flags['saw:' + k], leave: true, then: [...then, saw(k)] });
+  const moonAsk = (k, ...then) => ({ label: 'Did you see the moon stand still, the other night?', if: (S) => S.quests.hours === 1 && !S.flags['saw:' + k], leave: true, then: [...then, saw(k)] });
   /*
    * The words for magic.js. `ways` is what it looks like when you cast; `spells` is what happens at a person, at a thing, or at nothing;
    * `clause` is what each addition says; `at` is for the people and things that answer in their own way, by id or by `use`.
@@ -7114,7 +7114,7 @@ window.QT_WORLD = (() => {
       { menu: [{ label: 'You could sign it "A Lamp Post".', leave: true, then: [{ who: '', say: 'Blink looks at the lamp post. It doesn\'t seem to object. Blink signs the paper "A Lamp Post", in very small letters.' }] }] })],
     bambi: [moonAsk('bambi',
       { say: 'When the moon\'s over Bill\'s chimney, I bake. When it\'s gone past, I stop. That night it sat over Bill\'s chimney for six hours, so I made four hundred loaves, and then I cried a bit.', made: true },
-      { say: 'Here, take one. That\'s your proof. It\'s been two months, so don\'t drop it on your foot.' })],
+      { say: 'Here, take one. That\'s your proof. It\'s more than a week old, so don\'t drop it on your foot.' })],
     mrsmillbank: [moonAsk('mrsmillbank',
       { say: 'I have a flower in this garden that opens when the moon is high, and closes an hour later. That night, it stayed open for seven. I sat with it. One does not leave in the middle.', made: true },
       { say: 'I pressed the flower afterwards. You may borrow it. I have heard no apology from the moon.' })],
