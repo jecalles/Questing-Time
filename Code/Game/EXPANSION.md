@@ -1158,8 +1158,14 @@ said tightened for these, the old Heart party's players too. How to write one is
 what was going on and how long ago, let them run past thirty seconds where that plays better,
 and had the recordings of the sessions to write the lines from.
 
+Ash's request of the same day: something for a new player, who may know nothing about the campaign. That's
+**The morning train**. You come in on a car full of turnips, and Mab Rudge, who rides with them, tells you what the City is, who
+runs it, and what the party did last week. Then a flyer for Bill's job blows into your face, so there's something to do. Mab is made up,
+and is at the station afterwards, picking up turnips. It never says where you've come from.
+
 | Place | Session | What it shows | |
 |---|---|---|---|
+| Before you begin | | The morning train | Built |
 | Hamlet Tavern | 0 | The envelope, and the mushroom through the floor | Built |
 | The Tavern | 0 | The night's drinking, and Bob's god standing up out of the ash | Built |
 | The UKaves | 0 | Iter leading Bob up out of the dark | Built |

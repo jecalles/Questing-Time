@@ -17,7 +17,7 @@
  * long. A line with no `who` is a caption: nobody says it.
  *
  * What can happen, all with `at`, and `in` for how long it takes:
- *   { go: id, to: [x, y], up }   somebody moves; `up` throws them that many pixels into the air on the way
+ *   { go: id, to: [x, y], up }   somebody moves; `up` throws them that many pixels into the air on the way. With `ride`, they are carried, and don't walk
  *   { face: id, dir }            0 down, 1 right, 2 left, 3 up
  *   { look: id, ...fields }      part of how they look changes: { lie: 1 } puts them on the floor
  *   { lift: id, up }            somebody is picked up, that many pixels, and stays there. 0 puts them down
@@ -37,12 +37,16 @@
  *   { dark: 0 to 1 }             how dark it is. { light: [x, y] or id, size, colour } can be seen by
  *   { pool: [x, y], ink }        something spreads out on the floor, and stays
  *   { wreck: [x, y] }            the room turns into what it is `then`, outwards from here
- *   { cam: [x, y], zoom }        look at this
+ *   { cam: [x, y], zoom }        look at this. With `even`, it goes at one speed, to keep up with something
+ *   { home: true }               ends up looking at exactly what you see when the game carries on
+ *   { room: name, hour }         from here on it is somewhere else: one of the scene's own `rooms`
+ *   { view: [x, y, zoom], to }   the City from the title screen, with nobody in front of it. x and y are pixels from the middle of the City, on the horizon
+ *   { clip: scene, from }        part of another scene, beginning `from` seconds into it, without its words
  *   { shake: pixels }  { flash: colour }  { smoke: true }  { fx: sound, v, pitch }  { music: tune, or 'none' }
  *   { now: true }                from here on it is the place as it is today. The smoke clears after it.
  *
  * Somebody in the cast is `npc` (a person in the game), or `look`, or `art` (a picture out of art.js:
- * a goose, a train). `away: true` is for a voice, with nobody to see. `scale` makes them bigger.
+ * a goose, a train), or `hero`, which is whoever is playing. `away: true` is for a voice, with nobody to see. `scale` makes them bigger.
  * `up` is for somebody who begins in the air, or on top of something, that many pixels.
  */
 window.QT_FILM = (() => {
@@ -50,7 +54,7 @@ window.QT_FILM = (() => {
   /** How long a line stays up, in seconds. */
   const hold = (text) => 0.75 + text.length * 0.045;
   const WALK = 5.2; // cells a second, for anybody who is not told how long to take
-  const LAST = { throw: 0.4, puff: 0.9, rune: 1.6, rise: 0.5, wreck: 0.6, shake: 0.35, flash: 0.3, smoke: 0.8, cam: 0, lift: 0.3, turn: 0.4, shot: 0.22, burst: 0.9, beam: 1.5, light: 1.5, dark: 0.5, pool: 1.6, ring: 1.1 };
+  const LAST = { throw: 0.4, puff: 0.9, rune: 1.6, rise: 0.5, wreck: 0.6, shake: 0.35, flash: 0.3, smoke: 0.8, cam: 0, lift: 0.3, turn: 0.4, shot: 0.22, burst: 0.9, beam: 1.5, light: 1.5, dark: 0.5, pool: 1.6, ring: 1.1, home: 0.6 };
 
   function plan(scene) {
     const cues = [], beats = [], cast = {}, marks = {};
@@ -72,7 +76,7 @@ window.QT_FILM = (() => {
       if (!c.go) continue;
       const a = cast[c.go], from = spot(a, c.at), far = Math.hypot(c.to[0] - from.x, c.to[1] - from.y);
       if (c.in === undefined) c.in = far / WALK;
-      a.legs.push({ at: c.at, in: c.in, x0: from.x, y0: from.y, x1: c.to[0], y1: c.to[1], up: c.up || 0, spin: !!c.spin, far });
+      a.legs.push({ at: c.at, in: c.in, x0: from.x, y0: from.y, x1: c.to[0], y1: c.to[1], up: c.up || 0, spin: !!c.spin, ride: !!c.ride, far });
     }
     const cut = cues.find((c) => c.now);
     P.now = cut ? cut.at : P.dur;
@@ -87,7 +91,7 @@ window.QT_FILM = (() => {
   }
 
   function at(P, t) {
-    const now = { t, people: [], tricks: [], cam: { x: P.scene.cam[0], y: P.scene.cam[1], zoom: 1 }, shake: 0, music: P.scene.music, wreck: null, today: t >= P.now, dark: P.scene.dark || 0, lights: [], cells: [] };
+    const now = { t, people: [], tricks: [], cam: { x: P.scene.cam[0], y: P.scene.cam[1], zoom: 1 }, shake: 0, music: P.scene.music, wreck: null, shot: null, home: 0, amb: P.scene.amb, today: t >= P.now, dark: P.scene.dark || 0, lights: [], cells: [] };
     const gone = new Set(Object.values(P.cast).filter((a) => a.later).map((a) => a.id)), tip = {}, face = {}, look = {}, high = Object.fromEntries(Object.values(P.cast).map((a) => [a.id, a.high]));
     for (const c of P.cues) {
       if (c.at > t) break;
@@ -103,7 +107,9 @@ window.QT_FILM = (() => {
       if (c.look) { const { look: id, at: when, ...rest } = c; look[id] = { ...look[id], ...rest }; }
       if (c.music) now.music = c.music === 'none' ? null : c.music;
       if (c.wreck) now.wreck = { x: c.wreck[0], y: c.wreck[1], far: ((t - c.at) / c.in) * 9 };
-      if (c.cam) { const k = c.in ? u * u * (3 - 2 * u) : 1, was = now.cam; now.cam = { x: was.x + (c.cam[0] - was.x) * k, y: was.y + (c.cam[1] - was.y) * k, zoom: c.zoom || 1 }; }
+      if (c.room || c.view || c.clip) { now.shot = { ...c, u, t: t - c.at }; if (c.room) { now.tricks = []; now.lights = []; now.cells = []; now.wreck = null; now.amb = P.scene.rooms[c.room].amb || P.scene.amb; } } // nothing from the last place comes along
+      if (c.home) now.home = u;
+      if (c.cam) { const k = !c.in ? 1 : c.even ? u : u * u * (3 - 2 * u), was = now.cam; now.cam = { x: was.x + (c.cam[0] - was.x) * k, y: was.y + (c.cam[1] - was.y) * k, zoom: c.zoom || 1 }; }
       if (c.shake && u < 1) now.shake = Math.max(now.shake, c.shake * (1 - u));
       if (c.rise || c.pool || ((c.throw || c.puff || c.rune || c.flash || c.shot || c.burst || c.beam || c.ring) && (u < 1 || c.stay)) || c.smoke) now.tricks.push({ ...c, u, t: t - c.at });
     }
@@ -114,7 +120,7 @@ window.QT_FILM = (() => {
       if (k && k.far > 0.05) dir = Math.abs(k.x1 - k.x0) >= Math.abs(k.y1 - k.y0) ? (k.x1 > k.x0 ? 1 : 2) : k.y1 > k.y0 ? 0 : 3;
       if (going && k.spin) dir = [0, 1, 3, 2][Math.floor(t * 12) % 4];
       if (face[a.id] && (!k || face[a.id].at >= k.at)) dir = face[a.id].dir;
-      now.people.push({ id: a.id, x: s.x, y: s.y, up: s.up + (high[a.id] || 0), dir, f: going && !k.up ? [1, 0, 2, 0][Math.floor((s.u * k.far) * 2.4) % 4] : 0, look: look[a.id] || null, turn: tip[a.id] || 0 });
+      now.people.push({ id: a.id, x: s.x, y: s.y, up: s.up + (high[a.id] || 0), dir, f: going && !k.up && !k.ride ? [1, 0, 2, 0][Math.floor((s.u * k.far) * 2.4) % 4] : 0, look: look[a.id] || null, turn: tip[a.id] || 0 });
     }
     now.lights = now.lights.map((l) => { if (Array.isArray(l.light)) return l; const p = now.people.find((q) => q.id === l.light); return p ? { ...l, light: [p.x, p.y - p.up / 16] } : null; }).filter(Boolean);
     now.beat = P.beats.find((b) => t >= b.from && t < b.to) || null;
@@ -135,6 +141,10 @@ window.QT_FILM = (() => {
     },
     vial(R, x, y) { R(x - 2, y - 4, 5, 9, '#3a2a48'); R(x - 1, y - 1, 3, 5, '#b8b4c8'); R(x - 1, y - 1, 1, 5, '#f0ecf8'); R(x - 1, y - 5, 3, 2, '#b8865a'); },
     rock(R, x, y) { R(x - 3, y - 3, 7, 6, '#3a3448'); R(x - 2, y - 2, 5, 4, '#8d86a0'); R(x - 2, y - 2, 3, 1, '#c8c2d4'); },
+    turnip(R, x, y) { R(x - 3, y - 2, 7, 5, '#5a3a5c'); R(x - 2, y + 3, 5, 1, '#5a3a5c'); R(x - 2, y - 2, 5, 2, '#b45a9c'); R(x - 2, y, 5, 3, '#f6ecf2'); R(x - 2, y - 2, 2, 1, '#e09ccc'); R(x, y + 3, 1, 2, '#d8c4d0'); R(x - 2, y - 5, 2, 3, '#4c9560'); R(x + 1, y - 6, 2, 4, '#7cbf6e'); },
+    // a sheet of paper, turning over as it goes; and the same one, when it has stopped on somebody's face
+    flyer(R, x, y, way, k) { const w = [11, 7, 3, 7][Math.floor(k * 12) % 4], o = w >> 1; R(x - o - 1, y - 7, w + 2, 14, '#5a3a4a'); R(x - o, y - 6, w, 12, '#fff0c8'); if (w > 5) { R(x - o + 1, y - 4, w - 2, 2, '#c2456a'); for (const j of [0, 2]) R(x - o + 1, y + j, w - 3, 1, '#a08a78'); } },
+    flyerflat(R, x, y, way, k) { const f = Math.floor(k * 9) % 2; R(x - 7, y - 7, 14, 14, '#5a3a4a'); R(x - 6, y - 6, 12, 12, '#fff0c8'); R(x - 4, y - 4, 8, 2, '#c2456a'); for (const j of [0, 2]) R(x - 4, y + j, 7 - j, 1, '#a08a78'); R(x - 7 - f, y + 5 - f, 4, 3, '#5a3a4a'); R(x - 6 - f, y + 5 - f, 3, 2, '#e8d0a0'); R(x + 5 + f, y - 8, 3, 3, '#5a3a4a'); R(x + 5 + f, y - 7, 2, 2, '#e8d0a0'); },
     book(R, x, y, way, k) { const o = Math.floor(k * 10) % 2; R(x - 6, y - 4, 12, 9, '#2f2140'); R(x - 5, y - 3, 10, 7, '#7a3a5a'); R(x - 5, y - 3 + o, 10, 1, '#c46a8a'); R(x - 5, y + 3, 10, 1, '#fff6e0'); },
     cup(R, x, y) { R(x - 4, y - 3, 8, 6, '#4a3a4a'); R(x - 3, y - 2, 6, 4, '#fff6e0'); R(x - 3, y - 2, 6, 1, '#a8683a'); R(x + 4, y - 2, 2, 3, '#4a3a4a'); },
     towel(R, x, y) { R(x - 7, y - 2, 15, 6, '#5a5468'); R(x - 6, y - 1, 13, 4, '#f6f0e6'); R(x - 6, y + 2, 13, 1, '#d8cfd4'); R(x - 3, y - 1, 1, 4, '#6f9fd0'); R(x + 3, y - 1, 1, 4, '#6f9fd0'); },

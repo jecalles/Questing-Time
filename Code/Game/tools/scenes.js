@@ -13,7 +13,7 @@
   window.addEventListener('load', async () => {
     await until(() => window.__qt && button('New adventurer')); button('New adventurer').click();
     (await until(() => document.querySelector('#panel input'))).value = 'Usher'; document.querySelector('#panel input').dispatchEvent(new Event('input', { bubbles: true }));
-    (await until(() => button('Walk into the square'))).click(); await until(() => __qt.mode() === 'world' || __qt.busy());
+    (await until(() => button('Walk into the square'))).click(); await until(() => __qt.film && __qt.film()); document.querySelector('#film-skip').click(); (await until(() => button('Put it back'))).click(); // the opening, which is in the list as well
     const list = document.createElement('div'); list.id = 'usher';
     list.innerHTML = '<style>#usher{position:fixed;inset:0;z-index:9999;background:#120d16;color:#fff6e0;overflow:auto;padding:24px;font:16px/1.4 system-ui,sans-serif}#usher h1{font-size:22px;margin:0 0 4px}#usher p{margin:0 0 16px;color:#b8b2c4}#usher button{display:block;width:100%;max-width:560px;text-align:left;margin:0 0 8px;padding:10px 14px;background:#2a2036;color:inherit;border:1px solid #5a4a78;border-radius:6px;font:inherit;cursor:pointer}#usher button:hover,#usher button:focus{background:#3d2f52}#usher small{color:#b8b2c4;display:block}#usher .seen{opacity:.6}</style><h1>Cut scenes</h1><p>Click one to play it. Skip, X or Esc brings you back here. Your save isn\'t touched.</p>';
     for (const [id, s] of Object.entries(QT_SCENES)) {

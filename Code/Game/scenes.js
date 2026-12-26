@@ -60,7 +60,68 @@ window.QT_SCENES = (() => {
   const study = plot(22, 17, 'heartrock').fill(3, 5, 16, 9, 'gripfloor').fill(6, 7, 10, 5, 'carpet').faces('heartrock', 'heartface')
     .many('o:tallshelf', [[4, 5], [5, 5], [17, 5], [18, 5]]).put(14, 5, 'o:templedesk').put(7, 5, 'o:safebox').put(18, 12, 'o:readtable').put(3, 12, 'o:urnrow').done();
 
+  // The farms, from the train: eighty-eight cells of them, going by.
+  const farms = (() => {
+    const m = W.kit.mk(88, 26, '.'), r = (i, n) => { const s = Math.sin(i * 91.7 + n * 47.3) * 9731.7; return s - Math.floor(s); };
+    for (let k = 0; k < 9; k++) for (const [y, n] of [[1, 1], [6, 2], [15, 3], [20, 4]]) if (r(k, n) < 0.78) m.fill(k * 10 + 1 + Math.floor(r(k, n + 9) * 3), y, 5 + Math.floor(r(k, n + 5) * 3), 4, ['f', 'g', 'Ć', 'g', 'Č'][Math.floor(r(k, n + 7) * 5)]);
+    for (let x = 0; x < 88; x++) for (let y = 0; y < 26; y++) { const q = r(x * 3 + 1, y + 20); if (q > 0.975) m.put(x, y, 'T'); else if (q > 0.95) m.put(x, y, 't'); else if (q > 0.88) m.put(x, y, ','); else if (q > 0.873) m.put(x, y, 'y'); }
+    for (let x = 0; x < 88; x++) if (x % 9 < 7) m.put(x, 14, 'F');
+    return m.fill(0, 10, 88, 1, '.').fill(0, 11, 88, 2, 'É').fill(0, 13, 88, 1, '.').house(24, 6, 6, 2, '5', { door: 2, doorCh: 'd', windows: [0, 4] }).house(55, 17, 7, 2, '5', { door: 4, doorCh: 'd', windows: [1, 5] }).done();
+  })();
+  const ride = 9.4; // seconds of it
+
   return {
+    // Before anything else. You, on the way in. All of it is made up, but what it tells you about the party is what they did.
+    opening: {
+      name: 'The morning train', place: 'New Squishnesta', map: 'square', src: 'Lore/Questing Time! A Primer.md', opening: true, flyer: 'doors', ago: 0, hour: 6.4, moon: 3, clear: true,
+      intro: 'You\'re new here. You\'re going to New Squishnesta to look for work, and you\'ve gone the cheap way, which is on top of some turnips.',
+      music: 'shire', amb: 'stop', cam: [17, 12],
+      rooms: {
+        farms: { id: 'farms', rows: farms, outdoor: true }, station: { map: 'station', amb: 'station', put: { '16,8': 'É', '17,9': 'Í' } }, square: { map: 'square', amb: 'square', people: true },
+      },
+      cast: {
+        car: { art: 'turnipcar', at: [17, 12], dir: 2 },
+        hero: { hero: true, at: [16.3125, 12.125], dir: 1, up: 21 }, mab: { npc: 'mab', at: [17.875, 12.125], dir: 1, up: 27 },
+      },
+      beats: [
+        { for: 1.6, do: [
+          { room: 'farms', hour: 6.4 }, { look: 'hero', lie: 2 }, { look: 'mab', sunk: 5 }, { fx: 'carhum' },
+          { cam: [17 + ride * 5, 12], even: true, in: ride }, { go: 'car', to: [17 + ride * 5, 12], in: ride, ride: true }, { go: 'hero', to: [16.3125 + ride * 5, 12.125], in: ride, ride: true }, { go: 'mab', to: [17.875 + ride * 5, 12.125], in: ride, ride: true }, { at: 0.02, face: 'hero', dir: 1 }, { at: 0.9, face: 'mab', dir: 2 },
+        ] },
+        { say: { who: 'mab', text: 'You\'re awake! You\'ve been asleep on my turnips all night.', mood: 'pleased' }, do: [{ at: 0.4, look: 'hero', lie: 0, sunk: 5 }, { at: 0.4, burst: 'leaves', on: [26.4, 11], in: 0.6 }, { at: 0.4, fx: 'land', v: 0.4 }, { at: 1.1, face: 'hero', dir: 1 }] },
+        { say: { who: 'mab', text: 'You\'re new here, aren\'t you? Then you\'d better look at this.' }, do: [{ at: 1.8, face: 'mab', dir: 1 }] },
+        { say: { who: 'mab', text: 'That\'s New Squishnesta. It runs on magic, money and candy.' }, do: [{ music: 'city' }, { view: [-6, -6, 1], to: [-14, 0, 1], in: 6.6 }] },
+        { say: { who: 'mab', text: 'That smell\'s bubblegum. You\'ll stop noticing it by Thursday.' } },
+        { say: { who: 'mab', text: 'The wizards up there run most things. That\'s their College.' }, do: [{ view: [-46, 4, 2], to: [-30, 2, 2], in: 3.6 }] },
+        { say: { who: 'mab', text: 'Down here, five families run the candy. That\'s the Red Line.' }, do: [{ view: [-52, 44, 2], to: [-64, 42, 2], in: 3.6 }] },
+        { say: { who: 'mab', text: 'Some strangers met in a tavern last week, and took a job.' }, do: [{ music: 'tavern' }, { clip: 'drum', from: 12.9 }, { fx: 'clink' }] },
+        { say: { who: 'mab', text: 'All they had to do was fetch an envelope.' }, do: [{ clip: 'barley', from: 31.7 }, { at: 0.8, fx: 'boom', pitch: 0.6 }, { at: 1.3, fx: 'thud' }] },
+        { say: { who: 'mab', text: 'Since then, we\'ve had a fight with some train pirates...' }, do: [{ music: 'fight' }, { clip: 'depot', from: 14.8 }, ...[0.6, 0.85, 1.1, 1.45, 1.7, 2].map((at) => ({ at, fx: 'boom', v: 0.4, pitch: 1.5 }))] },
+        { say: { who: 'mab', text: '...and they say that the MOON shot somebody!' }, do: [{ clip: 'bedside', from: 20.4 }, { at: 1.6, fx: 'boom' }, { at: 1.6, fx: 'thunder' }] },
+        { say: { who: 'mab', text: 'Now they\'ve all gone off to the Sharp Forest. Here we are!' }, do: [
+          { music: 'rails' }, { room: 'station', hour: 8 }, { cam: [17, 8] }, { go: 'car', to: [10, 8], in: 0 }, { go: 'hero', to: [9.3125, 8.125], in: 0 }, { go: 'mab', to: [10.875, 8.125], in: 0 }, { at: 0.02, go: 'car', to: [17, 8], in: 2.2, ride: true }, { at: 0.02, go: 'hero', to: [16.3125, 8.125], in: 2.2, ride: true }, { at: 0.02, go: 'mab', to: [17.875, 8.125], in: 2.2, ride: true }, { fx: 'carhum' },
+          { at: 2.4, look: 'mab', sunk: 0 }, { at: 2.4, go: 'mab', to: [20, 9.6], up: 14, in: 0.45 }, { at: 2.4, lift: 'mab', up: 0, in: 0.45 }, { at: 2.85, fx: 'land' }, { at: 2.9, face: 'mab', dir: 2 },
+        ] },
+        { say: { who: 'mab', text: 'Somebody has to do the odd jobs. Are you any good at them?' } },
+        { say: { who: 'mab', text: 'You\'ll want to hold on to something.' }, for: 2.1, do: [{ at: 0.5, face: 'hero', dir: 0 }, { at: 1.2, shake: 1, in: 0.6 }, { at: 1.1, fx: 'creak' }] },
+        { for: 2.1, do: [
+          { turn: 'car', by: 38, in: 0.35 }, { go: 'car', to: [17, 7.9], up: 6, in: 0.4 }, { fx: 'thunk' }, { at: 0.3, fx: 'thud' }, { at: 0.35, shake: 4, in: 0.5 }, { at: 0.2, look: 'car', art: 'cargocar' },
+          { at: 0.2, look: 'hero', sunk: 0, lie: 1 }, { at: 0.2, go: 'hero', to: [17.6, 10.2], up: 18, in: 0.5 }, { at: 0.2, lift: 'hero', up: 0, in: 0.5 }, { at: 0.7, puff: 'dust', on: [17.6, 10.2], size: 14 },
+          ...[[15.2, 9.4], [16, 10.1], [16.6, 9.5], [18.6, 9.3], [19, 10.4], [15.6, 10.6], [18.2, 10.9], [17, 10.9], [14.6, 10], [17.4, 9.3]].map((to, i) => ({ at: 0.2 + i * 0.05, throw: 'turnip', from: [17, 7.4], to, up: 16 + (i % 3) * 6, in: 0.45, stay: true })), ...[0.65, 0.8, 0.95, 1.1].map((at, i) => ({ at, fx: 'thunk', v: 0.4, pitch: 1.2 + i * 0.15 })),
+          { at: 1, turn: 'car', by: 0, in: 0.5 }, { at: 1.6, look: 'hero', lie: 0 }, { at: 1.6, face: 'hero', dir: 1 },
+        ] },
+        { say: { who: 'mab', text: 'Try the Questing Board! It\'s in the square!' }, do: [{ at: 1, face: 'hero', dir: 0 }] },
+        { for: 2.9, do: [
+          { room: 'square', hour: 8.2 }, { music: 'city' }, { exit: 'car' }, { exit: 'mab' }, { cam: [19.4, 5.4] }, { go: 'hero', to: [20.5, 1.4], in: 0 }, { at: 0.02, go: 'hero', to: [20.5, 7.9], in: 1.45 }, { at: 1.47, go: 'hero', to: [16, 7.9], in: 0.95 }, { at: 2.42, go: 'hero', to: [15, 9], in: 0.35 }, { at: 2.8, face: 'hero', dir: 0 }, { at: 0.4, cam: [15, 8], in: 2.2 }, { at: 1.5, home: true, in: 1.3 },
+          ...[0.1, 0.45, 0.8, 1.15, 1.5, 1.85, 2.2, 2.55].map((at) => ({ at, fx: 'step-stone' })),
+        ] },
+        { for: 2.6, do: [
+          { fx: 'gust' }, { at: 0.35, fx: 'paper' }, { at: 0.35, throw: 'flyer', from: [17.5, 10], to: [18.6, 7.4], up: 4, in: 0.45 }, { at: 0.8, throw: 'flyer', from: [18.6, 7.4], to: [15, 8.95], up: 10, in: 0.55 }, { at: 1.35, throw: 'flyerflat', from: [15, 8.95], to: [15, 8.95], in: 1.25 }, { at: 1.35, fx: 'sack' }, { at: 1.35, go: 'hero', to: [15, 9], up: 5, in: 0.25 }, { at: 1.7, face: 'hero', dir: 0 },
+          { at: 2.5, now: true },
+        ] },
+      ],
+    },
+
     // Session Zero, in the tavern in Hamlet. The mushroom and the hole are still there.
     barley: {
       name: 'The envelope', place: 'The Hamlet Tavern', map: 'barley', src: 'Sessions/Session Zero.md', ago: 10, hour: 20, moon: 2,
@@ -286,7 +347,7 @@ window.QT_SCENES = (() => {
     abjuration: {
       name: 'His name is Seamus', place: 'Abjuration', map: 'abjuration', src: 'Sessions/Session Four.md', ago: 7, hour: 16,
       intro: 'Finnegan is a munchkin, and too many people want him dead. The party have got him back from the pirates, and hidden him in the College. He needs a new face, quickly.',
-      music: 'college', amb: 'abjuration', cam: [11.6, 9],
+      music: 'books', amb: 'abjuration', cam: [11.6, 9],
       cast: {
         finnegan: { ...finnegan, at: [11.6, 9.6], dir: 0 }, seamus: { ...seamus, at: [11.6, 9.6], dir: 0, later: true }, snarfa: { ...snarfa, at: [13, 9.2], dir: 2 }, iter: { ...party.iter, at: [10, 9.1], dir: 1 }, alistrassa: { npc: 'alistrassa', at: [9.2, 9.9], dir: 1 }, bob: { ...party.bob, at: [13.6, 10], dir: 2 },
       },
@@ -406,7 +467,7 @@ window.QT_SCENES = (() => {
     stacks: {
       name: 'So awake', place: 'The Abjuration library', map: 'stacks', src: 'Sessions/Session Eight.md', ago: 6, hour: 15.5, haze: 'black',
       intro: 'Alistrassa has been reading for days, and she hasn\'t slept. Iter has a jug of sleeping potion. Lark has told her that you can\'t just drug people, so she\'s going to ask.',
-      music: 'college', amb: 'abjuration', cam: [10.6, 4.8], dark: 0.35,
+      music: 'books', amb: 'abjuration', cam: [10.6, 4.8], dark: 0.35,
       was: { 'Պ': 'ā', 'Ջ': 'ā', 'Ո': 'ā', 'Չ': 'ā', 'ą': 'ā' }, put: { '10,4': 'ŏ', '11,4': 'ŭ' },
       cast: {
         alistrassa: { npc: 'alistrassa', at: [10.6, 5.2], dir: 3 }, iter: { ...party.iter, at: [8, 5.6], dir: 1 }, lark: { ...party.lark, at: [6.6, 6.3], dir: 1 },
@@ -429,7 +490,7 @@ window.QT_SCENES = (() => {
         { for: 1.2, do: [{ go: 'iter', to: [9.2, 6], in: 0.2 }, { at: 0.2, face: 'iter', dir: 1 }, { at: 0.25, go: 'shape', to: [9.9, 6], up: 12, in: 0.3 }, { at: 0.5, fx: 'hit' }, { at: 0.5, shake: 5 }, { at: 0.5, flash: '#8a7ac8' }, { at: 0.55, look: 'iter', lie: 2 }, { at: 0.75, fx: 'thud' }, { at: 0.8, go: 'alistrassa', to: [7.6, 5.6], in: 0.3 }, { at: 1.1, face: 'alistrassa', dir: 0 }] },
         { say: { who: 'alistrassa', text: 'Lark, send your squirrels! Make them bite his ankles!', heard: 'session 8' }, do: [{ cam: [9, 5.2], zoom: 2 }, { at: 0.4, go: 'lark', to: [7.4, 6.8], in: 0.4 }] },
         { for: 1.9, do: [{ cam: [10.6, 4.8], zoom: 1 }, ...[0, 0.14, 0.28, 0.42, 0.56].flatMap((t, i) => [{ at: t, throw: 'squirrel', from: [7.6, 6.4], to: [9.8 + (i % 3) * 0.5, 6 - (i % 2) * 0.5], up: 12 + i * 3, in: 0.4 }, { at: t + 0.4, fx: 'snip', pitch: 1 + i * 0.1 }, { at: t + 0.4, throw: 'squirrel', from: [9.6 + (i % 3) * 0.5, 6.4 - (i % 2) * 0.5], to: [9.8 + (i % 3) * 0.5, 6.4 - (i % 2) * 0.5], up: 6, in: 1.1 - t }]), { at: 0.6, go: 'shape', to: [10.4, 6], up: 5, in: 0.3 }, { at: 1.3, look: 'shape', lie: 1 }, { at: 1.35, fx: 'thud' }, { at: 1.35, shake: 3 }] },
-        { mark: 'back', for: 1.5, do: [{ dark: 0.3, in: 0.7 }, { fx: 'match' }, { music: 'college' }, { exit: 'shape' }, { puff: 'black', on: [10.4, 6], size: 20, in: 1.4 }, ...[[2, 3], [19, 3], [5, 4], [16, 4], [10.5, 4]].map((at) => ({ light: at, size: 80, colour: '#5a3a1c', till: 'end' })), { at: 0.5, go: 'lark', to: [8.2, 6.6], in: 0.4 }] },
+        { mark: 'back', for: 1.5, do: [{ dark: 0.3, in: 0.7 }, { fx: 'match' }, { music: 'books' }, { exit: 'shape' }, { puff: 'black', on: [10.4, 6], size: 20, in: 1.4 }, ...[[2, 3], [19, 3], [5, 4], [16, 4], [10.5, 4]].map((at) => ({ light: at, size: 80, colour: '#5a3a1c', till: 'end' })), { at: 0.5, go: 'lark', to: [8.2, 6.6], in: 0.4 }] },
         { say: { who: 'alistrassa', text: 'Maybe a nap is in order.', part: 'maybe a nap is in order', heard: 'session 8' }, for: 2.2, do: [{ cam: [8.8, 5.2], zoom: 2 }, { face: 'alistrassa', dir: 0 }] },
         { say: { who: 'iter', text: 'Four hours. I\'ll wait here.' }, for: 2.2 },
         { mark: 'end', for: 2.2, do: [{ cam: [10.6, 4.8], zoom: 1 }, { smoke: true, in: 0.7 }, { at: 0.8, now: true }] },

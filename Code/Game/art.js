@@ -588,6 +588,12 @@ window.QT_ART = (() => {
     blob(g, cx, cy - q * 0.08, q * 0.66, q * 0.6, (X, Y, k) => (k > 0.8 && X + Y > cx + cy ? CABBAGE[1] : X + Y < cx + cy - q * 0.4 ? CABBAGE[4] : CABBAGE[3]));
     const X = Math.round(cx), Y = Math.round(cy); R(g, X, Y - 1, 1, 3, CABBAGE[2]); if (q > 4) { R(g, X - 2, Y - 1, 2, 1, CABBAGE[2]); R(g, X + 1, Y, 2, 1, CABBAGE[2]); }
   }
+  /** One turnip, lying any way up. */
+  function turnip(g, cx, cy, q, a = 0) {
+    const s = Math.sin(a * 2.3) * 0.7, X = Math.round(cx), Y = Math.round(cy), top = Math.round(cy - q * 0.8);
+    for (const [d, n] of [[-2, 3], [0, 5], [2, 4]]) for (let i = 0; i < n; i++) R(g, Math.round(X + d * (0.5 + i * 0.22) + s * i), top - i, i === n - 1 ? 1 : 2, 1, CABBAGE[i > 2 ? 3 : i ? 2 : 1]);
+    blob(g, cx, cy, q, q * 0.92, (x, y, k) => (k > 0.74 ? (y > cy ? '#a88aa0' : '#6a3a68') : y < cy - q * 0.12 + s ? (x + y < cx + cy - q * 0.7 ? '#e6a6d2' : '#b45a9c') : x > cx + q * 0.3 ? '#dccad8' : '#fdf4f8')); R(g, X, Math.round(cy + q * 0.9), 1, 2, '#c4aebe');
+  }
   /** One onion. `tip` is the dry end of it, when that points up. */
   function onion(g, cx, cy, q, tip) {
     const X = Math.round(cx), Y = Math.round(cy); if (tip) { R(g, X, Math.round(cy - q) - 1, 1, 2, ONION[1]); }
@@ -1119,8 +1125,8 @@ window.QT_ART = (() => {
     const n = LONG[name] ? slant() : 0;
     return n && c.width !== 32 ? withShadow(c, n) : c;
   }
-  const MOVES = { campfire: 130, candles: 240, cargocar: 620, cabbagecar: 620, cabbagehalf: 620, chaincar: 620, onioncar: 620, coach: 700, departures: 850, departuresall: 850, gooseswim: 900, whaleback: 1500, netfloats: 900, rowboat: 900, trolley: 700, pails: 520, ropelamp: 1300, glowshrooms: 1100, floorcrack: 640, drainpipe: 420, stove: 240, tortoisebox: 1900, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110, hearth: 120, hearthplain: 120, runecouch: 1500, writingdesk: 420, wardline: 300, snarfabed: 380, lensdrawer: 700, radeck: 260 }; // the ones that move, and how long each picture is up
-  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1, cliphedge: 1, hedgeladder: 1, snowman: 1, stallsquash: 1, oldchair: 1, chairaway: 1, ropeheap: 1, palering: 1, stumpbare: 1, bellpost: 1, rickdent: 1, cabbageheap: 1, luggage: 1, scales: 1, candyhedge: 1, stump: 1, bollard: 1, lobsterpots: 1, sandbarrels: 1, cavemouth: 1, spoil: 1, mugstall: 1, deckchair: 1, buffer: 1, bufferrope: 1, rowboat: 1, piano: 1, dustsheet: 1, tablecar: 1, yardcar: 1 };
+  const MOVES = { campfire: 130, candles: 240, cargocar: 620, cabbagecar: 620, turnipcar: 620, cabbagehalf: 620, chaincar: 620, onioncar: 620, coach: 700, departures: 850, departuresall: 850, gooseswim: 900, whaleback: 1500, netfloats: 900, rowboat: 900, trolley: 700, pails: 520, ropelamp: 1300, glowshrooms: 1100, floorcrack: 640, drainpipe: 420, stove: 240, tortoisebox: 1900, goosesleep: 1500, squirrels: 1100, horse: 1300, horsescar: 1700, floatstone: 420, flyingbook: 190, cauldron: 260, furnace: 170, glassbox: 1100, tubes: 110, hearth: 120, hearthplain: 120, runecouch: 1500, writingdesk: 420, wardline: 300, snarfabed: 380, lensdrawer: 700, radeck: 260 }; // the ones that move, and how long each picture is up
+  const OUT = { ...LONG, tent: 1, handcart: 1, well: 1, tallfence: 1, log: 1, packs: 1, awning_butcher: 1, feasttable: 1, fence: 1, board: 1, stall: 1, nest: 1, nestempty: 1, leafheap: 1, archway: 1, fallenbeam: 1, bobsbones: 1, cliphedge: 1, hedgeladder: 1, snowman: 1, stallsquash: 1, oldchair: 1, chairaway: 1, ropeheap: 1, palering: 1, stumpbare: 1, bellpost: 1, rickdent: 1, cabbageheap: 1, turnipheap: 1, luggage: 1, scales: 1, candyhedge: 1, stump: 1, bollard: 1, lobsterpots: 1, sandbarrels: 1, cavemouth: 1, spoil: 1, mugstall: 1, deckchair: 1, buffer: 1, bufferrope: 1, rowboat: 1, piano: 1, dustsheet: 1, tablecar: 1, yardcar: 1 };
   function pose(name, x, y, t) {
     if (name === 'fence') return fences[fenceRun] || art.fence;
     if (name === 'stall' && vary.stallshut && (sky.hour >= 20.5 || sky.hour < 6.5)) return vary.stallshut[0][0];
@@ -1616,6 +1622,7 @@ window.QT_ART = (() => {
     // The same car, heaped. The heap goes in the basin, so it is painted back to front inside the rim.
     const heaped = (name, one, rows) => { moving(name, 2, 54, 54, (g, f) => { basin(g, f + 14); for (const [y, half, q, n] of rows) for (let i = 0; i < n; i++) { const x = 26 + (n > 1 ? (i / (n - 1)) * 2 - 1 : 0) * half; one(g, x + (rnd2(i, y) - 0.5) * 1.4, y + f + (rnd2(y, i) - 0.5) * 1.6, q, n < 5 ? i + y : 0); } }); lifted(name, 14); };
     heaped('cabbagecar', cabbage, [[20, 13, 5, 4], [14, 8, 5, 3], [24, 18, 5, 5], [18, 11, 5.4, 3], [11, 0, 5, 1], [28, 14, 5.4, 4]]);
+    heaped('turnipcar', turnip, [[13, 9, 4.2, 3], [16, 14, 4.2, 4], [20, 17, 4.4, 5], [24, 18, 4.4, 5], [28, 16, 4.4, 4], [32, 9, 4.2, 3]]);
     heaped('onioncar', onion, [[10, 3, 4, 2], [14, 9, 4, 4], [18, 14, 4, 5], [22, 18, 4, 6], [26, 16, 4.2, 5], [30, 10, 4.2, 4]]);
     sprite('chains', 18, 14, (g) => {
       const link = (x, y, flat) => { if (flat) { R(g, x, y, 4, 3, '#8a7c88'); R(g, x + 1, y + 1, 2, 1, '#4a3c50'); R(g, x, y, 4, 1, '#c0b0b0'); } else { R(g, x, y, 2, 4, '#7a5a54'); R(g, x, y, 1, 4, '#b08070'); } };
@@ -2296,6 +2303,7 @@ window.QT_ART = (() => {
       R(g, 31, 0, 2, 2 + y0, '#e2b04a'); R(g, 18, 18 + y0, 3, 3, '#ffe08a'); R(g, 44, 18 + y0, 3, 3, '#ffe08a'); R(g, 18, 18 + y0, 1, 1, '#fffbe0'); R(g, 44, 18 + y0, 1, 1, '#fffbe0');
     });
     for (const c of vary.coach) { const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-over'; blob(g, 33, 52, 22, 2.4, (x) => (x % 5 < 2 ? 'rgba(190,232,255,.75)' : 'rgba(95,180,255,.5)')); blob(g, 33, 52, 30, 4.8, () => SHADOW); g.globalCompositeOperation = 'source-over'; }
+    sprite('turnipheap', 38, 28, (g) => { for (const [x, y, q] of [[19, 9, 4], [13, 13, 4.2], [25, 13, 4.2], [7, 19, 4.2], [19, 16, 4.4], [31, 19, 4], [13, 21, 4.2], [25, 21, 4.4]]) turnip(g, x, y, q, x); }, [20, 25, 16, 2.2]);
     sprite('cabbageheap', 38, 28, (g) => { for (const [x, y, q] of [[18, 7, 5], [12, 12, 5], [24, 12, 5], [7, 18, 5.2], [18, 15, 5.4], [29, 18, 5], [12, 21, 5.4], [24, 21, 5.4]]) cabbage(g, x, y, q, x); }, [20, 25, 16, 2.2]);
     sprite('meetingbell', 30, 38, (g) => { // seven say dawn, and seven say breakfast
       R(g, 13, 3, 5, 32, T[2]); R(g, 13, 3, 1, 32, T[3]); R(g, 17, 3, 1, 32, T[1]); R(g, 12, 1, 7, 3, T[3]); R(g, 12, 1, 7, 1, topL); R(g, 12, 33, 7, 2, T[1]);

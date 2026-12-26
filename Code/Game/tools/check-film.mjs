@@ -24,7 +24,7 @@ const { QT_WORLD: W, QT_FILM: F, QT_SCENES: SCENES, QT_SCORE: SC } = box.window,
 let bad = 0, id = '';
 const no = (...a) => { bad++; console.log(`  ${id}: ${a.join(' ')}`); };
 const plain = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').toLowerCase();
-const DOES = ['go', 'face', 'look', 'lift', 'exit', 'throw', 'puff', 'rune', 'rise', 'wreck', 'enter', 'turn', 'shot', 'burst', 'cell', 'beam', 'dark', 'light', 'pool', 'ring', 'cam', 'shake', 'flash', 'smoke', 'fx', 'music', 'now'];
+const DOES = ['go', 'face', 'look', 'lift', 'exit', 'throw', 'puff', 'rune', 'rise', 'wreck', 'enter', 'turn', 'shot', 'burst', 'cell', 'beam', 'dark', 'light', 'pool', 'ring', 'cam', 'shake', 'flash', 'smoke', 'fx', 'music', 'now', 'home', 'room', 'view', 'clip'];
 const FASTEST = 21; // letters a second. Subtitles in films go up to about this
 const maps = new Set();
 // The recordings were written down by a machine, so only the letters count.
@@ -38,21 +38,22 @@ const drawn = (o) => art.includes(`'${o}'`) || art.includes(`${o}:`) || art.incl
 for (const [k, spec] of Object.entries(SCENES)) {
   id = k; const m = W.maps[spec.map], P = F.plan(spec);
   if (!m) { no('there is no map', spec.map); continue; }
-  const door = spec.map + (spec.near || ''); if (maps.has(door)) no('begins in the same place as another scene'); maps.add(door);
+  const rooms = Object.fromEntries(Object.entries(spec.rooms || {}).map(([r, o]) => [r, { put: {}, ...o, rows: o.rows || (W.maps[o.map] || {}).rows }])); for (const r in rooms) if (!rooms[r].rows) no('there is no map for', r); // the places that it goes to
+  const door = spec.opening || spec.map + (spec.near || ''); if (maps.has(door)) no('begins in the same place as another scene'); maps.add(door);
   const room = typeof spec.set === 'string' ? W.maps[spec.set] : spec.set || m; if (!room) { no('there is no map', spec.set); continue; }
-  if (room.rows.some((r) => [...r].length !== [...room.rows[0]].length)) no('its rows are not all as long as each other');
-  for (const f of ['name', 'place', 'music', 'amb', 'intro', 'ago', 'hour']) if (!spec[f]) no('has no', f);
+  for (const q of [room, ...Object.values(rooms)]) if (q.rows.some((r) => [...r].length !== [...q.rows[0]].length)) no('its rows are not all as long as each other');
+  for (const f of ['name', 'place', 'music', 'amb', 'intro', 'ago', 'hour']) if (!spec[f] && spec[f] !== 0) no('has no', f); if (spec.flyer && !W.flyers.some((f) => f.quest === spec.flyer && !f.when)) no('ends with a flyer that is not on the Board yet');
   if (!SC.tunes[spec.music]) no('no tune called', spec.music); if (!SC.places[spec.amb]) no('no background called', spec.amb);
   if (spec.heart ? !/^chapter ([1-9]|1[0-3])$/.test(spec.heart) : !spec.src || !existsSync(join(vault, spec.src))) no('its source is not in the vault:', spec.src || spec.heart);
-  for (const r of [...room.rows].flatMap((q) => [...q])) { const c = W.legend[r]; if (!c) no('no cell like', r); else if (c.o && !drawn(c.o)) no('no picture called', c.o); }
+  for (const r of [room, ...Object.values(rooms)].flatMap((q) => q.rows).flatMap((q) => [...q])) { const c = W.legend[r]; if (!c) no('no cell like', r); else if (c.o && !drawn(c.o)) no('no picture called', c.o); }
   if ((spec.intro || '').length > 170) no('has an introduction too long for a phone:', spec.intro.length);
   if (spec.haze && !F.CLOUD[spec.haze]) no('no cloud of', spec.haze);
   if (P.dur > F.MOST) no(`lasts ${P.dur.toFixed(1)} seconds`);
-  if (spec.set) { if (P.now !== P.dur) no('has a set of its own, so it cannot turn into today'); } else if (P.now === P.dur) no('never comes back to today'); else if (P.dur - P.now < 1.3) no('ends before the smoke has cleared');
+  if (spec.set) { if (P.now !== P.dur) no('has a set of its own, so it cannot turn into today'); } else if (P.now === P.dur) no('never comes back to today'); else if (P.dur - P.now < 1.3 && !spec.clear) no('ends before the smoke has cleared');
   if (/ember/i.test(JSON.stringify(spec).replace('"air":"ember"', ''))) no('has Ember in it');
 
   // who is in it
-  for (const [who, c] of Object.entries(spec.cast)) { const n = c.npc && W.npcs.find((q) => q.id === c.npc); if (c.npc && !n) no('nobody in the game is called', c.npc); if (c.art && !art.includes(`'${c.art}'`)) no('no picture called', c.art); if (!c.npc && !c.look && !c.art) no(who, 'does not look like anything'); }
+  for (const [who, c] of Object.entries(spec.cast)) { const n = c.npc && W.npcs.find((q) => q.id === c.npc); if (c.npc && !n) no('nobody in the game is called', c.npc); if (c.art && !art.includes(`'${c.art}'`)) no('no picture called', c.art); if (!c.npc && !c.look && !c.art && !c.hero) no(who, 'does not look like anything'); }
   for (const b of spec.beats) {
     if (b.say && b.say.heart && !spec.heart) no('a line from the Heart, and it does not happen there:', b.say.text);
     if (!b.say && !b.for) no('a beat with no line and no length');
@@ -72,19 +73,24 @@ for (const [k, spec] of Object.entries(SCENES)) {
       for (const who of [c.go, c.face, c.look, c.exit, c.lift, c.enter, c.turn, typeof c.light === 'string' ? c.light : null]) if (who && !spec.cast[who]) no('nobody is called', who);
       if (c.fx && !SC.fx[c.fx]) no('no sound called', c.fx); if (c.music && c.music !== 'none' && !SC.tunes[c.music]) no('no tune called', c.music);
       if (c.throw && !F.SMALL[c.throw]) no('nothing to throw called', c.throw); if (c.puff && !F.CLOUD[c.puff]) no('no cloud of', c.puff); if (c.burst && !F.BITS[c.burst]) no('no bits of', c.burst); if (c.beam && c.ink && !F.LIGHT[c.ink]) no('no light called', c.ink); if (c.cell && !W.legend[c.as]) no('no cell like', c.as); if (c.ring && c.ink && !F.LIGHT[c.ink]) no('no light called', c.ink); if (c.cell && W.legend[c.as] && W.legend[c.as].o && !drawn(W.legend[c.as].o)) no('no picture called', W.legend[c.as].o);
+      if (c.room && !rooms[c.room]) no('no room called', c.room); if (c.view && !(c.view.length === 3)) no('a view is x, y and how close');
+      if (c.clip) { const q = SCENES[c.clip]; if (!q) no('no scene called', c.clip); else { if (!(c.from >= 0) || c.from + (b.for || F.hold(b.say.text)) > F.plan(q).now) no('that is not a part of', c.clip); } }
       if (c.till && !spec.beats.some((q) => q.mark === c.till)) no('goes on until a beat that is not there:', c.till);
       if (c.rise && !art.includes(`'${c.rise}'`)) no('no picture called', c.rise);
     }
   }
 
   // where everybody is, ten times a second
-  const w = [...room.rows[0]].length, put = spec.put || {}, swap = { ...spec.was };
-  const ground = (x, y) => { const ch = room.rows[y] && [...room.rows[y]][x], as = turned[`${x},${y}`]; return ch === undefined ? null : W.legend[as || put[`${x},${y}`] || swap[ch] || ch]; };
+  const put = spec.put || {}, swap = { ...spec.was };
+  let shot = null; const place = () => (shot && rooms[shot.room]) || room;
+  const ground = (x, y) => { const now = place(), ch = now.rows[y] && [...now.rows[y]][x], as = turned[`${x},${y}`]; return ch === undefined ? null : W.legend[as || (now === room ? put : now.put)[`${x},${y}`] || swap[ch] || ch]; };
   let turned = {};
-  const inside = (p) => p.x >= 0 && p.y >= 1 && p.x <= w - 1 && p.y <= room.rows.length - 1, told = new Set();
+  const inside = (p) => p.x >= 0 && p.y >= 1 && p.x <= [...place().rows[0]].length - 1 && p.y <= place().rows.length - 1, told = new Set();
   let before = null;
   for (let t = 0; t <= P.dur; t += 0.1) {
-    const N = F.at(P, t); turned = Object.fromEntries(N.cells.map((q) => [q.cell.join(), q.as]));
+    const N = F.at(P, t); turned = Object.fromEntries(N.cells.map((q) => [q.cell.join(), q.as])); shot = N.shot;
+    if (shot && !shot.room) { before = null; continue; } // nobody in this scene is in the picture
+    if (before && (before.shot || {}).at !== (shot || {}).at) before = null; // they are somewhere else now
     for (const p of N.people) {
       if (spec.cast[p.id].art || (p.look && p.look.sunk)) continue;
       if (![p.x, p.y, p.up].every(Number.isFinite)) no(p.id, 'is nowhere at', t.toFixed(1));

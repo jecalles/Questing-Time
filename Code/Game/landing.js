@@ -711,10 +711,11 @@ window.QT_LANDING = (() => {
   /**
    * The whole picture. t in milliseconds. The colours are baked every ten minutes of the hill's own time, and it is
    * always part of the way from one of those to the next; what moves across the sky goes by the exact hour.
+   * For a cut scene, `held` keeps it at one hour while everything still moves, and `empty` leaves out the hill, and whoever is on it.
    */
   function draw(ctx, t, v) {
     settle(); const { VW, VH, still } = v, set = v.hour == null ? 19.4 : wrap(v.hour, 24), wx = v.weather || null, at = (h) => bake(VW, VH, h, wx, !!v.bridged);
-    if (still) { day.hour = set; return paint(ctx, t, v, at(set), set); }
+    if (still || v.held) { if (!v.held) day.hour = set; return paint(ctx, t, v, at(set), set); }
     const hour = day.hour = later(set, t), step = Math.floor(hour * 6), k = hour * 6 - step;
     paint(ctx, t, v, at(step / 6), hour);
     if (k < 0.02) return;
@@ -770,8 +771,7 @@ window.QT_LANDING = (() => {
     if (h > 5.5 && h < 20 && hv < 0.7) for (let i = 0; i < 7; i++) { const a = T / 1000, x = Math.round(wrap(a * 5 + (i < 4 ? i * 9 : 170 + i * 11), VW + 160) - 80), y = Math.round(L.hy * 0.55 + (i < 4 ? Math.abs(i - 1.5) * 5 : i * 3) + Math.sin(a / 2 + i) * 3), up = !still && Math.floor(a * 5 + i * 1.7) % 4 < 2, c = mix('#3b3560', B.ink[1], 0.25); R(ctx, x, y, 1, 1, c); R(ctx, x - 2, y + (up ? -1 : 0), 2, 1, c); R(ctx, x + 1, y + (up ? -1 : 0), 2, 1, c); }
 
     // the hilltop
-    ctx.globalAlpha = 1; ctx.drawImage(B.hill, -20, L.brow - 26);
-    party(ctx, T, v, B, still);
+    ctx.globalAlpha = 1; if (!v.empty) { ctx.drawImage(B.hill, -20, L.brow - 26); party(ctx, T, v, B, still); }
     if (!still && B.w) fall(ctx, T, B.w, VW, VH, 0);
   }
 

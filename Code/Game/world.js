@@ -802,6 +802,7 @@ window.QT_WORLD = (() => {
     'Я': { g: 'quay', or: 'cobble2', o: 'fishrack', os: 'bread', solid: true, use: 'fishrack' }, 'в': { g: 'quay', or: 'cobble2', o: 'bollard', os: 'barrel', solid: true, use: 'bollard', alt: [{ flag: 'netEnd', g: 'quay', or: 'cobble2', o: 'bollardlean', os: 'barrel', solid: true, use: 'bollard' }] }, 'г': { g: 'quay', or: 'cobble2', o: 'sign', solid: true, use: 'sign' }, 'з': { g: 'sand', or: 'road', o: 'sign', solid: true, use: 'sign' },
     'к': { g: 'track', or: 'road', o: 'cargocar', solid: true, use: 'eastline' },
     'м': { g: 'water', solid: true, alt: [{ flag: 'eggSat', g: 'water', solid: true }, { flag: 'gooseUp', g: 'water', o: 'gooseswim', os: 'goosesleep', solid: true }] },
+    'ㇰ': { g: 'platform', or: 'cobble2', o: 'turnipheap', os: 'crate', solid: true },
     'Ć': { g: 'cabbages', or: 'crops', solid: true }, 'Č': { g: 'onions', or: 'crops', solid: true },
     'Ň': { g: 'grass', o: 'meetingbell', solid: true, use: 'meetingbell', alt: [{ when: (S) => S.clock % 24 >= 20.5 || S.clock % 24 < 6.5, g: 'grass', o: 'bellpost', os: 'meetingbell', solid: true, use: 'bellpost' }] }, 'Ś': { g: 'platform', or: 'cobble2', o: 'scales', solid: true, use: 'scales' },
     'Ř': { g: 'grass', o: 'onionrack', solid: true, use: 'onionrack' }, 'Š': { g: 'grass', o: 'postbox', solid: true, use: 'postbox' }, 'Ď': { g: 'grass', o: 'cabbageheap', solid: true },
@@ -1142,7 +1143,7 @@ window.QT_WORLD = (() => {
       .put(33, 12, 'Ë').put(34, 12, 'È').put(35, 12, 'Ë')
       .many('À', [[16, 17], [18, 17], [27, 17], [29, 17], [17, 5], [27, 5]]).many('Ù', [[14, 12], [30, 12], [2, 17], [41, 17]])
       .put(11, 10, 'Ô').put(25, 10, 'Ô').put(38, 10, 'Ô').put(6, 5, 'Ô').put(36, 13, 'Ç').put(13, 16, 'Ç')
-      .many('Û', [[32, 9], [40, 10], [4, 9]]).put(11, 5, 'Ò')
+      .many('Û', [[32, 9], [40, 10], [4, 9]]).put(17, 9, 'ㇰ').put(11, 5, 'Ò')
       .many('T', [[1, 21], [6, 22], [12, 21], [30, 22], [36, 21], [42, 22]]).many('t', [[17, 21], [26, 21], [9, 21], [33, 21]])
       .put(27, 9, 'Ꮑ').put(17, 3, 'Ꮒ').put(10, 12, 'Ꮓ')
       .done(),
@@ -3788,6 +3789,24 @@ window.QT_WORLD = (() => {
         maps: { made: true, say: ['The railway is on the map! All seven lines. It is the one thing on that map that is exactly where it says.'] },
         township: { made: true, say: ['Hamlet asked for a stop, and we had it all drawn up. Then the township was dissolved, and one cannot stop at a place that is not there on paper.'] },
         seaside: { made: true, say: (S) => (S.flags.netEnd ? ['The Seaside train is on time. I should like to say that it was always going to be on time.'] : ['There is a delay on the Seaside line. They have sent us a telegram about it. It says "OH", and then it says "STOP", and we are not certain that is the end of the sentence.']) },
+      } },
+    // They ride in with the turnips. In the opening they bring you as well, unless your save is older than that.
+    { id: 'mab', map: 'station', x: 19, y: 10, dir: 2, name: 'Mab Rudge', faction: 'homesteaders', voice: { pace: 1.1, pitch: 1.08 },
+      look: { size: 's', skin: '#e6ad84', hair: '#b8502a', top: '#8a5a9c', legs: '#4a3a34', cut: 'bun', hat: 'straw', scarf: '#f0d070' },
+      talk: [(S) => {
+        const met = S.flags['met:mab']; S.flags['met:mab'] = true;
+        if (met) return [{ say: S.flags.byTurnip ? 'Three hundred and nine, three hundred and ten... Hello! Are you getting plenty of odd jobs?' : 'Three hundred and nine, three hundred and ten... Hello! I\'m nearly up to the ones that rolled.', made: true }];
+        return S.flags.byTurnip ? [{ say: 'It\'s you! I bring all sorts of people in on the turnips, and nobody\'s ever come back to say hello. Did you find the Board?', made: true, mood: 'pleased' }, { say: 'I\'m still picking them up. You tip the car over to empty it. It\'s quick, but it isn\'t tidy.' }]
+          : [{ say: 'Mind the turnips! You tip the car over to empty it. It\'s quick, but it isn\'t tidy.', made: true }, { say: 'There were four hundred when I left home. I\'d like there to be four hundred when I go back and tell them about it.' }];
+      }, { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }],
+      shrug: 'I couldn\'t tell you. I\'d ask the turnips, but they\'ve had a hard morning.',
+      about: {
+        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['The trains are for vegetables, not for people. Nobody\'s ever told me that I can\'t sit on the vegetables.'] },
+        party: { made: true, say: ['I\'d never heard of them two weeks ago. Now everybody I sell a turnip to has got a story. They can\'t all be true. There\'s one with a goose.'] },
+        candy: { made: true, say: ['My gran lives on the Red Line. She says you can eat the sweets that come in paper, and you leave the other ones alone.'] },
+        families: { made: true, say: ['There are five families on the Red Line, and they all buy turnips. Don\'t borrow money from any of them. I\'ve seen people do that, and now they carry things.'] },
+        moon: { made: true, say: ['They say that the moon shot somebody at the College. I wasn\'t there. But I sleep on top of an open car, so now I sleep under my hat.'] },
+        station: { made: true, say: ['It\'s a lovely station. It\'s a shame to put turnips on it. That\'s Mr Punt\'s opinion, anyway, and he\'s told me every day this week.'] },
       } },
     { id: 'pell', map: 'station', x: 33, y: 15, dir: 2, name: 'Mrs Trundle', faction: 'homesteaders',
       look: { size: 'm', skin: '#f0c8a8', hair: '#a8a0a0', top: '#4a5a7a', legs: '#3a3a50', cut: 'bun' },
@@ -6667,6 +6686,7 @@ window.QT_WORLD = (() => {
     prudence: { rain: 'I am so sorry about the smell. There is no smell.', storm: 'We are the highest street in the City. My husband was very pleased about that when we bought it.', wind: 'At least the wind blows the smell toward the Castle.', snow: 'It\'s the one week of the year when we live on a hill and nobody can smell a thing.' },
     buckle: { rain: 'Here comes the rain. Breathe in. That smell\'s history, that is.', storm: 'Great-grandad used to say that thunder was the cows, coming back.', wind: 'I haven\'t got a hat. I had one. You see how that went.', snow: 'The snow melts first over the old vats. There are four of them. I could walk round them with my eyes shut.' },
     nib: { rain: 'It\'s dry in the cave! Candles! It\'s lovely and dry!', storm: 'I heard a bit of the Castle come down just now. It sounded expensive.', wind: 'I\'m going to sell a lit candle to a man in a gale. Watch this.', snow: 'Mugs! For hot drinks! We\'ve only got candles, haven\'t we? I see that now.' },
+    mab: { rain: 'It\'s saving me from washing them.', storm: 'Turnips don\'t mind thunder. I\'ve looked into it.', wind: 'If you see a hat go past, it\'s mine.', snow: 'I left them out in the snow for an hour, and now I can\'t tell which ones are turnips.' },
     odda: { rain: 'Wet cabbages weigh more. Everybody thinks I don\'t know that.', storm: 'Thunder makes the runes jumpy. I\'ve told the squash to hold on.', wind: 'Somebody opened both doors at once, and the wind took a whole roll of single tickets.', snow: 'The train\'s on time. Whatever the snow does to it, we\'re saying that it\'s on time.' },
     punt: { rain: 'It is raining outside the station. We do not have it in here.', storm: 'We shall be running normally. Do not touch anything metal, or anything normal.', wind: 'A following wind makes no difference whatever. We put it on the board, all the same.', snow: 'The right kind. I went out and had a word with it.' },
     plume: { rain: 'It\'ll be nice at the seaside. It\'s always nice there. It is in the picture.', storm: 'I expect the storm\'s worse at home. I expect they\'re thinking of me.', wind: 'I\'ve pinned my hat on. I\'ve pinned it to me.', snow: 'I\'ve brought the wrong shoes for snow, and I don\'t care.' },

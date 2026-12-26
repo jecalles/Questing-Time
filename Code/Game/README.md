@@ -361,6 +361,15 @@ A scene can also have:
 - `hour` and `moon`, which light it. A scene at night has the lamps lit, whatever time you walk in.
   `dark` is for a place with no light at all, and `haze` is the colour of the smoke at the end.
 
+- `rooms`, if it happens in more than one place. Each is a `map` by name, or `rows`, and a beat goes to
+  one with `{ room: 'station' }`. `view` shows the City from the title screen, and `clip` a few seconds of another scene.
+
+The first scene, `opening`, is different. It plays before a new character's first morning, instead of
+when somebody walks in, and it's for a player who knows nothing about the campaign. It leaves you with the
+flyer for the job in `flyer`, which has to be one that's on the Board from the start. It has you in it
+(`hero`), and it makes you a newcomer to the City, so nobody in the game should talk as if you've always lived there.
+Somebody with an older save never gets it, but can watch it from the Codex.
+
 When you write one:
 
 - Half a minute is about right. Some play better with more, and `check-film.mjs` allows a minute.
