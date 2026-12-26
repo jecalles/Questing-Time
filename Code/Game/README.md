@@ -18,6 +18,7 @@ There is no build step and nothing to install. These files make the page:
 | `heartart.js` | What the Heart is drawn with. `art.js` asks it, so it loads first | Whoever is working on the look |
 | `codex.js` | The in-game Codex | Nobody. `tools/build-codex.mjs` writes it from the vault |
 | `rules.js` | Dice, checks and the zone fight, with no drawing in them | When the vault's Mechanics change |
+| `hand.js` | A fight with a handful of dice, which is being tried out at `/dice.html`: see "A handful of dice" in EXPANSION.md. Checked by `tools/check-hand.mjs`, and `tools/sim-hand.mjs` says how often people win | When it's too hard or too easy |
 | `art.js` | Every picture, drawn in code | Whoever is working on the look |
 | `landing.js` | The view behind the title: the city from a hilltop, and the party | Whoever is working on the look |
 | `score.js` | Every tune, background and sound effect, as data | Whoever is adding a place |
@@ -235,6 +236,7 @@ node Code/Game/tools/build-site.mjs <folder>  # the folder for the public page. 
 node Code/Game/tools/check-sync.mjs    # carrying on from another device, with lines that drop. Needs `npm install` in Code/Game once
 node Code/Game/tools/check-saves.mjs   # an old saved game still loads, and nothing in it is lost
 node Code/Game/tools/sim-fights.mjs    # plays every fight thousands of times, per race
+node Code/Game/tools/sim-hand.mjs      # the same, for a fight with a handful of dice
 ```
 
 The first says whether a new map can be walked, whether the map in the pack is
@@ -253,6 +255,10 @@ alignment table all come out the same.
 Words that go away by themselves (travel, pop-ups, lines in a fight) stay up for
 as long as they take to read, and Space or a tap moves on. In engine.js use
 `reading()` or `toast()` for them, never `wait()`, which is for movement.
+
+Every check has `hurt`: a line saying how failing it hurts, because it costs one level of
+Health. It never takes the last one, and the panel says so before you roll.
+`check-world.mjs` lists any check without one.
 
 Mark a check or a fight trick `lie: true` if what you say in it is not true. That
 is what Trickster looks for.

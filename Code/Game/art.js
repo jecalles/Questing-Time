@@ -4067,6 +4067,24 @@ window.QT_ART = (() => {
     soundon: [{ s: '#fbf0d6', d: '#c9ae92', w: '#7fe0b0' }, '............', '....ss....w.', '...sss..w..w', '..ssss...w.w', 'dsssss.w.w.w', 'dsssss.w.w.w', 'dsssss.w.w.w', 'dsssss.w.w.w', '..dsss...w.w', '...dss..w..w', '....ds....w.', '............'],
     soundoff: [{ s: '#a893b8', d: '#7d6a92', w: '#ff7a7a' }, '............', '....ss......', '...sss......', '..ssss.w...w', 'dsssss.ww.ww', 'dsssss..www.', 'dsssss..www.', 'dsssss.ww.ww', '..dsss.w...w', '...dss......', '....ds......', '............'],
   };
+  // Dice, as you'd see them on a table: the more sides, the bigger. Corners are in circles of one, from the top, clockwise.
+  const DIE = {
+    4: [9, [[0, -1], [0.95, 0.7], [-0.95, 0.7]], [[0, -1, 0, 0.2], [0.95, 0.7, 0, 0.2], [-0.95, 0.7, 0, 0.2]]],
+    6: [9, [[-0.82, -0.82], [0.82, -0.82], [0.82, 0.82], [-0.82, 0.82]], []],
+    8: [11, [[0, -1], [0.82, 0], [0, 1], [-0.82, 0]], [[-0.82, 0.25, 0.82, 0.25]]],
+    10: [11.5, [[0, -1], [0.95, -0.05], [0, 1], [-0.95, -0.05]], [[-0.95, -0.05, -0.4, 0.3], [-0.4, 0.3, 0.4, 0.3], [0.4, 0.3, 0.95, -0.05], [0, 1, 0, 0.45]]],
+    12: [12.5, [[0, -1], [0.62, -0.78], [0.98, -0.25], [0.98, 0.32], [0.6, 0.82], [0, 1], [-0.6, 0.82], [-0.98, 0.32], [-0.98, -0.25], [-0.62, -0.78]], [[0, -1, 0, -0.66], [0, -0.66, 0.62, -0.2], [0.62, -0.2, 0.38, 0.52], [0.38, 0.52, -0.38, 0.52], [-0.38, 0.52, -0.62, -0.2], [-0.62, -0.2, 0, -0.66], [0.62, -0.2, 0.98, -0.25], [0.38, 0.52, 0.6, 0.82], [-0.38, 0.52, -0.6, 0.82], [-0.62, -0.2, -0.98, -0.25]]],
+    20: [14, [[0, -1], [0.87, -0.5], [0.87, 0.5], [0, 1], [-0.87, 0.5], [-0.87, -0.5]], [[0, -0.62, 0.6, 0.42], [0.6, 0.42, -0.6, 0.42], [-0.6, 0.42, 0, -0.62], [0, -1, 0, -0.62], [0.87, -0.5, 0, -0.62], [-0.87, -0.5, 0, -0.62], [0.87, -0.5, 0.6, 0.42], [-0.87, -0.5, -0.6, 0.42], [0.87, 0.5, 0.6, 0.42], [-0.87, 0.5, -0.6, 0.42], [0, 1, 0.6, 0.42], [0, 1, -0.6, 0.42]]],
+  };
+  const DIEPAINT = { yours: ['#fff3cf', '#efdba6', '#cfb27a', '#5b3a2c'], tired: ['#6a5880', '#584870', '#4a3b60', '#33264a'], gear: ['#eef4fb', '#c3cfe0', '#94a3bd', '#3a4258'], foe: ['#ffb39a', '#e9795c', '#bd5140', '#4d1c22'] };
+  /** A die to put a number on, 30 by 30. `who` is 'yours', 'tired', 'gear' or 'foe'. A new canvas each time. */
+  function die(n, who = 'yours') {
+    const c = cvs(30, 30), g = c.getContext('2d'), [r, pts, lines] = DIE[n] || DIE[6], [hi, mid, lo, edge] = DIEPAINT[who], P = pts.map(([x, y]) => [15 + x * r, 15 + y * r]);
+    const on = (x, y) => { let q = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) q = !q; return q; };
+    for (let y = 0; y < 30; y++) for (let x = 0; x < 30; x++) { const X = x + 0.5, Y = y + 0.5; if (on(X, Y)) R(g, x, y, 1, 1, !on(X - 1, Y) || !on(X + 1, Y) || !on(X, Y - 1) || !on(X, Y + 1) ? edge : x + y < 30 - r * 0.5 ? hi : x + y > 30 + r * 0.55 ? lo : mid); }
+    g.globalAlpha = 0.28; for (const [a, b, e, f] of lines) { const m = Math.ceil(Math.max(Math.abs(e - a), Math.abs(f - b)) * r); for (let i = 1; i < m; i++) R(g, Math.floor(15 + (a + ((e - a) * i) / m) * r), Math.floor(15 + (b + ((f - b) * i) / m) * r), 1, 1, edge); } g.globalAlpha = 1;
+    return c;
+  }
   /**
    * A 12 by 12 picture for the status bar, a new canvas each time so it can go straight into the page.
    *   'sky' (hour 0 to 23), 'heart' (health step, 0 is Normal, 5 and up is the worst), 'coin' ('copper' | 'silver' | 'gold'),
@@ -4240,5 +4258,5 @@ window.QT_ART = (() => {
   // The brushes, for landing.js, so that the hilltop is painted with the same hand.
   const kit = { settle, cvs, rgb, mix, tones, selout, foliage, glow, drift, lay, fall, lightAt, lampsAt, rnd2, PAL, SLATE, ASHLAR, BONE };
 
-  return { art, buildArt, propAt, portrait, blitChar, lookFor, BODY, bodyFor, heroLook, drawGround, buildings, drawOver, vignette, darkness, drawFight, icon, emblem, emote, codexFace, R, blob, hash, rngFrom, kit };
+  return { art, buildArt, propAt, portrait, blitChar, lookFor, BODY, bodyFor, heroLook, drawGround, buildings, drawOver, vignette, darkness, drawFight, icon, die, emblem, emote, codexFace, R, blob, hash, rngFrom, kit };
 })();

@@ -908,7 +908,7 @@
     });
   }
 
-  /** A check against a DC. Returns { pass, total, dc }. `pal` is what your squirrel does, if you have one, and it adds a little. */
+  /** A check against a DC. Returns { pass, total, dc }. `hurt` is how failing it hurts, and it costs a level of Health, though never the last one. `pal` is what your squirrel does, if you have one, and it adds a little. */
   function check(spec) {
     const die = S.dice[spec.stat];
     const tier = spec.faction ? S.align[spec.faction] : 2;
@@ -936,10 +936,12 @@
       if (pal && !auto) add(`${S.flags.squirrel} ${spec.pal}. That adds ${pal} to the roll.`);
       if (md) add(md > 0 ? 'Rolled with advantage.' : 'Rolled with disadvantage.');
       else if (fibber) add('Something else is against you, so this is an ordinary roll.');
+      const stake = spec.hurt && !auto && S.health < 3; if (stake) add('If you fail, you\'ll lose a level of Health.');
       el.append(h('h2', { text: spec.label }), h('p', { class: 'kicker', text: `${STAT[spec.stat]} check, DC ${dc}. ${planned ? 'A Planned Action.' : 'A Snap Decision.'}` }), lines, box.el, out, acts);
       const finish = (pass, total) => {
         SND.fx(pass ? 'pass' : 'fail');
         const again = spec.once && S.flags[`tried:${spec.once}`]; if (spec.once) S.flags[`tried:${spec.once}`] = true; // something you can try all day teaches you something once
+        if (!pass && spec.hurt) { if (stake) { S.health += 1; SND.fx('hurt'); } out.append(h('p', { class: 'told', text: spec.hurt }), stake ? h('p', { class: 'lose', text: S.giggle ? 'You feel fine about it.' : `You're down to ${HEALTH[S.health]}.` }) : ''); }
         if (!pass && !again) { S.tokens += 1; out.append(h('p', { class: 'gain', text: 'You take a Determination Token.' })); }
         refreshHud(); save();
         acts.replaceChildren(h('button', { type: 'button', text: 'Continue', onclick: () => done({ pass, total, dc }) }));
@@ -1179,7 +1181,7 @@
   async function castRune(spec) {
     const r = await drawRune(spec.id, spec.lesson); if (!r) return null;
     if (spec.lesson) return { ...r, pass: true };
-    return { ...r, ...await check({ stat: 'int', dc: spec.dc, label: spec.label, planned: true, bonus: r.bonus, once: spec.once }) };
+    return { ...r, ...await check({ stat: 'int', dc: spec.dc, label: spec.label, planned: true, bonus: r.bonus, once: spec.once, hurt: spec.hurt }) };
   }
   // ---------------------------------------------------------------- magic
   // magic.js knows how hard a spell is. What it looks like, and what it does, is `magic` in world.js.
@@ -1362,6 +1364,7 @@
     return battle(id);
   }
   async function battle(id) {
+    if (window.QT_TRIAL && window.QT_TRIAL.hand && W.enemies[id].hand) return handful(id);
     const def = W.enemies[id], f = window.QT_RULES.fight(def, heroNow());
     bat = { f };
     mode = 'battle'; refreshHud(); announce(); soundScene();
@@ -1402,6 +1405,139 @@
       if (out === 'win') tally('fights');
       await T.pick([{ id: 'ok', label: 'Continue' }]);
       done(out);
+    });
+    S.giggle = false; bat = null; mode = 'world'; refreshHud(); announce();
+    return result;
+  }
+
+  // hand.js has the rules of this one, and says what it's for. It's only at dice.html until it's been played enough to know if it's any good.
+  const HAND = window.QT_HAND, SHORT = { pro: 'Pro', con: 'Con', int: 'Int', wis: 'Wis', cha: 'Cha', ins: 'Ins' };
+  function dieFace(n, who, text) { const b = h('b', { text: text === undefined ? String(n) : text }); return { el: h('span', { class: `dice ${who}`, 'data-d': n, 'aria-hidden': true }, window.QT_ART.die(n, who), b), b, n }; }
+  /** Some dice, thrown one after another, with the total going up as they land. */
+  function lotOf(r, who) {
+    const faces = r.dice.map((k) => dieFace(k.die, k.gear ? 'gear' : who === 'yours' && k.tired ? 'tired' : who, '')), sum = h('span', { class: 'sum' }), el = h('div', { class: 'lot' }, faces.map((k) => k.el), sum);
+    return { el, async land(from) {
+      let total = 0;
+      for (const [i, k] of r.dice.entries()) {
+        const { b, el: box, n } = faces[i];
+        if (!reduced) for (let t = 0; t < (i ? 4 : 7); t++) { for (const [j, q] of faces.entries()) if (j >= i) q.b.textContent = d(q.n); if (t % 2 === 0) SND.fx('rattle', 0.7, 0.9 + (from + i) * 0.08); await wait(42); }
+        b.textContent = k.total; total += k.total; sum.textContent = total; SND.fx('land', 1, 1 + (from + i) * 0.12);
+        if (k.parts.length > 1) { box.classList.add('boom'); SND.fx('boom'); }
+        await wait(r.dice.length > 1 ? 170 : 0);
+      }
+    } };
+  }
+  async function handful(id) {
+    const def = W.enemies[id], H = def.hand, X = W.handful, G = HAND.game(def), key = `limp:${id}`, felt = S.flags[key] || 0, arm = window.QT_TRIAL.weapon || (has('stick') && { name: 'stick', die: W.items.stick.die }) || null;
+    const its = def.plural ? 'their' : 'its', it = def.plural ? 'they' : 'it';
+    const s = G.begin({ dice: { ...S.dice, pro: S.giggle && can('sweetblood') ? window.QT_RULES.stepUp(S.dice.pro) : S.dice.pro }, health: S.health, tokens: S.tokens, weapon: arm && arm.die, grace: can('grace'), trickster: can('trickster') }, felt);
+    const f = { def, end: G.fight, clicks: 0, ez: s.ez, pz: s.pz, near: () => G.near(s), get shown() { return G.fight - Math.max(0, s.left); }, get dazed() { return G.open(s) ? 1 : 0; },
+      ease() { for (const k of ['ez', 'pz']) f[k] = reduced || Math.abs(s[k] - f[k]) < 0.01 ? s[k] : f[k] + (s[k] - f[k]) * 0.16; } };
+    bat = { f }; mode = 'battle'; refreshHud(); announce(); soundScene();
+    const cry = (k) => { if (def.fx && def.fx[k]) SND.fx(def.fx[k]); };
+    cry('start');
+    const result = await openPanel('battle hand', async (el, done) => {
+      const zones = h('div', { class: 'zones' }, def.zones.map((z, i) => h('div', { class: 'zone', 'data-z': i, text: z }))), foe = h('span', { class: 'foe' }), bar = h('i');
+      const tell = h('span', { class: 'told' }), how = h('p', { class: 'small' }), plan = h('div', { class: 'plan', 'aria-live': 'polite' }, tell, how), rolls = h('div', { class: 'rolls', hidden: true }), logEl = h('div', { class: 'log', 'aria-live': 'polite' });
+      const grip = h('div', { class: 'grip', role: 'group', 'aria-label': 'Your dice' }), tip = h('p', { class: 'tip', 'aria-live': 'polite' }), acts = h('div', { class: 'acts' });
+      el.append(zones, h('div', { class: 'meter' }, foe, h('div', { class: 'bar' }, bar)), plan, rolls, logEl, acts, grip, tip); // the dice come after the buttons, so that the keyboard starts with what you can do
+      let lift = '', bold = false, said = '';
+      const dice = (list) => list.map((k) => `d${k.die}`).join(' + '), put = (list) => list.map((k, i) => (k.gear ? `d${k.die} ${arm.name}` : i ? `d${k.die}` : `${STAT[k.stat]} d${k.die}`)).join(' + ');
+      const draw = () => {
+        foe.textContent = `${def.short}: ${def.states[Math.min(def.states.length - 1, Math.floor((f.shown / G.fight) * (def.states.length - 1)))]}`; bar.style.width = `${(100 * Math.max(0, s.left)) / G.fight}%`; bar.parentNode.title = `${Math.max(0, s.left)} of ${G.fight} left in ${def.plural ? 'them' : 'it'}`;
+        for (const z of zones.children) { const i = Number(z.dataset.z); z.classList.toggle('here', i === s.pz); z.classList.toggle('foes', i === s.ez); }
+        S.health = s.hero.health; S.tokens = s.hero.tokens; refreshHud();
+      };
+      /** What it's about to do, and with what. */
+      const foresee = () => {
+        const p = G.plan(s), odds = G.threat(s);
+        if (s.off) { tell.textContent = def.dazedLines[s.turn % def.dazedLines.length]; how.textContent = `Not looking. ${s.off > 1 ? `${it[0].toUpperCase() + it.slice(1)} won't attack you for ${s.off} turns` : `${it[0].toUpperCase() + it.slice(1)} won't attack you this turn`}, and ${it} only resist${def.plural ? '' : 's'} with a d4.`; return; }
+        tell.textContent = p.tell; how.replaceChildren(h('b', { text: odds.length ? `${p.name}: ${STAT[p.stat]} ${dice(odds)}. ` : `${p.name}. ` }), p.how);
+      };
+      const log = (t) => { said = t; logEl.prepend(h('p', { text: t })); while (logEl.children.length > 3) logEl.lastChild.remove(); };
+      const read = async (pace = 0.55) => { if (!said) return; hold(); acts.replaceChildren(h('button', { type: 'button', class: 'quiet', text: 'Go on', onclick: () => { if (advance) advance(); } })); acts.firstChild.focus({ preventScroll: true }); await reading(said, panel, pace); said = ''; acts.replaceChildren(); };
+      /** Your hand. `lead` is the die that's in whatever you do. `on` is told when you pick one up or put it down. */
+      const hold = (lead, on) => {
+        grip.replaceChildren(...HAND.STATS.map((k) => {
+          const worn = !!s.tired[k], n = G.size(s, k), b = h('button', { type: 'button', 'data-k': k, class: `${worn ? 'is-tired' : ''}${k === lead ? ' lead' : ''}`, disabled: worn || !on || k === lead, 'aria-pressed': String(k === lift), 'aria-label': `${STAT[k]}, d${n}${worn ? ', tired' : ''}`, onclick: () => { lift = lift === k ? '' : k; SND.fx(lift ? 'pick' : 'back'); hold(lead, on); on(); grip.querySelector(`[data-k="${k}"]`).focus({ preventScroll: true }); } }, dieFace(n, worn ? 'tired' : 'yours').el, h('span', { class: 'name', text: STAT[k] }), h('span', { class: 'abbr', text: SHORT[k] }));
+          return b;
+        }));
+        tip.className = `tip${lift ? ' why' : ''}`; tip.textContent = lift ? X.why[lift] : !on ? '' : HAND.STATS.every((k) => s.tired[k] || k === lead) ? '' : lead ? X.guard : X.tip;
+      };
+      const button = (label, small, onclick, more = {}) => { const words = h('small'), b = h('button', { type: 'button', ...more, onclick }, label, words); b.say = () => { words.textContent = typeof small === 'function' ? small() : small; }; b.say(); return b; };
+      const offer = (list) => { acts.replaceChildren(...list.filter(Boolean)); (acts.querySelector('[data-first]') || acts.querySelector('button:not([disabled])')).focus({ preventScroll: true }); };
+      const refresh = () => { for (const b of acts.children) if (b.say) b.say(); };
+      const leans = (n) => (n > 0 ? ', with advantage' : n < 0 ? ', with disadvantage' : '');
+
+      /** Choose what to do. Gives back [what, bold]. */
+      const choose = () => new Promise((res) => {
+        const pickIt = (what, b) => { acts.replaceChildren(); el.classList.remove('ideas'); res([what, b]); };
+        const main = () => {
+          el.classList.remove('ideas'); const o = G.options(s), t = o.filter((k) => k.kind === 'trick'), move = o.find((k) => k.kind === 'move'), breath = o.find((k) => k.kind === 'breath');
+          offer([...G.ways(s).map((w) => { const k = o.find((q) => q.id === w.id); return button(w.label, () => (bold ? `${put(G.pool(s, k, lift))}, twice, against d${G.best}` : `${put(G.pool(s, k, lift))} against ${STAT[HAND.ANSWER[w.stat]]} d${G.resist(s, w.stat)}${leans(G.lean(s, k))}`), () => pickIt(w.id, bold)); }),
+            t.length && button('Try something', 'It works or it doesn\'t. You get one go at each.', () => ideas(t)),
+            button('Roll with Hubrisy', () => (bold ? 'You\'ve said it now. Pick what you\'ll do.' : `Triple, or lose a level of Health and tire all your dice.`), (e) => { bold = !bold; SND.fx(bold ? 'boom' : 'back'); e.currentTarget.setAttribute('aria-pressed', String(bold)); refresh(); }, { class: 'bet', 'aria-pressed': String(bold) }),
+            breath && button('Catch your breath', 'All your dice come back. It takes your turn, and doesn\'t defend you.', () => pickIt('breath')),
+            move && button(move.id === 'back' ? 'Fall back' : 'Close in', () => `${move.stat ? `Prowess d${G.size(s, 'pro')} against d${def.dice.pro}, or ${it} get${def.plural ? '' : 's'} a swing.` : 'Free, and you can still do something else.'}${G.sore(s) ? ' You\'re hurt, so it tires your Constitution.' : ''}`, () => pickIt(move.id))]);
+        };
+        const ideas = (t) => { el.classList.add('ideas'); offer([...t.map((k) => { const w = def.tricks.find((q) => q.stat === k.stat); return button(w.label, () => `${put(G.pool(s, k, lift))}, DC ${w.dc}${leans(G.lean(s, k))}. ${w.gain}`, () => pickIt(k.id)); }), h('button', { type: 'button', class: 'quiet', text: 'Never mind', onclick: main })]); };
+        rolls.hidden = true; el.classList.remove('rolling'); hold('', refresh); main();
+      });
+      /** Throw it all. `r.a` is on the left if you're the one doing it. */
+      const cast = async (r, mine, theirs) => {
+        const swing = r.k === 'swing', left = swing ? r.b : r.a, right = swing ? r.a : r.b, mark = (q) => ({ ...q, dice: q.dice.map((k) => ({ ...k, tired: k.stat && k.die !== S.dice[k.stat] && k.die === HAND.TIRED })) });
+        const A = (r.bold ? r.two : [left]).map((q) => lotOf(mark(q), 'yours')), B = right && lotOf(right, 'foe'), note = (q) => (q && q.mode ? h('div', { class: 'die-note', text: `${q.mode > 0 ? 'Advantage' : 'Disadvantage'}: kept ${q.total}, not ${q.other}` }) : '');
+        if (r.bold && d(2) === 1) A.reverse(); // the better one isn't always on top
+        rolls.replaceChildren(h('div', { class: 'side' }, h('div', { class: 'die-label', text: mine }), A.map((q) => q.el), note(left)), h('div', { class: 'vs', text: right ? 'against' : `DC ${r.dc}` }), h('div', { class: 'side' }, right ? [h('div', { class: 'die-label', text: theirs }), B.el, note(right)] : []));
+        rolls.hidden = false; el.classList.add('rolling'); hold();
+        await Promise.all([(async () => { let n = 0; for (const q of A) { await q.land(n); n += left.dice.length; } })(), B && B.land(0)]);
+        if (r.bold) { await wait(700); const k = r.two[r.keep].total; for (const q of A) { const won = Number(q.el.querySelector('.sum').textContent) === k && !rolls.querySelector('.in'); q.el.classList.add(won ? 'in' : 'out'); } SND.fx(r.margin > 0 ? 'boom' : 'fail'); await wait(350); }
+      };
+      /** Would a token or two make a difference? */
+      const spend = (r, gain) => { const cost = G.reach(s, r); if (!cost) return 0; return new Promise((res) => { const n = s.hero.tokens, go = (v) => { acts.replaceChildren(); if (v) SND.fx('token'); res(v); }; offer([button(`Spend ${cost} token${cost > 1 ? 's' : ''}`, `${gain} You have ${n}.`, () => go(cost)), button(`Keep ${n > 1 ? 'them' : 'it'}`, 'You get one each time something of yours fails.', () => go(0), { class: 'quiet' })]); }); };
+      const token = ' You take a Determination Token.';
+      /** It has a go at you, and you choose what to put in the way. */
+      const defend = async (at, say) => {
+        log(say); lift = ''; rolls.hidden = true; el.classList.remove('rolling');
+        await new Promise((res) => { const small = () => `${put(G.guard(s, at, lift))}${s.shield ? ', with advantage,' : ''} against ${dice(at.dice)}`; hold(at.answer, refresh); offer([button('Brace yourself', small, () => { acts.replaceChildren(); res(); })]); });
+        const r = G.defend(s, at, lift); lift = ''; await cast(r, 'You', def.short);
+        const got = await spend(r, r.margin < 5 ? 'It\'d miss you.' : 'You\'d lose one less level of Health.'), { n } = G.settle(s, r, got);
+        if (n) SND.fx('hurt');
+        log(`${r.a.total} against your ${r.b.total + got}. ${n ? `${window.QT_RULES.band(n)} ${s.hero.health >= 4 ? 'You\'re Incapacitated.' : `You're down to ${HEALTH[s.hero.health]}.`}` : 'Nothing gets through.'}`); draw();
+      };
+      if (felt) { log(H.limp); S.flags[key] = 0; }
+      draw(); foresee();
+      while (!G.over(s)) {
+        for (;;) { // your turn
+          draw(); foresee();
+          const [what, brave] = await choose(), r = G.act(s, what, lift, brave); lift = ''; bold = false;
+          if (r.k === 'move') {
+            SND.fx('step-soft'); draw();
+            if (r.a) { await cast({ ...r, k: 'way' }, 'You: Prowess', `${def.short}: Prowess`); log(`${r.a.total} against ${r.b.total}. ${r.clear ? X.clear : X.caught}`); if (!r.clear) { await read(); cry('turn'); await defend(G.lunge(s), H.plans[0].does); if (G.over(s)) break; } } else log(what === 'close' ? X.close : X.back);
+            continue;
+          }
+          if (r.k === 'breath') { SND.fx('gust'); hold(); log(X.breath); break; }
+          const w = H.ways.find((k) => k.id === what), t = r.k === 'trick' && def.tricks.find((k) => k.stat === r.stat);
+          if (r.bold) { log(X.bold.replace('{It}', it[0].toUpperCase() + it.slice(1))); }
+          await cast(r, `You: ${STAT[r.stat]}`, r.b && `${def.short}: ${r.bold ? 'braced' : STAT[HAND.ANSWER[r.stat]]}`);
+          const got = await spend(r, t ? 'It\'d work.' : r.margin < 1 ? 'You\'d get through.' : 'You\'d do one more.'), { n, ok, back } = G.settle(s, r, got), mine = r.a.total + got;
+          if (n || (t && ok)) SND.fx('hit'); if (back) SND.fx('hurt');
+          if (t) log(`${mine} against DC ${t.dc}. ${ok ? t.pass : t.fail + token}`);
+          else if (back) log(`${mine} against ${r.b.total}. ${X.wrong} You're down to ${HEALTH[s.hero.health]}, and all your dice are tired.${token}`);
+          else log(`${mine} against ${r.b.total}. ${ok ? (n ? `${r.bold ? `${X.came} ` : ''}${n >= 3 ? w.great : w.good}` : 'A tie. It doesn\'t get through.') : w.miss + token}`);
+          draw(); break;
+        }
+        if (G.over(s)) break;
+        await read(); // its turn
+        const at = G.turn(s), p = G.plan(s); draw();
+        if (at.k === 'at') { cry('turn'); await defend(at, p.run && at.dice.length < 2 ? p.short : p.does); } else { hold(); log(at.k === 'comes' ? def.moves : at.k === 'wide' ? p.wide : at.k === 'off' ? def.dazedLines[(s.turn + 1) % def.dazedLines.length] : def.trip.lines[s.turn % def.trip.lines.length]); if (at.k === 'wide') cry('turn'); }
+        if (!G.over(s)) { G.next(s); await read(); }
+      }
+      const out = G.over(s); await read();
+      if (out === 'lose' && S.flags[key] === undefined) S.flags[key] = HAND.limp(def, s); // the next time, and not after that
+      plan.hidden = true; rolls.hidden = true; hold();
+      log(out === 'win' ? `${def.name} ${def.plural ? 'have' : 'has'} had enough.` : 'You go down.'); SND.fx(out === 'win' ? 'win' : 'lose'); if (out === 'win') tally('fights');
+      offer([button('Continue', '', () => done(out))]);
     });
     S.giggle = false; bat = null; mode = 'world'; refreshHud(); announce();
     return result;
@@ -1454,6 +1590,7 @@
     if (tagBox.firstChild || sayBox.firstChild) { tagBox.replaceChildren(); sayBox.replaceChildren(); } // nobody else is in this picture
     if (bat.many) return drawBout(t);
     const f = bat.f, floor = VH - (panel.hidden ? 0 : panel.getBoundingClientRect().height / SC);
+    if (f.ease) f.ease();
     drawFight(ctx, f, t, { VW, VH, floor, hour: S.clock % 24, weather: weatherNow(), hero: myLook() });
   }
 
@@ -3419,7 +3556,7 @@
     state: () => S, mode: () => mode, busy: () => busy, rules: window.QT_RULES,
     pos: () => ({ map: cur && cur.id, x: P.x, y: P.y, dir: P.dir, moving: P.moving }),
     go: (mapId, x, y, dir = 0) => { placePlayer(mapId, x, y, dir); save(); },
-    footing, warp,
+    footing, warp, script,
     sound: SND, chart: CHART, ink, pencil, people: () => cur.npcs.filter(here), bag: () => ring, film: () => film, play: (id) => { busy = true; return screening(id, true).finally(() => { busy = false; }); }, bout: () => match, feast: () => feast, folks,
   };
   const hot = window.claude && window.claude.hot;

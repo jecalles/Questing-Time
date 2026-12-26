@@ -114,7 +114,7 @@ window.QT_WORLD = (() => {
     romance: { name: 'The Giant and the Sleeper', kind: 'keep', made: true,
       text: 'The first two chapters of Florian Moue\'s new romance. Somebody bursts into tears on every page. On the last one a line\'s been changed, and now it reads: "He was cold, so he carried him."' },
     stick: { name: 'Walking stick', kind: 'weapon', made: true,
-      text: 'A good stout stick for hitting things with. While you\'ve got it, you don\'t have disadvantage when you fight up close.' },
+      text: 'A good stout stick for hitting things with. While you\'ve got it, you don\'t have disadvantage when you fight up close.', die: 4 },
     map: { learn: ['maps'], name: 'Official map', kind: 'gear', price: 50, made: true,
       text: 'Squishnestashire on one side, the City on the other. "Complete and correct", it says. Press M or the Map button to open it.' },
     runeink: { name: 'A bottle of rune ink', kind: 'keep', made: true,
@@ -178,6 +178,16 @@ window.QT_WORLD = (() => {
       text: 'A magnifying glass that sits in one eye. You have advantage when you examine things. Ellis said sorry as he handed it over.' },
     squash: { name: 'Sack of squash', kind: 'job', made: true,
       text: 'They grow it on the last farm. Geese are mad for it, and they\'d get through a whole sack if you let them.' },
+  };
+
+  // A fight with a handful of dice (hand.js): the words that don't depend on who you're fighting. `why` is what a second die adds.
+  const handful = {
+    why: { pro: 'You\'ll put your back into it.', con: 'You\'ll plant your feet, and you won\'t budge.', int: 'You\'ll think it through first.', wis: 'You\'ll take your time.', cha: 'You\'ll make a big show of it.', ins: 'You\'ll go with your gut.' },
+    tip: 'Pick up a die to add it to your roll.', guard: 'Pick up a die to put it in the way as well.', spent: 'Your dice are tired. Catch your breath to get them back.',
+    breath: 'You stop, with your hands on your knees, and get your breath back. All of your dice are ready again.',
+    bold: 'You tell everybody what you\'re about to do. {It} braces for it.',
+    came: 'You said you\'d do it, and you\'ve only gone and done it.', wrong: 'You said you\'d do it, and everybody\'s just watched you not do it.',
+    clear: 'You get out of its way.', caught: 'It sees you go.', close: 'You get right up close.', back: 'You back off a zone.',
   };
 
   // What you can fight. The dice are the vault's; `tricks` are the game's.
@@ -269,6 +279,25 @@ window.QT_WORLD = (() => {
         { stat: 'ins', dc: 6, label: 'Rush it when it blinks', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
           pass: 'It blinks one eye, then the other. You go on the second.', fail: 'You wait. It doesn\'t blink.' },
       ],
+      // For hand.js, the fight that's being tried out. `fight` is how much it takes to see it off. `worth` is how many of those
+      // a trick's `clicks` counts for, and `close` is the tricks that need you to be right beside it. It does one of `plans` each turn, and says so
+      // first: `plus` is a second die, `run` needs room for a run-up, `here` can't reach out of its zone, and `lost` isn't about you at all.
+      hand: {
+        fight: 10, worth: 2, close: ['con'],
+        ways: [
+          { id: 'hit', stat: 'pro', at: 'near', label: 'Wallop it', good: 'You catch it a good one on the wing, and it looks round to see who did that.', great: 'You wallop it so hard that there are feathers coming down on the far side of the hedge.', miss: 'You wallop it. There\'s an awful lot of feather on a goose, and you don\'t get to the end of it.' },
+          { id: 'throw', stat: 'pro', at: 'far', label: 'Throw a turnip', good: 'The turnip bonks it on the bill.', great: 'The turnip gets it square between the eyes, and it sits down with a thump.', miss: 'It catches the turnip and swallows it whole.' },
+          { id: 'baffle', stat: 'int', label: 'Confuse it', good: 'You point at something behind it. It has a good long look, and by the time it turns back it\'s forgotten what it was angry about.', great: 'You run round it one way, then the other. Its head follows you, both times, and now there\'s a knot in its neck.', miss: 'You explain, with a lot of pointing, that a hayrick isn\'t an egg. It bites at the pointing.' },
+          { id: 'insult', stat: 'cha', label: 'Insult it', good: 'You tell it that its egg\'s made of hay. It takes that very badly.', great: 'You tell it what you think of geese, all of it, from the feet up. Its head sinks lower and lower until its bill\'s on the grass.', miss: 'You call it a duck. It looks rather pleased.' },
+        ],
+        plans: [
+          { id: 'peck', stat: 'pro', often: 4, usual: true, name: 'Peck', tell: 'The goose is staring at your kneecaps.', how: 'It\'ll come one zone closer, and peck you if it can reach.', does: 'The goose goes for your knees.' },
+          { id: 'charge', stat: 'pro', plus: 12, run: true, when: 'far', often: 5, name: 'Charge', tell: 'The goose lowers its head, spreads its wings and scrapes at the grass with one foot.', how: 'It\'ll charge you, wherever you are. If you get right up close, it won\'t have room for a run-up.', does: 'The goose comes thundering across the yard, wings out, honking all the way.', short: 'The goose has no room to run, so it shoves.' },
+          { id: 'honk', stat: 'cha', plus: 12, here: true, when: 'near', often: 4, name: 'Honk', tell: 'The goose is taking a very, very deep breath.', how: 'It\'ll honk in your face. If you\'re out of its zone by then, it can\'t. While it\'s breathing in, you can slip away.', does: 'The goose honks. Your hat would be in the next field, if you\'d brought one.', wide: 'The goose honks at the place where you were. A turnip rolls off the cart.' },
+          { id: 'dream', lost: true, often: 2, name: 'Not looking', tell: 'The goose has seen something terrible about the fence.', how: 'It won\'t attack you this turn, and it only resists with a d4.' },
+        ],
+        limp: 'The goose remembers you. It\'s still limping from last time.',
+      },
       src: 'Mechanics/Stat Blocks.md#beast',
     },
     // The Ward-guard, from Mechanics/Stat Blocks.md: "Swap Pro and Con. Slow and durable. It will not
@@ -2391,7 +2420,7 @@ window.QT_WORLD = (() => {
       talk: [(S, api) => (S.quests.count === 1 && !S.flags['hand:decimal'] ? [
         { say: 'Deuce sent you about the bag. He sends everybody. Two hundred and forty, it was. I counted it, I counted it again, two hundred and forty, and I tied it.', made: true },
         { say: 'You think I can\'t count? Here\'s tonight\'s bag. Two hundred and forty, same again. Go on. You count it.' },
-        { check: { stat: 'int', dc: 5, label: 'Count the corner\'s take', planned: true },
+        { check: { stat: 'int', dc: 5, label: 'Count the corner\'s take', hurt: 'All that adding up gives you a splitting headache.', planned: true },
           pass: [{ who: '', say: 'You make it two hundred and forty, and a button. Decimal knows about the button. It isn\'t money, so it didn\'t come up.' }],
           fail: [{ who: '', say: 'You get two hundred and thirty-eight. You start again and get two hundred and forty-one.' }, { say: 'Two hundred and forty. You were all right up to a hundred. I was counting along.' }] },
         { who: '', say: 'Decimal ties up the bag with a knot you\'ve never seen before, all loops and tucks, and hangs on to it until the runner comes to fetch it.' },
@@ -2412,7 +2441,7 @@ window.QT_WORLD = (() => {
       look: { size: 's', skin: '#f0c9a8', hair: '#a8452c', top: '#8a4f7a', legs: '#4a3a52', cut: 'tuft' },
       talk: [(S, api) => (S.quests.count === 1 && !S.flags['hand:blink'] ? [
         { say: 'I\'m the lookout. I look. I saw the money bag leave Decimal\'s hand, and I watched it all the way to the end of the street.', made: true },
-        { check: { stat: 'ins', dc: 5, label: 'Is Blink telling the truth?', planned: true },
+        { check: { stat: 'ins', dc: 5, label: 'Is Blink telling the truth?', hurt: 'You go so long without blinking that your eyes stream.', planned: true },
           pass: [{ who: '', say: 'You stare at Blink and wait for their eyes to slide away, the way a liar\'s do. Your own start to water. Blink\'s don\'t move, and they don\'t blink, not once.' }],
           fail: [{ who: '', say: 'You look away first. Everybody does.' }] },
         { say: 'Later carried it the whole way. He didn\'t stop. He did sneeze.' },
@@ -2433,7 +2462,7 @@ window.QT_WORLD = (() => {
       talk: [(S, api) => (S.quests.count === 1 && !S.flags['hand:later'] ? [
         { say: 'They call me Later, \'cause I\'m never late. It was funny when I was six.', made: true },
         { say: 'I get the bag off Decimal, once it\'s counted, and I run it up to Ruby\'s people. Never opened it. Couldn\'t! Look at the knot, go on, look at it.' },
-        { check: { stat: 'wis', dc: 5, label: 'Look at the knot', planned: true },
+        { check: { stat: 'wis', dc: 5, label: 'Look at the knot', hurt: 'You bend your thumbnail right back.', planned: true },
           pass: [{ who: '', say: 'It\'s Decimal\'s own knot, and the string\'s only creased in one place. It\'s been tied once, and nobody\'s undone it since.' }],
           fail: [{ who: '', say: 'You have a go at undoing it yourself, and only hurt your thumbnail. You doubt Later could have managed it either.' }] },
         { do: () => { S.flags['hand:later'] = true; } },
@@ -2669,7 +2698,7 @@ window.QT_WORLD = (() => {
       talk: [(S, api) => {
         const met = S.flags['met:munge']; S.flags['met:munge'] = true;
         const cork = [
-          { check: { stat: 'ins', dc: 5, label: 'Put the cork in very, very gently', planned: true }, pass: [
+          { check: { stat: 'ins', dc: 5, label: 'Put the cork in very, very gently', hurt: 'You dive for cover, and land on your elbow.', planned: true }, pass: [
             { who: '', say: 'You ease the cork into the blunderbuss\'s big flared muzzle, and it stays. Munge has been holding his breath the whole time. He lets it all out at once, and the jars rattle along the shelves.', made: true },
             { do: () => { S.flags.mungeCork = true; } }, { say: 'Now I\'ll always know which end is the bad one. Thank you. I was going to save this, but I\'d like you to have half.', mood: 'pleased' },
             { who: '', say: 'He snaps a candy bar in two with enormous care, and gives you the bigger half.' }, { do: () => { api.heal(1); api.shift('families', 1, 'You put a cork in Munge\'s blunderbuss.'); } },
@@ -2903,14 +2932,14 @@ window.QT_WORLD = (() => {
         if (q === 1) return [{ say: 'Oh, it\'s you. Well? Have you got my car back?' }, askOr([
           { label: 'Ask him to lend you one of his. (Charisma)', if: () => S.flags.phinDay !== day, then: [
             { do: () => { S.flags.phinDay = day; } },
-            { check: { stat: 'cha', dc: 8, faction: 'mechanics', label: 'Talk Phineas round', planned: true },
+            { check: { stat: 'cha', dc: 8, faction: 'mechanics', label: 'Talk Phineas round', hurt: 'Phineas gives you his answer at the top of his voice, right in your ear.', planned: true },
               pass: [{ say: 'I count those cars every night, you know. Every morning and all. I\'ve never once been out.' }, { say: 'So I must\'ve counted wrong today, because there\'s one too many, over by the points. Go on, take it, before I count again.' }, { do: () => { S.flags.car = 'lent'; api.setQuest('bridge', 2); } }],
               fail: [{ say: 'No. They\'re good cars, and they\'ve all got somewhere to be. Ask me again tomorrow, though. I\'m not made of stone.' }] },
           ] },
           { label: 'Say you are the car inspector. (A lie)', if: () => S.flags.phinDay !== day, then: [
             { do: () => { S.flags.phinDay = day; } },
             { who: '', say: 'You ask to see his figures, in your deepest voice, and fix your eyes on a spot just above his head, the way you\'re sure inspectors do.', made: true },
-            { check: { stat: 'cha', dc: 8, faction: 'mechanics', label: 'Pretend to be the car inspector', planned: true, lie: true },
+            { check: { stat: 'cha', dc: 8, faction: 'mechanics', label: 'Pretend to be the car inspector', hurt: 'You step back to look more important, and bark your shin on a rail.', planned: true, lie: true },
               pass: [{ who: '', say: 'He\'s on his feet before you\'ve finished the sentence, jamming on his best hat. He marches you round the whole yard, counting every car out loud and giving each one a pat as he goes by.' }, { say: 'Now, that one by the points, that\'s not one of mine, inspector. Never seen it before in my life. You\'d be doing me a kindness if you took it away.' }, { do: () => { S.flags.car = 'lent'; api.setQuest('bridge', 2); } }],
               fail: [{ say: 'We\'ve not got an inspector! I\'ve been asking for one for years. If they\'d sent one, I\'d have had the kettle on.' }, { say: 'Go on, hop it. Try me again tomorrow, and wear a better hat.' }] },
           ] },
@@ -2927,7 +2956,7 @@ window.QT_WORLD = (() => {
           { say: 'Bartholomew\'s the engineer. He\'d have done this in his sleep, and talked all the way through it. Any road. I\'ll hold the lamp, you hold the chalk.' },
           { menu: [
             { label: 'Do it now. (It\'ll take all night)', leave: true, then: [
-              { check: { stat: 'int', dc: 6, label: 'Chalk the sigils', planned: true },
+              { check: { stat: 'int', dc: 6, label: 'Chalk the sigils', hurt: 'You pinch your fingers between the car and the bridge.', planned: true },
                 pass: [{ who: '', say: 'The car slides into the gap, snug as a foot in a slipper, and the bridge is whole again. It floats there humming, with the river running along underneath.', fx: 'carhum' }],
                 fail: [{ who: '', say: 'The car goes in crooked, gives a horrible wobble, and holds. It\'s a perfectly good bridge, so long as you lean.', fx: 'carhum' }] },
               { do: () => { S.flags.bridged = true; if (S.flags.car === 'won') S.flags.tableGone = true; api.setQuest('bridge', 3); api.earn(500); api.overnight(); return api.travel('square', 3, 12, 2, 'Six dwarves and you, hard at it till nearly dawn, with one lamp and one flask of tea to go round.'); } },
@@ -2989,7 +3018,7 @@ window.QT_WORLD = (() => {
           { say: 'So a baker, a lady and a piece of street furniture all say that the moon stood still for six hours. Oh dear. My clock says that it didn\'t, you see, and I set that clock myself.' },
           { menu: [
             { label: 'Ask him to write "six hours, moon stopped" on the timesheet. (Charisma)', if: () => S.flags.tockDay !== day, leave: true, then: [
-              { check: { stat: 'cha', dc: 7, faction: 'mechanics', label: 'Talk Mr Tock into it', planned: true }, pass: end('paid', 200, { say: 'But there isn\'t a box for the moon.' }, { who: '', say: 'You say nothing. Mr Tock peers over one shoulder, then the other. He slides a ruler out of the drawer and, ever so slowly, with his tongue between his teeth, he draws one.' }, { say: 'There. Six hours, at the night rate. Goodness, my heart\'s going. Please don\'t tell anybody that I can do that.' }),
+              { check: { stat: 'cha', dc: 7, faction: 'mechanics', label: 'Talk Mr Tock into it', hurt: 'You bang your elbow on his counter, making your point.', planned: true }, pass: end('paid', 200, { say: 'But there isn\'t a box for the moon.' }, { who: '', say: 'You say nothing. Mr Tock peers over one shoulder, then the other. He slides a ruler out of the drawer and, ever so slowly, with his tongue between his teeth, he draws one.' }, { say: 'There. Six hours, at the night rate. Goodness, my heart\'s going. Please don\'t tell anybody that I can do that.' }),
                 fail: [{ do: () => { S.flags.tockDay = day; } }, { say: 'I\'m so sorry, but there isn\'t a box on the form for "moon". There won\'t be one tomorrow, either, but do come back and ask me. I\'d feel better if somebody did.' }] },
             ] },
             { label: 'Ask for six hours off for them, instead of the money.', leave: true, then: end('off', 120, { say: 'Time off? Oh, but I can give them time off! There\'s a box for that, look, just here. Nobody\'s ever asked me for it before.' }) },
@@ -3589,12 +3618,12 @@ window.QT_WORLD = (() => {
           { say: 'One gold if you get rid of them. Hit them, take a lantern to them, ask them nicely, it\'s all the same to me.', made: true },
           { menu: [
             { label: 'Could you go any higher? (Charisma)', leave: true, then: [
-              { check: { stat: 'cha', dc: 8, faction: 'homesteaders', label: 'Ask for a bigger fee', planned: true },
+              { check: { stat: 'cha', dc: 8, faction: 'homesteaders', label: 'Ask for a bigger fee', hurt: 'You slap the bar to show you mean it, and come away with a splinter.', planned: true },
                 pass: [{ say: 'One gold and five silver, then. You haggle like a Munchkin, you know that?' }, { do: (S2) => { S2.flags.fee = 1500; } }],
                 fail: [{ say: 'It\'s one gold. That floor\'s eaten the rest.' }, { do: (S2) => { S2.flags.fee = 1000; } }] },
             ] },
             { label: 'There are twice as many as you think. (A lie)', leave: true, then: [
-              { check: { stat: 'cha', dc: 8, faction: 'homesteaders', label: 'Say there are twice as many', planned: true, lie: true },
+              { check: { stat: 'cha', dc: 8, faction: 'homesteaders', label: 'Say there are twice as many', hurt: 'You go to show him where they all were, and put your foot through a floorboard.', planned: true, lie: true },
                 pass: [{ say: 'Twice as many? Oh, blimey. One gold and five silver, then. And keep your voice down, will you, I\'ve got customers.' }, { who: '', say: 'He has one customer, and it\'s you.' }, { do: (S2) => { S2.flags.fee = 1500; } }],
                 fail: [{ say: 'No, there aren\'t. I count them every morning. What else have I got to do? One gold.' }, { do: (S2) => { S2.flags.fee = 1000; } }] },
             ] },
@@ -3905,7 +3934,7 @@ window.QT_WORLD = (() => {
           askOr([{ label: want ? 'Thrupp sent me to help you fill your car. (A day\'s work)' : 'Can I help you fill that car? (A day\'s work)', leave: true, then: [
             { if: () => api.night(), then: [{ who: '', say: 'You agree to start in the morning, and bed down on the leaves in the bottom of the car. You\'re woken by a cabbage landing on your stomach, then another. Wat\'s made an early start.' }, { do: () => api.overnight() }] },
             { say: 'It\'s six hundred cabbages... into the car... before dark. I count them. It goes quicker. Ready? One...', made: true },
-            { check: { stat: 'con', dc: 8, label: 'Load six hundred cabbages', planned: true },
+            { check: { stat: 'con', dc: 8, label: 'Load six hundred cabbages', hurt: 'You pull something in your back.', planned: true },
               pass: [{ who: '', say: 'Up, and over. Up, and over. First your back aches, then your arms, and somewhere past four hundred you stop thinking altogether. You\'re just the bit between the ground and the car, and it\'s oddly peaceful.' }, { do: () => api.earn(150) }, { say: 'All six hundred. Here... a silver and a half. And the last cabbage. You keep that one.', mood: 'pleased' }],
               fail: [{ who: '', say: 'About ninety cabbages in, your arms give out. Wat loads the rest around you, and never says a word about it.' }, { do: () => api.earn(80) }, { say: 'Here\'s eighty copper... for the ninety. It\'s a bit under, sorry. A few of them got dropped.' }] },
             { do: () => { api.untilDark(); if (want || S.quests.petition === 2) S.flags.westWork = true; } },
@@ -4018,7 +4047,7 @@ window.QT_WORLD = (() => {
     potFound('seen'),
   ];
   const bookIt = (stat, name) => ({ label: `Read it with ${name}.`, leave: true, then: [
-    { check: { stat, dc: 7, label: 'Read between the lines', planned: true },
+    { check: { stat, dc: 7, label: 'Read between the lines', hurt: 'The print\'s so tiny that it makes your head pound.', planned: true },
       pass: [
         { who: '', say: 'The word "generously" turns up eleven times. After the first few you start slowing down whenever you see it, to check what\'s sitting next to it.' },
         { who: '', say: 'A third of the Red Line was "generously given" away. You hunt for who was living there at the time, and the book doesn\'t say. There\'s a footnote where the names ought to be. It says "see drains".', learn: ['ceding'], src: 'Lore/Factions.md#the-millbanks' },
@@ -4094,7 +4123,7 @@ window.QT_WORLD = (() => {
         if (q === 2) return [
           { who: '', say: 'You lay it all out for him. The porters\' book has Alby on the quad at eight. Two students heard him there. And the card over his sink says WASH ALL POTS AT ONCE, signed Groundskeeping.' },
           { say: 'Groundskeeping. That\'s... that\'s us. That\'s our card.' }, { who: '', say: 'You tell him it is.' }, { say: 'I wrote that card. I told him to wash it.', mood: 'cross' },
-          { check: { stat: 'cha', dc: 7, faction: 'college', label: 'Persuade him to leave Alby\'s name off', planned: true },
+          { check: { stat: 'cha', dc: 7, faction: 'college', label: 'Persuade him to leave Alby\'s name off', hurt: 'You argue it standing up, for so long that your feet throb.', planned: true },
             pass: [{ say: 'I could put "Not known". There\'s no rule against it. It\'s only that nobody ever has.' }, { who: '', say: 'He writes "Not known", slowly, in the most beautiful handwriting, and blots the ink.' }],
             fail: [{ say: 'But I can\'t leave it blank. They\'d send it back. To me.' }, { who: '', say: 'Then let them send it back, you tell him, as often as they like, until somebody finds out who did it. He sits there for ages. Then he writes "Not known", and goes white, as if he\'s just robbed a bank.' }] },
           { say: 'We were told to tidy up, after the poisoning. I took that to mean finding a name.' },
@@ -4316,7 +4345,7 @@ window.QT_WORLD = (() => {
           { say: 'Sorting doesn\'t make errors. Sorting does what the chit says. Some of the chits are a hundred years old, and we do what those say too.', made: true },
           { who: '', say: 'Behind Crisp the whole wall is standing chits, hung on hooks one on top of another, deep enough to lose an arm in. They smell of dust and old glue, and every last one is still in force.' },
           { say: 'They\'re filed by who hung them. Not by subject. Not by date. I know who hung most of them. You\'ll want to start looking.' },
-          { check: { stat: 'int', dc: 6, label: 'Find the chit that swapped your book', planned: true, pal: 'climbs up the chits and sniffs behind the hooks' },
+          { check: { stat: 'int', dc: 6, label: 'Find the chit that swapped your book', hurt: 'You jab your finger on one of the hooks.', planned: true, pal: 'climbs up the chits and sniffs behind the hooks' },
             pass: [{ who: '', say: 'You give up reading and run your eye along the hooks instead. They\'re all dull but one, rubbed as bright as a new spoon by the chit that\'s always in use.' }],
             fail: [{ who: '', say: 'You read chits until your eyes water. You read one that has been wishing somebody a happy birthday every year since before the railway was built. The one you want is the very last one on the wall.' }] },
           { who: '', say: 'You read it out: "Let any who ask after the Red Line be given something useful instead."' },
@@ -4333,7 +4362,7 @@ window.QT_WORLD = (() => {
             { label: '"Send them to Sedge, who has read the book."', leave: true, then: [{ do: () => { S.flags.chitTo = 'sedge'; } }] },
             { label: '"Tell them to ask somebody who lives there."', leave: true, then: [{ do: () => { S.flags.chitTo = 'people'; } }, { say: 'They\'d have to leave the College.' }, { who: '', say: 'You say yes, they would.' }] },
           ] },
-          { check: { stat: 'int', dc: 7, label: 'Word it so it can\'t go wrong', planned: true },
+          { check: { stat: 'int', dc: 7, label: 'Word it so it can\'t go wrong', hurt: 'Something flies out of the pipes and clips you round the ear.', planned: true },
             pass: [{ who: '', say: 'You write it in plain words, without one comma. Crisp hunts through it for loopholes, twice, and comes up empty-handed.' }],
             fail: [
               { who: '', say: 'Crisp hangs it up. The pipes gurgle, then bang, and somebody\'s boot shoots out of a tube.', fx: 'thunk' },
@@ -4737,7 +4766,7 @@ window.QT_WORLD = (() => {
       talk: [(S, api) => {
         const met = S.flags['met:jimmy'], day = Math.floor(S.clock / 24); S.flags['met:jimmy'] = true;
         const tune = { label: S.flags.pianoDone ? 'If I hum Minnie Crotchet\'s song, will you play along?' : 'If I hum something, will you play along?', if: () => !S.flags.jimmyPlayed && S.flags.humDay !== day, leave: true, then: [
-          { check: { stat: 'cha', dc: S.flags.pianoDone ? 4 : 6, label: 'Hum in tune', planned: true }, pass: [
+          { check: { stat: 'cha', dc: S.flags.pianoDone ? 4 : 6, label: 'Hum in tune', hurt: 'You go for the high note, and strain your voice.', planned: true }, pass: [
             { who: '', say: 'Jimmy listens hard, with his head on one side. His left hand starts moving before he\'s told it to, and then he\'s playing.', made: true },
             { do: () => { S.flags.jimmyPlayed = true; api.song(88, 'pluck'); } },
             { who: '', say: 'Jimmy plays it right through, ever so softly. Over the bed the smoke gives up on its runes. It stretches out into a longboard, and then a little wave rolls up underneath.', made: true },
@@ -4974,7 +5003,7 @@ window.QT_WORLD = (() => {
             { who: '', say: `${sq} squeezes into the gap. You hear a sneeze, then something heavy being dragged along. ${sq} backs out of the far end, grey with dust from nose to tail, hauling the book by one corner in its teeth.`, made: true }, got,
             { who: '', say: 'You dust them both off, squirrel first.' },
           ] },
-          { label: 'Fish for it with a broom handle.', leave: true, then: [{ check: { stat: 'pro', dc: 7, label: 'Fish out the book', planned: true }, pass: [
+          { label: 'Fish for it with a broom handle.', leave: true, then: [{ check: { stat: 'pro', dc: 7, label: 'Fish out the book', hurt: 'You reach in too far, and wrench your shoulder.', planned: true }, pass: [
             { who: '', say: 'Out slides the book, and with it four quills, a slipper and a lost letter that somebody\'s been hoping for since spring. You prop the letter up where they\'re bound to find it.', made: true }, got,
           ], fail: [{ who: '', say: 'The broom handle knocks the book further in, and now your arm\'s trembling. Rest and try again later, or bring along somebody very small who\'d fit down there.', made: true }] }] },
           { label: 'Leave it there for now.', leave: true },
@@ -4986,7 +5015,7 @@ window.QT_WORLD = (() => {
       return [
         first ? { who: '', say: 'Right in the middle of the floor somebody\'s stacked the packing crates into a staircase. It climbs and climbs, nearly to the roof, and then it just stops, with nothing up there to get to.', src: 'Sessions/Session Two.md', learn: ['crates'] } : { who: '', say: 'The crate staircase still climbs nearly to the roof, and it still doesn\'t go anywhere.', made: true },
         { menu: [
-          { label: 'Climb it.', leave: true, then: [{ check: { stat: 'pro', dc: 5, label: 'Climb the staircase of crates', planned: true }, pass: [
+          { label: 'Climb it.', leave: true, then: [{ check: { stat: 'pro', dc: 5, label: 'Climb the staircase of crates', hurt: 'The fall knocks the wind out of you.', planned: true }, pass: [
             { who: '', say: 'Up you go, crates creaking, and right above the top one there\'s a hole in the roof. You stick your head out into the open air. There\'s the whole depot below you, and the river, and the Castle up on its hill.', made: true },
             { who: '', say: 'You can see the back of the pay office from here, too. There\'s a card pinned up where Mr Tock can read it: SET CLOCK BY MOON.' },
             { who: '', say: 'There\'s one long golden hair caught on the top crate. Somebody\'s been up here before you, and they were enjoying themselves.' },
@@ -5086,7 +5115,7 @@ window.QT_WORLD = (() => {
       if (q < 2) return [{ who: '', say: 'A little rowing boat with two oars, one of them badly bent.', made: true }];
       if (q >= 3) return [{ who: '', say: 'You\'ve seen the whale, and she\'s seen you. There\'s nothing more you can do for her from a boat. Go and talk to Hesper.', made: true }];
       return [
-        { check: { stat: 'con', dc: 6, label: 'Row out to the net', planned: true },
+        { check: { stat: 'con', dc: 6, label: 'Row out to the net', hurt: 'You\'ve got blisters across both palms.', planned: true },
           pass: [{ who: '', say: 'Forty strokes, and you bump up against the net. Who knew you could row?' }],
           fail: [{ who: '', say: 'You row in a circle. Then you row in another one. The whole quay calls out encouragement, which is worse, and on the third try you make it to the net.' }] },
         { who: '', say: 'You pull in the oars and lean over the side. The net hangs down through green water, then darker green, then black. Everything\'s gone very quiet.' },
@@ -5120,7 +5149,7 @@ window.QT_WORLD = (() => {
       { menu: [{ label: 'Climb up on top of the onions. (Back to the City)', leave: true, then: [{ do: (S2, api) => api.ride('station', 34, 9, 0, 'You ride into the City on top of a heap of onions, with tears pouring down your face, and don\'t see any of it.') }] }, { label: 'Not yet.', leave: true }] }]],
     deadletters: [(S, api) => (S.quests.petition === 2 && S.flags.northAsked && !api.has('oldletters') && !S.flags['pet:north'] ? [
       { who: '', say: 'Pigeonholes cover the wall from floor to ceiling, every one of them stuffed with letters that were never sent on. Somebody has filed them all, beautifully, with the edges straight. The one you want is in here somewhere.' },
-      { check: { stat: 'int', dc: 8, label: 'Find a letter from twenty years ago', planned: true, pal: 'scrambles in and out of the pigeonholes, sneezing at the really old letters' },
+      { check: { stat: 'int', dc: 8, label: 'Find a letter from twenty years ago', hurt: 'You get paper cuts. Dozens of them.', planned: true, pal: 'scrambles in and out of the pigeonholes, sneezing at the really old letters' },
         pass: [{ who: '', say: 'By line, then by stop, then by year! Once you\'ve spotted that, it takes you ten minutes to find it.' }],
         fail: [{ who: '', say: 'You leaf through every last letter by hand, and find the right one at dusk. Only then do you notice they\'re filed by line, then by stop, then by year.' }, { do: () => api.untilDark() }] },
       { who: '', say: 'The envelope\'s still sealed. It\'s addressed to the Township of HAMLET, from the FOURTH STOP, NORTH, and right across the front it\'s been stamped NO SUCH LINE.', fx: 'paper' },
@@ -5275,7 +5304,7 @@ window.QT_WORLD = (() => {
       const q = S.quests.damp || 0;
       if (S.flags.landingLit) return [{ who: '', say: 'The lamp shines a soft blue-white. You hold your palm right up to the glass, and it\'s as cool as a window.', made: true }];
       if (q !== 3) return [{ who: '', say: 'Where you\'d expect a flame, this lamp has a rune cut into the glass. It\'s dark. You give it a tap with your fingernail, and it stays dark.', made: true }];
-      return [{ who: '', say: 'You know this rune. It\'s the one Penny taught you, so you open the ink and get ready to draw it.', made: true }, { rune: { id: 'light', dc: 4, label: 'Light the lamp on the landing', once: 'landing' }, away: [],
+      return [{ who: '', say: 'You know this rune. It\'s the one Penny taught you, so you open the ink and get ready to draw it.', made: true }, { rune: { id: 'light', dc: 4, label: 'Light the lamp on the landing', hurt: 'The ink spits, and burns your finger.', once: 'landing' }, away: [],
         pass: [{ do: () => { S.flags.landingLit = true; } }, { who: '', say: 'The ink shimmers, and without a sound the lamp lights up.', fx: 'shimmer' },
           { who: '', say: 'Blue-white light spills across the landing, over the boards and up the walls, as far as the next doorway, and there it stops, as if somebody had shut a door on it. The room beyond is still pitch black.' },
           { who: '', say: 'On the floor of that doorway, from one side to the other, runs a line of salt.', src: 'Sessions/Session Eight.md' }, { do: () => api.setQuest('damp', 4) }],
@@ -5286,11 +5315,11 @@ window.QT_WORLD = (() => {
       if (S.flags.warded) return [{ who: '', say: { harm: 'The little blue runes of your ward run across the doorway, keeping out anybody who means harm. You walked straight through them, which is nice to know about yourself.', damp: 'Your ward glows across the doorway in little blue runes, keeping out the damp, and it\'s very good at it. This is the driest room in the College now. When you open a book, it crackles.', noise: 'The small blue runes of your ward glow along the doorway, keeping out the noise. You lean over them and say hello, and your mouth moves, but nothing comes out until you\'ve taken a step back.' }[S.flags.wardFor], made: true }];
       if (S.flags.saltGone) return q !== 9 ? [{ who: '', say: 'This is where the salt was. It\'s left a stripe across the doorway, the cleanest bit of floorboard in the library.', made: true }] : [
         { who: '', say: 'You kneel in the doorway and open the ink. What do you want the ward to keep out?', made: true },
-        { menu: [['harm', 'Anybody who means harm.'], ['damp', 'Damp.'], ['noise', 'Noise. (It\'s a library)']].map(([id, label]) => ({ label, leave: true, then: [{ rune: { id: 'ward', dc: 5, label: 'Ward the library door', once: 'warddoor' }, away: [],
+        { menu: [['harm', 'Anybody who means harm.'], ['damp', 'Damp.'], ['noise', 'Noise. (It\'s a library)']].map(([id, label]) => ({ label, leave: true, then: [{ rune: { id: 'ward', dc: 5, label: 'Ward the library door', hurt: 'The ward kicks back, and knocks you into the doorpost.', once: 'warddoor' }, away: [],
           pass: [{ do: () => { S.flags.warded = true; S.flags.wardFor = id; } }, { who: '', say: 'You bring the line round to meet itself, and it closes. One rune becomes two, then four, then a whole row of little ones hurrying across the doorway from wall to wall. They shimmer, and settle.', fx: 'sigil' },
             { who: '', say: 'Nothing in the room has changed. But your shoulders have been up round your ears ever since you climbed the stairs, and you only notice now, as they drop.' }, { do: () => api.setQuest('damp', 10) }],
           fail: [{ who: '', say: 'The end of the line sails straight past the beginning, and a ward\'s no use unless it closes. You\'ve drawn a snail. You wipe it off, ready to try again.' }] }] })).concat([{ label: 'Leave it for now.', leave: true }]) }];
-      if (q === 5) return [{ who: '', say: 'You find the break in the salt, crouch over it and get your pen ready.', made: true }, { rune: { id: 'mend', dc: 5, label: 'Mend the line of salt', once: 'salt' }, away: [],
+      if (q === 5) return [{ who: '', say: 'You find the break in the salt, crouch over it and get your pen ready.', made: true }, { rune: { id: 'mend', dc: 5, label: 'Mend the line of salt', hurt: 'You kneel on the salt. It finds a graze you\'d forgotten about.', once: 'salt' }, away: [],
         pass: [{ who: '', say: 'You draw the stitch across the gap. The salt on either side starts to creep, grain by grain, until the two ends touch and the line\'s whole again.', fx: 'shimmer' },
           { who: '', say: 'You pinch one end, and the whole line of salt peels off the floor in one piece, like a thread pulled from a hem. You wind it round your fingers and pocket it. The doorway\'s clear.' },
           { do: () => { S.flags.saltGone = true; api.give('saltthread'); api.setQuest('damp', 6); } }, { who: '', say: 'The light from the landing slips past you into the far room, all the way to the lamp in there.' }],
@@ -5303,7 +5332,7 @@ window.QT_WORLD = (() => {
       const q = S.quests.damp || 0;
       if (S.flags.stacksLit) return [{ who: '', say: 'It\'s lit. All the lamps in this room make up one long sentence, and you wrote the first word.', made: true }];
       if (q < 6) return [{ who: '', say: S.flags['rune:light'] ? 'You draw the light rune, and it glimmers once and dies. It needs a bit of light to start from, and the salt in the doorway\'s keeping out everything from the landing. You\'ll have to deal with the salt first.' : 'Here\'s another lamp with a rune cut into the glass, and this one\'s out too.', made: true }];
-      return [{ who: '', say: 'The salt\'s gone, and there\'s light from the landing for the rune to catch. You open the ink.', made: true }, { rune: { id: 'light', dc: 4, label: 'Light the library', once: 'stacks' }, away: [],
+      return [{ who: '', say: 'The salt\'s gone, and there\'s light from the landing for the rune to catch. You open the ink.', made: true }, { rune: { id: 'light', dc: 4, label: 'Light the library', hurt: 'The rune goes off in your eyes.', once: 'stacks' }, away: [],
         pass: [{ do: () => { S.flags.stacksLit = true; } }, { who: '', say: 'The lamp lights, and lights the one beside it, and that lights the next, away down the room until every one of them\'s shining. All along the shelves, startled books scuttle back from the edge.', fx: 'shimmer' },
           { who: '', say: 'Something\'s smashed up through the floorboards in the middle of the room, and it\'s bigger than you are. It\'s a mushroom.', src: 'Sessions/Session Eight.md' }, { do: () => api.setQuest('damp', 7) }],
         fail: [{ who: '', say: 'The lamp flickers and goes out. Behind you, a book sighs. You wipe off the ink, ready for another go.' }] }];
@@ -5311,14 +5340,14 @@ window.QT_WORLD = (() => {
     floorshroom: [(S, api) => {
       const q = S.quests.damp || 0;
       if (S.flags.shroomStay) return [{ who: '', say: 'The floorboards fit snugly round the mushroom, and it hasn\'t grown an inch since. Somebody\'s been reading under it: there\'s a cushion, and a book left open on its face.', made: true }];
-      const mendFloor = (end) => ({ rune: { id: 'mend', dc: 5, label: 'Mend the library floor', once: 'floor' }, away: [],
+      const mendFloor = (end) => ({ rune: { id: 'mend', dc: 5, label: 'Mend the library floor', hurt: 'A floorboard snaps shut on your toes.', once: 'floor' }, away: [],
         pass: [{ do: () => { S.flags[end] = true; } }, { who: '', say: end === 'shroomStay' ? 'You draw the stitch, and the boards creak and close up round the mushroom, as snug as a collar. It stops growing. You\'d swear you hear it breathe out.' : 'You draw the stitch over the hole. The boards creak, and stretch, and reach across to each other, and once they\'ve closed you can\'t find where the hole was.', fx: 'shimmer' }, { do: () => api.setQuest('damp', 8) }],
         fail: [{ who: '', say: 'Two boards join up that have never belonged together. You wipe off the ink, they spring apart, and you can try again.' }] });
       if (S.flags.shroomOut) return [{ who: '', say: 'The mushroom\'s left a great ragged hole in the floor. Time to draw the mending rune.', made: true }, mendFloor('shroomGone')];
       if (q !== 7) return [{ who: '', say: api.sees() || api.runeLit() ? 'An enormous mushroom has come up through the floorboards, right in the middle of the room. You\'ll want the library properly lit before you do anything about it.' : 'There\'s something in the middle of the room. It\'s soft, and it\'s about as big as a cow, and you can\'t see what it is. You decide to stop stroking it.', made: true }];
       return [{ who: '', say: 'The mushroom\'s pale, and taller than you, with split floorboards all round the bottom. It looks as if somebody made it grow, very fast. And it hasn\'t finished: as you watch, another board creaks. You\'ll have to do something.', made: true }, { menu: [
         { label: 'Keep it. (Mend the floor round it, so that it stops growing)', leave: true, then: [mendFloor('shroomStay')] },
-        { label: 'Pull it up. (Then mend the hole in the floor)', leave: true, then: [{ check: { stat: 'con', dc: 6, label: 'Pull up the mushroom', planned: true, pal: 'nibbles round the bottom to loosen it', once: 'shroom' },
+        { label: 'Pull it up. (Then mend the hole in the floor)', leave: true, then: [{ check: { stat: 'con', dc: 6, label: 'Pull up the mushroom', hurt: 'You sneeze so hard that you hurt your ribs.', planned: true, pal: 'nibbles round the bottom to loosen it', once: 'shroom' },
           pass: [{ do: () => { S.flags.shroomOut = true; } }, { who: '', say: 'You wrap both arms round the mushroom and heave. It comes up with a noise like a boot coming out of mud, and you sit down hard with the whole thing in your lap.', fx: 'thunk' }, { who: '', say: 'Two of the books come and carry it off. You don\'t ask. That leaves a hole in the floor to mend.' }, mendFloor('shroomGone')],
           fail: [{ who: '', say: 'You pull, and the mushroom pulls back. Then it puffs a cloud of something in your face. It smells of autumn, and you sneeze eleven times.' }] }] },
         { label: 'Leave it for now.', leave: true },
@@ -5425,13 +5454,13 @@ window.QT_WORLD = (() => {
       if (q < 2) return [see, { who: '', say: 'The farmer over there is bursting to tell somebody about this goose.' }];
       return [see, { menu: [
         { label: 'Show the goose its egg. (Charisma)', if: () => api.has('egg'), leave: true, then: [
-          { check: { stat: 'cha', dc: 5, label: 'Show the goose its egg', planned: true },
+          { check: { stat: 'cha', dc: 5, label: 'Show the goose its egg', hurt: 'The goose nips your ear while it\'s thinking.', planned: true },
             pass: gooseHome('The goose peers at the egg, then at the hay, then at the egg. It climbs down like a duchess leaving a carriage and falls in behind you.'),
             fail: [{ who: '', say: 'The goose compares the egg with the hayrick. The hayrick\'s bigger. It stays where it is.' }] },
         ] },
         { label: 'Lay a trail of squash. (Intelligence)', if: () => api.has('squash'), leave: true, then: [
           // A beast has Intelligence d4: "a lure, trap or false trail works" (Stat Blocks, Beast).
-          { check: { stat: 'int', dc: 5, label: 'Lead a goose with squash', planned: true },
+          { check: { stat: 'int', dc: 5, label: 'Lead a goose with squash', hurt: 'The goose takes the squash, and some skin off your knuckles.', planned: true },
             pass: [{ do: () => api.take('squash') }].concat(gooseHome('You drop a squash every ten paces along the road east to the lake. The goose finds the first one by luck, and the rest on purpose.')),
             fail: [{ who: '', say: 'You drop the first squash too close. The goose leans over, gobbles it up and stays on the hay.' }] },
         ] },
@@ -5448,7 +5477,19 @@ window.QT_WORLD = (() => {
               { do: (S2) => { S2.flags.gooseGone = true; S2.flags.gooseDriven = true; S2.quests.goose = 4; } },
               { who: '', say: 'The goose flounders into the air, crashes through the top of a hedge and flaps away east towards the lake, with one wing low.' },
             ],
-            lose: [{ do: () => api.carriedOut('lastfarm', 15, 9, 1) }, { who: 'Farmer', say: 'Hauled you out by the belt, I did. It\'s back up on my hayrick now, muttering. I reckon it\'s telling the hay all about you.' }] },
+            // The first time you lose, it sits on you, and that's another way to get it home.
+            lose: S.flags.gooseSat ? [{ do: () => api.carriedOut('lastfarm', 15, 9, 1) }, { who: 'Farmer', say: 'Hauled you out by the belt, I did. It\'s back up on my hayrick now, muttering. I reckon it\'s telling the hay all about you.' }] : [
+              { who: '', say: 'The last thing you see is the underneath of the goose, coming down. Then it\'s dark and very warm, and it smells of feathers.', made: true },
+              { do: () => { S.flags.gooseSat = true; api.carriedOut('lastfarm', 15, 9, 1); } },
+              { who: 'Farmer', say: 'It sat on you! Best part of an hour. Kept turning you over with its beak, ever so careful, so you\'d do evenly. I had to wait till it nodded off before I could haul you out by the belt.', made: true },
+              { who: 'Farmer', say: 'You know what I reckon? I reckon it thinks you\'re an egg.', made: true },
+              { who: '', say: 'The goose is back up on the hayrick, and it can\'t take its eyes off you. Well, one of its eyes.', made: true },
+            ] },
+        ] },
+        { label: 'Curl up and be its egg. (Constitution)', if: () => S.flags.gooseSat, leave: true, then: [
+          { check: { stat: 'con', dc: 5, label: 'Be an egg', planned: true, hurt: 'A giant goose is a lot heavier than it looks.' },
+            pass: gooseHome('You curl up in the grass and keep perfectly still. The goose looks at the hayrick, then at you, and makes up its mind. It clambers down and settles on top of you with a sigh. After a while you crawl out and set off for the lake, and it hurries after you, honking at you to lie down.'),
+            fail: [{ who: '', say: 'You last about a minute. Then your leg goes to sleep, and you give it a wiggle. The goose has never known an egg to wiggle, and it goes back up to the one made of hay.', made: true }] },
         ] },
         { label: 'Leave the goose alone.', leave: true },
       ] }];
@@ -5500,7 +5541,7 @@ window.QT_WORLD = (() => {
           { label: 'Ask its friend to help. (The goose on the nest)', if: () => !!S.flags.gooseHome, leave: true, then: [
             { who: '', say: 'You walk over to the nest and ask a goose, out loud, if it would mind giving you a hand.' },
             { who: '', say: 'The goose thinks it over, with one eye on you and one on its egg. Then it climbs off the nest and waits, and it dawns on you who\'ll be sitting on the egg while it\'s gone.' },
-            { check: { stat: 'cha', dc: 5, label: 'Sit on an egg, convincingly', planned: true, lie: true },
+            { check: { stat: 'cha', dc: 5, label: 'Sit on an egg, convincingly', hurt: 'A giant goose\'s idea of a nudge leaves a bruise.', planned: true, lie: true },
               pass: [{ who: '', say: 'You lower yourself onto the egg, shuffle, and fluff out your coat. The goose watches all this, nods once and goes to wake its friend.' }],
               fail: [{ who: '', say: 'You sit on the egg all wrong. The goose comes back twice to nudge you into place with its bill before it\'ll go for its friend.' }] },
             { who: '', say: 'You sit on the egg for two hours, and it\'s lovely. The water laps, the sun moves round. A duck comes a bit close, and you\'ve hissed at it before you know what you\'re doing.', made: true },
@@ -5508,7 +5549,7 @@ window.QT_WORLD = (() => {
           ] },
           { label: 'Sit with the goose until it wakes. (All night)', leave: true, then: [
             { who: '', say: 'You settle in for the night with your back against the goose. It\'s like leaning on a warm hillside. You pull some of its leaves over your knees.' },
-            { check: { stat: 'con', dc: 6, label: 'Stay awake', planned: true },
+            { check: { stat: 'con', dc: 6, label: 'Stay awake', hurt: 'A night on the ground leaves you stiff from the neck down.', planned: true },
               pass: [{ who: '', say: 'You\'re awake all night. Around four the goose has a bad dream, and its legs start to run. You lay a hand on its side, and they slow down, and stop.' }],
               fail: [{ who: '', say: 'You\'re asleep before it\'s even dark. You wake once in the night, and the leaves have been spread out so they cover you as well.' }] },
             { do: () => api.overnight() },
@@ -5545,7 +5586,7 @@ window.QT_WORLD = (() => {
       (S) => (!S.flags.climbed ? [
         { menu: [
           { label: 'Climb the tree. (Prowess)', leave: true, then: [
-            { check: { stat: 'pro', dc: 8, label: 'Climb the squirrel tree', planned: true, once: 'squirreltree' },
+            { check: { stat: 'pro', dc: 8, label: 'Climb the squirrel tree', hurt: 'You scrape both shins on the way down.', planned: true, once: 'squirreltree' },
               pass: [
                 { who: '', say: 'You haul yourself up through the last branches, and there\'s Hamlet: a few roofs at the bend of a brook, under a mist that shines.', src: 'Sessions/Session Zero.md' },
                 { do: (S2) => { S2.flags.climbed = true; } },
@@ -6036,7 +6077,7 @@ window.QT_WORLD = (() => {
           { menu: [
             { label: 'Cut the net, and let her go. (They lose the net)', leave: true, then: [
               { say: 'That\'s the only net we\'ve got. ... Yes. All right. Dob, fetch the big knife.' },
-              { check: { stat: 'pro', dc: 6, label: 'Cut the whale free', planned: true, pal: 'works along the net, biting through the knots' },
+              { check: { stat: 'pro', dc: 6, label: 'Cut the whale free', hurt: 'The wet rope takes the skin off your palms.', planned: true, pal: 'works along the net, biting through the knots' },
                 pass: [{ who: '', say: 'You saw through the first turn of net round her tail, then the second, then the third. Each one gives with a jolt you can feel right up to your shoulder.' }], fail: [{ who: '', say: 'The knife slips out of your hand and into the sea. Without a word, Dob passes you another. He\'s been holding it since you started. You cut the last of the net away.' }] },
               { who: '', say: 'It takes her a moment to realise she\'s loose. Then she\'s off, and the whole harbour drops by a foot, and before the boats have stopped rocking she\'s out past the wall.', fx: 'splash' }, { who: '', say: 'The little one races to meet her. They swim away together, and you can see it going round and round her, all the way to the horizon.', fx: 'whale' },
               netsEnd('cut', 600), { say: 'Six silver. That\'s everything in the tin. Take it. We\'ll need a new net, but if she\'d stayed, we\'d have needed a new quay.' }, ...trainIn,
@@ -6044,7 +6085,7 @@ window.QT_WORLD = (() => {
             { label: 'Float her out on runes, like a train. (They keep the net, if it works)', if: () => !!S.flags.wrenUp, leave: true, then: [
               { who: 'Wren', say: 'You want to put a rune under a WHALE?' }, { who: '', say: 'The whole quay goes quiet. Wren\'s already doing sums on their fingers, and nodding.' },
               { who: 'Wren', say: 'So, one set of runes on the net, one set on the harbour floor, and they hate each other, and up she comes! Only a hand\'s width. Then somebody just... gives her a push. It\'s a train! It\'s a train with a whale in it!', src: 'Lore/New Squishnesta.md#the-trains' },
-              { check: { stat: 'int', dc: 8, label: 'Set the runes the right way up', planned: true },
+              { check: { stat: 'int', dc: 8, label: 'Set the runes the right way up', hurt: 'A loose end of the net whips across your arm.', planned: true },
                 pass: [{ who: '', say: 'The runes begin to hum. Up comes the net, streaming with water, and up comes the whale inside it, until there\'s a hand\'s width of clear air between her and the sea.', fx: 'sigil' }, { who: '', say: 'Little Dob stretches out one finger and pushes. The whale glides across the harbour and out over the wall, as smooth as the evening train.' }, { who: '', say: 'Beyond the wall, the net falls open by itself and the whale drops into the sea. They hear the splash in the next village.', fx: 'splash' },
                   netsEnd('float', 1200), { say: 'One gold and two silver. That was for a new net, and we don\'t need a new net. We\'ve still got the net! Dob, have we still got the net?', mood: 'pleased' }],
                 fail: [{ who: '', say: 'One of the runes is upside down. It shoves against the net instead of the harbour floor, and the net rips from end to end like an old sheet. The town now owns a tremendous amount of string.', fx: 'sigil' }, { who: '', say: 'The whale considers the string. Then she swims away through the middle of it. Nobody had thought of that.', fx: 'whale' },
@@ -6252,7 +6293,7 @@ window.QT_WORLD = (() => {
     { menu: [
       { label: 'Try to adopt it. (Charisma)', leave: true, then: [
         { who: '', say: 'You hold out your hand, and keep very still.' },
-        { check: { stat: 'cha', dc: 6, label: 'Adopt a squirrel', planned: true, once: 'squirrel' },
+        { check: { stat: 'cha', dc: 6, label: 'Adopt a squirrel', hurt: 'It tries one of your fingers, in case it\'s a nut.', planned: true, once: 'squirrel' },
           pass: [
             { who: '', say: 'The squirrel lays a paw on your finger and thinks about it. Then it scampers up your arm, dives into your bag, turns round twice and curls up.', fx: 'take' },
             { name: { title: 'You\'ve got a squirrel!', text: 'What will you call it?', idea: ['Biscuit', 'Conker', 'Mr Teeth', 'Button', 'Crumb', 'Acorn', 'Pocket', 'Nutmeg', 'Bandit', 'Twig'] },
@@ -6343,7 +6384,7 @@ window.QT_WORLD = (() => {
         const hello = [{ if: () => !S.flags['met:tuck'], then: [{ who: '', say: 'A small boy is lying flat on his front in the street, peering down a drain with his face squashed to the grate.' }, { say: 'ADMIRAL! ... He\'s not answering. He never did say much.', made: true, learn: ['admiral', 'sewers'] }, { do: () => { S.flags['met:tuck'] = true; } }] }];
         const tell = { up: [
           { who: '', say: 'You\'ve carried Admiral up the ladder and along the street in his box, fast asleep, with never a jolt. Now you\'ve got to set him down just as gently.' },
-          { check: { stat: 'con', dc: 5, planned: true, label: 'Put the box down without a bump' },
+          { check: { stat: 'con', dc: 5, planned: true, label: 'Put the box down without a bump', hurt: 'You don\'t get your fingers out from under the box in time.' },
             pass: [{ who: '', say: 'You lower the box onto the doorstep without a sound. Tuck peers in, and he goes on looking for a very long time.' }, { say: 'He\'s doing his asleep face.' }, { who: '', say: 'Admiral goes to bed for the winter in the cupboard over the stove, where it\'s dark and warm. Nobody in that house will slam a door until April.' }, { do: () => { S.flags.admiralWoke = false; } }],
             fail: [{ who: '', say: 'The box bumps the step. Down in the straw one eye opens, and Admiral looks at you as if you\'d handed him the bill.' }, { say: 'HE LOOKED AT ME!' }, { who: '', say: 'So Admiral\'s up, in the middle of winter. He\'ll have to be kept warm and fed by hand until spring, and he\'ll be in a foul mood the whole way through. Tuck has never been so happy in his life.' }, { do: () => { S.flags.admiralWoke = true; } }] },
           { do: () => { api.take('tortoise'); } },
@@ -6353,7 +6394,7 @@ window.QT_WORLD = (() => {
         ], down: [
           { who: '', say: 'You tell Tuck that Admiral\'s asleep down there, nice and warm, and that the person looking after him would love a visitor.' }, { say: 'Me? Down the DRAIN?' }, { who: '', say: 'Tuck glances at his front door, so you do too. His mother\'s standing in it, and she\'s been there for some time.' },
           { who: 'Prudence Welt', say: 'Down the sewer.' },
-          { check: { stat: 'cha', dc: 6, planned: true, faction: 'merchants', label: 'Tell her about Halfway' },
+          { check: { stat: 'cha', dc: 6, planned: true, faction: 'merchants', label: 'Tell her about Halfway', hurt: 'You talk with your hands, and bang one of them on the ladder.' },
             pass: [{ who: '', say: 'You tell her about Halfway, and the stove, and the shelf where every lost thing has its own label. Prudence doesn\'t say a word. She goes indoors, and when she comes out again she\'s carrying a cake.' }, { who: 'Prudence Welt', say: 'Forty years? With nobody to visit her? Forty YEARS? Tuck, get your coat.' }],
             fail: [{ who: 'Prudence Welt', say: 'No. Certainly not. I shall go down first, and see what sort of person this is.' }, { who: '', say: 'Prudence climbs down the ladder in her best boots. It\'s two hours before she climbs back up, with rust all over her gloves and her face still pink from laughing.' }, { who: 'Prudence Welt', say: 'Sundays. He may go on Sundays. And so shall I.' }] },
         ] }[S.flags.washPlan] || [];
@@ -6637,7 +6678,7 @@ window.QT_WORLD = (() => {
         { who: '', say: 'Somewhere inside this enormous lump of taffy there\'s a second wheel, and it won\'t turn till you\'ve got the taffy off. Years of the stuff have washed down from the Red Line and stuck, and it\'s collected boots, spoons and a hat on the way.', made: true },
         { who: '', say: 'The taffy shuffles round, all by itself, until the hat\'s facing you.', fx: 'clog' },
         { menu: [
-          { label: 'Wind it round the wheel. (Intelligence)', leave: true, then: [{ check: { stat: 'int', dc: 6, planned: true, label: 'Find the end of the taffy, and wind', pal: 'snuffles all round the taffy, hunting for a loose end' }, pass: [{ who: '', say: 'You work a loose end free, hitch it to the wheel and start winding. The taffy groans. It peels off the wall a yard at a time, round and round, until you\'re standing next to the biggest sweet in the City.' }, { who: '', say: 'You put your shoulder to it and roll it into the channel, and off it floats, leaving the wheel clear. The hat\'s the last thing to go round the bend, and you\'d swear it tips to you.' }, ...free], fail: [{ who: '', say: 'You tug a loose end. The taffy tugs back, then swings a boot at your head.' }, { battle: 'clog', win: [{ who: '', say: 'That does it for the taffy. It peels itself off the wheel, slithers into the channel and floats away, and then a strand comes back for the hat.' }, ...free], lose: clogLose(api) }] }] },
+          { label: 'Wind it round the wheel. (Intelligence)', leave: true, then: [{ check: { stat: 'int', dc: 6, planned: true, label: 'Find the end of the taffy, and wind', hurt: 'The taffy slaps you across the face.', pal: 'snuffles all round the taffy, hunting for a loose end' }, pass: [{ who: '', say: 'You work a loose end free, hitch it to the wheel and start winding. The taffy groans. It peels off the wall a yard at a time, round and round, until you\'re standing next to the biggest sweet in the City.' }, { who: '', say: 'You put your shoulder to it and roll it into the channel, and off it floats, leaving the wheel clear. The hat\'s the last thing to go round the bend, and you\'d swear it tips to you.' }, ...free], fail: [{ who: '', say: 'You tug a loose end. The taffy tugs back, then swings a boot at your head.' }, { battle: 'clog', win: [{ who: '', say: 'That does it for the taffy. It peels itself off the wheel, slithers into the channel and floats away, and then a strand comes back for the hat.' }, ...free], lose: clogLose(api) }] }] },
           { label: 'Fight the taffy. (Prowess)', leave: true, then: [{ battle: 'clog', win: [{ who: '', say: 'The taffy\'s had enough. It lets go of the wheel, flops into the channel and bobs off downstream, holding its hat on.' }, ...free], lose: clogLose(api) }] },
           { label: 'Leave it alone.', leave: true },
         ] },
@@ -6843,7 +6884,7 @@ window.QT_WORLD = (() => {
   const runes = {
     light: { name: 'The light rune', made: true, text: 'This rune makes light out of ink. Draw it on yourself somewhere dark, and you\'ll see further than you would with a lantern. Nothing can blow it out, and it lasts half a day.',
       when: (S, dark) => dark && !(S.flags.runeLight > S.clock),
-      cast: () => [{ rune: { id: 'light', dc: 4, label: 'Draw the light rune', once: 'ownlight' }, away: [],
+      cast: () => [{ rune: { id: 'light', dc: 4, label: 'Draw the light rune', hurt: 'The ink goes hot, and burns the back of your hand.', once: 'ownlight' }, away: [],
         pass: [{ do: (S) => { S.flags.runeLight = S.clock + 12; S.flags.lightOut = false; } }, { who: '', say: 'You draw the rune on the back of your hand. The ink shimmers, then it shines, and the dark backs away from you on every side.', fx: 'shimmer' }],
         fail: [{ who: '', say: 'The rune glimmers on the back of your hand and dies. You lick your thumb and rub it off.' }] }] },
     mend: { name: 'The mending rune', made: true, text: 'This rune mends broken things. If you\'re talking to somebody and something of theirs is broken, you\'ll be able to offer to mend it.' },
@@ -7165,5 +7206,5 @@ window.QT_WORLD = (() => {
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 
-  return { kit: { mk, meet, same, dept, asks }, asOf, vaultUrl, races, abilities, factions, items, enemies, mixed, sides, group, helped, joins, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, cards, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
+  return { kit: { mk, meet, same, dept, asks }, asOf, vaultUrl, races, abilities, factions, items, enemies, handful, mixed, sides, group, helped, joins, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, cards, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
 })();

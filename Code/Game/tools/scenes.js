@@ -7,7 +7,7 @@
 (() => {
   const kept = new Map(), fake = { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => { kept.set(k, String(v)); }, removeItem: (k) => { kept.delete(k); }, clear: () => kept.clear(), key: (i) => [...kept.keys()][i] || null, get length() { return kept.size; } };
   for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { configurable: true, value: fake });
-  const real = window.fetch; window.fetch = (u, o) => (String(u).includes('/api/') ? Promise.reject(new Error('not from here')) : real(u, o));
+  const real = window.fetch; window.fetch = (u, o) => (/(^|\/)api\//.test(String(u && u.url || u)) ? Promise.reject(new Error('not from here')) : real(u, o));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), until = async (f) => { for (let i = 0; i < 200; i++) { const v = f(); if (v) return v; await wait(50); } throw new Error('the game did not get that far'); };
   const button = (words) => [...document.querySelectorAll('button')].find((b) => b.offsetParent && b.textContent.includes(words));
   window.addEventListener('load', async () => {

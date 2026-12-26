@@ -1116,6 +1116,41 @@ karma, the sand, or how to become a god.
    Store now sells packets of sweets with a picture card in each. There are twelve to
    collect, and the three that are hard for you to find are easy for somebody else.*
 
+## A handful of dice
+
+A new sort of fight, from Ash and John, 26 December. **It's only at `/dice.html`,** where anybody can fight the goose
+with it. The fights in the game are as they were, until Ash and John have played this one and said what they think.
+`hand.js` has the rules, `hand` on an enemy in `world.js` has its words, and `handful` in `engine.js` shows it.
+
+**What was wrong.** At a table, somebody makes the most of every roll. In the game, you picked your biggest die and rolled it
+until you won or lost, and then did it again. Your race decided most of it: in the old fights, a Seelie Fey who only ever
+attacks wins 96 in 100, and a Drau 21. John wanted the feeling of a d12 next to a d6, and of a broadsword adding a die.
+
+| Rule | From |
+|---|---|
+| Your six stats are six dice in your hand. You can add a second to any roll | The table: *Dice pools*, in Playtest rulings |
+| A weapon adds a die of its own | The table: *Items and Equipment* |
+| A die that you've rolled is **tired**, and is a d4 until you catch your breath. That takes your turn, and doesn't defend you | The game's |
+| There are three ways at anything: Prowess against Constitution, Intelligence against Wisdom, Charisma against Instinct | The table: *Stats* |
+| You can see what it's about to do, and with which dice. Where you stand changes it | The game's |
+| Tokens add 1 each, after the roll. In the old fights you earned them and couldn't spend them | The table: *Determination Tokens* |
+| **Hubrisy:** roll twice, not knowing if the better or the worse one counts. It resists with its best die. Win, and it counts three times over. Lose, and you lose a level of Health and tire your whole hand | The rolling is the table's. The bet is the game's (Ash) |
+| One hit can't cost you more than two levels of Health | The game's, so that one lucky roll doesn't end it |
+| Zones, *Try something*, exploding dice, clicks | As they were |
+
+**How it plays,** by `tools/sim-hand.mjs`: somebody who always rolls the biggest dice wins about half the time, whoever they are, and
+somebody careful about nine times in ten. It takes six to nine rounds.
+
+**Losing changes something.** This part is in the game now, for the goose. The first time it beats you, it sits on you, and decides
+that you're its egg, and from then on you can get it home by being one. In a fight with a handful of dice, whatever you're
+fighting also keeps half of what you did to it, once.
+
+**Failing a check costs a level of Health,** everywhere in the game. It never takes the last one, and every check says how it hurt.
+Spells, haggling, and looking something over are as they were.
+
+**If they like it:** write `hand` for the other nine enemies, and give each its own habits and its own way of changing things when you
+lose. Then the fights for more than one (`arena.js`), where you could put one of your dice into somebody else's roll.
+
 ## Decisions
 
 **Decided by Ash, 23 December:** the map is the spine, and the Red Line comes

@@ -61,5 +61,7 @@ mkdirSync(join(out, 'api'), { recursive: true });
 files.push('api/here.mjs'); // who else is in the world. It needs a Redis beside it on Vercel: see the top of that file
 files.push('api/save.mjs', 'api/_db.mjs', 'package.json', 'package-lock.json'); // saved games, which need a Postgres. Vercel installs the driver for it
 files.push('api/stats.mjs', 'dashboard/index.html'); mkdirSync(join(out, 'dashboard'), { recursive: true }); // how everybody is getting on
+copyFileSync(join(game, 'tools/trial.js'), join(out, 'trial.js')); // a fight that is being tried out, at /dice.html. Nothing links to it, and it keeps nothing
+writeFileSync(join(out, 'dice.html'), html.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"').replace('<script src=', '<script src="trial.js"></script>\n<script src='));
 for (const f of files) copyFileSync(join(game, f), join(out, f));
-console.log(`${files.length + 1} files in ${out}, for ${site}. Nothing has been put on the internet.`);
+console.log(`${files.length + 3} files in ${out}, for ${site}. Nothing has been put on the internet.`);

@@ -7,7 +7,8 @@
  * api/here.mjs, so two windows on this address can see each other, and api/save.mjs,
  * if you have run `npm install` in Code/Game. What that saves is gone when this stops.
  *
- * /scenes is a list of every cut scene, to play any of them. It never touches your save.
+ * /scenes is a list of every cut scene, to play any of them. /dice.html is for trying out a fight with a handful
+ * of dice (hand.js). Neither of them touches your save.
  */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -32,11 +33,12 @@ createServer(async (req, res) => {
   }
   if (req.url === '/api/stats') { const r = await stats(); res.writeHead(r.status, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(await r.text()); return; }
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
-  const file = join(root, ['/', '\\', '/scenes'].includes(path) ? 'index.html' : /^.dashboard.?$/.test(path) ? 'dashboard/index.html' : path);
+  const extra = { '/scenes': 'tools/scenes.js', '/dice.html': 'tools/trial.js' }[path];
+  const file = join(root, ['/', '\\'].includes(path) || extra ? 'index.html' : /^.dashboard.?$/.test(path) ? 'dashboard/index.html' : path);
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   try {
     let body = await readFile(file);
-    if (file === join(root, 'index.html')) body = head + (path === '/scenes' ? '<script src="tools/scenes.js"></script>' : '') + body + '</body></html>';
+    if (file === join(root, 'index.html')) body = head + (extra ? `<script src="${extra}"></script>` : '') + body + '</body></html>';
     res.writeHead(200, { 'content-type': (types[extname(file)] || 'application/octet-stream') + '; charset=utf-8', 'cache-control': 'no-store' }).end(body);
   } catch { res.writeHead(404).end('Not found'); }
 }).listen(port, () => console.log(`Questing Time! http://localhost:${port}`));

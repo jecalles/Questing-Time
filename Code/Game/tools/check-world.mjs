@@ -254,6 +254,9 @@ vm.runInNewContext(readFileSync(join(here, 'codex.js'), 'utf8'), box);
 const pages = [...box.window.QT_CODEX.places, ...box.window.QT_CODEX.people].map((e) => e.name);
 for (const name of Object.keys(W.emblems)) if (!pages.includes(name)) no('an emblem for a page that is not in the Codex:', name);
 
+// Failing a check costs something, and it says how
+for (const f of ['world.js', 'heart.js']) for (const k of readFileSync(join(here, f), 'utf8').matchAll(/\b(?:check: \{ stat|rune: \{(?=[^}]*\bdc:))[^}]*\}?/g)) if (!/hurt: '/.test(k[0])) no('a check that does not say how it hurts:', k[0].slice(0, 110));
+
 const cited = new Set([...text.matchAll(/src: (?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/g)].map((k) => (k[1] || k[2]).replace(/\\'/g, "'").split('#')[0]));
 for (const f of cited) if (!existsSync(join(vault, f))) no('cited but not in the vault:', f);
 
