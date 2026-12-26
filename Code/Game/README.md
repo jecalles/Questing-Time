@@ -366,6 +366,11 @@ When you write one:
 - Nothing that the table has left open is settled, and Ember stays out.
 - A close-up (`zoom: 2`) shows three rows of cells on a phone held sideways, so put `cam`
   on whoever is talking.
+- The camera cuts, unless you give it an `in`. Then it glides there, and so does the zoom. Cut to whoever is
+  speaking, and glide when it's a slow look at one thing: a threat, a promise, a reveal. Two or three in a scene is plenty.
+  Nobody who has asked for less motion gets a zoom.
+- `view` takes a list of places to go on to (`by`), and passes through them in one smooth move. Don't put two camera moves
+  on top of each other: `check-film.mjs` looks for a camera that jerks, at four sizes of screen.
 - A line with no `who` is a caption. Use one to say that time has gone by.
 
 To watch them all, run `tools/serve.mjs` and go to `/scenes`. It lists every one, plays any of them as often as

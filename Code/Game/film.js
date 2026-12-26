@@ -37,10 +37,12 @@
  *   { dark: 0 to 1 }             how dark it is. { light: [x, y] or id, size, colour } can be seen by
  *   { pool: [x, y], ink }        something spreads out on the floor, and stays
  *   { wreck: [x, y] }            the room turns into what it is `then`, outwards from here
- *   { cam: [x, y], zoom }        look at this. With `even`, it goes at one speed, to keep up with something
+ *   { cam: [x, y], zoom }        cut to this. With `in`, it moves there smoothly, and so does the zoom. With `even`, it goes
+ *                                at one speed, to keep up with something
  *   { home: true }               ends up looking at exactly what you see when the game carries on
  *   { room: name, hour }         from here on it is somewhere else: one of the scene's own `rooms`
- *   { view: [x, y, zoom], to }   the City from the title screen, with nobody in front of it. x and y are pixels from the middle of the City, on the horizon
+ *   { view: [x, y, zoom], by: [[seconds, x, y, zoom], ...] }   the City from the title screen, with nobody in front of it, and what to look at next, all in one
+ *                                smooth move. x and y are pixels from the middle of the City, on the horizon
  *   { clip: scene, from }        part of another scene, beginning `from` seconds into it, without its words
  *   { shake: pixels }  { flash: colour }  { smoke: true }  { fx: sound, v, pitch }  { music: tune, or 'none' }
  *   { now: true }                from here on it is the place as it is today. The smoke clears after it.
@@ -66,6 +68,8 @@ window.QT_FILM = (() => {
       for (const c of b.do || []) cues.push({ ...c, at: t + (c.at || 0) });
       t += long;
     }
+    // How it stands to begin with is how it stands from the first moment, while the picture is still coming up out of the dark.
+    for (const c of cues) if (c.at === IN && (c.room || c.view || c.clip || (c.cam && !c.in) || c.look || c.exit || c.enter || c.cell)) c.at = 0;
     cues.sort((a, b) => a.at - b.at);
     const P = { scene, dur: t + OUT, beats, cues, cast };
     for (const [id, c] of Object.entries(scene.cast)) if (!c.away) cast[id] = { id, x: c.at[0], y: c.at[1], dir: c.dir || 0, later: c.later, high: c.up || 0, legs: [] };
@@ -77,6 +81,15 @@ window.QT_FILM = (() => {
       const a = cast[c.go], from = spot(a, c.at), far = Math.hypot(c.to[0] - from.x, c.to[1] - from.y);
       if (c.in === undefined) c.in = far / WALK;
       a.legs.push({ at: c.at, in: c.in, x0: from.x, y0: from.y, x1: c.to[0], y1: c.to[1], up: c.up || 0, spin: !!c.spin, ride: !!c.ride, far });
+    }
+    // People move by whole pixels of the picture, and a camera that moves by less, along with one of them, would make them tremble. So those are `fine`.
+    let eye = scene.cam;
+    for (const c of cues) if (c.cam) {
+      const vx = (c.cam[0] - eye[0]) / (c.in || 1), vy = (c.cam[1] - eye[1]) / (c.in || 1), v = Math.hypot(vx, vy); eye = c.cam;
+      if (c.in > 0.05 && v > 0.1) c.fine = Object.values(cast).some((a) => [0.3, 0.5, 0.7].some((k) => {
+        const p = spot(a, c.at + c.in * k), q = spot(a, c.at + c.in * k + 0.05), ux = (q.x - p.x) * 20, uy = (q.y - p.y) * 20, u = Math.hypot(ux, uy);
+        return u > v * 0.4 && u < v * 2.5 && ux * vx + uy * vy > u * v * 0.7;
+      }));
     }
     const cut = cues.find((c) => c.now);
     P.now = cut ? cut.at : P.dur;
@@ -91,7 +104,7 @@ window.QT_FILM = (() => {
   }
 
   function at(P, t) {
-    const now = { t, people: [], tricks: [], cam: { x: P.scene.cam[0], y: P.scene.cam[1], zoom: 1 }, shake: 0, music: P.scene.music, wreck: null, shot: null, home: 0, amb: P.scene.amb, today: t >= P.now, dark: P.scene.dark || 0, lights: [], cells: [] };
+    const first = { x: P.scene.cam[0], y: P.scene.cam[1], zoom: 1 }, now = { t, people: [], tricks: [], cam: { from: first, to: first, k: 1, zoom: 1 }, shake: 0, music: P.scene.music, wreck: null, shot: null, home: 0, amb: P.scene.amb, today: t >= P.now, dark: P.scene.dark || 0, lights: [], cells: [] };
     const gone = new Set(Object.values(P.cast).filter((a) => a.later).map((a) => a.id)), tip = {}, face = {}, look = {}, high = Object.fromEntries(Object.values(P.cast).map((a) => [a.id, a.high]));
     for (const c of P.cues) {
       if (c.at > t) break;
@@ -109,7 +122,7 @@ window.QT_FILM = (() => {
       if (c.wreck) now.wreck = { x: c.wreck[0], y: c.wreck[1], far: ((t - c.at) / c.in) * 9 };
       if (c.room || c.view || c.clip) { now.shot = { ...c, u, t: t - c.at }; if (c.room) { now.tricks = []; now.lights = []; now.cells = []; now.wreck = null; now.amb = P.scene.rooms[c.room].amb || P.scene.amb; } } // nothing from the last place comes along
       if (c.home) now.home = u;
-      if (c.cam) { const k = !c.in ? 1 : c.even ? u : u * u * (3 - 2 * u), was = now.cam; now.cam = { x: was.x + (c.cam[0] - was.x) * k, y: was.y + (c.cam[1] - was.y) * k, zoom: c.zoom || 1 }; }
+      if (c.cam) { const k = !c.in ? 1 : c.even ? u : u * u * (3 - 2 * u), to = { x: c.cam[0], y: c.cam[1], zoom: c.zoom || 1 }, from = c.in ? now.cam.to : to; now.cam = { from, to, k, zoom: 1 / (1 / from.zoom + (1 / to.zoom - 1 / from.zoom) * k), fine: !!c.fine && u < 1 }; }
       if (c.shake && u < 1) now.shake = Math.max(now.shake, c.shake * (1 - u));
       if (c.rise || c.pool || ((c.throw || c.puff || c.rune || c.flash || c.shot || c.burst || c.beam || c.ring) && (u < 1 || c.stay)) || c.smoke) now.tricks.push({ ...c, u, t: t - c.at });
     }
@@ -120,11 +133,33 @@ window.QT_FILM = (() => {
       if (k && k.far > 0.05) dir = Math.abs(k.x1 - k.x0) >= Math.abs(k.y1 - k.y0) ? (k.x1 > k.x0 ? 1 : 2) : k.y1 > k.y0 ? 0 : 3;
       if (going && k.spin) dir = [0, 1, 3, 2][Math.floor(t * 12) % 4];
       if (face[a.id] && (!k || face[a.id].at >= k.at)) dir = face[a.id].dir;
-      now.people.push({ id: a.id, x: s.x, y: s.y, up: s.up + (high[a.id] || 0), dir, f: going && !k.up && !k.ride ? [1, 0, 2, 0][Math.floor((s.u * k.far) * 2.4) % 4] : 0, look: look[a.id] || null, turn: tip[a.id] || 0 });
+      now.people.push({ id: a.id, x: s.x, y: s.y, up: s.up + (high[a.id] || 0), dir, f: going && !k.up && !k.ride ? [1, 0, 2, 0][Math.floor((s.u * k.far) * 2.4) % 4] : 0, look: look[a.id] || null, turn: tip[a.id] || 0, going: !!going });
     }
     now.lights = now.lights.map((l) => { if (Array.isArray(l.light)) return l; const p = now.people.find((q) => q.id === l.light); return p ? { ...l, light: [p.x, p.y - p.up / 16] } : null; }).filter(Boolean);
     now.beat = P.beats.find((b) => t >= b.from && t < b.to) || null;
     return now;
+  }
+  /**
+   * Where the camera is: the point of the map in the top left corner of the screen, and how near it is. `v` is the size of the screen
+   * and how much of it is covered at the top and the bottom, the size of the map, and where the game will be looking from (`home`).
+   * A move is a straight line from one picture to the next. Each picture stays inside the room, so everything between them does.
+   */
+  function eye(N, v) {
+    const see = (c) => {
+      const z = v.still ? 1 : c.zoom, near = Math.max(0, Math.min(1, 2 - z)); // a close-up can look past the edge of the room
+      const fit = (mid, all, wide) => { const a = mid - wide / 2; return a + ((all <= wide ? (all - wide) / 2 : Math.max(0, Math.min(all - wide, a))) - a) * near; };
+      return [fit(c.x * 16 + 8, v.W, v.VW / z), fit(c.y * 16 + 8, v.H, (v.VH - v.top - v.low) / z) - v.top / z, v.VW / z];
+    };
+    const go = (a, b, k) => a.map((p, i) => p + (b[i] - p) * k); let e = go(see(N.cam.from), see(N.cam.to), N.cam.k);
+    if (N.home && v.home) e = go(e, [...v.home, v.VW], N.home * N.home * (3 - 2 * N.home));
+    return { x: e[0], y: e[1], zoom: v.VW / e[2] };
+  }
+  /** A smooth way through some places: [[seconds, a, b, ...], ...]. It never turns sharply, and never goes further than the next one. */
+  function path(keys, t) {
+    if (t <= keys[0][0]) return keys[0].slice(1); const last = keys.length - 1; if (t >= keys[last][0]) return keys[last].slice(1);
+    const i = keys.findIndex((k) => k[0] > t) - 1, h = keys[i + 1][0] - keys[i][0], u = (t - keys[i][0]) / h;
+    const slope = (j, n) => (keys[j + 1][n] - keys[j][n]) / (keys[j + 1][0] - keys[j][0]), pace = (j, n) => { if (j === 0 || j === last) return 0; const a = slope(j - 1, n), b = slope(j, n); return a * b <= 0 ? 0 : (2 * a * b) / (a + b); };
+    return keys[i].slice(1).map((p, k) => { const n = k + 1, q = keys[i + 1][n]; return p * (1 + 2 * u) * (1 - u) ** 2 + q * u * u * (3 - 2 * u) + h * (pace(i, n) * u * (1 - u) ** 2 - pace(i + 1, n) * u * u * (1 - u)); });
   }
   /** The cues that go by between two moments, for the ones that make a noise. */
   const between = (P, a, b) => P.cues.filter((c) => c.at > a && c.at <= b);
@@ -249,5 +284,5 @@ window.QT_FILM = (() => {
     if (full >= 1) { g.fillStyle = CLOUD[haze][1]; g.fillRect(0, 0, VW, VH); }
     bank(g, lumps, CLOUD[haze], 0.5 - Math.min(1, full) * 0.36);
   }
-  return { MOST, IN, OUT, hold, plan, at, between, tricks, smoke, SMALL, CLOUD, BITS, LIGHT };
+  return { MOST, IN, OUT, hold, plan, at, between, eye, path, tricks, smoke, SMALL, CLOUD, BITS, LIGHT };
 })();

@@ -86,14 +86,14 @@ window.QT_SCENES = (() => {
       beats: [
         { for: 1.6, do: [
           { room: 'farms', hour: 6.4 }, { look: 'hero', lie: 2 }, { look: 'mab', sunk: 5 }, { fx: 'carhum' },
-          { cam: [17 + ride * 5, 12], even: true, in: ride }, { go: 'car', to: [17 + ride * 5, 12], in: ride, ride: true }, { go: 'hero', to: [16.3125 + ride * 5, 12.125], in: ride, ride: true }, { go: 'mab', to: [17.875 + ride * 5, 12.125], in: ride, ride: true }, { at: 0.02, face: 'hero', dir: 1 }, { at: 0.9, face: 'mab', dir: 2 },
+          { at: -0.7, cam: [17 + ride * 5, 12], even: true, in: ride }, { at: -0.7, go: 'car', to: [17 + ride * 5, 12], in: ride, ride: true }, { at: -0.7, go: 'hero', to: [16.3125 + ride * 5, 12.125], in: ride, ride: true }, { at: -0.7, go: 'mab', to: [17.875 + ride * 5, 12.125], in: ride, ride: true }, { at: -0.68, face: 'hero', dir: 1 }, { at: 0.9, face: 'mab', dir: 2 },
         ] },
-        { say: { who: 'mab', text: 'You\'re awake! You\'ve been asleep on my turnips all night.', mood: 'pleased' }, do: [{ at: 0.4, look: 'hero', lie: 0, sunk: 5 }, { at: 0.4, burst: 'leaves', on: [26.4, 11], in: 0.6 }, { at: 0.4, fx: 'land', v: 0.4 }, { at: 1.1, face: 'hero', dir: 1 }] },
+        { say: { who: 'mab', text: 'You\'re awake! You\'ve been asleep on my turnips all night.', mood: 'pleased' }, do: [{ at: 0.4, look: 'hero', lie: 0, sunk: 5 }, { at: 0.4, burst: 'leaves', on: [29.9, 11], in: 0.6 }, { at: 0.4, fx: 'land', v: 0.4 }, { at: 1.1, face: 'hero', dir: 1 }] },
         { say: { who: 'mab', text: 'You\'re new here, aren\'t you? Then you\'d better look at this.' }, do: [{ at: 1.8, face: 'mab', dir: 1 }] },
-        { say: { who: 'mab', text: 'That\'s New Squishnesta. It runs on magic, money and candy.' }, do: [{ music: 'city' }, { view: [-6, -6, 1], to: [-14, 0, 1], in: 6.6 }] },
+        { say: { who: 'mab', text: 'That\'s New Squishnesta. It runs on magic, money and candy.' }, do: [{ music: 'city' }, { view: [-6, -6, 1], by: [[6.4, -32, 3, 2], [9.9, -42, 6, 2], [11.8, -58, 41, 2], [13.7, -66, 44, 2]] }] },
         { say: { who: 'mab', text: 'That smell\'s bubblegum. You\'ll stop noticing it by Thursday.' } },
-        { say: { who: 'mab', text: 'The wizards up there run most things. That\'s their College.' }, do: [{ view: [-46, 4, 2], to: [-30, 2, 2], in: 3.6 }] },
-        { say: { who: 'mab', text: 'Down here, five families run the candy. That\'s the Red Line.' }, do: [{ view: [-52, 44, 2], to: [-64, 42, 2], in: 3.6 }] },
+        { say: { who: 'mab', text: 'The wizards up there run most things. That\'s their College.' } },
+        { say: { who: 'mab', text: 'Down here, five families run the candy. That\'s the Red Line.' } },
         { say: { who: 'mab', text: 'Some strangers met in a tavern last week, and took a job.' }, do: [{ music: 'tavern' }, { clip: 'drum', from: 12.9 }, { fx: 'clink' }] },
         { say: { who: 'mab', text: 'All they had to do was fetch an envelope.' }, do: [{ clip: 'barley', from: 31.7 }, { at: 0.8, fx: 'boom', pitch: 0.6 }, { at: 1.3, fx: 'thud' }] },
         { say: { who: 'mab', text: 'Since then, we\'ve had a fight with some train pirates...' }, do: [{ music: 'fight' }, { clip: 'depot', from: 14.8 }, ...[0.6, 0.85, 1.1, 1.45, 1.7, 2].map((at) => ({ at, fx: 'boom', v: 0.4, pitch: 1.5 }))] },
@@ -112,7 +112,7 @@ window.QT_SCENES = (() => {
         ] },
         { say: { who: 'mab', text: 'Try the Questing Board! It\'s in the square!' }, do: [{ at: 1, face: 'hero', dir: 0 }] },
         { for: 2.9, do: [
-          { room: 'square', hour: 8.2 }, { music: 'city' }, { exit: 'car' }, { exit: 'mab' }, { cam: [19.4, 5.4] }, { go: 'hero', to: [20.5, 1.4], in: 0 }, { at: 0.02, go: 'hero', to: [20.5, 7.9], in: 1.45 }, { at: 1.47, go: 'hero', to: [16, 7.9], in: 0.95 }, { at: 2.42, go: 'hero', to: [15, 9], in: 0.35 }, { at: 2.8, face: 'hero', dir: 0 }, { at: 0.4, cam: [15, 8], in: 2.2 }, { at: 1.5, home: true, in: 1.3 },
+          { room: 'square', hour: 8.2 }, { music: 'city' }, { exit: 'car' }, { exit: 'mab' }, { cam: [19.4, 5.4] }, { go: 'hero', to: [20.5, 1.4], in: 0 }, { at: 0.02, go: 'hero', to: [20.5, 7.9], in: 1.45 }, { at: 1.47, go: 'hero', to: [16, 7.9], in: 0.95 }, { at: 2.42, go: 'hero', to: [15, 9], in: 0.35 }, { at: 2.8, face: 'hero', dir: 0 }, { at: 0.3, home: true, in: 2.4 },
           ...[0.1, 0.45, 0.8, 1.15, 1.5, 1.85, 2.2, 2.55].map((at) => ({ at, fx: 'step-stone' })),
         ] },
         { for: 2.6, do: [
@@ -143,7 +143,7 @@ window.QT_SCENES = (() => {
           { at: 0.3, fx: 'land', v: 0.4 }, { at: 0.9, fx: 'land', v: 0.4 }, { at: 1.5, fx: 'land', v: 0.4 },
         ] },
         { say: { who: 'pudge', text: 'I will break the seal.', heard: 'session 0' }, for: 2.1, do: [
-          { face: 'lark', dir: 1 }, { throw: 'envelope', from: [10, 4], to: [11.5, 5], up: 10, in: 0.4 }, { at: 0.4, fx: 'paper' }, { at: 0.45, cam: [11.2, 4.7], zoom: 2 }, { at: 0.4, face: 'pudge', dir: 0 }, { at: 0.4, throw: 'envelope', from: [11.5, 5.3], to: [11.5, 5.3], in: 0.8 }, { at: 1.2, throw: 'letter', from: [11.5, 5.3], to: [11.5, 5.3], in: 0.9 }, { at: 1.2, fx: 'page' },
+          { face: 'lark', dir: 1 }, { throw: 'envelope', from: [10, 4], to: [11.5, 5], up: 10, in: 0.4 }, { at: 0.4, fx: 'paper' }, { at: 0.45, cam: [11.2, 4.7], zoom: 2, in: 1.4 }, { at: 0.4, face: 'pudge', dir: 0 }, { at: 0.4, throw: 'envelope', from: [11.5, 5.3], to: [11.5, 5.3], in: 0.8 }, { at: 1.2, throw: 'letter', from: [11.5, 5.3], to: [11.5, 5.3], in: 0.9 }, { at: 1.2, fx: 'page' },
         ] },
         { for: 1.7, do: [
           { rune: [11.5, 5.2] }, { fx: 'sigil' }, { at: 0.55, flash: '#c2202a', in: 0.6 }, { at: 0.55, fx: 'boom' }, { at: 0.55, shake: 4, in: 0.6 }, { at: 0.55, cam: [10.6, 5], zoom: 1 },
@@ -214,7 +214,7 @@ window.QT_SCENES = (() => {
         { say: { who: 'finnegan', text: 'Oh, well, I\'ve got at least two out of three of those for you.', heard: 'session 0', mood: 'pleased' }, do: [{ face: 'finnegan', dir: 2 }] },
         { say: { who: 'finnegan', text: 'There\'s an envelope in Hamlet. Go and get it for me.' }, do: [{ at: 0.2, face: 'finnegan', dir: 3 }] },
         { say: { who: 'bob', text: 'To the quest! What could possibly go wrong?', part: 'What could possibly go wrong', heard: 'session 0' }, do: [
-          { cam: [8, 5], zoom: 2 }, { at: 0.1, go: 'bob', to: [7, 5], up: 9, in: 0.4 }, { at: 0.5, fx: 'clink' }, { at: 1, go: 'pudge', to: [10.2, 4.5], up: 5, in: 0.3 }, { at: 1.3, fx: 'clink' },
+          { cam: [8, 5], zoom: 2, in: 2.2 }, { at: 0.1, go: 'bob', to: [7, 5], up: 9, in: 0.4 }, { at: 0.5, fx: 'clink' }, { at: 1, go: 'pudge', to: [10.2, 4.5], up: 5, in: 0.3 }, { at: 1.3, fx: 'clink' },
         ] },
         { say: { text: 'Nobody asked Finnegan which one was missing. It\'s now four in the morning.' }, for: 4.4, do: [
           { cam: [8, 4.6], zoom: 1 }, { dark: 0.72, in: 1 }, { light: [12.5, 2], size: 54, colour: '#6a4a20', till: 'end' }, { music: 'camp' }, { at: 0.6, exit: 'robert' }, { at: 0.9, go: 'finnegan', to: [5.6, 6.2], in: 0.6 }, { at: 1.5, look: 'finnegan', lie: 2 },
@@ -225,7 +225,7 @@ window.QT_SCENES = (() => {
           { fx: 'heartbell' }, { burst: 'ash', on: [12.6, 5], in: 1.3, wide: 1.4 }, { at: 0.3, puff: 'grey', on: [12.6, 4.6], size: 18, in: 1.2 }, { at: 0.5, light: [12.6, 4.4], size: 60, colour: '#2c3f70', till: 'gone' }, { at: 0.5, enter: 'yuhai' }, { at: 0.5, face: 'yuhai', dir: 0 }, { at: 0.5, shake: 2, in: 0.8 },
           { at: 0.9, look: 'bob', lie: 1 }, { at: 0.8, fx: 'thunk' }, { at: 0.6, face: 'lark', dir: 1 },
         ] },
-        { say: { who: 'yuhai', text: 'Lead the Bobs in my name, in the light of the moon.', heard: 'session 0' }, do: [{ cam: [11.6, 4.8], zoom: 2 }] },
+        { say: { who: 'yuhai', text: 'Lead the Bobs in my name, in the light of the moon.', heard: 'session 0' }, do: [{ cam: [11.6, 4.8], zoom: 2, in: 2 }] },
         { say: { who: 'yuhai', text: 'And that\'s, my son, why we always buy short-term bonds.', heard: 'session 0', mood: 'pleased' }, do: [{ at: 0.2, look: 'bob', lie: 0 }] },
         { say: { who: 'bob', text: 'I hear your words. I don\'t understand them.', part: 'I don\'t understand them', heard: 'session 0' }, do: [{ at: 1.9, look: 'yuhai', pale: 0.35 }, { at: 2.3, look: 'yuhai', pale: 0.15 }] },
         { mark: 'gone', for: 1.6, do: [
@@ -258,7 +258,7 @@ window.QT_SCENES = (() => {
         { say: { text: 'A few hours later, there\'s some light that isn\'t mushrooms.' }, for: 3.2, do: [
           { cam: [14, 5], zoom: 1, in: 1.6 }, { go: 'iter', to: [14, 6.6], in: 1.2 }, { at: 0.2, go: 'bob', to: [13, 7.2], in: 1.2 }, { at: 1.3, dark: 0.7, in: 1.2 }, { at: 1.2, light: [13.5, 1.5], size: 110, colour: '#3a4f88', till: 'end' }, { at: 1.2, fx: 'shimmer' }, { at: 1.4, look: 'bob', lie: 1 }, { at: 1.4, fx: 'thunk', v: 0.5 }, { at: 1.5, face: 'iter', dir: 0 },
         ] },
-        { mark: 'moon', say: { who: 'iter', text: 'You should be able to see now.', heard: 'session 0' }, do: [{ cam: [13.6, 6], zoom: 2 }, { light: 'iter', size: 70, colour: '#26345c', till: 'end' }] },
+        { mark: 'moon', say: { who: 'iter', text: 'You should be able to see now.', heard: 'session 0' }, do: [{ cam: [13.6, 6], zoom: 2, in: 1.7 }, { light: 'iter', size: 70, colour: '#26345c', till: 'end' }] },
         { say: { who: 'bob', text: 'I see you. That\'s what you look like.', heard: 'session 0', mood: 'pleased' }, do: [{ look: 'bob', lie: 0 }, { face: 'bob', dir: 1 }, { face: 'iter', dir: 2 }] },
         { say: { who: 'bob', text: 'I don\'t know where we are, but I know where we need to be.', part: 'but I know where we need to be', heard: 'session 0' }, do: [{ at: 0.3, face: 'bob', dir: 3 }] },
         { mark: 'end', for: 2.4, do: [{ cam: [13.6, 4.6], zoom: 1, in: 0.8 }, { go: 'bob', to: [13.4, 3], in: 0.9 }, { at: 0.2, go: 'iter', to: [14, 4], in: 0.8 }, { at: 0.5, smoke: true, in: 0.7 }, { at: 1.2, now: true }] },
@@ -286,7 +286,7 @@ window.QT_SCENES = (() => {
         ] },
         { say: { who: 'lark', text: 'Oh, Don, I\'m so sorry. I\'m so sorry. My allergies!', heard: 'session 1' }, do: [{ face: 'don', dir: 0 }] },
         { say: { who: 'bob', text: 'So you have no intention of killing him, after all?', heard: 'session 1' }, do: [{ go: 'bob', to: [7.4, 6.6], in: 0.9 }, { go: 'iter', to: [6.8, 5], in: 0.3 }, { at: 0.4, face: 'don', dir: 2 }, { at: 0.95, face: 'bob', dir: 1 }] },
-        { say: { who: 'don', text: 'On my mother\'s life, I will not put a hand on the man.', heard: 'session 1' }, do: [{ cam: [9.2, 5], zoom: 2 }] },
+        { say: { who: 'don', text: 'On my mother\'s life, I will not put a hand on the man.', heard: 'session 1' }, do: [{ cam: [9.2, 5], zoom: 2, in: 2.4 }] },
         { say: { who: 'iter', text: 'Someone else is going to.', heard: 'session 1' }, for: 2, do: [{ face: 'iter', dir: 1 }] },
         { for: 1.4, do: [{ cam: [7.4, 4.4], zoom: 1 }, { fx: 'squelch' }, { at: 0.1, fx: 'thud', pitch: 0.7 }, { at: 0.1, shake: 2 }, { at: 0.3, pool: [4, 1.9], in: 1.6 }, { at: 0.4, face: 'iter', dir: 2 }, { at: 0.4, face: 'bob', dir: 2 }, { at: 0.5, face: 'lark', dir: 2 }, { at: 0.5, face: 'pudge', dir: 3 }, { at: 0.8, fx: 'thud', pitch: 0.6 }] },
         { say: { who: 'lark', text: 'I\'ll pour a little out for the homie.', part: 'pour a little out for', heard: 'session 1' }, do: [{ throw: 'cup', from: [8.8, 5.6], to: [8.8, 5.6], in: 2 }, { at: 0.8, burst: 'splash', on: [8.8, 6], in: 0.6, wide: 0.3 }, { at: 0.8, fx: 'splash', v: 0.4 }] },
@@ -338,7 +338,7 @@ window.QT_SCENES = (() => {
         { say: { who: 'alistrassa', text: 'If you could send me, like, 400 feet that way, that\'d be great.', part: 'that way, that\'d be great', heard: 'session 3' }, do: [{ at: 1.6, face: 'alistrassa', dir: 2 }] },
         { for: 1.3, do: [{ cam: [10, 11], zoom: 1 }, { at: 0.2, puff: 'violet', on: [8.4, 13.2], size: 15 }, { at: 0.2, fx: 'sigil' }, { at: 0.3, burst: 'sparkle', on: [8.4, 13], in: 0.8 }, { at: 0.35, lift: 'alistrassa', up: 420, in: 0.7 }, { at: 0.35, fx: 'gust' }, { at: 0.7, face: 'iter', dir: 3 }, { at: 0.8, face: 'snarfa', dir: 3 }] },
         { say: { who: 'alistrassa', text: 'The good news is that\'s too far away to be shot!', heard: 'session 3' } },
-        { say: { who: 'iter', text: 'You know that she\'s going to fall to her death, right?', part: 'to her death, right', heard: 'session 3' }, do: [{ cam: [10, 11.6], zoom: 2 }, { go: 'iter', to: [11, 12.8], in: 0.3 }, { at: 0.4, face: 'iter', dir: 2 }, { at: 0.5, face: 'snarfa', dir: 1 }] },
+        { say: { who: 'iter', text: 'You know that she\'s going to fall to her death, right?', part: 'to her death, right', heard: 'session 3' }, do: [{ cam: [10, 11.6], zoom: 2, in: 2.2 }, { go: 'iter', to: [11, 12.8], in: 0.3 }, { at: 0.4, face: 'iter', dir: 2 }, { at: 0.5, face: 'snarfa', dir: 1 }] },
         { say: { who: 'snarfa', text: 'Why do you think I put her up in the sky, bro?', heard: 'session 3' } },
         { for: 2.6, do: [{ cam: [10, 11], zoom: 1 }, { lift: 'alistrassa', up: 90, in: 2.4 }, { burst: 'feathers', on: [8.4, 9], in: 2 }, { fx: 'shimmer' }, { at: 0.6, smoke: true, in: 0.7 }, { at: 1.4, now: true }] },
       ],
@@ -393,7 +393,7 @@ window.QT_SCENES = (() => {
         { say: { who: 'snarfa', text: 'He\'s really strong. Like, he just killed Bob. He wasn\'t even trying.', part: 'he just killed Bob. He wasn\'t even trying', heard: 'session 5' }, do: [{ cam: [19.6, 11.4], zoom: 2 }, { face: 'snarfa', dir: 1 }, { shake: 2, in: 2.5 }] },
         { say: { who: 'alistrassa', text: 'Could he chill out, like, a little bit?', heard: 'session 5' }, do: [{ shake: 2, in: 2 }] },
         { say: { who: 'iter', text: 'Ra. Darling. I think we\'re done.', heard: 'session 5' }, do: [{ cam: [20.4, 10.6], zoom: 1 }, { go: 'iter', to: [17.9, 10.9], in: 0.6 }, { at: 0.6, face: 'iter', dir: 1 }, { shake: 2, in: 2 }] },
-        { say: { who: 'ra', text: 'Wait, I thought we were all one. This is so confusing.', heard: 'session 5' }, do: [{ cam: [19.4, 8.7], zoom: 2 }, { face: 'ra', dir: 0 }] },
+        { say: { who: 'ra', text: 'Wait, I thought we were all one. This is so confusing.', heard: 'session 5' }, do: [{ cam: [19.4, 8.7], zoom: 2, in: 2.2 }, { face: 'ra', dir: 0 }] },
         { mark: 'off', for: 1.8, do: [{ cam: [21.6, 11.4], zoom: 1 }, { fx: 'chain', pitch: 0.7 }, { music: 'oldest' }, { puff: 'violet', on: [22, 11.6], size: 26, in: 1.6 }, { at: 0.8, burst: 'ash', on: [22, 11.6], wide: 2, in: 1 }, { at: 0.8, fx: 'moths' }, { light: [22, 12], size: 80, colour: '#8a4ac8', till: 'end' }, { at: 1.1, puff: 'violet', on: [21.4, 11], size: 14, in: 1.4 }, { at: 1.3, puff: 'violet', on: [22.8, 10.8], size: 14, in: 1.4 }, { at: 1.2, fx: 'swell', pitch: 0.6 }] },
         { say: { who: 'alistrassa', text: 'I think we might have unleashed some demons.', heard: 'session 5' }, do: [{ face: 'alistrassa', dir: 1 }, { at: 0.6, puff: 'violet', on: [22.4, 10], size: 14, in: 1.6 }] },
         { mark: 'dark', for: 0.4 },
@@ -475,7 +475,7 @@ window.QT_SCENES = (() => {
       },
       beats: [
         { say: { who: 'iter', text: 'I desperately need you to rest.', heard: 'session 8' }, do: [...[[2, 3], [19, 3], [5, 4], [16, 4], [10.5, 4]].map((at) => ({ light: at, size: at[0] === 10.5 ? 80 : 60, colour: '#6a4420', till: 'out' })), { at: 0.3, go: 'iter', to: [9.2, 5.4], in: 0.5 }] },
-        { say: { who: 'alistrassa', text: 'The numbers say that you actually don\'t die until, like, day number eight.', part: 'you actually don\'t die until', heard: 'session 8' }, do: [{ cam: [10, 5], zoom: 2 }, { at: 0.4, face: 'alistrassa', dir: 2 }] },
+        { say: { who: 'alistrassa', text: 'The numbers say that you actually don\'t die until, like, day number eight.', part: 'you actually don\'t die until', heard: 'session 8' }, do: [{ cam: [10, 5], zoom: 2, in: 2.8 }, { at: 0.4, face: 'alistrassa', dir: 2 }] },
         { say: { who: 'alistrassa', text: 'Hope is on the horizon! I\'m so awake!', part: 'Hope is on the horizon', heard: 'session 8', mood: 'pleased' }, do: [{ at: 0.9, throw: 'book', from: [10.6, 4.4], to: [10.7, 4.4], up: 18, in: 0.6 }] },
         { mark: 'out', for: 1.1, do: [{ cam: [10.6, 4.8], zoom: 1 }, { fx: 'blowout' }, { music: 'gripair' }, { dark: 1, in: 0.15 }, ...[[2, 3], [19, 3], [5, 4], [16, 4], [10.5, 4]].map((at) => ({ light: at, size: 11, colour: '#c8843a', till: 'back' })), { light: 'iter', size: 26, colour: '#20284a', till: 'back' }, { light: 'alistrassa', size: 26, colour: '#20284a', till: 'back' }] },
         { say: { who: 'alistrassa', text: 'Can someone turn on the lights?', part: 'can someone turn on the lights', heard: 'session 8' }, for: 2.5, do: [{ face: 'alistrassa', dir: 0 }, { at: 0.8, enter: 'shape' }, { at: 0.8, look: 'shape', pale: 0.5 }, { at: 1.9, go: 'shape', to: [11.1, 5.1], in: 0.4 }, { at: 1.4, fx: 'thud', pitch: 0.4, v: 0.6 }] },
@@ -541,7 +541,7 @@ window.QT_SCENES = (() => {
       },
       beats: [
         { say: { who: 'pudge', text: 'Ooh, that sounds amazing.', heard: 'session 11', mood: 'pleased' }, do: [{ lift: 'patsy', up: 27, in: 0.01 }, { go: 'pudge', to: [9.7, 6.6], up: 8, in: 1 }, { go: 'patsy', to: [9.7, 6.65], up: 8, in: 1 }, { at: 1, go: 'pudge', to: [9.5, 4], up: 8, in: 0.9 }, { at: 1, go: 'patsy', to: [9.5, 4.05], up: 8, in: 0.9 }] },
-        { say: { who: 'pudge', text: 'Shortbread, and no raisins. Is there tea as well?', part: 'is there tea as well', heard: 'session 11' }, do: [{ cam: [9.6, 2.8], zoom: 2 }, { at: 0.2, go: 'pudge', to: [10.6, 4], in: 0.3 }, { at: 0.2, go: 'patsy', to: [10.6, 4.05], in: 0.3 }, { at: 0.55, face: 'pudge', dir: 3 }, { at: 0.55, face: 'patsy', dir: 3 }, { at: 1.1, throw: 'bread', from: [10, 1.8], to: [10.6, 3], up: 8, in: 0.4 }, { at: 1.5, fx: 'crackle' }, { at: 1.8, go: 'pudge', to: [8.6, 4], in: 0.4 }, { at: 1.8, go: 'patsy', to: [8.6, 4.05], in: 0.4 }] },
+        { say: { who: 'pudge', text: 'Shortbread, and no raisins. Is there tea as well?', part: 'is there tea as well', heard: 'session 11' }, do: [{ cam: [9.6, 2.8], zoom: 2, in: 1.6 }, { at: 0.2, go: 'pudge', to: [10.6, 4], in: 0.3 }, { at: 0.2, go: 'patsy', to: [10.6, 4.05], in: 0.3 }, { at: 0.55, face: 'pudge', dir: 3 }, { at: 0.55, face: 'patsy', dir: 3 }, { at: 1.1, throw: 'bread', from: [10, 1.8], to: [10.6, 3], up: 8, in: 0.4 }, { at: 1.5, fx: 'crackle' }, { at: 1.8, go: 'pudge', to: [8.6, 4], in: 0.4 }, { at: 1.8, go: 'patsy', to: [8.6, 4.05], in: 0.4 }] },
         { for: 2, do: [{ face: 'pudge', dir: 1 }, { face: 'patsy', dir: 1 }, { fx: 'splash', v: 0.3, pitch: 1.6 }, { at: 0.1, throw: 'cup', from: [9, 2.8], to: [9.2, 3.8], in: 0.6 }, { at: 0.7, face: 'pudge', dir: 0 }, { at: 0.7, throw: 'cup', from: [9.2, 3.8], to: [8.6, 3.7], in: 1 }, { at: 1.2, fx: 'drip' }] },
         { say: { who: 'pudge', text: 'No!', heard: 'session 11' }, for: 1.5, do: [{ music: 'gripair' }, { throw: 'cup', from: [8.6, 3.7], to: [10.2, 4.6], up: 10, in: 0.4 }, { at: 0.4, fx: 'crystalfall' }, { flash: '#7ab85a', in: 0.8 }, { shake: 4, in: 0.8 }, { fx: 'heartbell', pitch: 0.6 }, { puff: 'green', on: [8.6, 3.4], size: 15, in: 1.3 }, { at: 0.1, look: 'pudge', skin: '#a8b878' }] },
         { say: { who: 'pudge', text: 'Magic poison?', part: 'magic poison', heard: 'session 11' }, for: 1.7, do: [{ go: 'pudge', to: [9, 4.4], in: 0.5 }, { go: 'patsy', to: [9, 4.45], in: 0.5 }, { at: 0.5, face: 'pudge', dir: 0 }, { at: 0.5, face: 'patsy', dir: 0 }] },
@@ -608,7 +608,7 @@ window.QT_SCENES = (() => {
           { at: 0.5, face: 'medulla', dir: 1 }, { at: 0.6, face: 'yuu', dir: 1 }, { at: 0.6, face: 'd1', dir: 2 }, { at: 0.7, face: 'd3', dir: 0 }, { at: 0.8, dark: 0.4, in: 1 }, { at: 0.8, light: 'cloak', size: 120, colour: '#2a5a68', till: 'burst' },
         ] },
         { say: { who: 'medulla', text: 'You\'re soaking wet. Here, use my rag.' }, do: [{ go: 'medulla', to: [6, 9.4], in: 0.5 }, { at: 0.5, go: 'medulla', to: [8, 9.7], in: 0.7 }, { at: 1.3, throw: 'towel', from: [8, 9.4], to: [8.8, 9.4], in: 0.8 }] },
-        { say: { who: 'cloak', text: 'Murderer.', heart: 'chapter 1' }, for: 2, do: [{ cam: [8.8, 9], zoom: 2 }, { face: 'cloak', dir: 2 }, { fx: 'heartbell', pitch: 0.5 }] },
+        { say: { who: 'cloak', text: 'Murderer.', heart: 'chapter 1' }, for: 2, do: [{ cam: [8.8, 9], zoom: 2, in: 1.5 }, { face: 'cloak', dir: 2 }, { fx: 'heartbell', pitch: 0.5 }] },
         { say: { who: 'cloak2', text: 'Murdered me. Murdered my son. Why? Why?', heart: 'chapter 1', mood: 'cross' }, for: 2.9, do: [{ exit: 'cloak' }, { enter: 'cloak2' }, { fx: 'crabclack' }, { burst: 'splash', on: [9.5, 9], wide: 0.8 }, { at: 0.2, go: 'medulla', to: [7.4, 9.8], in: 0.4 }, { at: 0.6, face: 'medulla', dir: 1 }, { at: 1.4, shake: 2, in: 1.4 }, { at: 1.2, go: 'yuu', to: [7, 9], in: 0.8 }] },
         { mark: 'burst', for: 2.2, do: [
           { cam: [9, 8], zoom: 1 }, { go: 'cloak2', to: [8.4, 9.7], up: 6, in: 0.25 }, { go: 'yuu', to: [5, 10], up: 12, in: 0.35 }, { go: 'medulla', to: [4.2, 10.4], up: 8, in: 0.35 }, { at: 0.35, look: 'medulla', lie: 2 }, { at: 0.35, look: 'yuu', lie: 2 },
@@ -648,7 +648,7 @@ window.QT_SCENES = (() => {
         { for: 1.8, do: [{ cam: [11, 5.6], zoom: 2 }, { throw: 'lute', from: [11.6, 5], to: [11.2, 3.4], in: 0.4 }, { at: 0.45, throw: 'lute', from: [11.2, 3.4], to: [10.6, 4.8], in: 0.12 }, { at: 0.57, burst: 'wood', on: [10.6, 4.4], wide: 1.6, in: 1 }, { at: 0.57, fx: 'crackle' }, { at: 0.57, fx: 'pianobump' }, { at: 0.57, shake: 5 }, { at: 0.75, fx: 'badlute', pitch: 0.6, v: 0.5 }, ...['d1', 'd2', 'd3', 'aspic'].map((k, i) => ({ at: 0.7 + i * 0.06, lift: k, up: 7, in: 0.15 })), ...['d1', 'd2', 'd3', 'aspic'].map((k, i) => ({ at: 0.9 + i * 0.06, lift: k, up: 0, in: 0.15 })), { at: 0.8, look: 'philip', lie: 0, sunk: 0 }] },
         { say: { who: 'barmaid', text: 'Round of beers!', heart: 'the table', mood: 'pleased' }, for: 1.7, do: [{ cam: [10.5, 6.6], zoom: 1 }, { fx: 'clink' }, { throw: 'cup', from: [9.4, 4.4], to: [7.2, 6.6], up: 12, in: 0.6 }, { at: 0.2, throw: 'cup', from: [10.4, 4.4], to: [6.6, 9.4], up: 14, in: 0.7 }, { at: 0.6, go: 'philip', to: [16.8, 6.4], in: 1 }] },
         { say: { text: 'Upstairs, the Sergeant gave them a key. Then somebody else came in for it.' }, do: [{ dark: 0.5, in: 0.8 }, { at: 1.4, fx: 'door' }, { at: 1.5, enter: 'aargh' }, { at: 1.5, enter: 'thug' }, { at: 1.5, go: 'aargh', to: [10.2, 9.4], in: 1.4 }, { at: 1, go: 'pamplemouse', to: [13.4, 6.4], in: 1 }, { at: 1.2, go: 'aspic', to: [7.6, 8.2], in: 0.8 }, { at: 2, face: 'aspic', dir: 1 }, { at: 1.8, dark: 0.12, in: 1 }, { at: 1.6, music: 'fight' }] },
-        { say: { who: 'aargh', text: 'You have something I need. The key.', part: 'You have something I need', heart: 'chapter 4' }, do: [{ cam: [9, 8], zoom: 2 }, { go: 'aargh', to: [9.4, 8.6], in: 0.4 }, { at: 0.5, face: 'aargh', dir: 2 }] },
+        { say: { who: 'aargh', text: 'You have something I need. The key.', part: 'You have something I need', heart: 'chapter 4' }, do: [{ cam: [9, 8], zoom: 2, in: 1.8 }, { go: 'aargh', to: [9.4, 8.6], in: 0.4 }, { at: 0.5, face: 'aargh', dir: 2 }] },
         { say: { who: 'aspic', text: 'I could have the key. It\'s hard to say.', part: 'I could have the key', heart: 'the table' } },
         { say: { who: 'aargh', text: 'Ah, fuck it.', heart: 'chapter 4', mood: 'cross' }, for: 1.5, do: [{ at: 0.4, throw: 'axe', from: [9.8, 8], to: [9.6, 6.4], in: 1.1 }] },
         { for: 1.3, do: [{ cam: [9, 7.8], zoom: 1 }, { throw: 'axe', from: [9.6, 6.4], to: [8, 8], up: -4, in: 0.14 }, { at: 0.14, fx: 'chain' }, { at: 0.14, fx: 'hit' }, { at: 0.14, shake: 6 }, { at: 0.14, burst: 'sparkle', on: [7.8, 7.6], wide: 0.8, in: 0.5 }, { at: 0.15, go: 'aspic', to: [5.6, 7.6], up: 10, in: 0.35 }, { at: 0.5, look: 'aspic', lie: 2 }, { at: 0.5, fx: 'thud' }] },
@@ -686,7 +686,7 @@ window.QT_SCENES = (() => {
       },
       beats: [
         { say: { who: 'tully', text: 'State your business.', part: 'State your business', heart: 'chapter 7' }, for: 1.9, do: [{ go: 'aspic', to: [23, 29.4], in: 1.1 }] },
-        { say: { who: 'aspic', text: 'Business for Mr. Bay.', part: 'Business for Mr. Bay', heart: 'chapter 7' }, for: 1.8, do: [{ cam: [23, 28], zoom: 2 }] },
+        { say: { who: 'aspic', text: 'Business for Mr. Bay.', part: 'Business for Mr. Bay', heart: 'chapter 7' }, for: 1.8, do: [{ cam: [23, 28], zoom: 2, in: 1.4 }] },
         { say: { who: 'tully', text: 'Well, I can\'t let you in without any paperwork.', part: 'I can\'t let you in without any paperwork', heart: 'the table' } },
         { say: { who: 'aspic', text: 'I have so much paperwork.', heart: 'the table', mood: 'pleased' }, for: 2.1, do: [{ at: 0.4, throw: 'letter', from: [23, 28.8], to: [22.4, 27.6], up: 8, in: 0.4 }, { at: 0.4, fx: 'paper' }, { at: 0.8, throw: 'letter', from: [22.4, 27.6], to: [22.4, 27.6], till: 'crying' }] },
         { say: { who: 'aspic', text: 'Can you read?', heart: 'the table' }, for: 1.6 },
@@ -751,7 +751,7 @@ window.QT_SCENES = (() => {
       },
       beats: [
         { say: { who: 'queen', text: 'Sufficient.', part: 'Sufficient', heart: 'chapter 11' }, for: 2.4, do: [...[0, 0.6, 1.2].map((t) => ({ at: t, fx: 'clack', pitch: 0.7 })), { at: 0.2, go: 'queen', to: [21, 10.6], in: 1.4 }] },
-        { say: { who: 'queen', text: 'I do not need a warrior. I do not need a diplomat. I need a Consort.', heart: 'chapter 11' }, do: [{ cam: [20.6, 10.4], zoom: 2 }, { go: 'queen', to: [22, 11.4], in: 0.8 }, { at: 0.9, face: 'queen', dir: 2 }] },
+        { say: { who: 'queen', text: 'I do not need a warrior. I do not need a diplomat. I need a Consort.', heart: 'chapter 11' }, do: [{ cam: [20.6, 10.4], zoom: 2, in: 3 }, { go: 'queen', to: [22, 11.4], in: 0.8 }, { at: 0.9, face: 'queen', dir: 2 }] },
         { say: { who: 'aspic', text: 'There\'s other ones here that would be so much more into this.', part: 'would be so much more into this', heart: 'the table' }, do: [{ at: 0.6, face: 'aspic', dir: 0 }, { at: 1.3, cam: [22.4, 10.4], zoom: 1, in: 0.4 }, { at: 1.7, lift: 'ynneth', up: 7, in: 0.15 }, { at: 1.9, lift: 'ynneth', up: 0, in: 0.15 }, { at: 2.2, lift: 'ynneth', up: 7, in: 0.15 }, { at: 2.4, lift: 'ynneth', up: 0, in: 0.15 }] },
         { say: { who: 'priest', text: 'We are gathered to witness!', part: 'We are gathered to witness', heart: 'the table' }, for: 2.1, do: [{ enter: 'priest' }, { cam: [20.8, 10.6], zoom: 2 }, { fx: 'crabclack' }, { burst: 'splash', on: [21, 10.4], wide: 0.6, in: 0.6 }, { face: 'aspic', dir: 1 }] },
         { say: { who: 'aspic', text: 'If I say yes, do we live?', heart: 'chapter 11' }, for: 2.4, do: [{ face: 'aspic', dir: 2 }, { at: 1.1, face: 'aspic', dir: 1 }] },
@@ -781,7 +781,7 @@ window.QT_SCENES = (() => {
         ...Object.fromEntries([[16.6, 10, 'm'], [17.6, 9.4, 's'], [18.8, 9, 'm'], [19.8, 8.8, 'd'], [20.8, 9.2, 'm'], [21.4, 10.2, 'l'], [22.8, 9.4, 'm'], [23.8, 10, 's'], [19.2, 10.4, 'm'], [20.3, 10.6, 'l'], [24.8, 9.2, 'm'], [17.2, 11.8, 'd'], [21, 11.8, 'm'], [23.2, 11.6, 'm']].map(([x, y, size], i) => [`r${i}`, { at: [x, y], dir: 3, look: { size, skin: ['#e0b090', '#a87858', '#c89078', '#d8a888'][i % 4], hair: ['#3a2430', '#8a5a3a', '#c8c0c0', '#5a3a30', '#a8503a'][i % 5], top: ['#7a6a68', '#5a6a5a', '#8a5a4a', '#5a5a7a', '#8a7a5a', '#6a4a5a'][i % 6], legs: '#3a3040', cut: i % 2 ? 'long' : 'short', dress: i % 4 === 1, robe: i % 5 === 3 } }])),
       },
       beats: [
-        { say: { who: 'ynneth', text: 'Which one of us looks the least fucked up?', heart: 'chapter 13' }, do: [{ at: 0.2, fx: 'rumble', v: 0.4 }, { at: 1.4, cam: [20.4, 14.8], zoom: 2, in: 0.5 }] },
+        { say: { who: 'ynneth', text: 'Which one of us looks the least fucked up?', heart: 'chapter 13' }, do: [{ at: 0.2, fx: 'rumble', v: 0.4 }, { at: 1, cam: [20.4, 14.8], zoom: 2, in: 1.3 }] },
         { say: { who: 'pamplemouse', text: 'I suppose that would be me, but I can\'t see.', part: 'I suppose that would be me', heart: 'chapter 13' }, do: [{ face: 'yuu', dir: 0 }] },
         { say: { who: 'medulla', text: 'You\'re wearing a loincloth.', part: 'You\'re wearing a loincloth', heart: 'chapter 13' }, for: 2 },
         { say: { who: 'pamplemouse', text: 'I don\'t look fucked up. I just look very strange.', heart: 'chapter 13' }, do: [{ face: 'pamplemouse', dir: 1 }] },
@@ -824,7 +824,7 @@ window.QT_SCENES = (() => {
           { at: 0.4, go: 'yuu', to: [17.4, 10.4], in: 1.6 }, { at: 2, go: 'yuu', to: [19.8, 16], in: 1.4 },
         ] },
         { for: 2.8, do: [{ look: 'yuu', hair: '#ffffff', skin: '#cfc8c0' }, { at: 0.6, face: 'yuu', dir: 0 }, { at: 1.3, go: 'yuu', to: [21.3, 16.4], in: 1.4 }, { at: 1.3, look: 'yuu', skin: '#b0a8a8', top: '#6a7098' }, { at: 0.6, fx: 'heartbell', pitch: 0.6 }] },
-        { say: { who: 'yuu', text: 'The moon is the pillar of the world.', part: 'The moon is the pillar of the world', heart: 'chapter 13' }, do: [{ cam: [21.6, 15], zoom: 2 }, { face: 'yuu', dir: 1 }] },
+        { say: { who: 'yuu', text: 'The moon is the pillar of the world.', part: 'The moon is the pillar of the world', heart: 'chapter 13' }, do: [{ cam: [21.6, 15], zoom: 2, in: 2 }, { face: 'yuu', dir: 1 }] },
         { say: { who: 'yuu', text: 'I can be the structure. I can be the moon.', part: 'I can be the moon', heart: 'chapter 13' }, do: [{ go: 'yuu', to: [21.45, 16.4], in: 0.4 }] },
         { mark: 'again', say: { who: 'yuu', text: 'I REGRET NOTHING!', heart: 'chapter 13', mood: 'pleased' }, for: 2.8, do: [{ cam: [19.8, 17.4], zoom: 1 }, { fx: 'boom' }, { fx: 'thunder' }, { ring: [18, 23], ink: 'moon', size: 320, in: 1 }, { shake: 9, in: 1.4 }, { at: 0.2, light: [21.5, 15.6], size: 200, colour: '#c8dcff', in: 3 }, { at: 0.5, ring: [21.5, 15.8], ink: 'moon', size: 300, in: 1 }, { at: 1, flash: '#ffffff', in: 2.2 }, { at: 1.1, smoke: true, in: 0.7 }] },
         { say: { text: 'The arch held.' }, for: 2.6, do: [{ music: 'moonbeneath' }, { at: 1, cam: [18, 18], zoom: 1 }] },

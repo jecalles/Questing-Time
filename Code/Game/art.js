@@ -3853,7 +3853,7 @@ window.QT_ART = (() => {
       }
       ctx.globalAlpha = 1;
       if (m.air && DEEP_ART) DEEP_ART.air({ R, lay, weather, glow, rnd2, wrap, mix, still }, ctx, m, T, v);
-      ctx.drawImage(vignette(VW, VH), 0, 0);
+      if (!v.bare) ctx.drawImage(vignette(VW, VH), 0, 0); // a cut scene puts it on afterwards, so that it doesn't zoom
       return;
     }
 
@@ -3940,13 +3940,13 @@ window.QT_ART = (() => {
    * The dark, over everything, with a hole in it for each light: [x, y, radius, colour] in the pixels of the view. The first is what you carry. Colour may be left out; what you carry is warm.
    * Which maps are dark, who can see in it and how far a light goes is for engine.js to say.
    */
-  function darkness(ctx, lights, t, { VW, VH, deep = 1 }) {
-    if (!pitch || pitch.width !== VW || pitch.height !== VH) pitch = cvs(VW, VH);
-    const g = pitch.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, VW, VH); R(g, 0, 0, VW, VH, 'rgba(9,6,20,.955)'); g.globalCompositeOperation = 'destination-out';
-    const on = lights.map(([x, y, q, col], i) => [Math.round(x), Math.round(y), Math.max(4, Math.round(q + (still ? 0 : Math.sin(t / 210 + i * 2.1) * 0.7 + Math.sin(t / 83 + i) * 0.5))), col || (i ? '' : '#9a6030')]).filter(([x, y, q]) => x > -q && y > -q && x < VW + q && y < VH + q);
+  function darkness(ctx, lights, t, { VW, VH, deep = 1, fine = 1 }) {
+    if (!pitch || pitch.width !== VW * fine || pitch.height !== VH * fine) pitch = cvs(VW * fine, VH * fine);
+    const g = pitch.getContext('2d'), at = (v) => Math.round(v * fine) / fine; g.setTransform(fine, 0, 0, fine, 0, 0); g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, VW, VH); R(g, 0, 0, VW, VH, 'rgba(9,6,20,.955)'); g.globalCompositeOperation = 'destination-out';
+    const on = lights.map(([x, y, q, col], i) => [at(x), at(y), Math.max(4, Math.round(q + (still ? 0 : Math.sin(t / 210 + i * 2.1) * 0.7 + Math.sin(t / 83 + i) * 0.5))), col || (i ? '' : '#9a6030')]).filter(([x, y, q]) => x > -q && y > -q && x < VW + q && y < VH + q);
     for (const [x, y, q] of on) g.drawImage(stamp(q), x - q, y - q);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter'; for (const [x, y, q, col] of on) if (col) ctx.drawImage(glow(q, col), x - q, y - q);
-    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = deep; ctx.drawImage(pitch, 0, 0); ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = deep; ctx.drawImage(pitch, 0, 0, VW, VH); ctx.globalAlpha = 1;
   }
 
   // ---------------------------------------------------------------- fights
@@ -4240,5 +4240,5 @@ window.QT_ART = (() => {
   // The brushes, for landing.js, so that the hilltop is painted with the same hand.
   const kit = { settle, cvs, rgb, mix, tones, selout, foliage, glow, drift, lay, fall, lightAt, lampsAt, rnd2, PAL, SLATE, ASHLAR, BONE };
 
-  return { art, buildArt, propAt, portrait, blitChar, lookFor, BODY, bodyFor, heroLook, drawGround, buildings, drawOver, darkness, drawFight, icon, emblem, emote, codexFace, R, blob, hash, rngFrom, kit };
+  return { art, buildArt, propAt, portrait, blitChar, lookFor, BODY, bodyFor, heroLook, drawGround, buildings, drawOver, vignette, darkness, drawFight, icon, emblem, emote, codexFace, R, blob, hash, rngFrom, kit };
 })();

@@ -20,7 +20,7 @@
     g.drawImage(c, 0, 0);
   }; })();
   const STATS = ['pro', 'con', 'int', 'wis', 'cha', 'ins'];
-  const { art, buildArt, blitChar, lookFor, drawGround, buildings = () => [], drawOver, darkness = plainDark, drawFight, propAt, portrait, R, blob, hash, rngFrom } = window.QT_ART;
+  const { art, buildArt, blitChar, lookFor, drawGround, buildings = () => [], drawOver, vignette, darkness = plainDark, drawFight, propAt, portrait, R, blob, hash, rngFrom } = window.QT_ART;
   const relight = (window.QT_ART.kit || {}).settle || (() => {}); // the next picture is not a later moment of the last one, so the light does not creep from one hour to the other
   const { STAT, PROACTIVE, d, roll, netMode, adjustDC } = window.QT_RULES;
   const HEALTH = ['Normal', 'Minor Damage', 'Major Damage', 'Critical Damage', 'Incapacitated', 'Dead'];
@@ -225,7 +225,8 @@
   }
 
   // ================================================================ stage
-  const stage = $('#stage'), cv = $('#cv'), ctx = cv.getContext('2d');
+  const stage = $('#stage'), cv = $('#cv');
+  let ctx = cv.getContext('2d'); // a cut scene borrows it, to draw somewhere else
   let VW = 320, VH = 200, SC = 3;
   function fit() {
     const r = stage.getBoundingClientRect();
@@ -307,10 +308,10 @@
   const lightOf = () => (runeLit() ? 88 : S.flags.lightOut ? 15 : has('lantern') || has('lamp') ? 60 : 30);
   function drawDark(m, cx, cy, t) {
     if (!isDark(m) || seesInDark()) return;
-    const lights = [[P.px + 8 - cx, P.py + 6 - cy, lightOf()]], out = 110;
+    const lights = [[pinX(P.px) + 8 - cx, pinY(P.py) + 6 - cy, lightOf()]], out = 110;
     if (!m.lamps) { m.lamps = []; m.cells.forEach((row, y) => row.forEach((c, x) => { if (c.lit || (c.alt || []).some((a) => a.lit)) m.lamps.push([x * TS + 8, y * TS + 6, c]); })); }
     for (const [x, y, c] of m.lamps) { const { lit: q, glow: col } = now(c); if (q && x > cx - out && x < cx + VW + out && y > cy - out && y < cy + VH + out) lights.push(col ? [x - cx, y - cy, q, col] : [x - cx, y - cy, q]); }
-    darkness(ctx, lights, reduced ? 0 : t, { VW, VH });
+    darkness(ctx, lights, reduced ? 0 : t, { VW: VW + 1, VH: VH + 1, fine: lens.n });
   }
   const isRock = (c) => !c || /^(void|cavero|cavefa|wallca|wallfa)/.test(c.g);
   /** Put what you can see from here on the plan. */
@@ -471,6 +472,23 @@
   }
   /** Which way somebody is facing, if they may be dancing. */
   const turning = (em, d, t) => (em && em.kind === 'dance' && showing(em) && !reduced ? [0, 1, 3, 2][Math.floor(t / 170) % 4] : d);
+  // How finely it is drawn. Whatever moves can stop part of the way through a pixel, `n` steps to each, and so can the camera.
+  // What the camera is keeping up with is measured from the camera, and not from the ground, or it would tremble.
+  const lens = { n: 1, x: 0, y: 0, ex: 0, ey: 0 }, to = (v) => Math.round(v * lens.n) / lens.n, pinX = (v) => to(v - lens.x) + lens.ex, pinY = (v) => to(v - lens.y) + lens.ey;
+  function setLens(x, y, n = fineness()) { lens.n = n; lens.x = x; lens.y = y; lens.ex = to(x); lens.ey = to(y); }
+  /** Draw something that only knows about whole pixels, part of the way through one. */
+  function nudged(x, y, draw) { const X = Math.floor(x + 1e-4), Y = Math.floor(y + 1e-4); ctx.save(); ctx.translate(x - X, y - Y); draw(X, Y); ctx.restore(); }
+  /** What it is drawn on, before it goes on the glass. */
+  function slideFor(n) {
+    const w = (VW + 1) * n, h2 = (VH + 1) * n, g = slide.getContext('2d'); if (slide.width !== w || slide.height !== h2) { slide.width = w; slide.height = h2; }
+    g.setTransform(n, 0, 0, n, 0, 0); g.imageSmoothingEnabled = false; return g;
+  }
+  // Something old may not manage it. Then it goes back to whole pixels, until the page is loaded again.
+  const pace = { rough: false, cost: 0, gap: 0, n: 0, last: 0 };
+  function keepUp(cost, t) {
+    const gap = t - pace.last; pace.last = t; if (pace.rough || gap > 250 || gap <= 0) return;
+    pace.cost += (cost - pace.cost) * 0.03; pace.gap += (gap - pace.gap) * 0.03; if (++pace.n > 150 && (pace.cost > 15 || pace.gap > 45)) pace.rough = true;
+  }
   function drawWorld(t) {
     const m = cur;
     // In the ring you look at all of it, a little below the count, and not at yourself.
@@ -483,10 +501,16 @@
       const bar = $('#hud').getBoundingClientRect().bottom / SC, want = panel.getBoundingClientRect().height / SC; carry.under = carry.under ? carry.under + (want - carry.under) * 0.12 : want;
       cam.y = Math.max(-bar, Math.min(Math.max(-bar, m.h * TS - VH + carry.under), P.py - 4 - (VH - carry.under + bar) / 2));
     }
-    const cx = Math.round(cam.x), cy = Math.round(cam.y);
-    R(ctx, 0, 0, VW, VH, '#120d16');
-    const x0 = Math.max(0, Math.floor(cx / TS) - 3), x1 = Math.min(m.w - 1, Math.floor((cx + VW) / TS) + 3);
-    const y0 = Math.max(0, Math.floor(cy / TS)), y1 = Math.min(m.h - 1, Math.floor((cy + VH) / TS) + 5);
+    setLens(cam.x, cam.y); const cx = Math.floor(lens.ex), cy = Math.floor(lens.ey), usual = ctx, begun = performance.now(); ctx = slideFor(lens.n);
+    try { paintWorld(m, t, cx, cy); } finally { ctx = usual; }
+    project(slide, (lens.ex - cx) * lens.n, (lens.ey - cy) * lens.n, 1 / lens.n, 0, VH); if (!m.outdoor) ctx.drawImage(vignette(VW, VH), 0, 0);
+    placeTags(lens.ex, lens.ey); placeSays(lens.ex, lens.ey); keepUp(performance.now() - begun, t);
+  }
+  /** Everything on the map, drawn a pixel wider than the screen: `cx` and `cy` are whole, and the rest is for project() to move it by. */
+  function paintWorld(m, t, cx, cy) {
+    const WW = VW + 1, WH = VH + 1; R(ctx, 0, 0, WW, WH, '#120d16');
+    const x0 = Math.max(0, Math.floor(cx / TS) - 3), x1 = Math.min(m.w - 1, Math.floor((cx + WW) / TS) + 3);
+    const y0 = Math.max(0, Math.floor(cy / TS)), y1 = Math.min(m.h - 1, Math.floor((cy + WH) / TS) + 5);
     const inRing = ringTick(performance.now());
     const things = [], over = [], bubbles = [], since = Math.min(0.05, (t - drawWorld.t || 0) / 1000); drawWorld.t = t;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -496,23 +520,23 @@
       if (c.over && art[c.over]) over.push([dx, dy, c.over]);
     }
     // Houses stand among them, so that you can be behind one.
-    for (const b of buildings(m)) if (b.x < cx + VW && b.x + b.w > cx && b.top < cy + VH && b.top + b.h > cy) things.push({ y: b.y, draw: () => b.draw(ctx, cx, cy) });
-    for (const n of m.npcs) if (here(n)) { const px = n.px == null ? n.x * TS : n.px, py = n.py == null ? n.y * TS : n.py; things.push({ y: py + 14, draw: () => figure(n, Math.round(px) - cx, Math.round(py) - cy) }); }
+    for (const b of buildings(m)) if (b.x < cx + WW && b.x + b.w > cx && b.top < cy + WH && b.top + b.h > cy) things.push({ y: b.y, draw: () => b.draw(ctx, cx, cy) });
+    for (const n of m.npcs) if (here(n)) { const px = n.px == null ? n.x * TS : n.px, py = n.py == null ? n.y * TS : n.py; things.push({ y: py + 14, draw: () => nudged(to(px) - cx, to(py) - cy, (x, y) => figure(n, x, y)) }); }
     for (const p of peers.values()) if (p.m === m.id && !(carry && carry.men.some((k) => k.id === p.id))) {
       // They walk to where they were last seen, one way and then the other. We hear about once a second, so further behind is faster.
       const gx = p.x * TS - p.px, gy = p.y * TS - p.py, off = Math.abs(gx) + Math.abs(gy), by = Math.min(off, Math.max(78, off * 1.6) * since);
       if (off) { const first = p.d === 1 || p.d === 2 ? !gy : !!gx; const w = first ? 'px' : 'py', g = first ? gx : gy; p[w] += Math.sign(g) * Math.min(by, Math.abs(g)); p.walked += by / 7; if (off < 0.5) { p.px = p.x * TS; p.py = p.y * TS; } }
       const going = off < 0.5 ? null : p.d === 1 || p.d === 2 ? (gy ? (gy > 0 ? 0 : 3) : gx > 0 ? 1 : 2) : gx ? (gx > 0 ? 1 : 2) : gy > 0 ? 0 : 3;
-      const px = Math.round(p.px) - cx, py = Math.round(p.py) - cy;
-      things.push({ y: p.py + 13, draw: () => { ctx.globalAlpha = 0.92; blitChar(ctx, heroLook(p.r, p.o, false), going == null ? turning(p.em, p.d, t) : going, going == null ? (p.g ? kicking(p.g[0]) : 0) : [1, 0, 2, 0][Math.floor(p.walked) % 4], px, py); ctx.globalAlpha = 1; } });
+      const px = to(p.px) - cx, py = to(p.py) - cy;
+      things.push({ y: p.py + 13, draw: () => { ctx.globalAlpha = 0.92; nudged(px, py, (x, y) => blitChar(ctx, heroLook(p.r, p.o, false), going == null ? turning(p.em, p.d, t) : going, going == null ? (p.g ? kicking(p.g[0]) : 0) : [1, 0, 2, 0][Math.floor(p.walked) % 4], x, y)); ctx.globalAlpha = 1; } });
       bubbles.push([p.em, p.d, px, py]);
     }
     if (writing || S.flags.greatLight > S.clock) drawGreater(cx, cy, t);
     if (writing && writing.other) { const o = writing.other; things.push({ y: 12 * TS + 14, draw: () => blitChar(ctx, o.look, o.d, 0, o.x * TS - cx, 12 * TS - cy) }); }
     if (carry) drawHaul(things, cx, cy, t); else {
       const f = P.moving ? [1, 0, 2, 0][Math.floor(P.step) % 4] : ringSeat !== null ? kicking(ringSeat) : 0;
-      things.push({ y: P.py + 14, draw: () => blitChar(ctx, myLook(), P.moving ? P.dir : turning(me.em, P.dir, t), f, P.px - cx, P.py - cy) });
-      bubbles.push([me.em, P.dir, Math.round(P.px) - cx, Math.round(P.py) - cy]);
+      things.push({ y: P.py + 14, draw: () => nudged(pinX(P.px) - cx, pinY(P.py) - cy, (x, y) => blitChar(ctx, myLook(), P.moving ? P.dir : turning(me.em, P.dir, t), f, x, y)) });
+      bubbles.push([me.em, P.dir, pinX(P.px) - cx, pinY(P.py) - cy]);
     }
     if (inRing) things.push({ y: P.py + 13, draw: () => drawFoot(cx, cy) });
     drawFeast(things, cx, cy, performance.now());
@@ -524,11 +548,10 @@
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = cell(m, x, y); if (c && c.use && !gone(c)) star(x * TS - cx + 8, y * TS - cy + 3, x * 3 + y); }
       for (const n of m.npcs) if (here(n)) star(n.x * TS - cx + 8, n.y * TS - cy - 12, n.x * 5 + n.y);
     }
-    drawOver(ctx, m, t, { cx, cy, VW, VH, x0, x1, y0, y1, now, props: m.air ? m.npcs.filter((n) => n.def.prop && here(n)) : [], ...(m.id === 'quad' && S.flags.greatLight > S.clock ? { night: false, hour: 18.6 } : { night: CHART.isNight(S.clock), hour: S.clock % 24 }), weather: weatherNow(), home: homes(m), day: Math.floor((S.clock - 4.5) / 24), covered: $('#veil').classList.contains('on') }); // a greater light rune makes the quad's night look like late afternoon
+    drawOver(ctx, m, t, { cx, cy, VW: WW, VH: WH, bare: true, x0, x1, y0, y1, now, props: m.air ? m.npcs.filter((n) => n.def.prop && here(n)) : [], ...(m.id === 'quad' && S.flags.greatLight > S.clock ? { night: false, hour: 18.6 } : { night: CHART.isNight(S.clock), hour: S.clock % 24 }), weather: weatherNow(), home: homes(m), day: Math.floor((S.clock - 4.5) / 24), covered: $('#veil').classList.contains('on') }); // a greater light rune makes the quad's night look like late afternoon
     drawDark(m, cx, cy, t);
     drawBag(cx, cy);
     for (const [em, d, x, y] of bubbles) if (showing(em) && ART.emote) { const c = ART.emote(em.kind === 'point' ? `point-${d}` : em.kind); if (c) ctx.drawImage(c, x + 8 - (c.width >> 1), y - 13 - c.height); }
-    placeTags(cx, cy); placeSays(cx, cy);
   }
 
   // ============================================================ cut scenes
@@ -586,10 +609,26 @@
     const g = cityCv.getContext('2d'); g.imageSmoothingEnabled = false; LAND.draw(g, t, { VW: CITY[0], VH: CITY[1], hour: 7.1, held: true, empty: true, still: reduced, moon: { phase: 3 }, bridged: !!S.flags.bridged }); return cityCv;
   }
   /** A view of it, moving from `view` to `to`. On a tall screen it is closer, because the picture is not that high. */
+  // What a cut scene is seen through: a canvas behind the usual one, with as many pixels as the screen has. The picture
+  // is drawn at its own size and put on the glass in one go, so it can move by less than one of its pixels, and be any size.
+  const glass = $('#glass'), slide = document.createElement('canvas');
+  const sharp = () => (pace.rough ? 1 : VW * SC * (devicePixelRatio || 1) > 4000 ? 1 : devicePixelRatio || 1);
+  /** Three steps to a pixel or more, and a number that goes into the screen's own pixels exactly. */
+  const fineness = () => { if (pace.rough) return 1; const k = SC * sharp(); return [3, 4, 5, k].find((n) => Number.isInteger(k / n)) || 3; };
+  /** Show a picture, with its point (x, y) in the left corner, `top` down. */
+  let shown = false;
+  function project(img, x, y, zoom, top, high) {
+    shown = true;
+    const k = SC * sharp(), wide = Math.round(VW * k), tall = Math.round(VH * k), g = glass.getContext('2d');
+    if (glass.width !== wide || glass.height !== tall) { glass.width = wide; glass.height = tall; } glass.style.width = VW * SC + 'px'; glass.style.height = VH * SC + 'px'; glass.hidden = false;
+    g.imageSmoothingEnabled = false; g.fillStyle = '#120d16'; g.fillRect(0, 0, wide, tall); g.save(); g.beginPath(); g.rect(0, Math.round(top * k), wide, Math.round(high * k)); g.clip();
+    g.drawImage(img, Math.round(-x * zoom * k), Math.round((top - y * zoom) * k), img.width * zoom * k, img.height * zoom * k); g.restore();
+    ctx.clearRect(0, 0, VW, VH);
+  }
   function drawCity(shot, t, top, low) {
-    const L = LAND.layout(...CITY), [x, y, near] = shot.view, [x1, y1] = shot.to || shot.view, u = reduced ? 1 : shot.u, room = VH - top - low, zoom = near - 1 + Math.max(1, Math.ceil(room / 158), Math.ceil(VW / CITY[0]));
-    const w = VW / zoom, hh = room / zoom, put = (v, all, see) => Math.round(Math.max(0, Math.min(all - see, v - see / 2)));
-    R(ctx, 0, 0, VW, VH, '#120d16'); ctx.drawImage(cityBehind(t), put(L.city + x + (x1 - x) * u, CITY[0], w), put(L.hy + y + (y1 - y) * u, 158, hh), w, hh, 0, top, VW, room);
+    const L = LAND.layout(...CITY), room = VH - top - low, put = (v, all, see) => Math.max(0, Math.min(all - see, v - see / 2));
+    const keys = [[0, ...shot.view], ...(shot.by || [])].map(([at, x, y, near]) => { const z = near - 1 + Math.max(1, Math.ceil(room / 158), Math.ceil(VW / CITY[0])); return [at, put(L.city + x, CITY[0], VW / z), put(L.hy + y, 158, room / z), VW / z]; });
+    const [x, y, wide] = FILM.path(keys, reduced ? [...keys].reverse().find((k) => k[0] <= shot.t)[0] : shot.t); project(cityBehind(t), x, y, VW / wide, top, room);
   }
   /** Whoever in the cast is somebody from the world looks and sounds like them, but for what the scene says is different. */
   function dressed(spec) {
@@ -650,14 +689,15 @@
     const top = $('#film-top').getBoundingClientRect().height / SC, low = $('#film-low').getBoundingClientRect().height / SC;
     if (N.today && here2) { if (!f.home) { f.home = true; relight(); } drawWorld(t); } else if (shot && shot.view) drawCity(shot, t, top, low); else {
       const own = shot && shot.room ? roomIn(f, shot.room) : f, lived = own !== f && !!f.spec.rooms[shot.room].people && !N.today, hour = (shot && shot.hour) || f.spec.hour;
-      const m = N.today ? maps[f.spec.map] : own.was, swapped = N.cells.length ? Object.fromEntries(N.cells.map((c) => [c.cell.join(), m.plain && m.plain(c.as)])) : null, W0 = m.w * TS, H0 = m.h * TS, zoom = reduced ? 1 : N.cam.zoom, room = VH - top - low;
-      const keep = (v, all, see) => (all <= see ? (all - see) / 2 : Math.max(0, Math.min(all - see, v))), jolt = reduced ? 0 : N.shake;
-      const midX = N.cam.x * TS + 8, midY = N.cam.y * TS + 8, wide = VW / zoom, tall = room / zoom;
-      let cx = Math.round((zoom > 1 ? midX - wide / 2 : keep(midX - wide / 2, W0, wide)) + Math.sin(f.t * 71) * jolt), cy = Math.round((zoom > 1 ? midY - tall / 2 : keep(midY - tall / 2, H0, tall)) - top / zoom + Math.cos(f.t * 83) * jolt);
-      if (N.home && zoom === 1) { const see = (v, all, wide2) => (all <= wide2 ? (all - wide2) / 2 : Math.max(0, Math.min(all - wide2, v))), k = N.home * N.home * (3 - 2 * N.home); cx = Math.round(cx + (see(P.px + 8 - VW / 2, W0, VW) - cx) * k); cy = Math.round(cy + (see(P.py + 4 - VH / 2, H0, VH) - cy) * k); } // where drawWorld will be looking
-      const VW2 = Math.ceil(wide), VH2 = Math.ceil(VH / zoom), x0 = Math.max(0, Math.floor(cx / TS) - 3), x1 = Math.min(m.w - 1, Math.floor((cx + VW2) / TS) + 3), y0 = Math.max(0, Math.floor(cy / TS)), y1 = Math.min(m.h - 1, Math.floor((cy + VH2) / TS) + 5);
+      const m = N.today ? maps[f.spec.map] : own.was, swapped = N.cells.length ? Object.fromEntries(N.cells.map((c) => [c.cell.join(), m.plain && m.plain(c.as)])) : null, W0 = m.w * TS, H0 = m.h * TS;
+      const jolt = reduced ? 0 : N.shake, home = (v, all, see) => (all <= see ? (all - see) / 2 : Math.max(0, Math.min(all - see, v)));
+      const E = FILM.eye(N, { VW, VH, top, low, W: W0, H: H0, still: reduced, home: [home(P.px + 8 - VW / 2, W0, VW), home(P.py + 4 - VH / 2, H0, VH)] }), { zoom } = E; // `home` is where drawWorld will be looking
+      let ex = E.x + Math.sin(f.t * 71) * jolt, ey = E.y + Math.cos(f.t * 83) * jolt;
+      setLens(ex, ey, N.cam.fine ? fineness() : 1); const { n } = lens, by = (v, pin, p) => (n > 1 && p.going ? pin(v) : to(v)); if (n > 1) { ex = lens.ex; ey = lens.ey; }
+      const cx = Math.floor(ex), cy = Math.floor(ey), VW2 = VW + 1, VH2 = VH + 1, x0 = Math.max(0, Math.floor(cx / TS) - 3), x1 = Math.min(m.w - 1, Math.floor((cx + VW2) / TS) + 3), y0 = Math.max(0, Math.floor(cy / TS)), y1 = Math.min(m.h - 1, Math.floor((cy + VH2) / TS) + 5);
       const at2 = (x, y) => (y < 0 || y >= m.h || x < 0 || x >= m.w ? null : N.today ? now(m.cells[y][x]) : (swapped && swapped[`${x},${y}`]) || (N.wreck && Math.hypot(x - N.wreck.x, y - N.wreck.y) < N.wreck.far ? own.then : own.was).cells[y][x]);
-      const things = []; R(ctx, 0, 0, VW, VH, '#120d16');
+      const things = [], usual = ctx; ctx = slideFor(n); try { // the same size however near it is, so that whatever drifts across it stays where it is
+      R(ctx, 0, 0, VW2, VH2, '#120d16');
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         const c = at2(x, y); drawGround(ctx, c, x, y, x * TS - cx, y * TS - cy, t, (i, j) => at2(x + i, y + j));
         if (c.o && !(N.today && gone(c))) { const a = propAt(c.o, x, y, t) || (c.os && propAt(c.os, x, y, t)) || unpainted(); things.push({ y: y * TS + (c.flat ? -1 : 15), draw: () => ctx.drawImage(a, x * TS - cx - (a.width === 32 ? 0 : (a.width - 16) / 2), y * TS - cy + 16 - a.height) }); }
@@ -668,12 +708,12 @@
         for (const p of N.people) {
           const c = f.spec.cast[p.id], art2 = (p.look && p.look.art) || c.art, pale = p.look && p.look.pale != null ? p.look.pale : c.pale;
           if (art2) { // a picture, not a person. It is drawn facing left, unless `faces` says that it faces right
-            const px = Math.round(p.x * TS) - cx, py = Math.round(p.y * TS) - cy - Math.round(p.up) - (p.f ? 1 : 0), turned = (p.dir === 1) !== (c.faces === 1);
+            const px = by(p.x * TS, pinX, p) - cx, py = by(p.y * TS, pinY, p) - cy - to(p.up) - (p.f ? 1 : 0), turned = (p.dir === 1) !== (c.faces === 1);
             things.push({ y: p.y * TS + (c.flat ? -1 : 15), draw: () => { const a = propAt(art2, 2, 2, t) || unpainted(), w = a.width, hh = a.height; ctx.save(); if (pale != null) ctx.globalAlpha = pale; ctx.translate(px + 8, py + 16 - (p.turn ? hh / 2 : 0)); if (p.turn) ctx.rotate((p.turn * Math.PI) / 180); if (turned && !c.straight) ctx.scale(-1, 1); ctx.drawImage(a, -Math.round(w / 2), p.turn ? -Math.round(hh / 2) : -hh); ctx.restore(); } });
             continue;
           }
-          const key = p.id + JSON.stringify(p.look), look = f.looks[key] || (f.looks[key] = { ...c.look, ...p.look }), px = Math.round(p.x * TS) - cx, py = Math.round(p.y * TS) - cy, up = Math.round(p.up);
-          things.push({ y: p.y * TS + 14 + (p.look && p.look.lie ? 6 : 0), draw: () => { if (up > 6) { ctx.globalAlpha = 0.35; blob(ctx, px + 8, py + 15, 6, 2.4, () => '#120d16'); ctx.globalAlpha = 1; } if (pale != null) ctx.globalAlpha = pale; if (p.turn) { ctx.save(); ctx.translate(px + 8, py + 4 - up); ctx.rotate((p.turn * Math.PI) / 180); blitChar(ctx, look, p.dir, p.f, -8, -4, c.scale || 1); ctx.restore(); } else { const wet = p.look && p.look.sunk; if (wet) { ctx.save(); ctx.beginPath(); ctx.rect(px - 20, py - 40 - up, 60, 54); ctx.clip(); } blitChar(ctx, look, p.dir, p.f, c.scale ? px - Math.round((c.scale - 1) * 8) : px, py - up - (c.scale ? Math.round((c.scale - 1) * 13) : 0) + (wet || 0), c.scale || 1); if (wet) ctx.restore(); } ctx.globalAlpha = 1; } });
+          const key = p.id + JSON.stringify(p.look), look = f.looks[key] || (f.looks[key] = { ...c.look, ...p.look }), wx = by(p.x * TS, pinX, p) - cx, wy = by(p.y * TS, pinY, p) - cy, px = Math.floor(wx), py = Math.floor(wy), up = Math.round(p.up);
+          things.push({ y: p.y * TS + 14 + (p.look && p.look.lie ? 6 : 0), draw: () => { ctx.save(); ctx.translate(wx - px, wy - py); if (up > 6) { ctx.globalAlpha = 0.35; blob(ctx, px + 8, py + 15, 6, 2.4, () => '#120d16'); ctx.globalAlpha = 1; } if (pale != null) ctx.globalAlpha = pale; if (p.turn) { ctx.save(); ctx.translate(px + 8, py + 4 - up); ctx.rotate((p.turn * Math.PI) / 180); blitChar(ctx, look, p.dir, p.f, -8, -4, c.scale || 1); ctx.restore(); } else { const wet = p.look && p.look.sunk; if (wet) { ctx.save(); ctx.beginPath(); ctx.rect(px - 20, py - 40 - up, 60, 54); ctx.clip(); } blitChar(ctx, look, p.dir, p.f, c.scale ? px - Math.round((c.scale - 1) * 8) : px, py - up - (c.scale ? Math.round((c.scale - 1) * 13) : 0) + (wet || 0), c.scale || 1); if (wet) ctx.restore(); } ctx.restore(); } });
         }
         for (const k of N.tricks) if (k.pool) things.push({ y: -1, draw: () => { ctx.globalAlpha = 0.85; for (const [q, c] of [[1, k.ink || '#7a1420'], [0.6, k.shine || '#a82030']]) blob(ctx, k.pool[0] * TS + 8 - cx, k.pool[1] * TS + 10 - cy, 13 * k.u * q + 0.5, 6 * k.u * q + 0.5, () => c); ctx.globalAlpha = 1; } });
         for (const k of N.tricks) if (k.rise) { const a = art[k.rise], [x, y] = k.on, n = Math.round(a.height * (1 - (1 - k.u) ** 3)); things.push({ y: y * TS + 15, draw: () => { if (n > 0) ctx.drawImage(a, 0, 0, a.width, n, x * TS - cx - (a.width - 16) / 2, y * TS - cy + 16 - n, a.width, n); } }); }
@@ -682,10 +722,11 @@
       const see = { px: (x) => x * TS - cx, py: (y) => y * TS - cy, VW: VW2, VH: VH2, still: reduced };
       if (!N.today) FILM.tricks(ctx, N, see);
       relight(); // it is that hour already, and has not just turned into it
-      drawOver(ctx, m, t, { cx, cy, VW: VW2, VH: VH2, x0, x1, y0, y1, now, props: [], night: hour > 19 || hour < 6, hour, weather: lived && here2 ? weatherNow() : null, home: [], day: 0, covered: true });
-      if (N.dark > 0.01 && !N.today) darkness(ctx, N.lights.map((l) => [l.light[0] * TS + 8 - cx, l.light[1] * TS + 4 - cy, (l.size || 60) * Math.min(1, l.t / 0.25), l.colour || '#9a6030']), reduced ? 0 : t, { VW: VW2, VH: VH2, deep: Math.min(1, N.dark) });
+      drawOver(ctx, m, t, { cx, cy, VW: VW2, VH: VH2, x0, x1, y0, y1, now, props: [], night: hour > 19 || hour < 6, hour, weather: lived && here2 ? weatherNow() : null, home: [], day: 0, covered: true, bare: true });
+      if (N.dark > 0.01 && !N.today) darkness(ctx, N.lights.map((l) => [l.light[0] * TS + 8 - cx, l.light[1] * TS + 4 - cy, (l.size || 60) * Math.min(1, l.t / 0.25), l.colour || '#9a6030']), reduced ? 0 : t, { VW: VW2, VH: VH2, deep: Math.min(1, N.dark), fine: n });
       if (!N.today) FILM.tricks(ctx, N, see, true);
-      if (zoom > 1) ctx.drawImage(cv, 0, 0, VW2, VH2, 0, 0, VW2 * zoom, VH2 * zoom);
+      } finally { ctx = usual; }
+      project(slide, (ex - cx) * n, (ey - cy) * n, zoom / n, 0, VH); if (!m.outdoor) ctx.drawImage(vignette(VW, VH), 0, 0);
       placeTags(cx, cy); placeSays(cx, cy);
     }
     const thick = F.spec.clear ? 0 : M.today ? 1 - (F.t - F.P.now) / 1.3 : (M.tricks.find((k) => k.smoke) || { u: 0 }).u; FILM.smoke(ctx, Math.max(0, thick), F.t, { VW, VH, still: reduced, from: [VW / 2, VH / 2], haze: F.spec.haze });
@@ -2758,9 +2799,9 @@
   // Where they stand, from the piano's top left corner: at its ends when it is going sideways, and before and behind it when it is not.
   const ENDS = [[-12, 0, 1], [28, 0, 2], [-13, 9, 1], [29, 9, 2]], FILE = [[1, -13, 0], [15, 12, 3], [15, -13, 0], [1, 12, 3]];
   function drawHaul(things, cx, cy, t) {
-    const c = carry, step = c.going && Math.floor(t / 150) % 2, up = c.going ? 2 + step : 0, jolt = performance.now() < c.shake ? Math.round(Math.sin(t / 18) * 2) : 0, pic = art.piano, x = Math.round(c.x) - cx + jolt, y = Math.round(c.y) - cy;
+    const c = carry, step = c.going && Math.floor(t / 150) % 2, up = c.going ? 2 + step : 0, jolt = performance.now() < c.shake ? Math.round(Math.sin(t / 18) * 2) : 0, pic = art.piano, x = pinX(c.x) - cx + jolt, y = pinY(c.y) - cy;
     things.push({ y: c.y + 14, draw: () => { if (pic) ctx.drawImage(pic, x, y + 16 - pic.height - up); else R(ctx, x, y - 8 - up, 32, 22, '#8a5230'); } });
-    c.men.forEach((m, i) => { if (m.gone) return; const [dx, dy, d] = (c.side ? ENDS : FILE)[i]; things.push({ y: c.y + dy + 14, draw: () => blitChar(ctx, m.look, d, c.going ? [1, 0, 2, 0][(Math.floor(t / 130) + i) % 4] : 0, x + dx, y + dy) }); const q = m.id && peers.get(m.id); if (q) { q.px = c.x + dx; q.py = c.y + dy; } });
+    c.men.forEach((m, i) => { if (m.gone) return; const [dx, dy, d] = (c.side ? ENDS : FILE)[i]; things.push({ y: c.y + dy + 14, draw: () => nudged(x + dx, y + dy, (px, py) => blitChar(ctx, m.look, d, c.going ? [1, 0, 2, 0][(Math.floor(t / 130) + i) % 4] : 0, px, py)) }); const q = m.id && peers.get(m.id); if (q) { q.px = c.x + dx; q.py = c.y + dy; } });
   }
   /** Walk it along a list of corners. */
   async function walkHaul(path) {
@@ -3342,7 +3383,8 @@
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     if (mode === 'world') updateWorld(dt); else if (mode === 'bag' || mode === 'haul') stroll(dt, true); // the hosts walk to where they play
     if (film) filmTick(dt);
-    if (film) drawFilm(t); else if (mode === 'title') LAND.draw(ctx, t, { VW, VH, ...view, still: reduced }); else if (mode === 'battle' && bat) drawBattle(t); else if (mode === 'map' && chart) drawMap(t); else if (cur) drawWorld(t);
+    shown = false; if (film) drawFilm(t); else if (mode === 'title') LAND.draw(ctx, t, { VW, VH, ...view, still: reduced }); else if (mode === 'battle' && bat) drawBattle(t); else if (mode === 'map' && chart) drawMap(t); else if (cur) drawWorld(t);
+    if (!shown && !glass.hidden) glass.hidden = true;
     matchTick(performance.now()); feastTick(performance.now()); blink(t); rollOn(dt); showNotes(dt);
     if (cur && ticks++ % (film ? 4 : 15) === 0) soundScene();
     playTime(performance.now()); showChits(dt);
