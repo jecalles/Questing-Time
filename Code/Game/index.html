@@ -336,6 +336,7 @@ button.pin.job { box-shadow: 0 2px 0 #ff4fa0; }
 .stage #film-face { position: static; width: calc(88px * var(--ui, 1)); height: calc(88px * var(--ui, 1)); image-rendering: pixelated; border: 2px solid var(--plum-3); border-radius: 4px; flex: none; }
 #film-who { font: calc(15px * var(--ui, 1)) var(--small); letter-spacing: .06em; text-transform: uppercase; color: var(--gum); }
 #film-text { margin: 2px 0 0; font-size: calc(25px * var(--ui, 1)); line-height: 1.15; max-width: 27em; text-wrap: balance; } #film-text .unsaid { opacity: 0; }
+#film-face[hidden] { display: none; } #film-say.told { text-align: center; font-style: italic; }
 #film.open #film-top { transform: translateY(-100%); } #film.open #film-low { transform: translateY(100%); }
 @media (max-width: 620px) { #film-low { height: calc(128px + var(--safe-b)); } #film-text { font-size: 22px; } #film-say { gap: 11px; } .stage #film-face { width: 76px; height: 76px; } }
 /* Words on a dark screen, between one place and another, or before a cut scene */

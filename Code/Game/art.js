@@ -2779,6 +2779,18 @@ window.QT_ART = (() => {
           if (side) { hp(4, -2, 2, 3, BONE[1]); hp(3, -3, 2, 2, BONE[2]); hp(1, -3, 2, 1, BONE[2]); hp(3, 5, 3, 2, K[2]); hp(1, 6, 3, 2, K[1]); }
           else { hp(1, -2, 2, 3, BONE[2]); hp(0, -4, 2, 2, BONE[3]); hp(7, -2, 2, 3, BONE[1]); hp(8, -4, 2, 2, BONE[2]); hp(-2, 5, 2, 2, K[2]); hp(-3, 6, 1, 2, K[1]); hp(10, 5, 2, 2, K[1]); hp(12, 6, 1, 2, K[1]); }
         }
+        if (sp.dog) { // floppy ears, a muzzle, and a cap on backwards
+          const F = ['#8a5230', '#c98838', '#edb650', '#ffe09a'], C = tones('#2fa39a');
+          hp(1, -1, 8, 2, C[2]); hp(0, 1, 10, 2, C[2]); hp(1, -1, 4, 1, C[3]); hp(9, 0, 1, 3, C[1]); if (dir === 3) hp(2, 3, 6, 1, C[0]); if (side) hp(-3, 2, 4, 1, C[1]);
+          if (side) { hp(2, 3, 3, 7, F[1]); hp(2, 3, 1, 6, F[2]); hp(3, 9, 2, 1, F[0]); hp(8, 6, 5, 3, F[3]); hp(8, 8, 5, 1, F[2]); hp(12, 6, 1, 1, '#241c30'); hp(9, 9, 3, 1, '#8a4a38'); }
+          else { hp(-2, 3, 3, 7, F[1]); hp(-2, 3, 1, 6, F[2]); hp(9, 3, 3, 7, F[0]); hp(9, 3, 2, 6, F[1]); if (!dir) { hp(3, 6, 4, 4, F[3]); hp(4, 6, 2, 1, '#241c30'); hp(4, 9, 2, 1, '#8a4a38'); } }
+        }
+        if (sp.eagle) { // a beak, and the striped cloth that goes with being a god
+          const N = ['#2f7fa8', '#ffd45a'], O = ['#b8541e', '#ffb23c'];
+          for (let j = 0; j < 9; j++) { const c = N[j & 1]; if (side) hp(0, j, 4, 1, c); else { hp(-2, j + 1, 2, 1, c); hp(10, j + 1, 2, 1, c); if (dir === 3) hp(0, j, 10, 1, c); } }
+          hp(1, -1, 8, 2, N[1]); hp(4, -2, 2, 1, '#c2303a');
+          if (side) { hp(9, 5, 3, 2, O[1]); hp(11, 7, 1, 2, O[0]); hp(7, 5, 1, 2, '#ff8a2c'); } else if (!dir) { hp(4, 6, 2, 2, O[1]); hp(4, 8, 2, 1, O[0]); }
+        }
         if (sp.hunch && dir === 3) { hp(2, 8, 6, 1, K[1]); hp(1, 9, 8, 1, T[1]); hp(1, 7, 1, 1, K[1]); hp(8, 7, 1, 1, K[1]); } // where the neck would be, if he stood up
         if (sp.parasol && dir === 3) canopy(ox + 6, hy + 3, 10.5, 8.6);
       },
@@ -3920,13 +3932,13 @@ window.QT_ART = (() => {
    * The dark, over everything, with a hole in it for each light: [x, y, radius, colour] in the pixels of the view. The first is what you carry. Colour may be left out; what you carry is warm.
    * Which maps are dark, who can see in it and how far a light goes is for engine.js to say.
    */
-  function darkness(ctx, lights, t, { VW, VH }) {
+  function darkness(ctx, lights, t, { VW, VH, deep = 1 }) {
     if (!pitch || pitch.width !== VW || pitch.height !== VH) pitch = cvs(VW, VH);
     const g = pitch.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, VW, VH); R(g, 0, 0, VW, VH, 'rgba(9,6,20,.955)'); g.globalCompositeOperation = 'destination-out';
     const on = lights.map(([x, y, q, col], i) => [Math.round(x), Math.round(y), Math.max(4, Math.round(q + (still ? 0 : Math.sin(t / 210 + i * 2.1) * 0.7 + Math.sin(t / 83 + i) * 0.5))), col || (i ? '' : '#9a6030')]).filter(([x, y, q]) => x > -q && y > -q && x < VW + q && y < VH + q);
     for (const [x, y, q] of on) g.drawImage(stamp(q), x - q, y - q);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter'; for (const [x, y, q, col] of on) if (col) ctx.drawImage(glow(q, col), x - q, y - q);
-    ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(pitch, 0, 0);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = deep; ctx.drawImage(pitch, 0, 0); ctx.globalAlpha = 1;
   }
 
   // ---------------------------------------------------------------- fights

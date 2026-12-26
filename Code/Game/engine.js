@@ -21,6 +21,7 @@
   }; })();
   const STATS = ['pro', 'con', 'int', 'wis', 'cha', 'ins'];
   const { art, buildArt, blitChar, lookFor, drawGround, buildings = () => [], drawOver, darkness = plainDark, drawFight, propAt, portrait, R, blob, hash, rngFrom } = window.QT_ART;
+  const relight = (window.QT_ART.kit || {}).settle || (() => {}); // the next picture is not a later moment of the last one, so the light does not creep from one hour to the other
   const { STAT, PROACTIVE, d, roll, netMode, adjustDC } = window.QT_RULES;
   const HEALTH = ['Normal', 'Minor Damage', 'Major Damage', 'Critical Damage', 'Incapacitated', 'Dead'];
   const TIERS = ['Enemy', 'Misaligned', 'Neutral', 'Aligned', 'Ally'];
@@ -288,7 +289,7 @@
         P.moving = false; P.x = P.tx; P.y = P.ty; S.x = P.x; S.y = P.y; S.dir = P.dir;
         const at2 = `${P.x},${P.y}`, wp = cur.warps && cur.warps[at2], tread = cur.tread && cur.tread[at2];
         sketch();
-        if (wp) warp(wp); else { announce(); if (tread) stepOn(W.uses[tread]); }
+        if (wp) warp(wp); else { announce(); const shown = !busy && premiere(true); if (shown) { busy = true; shown.then(() => { busy = false; }); } else if (tread) stepOn(W.uses[tread]); }
       }
     }
     if (!busy) stroll(dt);
@@ -552,26 +553,34 @@
     return { ms, end() { stop(); filmCard.hidden = true; $('#film-when').textContent = longAgo(spec.ago); } };
   }
   const seenFilms = () => Object.keys(SCENES).filter((id) => S.heard[`film:${id}`]);
-  /** If something happened here, and this character has not seen it, show it. */
-  function premiere() {
-    const id = Object.keys(SCENES).find((k) => SCENES[k].map === cur.id && !S.heard[`film:${k}`]);
+  /** If something happened here, and this character has not seen it, show it. Some have a place on the map that you have to come `near`: [x, y, how near]. */
+  function premiere(stepped) {
+    const id = Object.keys(SCENES).find((k) => { const s = SCENES[k]; return s.map === cur.id && !S.heard[`film:${k}`] && !!s.near === !!stepped && (!s.near || Math.hypot(P.x - s.near[0], P.y - s.near[1]) <= s.near[2]); });
     return id ? screening(id) : null;
   }
   /** The room as it was: `was` and `put` in the scene stand in for the map's own cells. The second set is the room after the damage. */
   function stageSet(spec) {
-    const m = maps[spec.map], plain = (ch) => { const { alt, ...c } = W.legend[ch]; return c.or && !art[c.g] ? { ...c, g: c.or } : c; };
-    const set = (swap, put) => ({ ...m, npcs: [], cells: m.rows.map((r, y) => [...r].map((ch, x) => plain(put[`${x},${y}`] || swap[ch] || ch))) });
+    // `set` is for something that did not happen in the room you walk into: another map, or one with `rows` of its own.
+    const own = spec.set, m = typeof own === 'string' ? maps[own] : own ? { id: 'film', npcs: [], ...own, w: own.rows[0].length, h: own.rows.length } : maps[spec.map];
+    const plain = (ch) => { const { alt, ...c } = W.legend[ch]; return c.or && !art[c.g] ? { ...c, g: c.or } : c; };
+    const set = (swap, put) => ({ ...m, npcs: [], plain, cells: m.rows.map((r, y) => [...r].map((ch, x) => plain(put[`${x},${y}`] || swap[ch] || ch))) });
     return { was: set(spec.was || {}, spec.put || {}), then: set({ ...spec.was, ...spec.then }, spec.put || {}) };
   }
+  /** Whoever in the cast is somebody from the world looks and sounds like them, but for what the scene says is different. */
+  function dressed(spec) {
+    for (const c of Object.values(spec.cast)) if (c.npc && !c.set) { const n = W.npcs.find((k) => k.id === c.npc); Object.assign(c, { set: true, name: c.name || n.name, voice: n.voice, look: { ...n.look, ...c.look } }); }
+    return spec.cast;
+  }
+  const firstToSpeak = (id) => dressed(SCENES[id])[SCENES[id].beats.find((b) => b.say).say.who];
   /** Play one. `again` is from the Codex, wherever you are. Whoever calls this has to be `busy` already. */
   function screening(id, again) {
     return new Promise((res) => {
       const spec = SCENES[id], was = { mode, advance, closer };
-      for (const c of Object.values(spec.cast)) if (c.npc && !c.set) { const n = W.npcs.find((k) => k.id === c.npc); Object.assign(c, { set: true, name: n.name, voice: n.voice, look: { ...n.look, ...c.look } }); }
+      dressed(spec);
       const end = () => {
         if (!film) return;
         if (film.card) film.card.end();
-        SND.hush(); film = null; mode = was.mode; advance = was.advance; closer = was.closer; filmBox.hidden = true; stage.classList.remove('filming'); $('#hud').hidden = false;
+        SND.hush(); film = null; relight(); mode = was.mode; advance = was.advance; closer = was.closer; filmBox.hidden = true; stage.classList.remove('filming'); $('#hud').hidden = false;
         S.heard[`film:${id}`] = 1; if (!again) save(); refreshHud(); announce(); res();
       };
       film = { id, spec, P: FILM.plan(spec), t: 0, beat: null, said: null, looks: {}, end, ...stageSet(spec) };
@@ -597,9 +606,9 @@
     for (const c of FILM.between(f.P, was, f.t)) if (c.fx) SND.fx(c.fx, c.v || 1, c.pitch || 1);
     const b = f.P.beats.find((k) => f.t >= k.from && f.t < k.to) || null;
     if (b !== f.beat) {
-      f.beat = b; const say = b && b.say, who = say && f.spec.cast[say.who];
+      f.beat = b; const say = b && b.say, who = say && say.who && f.spec.cast[say.who]; filmFace.hidden = !who; filmSay.classList.toggle('told', !!say && !who);
       filmSay.classList.toggle('on', !!say); f.said = null;
-      if (say) {
+      if (say && !who) { filmWho.textContent = ''; filmText.textContent = say.text; } else if (say) {
         const voice = VOICE.who(hash(who.name), who.look.size, who.voice), long = Math.min(VOICE.room(say.text), (b.to - b.from) * 0.75);
         filmWho.textContent = who.name; filmText.replaceChildren(say.text); f.face = [who.look, say.mood || 'calm']; f.said = { text: say.text, heard: SND.speak(say.text, voice, { room: long, mood: say.mood }), long };
         const g = filmFace.getContext('2d'); g.clearRect(0, 0, 48, 48); g.drawImage(portrait(...f.face), 0, 0);
@@ -612,15 +621,15 @@
   }
   function drawFilm(t) {
     if (film.card) return R(ctx, 0, 0, VW, VH, '#120d16');
-    const f = film, N = FILM.at(f.P, f.t), here2 = f.spec.map === cur.id;
+    const f = film, N = FILM.at(f.P, f.t), here2 = f.spec.map === cur.id && !f.spec.set;
     const top = $('#film-top').getBoundingClientRect().height / SC, low = $('#film-low').getBoundingClientRect().height / SC;
-    if (N.today && here2) drawWorld(t); else {
-      const m = N.today ? maps[f.spec.map] : f.was, W0 = m.w * TS, H0 = m.h * TS, zoom = reduced ? 1 : N.cam.zoom, room = VH - top - low;
+    if (N.today && here2) { if (!f.home) { f.home = true; relight(); } drawWorld(t); } else {
+      const m = N.today ? maps[f.spec.map] : f.was, swapped = N.cells.length ? Object.fromEntries(N.cells.map((c) => [c.cell.join(), m.plain && m.plain(c.as)])) : null, W0 = m.w * TS, H0 = m.h * TS, zoom = reduced ? 1 : N.cam.zoom, room = VH - top - low;
       const keep = (v, all, see) => (all <= see ? (all - see) / 2 : Math.max(0, Math.min(all - see, v))), jolt = reduced ? 0 : N.shake;
       const midX = N.cam.x * TS + 8, midY = N.cam.y * TS + 8, wide = VW / zoom, tall = room / zoom;
       const cx = Math.round((zoom > 1 ? midX - wide / 2 : keep(midX - wide / 2, W0, wide)) + Math.sin(f.t * 71) * jolt), cy = Math.round((zoom > 1 ? midY - tall / 2 : keep(midY - tall / 2, H0, tall)) - top / zoom + Math.cos(f.t * 83) * jolt);
       const VW2 = Math.ceil(wide), VH2 = Math.ceil(VH / zoom), x0 = Math.max(0, Math.floor(cx / TS) - 3), x1 = Math.min(m.w - 1, Math.floor((cx + VW2) / TS) + 3), y0 = Math.max(0, Math.floor(cy / TS)), y1 = Math.min(m.h - 1, Math.floor((cy + VH2) / TS) + 5);
-      const at2 = (x, y) => (y < 0 || y >= m.h || x < 0 || x >= m.w ? null : N.today ? now(m.cells[y][x]) : (N.wreck && Math.hypot(x - N.wreck.x, y - N.wreck.y) < N.wreck.far ? f.then : f.was).cells[y][x]);
+      const at2 = (x, y) => (y < 0 || y >= m.h || x < 0 || x >= m.w ? null : N.today ? now(m.cells[y][x]) : (swapped && swapped[`${x},${y}`]) || (N.wreck && Math.hypot(x - N.wreck.x, y - N.wreck.y) < N.wreck.far ? f.then : f.was).cells[y][x]);
       const things = []; R(ctx, 0, 0, VW, VH, '#120d16');
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         const c = at2(x, y); drawGround(ctx, c, x, y, x * TS - cx, y * TS - cy, t, (i, j) => at2(x + i, y + j));
@@ -629,18 +638,29 @@
       for (const b of buildings(m)) things.push({ y: b.y, draw: () => b.draw(ctx, cx, cy) });
       if (N.today) { for (const n of m.npcs) if (here(n)) things.push({ y: n.y * TS + 14, draw: () => figure(n, n.x * TS - cx, n.y * TS - cy) }); } else {
         for (const p of N.people) {
-          const c = f.spec.cast[p.id], key = p.id + JSON.stringify(p.look), look = f.looks[key] || (f.looks[key] = { ...c.look, ...p.look }), px = Math.round(p.x * TS) - cx, py = Math.round(p.y * TS) - cy, up = Math.round(p.up);
-          things.push({ y: p.y * TS + 14 + (p.look && p.look.lie ? 6 : 0), draw: () => { if (up > 6) { ctx.globalAlpha = 0.35; blob(ctx, px + 8, py + 15, 6, 2.4, () => '#120d16'); ctx.globalAlpha = 1; } blitChar(ctx, look, p.dir, p.f, px, py - up); } });
+          const c = f.spec.cast[p.id], art2 = (p.look && p.look.art) || c.art, pale = p.look && p.look.pale != null ? p.look.pale : c.pale;
+          if (art2) { // a picture, not a person. It is drawn facing left, unless `faces` says that it faces right
+            const px = Math.round(p.x * TS) - cx, py = Math.round(p.y * TS) - cy - Math.round(p.up) - (p.f ? 1 : 0), turned = (p.dir === 1) !== (c.faces === 1);
+            things.push({ y: p.y * TS + (c.flat ? -1 : 15), draw: () => { const a = propAt(art2, 2, 2, t) || unpainted(), w = a.width, hh = a.height; ctx.save(); if (pale != null) ctx.globalAlpha = pale; ctx.translate(px + 8, py + 16 - (p.turn ? hh / 2 : 0)); if (p.turn) ctx.rotate((p.turn * Math.PI) / 180); if (turned && !c.straight) ctx.scale(-1, 1); ctx.drawImage(a, -Math.round(w / 2), p.turn ? -Math.round(hh / 2) : -hh); ctx.restore(); } });
+            continue;
+          }
+          const key = p.id + JSON.stringify(p.look), look = f.looks[key] || (f.looks[key] = { ...c.look, ...p.look }), px = Math.round(p.x * TS) - cx, py = Math.round(p.y * TS) - cy, up = Math.round(p.up);
+          things.push({ y: p.y * TS + 14 + (p.look && p.look.lie ? 6 : 0), draw: () => { if (up > 6) { ctx.globalAlpha = 0.35; blob(ctx, px + 8, py + 15, 6, 2.4, () => '#120d16'); ctx.globalAlpha = 1; } if (pale != null) ctx.globalAlpha = pale; if (p.turn) { ctx.save(); ctx.translate(px + 8, py + 4 - up); ctx.rotate((p.turn * Math.PI) / 180); blitChar(ctx, look, p.dir, p.f, -8, -4, c.scale || 1); ctx.restore(); } else { const wet = p.look && p.look.sunk; if (wet) { ctx.save(); ctx.beginPath(); ctx.rect(px - 20, py - 40, 60, 54); ctx.clip(); } blitChar(ctx, look, p.dir, p.f, c.scale ? px - Math.round((c.scale - 1) * 8) : px, py - up - (c.scale ? Math.round((c.scale - 1) * 13) : 0) + (wet || 0), c.scale || 1); if (wet) ctx.restore(); } ctx.globalAlpha = 1; } });
         }
+        for (const k of N.tricks) if (k.pool) things.push({ y: -1, draw: () => { ctx.globalAlpha = 0.85; for (const [q, c] of [[1, k.ink || '#7a1420'], [0.6, k.shine || '#a82030']]) blob(ctx, k.pool[0] * TS + 8 - cx, k.pool[1] * TS + 10 - cy, 13 * k.u * q + 0.5, 6 * k.u * q + 0.5, () => c); ctx.globalAlpha = 1; } });
         for (const k of N.tricks) if (k.rise) { const a = art[k.rise], [x, y] = k.on, n = Math.round(a.height * (1 - (1 - k.u) ** 3)); things.push({ y: y * TS + 15, draw: () => { if (n > 0) ctx.drawImage(a, 0, 0, a.width, n, x * TS - cx - (a.width - 16) / 2, y * TS - cy + 16 - n, a.width, n); } }); }
       }
       things.sort((a, b) => a.y - b.y); for (const th of things) th.draw();
-      if (!N.today) FILM.tricks(ctx, N, { px: (x) => x * TS - cx, py: (y) => y * TS - cy, VW: VW2, VH: VH2, still: reduced });
+      const see = { px: (x) => x * TS - cx, py: (y) => y * TS - cy, VW: VW2, VH: VH2, still: reduced };
+      if (!N.today) FILM.tricks(ctx, N, see);
+      relight(); // it is that hour already, and has not just turned into it
       drawOver(ctx, m, t, { cx, cy, VW: VW2, VH: VH2, x0, x1, y0, y1, now, props: [], night: f.spec.hour > 19 || f.spec.hour < 6, hour: f.spec.hour, weather: null, home: [], day: 0, covered: true });
+      if (N.dark > 0.01 && !N.today) darkness(ctx, N.lights.map((l) => [l.light[0] * TS + 8 - cx, l.light[1] * TS + 4 - cy, (l.size || 60) * Math.min(1, l.t / 0.25), l.colour || '#9a6030']), reduced ? 0 : t, { VW: VW2, VH: VH2, deep: Math.min(1, N.dark) });
+      if (!N.today) FILM.tricks(ctx, N, see, true);
       if (zoom > 1) ctx.drawImage(cv, 0, 0, VW2, VH2, 0, 0, VW2 * zoom, VH2 * zoom);
       placeTags(cx, cy); placeSays(cx, cy);
     }
-    const thick = N.today ? 1 - (f.t - f.P.now) / 1.3 : (N.tricks.find((k) => k.smoke) || { u: 0 }).u; FILM.smoke(ctx, Math.max(0, thick), f.t, { VW, VH, still: reduced, from: [VW / 2, VH / 2] });
+    const thick = N.today ? 1 - (f.t - f.P.now) / 1.3 : (N.tricks.find((k) => k.smoke) || { u: 0 }).u; FILM.smoke(ctx, Math.max(0, thick), f.t, { VW, VH, still: reduced, from: [VW / 2, VH / 2], haze: f.spec.haze });
     const dark = Math.max(0, 1 - f.t / FILM.IN, here2 ? 0 : 1 - (f.P.dur - f.t) / FILM.OUT); if (dark > 0) { ctx.globalAlpha = Math.min(1, dark); R(ctx, 0, 0, VW, VH, '#120d16'); ctx.globalAlpha = 1; }
     filmBox.classList.toggle('open', N.today && here2);
   }
@@ -2072,7 +2092,7 @@
         ...(CODEX.party ? [h('h3', { class: 'part' }, emblem('folk'), 'The party'),
           h('div', { class: 'five' }, ['iter', 'pudge', 'bob', 'lark', 'alistrassa'].map((id) => W.npcs.find((n) => n.id === id)).map((n) => h('div', {}, bust(n.look), h('span', { text: n.name })))),
           h('p', { text: CODEX.party })] : []),
-        ...(seenFilms().length ? [h('h3', { class: 'part' }, emblem('story'), 'Scenes that you\'ve seen'), h('div', { class: 'entries' }, seenFilms().map((id) => h('div', { class: 'entry' }, bust(SCENES[id].cast[SCENES[id].beats.find((b) => b.say).say.who].look || W.npcs.find((n) => n.id === SCENES[id].cast[SCENES[id].beats.find((b) => b.say).say.who].npc).look),
+        ...(seenFilms().length ? [h('h3', { class: 'part' }, emblem('story'), 'Scenes that you\'ve seen'), h('div', { class: 'entries' }, seenFilms().map((id) => h('div', { class: 'entry' }, bust(firstToSpeak(id).look),
           h('div', {}, h('h4', { text: SCENES[id].name }), h('p', { class: 'when', text: SCENES[id].place }), h('button', { type: 'button', text: 'Watch again', 'aria-label': `Watch ${SCENES[id].name} again`, onclick: () => done({ film: id }) })))))] : []),
         ...list('The story so far', 'story', CODEX.sessions, 'd20'), ...list('Places', 'place', CODEX.places, 'house'), ...list('People', 'folk', CODEX.people, 'person'),
       ];
@@ -3297,7 +3317,7 @@
     state: () => S, mode: () => mode, busy: () => busy, rules: window.QT_RULES,
     pos: () => ({ map: cur && cur.id, x: P.x, y: P.y, dir: P.dir, moving: P.moving }),
     go: (mapId, x, y, dir = 0) => { placePlayer(mapId, x, y, dir); save(); },
-    footing,
+    footing, warp,
     sound: SND, chart: CHART, ink, pencil, people: () => cur.npcs.filter(here), bag: () => ring, film: () => film, play: (id) => { busy = true; return screening(id, true).finally(() => { busy = false; }); }, bout: () => match, feast: () => feast, folks,
   };
   const hot = window.claude && window.claude.hot;

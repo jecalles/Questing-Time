@@ -22,7 +22,7 @@ const { QT_WORLD: W, QT_FILM: F, QT_SCENES: SCENES, QT_SCORE: SC } = box.window,
 let bad = 0, id = '';
 const no = (...a) => { bad++; console.log(`  ${id}: ${a.join(' ')}`); };
 const plain = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').toLowerCase();
-const DOES = ['go', 'face', 'look', 'lift', 'exit', 'throw', 'puff', 'rune', 'rise', 'wreck', 'cam', 'shake', 'flash', 'smoke', 'fx', 'music', 'now'];
+const DOES = ['go', 'face', 'look', 'lift', 'exit', 'throw', 'puff', 'rune', 'rise', 'wreck', 'enter', 'turn', 'shot', 'burst', 'cell', 'beam', 'dark', 'light', 'pool', 'cam', 'shake', 'flash', 'smoke', 'fx', 'music', 'now'];
 const FASTEST = 21; // letters a second. Subtitles in films go up to about this
 const maps = new Set();
 // The recordings were written down by a machine, so only the letters count.
@@ -32,22 +32,25 @@ const tape = (n) => tapes[n] || (tapes[n] = letters(readFileSync(join(TAPES, `${
 for (const [k, spec] of Object.entries(SCENES)) {
   id = k; const m = W.maps[spec.map], P = F.plan(spec);
   if (!m) { no('there is no map', spec.map); continue; }
-  if (maps.has(spec.map)) no('has the same map as another scene, and only one of them would play'); maps.add(spec.map);
+  const door = spec.map + (spec.near || ''); if (maps.has(door)) no('begins in the same place as another scene'); maps.add(door);
+  const room = typeof spec.set === 'string' ? W.maps[spec.set] : spec.set || m; if (!room) { no('there is no map', spec.set); continue; }
+  if (room.rows.some((r) => [...r].length !== [...room.rows[0]].length)) no('its rows are not all as long as each other');
   for (const f of ['name', 'place', 'music', 'amb', 'intro', 'ago', 'hour']) if (!spec[f]) no('has no', f);
   if (!SC.tunes[spec.music]) no('no tune called', spec.music); if (!SC.places[spec.amb]) no('no background called', spec.amb);
   if (!spec.src || !existsSync(join(vault, spec.src))) no('its source is not in the vault:', spec.src);
   if ((spec.intro || '').length > 170) no('has an introduction too long for a phone:', spec.intro.length);
+  if (spec.haze && !F.CLOUD[spec.haze]) no('no cloud of', spec.haze);
   if (P.dur > F.MOST) no(`lasts ${P.dur.toFixed(1)} seconds`);
-  if (P.now === P.dur) no('never comes back to today'); else if (P.dur - P.now < 1.3) no('ends before the smoke has cleared');
+  if (spec.set) { if (P.now !== P.dur) no('has a set of its own, so it cannot turn into today'); } else if (P.now === P.dur) no('never comes back to today'); else if (P.dur - P.now < 1.3) no('ends before the smoke has cleared');
   if (/ember/i.test(JSON.stringify(spec))) no('has Ember in it');
 
   // who is in it
-  for (const [who, c] of Object.entries(spec.cast)) { const n = c.npc && W.npcs.find((q) => q.id === c.npc); if (c.npc && !n) no('nobody in the game is called', c.npc); if (!c.npc && !c.look) no(who, 'does not look like anything'); }
+  for (const [who, c] of Object.entries(spec.cast)) { const n = c.npc && W.npcs.find((q) => q.id === c.npc); if (c.npc && !n) no('nobody in the game is called', c.npc); if (c.art && !art.includes(`'${c.art}'`)) no('no picture called', c.art); if (!c.npc && !c.look && !c.art) no(who, 'does not look like anything'); }
   for (const b of spec.beats) {
     if (!b.say && !b.for) no('a beat with no line and no length');
     if (b.say) {
       const { who, text, exact, part, heard } = b.say, long = b.for || F.hold(text), c = spec.cast[who];
-      if (!c) no('a line for somebody who is not there:', who); else if (!c.npc && !c.name) no(who, 'speaks, and has no name');
+      if (!who) { if (exact || heard) no('a caption that somebody is meant to have said:', text); } else if (!c) no('a line for somebody who is not there:', who); else if (!c.npc && !c.name) no(who, 'speaks, and has no name');
       if (text.length / (long - 0.3) > FASTEST) no(`only ${long} seconds for "${text}"`);
       if (text.length > 74) no('too long for two lines on a phone:', text);
       if (exact) { const f = join(vault, exact); if (!existsSync(f)) no('no such log:', exact); else if (!plain(readFileSync(f, 'utf8')).includes(plain(part || text).replace(/[.,!?]$/, ''))) no('that is not in', exact + ':', part || text); }
@@ -57,21 +60,24 @@ for (const [k, spec] of Object.entries(SCENES)) {
     for (const c of b.do || []) {
       const does = DOES.filter((d) => c[d] !== undefined); if (does.length !== 1) no('one thing has to happen in each part, and not', does.length, JSON.stringify(c));
       if ((c.at || 0) >= (b.for || F.hold(b.say.text)) + 0.001) no('something happens after its beat is over:', JSON.stringify(c));
-      for (const who of [c.go, c.face, c.look, c.exit, c.lift]) if (who && !spec.cast[who]) no('nobody is called', who);
+      for (const who of [c.go, c.face, c.look, c.exit, c.lift, c.enter, c.turn, typeof c.light === 'string' ? c.light : null]) if (who && !spec.cast[who]) no('nobody is called', who);
       if (c.fx && !SC.fx[c.fx]) no('no sound called', c.fx); if (c.music && !SC.tunes[c.music]) no('no tune called', c.music);
-      if (c.throw && !F.SMALL[c.throw]) no('nothing to throw called', c.throw); if (c.puff && !F.CLOUD[c.puff]) no('no cloud of', c.puff);
+      if (c.throw && !F.SMALL[c.throw]) no('nothing to throw called', c.throw); if (c.puff && !F.CLOUD[c.puff]) no('no cloud of', c.puff); if (c.burst && !F.BITS[c.burst]) no('no bits of', c.burst); if (c.beam && c.ink && !F.LIGHT[c.ink]) no('no light called', c.ink); if (c.cell && !W.legend[c.as]) no('no cell like', c.as);
+      if (c.till && !spec.beats.some((q) => q.mark === c.till)) no('goes on until a beat that is not there:', c.till);
       if (c.rise && !art.includes(`'${c.rise}'`)) no('no picture called', c.rise);
     }
   }
 
   // where everybody is, ten times a second
-  const w = m.rows[0].length, put = spec.put || {}, swap = { ...spec.was };
-  const ground = (x, y) => { const ch = m.rows[y] && m.rows[y][x]; return ch === undefined ? null : W.legend[put[`${x},${y}`] || swap[ch] || ch]; };
-  const inside = (p) => p.x >= 0 && p.y >= 1 && p.x <= w - 1 && p.y <= m.rows.length - 1, told = new Set();
+  const w = [...room.rows[0]].length, put = spec.put || {}, swap = { ...spec.was };
+  const ground = (x, y) => { const ch = room.rows[y] && [...room.rows[y]][x], as = turned[`${x},${y}`]; return ch === undefined ? null : W.legend[as || put[`${x},${y}`] || swap[ch] || ch]; };
+  let turned = {};
+  const inside = (p) => p.x >= 0 && p.y >= 1 && p.x <= w - 1 && p.y <= room.rows.length - 1, told = new Set();
   let before = null;
   for (let t = 0; t <= P.dur; t += 0.1) {
-    const N = F.at(P, t);
+    const N = F.at(P, t); turned = Object.fromEntries(N.cells.map((q) => [q.cell.join(), q.as]));
     for (const p of N.people) {
+      if (spec.cast[p.id].art || (p.look && p.look.sunk)) continue;
       if (![p.x, p.y, p.up].every(Number.isFinite)) no(p.id, 'is nowhere at', t.toFixed(1));
       if (!inside(p) && !told.has(p.id)) { told.add(p.id); no(p.id, `is outside the room at ${t.toFixed(1)}: ${p.x.toFixed(1)}, ${p.y.toFixed(1)}`); }
       const c = ground(Math.round(p.x), Math.round(p.y)), key = p.id + Math.round(p.x) + Math.round(p.y);

@@ -352,6 +352,16 @@ A dark screen comes first, like the one for travelling. It says how long ago thi
 (`ago`, in days, counted back from the morning that the game begins, so it goes on growing
 as you play), and what was going on (`intro`), while the sky runs back to that day.
 
+A scene can also have:
+
+- `near: [x, y, how near]`, if it happened at one spot on a big map. It plays when you walk up to that spot.
+- `set`, if it didn't happen in the room you walk into. That's the name of another map, or a set of
+  `rows` for a place that isn't on any map now, such as the bridge before it broke.
+- `hour` and `moon`, which light it. A scene at night has the lamps lit, whatever time you walk in.
+  `dark` is for a place with no light at all, and `haze` is the colour of the smoke at the end.
+
+When you write one:
+
 - Half a minute is about right. Some play better with more, and `check-film.mjs` allows a minute.
 - The introduction is for somebody who wasn't there: who these people are, and what they want.
 - The players have agreed to have their words tightened for these, and only for these.
@@ -362,6 +372,7 @@ as you play), and what was going on (`intro`), while the sky runs back to that d
 - Nothing that the table has left open is settled, and Ember stays out.
 - A close-up (`zoom: 2`) shows three rows of cells on a phone held sideways, so put `cam`
   on whoever is talking.
+- A line with no `who` is a caption. Use one to say that time has gone by.
 
 `__qt.play('barley')` in the console plays one. `__qt.film().wait = 0` ends the introduction, and
 then `__qt.film().t = 12` goes to the twelfth second.
