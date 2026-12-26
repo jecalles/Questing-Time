@@ -13,7 +13,14 @@
  * instead of one `comp`, `sections`, each with its own band and drums.
  * `band` is players who join in only `when` something is so. They play all the way
  * through, on top of the rest, and `who` says who they are in the Sound tab.
+ * `then` is the sections that follow the first. Each is the first one again, with whatever it
+ * changes: new `chords` and notes make a new section, `lead: { with }` gives the old notes to
+ * somebody else, `from` and `bars` take only some of its bars, and `level` evens the section out
+ * against the first. `also` is more lines on top;
+ * one with no notes doubles the lead, `up` so many semitones. Without counting its `rest`, a
+ * tune lasts a minute or more, and tools/check-sound.mjs checks that.
  * `rest` is how many steps of quiet follow before the tune comes round again.
+ * A tune goes on from where it stopped if you're soon back, unless it says `top`, and `sudden` is for fights.
  */
 window.QT_SCORE = (() => {
   // How a note sounds: attack, decay, sustain level, release.
@@ -35,6 +42,12 @@ window.QT_SCORE = (() => {
     A5 - - G5 F5 - | G#5 - - G5 F5 - | E5 - G5 - E5 - | C#5 - E5 - A5 - |
     F5 - E5 F5 A5 - | G5 - F5 - D5 - | C5 - - - E5 G5 | C5 - - - - .`;
   const cityChords = 'C C F G C Am D7 G F Fm C A7 Dm G7 C C';
+
+  // A slow line under the waltz, for when it comes back.
+  const cityUnder = `G4 - - - - - | E4 - - - - - | F4 - - - A4 - | B4 - - - - . |
+    C5 - - - - - | A4 - - - - - | C5 - - - - - | B4 - - - - . |
+    C5 - - - - - | C5 - - - G#4 - | G4 - - - - - | G4 - - - - - |
+    F4 - - - A4 - | B4 - - - F4 - | E4 - - - - - | E4 - - - - .`;
 
   // What others play along to the city's waltz: the Five Families in the city, and the neighbours at the Feast Week table.
   const joinIn = {
@@ -77,7 +90,7 @@ window.QT_SCORE = (() => {
   const down = (s) => s.replace(/\d/g, (n) => n - 1);
 
   const tunes = {
-    title: { level: 0.8, name: 'Questing Time!', src: 'Questing_Time_Theme.mid', per: 8, speed: 5.53, rest: 32,
+    title: { top: true, level: 0.8, name: 'Questing Time!', src: 'Questing_Time_Theme.mid', per: 8, speed: 5.53, rest: 32,
       chords: `G Dsus4 Am7 C G Dsus4 Am7 C G Dsus4 Am7 C G Dsus4 Am7 C G Dsus4 Am7 C
         G Dsus4 Am7 C G Dsus4 Am7 C G Dsus4 Am7 C G Dsus4 Am7 C
         Bb Ab Eb Cm Bb Ab Eb Cm Bb Ab Eb Cm G D Am C G D Am C
@@ -115,38 +128,99 @@ window.QT_SCORE = (() => {
           C5 - - - - - | . . . . . . | G4 - - - - - | . . . . . . |
           D5 - - - - - | . . . . . . | C5 - - - - - | G4 - - - - .` },
         { who: 'the Millbanks\' piano', when: (S) => S.flags['met:winnie'] || S.flags['met:mrsm'], with: 'piano', v: 0.24, notes: joinIn.piano },
+      ],
+      then: [
+        // The side streets: the same town, with fewer people about.
+        { level: 0.56, chords: 'Am Em F C Am Em D7 G F G Em Am Dm F G7 G7', comp: 'climb', compV: 0.24,
+          lead: { with: 'flute', v: 0.4, notes: `C6 - - B5 A5 - | G5 - - E5 - - | A5 - - G5 F5 - | E5 - - - - . |
+            C6 - - B5 A5 - | B5 - - G5 - - | A5 - F#5 - A5 - | D5 - - - - . |
+            . . F5 A5 C6 - | . . G5 B5 D6 - | B5 - G5 - E5 - | C6 - - A5 - - |
+            F5 - A5 - D5 - | C5 - F5 - A5 - | G5 - - F5 - D5 | B4 - D5 - G5 .` },
+          band: [`A3 - E4 - C5 - | B3 - E4 - G4 - | A3 - C4 - F4 - | G3 - C4 - E4 - |
+            A3 - E4 - C5 - | B3 - E4 - G4 - | A3 - D4 - F#4 - | G3 - B3 - D4 - |
+            A3 - C4 - F4 - | B3 - D4 - G4 - | B3 - E4 - G4 - | A3 - C4 - E4 - |
+            A3 - D4 - F4 - | A3 - C4 - F4 - | B3 - D4 - F4 - | B3 - F4 - G4 .`, null, null, null,
+          `. . C5 E5 . . | . . B4 E5 . . | . . A4 C5 . . | . . G4 C5 E5 . | . . C5 E5 . . | . . B4 E5 . . | . . A4 F#4 . . | . . G4 B4 D5 . |
+            . . A4 - . . | . . B4 - . . | . . B4 - . . | . . C5 - . . | . . A4 - . . | . . A4 - . . | . B4 D5 F5 . . | G5 F5 D5 B4 G4 .`] },
+        { level: 0.8, drums: 'waltz', also: [{ with: 'flute', v: 0.26, notes: cityUnder }, { with: 'lute', v: 0.24, up: -12 }] },
       ] },
     tavern: { level: 0.55, name: 'The Drum, Battered', per: 6, speed: 5.4, rest: 36, chords: 'D D C D D G A D G D C G D C A7 D', comp: 'jig', compWith: 'pluck', compV: 0.32, drums: 'jig',
       lead: { with: 'flute', v: 0.45, notes: `D5 F#5 A5 A5 F#5 D5 | E5 F#5 E5 D5 - A4 | C5 E5 G5 G5 E5 C5 | D5 - E5 F#5 - - |
         A5 - F#5 D5 F#5 A5 | B5 - A5 G5 - E5 | C#5 E5 A5 G5 F#5 E5 | D5 - D5 D5 - . |
         B4 D5 G5 G5 F#5 G5 | A5 F#5 D5 D5 - E5 | E5 G5 E5 C5 D5 E5 | D5 - B4 G4 - - |
-        D5 F#5 A5 A5 B5 A5 | G5 E5 C5 C5 D5 E5 | F#5 E5 C#5 A4 B4 C#5 | D5 - - D5 - .` } },
+        D5 F#5 A5 A5 B5 A5 | G5 E5 C5 C5 D5 E5 | F#5 E5 C#5 A4 B4 C#5 | D5 - - D5 - .` },
+      then: [
+        { level: 1.55, chords: 'G G D D Em Em A A7 G D Em Bm G A7 D D', compWith: 'lute',
+          lead: { with: 'reed', v: 0.36, notes: `B5 A5 B5 G5 - D5 | G5 A5 B5 D6 - B5 | A5 F#5 A5 D5 - F#5 | A5 - F#5 D5 - - |
+            G5 F#5 G5 E5 - B4 | E5 F#5 G5 B5 - G5 | A5 E5 C#5 A4 C#5 E5 | G5 - F#5 E5 - . |
+            B5 A5 B5 G5 - D5 | A5 F#5 D5 A4 D5 F#5 | G5 - B5 E5 - G5 | F#5 - D5 B4 - - |
+            B4 D5 G5 B5 A5 G5 | A5 G5 E5 C#5 E5 G5 | F#5 D5 F#5 A5 - F#5 | D5 - D5 D5 - .` } },
+        // Everybody has a drink, and somebody has a feeling.
+        { level: 1.15, chords: 'Bm Bm A A G G F#7 F#7 Bm A G D Em G A7 A7', comp: 'roll', compV: 0.22, drums: null,
+          lead: { with: 'whistle', v: 0.3, notes: `F#5 - B5 B5 - A5 | F#5 - D5 B4 - - | E5 - A5 A5 - G5 | E5 - C#5 A4 - - |
+            D5 - G5 G5 - F#5 | D5 - B4 G4 - - | A#4 C#5 F#5 E5 C#5 A#4 | C#5 - - F#4 - . |
+            B4 D5 F#5 B5 - F#5 | A4 C#5 E5 A5 - E5 | G4 B4 D5 G5 - D5 | F#5 - A5 D5 - - |
+            E5 F#5 G5 B5 - G5 | D5 G5 B5 A5 - G5 | E5 - G5 C#5 - E5 | A5 - - A4 B4 C#5` } },
+        { compWith: 'lute', also: [{ with: 'lute', v: 0.4, up: -12 }] },
+      ] },
     shire: { level: 0.7, name: 'One Crop, Every Field', per: 8, speed: 3.0, rest: 64, chords: 'G D Em C G C D D Em Bm C G C G D7 G', comp: 'arp', compWith: 'pluck', compV: 0.24,
       lead: { with: 'flute', v: 0.42, notes: `B4 - D5 - G5 - - - | F#5 - E5 D5 A4 - - - | G4 - B4 - E5 - D5 - | C5 - E5 - D5 C5 - - |
         B4 - D5 - G5 - A5 - | G5 - E5 - C5 - - - | D5 - F#5 - A5 - G5 F#5 | A5 - - - - - . . |
         B5 - A5 G5 E5 - - - | D5 - F#5 - B4 - - - | E5 - G5 - C5 - E5 - | D5 - - - B4 - - - |
-        E5 - D5 C5 G4 - - - | B4 - D5 - G5 - - - | F#5 - E5 - A4 - C5 - | B4 - - - G4 - . .` } },
+        E5 - D5 C5 G4 - - - | B4 - D5 - G5 - - - | F#5 - E5 - A4 - C5 - | B4 - - - G4 - . .` },
+      then: [
+        { level: 1.15, chords: 'C G Am Em C G Am D7', comp: 'pad', compWith: 'pad', compV: 0.24,
+          lead: { with: 'whistle', v: 0.28, notes: `E5 - G5 - C6 - - - | B5 - G5 - D5 - - - | C5 - E5 - A5 - G5 - | G5 - - - E5 - . . |
+            E5 - G5 - C6 - B5 A5 | B5 - D6 - G5 - - - | A5 - G5 E5 C5 - E5 - | F#5 - - - D5 - . .` } },
+        { from: 8, compWith: 'lute', compV: 0.2, also: [{ with: 'bell', v: 0.2, notes: `G4 - - - B4 - - - | F#4 - - - D5 - - - | E4 - - - G4 - - - | B4 - - - D5 - - - |
+          G4 - - - E4 - - - | G4 - - - B4 - - - | A4 - - - F#4 - - - | G4 - - - - - . .` }] },
+      ] },
     mist: { level: 1.1, name: 'Shiny a While Now', per: 8, speed: 2.1, rest: 48, chords: 'F G Em F F G Am Am Dm Em F G F Em F F', comp: 'pad', compWith: 'pad', compV: 0.3,
       lead: { with: 'bell', v: 0.32, notes: `. . C5 - - - E5 - | D5 - - - B4 - - - | . . B4 - - - G4 - | A4 - - - - - - - |
         . . C5 - - - F5 - | E5 - D5 - B4 - - - | C5 - - - E5 - A4 - | - - - - - - . . |
         . . F5 - - - E5 - | D5 - - - B4 - - - | . . A4 - C5 - E5 - | D5 - - - - - - - |
-        C5 - - - A4 - - - | B4 - - - G4 - - - | A4 - - - - - C5 - | F5 - - - - - . .` } },
+        C5 - - - A4 - - - | B4 - - - G4 - - - | A4 - - - - - C5 - | F5 - - - - - . .` },
+      then: [
+        { chords: 'Dm Am F G Dm Em F F', comp: 'arp', compWith: 'pluck', compV: 0.15,
+          lead: { with: 'whistle', v: 0.2, notes: `. . A5 - - - F5 - | E5 - - - C5 - - - | . . A4 - C5 - F5 - | D5 - - - - - - - |
+            . . A5 - - - G5 F5 | G5 - - - E5 - B4 - | C5 - A4 - - - C5 - | A4 - - - - - . .` } },
+      ] },
     edge: { level: 0.7, name: 'Where the Farms Give Out', per: 6, speed: 2.7, rest: 72, chords: 'Am G F E Am C G Am F C Dm E Am G F Am', comp: 'roll', compWith: 'pluck', compV: 0.22,
       lead: { with: 'flute', v: 0.4, notes: `A4 - C5 - E5 - | D5 - - - B4 - | C5 - A4 - F4 - | G#4 - - - - . |
         A4 - C5 - E5 - | G5 - - - E5 - | D5 - B4 - G4 - | A4 - - - - . |
         F5 - E5 - C5 - | E5 - - - G4 - | F4 - A4 - D5 - | B4 - G#4 - E4 - |
-        A4 - C5 - E5 - | D5 - G5 - D5 - | C5 - A4 - C5 - | A4 - - - - .` } },
+        A4 - C5 - E5 - | D5 - G5 - D5 - | C5 - A4 - C5 - | A4 - - - - .` },
+      then: [
+        // You can see a long way from here.
+        { level: 1.2, chords: 'F C G Am F C E E', comp: 'hold', compWith: 'pad', compV: 0.24,
+          lead: { with: 'whistle', v: 0.28, notes: `A5 - - - F5 - | G5 - - - E5 - | D5 - G5 - B5 - | A5 - - - E5 . |
+            F5 - A5 - C6 - | G5 - E5 - C5 - | B4 - E5 - G#5 - | E5 - - - - .` } },
+        { from: 8, also: [{ with: 'lute', v: 0.32, up: -12 }] },
+      ] },
     camp: { level: 0.75, name: 'Farthest from Squishnestashire', per: 6, speed: 2.1, rest: 90, chords: 'D G D A Bm G Em A G D Bm A G D A D', comp: 'roll', compWith: 'pluck', compV: 0.2,
       lead: { with: 'flute', v: 0.36, notes: `F#5 - - D5 - A4 | B4 - - D5 - - | F#5 - E5 D5 - - | E5 - - - . . |
         D5 - - B4 - F#4 | G4 - B4 D5 - - | E5 - G5 F#5 - E5 | A4 - - - . . |
         B4 - D5 G5 - - | F#5 - - D5 - - | D5 - C#5 B4 - - | A4 - - - . . |
-        B4 - - G4 - B4 | A4 - D5 F#5 - - | E5 - - C#5 - A4 | D5 - - - . .` } },
+        B4 - - G4 - B4 | A4 - D5 F#5 - - | E5 - - C#5 - A4 | D5 - - - . .` },
+      then: [
+        { level: 1.25, chords: 'G A F#m Bm G D Em A', comp: 'hold', compWith: 'pad', compV: 0.22,
+          lead: { with: 'pluck', v: 0.42, notes: `B4 - - D5 - G5 | E5 - - C#5 - A4 | C#5 - - F#5 - A5 | F#5 - - D5 - . |
+            G5 - F#5 E5 - D5 | F#5 - - A4 - - | G4 - B4 E5 - G5 | E5 - - - - .` } },
+        { from: 8, also: [{ with: 'bell', v: 0.12 }, { with: 'pluck', v: 0.22, up: -12 }] },
+      ] },
     // The City's waltz, slower, and in two places it goes to the wrong note.
     redline: { level: 1.3, name: 'Magic, Money and Candy (sticky)', per: 6, speed: 3.2, rest: 54, chords: 'C C F G Cm Am D7 G F Fm C A7 Dm G7 Cm C', comp: 'waltz', compWith: 'pluck', compV: 0.26,
       lead: { with: 'reed', v: 0.36, notes: `E5 - G5 - E5 - | C5 - - - D5 E5 | F5 - A5 - F5 - | D5 - - - - . |
         Eb5 - G5 - C6 - | A5 - - - G5 E5 | F#5 - A5 - F#5 - | G5 - - - - . |
         A5 - - G5 F5 - | G#5 - - G5 F5 - | E5 - G5 - E5 - | C#5 - E5 - Bb5 - |
-        F5 - E5 F5 A5 - | G5 - F5 - D5 - | Eb5 - - - C5 - | C5 - - - - .` } },
+        F5 - E5 F5 A5 - | G5 - F5 - D5 - | Eb5 - - - C5 - | C5 - - - - .` },
+      then: [
+        // Round the back of the Well, where it stops pretending.
+        { level: 0.56, chords: 'Cm Fm G Cm Ab Eb D7 G7', comp: 'climb', compV: 0.24,
+          lead: { with: 'flute', v: 0.36, notes: `C5 - Eb5 - G5 - | Ab5 - - F5 - C5 | B4 - D5 - G5 - | Eb5 - - - - . |
+            C5 - Eb5 - Ab5 - | G5 - - Eb5 - Bb4 | F#5 - A5 - C6 - | B5 - G5 - F5 .` } },
+        { compWith: 'bell', compV: 0.16, lead: { with: 'pluck', v: 0.5 }, also: [{ with: 'reed', v: 0.18, up: -12 }] },
+      ] },
     // The same again on Bill's own instrument, and in a better mood.
     bills: { level: 0.9, name: 'Magic, Money and Meat', per: 6, speed: 3.9, rest: 48, chords: 'C C F G C Am D7 G F Fm C A7 Dm G7 C C', comp: 'waltz', compWith: 'bass', compV: 0.3,
       lead: { with: 'lute', v: 0.46, notes: `E5 - G5 G5 E5 - | C5 - - C5 D5 E5 | F5 - A5 A5 F5 - | D5 - - - - . |
@@ -163,51 +237,167 @@ window.QT_SCORE = (() => {
           D5 - A4 D5 F5 - | B4 - D5 D5 B4 - | G4 - - - C5 E5 | E4 - E4 - E4 .` },
         { who: 'a piano through a window', when: (S) => S.table >= 4, with: 'piano', v: 0.24, notes: joinIn.piano },
         { who: 'everybody singing', when: (S) => S.table >= 5, with: 'flute', v: 0.3, notes: cityTune },
+      ],
+      then: [
+        { chords: 'F C G7 C F C D7 G F C E7 Am Dm G7 C G7', comp: 'jig',
+          lead: { with: 'lute', v: 0.46, notes: `F5 A5 C6 A5 F5 - | E5 G5 C6 G5 E5 - | D5 F5 B5 F5 D5 - | E5 - C5 - - . |
+            F5 A5 C6 A5 F5 - | E5 G5 C6 G5 E5 - | F#5 - A5 - C6 - | B5 - G5 - - . |
+            A5 A5 . A5 C6 - | G5 G5 . G5 C6 - | G#5 - B5 - E5 - | A5 - E5 C5 - . |
+            D5 F5 A5 - F5 - | B4 D5 G5 - F5 - | E5 - C5 - G4 - | G4 A4 B4 C5 D5 .` },
+          band: [`. . . . . . | . . . . . . | . . . . . . | G5 A5 G5 E5 - . | . . . . . . | . . . . . . | . . . . . . | D6 - B5 - - . |
+            F5 - - A5 - - | E5 - - G5 - - | E5 - - G#5 - - | E5 - - A5 - . | A5 - - F5 - - | D5 - - B5 - - | C6 - - G5 - - | B5 - - - - .`,
+          `. . C5 . C5 . | . . C5 . C5 . | . . D5 . D5 . | C5 . C5 C5 . . | . . C5 . C5 . | . . C5 . C5 . | . . D5 . D5 . | D5 . D5 D5 . . |
+            . . C5 . C5 . | . . C5 . C5 . | . . B4 . B4 . | C5 . C5 C5 . . | . . D5 . D5 . | . . D5 . D5 . | . . C5 . C5 . | D5 . D5 D5 . .`,
+          `A4 - - C5 - - | G4 - - C5 - - | B4 - - D5 - - | C5 - G4 - - . | A4 - - C5 - - | G4 - - C5 - - | A4 - - D5 - - | D5 - B4 - - . |
+            C5 C5 . C5 A4 - | C5 C5 . C5 G4 - | B4 - D5 - B4 - | C5 - C5 A4 - . | A4 - D5 - A4 - | G4 - B4 - D5 - | C5 - G4 - E4 - | F4 - - - - .`,
+          `F4 . A4 . C5 . | E4 . G4 . C5 . | D4 . F4 . B4 . | E4 . G4 C5 . . | F4 . A4 . C5 . | E4 . G4 . C5 . | F#4 . A4 . C5 . | G4 . B4 D5 . . |
+            F4 . A4 . C5 . | E4 . G4 . C5 . | E4 . G#4 . B4 . | E4 . A4 C5 . . | D4 . F4 . A4 . | D4 . G4 . B4 . | E4 . G4 . C5 . | D5 B4 G4 F4 D4 .`,
+          `F5 - - - C5 - | E5 - - - C5 - | D5 - - - B4 - | E5 - C5 - - . | F5 - - - C5 - | E5 - - - C5 - | F#5 - - - D5 - | G5 - - - - . |
+            A5 - A5 - F5 - | G5 - G5 - E5 - | E5 - E5 - G#4 - | A4 - C5 - - . | F5 - - - D5 - | F5 - - - D5 - | E5 - - - C5 - | G4 - - - - .`] },
+        { drums: 'waltz', also: [{ with: 'lute', v: 0.24, up: -12 }] },
       ] },
     // The waltz again, on what each house has: a clock and a flute, a good piano, and hammers.
     oldest: { level: 1.0, name: 'Magic, Money and Manners', per: 6, speed: 2.7, rest: 60, chords: 'Am Am Dm E Am C D7 G F Fm C A7 Dm E Am Am', comp: 'waltz', compWith: 'bell', compV: 0.16,
       lead: { with: 'flute', v: 0.38, notes: `E5 - C5 - E5 - | A4 - - - B4 C5 | D5 - F5 - D5 - | B4 - - - - . |
         E5 - A5 - C6 - | G5 - - - E5 C5 | F#5 - A5 - F#5 - | D5 - - - - . |
         A5 - - G5 F5 - | G#5 - - F5 C5 - | E5 - G5 - E5 - | C#5 - E5 - G5 - |
-        F5 - E5 D5 A4 - | G#4 - B4 - E5 - | C5 - - - B4 - | A4 - - - - .` } },
+        F5 - E5 D5 A4 - | G#4 - B4 - E5 - | C5 - - - B4 - | A4 - - - - .` },
+      then: [
+        // The good room, which is only for visitors.
+        { level: 1.2, chords: 'F C Dm Am F C Bb E7', comp: 'hold', compWith: 'pad', compV: 0.22,
+          lead: { with: 'piano', v: 0.34, notes: `A5 - - C6 - - | G5 - - E5 - - | F5 - E5 D5 - - | E5 - - - - . |
+            A5 - C6 - F5 - | G5 - C6 - E5 - | D5 - F5 - Bb5 - | G#5 - E5 - - .` } },
+        { from: 8, also: [{ with: 'bell', v: 0.13 }, { with: 'flute', v: 0.18, up: -12 }] },
+      ] },
     manor: { level: 1.0, name: 'Magic, Money and Lawns', per: 6, speed: 3.6, rest: 60, chords: 'C G Am F C Am D7 G F C F C Dm G7 C C', comp: 'waltz', compWith: 'pluck', compV: 0.2,
       lead: { with: 'pluck', v: 0.46, notes: `G5 - E5 - G5 - | D5 - - - B4 D5 | C5 - E5 - A5 - | F5 - - - - . |
         E5 - G5 - C6 - | A5 - - - G5 E5 | F#5 - A5 - F#5 - | G5 - - - - . |
         A5 - F5 - A5 - | G5 - E5 - C5 - | A5 - F5 - D5 - | E5 - - - - . |
-        F5 - E5 F5 A5 - | G5 - F5 - D5 - | C5 - - - E5 G5 | C5 - - - - .` } },
+        F5 - E5 F5 A5 - | G5 - F5 - D5 - | C5 - - - E5 G5 | C5 - - - - .` },
+      then: [
+        // Croquet.
+        { level: 0.6, chords: 'G D Em C G A7 D7 G7', comp: 'climb', compV: 0.18,
+          lead: { with: 'flute', v: 0.34, notes: `B5 - - A5 G5 - | A5 - - F#5 - - | G5 - F#5 E5 - - | E5 - - - - . |
+            D5 - G5 - B5 - | C#6 - A5 - G5 - | F#5 - A5 - C6 - | B5 - G5 - F5 .` } },
+        { level: 0.8, lead: { with: 'piano', v: 0.4 }, also: [{ with: 'flute', v: 0.24, notes: `E4 - - - - - | D4 - - - G4 - | E4 - - - - - | F4 - - - A4 . |
+          G4 - - - - - | A4 - - - - - | C5 - - - A4 - | B4 - - - - . | C5 - - - A4 - | C5 - - - G4 - | A4 - - - F4 - | G4 - - - - . |
+          F4 - - - A4 - | B4 - - - F4 - | E4 - - - - - | E4 - - - - .` }] },
+      ] },
     // "The semester is over": the halls are quiet, so this is mostly gaps
     college: { level: 0.8, name: 'Six Spires, Nobody In', per: 6, speed: 2.7, rest: 80, chords: 'Am Em F C Dm Am Dm E7 Am G F C Dm E7 Am Am', comp: 'waltz', compWith: 'bell', compV: 0.12,
       lead: { with: 'flute', v: 0.3, notes: `E5 - - A5 - - | G5 - - B4 - - | C5 - D5 C5 A4 - | G4 - - - - . |
         F5 - - D5 - - | E5 - C5 A4 - - | D5 - F5 B4 - - | G#4 - - - - . |
         A4 - C5 E5 - - | D5 - B4 G4 - - | A4 - C5 F5 - - | E5 - - - - . |
-        D5 - F5 A5 - - | G#5 - E5 B4 - - | C5 - B4 A4 - - | A4 - - - - .` } },
+        D5 - F5 A5 - - | G#5 - E5 B4 - - | C5 - B4 A4 - - | A4 - - - - .` },
+      then: [
+        { chords: 'F C Dm Am F G E7 E7', comp: 'hold', compWith: 'pad', compV: 0.2,
+          lead: { with: 'pluck', v: 0.42, notes: `C5 - F5 A5 - - | G5 - E5 C5 - - | D5 - F5 A5 - - | E5 - - - - . |
+            F5 - - A4 - - | G5 - D5 B4 - - | G#4 - B4 D5 - - | E5 - - - - .` } },
+        { level: 1.2, from: 8, compWith: 'pluck', compV: 0.16, lead: { with: 'bell', v: 0.28 }, also: [{ with: 'flute', v: 0.14, up: -12 }] },
+      ] },
+    // The College's shelves: on tiptoe, in case somebody looks up.
+    books: { level: 0.95, name: 'You Have to Ask', per: 8, speed: 3.4, rest: 72, chords: 'C Am Dm G C Em F G C Am Dm E7 F C G C', comp: 'tiptoe', compWith: 'pluck', compV: 0.2,
+      lead: { with: 'pluck', v: 0.42, notes: `E5 . G5 . E5 . C5 . | A4 . C5 . E5 - - . | F5 . A5 . F5 . D5 . | B4 . D5 . G5 - - . |
+        E5 . G5 . C6 . G5 . | B5 . G5 . E5 - - . | A5 . F5 . C5 . F5 . | D5 - - - . . . . |
+        E5 . G5 . E5 . C5 . | A4 . C5 . A5 - - . | F5 . D5 . A4 . D5 . | G#4 . B4 . E5 - - . |
+        C5 . F5 . A5 . F5 . | G5 . E5 . C5 . E5 . | D5 . B4 . G4 . B4 . | C5 - - - . . . .` },
+      then: [
+        // Chapter two. You'd forgotten that you were standing up.
+        { level: 0.65, chords: 'F F C C Dm A7 Dm G7', comp: 'pad', compWith: 'pad', compV: 0.2,
+          lead: { with: 'flute', v: 0.32, notes: `A4 - - - C5 - F5 - | A5 - - - F5 - . . | G4 - - - C5 - E5 - | G5 - - - E5 - . . |
+            F5 - E5 - D5 - A4 - | C#5 - E5 - G5 - E5 - | F5 - - - D5 - A4 - | B4 - D5 - F5 - . .` } },
+        { from: 8, lead: { with: 'bell', v: 0.28 }, also: [{ with: 'pluck', v: 0.3, up: -12 }] },
+      ] },
+    // Restoration: a lullaby, for people who've been told to lie still.
+    healing: { level: 0.9, name: 'Bumps and Bruises', per: 6, speed: 2.6, rest: 66, chords: 'F C Dm Bb F Am Gm C Dm Am Bb F Gm C7 F F', comp: 'roll', compWith: 'pluck', compV: 0.16,
+      lead: { with: 'piano', v: 0.36, notes: `C5 - - A4 - C5 | E5 - - C5 - - | D5 - F5 A5 - - | F5 - - D5 - . |
+        C5 - - A4 - C5 | E5 - - A5 - - | G5 - F5 D5 - Bb4 | C5 - - - - . |
+        A5 - - F5 - D5 | E5 - - C5 - - | D5 - F5 Bb5 - - | A5 - - F5 - . |
+        G5 - F5 D5 - - | E5 - C5 Bb4 - - | A4 - C5 F5 - - | F5 - - - - .` },
+      then: [
+        { level: 0.85, chords: 'Bb F C Dm Bb F G7 C', comp: 'hold', compWith: 'pad', compV: 0.22,
+          lead: { with: 'flute', v: 0.32, notes: `F5 - - Bb5 - - | A5 - G5 F5 - - | E5 - - G5 - - | F5 - E5 D5 - . |
+            D5 - - F5 - - | C5 - - A4 - - | B4 - D5 F5 - - | E5 - - - - .` } },
+        { from: 8, also: [{ with: 'flute', v: 0.2, up: -12 }] },
+      ] },
+    // Where the magic's done. It can't settle on a key, and nor could you.
+    spells: { level: 0.9, name: 'Don\'t Lean on Anything', per: 8, speed: 4.2, rest: 64, chords: 'D E D E Bm E G A D E D E F#m Bm G A', comp: 'arp', compWith: 'pluck', compV: 0.22,
+      lead: { with: 'bell', v: 0.32, notes: `F#5 - A5 - . . F#5 - | G#5 - B5 - - - . . | A5 - F#5 - . . D5 - | B4 - E5 - - - . . |
+        D5 - F#5 - B5 - F#5 - | G#5 - E5 - B4 - . . | B4 - D5 - G5 - B5 - | A5 - - - E5 - . . |
+        F#5 - A5 - . . D6 - | B5 - G#5 - - - . . | A5 - F#5 - . . A5 - | G#5 - E5 - - - . . |
+        C#5 - F#5 - A5 - F#5 - | D5 - B4 - F#5 - D5 - | G5 - D5 - B4 - D5 - | C#5 - E5 - A5 - . .` },
+      then: [
+        // It's meant to be doing that.
+        { chords: 'Bb C Bb C Dm C Bb A', comp: 'halves', compWith: 'pad', compV: 0.2,
+          lead: { with: 'whistle', v: 0.24, notes: `D5 - - - F5 - Bb5 - | G5 - - - E5 - C5 - | F5 - - - D5 - Bb4 - | E5 - - - - - . . |
+            A5 - - - F5 - D5 - | G5 - - - E5 - C5 - | F5 - D5 - Bb4 - D5 - | C#5 - - - E5 - . .` } },
+        { level: 0.85, compWith: 'lute', lead: { with: 'flute', v: 0.34 }, also: [{ with: 'bell', v: 0.14 }] },
+      ] },
     rails: { level: 0.7, name: 'The Long Way Round', per: 8, speed: 4.4, rest: 56, chords: 'G Em C D G Em Am D C G Am Em C D G G', comp: 'arp', compWith: 'pluck', compV: 0.26,
       lead: { with: 'reed', v: 0.34, notes: `D5 - B4 - G4 - B4 D5 | E5 - - - B4 - - - | C5 - E5 - G5 - E5 C5 | D5 - - - A4 - . . |
         D5 - B4 - G4 - B4 D5 | G5 - - - E5 - - - | C5 - E5 - A5 - G5 E5 | F#5 - - - D5 - . . |
         E5 - G5 - E5 - C5 - | D5 - - - B4 - - - | C5 - B4 - A4 - C5 - | B4 - - - G4 - - - |
-        E5 - G5 - C5 - E5 - | F#5 - A5 - D5 - F#5 - | G5 - D5 - B4 - D5 - | G4 - - - - - . .` } },
+        E5 - G5 - C5 - E5 - | F#5 - A5 - D5 - F#5 - | G5 - D5 - B4 - D5 - | G4 - - - - - . .` },
+      then: [
+        // Through the fields, with nothing to stop for.
+        { level: 0.7, chords: 'C C G G Am Am D D C Bm Am G Am C D D7', comp: 'strum', compWith: 'lute', compV: 0.24,
+          lead: { with: 'flute', v: 0.4, notes: `E5 - G5 - C6 - G5 E5 | E5 - - - C5 - . . | D5 - G5 - B5 - G5 D5 | D5 - - - B4 - . . |
+            C5 - E5 - A5 - E5 C5 | E5 - - - A4 - . . | F#5 - A5 - D5 - F#5 - | A5 - - - - - . . |
+            G5 - G5 E5 - - C5 - | F#5 - F#5 D5 - - B4 - | E5 - E5 C5 - - A4 - | D5 - - - B4 - G4 - |
+            A4 - C5 - E5 - A5 - | G5 - E5 - C5 - E5 - | F#5 - D5 - A4 - D5 - | C5 - - - A4 - . .` } },
+        { level: 0.85, from: 8, also: [{ with: 'flute', v: 0.3, up: -12 }, { with: 'bell', v: 0.1 }] },
+      ] },
     // Minor, and then major. That is the joke.
     candywood: { level: 0.9, name: 'Sour First', per: 6, speed: 2.9, rest: 60, chords: 'Dm A7 Dm Gm D G A7 D Dm A7 Dm Gm D G A7 D', comp: 'roll', compWith: 'pluck', compV: 0.2,
       lead: { with: 'bell', v: 0.32, notes: `D5 - F5 - A5 - | G5 - E5 - C#5 - | D5 - A4 - F4 - | G4 - Bb4 - - . |
         A4 - D5 - F#5 - | G5 - D5 - B4 - | E5 - G5 - C#5 - | D5 - - - - . |
         F5 - E5 D5 A4 - | E5 - - - C#5 - | D5 - F5 - A5 - | Bb5 - A5 G5 - . |
-        F#5 - A5 - D5 - | B4 - D5 - G5 - | E5 - C#5 - A4 - | D5 - - - - .` } },
+        F#5 - A5 - D5 - | B4 - D5 - G5 - | E5 - C#5 - A4 - | D5 - - - - .` },
+      then: [
+        // The middle, which is chewy.
+        { level: 1.2, chords: 'Bb F Gm Dm Bb F A7 A7', comp: 'waltz', compWith: 'bell', compV: 0.13,
+          lead: { with: 'pluck', v: 0.46, notes: `D5 - F5 - Bb5 - | A5 - - F5 - C5 | Bb4 - D5 - G5 - | F5 - - - D5 . |
+            Bb5 - A5 G5 F5 - | A5 - F5 - C5 - | C#5 - E5 - G5 - | A5 - - - - .` } },
+        { level: 0.9, from: 8, also: [{ with: 'flute', v: 0.24, up: -12 }] },
+      ] },
     seaside: { level: 0.75, name: 'Nobody Will Own Up to It', per: 6, speed: 3.6, rest: 60, chords: 'G G F G C G D7 G G G F C G D7 G G', comp: 'roll', compWith: 'pluck', compV: 0.24,
       lead: { with: 'reed', v: 0.33, notes: `D5 - D5 B4 - G4 | B4 - D5 G5 - - | F5 - F5 C5 - A4 | B4 - - G4 - . |
         E5 - E5 G5 - E5 | D5 - B4 G4 - B4 | A4 - D5 C5 - A4 | G4 - - - . . |
         G5 - G5 D5 - B4 | D5 - G5 B5 - - | A5 - F5 C5 - F5 | E5 - - C5 - . |
-        D5 - B4 D5 - G5 | F#5 - D5 A4 - C5 | B4 - - G4 - - | G4 - - - . .` } },
+        D5 - B4 D5 - G5 | F#5 - D5 A4 - C5 | B4 - - G4 - - | G4 - - - . .` },
+      then: [
+        { chords: 'C G D7 G C G A7 D7', comp: 'hold', compWith: 'pad', compV: 0.22,
+          lead: { with: 'whistle', v: 0.27, notes: `E5 - G5 E5 - C5 | D5 - G5 B4 - - | A4 - D5 F#5 - A5 | G5 - - D5 - . |
+            E5 - G5 C6 - G5 | B5 - G5 D5 - - | C#5 - E5 A5 - G5 | F#5 - - D5 - .` } },
+        // Everybody now, although they'll all deny it.
+        { level: 0.9, drums: 'jig', also: [{ with: 'flute', v: 0.26, notes: `B4 - - G4 - - | D4 - - G4 - - | A4 - - F4 - - | D4 - - - - . | G4 - - E4 - - | G4 - - D4 - - |
+          F#4 - - A4 - - | B4 - - - - . | B4 - - G4 - - | B4 - - D5 - - | C5 - - A4 - - | G4 - - E4 - . | B4 - - G4 - - | A4 - - F#4 - - | D4 - - - - - | D4 - - - - .` }] },
+      ] },
     depot: { level: 0.75, name: 'Two Stones Having an Argument', per: 8, speed: 3.7, rest: 32, chords: 'Dm Dm C Dm F C Dm A7 Dm Dm C Dm Bb C Dm Dm', comp: 'drive', compWith: 'bass', compV: 0.3, drums: 'drive',
       lead: { with: 'reed', v: 0.3, notes: `D4 - F4 - A4 - F4 - | D4 - - - . . A4 G4 | E4 - G4 - C5 - G4 - | D4 - - - - - . . |
         A4 - C5 - F5 - C5 - | G4 - - - . . E4 G4 | F4 - A4 - D5 - A4 - | C#4 - E4 - A4 - . . |
         D4 - F4 - A4 - F4 - | D5 - - - . . A4 G4 | E4 - G4 - C5 - G4 - | D4 - - - - - . . |
-        D5 - Bb4 - F4 - Bb4 - | C5 - G4 - E4 - G4 - | A4 - F4 - D4 - F4 - | D4 - - - - - . .` } },
+        D5 - Bb4 - F4 - Bb4 - | C5 - G4 - E4 - G4 - | A4 - F4 - D4 - F4 - | D4 - - - - - . .` },
+      then: [
+        // The other stone's side of it.
+        { chords: 'Bb Bb C C Gm Gm A7 A7', comp: 'gallop', drums: 'gallop',
+          lead: { with: 'lute', v: 0.5, notes: `D5 - - F5 - - Bb4 - | D5 - Bb4 - F4 - . . | E5 - - G5 - - C5 - | E5 - C5 - G4 - . . |
+            G4 - Bb4 - D5 - G5 - | F5 - D5 - Bb4 - G4 - | A4 - C#5 - E5 - G5 - | E5 - - - C#5 - A4 .` } },
+        { from: 8, also: [{ with: 'hammer', v: 0.13, up: 12 }] },
+      ] },
     // Down in the Heart. Each is for the town that it plays in, and the rest of the Heart has no tune at all.
     moonbeneath: { level: 0.9, name: 'She Isn\'t Looking', per: 6, speed: 2.5, rest: 84, chords: 'Dm Bb F C Dm Gm A7 A7 F C Bb F Gm Dm A7 D', comp: 'roll', compWith: 'pluck', compV: 0.17,
       lead: { with: 'bell', v: 0.3, notes: `D5 - - A5 - - | F5 - - D5 - - | C5 - F5 A5 - - | G5 - - - - . |
         F5 - - A5 - - | Bb5 - A5 G5 - - | E5 - - A4 - - | C#5 - - - - . |
         A5 - - C6 - - | G5 - - E5 - - | F5 - D5 Bb4 - - | C5 - - - - . |
-        D5 - - G5 - - | F5 - E5 D5 - - | C#5 - E5 A4 - - | D5 - - - - .` } },
+        D5 - - G5 - - | F5 - E5 D5 - - | C#5 - E5 A4 - - | D5 - - - - .` },
+      then: [
+        // Nor is anybody else.
+        { level: 0.9, chords: 'Gm Dm Bb F Gm Dm E7 A7', comp: 'hold', compWith: 'pad', compV: 0.22,
+          lead: { with: 'flute', v: 0.28, notes: `Bb4 - - D5 - - | A4 - - F5 - - | D5 - F5 Bb5 - - | A5 - - - - . |
+            G5 - - D5 - - | F5 - - A4 - - | G#4 - B4 E5 - - | C#5 - - E5 - .` } },
+        { from: 8, also: [{ with: 'flute', v: 0.18, up: -12 }] },
+      ] },
     hollow: { level: 0.95, name: 'Mud (a Love Song)', per: 6, speed: 3.9, rest: 48, chords: 'Gm Gm Cm D7 Gm Eb Cm D7 Bb F Cm Gm Eb Cm D7 Gm', comp: 'waltz', compWith: 'bass', compV: 0.3,
       lead: { with: 'reed', v: 0.32, notes: `G4 - G4 Bb4 - G4 | D5 - - - Bb4 - | C5 - C5 Eb5 - C5 | A4 - - - . . |
         G4 - G4 Bb4 - D5 | G5 - - Eb5 - - | C5 - D5 Eb5 - C5 | D5 - - - . . |
@@ -216,7 +406,20 @@ window.QT_SCORE = (() => {
       band: [{ who: 'Philip, on a lute', when: (S) => S.quests.hollowbar >= 3, with: 'lute', v: 0.36, notes: `G4 D4 Bb4 D4 G4 D4 | G4 D4 Bb4 D4 G4 D4 | C4 G4 Eb4 G4 C5 G4 | D4 F#4 A4 F#4 C5 A4 |
           G4 D4 Bb4 D4 G4 D4 | Eb4 G4 Bb4 G4 Eb4 G4 | C4 G4 Eb4 G4 C5 G4 | D4 F#4 A4 F#4 C5 A4 |
           Bb3 F4 D4 F4 Bb4 F4 | F4 A4 C5 A4 F4 A4 | C4 G4 Eb4 G4 C5 G4 | G4 D4 Bb4 D4 G4 D4 |
-          Eb4 G4 Bb4 G4 Eb4 G4 | C4 G4 Eb4 G4 C5 G4 | D4 F#4 A4 F#4 C5 A4 | G4 D4 Bb4 D4 G4 .` }] },
+          Eb4 G4 Bb4 G4 Eb4 G4 | C4 G4 Eb4 G4 C5 G4 | D4 F#4 A4 F#4 C5 A4 | G4 D4 Bb4 D4 G4 .` }],
+      then: [
+        // The verse about her eyes, which are also mud.
+        { level: 0.7, chords: 'Eb Bb F Gm Eb Bb D7 D7 Gm F Eb D7 Cm Gm D7 Gm', comp: 'jig', compV: 0.26,
+          lead: { with: 'flute', v: 0.36, notes: `G5 - G5 Eb5 - Bb4 | F5 - - D5 - - | C5 - C5 A4 - F4 | G4 - Bb4 D5 - . |
+            G5 - G5 Eb5 - Bb4 | F5 - - Bb5 - - | A5 - F#5 D5 - C5 | A4 - - - . . |
+            Bb4 - D5 G5 - D5 | A4 - C5 F5 - C5 | G4 - Bb4 Eb5 - Bb4 | F#4 - A4 D5 - - |
+            Eb5 - Eb5 C5 - G4 | D5 - D5 Bb4 - G4 | A4 - C5 F#4 - A4 | G4 - - . G4 .` },
+          band: [`Eb4 G4 Bb4 G4 Eb4 G4 | Bb3 F4 D4 F4 Bb4 F4 | F4 A4 C5 A4 F4 A4 | G4 D4 Bb4 D4 G4 D4 |
+            Eb4 G4 Bb4 G4 Eb4 G4 | Bb3 F4 D4 F4 Bb4 F4 | D4 F#4 A4 F#4 C5 A4 | D4 F#4 A4 F#4 C5 A4 |
+            G4 D4 Bb4 D4 G4 D4 | F4 A4 C5 A4 F4 A4 | Eb4 G4 Bb4 G4 Eb4 G4 | D4 F#4 A4 F#4 C5 A4 |
+            C4 G4 Eb4 G4 C5 G4 | G4 D4 Bb4 D4 G4 D4 | D4 F#4 A4 F#4 C5 A4 | G4 D4 Bb4 D4 G4 .`] },
+        { drums: 'waltz', also: [{ with: 'reed', v: 0.18, up: -12 }] },
+      ] },
     // The station's own five notes are the first five here: red, green, blue, purple, green. Until they're mended, there are only the chords.
     gripair: { level: 0.9, name: 'Passengers Are Invited to Look Up', per: 8, speed: 2.7, rest: 72, chords: 'C F Am G C F G C Am Em F C F G C C', comp: 'pad', compWith: 'pad', compV: 0.24,
       lead: { with: 'pad', v: 0.1, notes: `. . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . |
@@ -224,17 +427,58 @@ window.QT_SCORE = (() => {
       band: [{ who: 'the roof of Grip Station', when: (S) => S.quests.gripsong >= 2, with: 'bell', v: 0.36, notes: `G4 - C5 - D5 - G5 - | C5 - - - - - - - | E5 - D5 - C5 - A4 - | D5 - - - - - . . |
         G4 - C5 - D5 - G5 - | A5 - - - G5 - F5 - | D5 - - - B4 - - - | C5 - - - - - . . |
         E5 - - - C5 - A4 - | B4 - - - G4 - - - | A4 - C5 - F5 - - - | E5 - - - - - . . |
-        F5 - E5 - D5 - C5 - | B4 - - - D5 - - - | G4 - C5 - D5 - G5 - | C5 - - - - - . .` }] },
+        F5 - E5 - D5 - C5 - | B4 - - - D5 - - - | G4 - C5 - D5 - G5 - | C5 - - - - - . .` }],
+      then: [
+        // The five notes come back near the end, over the wrong chord, and then the right one.
+        { chords: 'Am Em F C Am F Gsus4 G', comp: 'halves', lead: null,
+          band: [`E5 - - - C5 - A4 - | B4 - - - G4 - - - | A4 - C5 - F5 - - - | G5 - - - - - . . |
+            A5 - G5 - E5 - C5 - | F5 - - - C5 - A4 - | G4 - C5 - D5 - G5 - | D5 - - - - - . .`] },
+      ] },
     stepwell: { level: 0.85, name: 'A Shanty with One Word in It', per: 6, speed: 3.3, rest: 72, chords: 'Em Em D Em G D Am B7 Em G D Am Em D B7 Em', comp: 'roll', compWith: 'pluck', compV: 0.2,
       lead: { with: 'whistle', v: 0.26, notes: `E5 - B4 E5 - F#5 | G5 - - F#5 E5 - | D5 - A4 D5 - F#5 | E5 - - - - . |
         G5 - G5 B5 - G5 | A5 - F#5 D5 - - | C5 - E5 A5 - G5 | F#5 - - - - . |
         G5 - E5 B4 - E5 | D5 - G5 B5 - - | A5 - F#5 D5 - F#5 | E5 - C5 A4 - - |
-        B4 - E5 G5 - - | F#5 - D5 A4 - - | B4 - D#5 F#5 - D#5 | E5 - - - - .` } },
-    fight: { level: 0.85, name: 'Planned Actions Only', per: 8, speed: 5.1, rest: 0, chords: 'Dm Dm Bb C Dm Dm Gm A7 Bb C Dm F Gm Bb A7 A7', comp: 'drive', compWith: 'pluck', compV: 0.26, drums: 'drive',
+        B4 - E5 G5 - - | F#5 - D5 A4 - - | B4 - D#5 F#5 - D#5 | E5 - - - - .` },
+      then: [
+        { chords: 'C G D Em C Am B7 B7', comp: 'hold', compWith: 'pad', compV: 0.22,
+          lead: { with: 'flute', v: 0.34, notes: `G5 - E5 C5 - E5 | D5 - G5 B5 - - | A5 - F#5 D5 - F#5 | G5 - - E5 - . |
+            E5 - G5 C6 - G5 | E5 - A5 C6 - - | B5 - A5 F#5 - D#5 | B4 - - - - .` } },
+        // The rest of the court comes in, an octave down, because they're under more water.
+        { also: [{ with: 'reed', v: 0.2, up: -12 }, { with: 'pad', v: 0.16, up: -12 }] },
+      ] },
+    fight: { top: true, sudden: true, level: 0.85, name: 'Planned Actions Only', per: 8, speed: 5.1, rest: 0, chords: 'Dm Dm Bb C Dm Dm Gm A7 Bb C Dm F Gm Bb A7 A7', comp: 'drive', compWith: 'pluck', compV: 0.26, drums: 'drive',
       lead: { with: 'reed', v: 0.36, notes: `D5 . D5 F5 . E5 D5 . | A4 . A4 D5 . E5 F5 . | F5 . F5 D5 . F5 Bb5 . | G5 . E5 C5 . E5 G5 . |
         A5 . A5 F5 . E5 D5 . | F5 . D5 A4 . D5 F5 . | G5 . Bb5 A5 . G5 D5 . | E5 - C#5 - A4 - C#5 E5 |
         D5 - F5 - Bb5 - A5 G5 | G5 - E5 - C5 - - . | F5 - A5 - D5 - E5 F5 | C5 - F5 - A5 - - . |
-        Bb5 . A5 G5 . F5 D5 . | D5 . F5 Bb5 . A5 F5 . | E5 - G5 - A5 - G5 E5 | C#5 - E5 - A4 - - .` } },
+        Bb5 . A5 G5 . F5 D5 . | D5 . F5 Bb5 . A5 F5 . | E5 - G5 - A5 - G5 E5 | C#5 - E5 - A4 - - .` },
+      then: [
+        { level: 0.8, chords: 'Gm Gm Dm Dm Eb Eb A7 A7 Gm C F Bb Eb A7 Dm A7', comp: 'gallop', drums: 'gallop',
+          lead: { with: 'flute', v: 0.5, notes: `G5 - - D5 - - Bb4 - | Bb5 . A5 . G5 . D5 . | F5 - - D5 - - A4 - | A5 . G5 . F5 . D5 . |
+            Eb5 - - G5 - - Bb5 - | G5 . Eb5 . Bb4 . Eb5 . | C#5 E5 G5 E5 A5 - G5 - | E5 - C#5 - A4 - . . |
+            G4 Bb4 D5 G5 D5 Bb4 D5 . | C5 E5 G5 C6 G5 E5 G5 . | F4 A4 C5 F5 C5 A4 C5 . | Bb4 D5 F5 Bb5 F5 D5 F5 . |
+            G5 - Bb5 - Eb5 - G5 - | E5 - G5 - C#5 - E5 - | D5 . F5 . A5 . D6 . | C#6 - A5 - G5 E5 C#5 .` } },
+        { compWith: 'lute', drums: ['beat', 'push'], also: [{ with: 'lute', v: 0.34, up: -12 }] },
+      ] },
+    // For things that were conjured, and other things that shouldn't be up and about. The rest get the other one.
+    bigfight: { top: true, sudden: true, level: 0.8, name: 'It Was Fine Until It Moved', per: 6, speed: 5.6, rest: 0, chords: 'Em Em C D Em Em Am B7 Em G D Am C D B7 B7', comp: 'jig', compWith: 'lute', compV: 0.4, drums: 'charge',
+      lead: { with: 'reed', v: 0.38, notes: `E5 - E5 G5 F#5 E5 | B4 - B4 E5 - . | C5 - E5 G5 - E5 | D5 F#5 A5 F#5 - . |
+        E5 - E5 G5 F#5 E5 | B5 - A5 G5 - . | A5 G5 E5 C5 E5 A5 | F#5 - D#5 B4 - . |
+        B5 - B5 G5 - E5 | D5 - G5 B5 - . | A5 - A5 F#5 - D5 | C5 - E5 A5 - . |
+        G5 E5 C5 G5 E5 C5 | A5 F#5 D5 A5 F#5 D5 | B4 D#5 F#5 A5 F#5 D#5 | B5 - - B4 . .` },
+      then: [
+        // It gets up again.
+        { level: 0.7, chords: 'Am Am Em Em F F B7 B7 Am D G C Am F B7 B7', comp: 'roll', compWith: 'pluck', compV: 0.28, drums: 'jig',
+          lead: { with: 'flute', v: 0.5, notes: `C5 - - E5 - - | A5 - - E5 C5 . | B4 - - E5 - - | G5 - - E5 B4 . |
+            A4 - - C5 - - | F5 - - C5 A4 . | D#5 - F#5 A5 - F#5 | B4 - - - . . |
+            E5 - A5 C6 - A5 | F#5 - A5 D6 - A5 | D5 - G5 B5 - G5 | E5 - G5 C6 - G5 |
+            A5 - E5 C5 - E5 | A5 - F5 C5 - F5 | F#5 D#5 B4 F#5 D#5 B4 | A5 F#5 D#5 B4 . .` } },
+        { also: [{ with: 'lute', v: 0.34, up: -12 }] },
+        { chords: 'Em B7 Em B7 G D Am B7 C G Am Em C Am B7 B7',
+          lead: { with: 'reed', v: 0.36, notes: `G5 - F#5 E5 - B4 | D#5 - F#5 B4 - . | G5 - B5 E5 - G5 | F#5 - D#5 B4 - . |
+            B5 - G5 D5 - G5 | A5 - F#5 D5 - . | C6 - A5 E5 - A5 | B5 - - F#5 - . |
+            E5 C5 G4 E5 C5 G4 | D5 B4 G4 D5 B4 G4 | C5 A4 E5 C5 A4 E5 | B4 G4 E5 B4 G4 E5 |
+            C5 E5 G5 C6 - G5 | A4 C5 E5 A5 - E5 | D#5 - F#5 - A5 - | B5 - A5 F#5 D#5 B4` } },
+      ] },
   };
 
   // Backgrounds. `n` layers are filtered noise that never stops and sways a

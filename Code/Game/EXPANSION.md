@@ -150,13 +150,26 @@ then Sound. Nothing in the game is told by sound alone.
 
 **Built:**
 
-- **Seventeen tunes:** the table's own theme tune for the title, note for note
+- **Twenty-five tunes:** the table's own theme tune for the title, note for note
   from `Questing_Time_Theme.mid`; a waltz for the City, a jig for the taverns, and one each for Squishnestashire, Hamlet's mist, the last farm
   and lake, and fights. The camp has a quiet one, and the Red Line has five: the
   City's waltz with a wrong note in it, Bill's block, the oldest street, the
-  manor and the depot. The College is thin and echoing, and the Station has a
+  manor and the depot. The College has four: a thin, echoing one for the quad and
+  the halls, one on tiptoe for the shelves, a lullaby for Restoration, and one that
+  can't settle on a key for the rooms where magic's done. The Station has a
   travelling tune that goes the long way round. The candy forest starts in the
-  minor and ends in the major, and Seaside has a shanty. Each leaves a stretch of quiet before it returns.
+  minor and ends in the major, and Seaside has a shanty. Four are for
+  the Heart. Each leaves a stretch of quiet before it returns.
+- **Every tune lasts at least a minute,** not counting that quiet (Ash, 26 December
+  2026, who found the music repetitive). Each has a middle section of its own, and
+  most then bring the opening back on other instruments. `then` in `score.js`
+  holds the sections, and `tools/check-sound.mjs` complains about a tune that's
+  too short or the same all the way through.
+- **Two fight tunes:** one for most fights, and one for conjured things and the last
+  of the flood.
+- **A tune goes on from where it stopped,** at the top of that phrase, if you're back
+  within ten minutes: after a fight, a cut scene, or a look in a shop. Fights and the
+  title always start from the top.
 - **Thirty-six backgrounds,** which change with the hour and with what you have done.
   Birds by day, crickets and an owl by night; hearths and glasses in the
   taverns; a goose honking far off, until you take it home.

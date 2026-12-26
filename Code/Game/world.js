@@ -274,7 +274,7 @@ window.QT_WORLD = (() => {
     // The Ward-guard, from Mechanics/Stat Blocks.md: "Swap Pro and Con. Slow and durable. It will not
     // leave its ward line." This one is not conjured. It is taffy, and it has been down there a long time.
     clog: {
-      name: 'The Clog', short: 'The taffy', kind: 'conjured', fx: { start: 'clog', turn: 'clog' },
+      name: 'The Clog', short: 'The taffy', kind: 'conjured', music: 'bigfight', fx: { start: 'clog', turn: 'clog' },
       dice: { pro: 8, con: 20, int: 4, wis: 6, cha: 10, ins: 12 },
       yield: 3, dead: 5,
       zones: ['The walkway', 'The wheel'], zone: 1, start: 0,
@@ -305,7 +305,7 @@ window.QT_WORLD = (() => {
     // its own (see rules.js), and those are the game's. They give up at three clicks.
     // The mephit, by the block: "Swap Pro and Ins". It grows.
     ember: {
-      name: 'A fire elemental, small', short: 'The fire', kind: 'conjured', fx: { start: 'farfire', turn: 'farfire' },
+      name: 'A fire elemental, small', short: 'The fire', kind: 'conjured', music: 'bigfight', fx: { start: 'farfire', turn: 'farfire' },
       dice: { pro: 6, con: 8, int: 8, wis: 4, cha: 6, ins: 20 },
       yield: 3, dead: 5,
       zones: ['Your end', 'The middle', 'The circle'], zone: 2, start: 0,
@@ -332,7 +332,7 @@ window.QT_WORLD = (() => {
     },
     // The mephit again. You have to be next to it.
     puddle: {
-      name: 'A water elemental, small', short: 'The water', kind: 'conjured', fx: { start: 'splash', turn: 'splash' },
+      name: 'A water elemental, small', short: 'The water', kind: 'conjured', music: 'bigfight', fx: { start: 'splash', turn: 'splash' },
       dice: { pro: 6, con: 8, int: 8, wis: 4, cha: 6, ins: 20 },
       yield: 3, dead: 5,
       zones: ['Your end', 'The middle', 'The circle'], zone: 2, start: 0,
@@ -359,7 +359,7 @@ window.QT_WORLD = (() => {
     },
     // The ward-guard: "Swap Pro and Con. Slow and durable."
     pebble: {
-      name: 'An earth elemental, small', short: 'The stone', kind: 'conjured', fx: { start: 'rumble', turn: 'rumble' },
+      name: 'An earth elemental, small', short: 'The stone', kind: 'conjured', music: 'bigfight', fx: { start: 'rumble', turn: 'rumble' },
       dice: { pro: 8, con: 20, int: 8, wis: 4, cha: 6, ins: 12 },
       yield: 3, dead: 5,
       zones: ['Your end', 'The middle', 'The circle'], zone: 2, start: 0,
@@ -386,7 +386,7 @@ window.QT_WORLD = (() => {
     },
     // The servant: "Pro D6, Ins D20". It will not have you near it.
     draught: {
-      name: 'An air elemental, small', short: 'The wind', kind: 'conjured', fx: { start: 'gust', turn: 'gust' },
+      name: 'An air elemental, small', short: 'The wind', kind: 'conjured', music: 'bigfight', fx: { start: 'gust', turn: 'gust' },
       dice: { pro: 6, con: 8, int: 8, wis: 4, cha: 6, ins: 20 },
       yield: 3, dead: 5,
       zones: ['Your end', 'The circle'], zone: 1, start: 0,
@@ -417,7 +417,7 @@ window.QT_WORLD = (() => {
   // inside" in the vault, where "a small caged creature is a weaker one"; putting all four in it is the game's.
   // Each line of `says` is what you read when you did it, and when somebody else did. {n} did it, and {o} had it done to them.
   const mixed = {
-    made: true, name: 'The mixed one',
+    made: true, name: 'The mixed one', music: 'bigfight',
     // Sir Jasper stands in for anybody who comes alone. He is armour, so he is hard to hurt.
     jasper: { name: 'Sir Jasper', npc: 'jasper', dice: { pro: 10, con: 12, int: 6, wis: 8, cha: 8, ins: 6 }, health: 0, armed: true, grace: false, trickster: false, giggle: false },
     zones: ['', '', ''], zone: 2, scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate' },
@@ -1556,7 +1556,7 @@ window.QT_WORLD = (() => {
   };
   maps.reading = {
     name: 'The public reading room', sub: 'You can\'t browse. You have to ask',
-    place: ['college'], music: 'college', amb: 'reading',
+    place: ['college'], music: 'books', amb: 'reading',
     rows: mk(24, 13, ' ').room(24, 13, 'ā').fill(11, 3, 2, 9, 'ē')
       .fill(1, 2, 9, 1, 'ū').fill(14, 2, 9, 1, 'ū').put(10, 2, 'ă')
       .many('ŏ', [[3, 6], [6, 6], [18, 5]]).many('ŭ', [[4, 6], [7, 6], [19, 5]]).many('ď', [[3, 7], [6, 5], [19, 6]])
@@ -1568,7 +1568,7 @@ window.QT_WORLD = (() => {
   };
   maps.procurement = {
     name: 'Procurement', sub: 'One form or two',
-    place: ['college'], music: 'college', amb: 'reading',
+    place: ['college'], music: 'books', amb: 'reading',
     rows: mk(12, 8, ' ').room(12, 8, 'ā')
       .many('K', [[2, 1], [3, 1], [4, 1], [7, 1], [8, 1], [9, 1]])
       .fill(3, 3, 6, 1, 'ħ').put(2, 3, 'ų').many('ŀ', [[1, 2], [10, 2], [10, 3], [10, 5]])
@@ -1580,7 +1580,7 @@ window.QT_WORLD = (() => {
   // "A hub of tubes on the first basement level ... A few secretaries keep it."
   maps.tuberoom = {
     name: 'The tube room', sub: 'Every chit gets where it\'s going', weather: false,
-    place: ['college'], music: 'college', amb: 'tubes',
+    place: ['college'], music: 'spells', amb: 'tubes',
     rows: mk(18, 9, ' ').room(18, 9, 'ā')
       .fill(2, 2, 14, 1, 'ę').fill(7, 2, 4, 1, 'Ꭱ')
       .many('į', [[3, 4], [8, 4], [13, 4]]).many('ĭ', [[4, 4], [9, 4], [14, 4]]).many('ų', [[6, 4], [11, 4]])
@@ -1604,7 +1604,7 @@ window.QT_WORLD = (() => {
 
   // "The clinic: bumps and bruises below, surgery above." Snarfa is behind the curtain, and stays there.
   maps.clinic = {
-    name: 'The Restoration clinic', sub: 'Bumps and bruises', music: 'college', amb: 'clinic', place: ['college'],
+    name: 'The Restoration clinic', sub: 'Bumps and bruises', music: 'healing', amb: 'clinic', place: ['college'],
     rows: mk(14, 10, ' ').room(14, 10, 'ā')
       .fill(1, 2, 5, 1, 'ż').many('ž', [[8, 3], [10, 3], [8, 7]]).put(12, 3, 'ź').put(2, 6, 'ŏ').put(3, 6, 'ŭ').put(3, 7, 'ď')
       .put(7, 1, 'D').put(8, 1, 'ī').put(6, 9, 'e').put(7, 9, 'e')
@@ -1615,7 +1615,7 @@ window.QT_WORLD = (() => {
   // "The dean's study, Restoration. Up the spire. A small vestibule, a fairy at a desk. The dean reads." The next room is where the last
   // person at the karmic-restoration desk worked. It is Alistrassa's now, and the Dean has the key.
   maps.study = {
-    name: 'The Dean\'s study', sub: 'Up the Restoration spire', music: 'college', amb: 'reading', place: ['college'],
+    name: 'The Dean\'s study', sub: 'Up the Restoration spire', music: 'healing', amb: 'reading', place: ['college'],
     rows: mk(18, 13, ' ').room(18, 13, 'ā').fill(0, 6, 18, 1, 'V').fill(0, 7, 18, 1, 'W').put(8, 6, 'ā').put(8, 7, 'Օ')
       .fill(1, 2, 5, 1, 'ū').fill(13, 2, 4, 1, 'ū').put(11, 1, 'ア').put(12, 1, 'ク').fill(6, 4, 6, 2, 'ē').put(8, 3, 'Ւ').put(9, 3, 'Փ')
       .put(2, 4, 'ŏ').put(3, 4, 'ŭ').put(14, 4, 'ŏ').put(15, 4, 'ŭ').many('ď', [[4, 5], [2, 10], [2, 11]]).many('ą', [[5, 3], [13, 5]])
@@ -1627,7 +1627,7 @@ window.QT_WORLD = (() => {
   // "The dead wizard's library. Off the dean's study. A messy room; a ledger in blue ink with a splatter where the pen stopped; eighteen case
   // files, all deceased." The lens rig is Alistrassa's. That it's kept in here is made up.
   maps.karmic = {
-    name: 'Karmic Restoration', sub: 'Please don\'t tidy anything', music: 'college', amb: 'reading', place: ['college'],
+    name: 'Karmic Restoration', sub: 'Please don\'t tidy anything', music: 'healing', amb: 'reading', place: ['college'],
     rows: mk(16, 10, ' ').room(16, 10, 'ā').fill(1, 2, 3, 1, 'ū').many('セ', [[5, 2], [6, 2]]).put(9, 2, 'ū').put(10, 2, 'ă')
       .put(3, 5, 'サ').put(4, 5, 'ŭ').put(3, 6, 'ď').put(12, 3, 'ケ').put(13, 3, 'ŭ').put(14, 3, 'コ').put(11, 6, 'シ').put(12, 6, 'ス')
       .many('ą', [[6, 4], [9, 7], [2, 8]]).put(1, 4, 'ჶ').fill(7, 5, 2, 4, 'ē')
@@ -1645,7 +1645,7 @@ window.QT_WORLD = (() => {
   };
   // Behind the curtain. "Snarfa is stable, and incapacitated." When he wakes at the table, he wakes here.
   maps.bedside = {
-    name: 'Behind the curtain', sub: 'Somebody\'s asleep', music: 'college', amb: 'clinic', place: ['college'],
+    name: 'Behind the curtain', sub: 'Somebody\'s asleep', music: 'healing', amb: 'clinic', place: ['college'],
     rows: mk(10, 8, ' ').room(10, 8, 'ā').put(1, 2, 'ż').put(2, 2, 'ż').put(5, 3, 'Ֆ').put(4, 4, 'ď').put(8, 2, 'ჶ')
       .put(4, 7, 'e').put(5, 7, 'e')
       .done(),
@@ -1653,7 +1653,7 @@ window.QT_WORLD = (() => {
   };
   // "Reaction chambers, cauldrons, glass furnaces, glass boxes with something changing inside, a dark room behind black curtains."
   maps.labs = {
-    name: 'Transmutation', sub: 'Don\'t lean on anything', music: 'college', amb: 'labs', place: ['college'],
+    name: 'Transmutation', sub: 'Don\'t lean on anything', music: 'spells', amb: 'labs', place: ['college'],
     rows: mk(20, 12, ' ').room(20, 12, 'ļ')
       .put(2, 3, 'ł').put(3, 3, 'ľ').many('ń', [[6, 3], [8, 3]]).fill(11, 2, 4, 1, 'ņ').put(12, 2, 'Ꭹ').put(17, 2, 'ŕ').put(18, 2, 'ř')
       .many('ň', [[2, 6], [2, 9], [17, 8]]).put(9, 6, 'ő').put(10, 6, 'ø').put(12, 7, 'œ')
@@ -1664,7 +1664,7 @@ window.QT_WORLD = (() => {
   };
   // "An arena larger than the room that held it, a football field of pocked and singed stone under curling bleachers."
   maps.arena = {
-    name: 'The Conjuration arena', sub: 'It\'s bigger than the tower it\'s in', music: 'college', amb: 'arena', place: ['college'],
+    name: 'The Conjuration arena', sub: 'It\'s bigger than the tower it\'s in', music: 'spells', amb: 'arena', place: ['college'],
     rows: mk(26, 15, ' ').room(26, 15, 'ş')
       .fill(1, 2, 9, 1, 'ť').fill(16, 2, 9, 1, 'ť').put(12, 3, 'ţ').put(13, 3, 'ŧ').many('ŝ', [[2, 11], [3, 12], [23, 10], [22, 12]])
       .put(12, 14, 'e').put(13, 14, 'e')
@@ -1678,7 +1678,7 @@ window.QT_WORLD = (() => {
 
   // "The calmest room in the College. Rune-stone couches, tea, a writing room with ink and quills, intro texts, a seminar on the board."
   maps.abjuration = {
-    name: 'Abjuration', sub: 'The calmest room in the College', music: 'college', amb: 'abjuration', place: ['college'],
+    name: 'Abjuration', sub: 'The calmest room in the College', music: 'books', amb: 'abjuration', place: ['college'],
     rows: mk(24, 13, ' ').room(24, 13, 'ā')
       .many('K', [[2, 1], [3, 1], [4, 1], [21, 1]]).put(22, 1, 'カ').put(20, 1, 'Ձ').put(16, 1, 'D').put(17, 1, 'ī')
       .fill(9, 4, 6, 5, 'ē').fill(2, 8, 4, 3, 'ē').put(11, 2, 'Լ').put(12, 2, 'Խ').put(11, 6, 'Ը').put(12, 6, 'Թ')
@@ -1700,7 +1700,7 @@ window.QT_WORLD = (() => {
   // Session Eight: the lights went out in here, and there was a fight, with salt, spores and squirrels. Who came, and why, is the table's, and nobody here knows.
   // That the salt and the mushroom are still here, and that a broken ward keeps out the light, is made up.
   maps.stacks = {
-    name: 'The Abjuration library', sub: 'Up the stairs', music: 'college', amb: 'stacks', place: ['college'], weather: false,
+    name: 'The Abjuration library', sub: 'Up the stairs', music: 'books', amb: 'stacks', place: ['college'], weather: false,
     lightless: (S) => !S.flags.stacksLit,
     rows: mk(22, 15, ' ').room(22, 15, 'ā').fill(0, 9, 22, 1, 'V').fill(0, 10, 22, 1, 'W')
       .fill(2, 2, 7, 1, 'Ռ').fill(13, 2, 7, 1, 'Ռ').fill(2, 7, 5, 1, 'Ռ').fill(15, 7, 5, 1, 'Ռ').put(16, 7, 'Ս').put(9, 2, 'ă')
@@ -1725,7 +1725,7 @@ window.QT_WORLD = (() => {
   // College "keeps archaeologists and geologists on the question without closing it". How far down it goes is John's.
   // "Divination smelled of sage, sandalwood and incense ... Lamps beyond counting hung from ropes and sat on shelves, and there were plants everywhere."
   maps.divination = {
-    name: 'Divination', sub: 'They knew you were coming', music: 'college', amb: 'divination', place: ['college'],
+    name: 'Divination', sub: 'They knew you were coming', music: 'spells', amb: 'divination', place: ['college'],
     rows: mk(24, 12, ' ').room(24, 12, 'ā')
       .fill(11, 3, 2, 8, 'ē').many('K', [[2, 1], [3, 1], [4, 1], [7, 1], [16, 1], [19, 1], [20, 1], [21, 1]])
       .many('ჵ', [[2, 2], [5, 2], [8, 2], [14, 2], [17, 2], [21, 2], [3, 5], [9, 5], [15, 5], [20, 5], [6, 8], [17, 8]])

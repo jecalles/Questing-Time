@@ -321,7 +321,7 @@ window.QT_HEART = (() => {
   // --------------------------------------------------------------- fights
   // Nobody has to have either of them. The sea can be talked to, and the crab only wants its box.
   W.enemies.lastwave = {
-    name: 'The last of the flood', short: 'The wave', kind: 'beast', fx: { start: 'swell', turn: 'swell' }, dice: { pro: 10, con: 20, int: 4, wis: 6, cha: 8, ins: 12 },
+    name: 'The last of the flood', short: 'The wave', kind: 'beast', music: 'bigfight', fx: { start: 'swell', turn: 'swell' }, dice: { pro: 10, con: 20, int: 4, wis: 6, cha: 8, ins: 12 },
     yield: 3, dead: 5, zones: ['The stairs', 'The cellar', 'Behind the bar'], zone: 2, start: 0,
     scene: { wall: 'heart', sky: 'brine', near: 'heartfloor', far: 'shallows', prop: 'caskrow', sprite: 'lastwave' },
     states: ['High tide', 'Going down', 'Letting go of people', 'Going out'], throw: { label: 'Throw a tankard' },

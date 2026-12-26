@@ -142,6 +142,7 @@ These can be set on any map in world.js:
 - `echo` is how many seconds a footstep takes to come back.
 - `near: [x, y, radius]` turns on the background layers marked `when: (s) => s.near`.
 - `music: null` is a place with no tune.
+- `music` on something in `enemies` is its fight's tune. Without it, the fight has `fight`.
 
 `S.flags.ropeEnd` is the word that went in the College's box: `made`, `grew` or
 `open`. The names of the four places are in `S.flags['spot:...']`.
