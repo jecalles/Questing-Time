@@ -8,7 +8,7 @@
   'use strict';
   const W = window.QT_WORLD;
   const CODEX = window.QT_CODEX || { built: '', people: [], places: [], sessions: [], party: '' };
-  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, SKY = window.QT_SKY, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, LENS = window.QT_LENS, MAGIC = window.QT_MAGIC, RUNE = window.QT_RUNE, COMPANY = window.QT_COMPANY, STEP = window.QT_STEP, HAUL = window.QT_HAUL, GREATER = window.QT_GREATER, TRADE = window.QT_TRADE;
+  const SND = window.QT_SOUND, CHART = window.QT_CHART, WX = window.QT_WEATHER, LAND = window.QT_LANDING, SKY = window.QT_SKY, VOICE = window.QT_VOICE, ART = window.QT_ART, HERE = window.QT_HERE, BAG = window.QT_BAG, ARENA = window.QT_ARENA, TABLE = window.QT_TABLE, LENS = window.QT_LENS, MAGIC = window.QT_MAGIC, RUNE = window.QT_RUNE, COMPANY = window.QT_COMPANY, STEP = window.QT_STEP, HAUL = window.QT_HAUL, GREATER = window.QT_GREATER, TRADE = window.QT_TRADE, FILM = window.QT_FILM, SCENES = window.QT_SCENES;
   const TS = 16;
   const DIRS = [[0, 1], [1, 0], [-1, 0], [0, -1]]; // down, right, left, up
   /** The dark, until art.js has its own: flat, with plain round holes in it. */
@@ -401,8 +401,9 @@
       $('#veil-text').textContent = $('#veil-said').textContent = when.textContent = ''; $('#veil-more').hidden = sky.hidden = when.hidden = true;
     }
     placePlayer(wp.to, wp.x, wp.y, wp.dir);
+    const shown = premiere(); // it is already on when the veil lifts, so that you do not see the end of it first
     veil.classList.remove('on');
-    await wait(160);
+    await (shown || wait(160));
   }
 
   /** The first time you speak to somebody on a day with weather in it, they mention it. */
@@ -522,6 +523,99 @@
     placeTags(cx, cy); placeSays(cx, cy);
   }
 
+  // ============================================================ cut scenes
+  // scenes.js has them, and film.js knows how everything stands at any moment. This puts one on the screen.
+  // It is kept in the save which ones you have seen, so somebody who has been playing for a while still gets each of them once.
+  let film = null; // { id, P, t, map, home, end }
+  const filmBox = $('#film'), filmSay = $('#film-say'), filmWho = $('#film-who'), filmText = $('#film-text'), filmFace = $('#film-face');
+  const seenFilms = () => Object.keys(SCENES).filter((id) => S.heard[`film:${id}`]);
+  /** If something happened here, and this character has not seen it, show it. */
+  function premiere() {
+    const id = Object.keys(SCENES).find((k) => SCENES[k].map === cur.id && !S.heard[`film:${k}`]);
+    return id ? screening(id) : null;
+  }
+  /** The room as it was: `was` and `put` in the scene stand in for the map's own cells. The second set is the room after the damage. */
+  function stageSet(spec) {
+    const m = maps[spec.map], plain = (ch) => { const { alt, ...c } = W.legend[ch]; return c.or && !art[c.g] ? { ...c, g: c.or } : c; };
+    const set = (swap, put) => ({ ...m, npcs: [], cells: m.rows.map((r, y) => [...r].map((ch, x) => plain(put[`${x},${y}`] || swap[ch] || ch))) });
+    return { was: set(spec.was || {}, spec.put || {}), then: set({ ...spec.was, ...spec.then }, spec.put || {}) };
+  }
+  /** Play one. `again` is from the Codex, wherever you are. Whoever calls this has to be `busy` already. */
+  function screening(id, again) {
+    return new Promise((res) => {
+      const spec = SCENES[id], was = { mode, advance, closer };
+      for (const c of Object.values(spec.cast)) if (c.npc && !c.set) { const n = W.npcs.find((k) => k.id === c.npc); Object.assign(c, { set: true, name: n.name, voice: n.voice, look: { ...n.look, ...c.look } }); }
+      const end = () => {
+        if (!film) return;
+        SND.hush(); film = null; mode = was.mode; advance = was.advance; closer = was.closer; filmBox.hidden = true; stage.classList.remove('filming'); $('#hud').hidden = false;
+        S.heard[`film:${id}`] = 1; if (!again) save(); refreshHud(); announce(); res();
+      };
+      film = { id, spec, P: FILM.plan(spec), t: 0, beat: null, said: null, looks: {}, end, ...stageSet(spec) };
+      letGo(); mode = 'film'; dlg.hidden = true; focusBox = null; if (document.activeElement) document.activeElement.blur();
+      filmSay.classList.remove('on'); filmText.textContent = filmWho.textContent = ''; $('#film-name').textContent = spec.name; $('#film-when').textContent = spec.when;
+      filmBox.hidden = false; stage.classList.add('filming'); $('#hud').hidden = true;
+      closer = end; // X, Esc, and the button
+      const from = performance.now();
+      advance = () => { // on to the next line. Not with the press that opened the door
+        if (!film || performance.now() - from < 500) return;
+        const b = film.P.beats.find((k) => k.from > film.t + 0.05); SND.hush(); if (b && film.t < film.P.now) film.t = b.from; else end();
+      };
+    });
+  }
+  /** Move it on, make the noises, and keep the words in step. */
+  function filmTick(dt) {
+    const f = film, was = f.t; f.t += dt;
+    if (f.t >= f.P.dur) return f.end();
+    for (const c of FILM.between(f.P, was, f.t)) if (c.fx) SND.fx(c.fx, c.v || 1, c.pitch || 1);
+    const b = f.P.beats.find((k) => f.t >= k.from && f.t < k.to) || null;
+    if (b !== f.beat) {
+      f.beat = b; const say = b && b.say, who = say && f.spec.cast[say.who];
+      filmSay.classList.toggle('on', !!say); f.said = null;
+      if (say) {
+        const voice = VOICE.who(hash(who.name), who.look.size, who.voice), long = Math.min(VOICE.room(say.text), (b.to - b.from) * 0.75);
+        filmWho.textContent = who.name; filmText.replaceChildren(say.text); f.face = [who.look, say.mood || 'calm']; f.said = { text: say.text, heard: SND.speak(say.text, voice, { room: long, mood: say.mood }), long };
+        const g = filmFace.getContext('2d'); g.clearRect(0, 0, 48, 48); g.drawImage(portrait(...f.face), 0, 0);
+      }
+    }
+    if (f.said && !reduced) { // the letters that have not been said yet are there, but cannot be seen, so that nothing moves
+      const t = f.t - b.from, n = f.said.heard ? VOICE.reached(f.said.heard, Math.max(0, t - f.said.heard.lag)) : Math.floor((t / f.said.long) * f.said.text.length), k = Math.min(f.said.text.length, n);
+      if (k !== f.said.k) { f.said.k = k; filmText.replaceChildren(f.said.text.slice(0, k), h('span', { class: 'unsaid', text: f.said.text.slice(k) })); }
+    }
+  }
+  function drawFilm(t) {
+    const f = film, N = FILM.at(f.P, f.t), here2 = f.spec.map === cur.id;
+    const top = $('#film-top').getBoundingClientRect().height / SC, low = $('#film-low').getBoundingClientRect().height / SC;
+    if (N.today && here2) drawWorld(t); else {
+      const m = N.today ? maps[f.spec.map] : f.was, W0 = m.w * TS, H0 = m.h * TS, zoom = reduced ? 1 : N.cam.zoom, room = VH - top - low;
+      const keep = (v, all, see) => (all <= see ? (all - see) / 2 : Math.max(0, Math.min(all - see, v))), jolt = reduced ? 0 : N.shake;
+      const midX = N.cam.x * TS + 8, midY = N.cam.y * TS + 8, wide = VW / zoom, tall = room / zoom;
+      const cx = Math.round((zoom > 1 ? midX - wide / 2 : keep(midX - wide / 2, W0, wide)) + Math.sin(f.t * 71) * jolt), cy = Math.round((zoom > 1 ? midY - tall / 2 : keep(midY - tall / 2, H0, tall)) - top / zoom + Math.cos(f.t * 83) * jolt);
+      const VW2 = Math.ceil(wide), VH2 = Math.ceil(VH / zoom), x0 = Math.max(0, Math.floor(cx / TS) - 3), x1 = Math.min(m.w - 1, Math.floor((cx + VW2) / TS) + 3), y0 = Math.max(0, Math.floor(cy / TS)), y1 = Math.min(m.h - 1, Math.floor((cy + VH2) / TS) + 5);
+      const at2 = (x, y) => (y < 0 || y >= m.h || x < 0 || x >= m.w ? null : N.today ? now(m.cells[y][x]) : (N.wreck && Math.hypot(x - N.wreck.x, y - N.wreck.y) < N.wreck.far ? f.then : f.was).cells[y][x]);
+      const things = []; R(ctx, 0, 0, VW, VH, '#120d16');
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const c = at2(x, y); drawGround(ctx, c, x, y, x * TS - cx, y * TS - cy, t, (i, j) => at2(x + i, y + j));
+        if (c.o && !(N.today && gone(c))) { const a = propAt(c.o, x, y, t) || (c.os && propAt(c.os, x, y, t)) || unpainted(); things.push({ y: y * TS + (c.flat ? -1 : 15), draw: () => ctx.drawImage(a, x * TS - cx - (a.width === 32 ? 0 : (a.width - 16) / 2), y * TS - cy + 16 - a.height) }); }
+      }
+      for (const b of buildings(m)) things.push({ y: b.y, draw: () => b.draw(ctx, cx, cy) });
+      if (N.today) { for (const n of m.npcs) if (here(n)) things.push({ y: n.y * TS + 14, draw: () => figure(n, n.x * TS - cx, n.y * TS - cy) }); } else {
+        for (const p of N.people) {
+          const c = f.spec.cast[p.id], key = p.id + JSON.stringify(p.look), look = f.looks[key] || (f.looks[key] = { ...c.look, ...p.look }), px = Math.round(p.x * TS) - cx, py = Math.round(p.y * TS) - cy, up = Math.round(p.up);
+          things.push({ y: p.y * TS + 14 + (p.look && p.look.lie ? 6 : 0), draw: () => { if (up > 6) { ctx.globalAlpha = 0.35; blob(ctx, px + 8, py + 15, 6, 2.4, () => '#120d16'); ctx.globalAlpha = 1; } blitChar(ctx, look, p.dir, p.f, px, py - up); } });
+        }
+        for (const k of N.tricks) if (k.rise) { const a = art[k.rise], [x, y] = k.on, n = Math.round(a.height * (1 - (1 - k.u) ** 3)); things.push({ y: y * TS + 15, draw: () => { if (n > 0) ctx.drawImage(a, 0, 0, a.width, n, x * TS - cx - (a.width - 16) / 2, y * TS - cy + 16 - n, a.width, n); } }); }
+      }
+      things.sort((a, b) => a.y - b.y); for (const th of things) th.draw();
+      if (!N.today) FILM.tricks(ctx, N, { px: (x) => x * TS - cx, py: (y) => y * TS - cy, VW: VW2, VH: VH2, still: reduced });
+      drawOver(ctx, m, t, { cx, cy, VW: VW2, VH: VH2, x0, x1, y0, y1, now, props: [], night: f.spec.hour > 19 || f.spec.hour < 6, hour: f.spec.hour, weather: null, home: [], day: 0, covered: true });
+      if (zoom > 1) ctx.drawImage(cv, 0, 0, VW2, VH2, 0, 0, VW2 * zoom, VH2 * zoom);
+      placeTags(cx, cy); placeSays(cx, cy);
+    }
+    const thick = N.today ? 1 - (f.t - f.P.now) / 1.3 : (N.tricks.find((k) => k.smoke) || { u: 0 }).u; FILM.smoke(ctx, Math.max(0, thick), f.t, { VW, VH, still: reduced, from: [VW / 2, VH / 2] });
+    const dark = Math.max(0, 1 - f.t / FILM.IN, here2 ? 0 : 1 - (f.P.dur - f.t) / FILM.OUT); if (dark > 0) { ctx.globalAlpha = Math.min(1, dark); R(ctx, 0, 0, VW, VH, '#120d16'); ctx.globalAlpha = 1; }
+    filmBox.classList.toggle('open', N.today && here2);
+  }
+
   // =================================================================== ui
   const dlg = $('#dlg'), dlgWho = $('#dlg-who'), dlgText = $('#dlg-text'), dlgMore = $('#dlg-more'), dlgOpts = $('#dlg-opts');
   const panel = $('#panel');
@@ -545,7 +639,7 @@
   function showNotes(dt) {
     const el = $('#toast'), hide = mode === 'title' || mode === 'map' || !!chatting || !!pen || !!deal || $('#veil').classList.contains('on');
     if (mode === 'title') notes = [];
-    const n = hide ? null : notes[0];
+    const n = hide || film ? null : notes[0];
     if (n && n === noteUp && n.shown === n.text) {
       n.up += dt * 1000 * (dlg.hidden ? 1 : 0.4);
       if (n.up > timeFor(n.text) + 800) { notes.shift(); el.hidden = true; noteUp = null; }
@@ -1948,11 +2042,13 @@
         ...(CODEX.party ? [h('h3', { class: 'part' }, emblem('folk'), 'The party'),
           h('div', { class: 'five' }, ['iter', 'pudge', 'bob', 'lark', 'alistrassa'].map((id) => W.npcs.find((n) => n.id === id)).map((n) => h('div', {}, bust(n.look), h('span', { text: n.name })))),
           h('p', { text: CODEX.party })] : []),
+        ...(seenFilms().length ? [h('h3', { class: 'part' }, emblem('story'), 'Scenes that you\'ve seen'), h('div', { class: 'entries' }, seenFilms().map((id) => h('div', { class: 'entry' }, bust(SCENES[id].cast[SCENES[id].beats.find((b) => b.say).say.who].look || W.npcs.find((n) => n.id === SCENES[id].cast[SCENES[id].beats.find((b) => b.say).say.who].npc).look),
+          h('div', {}, h('h4', { text: SCENES[id].name }), h('p', { class: 'when', text: SCENES[id].place }), h('button', { type: 'button', text: 'Watch again', 'aria-label': `Watch ${SCENES[id].name} again`, onclick: () => done({ film: id }) })))))] : []),
         ...list('The story so far', 'story', CODEX.sessions, 'd20'), ...list('Places', 'place', CODEX.places, 'house'), ...list('People', 'folk', CODEX.people, 'person'),
       ];
       draw();
       pager = { show, turn: (by) => { const all = tabsNow(); show(all[(all.findIndex(([id]) => id === tab) + by + all.length) % all.length][0]); } };
-    }).then((v) => { if (v === 'restart') title(true); });
+    }).then((v) => (v === 'restart' ? title(true) : v && v.film ? screening(v.film, true) : undefined));
   }
 
   // --------------------------------------------------------------- title
@@ -2094,6 +2190,7 @@
     const ask = { near: !!(S && near && Math.hypot(P.x - near[0], P.y - near[1]) < near[2]), night: S ? CHART.isNight(S.clock) : realNight(), flags: S ? S.flags : {}, quests: S ? S.quests : {}, race: S ? S.race : null, table: livelyNow() };
     if (mode === 'title') return SND.scene('title', 'fields', { ...ask, night: view.hour != null && CHART.isNight(view.hour) });
     if (mode === 'battle') return SND.scene(bat.f.def.music || 'fight', cur.amb, ask);
+    if (film && film.t < film.P.now) return SND.scene(FILM.at(film.P, film.t).music, film.spec.amb, { ...ask, near: false });
     SND.scene(cur.music, mode === 'map' ? 'paper' : cur.amb, ask);
   }
 
@@ -3062,6 +3159,8 @@
   }
   $('#btn-a').addEventListener('click', (e) => { e.currentTarget.blur(); pressA(); });
   $('#btn-b').addEventListener('click', (e) => { e.currentTarget.blur(); pressB(); });
+  $('#film-skip').addEventListener('click', (e) => { e.stopPropagation(); e.currentTarget.blur(); if (film) film.end(); });
+  filmBox.addEventListener('click', () => { if (film && advance) advance(); });
   $('#btn-menu').addEventListener('click', (e) => { e.currentTarget.blur(); pressB(); });
   dlg.addEventListener('click', (e) => { if (advance && !e.target.closest('button')) advance(); });
   $('#here').addEventListener('click', () => greet(facing()));
@@ -3072,9 +3171,10 @@
   function frame(t) {
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     if (mode === 'world') updateWorld(dt); else if (mode === 'bag' || mode === 'haul') stroll(dt, true); // the hosts walk to where they play
-    if (mode === 'title') LAND.draw(ctx, t, { VW, VH, ...view, still: reduced }); else if (mode === 'battle' && bat) drawBattle(t); else if (mode === 'map' && chart) drawMap(t); else if (cur) drawWorld(t);
+    if (film) filmTick(dt);
+    if (film) drawFilm(t); else if (mode === 'title') LAND.draw(ctx, t, { VW, VH, ...view, still: reduced }); else if (mode === 'battle' && bat) drawBattle(t); else if (mode === 'map' && chart) drawMap(t); else if (cur) drawWorld(t);
     matchTick(performance.now()); feastTick(performance.now()); blink(t); rollOn(dt); showNotes(dt);
-    if (cur && ticks++ % 15 === 0) soundScene();
+    if (cur && ticks++ % (film ? 4 : 15) === 0) soundScene();
     playTime(performance.now()); showChits(dt);
     requestAnimationFrame(frame);
   }
@@ -3092,7 +3192,7 @@
     pos: () => ({ map: cur && cur.id, x: P.x, y: P.y, dir: P.dir, moving: P.moving }),
     go: (mapId, x, y, dir = 0) => { placePlayer(mapId, x, y, dir); save(); },
     footing,
-    sound: SND, chart: CHART, ink, pencil, people: () => cur.npcs.filter(here), bag: () => ring, bout: () => match, feast: () => feast, folks,
+    sound: SND, chart: CHART, ink, pencil, people: () => cur.npcs.filter(here), bag: () => ring, film: () => film, play: (id) => { busy = true; return screening(id, true).finally(() => { busy = false; }); }, bout: () => match, feast: () => feast, folks,
   };
   const hot = window.claude && window.claude.hot;
   try { if (hot && hot.snapshot) hot.snapshot(() => ({ save: S })); } catch (e) { /* older viewer */ }

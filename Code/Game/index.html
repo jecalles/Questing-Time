@@ -322,6 +322,20 @@ button.pin.job { box-shadow: 0 2px 0 #ff4fa0; }
 .five { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .five div { display: grid; justify-items: center; gap: 3px; font: 15px var(--small); color: var(--butter); }
 
+/* a cut scene: a bar above it, and one below it with the words in */
+#film { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; color: var(--parch); }
+.filming .pad, .filming #ring, .filming #tags { display: none; }
+#film-top, #film-low { background: #120d16; transition: transform .5s ease-in; }
+#film-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(var(--safe-t) + 5px) max(12px, var(--safe-r)) 5px max(14px, var(--safe-l)); }
+#film-top p { margin: 0; font: calc(20px * var(--ui, 1))/1.1 var(--display); color: var(--butter); } #film-top span { font: calc(15px * var(--ui, 1)) var(--small); color: var(--dim); margin-left: 6px; }
+#film-skip { font: calc(16px * var(--ui, 1)) var(--small); padding: 4px 12px; flex: none; }
+#film-low { height: calc(104px * var(--ui, 1) + var(--safe-b)); padding: 6px 14px var(--safe-b); box-sizing: border-box; display: grid; align-items: center; justify-content: center; }
+#film-say { display: flex; align-items: center; gap: 16px; visibility: hidden; } #film-say.on { visibility: visible; }
+.stage #film-face { position: static; width: calc(88px * var(--ui, 1)); height: calc(88px * var(--ui, 1)); image-rendering: pixelated; border: 2px solid var(--plum-3); border-radius: 4px; flex: none; }
+#film-who { font: calc(15px * var(--ui, 1)) var(--small); letter-spacing: .06em; text-transform: uppercase; color: var(--gum); }
+#film-text { margin: 2px 0 0; font-size: calc(25px * var(--ui, 1)); line-height: 1.15; max-width: 27em; text-wrap: balance; } #film-text .unsaid { opacity: 0; }
+#film.open #film-top { transform: translateY(-100%); } #film.open #film-low { transform: translateY(100%); }
+@media (max-width: 620px) { #film-low { height: calc(128px + var(--safe-b)); } #film-text { font-size: 22px; } #film-say { gap: 11px; } .stage #film-face { width: 76px; height: 76px; } }
 #veil { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: #120d16; color: var(--parch);
   font-family: var(--flyer); font-style: italic; font-size: 44px; line-height: 1.15; text-align: center; padding: 20px 20px 56px; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #veil.on { opacity: 1; pointer-events: auto; }
@@ -478,6 +492,10 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
       <button type="button" id="btn-a" aria-label="Act">A</button>
     </div>
   </div>
+  <div id="film" hidden>
+    <div id="film-top"><p><b id="film-name"></b> <span id="film-when"></span></p><button type="button" class="quiet" id="film-skip">Skip</button></div>
+    <div id="film-low"><div id="film-say"><canvas id="film-face" width="48" height="48" aria-hidden="true"></canvas><div><div id="film-who"></div><p id="film-text" role="status"></p></div></div></div>
+  </div>
   <div id="veil"><canvas id="veil-sky" aria-hidden="true" hidden></canvas><div role="status"><p id="veil-text"></p><span id="veil-said" class="sr"></span></div><p id="veil-when" aria-hidden="true" hidden></p><span id="veil-more" aria-hidden="true" hidden>▼</span></div>
 </main>
 <script src="heartart.js"></script>
@@ -508,4 +526,6 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 <script src="magic.js"></script>
 <script src="company.js"></script>
 <script src="trade.js"></script>
+<script src="film.js"></script>
+<script src="scenes.js"></script>
 <script src="engine.js"></script>

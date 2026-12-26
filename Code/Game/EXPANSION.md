@@ -1087,3 +1087,28 @@ freedom, and yes, it can snow.* What was asked, for the record:
    them? Nothing said there would count at the table.
 6. The rulings the fights already need. They are listed in
    [NOTES.md](NOTES.md).
+
+## Cut scenes
+
+Ash's request of 26 December 2026: a scene of thirty seconds at the most in each key place,
+from what was played there, the first time that a character walks in. The players have agreed
+to have what they said tightened for these, the old Heart party's players too. How to write one
+is in the [README](README.md#cut-scenes). John has full transcripts of the sessions, and when
+they come, the lines can be put closer to what was said.
+
+| Place | Session | What it shows | |
+|---|---|---|---|
+| Hamlet Tavern | 0 | The envelope, and the mushroom through the floor | Built, as the sample |
+| The Tavern | 0 | The night's drinking, and Bob's god standing up out of the ash | |
+| The UKaves | 0 | Iter leading Bob up out of the dark | |
+| The Don's house | 1 | Truth serum, and the thud at the back door | |
+| The Depot | 2 and 3 | The man in the car, the train, and Alistrassa going up | |
+| Abjuration | 4 | Finnegan becomes Seamus, and then can't say anything | |
+| The Quad | 5 | Snarfa's party, and Bob in Ra's beam | |
+| The broken bridge | 6 | The chase, and the stone that gave way | |
+| The squirrel tree | 7 | Finding Bob | |
+| Abjuration library | 8 | The lights go out. Nobody's face is seen | |
+| Behind the curtain | 10 | Hailey, the Moon, and Snarfa | |
+| The mess hall | 11 | Pudge's tea. Nobody is seen near it before him | |
+| The goose lake | 11 | "I cast Gun." | |
+| Divesse, the black sands, Brown Hollow, the Mining Outpost, Grip Station, Stepwell, the Temple of the Moon Beneath | The Heart | One each, as dark as that chapter is. The last one cuts to white before it shows what was left | |

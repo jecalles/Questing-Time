@@ -41,6 +41,7 @@ There is no build step and nothing to install. These files make the page:
 | `greater.js` | The greater light rune, which two people draw, half each: how hard it is, and how much of it has to hold. The words are `greater` in `world.js`, and the shapes are in `rune.js`. Checked by `tools/check-greater.mjs`, which also says how often it works | When it's too hard or too easy |
 | `lens.js` | The lens rig in Karmic Restoration: what each rejected lens does to a rune on the wall, and the four ways it can begin. Checked by `tools/check-lens.mjs`, which tries every way of filling the slots |
 | `magic.js` | The six small spells, and the three ways to cast them: what you roll, which school suits which way, and what the moon does. The words, and who answers in their own way, are `magic` in `world.js`. Checked by `tools/check-magic.mjs` |
+| `film.js`, `scenes.js` | The cut scenes: how one runs, and what happens in each. See [Cut scenes](#cut-scenes). Checked by `tools/check-film.mjs`, which holds them to thirty seconds and looks up the lines that are word for word |
 | `api/here.mjs` | The small service that answers it, everywhere but in the artifact. Checked by `tools/check-here.mjs` | Rarely |
 | `engine.js` | Movement, dialogue, the map screen, and running a fight | Only when the game needs a new verb |
 | `index.html` | The page and its styles | Rarely |
@@ -333,6 +334,29 @@ on a check, and somebody who has a squirrel gets two on the roll, or three once 
 has met it. The words follow its name: "Biscuit *goes in and out of the
 pigeonholes*." In a fight it can be sent in once. A script step of
 `{ name: { title, text, idea }, then: (S, name) => [...] }` asks for a name.
+
+### Cut scenes
+
+`scenes.js` has them, `film.js` runs them, and `engine.js` puts them on the screen.
+One plays the first time that a character walks into its `map`, before anything else
+there happens. `S.heard['film:<id>']` keeps who has seen what, so somebody with an old
+save still gets each one once. The Codex shows the ones you've seen, to watch again.
+
+A scene is a list of beats with a line in each, and everything that can happen in a
+beat is listed at the top of `film.js`. It plays in the room itself: `was` and `put` are
+the room before, `then` is the room after the damage, and `{ now: true }` is the moment
+when it turns into the room of today. That happens behind smoke.
+
+- Thirty seconds at the most, from what the sessions say happened.
+- The players have agreed to have their words tightened for these, and only for these.
+  A line that is word for word has `exact` and the log it's in. If only part of it is,
+  that goes in `part`.
+- Nothing that the table has left open is settled, and Ember stays out.
+- A close-up (`zoom: 2`) shows three rows of cells on a phone held sideways, so put `cam`
+  on whoever is talking.
+
+`__qt.play('barley')` in the console plays one, and `__qt.film().t = 12` goes to the
+twelfth second.
 
 ## What comes next
 
