@@ -329,7 +329,7 @@ button.pin.job { box-shadow: 0 2px 0 #ff4fa0; }
 #film-top { position: relative; z-index: 1; }
 #film-top, #film-low { background: #120d16; transition: transform .5s ease-in; }
 #film-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(var(--safe-t) + 5px) max(12px, var(--safe-r)) 5px max(14px, var(--safe-l)); }
-#film-top p { margin: 0; font: calc(20px * var(--ui, 1))/1.1 var(--display); color: var(--butter); } #film-top span { font: calc(15px * var(--ui, 1)) var(--small); color: var(--dim); margin-left: 6px; }
+#film-top p { margin: 0; color: var(--butter); } #film-name { font: italic 400 calc(26px * var(--ui, 1))/1 var(--flyer); } #film-top span { font: calc(15px * var(--ui, 1)) var(--small); color: var(--dim); margin-left: 6px; }
 #film-skip { font: calc(16px * var(--ui, 1)) var(--small); padding: 4px 12px; flex: none; }
 #film-low { height: calc(104px * var(--ui, 1) + var(--safe-b)); padding: 6px 14px var(--safe-b); box-sizing: border-box; display: grid; align-items: center; justify-content: center; }
 #film-say { display: flex; align-items: center; gap: 16px; visibility: hidden; } #film-say.on { visibility: visible; }
@@ -502,7 +502,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
     </div>
   </div>
   <div id="film" hidden>
-    <div id="film-card" class="between"><canvas id="film-sky" class="between-sky" aria-hidden="true"></canvas><p id="film-ago" class="between-when"></p><p id="film-intro" role="status"></p><span class="between-more" aria-hidden="true">▼</span></div>
+    <div id="film-card" class="between"><p id="film-ago" class="between-when"></p><canvas id="film-sky" class="between-sky" aria-hidden="true"></canvas><p id="film-intro" role="status"></p><span class="between-more" aria-hidden="true">▼</span></div>
     <div id="film-top"><p><b id="film-name"></b> <span id="film-when"></span></p><button type="button" class="quiet" id="film-skip">Skip</button></div>
     <div id="film-low"><div id="film-say"><canvas id="film-face" width="48" height="48" aria-hidden="true"></canvas><div><div id="film-who"></div><p id="film-text" role="status"></p></div></div></div>
   </div>

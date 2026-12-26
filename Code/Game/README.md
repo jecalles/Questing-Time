@@ -155,7 +155,7 @@ to look. What the caves are, and who made them, is the GM's to show.
 
 ## The Heart
 
-This is where the campaign before this one was set, a few weeks after its last page.
+This is where the campaign before this one was set, about three months after its last page.
 It isn't in the vault, so it can't be cited the way the rest is. `heart.js` has a third mark:
 
 - `heart: 'chapter 7'` is the chapter of *The Drowning Heart* that says so. `'the epilogue'` is the end of it.
@@ -350,7 +350,7 @@ when it turns into the room of today. That happens behind smoke.
 
 A dark screen comes first, like the one for travelling. It says how long ago this was
 (`ago`, in days, counted back from the morning that the game begins, so it goes on growing
-as you play), and what was going on (`intro`), while the sky runs back to that day.
+as you play, and `hour`), and what was going on (`intro`), while the sky runs back to that day.
 
 A scene can also have:
 

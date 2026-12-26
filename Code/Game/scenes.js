@@ -9,8 +9,9 @@
  * says shortly what happened. The recordings are the table's own, and are not in the vault.
  *
  * First there is a screen that says what has been going on (`intro`), and how long ago
- * it was: `ago` is in days, back from the morning that the game begins. That is around
- * 20 December, by the logs. `hour` is the time of day.
+ * it was: `ago` is in days, back from the morning that the game begins, which is 23
+ * December. `hour` is the time of day. It's when it happened in the world, and not when it
+ * was played: Sessions Zero to Nine are eight days in October. Sessions/Timeline.md has the dates.
  *
  * tools/check-film.mjs looks up the lines, and sees that there is time to read them, and
  * that everybody stays inside the room. film.js says what a beat can have in it.
@@ -62,7 +63,7 @@ window.QT_SCENES = (() => {
   return {
     // Session Zero, in the tavern in Hamlet. The mushroom and the hole are still there.
     barley: {
-      name: 'The envelope', place: 'The Hamlet Tavern', map: 'barley', src: 'Sessions/Session Zero.md', ago: 72, hour: 20, moon: 2,
+      name: 'The envelope', place: 'The Hamlet Tavern', map: 'barley', src: 'Sessions/Session Zero.md', ago: 68, hour: 20, moon: 2,
       intro: 'Finnegan, a munchkin, has hired four strangers to fetch an envelope for him. They\'ve found it, here in Hamlet. Now he wants to open it.',
       music: 'tavern', amb: 'tavern', cam: [9.4, 5],
       // The room before, and after. Anything that is not here is as the map has it. The toadstools came up later.
@@ -132,7 +133,7 @@ window.QT_SCENES = (() => {
     },
     // Session Zero, that first evening, and four in the morning after it. The table had the second half of it in Lark's tent.
     drum: {
-      name: 'Two out of three', place: 'The Tavern', map: 'drum', src: 'Sessions/Session Zero.md', ago: 73, hour: 19, moon: 2, haze: 'grey',
+      name: 'Two out of three', place: 'The Tavern', map: 'drum', src: 'Sessions/Session Zero.md', ago: 69, hour: 19, moon: 2, haze: 'grey',
       intro: 'Pudge has sat in the Tavern for a day and a half, waiting for a job to come in. Iter and Bob have only just met him. They came up out of the caves last night.',
       music: 'tavern', amb: 'tavern', cam: [8, 4.6],
       cast: {
@@ -178,7 +179,7 @@ window.QT_SCENES = (() => {
 
     // Session Zero, before anything else: the first thing that anybody said at the table.
     dig: {
-      name: 'The way out', place: 'The UKaves', map: 'dig', src: 'Sessions/Session Zero.md', ago: 73, hour: 2, moon: 2, haze: 'black',
+      name: 'The way out', place: 'The UKaves', map: 'dig', src: 'Sessions/Session Zero.md', ago: 69, hour: 2, moon: 2, haze: 'black',
       intro: 'Iter grew up down here, and she can see in the dark. Bob can\'t. A lady in red has told her that she\'d find a man in the caves, and that she should follow him.',
       music: 'mist', amb: 'tunnels', cam: [18, 9], dark: 1,
       was: { 'ნ': 'ბ', 'პ': 'ბ', 'ჟ': 'ბ', 'ო': 'ბ' }, put: { '21,8': 'ტ', '10,5': 'ტ', '17,12': 'ტ' },
@@ -205,7 +206,7 @@ window.QT_SCENES = (() => {
 
     // Session One. Munge is all right now.
     parlour: {
-      name: 'A toast', place: 'The Don\'s House', map: 'parlour', src: 'Sessions/Session One.md', ago: 71, hour: 13, haze: 'grey',
+      name: 'A toast', place: 'The Don\'s House', map: 'parlour', src: 'Sessions/Session One.md', ago: 67, hour: 13, haze: 'grey',
       intro: 'The party have brought Finnegan to Don Zuccaro\'s house. The Don has had him taken into the back room, and nobody will say why. Lark has some truth serum.',
       music: 'oldest', amb: 'parlour', cam: [8, 4.8],
       put: { '4,1': 'd', '3,3': '_', '4,3': '_', '5,3': '_', '6,3': '_', '2,3': '_' }, was: { 'Ꮞ': '_' },
@@ -242,7 +243,7 @@ window.QT_SCENES = (() => {
 
     // The end of Session Two, and the beginning of Session Three. The table left it there for a week.
     depot: {
-      name: 'A live one', place: 'The Red Line Depot', map: 'depot', src: 'Sessions/Session Three.md', ago: 70, hour: 5.6, haze: 'dust',
+      name: 'A live one', place: 'The Red Line Depot', map: 'depot', src: 'Sessions/Session Three.md', ago: 65, hour: 5.6, haze: 'dust',
       intro: 'Train pirates have taken Finnegan, and he\'s tied up in one of their cars. Bob is going in to get him. He\'s been told to be very, very quiet.',
       music: 'depot', amb: 'depot', cam: [15, 12],
       was: { 'ц': 'т', 'ы': 'я', 'Ꮭ': 'я' }, put: { '9,11': 'э', '10,11': 'э', '9,12': 'э', '24,9': 'э', '25,9': 'э' },
@@ -283,8 +284,8 @@ window.QT_SCENES = (() => {
     },
     // Session Four, in the front hall. He has had the face since the end of Session Three.
     abjuration: {
-      name: 'His name is Seamus', place: 'Abjuration', map: 'abjuration', src: 'Sessions/Session Four.md', ago: 60, hour: 17,
-      intro: 'Finnegan was dead for a little while. Snarfa brought him back, and now half of the College wants him dead again. He needs a new face, quickly.',
+      name: 'His name is Seamus', place: 'Abjuration', map: 'abjuration', src: 'Sessions/Session Four.md', ago: 65, hour: 16,
+      intro: 'Finnegan is a munchkin, and too many people want him dead. The party have got him back from the pirates, and hidden him in the College. He needs a new face, quickly.',
       music: 'college', amb: 'abjuration', cam: [11.6, 9],
       cast: {
         finnegan: { ...finnegan, at: [11.6, 9.6], dir: 0 }, seamus: { ...seamus, at: [11.6, 9.6], dir: 0, later: true }, snarfa: { ...snarfa, at: [13, 9.2], dir: 2 }, iter: { ...party.iter, at: [10, 9.1], dir: 1 }, alistrassa: { npc: 'alistrassa', at: [9.2, 9.9], dir: 1 }, bob: { ...party.bob, at: [13.6, 10], dir: 2 },
@@ -310,7 +311,7 @@ window.QT_SCENES = (() => {
 
     // Session Five. The hole has been filled in since, and what was left of Bob is still there.
     quad: {
-      name: 'The last song', place: 'The College of Mages', map: 'quad', src: 'Sessions/Session Five.md', ago: 60, hour: 21, moon: 2, haze: 'violet',
+      name: 'The last song', place: 'The College of Mages', map: 'quad', src: 'Sessions/Session Five.md', ago: 65, hour: 21, moon: 2, haze: 'violet',
       intro: 'Snarfa is throwing a party. Calliope is singing, and Ra, who\'s a sun god, is a guest. Alistrassa wants one beam of light from him, after the last song.',
       music: 'camp', amb: 'quad', cam: [22.4, 10.6],
       was: { 'ö': 'ä', 'ê': 'ä', '.': 'ä', '$': 'ä' }, put: { '24,8': '_', '25,8': '_', '26,8': '_', '27,8': '_', '23,8': 'ĺ', '28,8': 'ĺ' },
@@ -341,7 +342,7 @@ window.QT_SCENES = (() => {
 
     // Session Six. It is in the middle of town, but it is not on the map of the square: this is the bridge as it was.
     bridge: {
-      name: 'Very old bridge', place: 'The Broken Bridge', map: 'square', near: [5, 12, 3.4], src: 'Sessions/Session Six.md', ago: 59, hour: 1, moon: 2,
+      name: 'Very old bridge', place: 'The Broken Bridge', map: 'square', near: [5, 12, 3.4], src: 'Sessions/Session Six.md', ago: 64, hour: 1, moon: 2,
       intro: 'Somebody has blown up part of the street outside the College, and run off with Inspector Ada Crane\'s books. The party are chasing them. Pudge has Seamus with him.',
       music: 'fight', amb: 'square', cam: [14.6, 7.4],
       set: { outdoor: true, rows: [
@@ -377,7 +378,7 @@ window.QT_SCENES = (() => {
 
     // Session Seven, the morning after the last one. Ada was with them.
     tree: {
-      name: 'A strategic resource', place: 'The Squirrel Tree', map: 'road', near: [22, 7, 4.5], src: 'Sessions/Session Seven.md', ago: 59, hour: 6.8,
+      name: 'A strategic resource', place: 'The Squirrel Tree', map: 'road', near: [22, 7, 4.5], src: 'Sessions/Session Seven.md', ago: 64, hour: 6.8,
       intro: 'Ra\'s beam killed Bob, and he came back. Then he walked out into the night, without his robes. The party have followed his footprints, and they stop here.',
       music: 'shire', amb: 'fields', cam: [22, 6], put: { '24,6': 't', '25,6': 't' },
       cast: {
@@ -403,7 +404,7 @@ window.QT_SCENES = (() => {
 
     // Session Eight. The second half of the fight was at the bottom of the stairs. Nobody at the table knew who it was, so it is a shape.
     stacks: {
-      name: 'So awake', place: 'The Abjuration library', map: 'stacks', src: 'Sessions/Session Eight.md', ago: 26, hour: 2, haze: 'black',
+      name: 'So awake', place: 'The Abjuration library', map: 'stacks', src: 'Sessions/Session Eight.md', ago: 64, hour: 15.5, haze: 'black',
       intro: 'Alistrassa has been reading for days, and she hasn\'t slept. Iter has a jug of sleeping potion. Lark has told her that you can\'t just drug people, so she\'s going to ask.',
       music: 'college', amb: 'abjuration', cam: [10.6, 4.8], dark: 0.35,
       was: { 'Պ': 'ā', 'Ջ': 'ā', 'Ո': 'ā', 'Չ': 'ā', 'ą': 'ā' }, put: { '10,4': 'ŏ', '11,4': 'ŭ' },
@@ -525,7 +526,7 @@ window.QT_SCENES = (() => {
 
     // The Heart, chapter 1. Nobody in the game says who the stranger was, or whether it was true.
     divesse: {
-      name: 'A Blood Cell', place: 'Divesse', map: 'divesse', heart: 'chapter 1', ago: 40, hour: 18, haze: 'black',
+      name: 'A Blood Cell', place: 'Divesse', map: 'divesse', heart: 'chapter 1', ago: 97, hour: 18, haze: 'black',
       intro: 'It\'s the Festival of Earth, and everybody in Divesse is out in the square. Medulla and Yuu Hai, who are new here, have gone to the Broken Drum instead.',
       music: 'tavern', amb: 'tavern', cam: [9.5, 7], set: { rows: drum, air: 'ember' },
       cast: {
@@ -570,7 +571,7 @@ window.QT_SCENES = (() => {
 
     // Chapter 4. The bar was a barracks once, and it is a hole in the mud now.
     brownhollow: {
-      name: 'If you smash it', place: 'Brown Hollow', map: 'brownhollow', heart: 'chapter 4', ago: 39, hour: 18, haze: 'black',
+      name: 'If you smash it', place: 'Brown Hollow', map: 'brownhollow', heart: 'chapter 4', ago: 96, hour: 18, haze: 'black',
       intro: 'Sergeant Borealis\'s Bar is the only place in Brown Hollow to get a decent drink. Pamplemouse, who\'s a knight, doesn\'t care for the music.',
       music: 'hollow', amb: 'tavern', cam: [10.5, 7], set: { rows: hollow, air: 'mud' },
       cast: {
@@ -612,7 +613,7 @@ window.QT_SCENES = (() => {
 
     // Chapter 7. She only wanted to be a distraction. The people who worked there are nowhere near it.
     outpost: {
-      name: 'Paperwork', place: 'Grip Mining Outpost', map: 'outpost', heart: 'chapter 7', ago: 37, hour: 11, haze: 'green',
+      name: 'Paperwork', place: 'Grip Mining Outpost', map: 'outpost', heart: 'chapter 7', ago: 94, hour: 11, haze: 'green',
       intro: 'Aspic isn\'t really a Hound, but she does have the badge. She\'s going to bluff her way into a weapons factory, so that her friends can sneak in after her.',
       music: 'hollow', amb: 'outpost', cam: [23, 26],
       was: Object.fromEntries(['stain', 'splash', 'smear', 'trail', 'hands', 'stamped', 'bones', 'outsign', 'deadlamp'].map((k) => [tile('soot', k), k === 'deadlamp' ? tile('soot', 'reedlamp') : tile('soot')])),
@@ -648,7 +649,7 @@ window.QT_SCENES = (() => {
 
     // Chapter 9. Nobody touches the lamp. The signature on the telegram isn't read out.
     grip: {
-      name: 'How magic works', place: 'Grip Station', map: 'grip', heart: 'chapter 9', ago: 37, hour: 15, haze: 'white',
+      name: 'How magic works', place: 'Grip Station', map: 'grip', heart: 'chapter 9', ago: 94, hour: 15, haze: 'white',
       intro: 'There\'s a safe in a dead man\'s study, and there\'s a spell on it. Pamplemouse knew the man. He\'s cried until his armour has rusted solid.',
       music: 'gripair', amb: 'grip', cam: [11, 8.6], set: { rows: study, air: 'grip' },
       cast: {
@@ -677,7 +678,7 @@ window.QT_SCENES = (() => {
 
     // Chapter 11. At the table it was a farce with one cold minute in it.
     stepwell: {
-      name: 'I do', place: 'Stepwell', map: 'stepwell', heart: 'chapter 11', ago: 36, hour: 17, haze: 'black',
+      name: 'I do', place: 'Stepwell', map: 'stepwell', heart: 'chapter 11', ago: 93, hour: 17, haze: 'black',
       intro: 'To get out of Stepwell alive, somebody had to win the Drowned Queen\'s game. Aspic\'s won it. She\'s lost her trousers, and nobody\'s said what the prize is.',
       music: 'stepwell', amb: 'stepwell', cam: [21, 11],
       was: Object.fromEntries(['ratbones', 'stain', 'splash', 'bones', 'drowner'].map((k) => [tile('stepstone', k), tile('stepstone')])), put: { '18,10': tile('stepstone', 'o:rubychest') },
@@ -706,7 +707,7 @@ window.QT_SCENES = (() => {
 
     // Chapter 13, when they came back. The people at the gate had done nothing wrong either.
     blacksands: {
-      name: 'Very strange', place: 'The black sands', map: 'blacksands', heart: 'chapter 13', ago: 34, hour: 16, haze: 'black',
+      name: 'Very strange', place: 'The black sands', map: 'blacksands', heart: 'chapter 13', ago: 91, hour: 16, haze: 'black',
       intro: 'The Queen\'s flood is coming. The temple is the last dry place, and its gate is shut. The party have what could save it, but they don\'t look like themselves any more.',
       music: 'moonbeneath', amb: 'sands', cam: [20.4, 14.6],
       was: Object.fromEntries([...['shrouds', 'drowner', 'stain', 'splash', 'smear', 'trail', 'graves', 'footlook'].flatMap((k) => ['blacksand', 'moonpave'].map((g) => [tile(g, k), tile(g)])), [tile('blacksand', 'easel'), tile('blacksand')], [tile('blacksand', 'stove'), tile('blacksand', 'campfire')]]),
@@ -742,7 +743,7 @@ window.QT_SCENES = (() => {
 
     // Chapter 13 again. It ends on the white, because what was left there is not for a cut scene to say.
     moontemple: {
-      name: 'The pillar', place: 'The Temple of the Moon Beneath', map: 'moontemple', heart: 'chapter 13', ago: 34, hour: 18, haze: 'white',
+      name: 'The pillar', place: 'The Temple of the Moon Beneath', map: 'moontemple', heart: 'chapter 13', ago: 91, hour: 18, haze: 'white',
       intro: 'The Drowned Queen is at the temple door, and she\'s wearing Aspic. Yuu Hai has a rune that can stop time. It takes years off you.',
       music: 'fight', amb: 'moontemple', cam: [18, 17],
       was: Object.fromEntries([...['stain', 'splash', 'smear', 'trail', 'hands', 'arielle', 'twobobs', 'prophet', 'ward', 'ash'].map((k) => [tile('moonfloor', k), tile('moonfloor')]), [tile('moonfloor', 'stump'), tile('moonfloor', 'pillar')]]),

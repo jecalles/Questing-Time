@@ -539,18 +539,18 @@
   const filmCard = $('#film-card'), filmSky = $('#film-sky');
   /** How long ago it was. `days` is counted back from the morning that the game begins, so it goes on getting longer as you play. */
   function longAgo(days) {
-    const n = days + CHART.dayOf(S.clock) - 1, say = (k, what) => `${COUNT[k] || k} ${what}${k === 1 ? '' : 's'} ago`, big = (t) => t[0].toUpperCase() + t.slice(1);
-    return n < 1 ? 'Earlier today' : n < 2 ? 'Yesterday' : n < 14 ? big(say(n, 'day')) : n < 56 ? `About ${say(Math.round(n / 7), 'week')}` : n < 700 ? `About ${say(Math.round(n / 30), 'month')}` : big(say(Math.round(n / 365), 'year'));
+    const n = days + CHART.dayOf(S.clock) - 1, say = (k, what) => `${COUNT[k] || k} ${what}${k === 1 ? '' : 's'} ago`;
+    return n < 14 ? say(n, 'day') : n < 56 ? say(Math.round(n / 7), 'week') : n < 700 ? say(Math.floor(n / 30 + 0.3), 'month') : say(Math.round(n / 365), 'year');
   }
+  const big = (t) => t[0].toUpperCase() + t.slice(1);
   const COUNT = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'];
-  const WHEN = { night: 'in the middle of the night', dawn: 'at dawn', morning: 'in the morning', afternoon: 'in the afternoon', evening: 'in the evening' };
   /** The screen before it: what has been going on, and how long ago. The sky runs back to that day. Gives back what takes it away again. */
   function introduce(spec) {
     const to = (1 - spec.ago) * 24 + spec.hour, words = spec.intro, ms = 1400 + words.length * 58, a = placeOf(spec.map);
-    $('#film-ago').textContent = `${longAgo(spec.ago)}, ${spec.hour >= 21 ? 'at night' : WHEN[CHART.partOf(spec.hour)]}`; $('#film-intro').textContent = words;
+    $('#film-ago').textContent = `${big(CHART.partOf(spec.hour))}, ${longAgo(spec.ago)}...`; $('#film-intro').textContent = words;
     filmCard.hidden = false; $('#film-when').textContent = '';
     const stop = SKY.play(filmSky, { from: to + 40, to, ms: Math.min(3400, ms * 0.6), town: inTown(a), deep: below(a), still: reduced, moon: () => (spec.moon != null ? spec.moon : 1), tell() {} });
-    return { ms, end() { stop(); filmCard.hidden = true; $('#film-when').textContent = longAgo(spec.ago); } };
+    return { ms, end() { stop(); filmCard.hidden = true; $('#film-when').textContent = big(longAgo(spec.ago)); } };
   }
   const seenFilms = () => Object.keys(SCENES).filter((id) => S.heard[`film:${id}`]);
   /** If something happened here, and this character has not seen it, show it. Some have a place on the map that you have to come `near`: [x, y, how near]. */
