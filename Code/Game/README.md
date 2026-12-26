@@ -74,7 +74,7 @@ now that is a camp past the goose lake. They belong to their players, so:
   `check-world.mjs` looks every one up in the file it cites.
 - A line that a player writes or passes goes in as
   `{ say: '...', approved: 'the player, the date' }`.
-- Everything else is narration (`who: ''`) of what the logs show. Nothing gives
+- Everything else is narration (`who: ''`, which the game shows in yellow italics) of what the logs show. Nothing gives
   away what the table kept private, and nothing you do changes them.
 
 **After a session,** open world.js, change where people are in `stands`, and

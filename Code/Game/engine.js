@@ -829,9 +829,11 @@
     return [n.look, st.mood || (tier === 0 ? 'cross' : tier === 4 ? 'pleased' : 'calm')];
   }
 
+  /** Narration is in yellow italics, so that nobody takes it for something that was said. */
+  const narrated = (on) => dlg.classList.toggle('told', on);
   function say(who, text, note, voice, whose = [null]) {
     return new Promise((res) => {
-      showFace(...whose);
+      showFace(...whose); narrated(!who);
       dlgText.textContent = ''; // or the last line shows until the first letter of this one
       dlg.hidden = false; dlgOpts.replaceChildren(); focusBox = null;
       dlgWho.textContent = (who || '') + (who && note ? `  ·  ${note}` : ''); dlgWho.hidden = !who;
@@ -1282,7 +1284,7 @@
           const pick = await choose(withMending(st.menu, npc).filter((o) => !o.if || o.if(S, api)));
           await run(pick.then, npc);
           if (pick.leave) break;
-          dlgText.textContent = '…';
+          dlgText.textContent = '…'; narrated(false);
         }
         continue;
       }
@@ -2439,7 +2441,7 @@
     busy = true; letGo(); let join = null, talk = false, go = null, swap = false, post = false;
     try {
       showFace(p ? heroLook(p.r, p.o, false) : null);
-      dlgWho.textContent = p ? p.n : ''; dlgWho.hidden = !p; dlgText.textContent = mine ? 'You\'ve set out together.' : p ? 'Somebody else who is playing.' : peers.size ? about() : `You've set out with ${listed(troop.men().map(mateName))}.`;
+      dlgWho.textContent = p ? p.n : ''; dlgWho.hidden = !p; narrated(true); dlgText.textContent = mine ? 'You\'ve set out together.' : p ? 'Somebody else who is playing.' : peers.size ? about() : `You've set out with ${listed(troop.men().map(mateName))}.`;
       const o = await choose([...(p ? [] : mates.map((q) => ({ label: `Go to ${q.n} (${W.maps[q.m].name})`, go: q.u[0] }))), ...(p && p.g && BAG.PLACES[S.map] ? [{ label: 'Join in with the bean bag', join: BAG.PLACES[S.map].use }] : []), ...(canJoin(p) ? [{ label: W.joins[canJoin(p)].label.replace('{n}', p.n), join: canJoin(p) }] : []), ...(p && p.plate && S.map === 'block' ? [{ label: 'Sit down at the table', join: 'feasttable' }] : []), ...(p && p.quiet ? [] : p ? [{ label: 'Say something', talk: true }] : []), ...(p && p.u && !p.quiet ? [{ label: 'Trade', swap: true }] : []), ...(p && p.u && !p.quiet && !mine ? [{ label: 'Set out together', ask: true }] : []), ...(peers.size ? [{ label: 'Send a chit to everybody', post: true }] : []), ...(!some ? [] : EMOTES).map(([kind, label]) => ({ kind, label })),
         ...(p ? [{ label: p.quiet ? 'Listen to them again' : 'Stop listening to them', hush: true }] : []), ...(mine || (!p && troop.band() && troop.men().length) ? [{ label: troop.men().length > 1 ? 'Leave the others, and go your own way' : 'Go your own way', part: true }] : []), { label: 'Never mind' }]);
       go = o.go; if (o.ask) { troop.invite(p.u[0], performance.now()); toast(`You've asked ${p.n} to set out with you.`); }
@@ -2531,7 +2533,7 @@
   /** Put something to you, about another player. Gives back whether you said yes. */
   async function putTo(q, text, yes, no) {
     busy = true; letGo();
-    try { showFace(heroLook(q.r, q.o, false)); dlgWho.textContent = q.n; dlgWho.hidden = false; dlgText.textContent = text; return !!(await choose([{ label: yes, yes: true }, { label: no }])).yes; } finally { dlg.hidden = true; focusBox = null; busy = false; }
+    try { showFace(heroLook(q.r, q.o, false)); dlgWho.textContent = q.n; dlgWho.hidden = false; narrated(true); dlgText.textContent = text; return !!(await choose([{ label: yes, yes: true }, { label: no }])).yes; } finally { dlg.hidden = true; focusBox = null; busy = false; }
   }
   async function asked(q) {
     const tag = q.u[0], gap = q.u[3] / 100 - S.clock;
