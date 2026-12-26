@@ -14,7 +14,8 @@ Sheet: [Player Sheets/Iter Bravus](../Player%20Sheets/Iter%20Bravus.md).
 - Took the "tripping" condition from Lark's hotbox (elected to fail the save).
 - Weakening as the moon wanes — the spore-druid phase mechanic surfaced.
 - Parasol ruled a one-handed piercing melee weapon.
-- In the [Finnegan](../NPC%20Sheets/Seamus.md) fight: raised a tree-sized mushroom through the tavern floor under him (charisma 15 vs 8) — knocked him prone, one damage step; wrecked the floor.
+- Picked [Finnegan](../NPC%20Sheets/Seamus.md) up by the scruff, told him he had nearly died, and charmed him with a natural 20 (Charisma). **Aligned with him (smitten)**; he talked about his dealings in [the Red Line](../Lore/Places/The%20Red%20Line.md).
+- In the Finnegan fight: raised a tree-sized mushroom through the tavern floor under him (charisma 15 vs 8) — knocked him prone, one damage step; wrecked the floor.
 
 ## Session One (2026-09-02)
 
@@ -91,7 +92,7 @@ Sent [Finnegan](../NPC%20Sheets/Seamus.md) off to pick a flower so the party cou
 - He went reckless, climbed the mushroom and swung twice. The second piercing came from under her neck and dropped her to the floor, bleeding out. Lark stabilised her.
 - Took the Cloak of Shadows from the figure: black, light-eating cloth that casts a common invisibility spell and adds a d10 to sneak rolls. Two enchanted daggers went with the loot.
 - Found a second shrunken head among the party's things, a copy of the one on her necklace but for a scar from eye to chin she does not remember. Her own head was still on her neck.
-- Dodged the figure when he woke in [Pudge](../Player%20Sheets/Pudge.md)'s chokehold and swung at her.
+- Told [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md) to roll clear when the figure broke his chokehold and swung at him.
 
 **State at close:** Health Major (brought up from Critical) · Tokens not given at Session Eight · Gold 20 (+20 in the group fund).
 

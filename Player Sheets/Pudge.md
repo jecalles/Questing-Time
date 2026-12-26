@@ -58,7 +58,7 @@ See [Abilities](../Mechanics/Abilities.md) for full entries.
 | --- | --- | --- |
 | [The College of Mages](../Lore/The%20College%20of%20Mages.md) | Serves them as a Warden — treat as Aligned | start |
 | The party ([Iter](../Player%20Sheets/Iter%20Bravus.md), Bob, [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md)) | Aligned | Session Zero |
-| [Finnegan Bramblebush](../NPC%20Sheets/Seamus.md) | Aligned ("smitten," natural 20); his row toward the party: Enemy | Session Zero / One |
+| [Finnegan Bramblebush](../NPC%20Sheets/Seamus.md) | Misaligned (since reading the envelope); his row toward the party: Enemy | Session Zero / One |
 | The Zuccaro family | Neutral — "still very carefully watching" (their row toward him: Aligned) | Session One |
 | [Ember](../Player%20Sheets/Ember%20Spanner.md) | Neutral | Session Six |
 
@@ -74,7 +74,7 @@ See [Abilities](../Mechanics/Abilities.md) for full entries.
 
 Session Eleven: slept a full night, then drank poisoned tea in [the College](../Lore/The%20College%20of%20Mages.md)'s empty mess hall at 8 a.m. (Constitution 3 against 20) and went Critical. It was sleeping-willow bark, and he wonders how anyone knew he would be there. Reported the beam to the College as its Warden. In [the goose](../NPC%20Sheets/Untitled%20Goose%20Friend.md) fight he swept a goose's legs, was pinned, and cracked its ribs with a kick. Patsy's poultice and a Constitution 14 at camp ended the poison. The farthest he has been from [Squishnestashire](../Lore/Places/Squishnestashire.md).
 
-Session Nine: crossed the hall with the party and touched the empty chair, oddly cool for a seat someone had just left; leaving, the space put them at the stair-head at once. In the doorway of [Alistrassa](../Player%20Sheets/Alistrassa.md)'s office he talked to Patsy. Charisma 4 pooled with Patsy's Insight 3 made 7: Patsy shivered about something big and scary in the hall. Insight 12: Patsy has not been able to trust any people, but trusts Pudge, and cannot say more here. Asked Alistrassa for stronger anti-magic runes and had his armor elaborated (see Items). Declared a pull toward [the Sharp Forest](../Lore/Sharp%20Forest.md) from the books he read as a boy. Ends with 3 tokens and normal health.
+Session Nine: crossed the hall with the party; leaving, the space put them at the stair-head at once. In the doorway of [Alistrassa](../Player%20Sheets/Alistrassa.md)'s office he talked to Patsy. Charisma 4 pooled with Patsy's Insight 3 made 7: Patsy shivered about something big and scary in the hall. Insight 12: Patsy has not been able to trust any people, but trusts Pudge, and cannot say more here. Asked Alistrassa for stronger anti-magic runes and had his armor elaborated (see Items). Declared a pull toward [the Sharp Forest](../Lore/Sharp%20Forest.md) from the books he read as a boy. Ends with 3 tokens and normal health.
 
 Session Seven: up before the others, trimming his nails; had put [Seamus](../NPC%20Sheets/Seamus.md) in the cage with the moth to sleep. Noticed Bob's large footprints in the dust of the library. Carried Bob back to [the College](../Lore/The%20College%20of%20Mages.md). Recalled the death rune as a hurried professional job on a quarter folio, not in the draftsman's own ink, perhaps with no countersign and no report back to the caster. Faces a black inkwell in a College reception.
 

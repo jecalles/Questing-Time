@@ -8,7 +8,8 @@ Sheet: [Player Sheets/Pudge](../Player%20Sheets/Pudge.md).
 ## Session Zero (2026-08-29)
 
 - Briefed in a College basement by a nervous old wizard and ordered to shadow the incoming party and make sure their quest succeeds — "[the College of Mages](../Lore/The%20College%20of%20Mages.md) is deeply interested in the results." Read the wizard as agitated and hiding something (Instinct 7). Then sat in [the Battered Drum](../Lore/Places/The%20Tavern.md) some 36 hours before the party arrived.
-- **Opened the envelope** by his own choice. His armour absorbed a College death rune — two of his spines cracked; only he saw the paper; the whole party took minor damage. Went **misaligned with [Finnegan](../NPC%20Sheets/Seamus.md)** on reading it, then **aligned (smitten)** after a natural-20 persuasion.
+- **Opened the envelope** by his own choice. His armour absorbed a College death rune — two of his spines cracked; only he saw the paper; the whole party took minor damage. Went **misaligned with [Finnegan](../NPC%20Sheets/Seamus.md)** on reading it.
+- Said that killing Finnegan "seems to be of interest to my master," and Finnegan ran.
 - The armour gives him unbroken memory through the shared table-vision the casters experience as a "trip" — he is privately tracking it as "a strange phenomenon."
 - Serial **N0288/A** — the "/A" for "abnormal."
 
@@ -82,7 +83,7 @@ Asked [Finnegan](../NPC%20Sheets/Seamus.md) the practical questions (which way i
 
 - Back at the reception, saw the black inkwell and a shy faun beside it. Reached for him; the faun blinded him with a flash and went invisible down a hallway. Followed. Set his weapon, a big mastodon finger, on the floor to show he meant no harm.
 - Told him he does not fully work for [the College](../Lore/The%20College%20of%20Mages.md), an Igor of sorts, and asked his name: Patsy Scapegoat. Patsy flinched at the College's name, said they had made him do things, that no one could know, and that nobody had asked what he wanted in a long time. [Pudge](../Player%20Sheets/Pudge.md) hugged him. Patsy rides on his shoulder and smells of evergreen and pine.
-- Arrived with Patsy at the figure, and caught him in a chokehold when he woke. He broke it.
+- Arrived with Patsy at the figure.
 - Walked the stair past the reception desk and the black ink to the room where he had sat many times across from [Thornbush](../NPC%20Sheets/Mark%20Thornbush.md). Thornbush was not there. Found his own cubby, N0288/A, with notebooks of College notes, a dried flower and colored rocks. The oldest sign. [Munge](../NPC%20Sheets/Munge.md)'s armor was in N0241, struck through with a red X.
 - Explained the concept of "brothers" to the one-day-old N0008, who took Pudge as an older brother. Patsy shuddered in the numbered halls.
 
@@ -90,7 +91,7 @@ Asked [Finnegan](../NPC%20Sheets/Seamus.md) the practical questions (which way i
 
 ## Session Nine (2026-12-02)
 
-- Crossed the stretched hall with the party and touched the empty chair: oddly cool for a seat someone had just sat in. Leaving, the space put them at the stair-head at once.
+- Crossed the stretched hall with the party. Leaving, the space put them at the stair-head at once.
 - Asked [Alistrassa](../Player%20Sheets/Alistrassa.md) for stronger anti-magic runes. She wrote an elaboration on his armor so the dampening extends to a body he touches and wills it onto. The armor work runs over the days before the road.
 - Declared a pull toward [the Sharp Forest](../Lore/Sharp%20Forest.md) from the books he read there as a boy.
 - Picked up a magical daisy where he stepped.
