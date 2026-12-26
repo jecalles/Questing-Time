@@ -37,7 +37,8 @@
  *   { dark: 0 to 1 }             how dark it is. { light: [x, y] or id, size, colour } can be seen by
  *   { pool: [x, y], ink }        something spreads out on the floor, and stays
  *   { wreck: [x, y] }            the room turns into what it is `then`, outwards from here
- *   { cam: [x, y], zoom }        look at this. With `even`, it goes at one speed, to keep up with something
+ *   { cam: [x, y], zoom }        cut to this. With `in`, it moves there smoothly, and so does the zoom. With `even`, it goes
+ *                                at one speed, to keep up with something
  *   { home: true }               ends up looking at exactly what you see when the game carries on
  *   { room: name, hour }         from here on it is somewhere else: one of the scene's own `rooms`
  *   { view: [x, y, zoom], to }   the City from the title screen, with nobody in front of it. x and y are pixels from the middle of the City, on the horizon
@@ -78,6 +79,15 @@ window.QT_FILM = (() => {
       if (c.in === undefined) c.in = far / WALK;
       a.legs.push({ at: c.at, in: c.in, x0: from.x, y0: from.y, x1: c.to[0], y1: c.to[1], up: c.up || 0, spin: !!c.spin, ride: !!c.ride, far });
     }
+    // People move by whole pixels of the picture, and a camera that moves by less, along with one of them, would make them tremble. So those are `fine`.
+    let eye = scene.cam;
+    for (const c of cues) if (c.cam) {
+      const vx = (c.cam[0] - eye[0]) / (c.in || 1), vy = (c.cam[1] - eye[1]) / (c.in || 1), v = Math.hypot(vx, vy); eye = c.cam;
+      if (c.in > 0.05 && v > 0.1) c.fine = Object.values(cast).some((a) => [0.3, 0.5, 0.7].some((k) => {
+        const p = spot(a, c.at + c.in * k), q = spot(a, c.at + c.in * k + 0.05), ux = (q.x - p.x) * 20, uy = (q.y - p.y) * 20, u = Math.hypot(ux, uy);
+        return u > v * 0.4 && u < v * 2.5 && ux * vx + uy * vy > u * v * 0.7;
+      }));
+    }
     const cut = cues.find((c) => c.now);
     P.now = cut ? cut.at : P.dur;
     return P;
@@ -109,7 +119,7 @@ window.QT_FILM = (() => {
       if (c.wreck) now.wreck = { x: c.wreck[0], y: c.wreck[1], far: ((t - c.at) / c.in) * 9 };
       if (c.room || c.view || c.clip) { now.shot = { ...c, u, t: t - c.at }; if (c.room) { now.tricks = []; now.lights = []; now.cells = []; now.wreck = null; now.amb = P.scene.rooms[c.room].amb || P.scene.amb; } } // nothing from the last place comes along
       if (c.home) now.home = u;
-      if (c.cam) { const k = !c.in ? 1 : c.even ? u : u * u * (3 - 2 * u), was = now.cam; now.cam = { x: was.x + (c.cam[0] - was.x) * k, y: was.y + (c.cam[1] - was.y) * k, zoom: c.zoom || 1 }; }
+      if (c.cam) { const k = !c.in ? 1 : c.even ? u : u * u * (3 - 2 * u), was = now.cam, zoom = c.zoom || 1; now.cam = { x: was.x + (c.cam[0] - was.x) * k, y: was.y + (c.cam[1] - was.y) * k, zoom: was.zoom * (zoom / was.zoom) ** k, fine: !!c.fine && u < 1 }; }
       if (c.shake && u < 1) now.shake = Math.max(now.shake, c.shake * (1 - u));
       if (c.rise || c.pool || ((c.throw || c.puff || c.rune || c.flash || c.shot || c.burst || c.beam || c.ring) && (u < 1 || c.stay)) || c.smoke) now.tricks.push({ ...c, u, t: t - c.at });
     }
@@ -120,7 +130,7 @@ window.QT_FILM = (() => {
       if (k && k.far > 0.05) dir = Math.abs(k.x1 - k.x0) >= Math.abs(k.y1 - k.y0) ? (k.x1 > k.x0 ? 1 : 2) : k.y1 > k.y0 ? 0 : 3;
       if (going && k.spin) dir = [0, 1, 3, 2][Math.floor(t * 12) % 4];
       if (face[a.id] && (!k || face[a.id].at >= k.at)) dir = face[a.id].dir;
-      now.people.push({ id: a.id, x: s.x, y: s.y, up: s.up + (high[a.id] || 0), dir, f: going && !k.up && !k.ride ? [1, 0, 2, 0][Math.floor((s.u * k.far) * 2.4) % 4] : 0, look: look[a.id] || null, turn: tip[a.id] || 0 });
+      now.people.push({ id: a.id, x: s.x, y: s.y, up: s.up + (high[a.id] || 0), dir, f: going && !k.up && !k.ride ? [1, 0, 2, 0][Math.floor((s.u * k.far) * 2.4) % 4] : 0, look: look[a.id] || null, turn: tip[a.id] || 0, going: !!going });
     }
     now.lights = now.lights.map((l) => { if (Array.isArray(l.light)) return l; const p = now.people.find((q) => q.id === l.light); return p ? { ...l, light: [p.x, p.y - p.up / 16] } : null; }).filter(Boolean);
     now.beat = P.beats.find((b) => t >= b.from && t < b.to) || null;

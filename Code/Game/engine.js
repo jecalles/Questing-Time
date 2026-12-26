@@ -20,7 +20,7 @@
     g.drawImage(c, 0, 0);
   }; })();
   const STATS = ['pro', 'con', 'int', 'wis', 'cha', 'ins'];
-  const { art, buildArt, blitChar, lookFor, drawGround, buildings = () => [], drawOver, darkness = plainDark, drawFight, propAt, portrait, R, blob, hash, rngFrom } = window.QT_ART;
+  const { art, buildArt, blitChar, lookFor, drawGround, buildings = () => [], drawOver, vignette, darkness = plainDark, drawFight, propAt, portrait, R, blob, hash, rngFrom } = window.QT_ART;
   const relight = (window.QT_ART.kit || {}).settle || (() => {}); // the next picture is not a later moment of the last one, so the light does not creep from one hour to the other
   const { STAT, PROACTIVE, d, roll, netMode, adjustDC } = window.QT_RULES;
   const HEALTH = ['Normal', 'Minor Damage', 'Major Damage', 'Critical Damage', 'Incapacitated', 'Dead'];
@@ -225,7 +225,8 @@
   }
 
   // ================================================================ stage
-  const stage = $('#stage'), cv = $('#cv'), ctx = cv.getContext('2d');
+  const stage = $('#stage'), cv = $('#cv');
+  let ctx = cv.getContext('2d'); // a cut scene borrows it, to draw somewhere else
   let VW = 320, VH = 200, SC = 3;
   function fit() {
     const r = stage.getBoundingClientRect();
@@ -586,10 +587,24 @@
     const g = cityCv.getContext('2d'); g.imageSmoothingEnabled = false; LAND.draw(g, t, { VW: CITY[0], VH: CITY[1], hour: 7.1, held: true, empty: true, still: reduced, moon: { phase: 3 }, bridged: !!S.flags.bridged }); return cityCv;
   }
   /** A view of it, moving from `view` to `to`. On a tall screen it is closer, because the picture is not that high. */
+  // What a cut scene is seen through: a canvas behind the usual one, with as many pixels as the screen has. The picture
+  // is drawn at its own size and put on the glass in one go, so it can move by less than one of its pixels, and be any size.
+  const glass = $('#glass'), slide = document.createElement('canvas');
+  const sharp = () => (VW * SC * (devicePixelRatio || 1) > 4000 ? 1 : devicePixelRatio || 1);
+  /** Three steps to a pixel or more, and a number that goes into the screen's own pixels exactly. */
+  const fineness = () => { const k = SC * sharp(); return [3, 4, 5, k].find((n) => Number.isInteger(k / n)) || 3; };
+  /** Show a picture, with its point (x, y) in the left corner, `top` down. */
+  function project(img, x, y, zoom, top, high) {
+    const k = SC * sharp(), wide = Math.round(VW * k), tall = Math.round(VH * k), g = glass.getContext('2d');
+    if (glass.width !== wide || glass.height !== tall) { glass.width = wide; glass.height = tall; } glass.style.width = VW * SC + 'px'; glass.style.height = VH * SC + 'px'; glass.hidden = false;
+    g.imageSmoothingEnabled = false; g.fillStyle = '#120d16'; g.fillRect(0, 0, wide, tall); g.save(); g.beginPath(); g.rect(0, Math.round(top * k), wide, Math.round(high * k)); g.clip();
+    g.drawImage(img, Math.round(-x * zoom * k), Math.round((top - y * zoom) * k), img.width * zoom * k, img.height * zoom * k); g.restore();
+    ctx.clearRect(0, 0, VW, VH);
+  }
   function drawCity(shot, t, top, low) {
-    const L = LAND.layout(...CITY), [x, y, near] = shot.view, [x1, y1] = shot.to || shot.view, u = reduced ? 1 : shot.u, room = VH - top - low, zoom = near - 1 + Math.max(1, Math.ceil(room / 158), Math.ceil(VW / CITY[0]));
-    const w = VW / zoom, hh = room / zoom, put = (v, all, see) => Math.round(Math.max(0, Math.min(all - see, v - see / 2)));
-    R(ctx, 0, 0, VW, VH, '#120d16'); ctx.drawImage(cityBehind(t), put(L.city + x + (x1 - x) * u, CITY[0], w), put(L.hy + y + (y1 - y) * u, 158, hh), w, hh, 0, top, VW, room);
+    const L = LAND.layout(...CITY), [x, y, near] = shot.view, [x1, y1, near1] = shot.to || shot.view, u = reduced ? 1 : shot.u, room = VH - top - low, zoom = near + (reduced ? 0 : (near1 - near) * u) - 1 + Math.max(1, Math.ceil(room / 158), Math.ceil(VW / CITY[0]));
+    const put = (v, all, see) => Math.max(0, Math.min(all - see, v - see / 2));
+    project(cityBehind(t), put(L.city + x + (x1 - x) * u, CITY[0], VW / zoom), put(L.hy + y + (y1 - y) * u, 158, room / zoom), zoom, top, room);
   }
   /** Whoever in the cast is somebody from the world looks and sounds like them, but for what the scene says is different. */
   function dressed(spec) {
@@ -605,7 +620,7 @@
       const end = () => {
         if (!film) return;
         if (film.card) film.card.end();
-        SND.hush(); film = null; relight(); mode = was.mode; advance = was.advance; closer = was.closer; filmBox.hidden = true; stage.classList.remove('filming'); $('#hud').hidden = false;
+        SND.hush(); film = null; glass.hidden = true; relight(); mode = was.mode; advance = was.advance; closer = was.closer; filmBox.hidden = true; stage.classList.remove('filming'); $('#hud').hidden = false;
         if (!again) { S.heard[`film:${id}`] = 1; save(); } refreshHud(); announce(); res();
       };
       film = { id, spec, P: FILM.plan(spec), t: 0, beat: null, said: null, looks: {}, end, ...stageSet(spec) };
@@ -653,11 +668,16 @@
       const m = N.today ? maps[f.spec.map] : own.was, swapped = N.cells.length ? Object.fromEntries(N.cells.map((c) => [c.cell.join(), m.plain && m.plain(c.as)])) : null, W0 = m.w * TS, H0 = m.h * TS, zoom = reduced ? 1 : N.cam.zoom, room = VH - top - low;
       const keep = (v, all, see) => (all <= see ? (all - see) / 2 : Math.max(0, Math.min(all - see, v))), jolt = reduced ? 0 : N.shake;
       const midX = N.cam.x * TS + 8, midY = N.cam.y * TS + 8, wide = VW / zoom, tall = room / zoom;
-      let cx = Math.round((zoom > 1 ? midX - wide / 2 : keep(midX - wide / 2, W0, wide)) + Math.sin(f.t * 71) * jolt), cy = Math.round((zoom > 1 ? midY - tall / 2 : keep(midY - tall / 2, H0, tall)) - top / zoom + Math.cos(f.t * 83) * jolt);
-      if (N.home && zoom === 1) { const see = (v, all, wide2) => (all <= wide2 ? (all - wide2) / 2 : Math.max(0, Math.min(all - wide2, v))), k = N.home * N.home * (3 - 2 * N.home); cx = Math.round(cx + (see(P.px + 8 - VW / 2, W0, VW) - cx) * k); cy = Math.round(cy + (see(P.py + 4 - VH / 2, H0, VH) - cy) * k); } // where drawWorld will be looking
-      const VW2 = Math.ceil(wide), VH2 = Math.ceil(VH / zoom), x0 = Math.max(0, Math.floor(cx / TS) - 3), x1 = Math.min(m.w - 1, Math.floor((cx + VW2) / TS) + 3), y0 = Math.max(0, Math.floor(cy / TS)), y1 = Math.min(m.h - 1, Math.floor((cy + VH2) / TS) + 5);
+      const held = (v, all, see) => v + (keep(v, all, see) - v) * Math.max(0, Math.min(1, 2 - zoom)); // a close-up can look past the edge of the room
+      let ex = held(midX - wide / 2, W0, wide) + Math.sin(f.t * 71) * jolt, ey = held(midY - tall / 2, H0, tall) - top / zoom + Math.cos(f.t * 83) * jolt; // where the eye is
+      if (N.home && zoom === 1) { const see = (v, all, wide2) => (all <= wide2 ? (all - wide2) / 2 : Math.max(0, Math.min(all - wide2, v))), k = N.home * N.home * (3 - 2 * N.home); ex += (Math.round(see(P.px + 8 - VW / 2, W0, VW)) - ex) * k; ey += (Math.round(see(P.py + 4 - VH / 2, H0, VH)) - ey) * k; } // where drawWorld will be looking
+      const n = N.cam.fine ? fineness() : 1, to = (v) => Math.round(v * n) / n; // how many steps there are to a pixel, when the camera is keeping up with somebody
+      const eye = [ex, ey], by = (v, e, p) => (n > 1 && p.going ? to(v - e) + to(e) : to(v)); if (n > 1) { ex = to(ex); ey = to(ey); } // measured from the eye, so that they do not tremble
+      const cx = Math.floor(ex), cy = Math.floor(ey), VW2 = VW + 1, VH2 = VH + 1, x0 = Math.max(0, Math.floor(cx / TS) - 3), x1 = Math.min(m.w - 1, Math.floor((cx + VW2) / TS) + 3), y0 = Math.max(0, Math.floor(cy / TS)), y1 = Math.min(m.h - 1, Math.floor((cy + VH2) / TS) + 5);
       const at2 = (x, y) => (y < 0 || y >= m.h || x < 0 || x >= m.w ? null : N.today ? now(m.cells[y][x]) : (swapped && swapped[`${x},${y}`]) || (N.wreck && Math.hypot(x - N.wreck.x, y - N.wreck.y) < N.wreck.far ? own.then : own.was).cells[y][x]);
-      const things = []; R(ctx, 0, 0, VW, VH, '#120d16');
+      const things = [], usual = ctx; if (slide.width !== VW2 * n || slide.height !== VH2 * n) { slide.width = VW2 * n; slide.height = VH2 * n; }
+      ctx = slide.getContext('2d'); ctx.setTransform(n, 0, 0, n, 0, 0); ctx.imageSmoothingEnabled = false; try { // the same size however near it is, so that whatever drifts across it stays where it is
+      R(ctx, 0, 0, VW2, VH2, '#120d16');
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         const c = at2(x, y); drawGround(ctx, c, x, y, x * TS - cx, y * TS - cy, t, (i, j) => at2(x + i, y + j));
         if (c.o && !(N.today && gone(c))) { const a = propAt(c.o, x, y, t) || (c.os && propAt(c.os, x, y, t)) || unpainted(); things.push({ y: y * TS + (c.flat ? -1 : 15), draw: () => ctx.drawImage(a, x * TS - cx - (a.width === 32 ? 0 : (a.width - 16) / 2), y * TS - cy + 16 - a.height) }); }
@@ -668,12 +688,12 @@
         for (const p of N.people) {
           const c = f.spec.cast[p.id], art2 = (p.look && p.look.art) || c.art, pale = p.look && p.look.pale != null ? p.look.pale : c.pale;
           if (art2) { // a picture, not a person. It is drawn facing left, unless `faces` says that it faces right
-            const px = Math.round(p.x * TS) - cx, py = Math.round(p.y * TS) - cy - Math.round(p.up) - (p.f ? 1 : 0), turned = (p.dir === 1) !== (c.faces === 1);
+            const px = by(p.x * TS, eye[0], p) - cx, py = by(p.y * TS, eye[1], p) - cy - to(p.up) - (p.f ? 1 : 0), turned = (p.dir === 1) !== (c.faces === 1);
             things.push({ y: p.y * TS + (c.flat ? -1 : 15), draw: () => { const a = propAt(art2, 2, 2, t) || unpainted(), w = a.width, hh = a.height; ctx.save(); if (pale != null) ctx.globalAlpha = pale; ctx.translate(px + 8, py + 16 - (p.turn ? hh / 2 : 0)); if (p.turn) ctx.rotate((p.turn * Math.PI) / 180); if (turned && !c.straight) ctx.scale(-1, 1); ctx.drawImage(a, -Math.round(w / 2), p.turn ? -Math.round(hh / 2) : -hh); ctx.restore(); } });
             continue;
           }
-          const key = p.id + JSON.stringify(p.look), look = f.looks[key] || (f.looks[key] = { ...c.look, ...p.look }), px = Math.round(p.x * TS) - cx, py = Math.round(p.y * TS) - cy, up = Math.round(p.up);
-          things.push({ y: p.y * TS + 14 + (p.look && p.look.lie ? 6 : 0), draw: () => { if (up > 6) { ctx.globalAlpha = 0.35; blob(ctx, px + 8, py + 15, 6, 2.4, () => '#120d16'); ctx.globalAlpha = 1; } if (pale != null) ctx.globalAlpha = pale; if (p.turn) { ctx.save(); ctx.translate(px + 8, py + 4 - up); ctx.rotate((p.turn * Math.PI) / 180); blitChar(ctx, look, p.dir, p.f, -8, -4, c.scale || 1); ctx.restore(); } else { const wet = p.look && p.look.sunk; if (wet) { ctx.save(); ctx.beginPath(); ctx.rect(px - 20, py - 40 - up, 60, 54); ctx.clip(); } blitChar(ctx, look, p.dir, p.f, c.scale ? px - Math.round((c.scale - 1) * 8) : px, py - up - (c.scale ? Math.round((c.scale - 1) * 13) : 0) + (wet || 0), c.scale || 1); if (wet) ctx.restore(); } ctx.globalAlpha = 1; } });
+          const key = p.id + JSON.stringify(p.look), look = f.looks[key] || (f.looks[key] = { ...c.look, ...p.look }), wx = by(p.x * TS, eye[0], p) - cx, wy = by(p.y * TS, eye[1], p) - cy, px = Math.floor(wx), py = Math.floor(wy), up = Math.round(p.up);
+          things.push({ y: p.y * TS + 14 + (p.look && p.look.lie ? 6 : 0), draw: () => { ctx.save(); ctx.translate(wx - px, wy - py); if (up > 6) { ctx.globalAlpha = 0.35; blob(ctx, px + 8, py + 15, 6, 2.4, () => '#120d16'); ctx.globalAlpha = 1; } if (pale != null) ctx.globalAlpha = pale; if (p.turn) { ctx.save(); ctx.translate(px + 8, py + 4 - up); ctx.rotate((p.turn * Math.PI) / 180); blitChar(ctx, look, p.dir, p.f, -8, -4, c.scale || 1); ctx.restore(); } else { const wet = p.look && p.look.sunk; if (wet) { ctx.save(); ctx.beginPath(); ctx.rect(px - 20, py - 40 - up, 60, 54); ctx.clip(); } blitChar(ctx, look, p.dir, p.f, c.scale ? px - Math.round((c.scale - 1) * 8) : px, py - up - (c.scale ? Math.round((c.scale - 1) * 13) : 0) + (wet || 0), c.scale || 1); if (wet) ctx.restore(); } ctx.restore(); } });
         }
         for (const k of N.tricks) if (k.pool) things.push({ y: -1, draw: () => { ctx.globalAlpha = 0.85; for (const [q, c] of [[1, k.ink || '#7a1420'], [0.6, k.shine || '#a82030']]) blob(ctx, k.pool[0] * TS + 8 - cx, k.pool[1] * TS + 10 - cy, 13 * k.u * q + 0.5, 6 * k.u * q + 0.5, () => c); ctx.globalAlpha = 1; } });
         for (const k of N.tricks) if (k.rise) { const a = art[k.rise], [x, y] = k.on, n = Math.round(a.height * (1 - (1 - k.u) ** 3)); things.push({ y: y * TS + 15, draw: () => { if (n > 0) ctx.drawImage(a, 0, 0, a.width, n, x * TS - cx - (a.width - 16) / 2, y * TS - cy + 16 - n, a.width, n); } }); }
@@ -682,10 +702,11 @@
       const see = { px: (x) => x * TS - cx, py: (y) => y * TS - cy, VW: VW2, VH: VH2, still: reduced };
       if (!N.today) FILM.tricks(ctx, N, see);
       relight(); // it is that hour already, and has not just turned into it
-      drawOver(ctx, m, t, { cx, cy, VW: VW2, VH: VH2, x0, x1, y0, y1, now, props: [], night: hour > 19 || hour < 6, hour, weather: lived && here2 ? weatherNow() : null, home: [], day: 0, covered: true });
+      drawOver(ctx, m, t, { cx, cy, VW: VW2, VH: VH2, x0, x1, y0, y1, now, props: [], night: hour > 19 || hour < 6, hour, weather: lived && here2 ? weatherNow() : null, home: [], day: 0, covered: true, bare: true });
       if (N.dark > 0.01 && !N.today) darkness(ctx, N.lights.map((l) => [l.light[0] * TS + 8 - cx, l.light[1] * TS + 4 - cy, (l.size || 60) * Math.min(1, l.t / 0.25), l.colour || '#9a6030']), reduced ? 0 : t, { VW: VW2, VH: VH2, deep: Math.min(1, N.dark) });
       if (!N.today) FILM.tricks(ctx, N, see, true);
-      if (zoom > 1) ctx.drawImage(cv, 0, 0, VW2, VH2, 0, 0, VW2 * zoom, VH2 * zoom);
+      } finally { ctx = usual; }
+      project(slide, (ex - cx) * n, (ey - cy) * n, zoom / n, 0, VH); if (!m.outdoor) ctx.drawImage(vignette(VW, VH), 0, 0);
       placeTags(cx, cy); placeSays(cx, cy);
     }
     const thick = F.spec.clear ? 0 : M.today ? 1 - (F.t - F.P.now) / 1.3 : (M.tricks.find((k) => k.smoke) || { u: 0 }).u; FILM.smoke(ctx, Math.max(0, thick), F.t, { VW, VH, still: reduced, from: [VW / 2, VH / 2], haze: F.spec.haze });

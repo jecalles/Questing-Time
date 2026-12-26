@@ -73,12 +73,16 @@ for (const [k, spec] of Object.entries(SCENES)) {
       for (const who of [c.go, c.face, c.look, c.exit, c.lift, c.enter, c.turn, typeof c.light === 'string' ? c.light : null]) if (who && !spec.cast[who]) no('nobody is called', who);
       if (c.fx && !SC.fx[c.fx]) no('no sound called', c.fx); if (c.music && c.music !== 'none' && !SC.tunes[c.music]) no('no tune called', c.music);
       if (c.throw && !F.SMALL[c.throw]) no('nothing to throw called', c.throw); if (c.puff && !F.CLOUD[c.puff]) no('no cloud of', c.puff); if (c.burst && !F.BITS[c.burst]) no('no bits of', c.burst); if (c.beam && c.ink && !F.LIGHT[c.ink]) no('no light called', c.ink); if (c.cell && !W.legend[c.as]) no('no cell like', c.as); if (c.ring && c.ink && !F.LIGHT[c.ink]) no('no light called', c.ink); if (c.cell && W.legend[c.as] && W.legend[c.as].o && !drawn(W.legend[c.as].o)) no('no picture called', W.legend[c.as].o);
-      if (c.room && !rooms[c.room]) no('no room called', c.room); if (c.view && !(c.view.length === 3)) no('a view is x, y and how close');
+      if (c.room && !rooms[c.room]) no('no room called', c.room); if (c.view && [c.view, c.to || c.view].some((v) => v.length !== 3)) no('a view is x, y and how close');
       if (c.clip) { const q = SCENES[c.clip]; if (!q) no('no scene called', c.clip); else { if (!(c.from >= 0) || c.from + (b.for || F.hold(b.say.text)) > F.plan(q).now) no('that is not a part of', c.clip); } }
       if (c.till && !spec.beats.some((q) => q.mark === c.till)) no('goes on until a beat that is not there:', c.till);
       if (c.rise && !art.includes(`'${c.rise}'`)) no('no picture called', c.rise);
     }
   }
+
+  // the camera: it arrives before it is sent anywhere else, and it's back at the usual size when the game carries on
+  for (const c of P.cues) { if (c.cam && !(c.zoom === undefined || (c.zoom >= 1 && c.zoom <= 3))) no('a zoom is from 1 to 3, and not', c.zoom); if (c.home) { const z = F.at(P, c.at + 0.001).cam.zoom; if (z !== 1) no('goes home before the zoom is over, at', c.at.toFixed(1)); } }
+  { const cams = P.cues.filter((c) => c.cam); cams.forEach((c, i) => { const next = cams[i + 1]; if (c.in > 0.05 && next && next.at < c.at + c.in - 0.001) no('the camera is sent somewhere else before it arrives, at', next.at.toFixed(1)); }); }
 
   // where everybody is, ten times a second
   const put = spec.put || {}, swap = { ...spec.was };

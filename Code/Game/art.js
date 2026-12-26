@@ -3853,7 +3853,7 @@ window.QT_ART = (() => {
       }
       ctx.globalAlpha = 1;
       if (m.air && DEEP_ART) DEEP_ART.air({ R, lay, weather, glow, rnd2, wrap, mix, still }, ctx, m, T, v);
-      ctx.drawImage(vignette(VW, VH), 0, 0);
+      if (!v.bare) ctx.drawImage(vignette(VW, VH), 0, 0); // a cut scene puts it on afterwards, so that it doesn't zoom
       return;
     }
 
@@ -4240,5 +4240,5 @@ window.QT_ART = (() => {
   // The brushes, for landing.js, so that the hilltop is painted with the same hand.
   const kit = { settle, cvs, rgb, mix, tones, selout, foliage, glow, drift, lay, fall, lightAt, lampsAt, rnd2, PAL, SLATE, ASHLAR, BONE };
 
-  return { art, buildArt, propAt, portrait, blitChar, lookFor, BODY, bodyFor, heroLook, drawGround, buildings, drawOver, darkness, drawFight, icon, emblem, emote, codexFace, R, blob, hash, rngFrom, kit };
+  return { art, buildArt, propAt, portrait, blitChar, lookFor, BODY, bodyFor, heroLook, drawGround, buildings, drawOver, vignette, darkness, drawFight, icon, emblem, emote, codexFace, R, blob, hash, rngFrom, kit };
 })();
