@@ -86,14 +86,14 @@ window.QT_SCENES = (() => {
       beats: [
         { for: 1.6, do: [
           { room: 'farms', hour: 6.4 }, { look: 'hero', lie: 2 }, { look: 'mab', sunk: 5 }, { fx: 'carhum' },
-          { cam: [17 + ride * 5, 12], even: true, in: ride }, { go: 'car', to: [17 + ride * 5, 12], in: ride, ride: true }, { go: 'hero', to: [16.3125 + ride * 5, 12.125], in: ride, ride: true }, { go: 'mab', to: [17.875 + ride * 5, 12.125], in: ride, ride: true }, { at: 0.02, face: 'hero', dir: 1 }, { at: 0.9, face: 'mab', dir: 2 },
+          { at: -0.7, cam: [17 + ride * 5, 12], even: true, in: ride }, { at: -0.7, go: 'car', to: [17 + ride * 5, 12], in: ride, ride: true }, { at: -0.7, go: 'hero', to: [16.3125 + ride * 5, 12.125], in: ride, ride: true }, { at: -0.7, go: 'mab', to: [17.875 + ride * 5, 12.125], in: ride, ride: true }, { at: -0.68, face: 'hero', dir: 1 }, { at: 0.9, face: 'mab', dir: 2 },
         ] },
-        { say: { who: 'mab', text: 'You\'re awake! You\'ve been asleep on my turnips all night.', mood: 'pleased' }, do: [{ at: 0.4, look: 'hero', lie: 0, sunk: 5 }, { at: 0.4, burst: 'leaves', on: [26.4, 11], in: 0.6 }, { at: 0.4, fx: 'land', v: 0.4 }, { at: 1.1, face: 'hero', dir: 1 }] },
+        { say: { who: 'mab', text: 'You\'re awake! You\'ve been asleep on my turnips all night.', mood: 'pleased' }, do: [{ at: 0.4, look: 'hero', lie: 0, sunk: 5 }, { at: 0.4, burst: 'leaves', on: [29.9, 11], in: 0.6 }, { at: 0.4, fx: 'land', v: 0.4 }, { at: 1.1, face: 'hero', dir: 1 }] },
         { say: { who: 'mab', text: 'You\'re new here, aren\'t you? Then you\'d better look at this.' }, do: [{ at: 1.8, face: 'mab', dir: 1 }] },
-        { say: { who: 'mab', text: 'That\'s New Squishnesta. It runs on magic, money and candy.' }, do: [{ music: 'city' }, { view: [-6, -6, 1], to: [-40, 6, 1.45], in: 6.6 }] },
+        { say: { who: 'mab', text: 'That\'s New Squishnesta. It runs on magic, money and candy.' }, do: [{ music: 'city' }, { view: [-6, -6, 1], by: [[6.4, -32, 3, 2], [9.9, -42, 6, 2], [11.8, -58, 41, 2], [13.7, -66, 44, 2]] }] },
         { say: { who: 'mab', text: 'That smell\'s bubblegum. You\'ll stop noticing it by Thursday.' } },
-        { say: { who: 'mab', text: 'The wizards up there run most things. That\'s their College.' }, do: [{ view: [-46, 4, 2], to: [-30, 2, 2], in: 3.6 }] },
-        { say: { who: 'mab', text: 'Down here, five families run the candy. That\'s the Red Line.' }, do: [{ view: [-52, 44, 2], to: [-64, 42, 2], in: 3.6 }] },
+        { say: { who: 'mab', text: 'The wizards up there run most things. That\'s their College.' } },
+        { say: { who: 'mab', text: 'Down here, five families run the candy. That\'s the Red Line.' } },
         { say: { who: 'mab', text: 'Some strangers met in a tavern last week, and took a job.' }, do: [{ music: 'tavern' }, { clip: 'drum', from: 12.9 }, { fx: 'clink' }] },
         { say: { who: 'mab', text: 'All they had to do was fetch an envelope.' }, do: [{ clip: 'barley', from: 31.7 }, { at: 0.8, fx: 'boom', pitch: 0.6 }, { at: 1.3, fx: 'thud' }] },
         { say: { who: 'mab', text: 'Since then, we\'ve had a fight with some train pirates...' }, do: [{ music: 'fight' }, { clip: 'depot', from: 14.8 }, ...[0.6, 0.85, 1.1, 1.45, 1.7, 2].map((at) => ({ at, fx: 'boom', v: 0.4, pitch: 1.5 }))] },
@@ -112,7 +112,7 @@ window.QT_SCENES = (() => {
         ] },
         { say: { who: 'mab', text: 'Try the Questing Board! It\'s in the square!' }, do: [{ at: 1, face: 'hero', dir: 0 }] },
         { for: 2.9, do: [
-          { room: 'square', hour: 8.2 }, { music: 'city' }, { exit: 'car' }, { exit: 'mab' }, { cam: [19.4, 5.4] }, { go: 'hero', to: [20.5, 1.4], in: 0 }, { at: 0.02, go: 'hero', to: [20.5, 7.9], in: 1.45 }, { at: 1.47, go: 'hero', to: [16, 7.9], in: 0.95 }, { at: 2.42, go: 'hero', to: [15, 9], in: 0.35 }, { at: 2.8, face: 'hero', dir: 0 }, { at: 0.4, cam: [15, 8], in: 2.2 }, { at: 1.5, home: true, in: 1.3 },
+          { room: 'square', hour: 8.2 }, { music: 'city' }, { exit: 'car' }, { exit: 'mab' }, { cam: [19.4, 5.4] }, { go: 'hero', to: [20.5, 1.4], in: 0 }, { at: 0.02, go: 'hero', to: [20.5, 7.9], in: 1.45 }, { at: 1.47, go: 'hero', to: [16, 7.9], in: 0.95 }, { at: 2.42, go: 'hero', to: [15, 9], in: 0.35 }, { at: 2.8, face: 'hero', dir: 0 }, { at: 0.3, home: true, in: 2.4 },
           ...[0.1, 0.45, 0.8, 1.15, 1.5, 1.85, 2.2, 2.55].map((at) => ({ at, fx: 'step-stone' })),
         ] },
         { for: 2.6, do: [
