@@ -29,10 +29,10 @@
 #trial{position:fixed;inset:0;z-index:9999;overflow:auto;background:#1a1224;color:#f6ecd9;font:20px/1.25 'Jersey 20',ui-monospace,monospace;-webkit-font-smoothing:none}
 #trial>div{max-width:760px;margin:0 auto;padding:22px 18px 40px}#trial h1{font:400 clamp(38px,9vw,60px)/.95 'Jersey 20',ui-monospace,monospace;color:#ff7ab8;text-shadow:3px 3px 0 #5a1f47;margin:0 0 12px}
 #trial h2{font:400 30px/1 'Jersey 15',ui-monospace,monospace;color:#7fe0b0;margin:24px 0 8px}#trial p{margin:0 0 10px}#trial ul{margin:0;padding:0 0 0 20px}#trial li{margin:0 0 7px}#trial b{font-weight:400;color:#ffd166}
-#trial .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}#trial button{font:inherit;color:inherit;text-align:left;background:#3d2a52;border:2px solid #5d4578;border-radius:6px;padding:8px 12px;cursor:pointer}#trial button:hover{background:#4d3667}
+#trial .row{display:grid;align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}#trial button{font:inherit;color:inherit;text-align:left;background:#3d2a52;border:2px solid #5d4578;border-radius:6px;padding:8px 12px;cursor:pointer}#trial button:hover{background:#4d3667}
 #trial button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}#trial button[aria-pressed=true]{border-color:#ffd166;background:#5a3f78}#trial button small{display:block;font:15px/1.2 'Jersey 15',ui-monospace,monospace;color:#bfb0cf}#trial .hand{display:flex;margin:4px 0 0 -4px}
 #trial .hand span{position:relative;width:34px;height:34px;display:grid;place-items:center}#trial .hand canvas{position:absolute;inset:0;width:34px;height:34px;image-rendering:pixelated}#trial .hand i{position:relative;font:15px/1 'Jersey 15',monospace;color:#3b2a1e}
-#trial .go{background:#a83a78;border-color:#ff7ab8;font-size:30px;padding:10px 24px;margin:22px 12px 0 0}#trial .quiet{background:none;margin-top:22px}
+#trial .hand canvas:last-child{inset:auto;left:10px;bottom:-15px;width:14px;height:14px}#trial .row .hand{margin-bottom:16px}#trial .key{display:flex;flex-wrap:wrap;gap:2px 16px;font:15px 'Jersey 15',ui-monospace,monospace;color:#bfb0cf}#trial .key canvas{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;margin-right:5px}#trial .go{background:#a83a78;border-color:#ff7ab8;font-size:30px;padding:10px 24px;margin:22px 12px 0 0}#trial .quiet{background:none;margin-top:22px}
 #again{position:fixed;z-index:60;right:8px;bottom:8px;font:15px 'Jersey 15',ui-monospace,monospace;color:#f6ecd9;background:#2a1c38;border:2px solid #5d4578;border-radius:6px;padding:6px 10px;cursor:pointer}`;
   const page = location.pathname;
   window.addEventListener('load', async () => {
@@ -49,10 +49,10 @@
       return;
     }
     let who = 'human', what = 'stick';
-    const face = (n) => el('span', {}, window.QT_ART.die(n), el('i', { textContent: n }));
+    const face = (n, k) => el('span', { title: window.QT_RULES.STAT[k] }, window.QT_ART.die(n), el('i', { textContent: n }), window.QT_ART.icon(k));
     const races = el('div', { className: 'row' }), arms = el('div', { className: 'row' });
     const draw = () => {
-      races.replaceChildren(...Object.entries(W.races).map(([id, r]) => { const b = el('button', { type: 'button', onclick: () => { who = id; draw(); races.querySelector('[aria-pressed=true]').focus(); } }, r.name, el('span', { className: 'hand' }, ...['pro', 'con', 'int', 'wis', 'cha', 'ins'].map((k) => face(r.dice[k])))); b.setAttribute('aria-pressed', String(id === who)); return b; }));
+      races.replaceChildren(...Object.entries(W.races).map(([id, r]) => { const b = el('button', { type: 'button', onclick: () => { who = id; draw(); races.querySelector('[aria-pressed=true]').focus(); } }, r.name, el('span', { className: 'hand' }, ...['pro', 'con', 'int', 'wis', 'cha', 'ins'].map((k) => face(r.dice[k], k)))); b.setAttribute('aria-pressed', String(id === who)); return b; }));
       arms.replaceChildren(...[['none', 'Nothing', 'You have disadvantage when you wallop it.'], ['stick', 'A walking stick', 'Adds a d4 when you wallop it.'], ['broadsword', 'A broadsword', 'Adds a d6 when you wallop it.']].map(([id, name, small]) => { const b = el('button', { type: 'button', onclick: () => { what = id; draw(); arms.querySelector('[aria-pressed=true]').focus(); } }, name, el('small', { textContent: small })); b.setAttribute('aria-pressed', String(id === what)); return b; }));
     };
     draw();
@@ -61,13 +61,13 @@
       el('h1', { textContent: 'A handful of dice' }),
       el('p', { textContent: 'A new way to fight in Questing Time!, to see if it\'s any fun. You\'re up against a giant goose that\'s sitting on a hayrick and won\'t get off. It takes about five minutes. Nothing here touches your own game.' }),
       el('ul', {},
-        li('Your six stats are <b>six dice in your hand</b>. Pick up a second die to add it to whatever you do.'),
-        li('A die you\'ve rolled is <b>tired</b>, and rolls as a d4. Catch your breath to get them all back, but it takes your turn and it doesn\'t defend you.'),
+        li('You have a card for each of your six stats, with <b>its die</b> and what you can do with it. Pick one, add another to it if you like, and roll.'),
+        li('A die that you\'ve rolled is <b>tired</b>, and rolls as a d4. Catch your breath to get them all back. That takes your turn, and it doesn\'t defend you.'),
         li('You can always see <b>what the goose is about to do</b>. Where you\'re standing matters.'),
         li('Prowess is resisted by Constitution, Intelligence by Wisdom, and Charisma by Instinct. <b>Find what the goose is bad at.</b>'),
         li('When something of yours fails, you get a <b>token</b>. After a roll, each one you spend adds 1.'),
         li('<b>Hubrisy</b> is the big bet. You roll everything twice, and you don\'t get to know whether the better or the worse one counts. Win, and it counts three times over. Lose, and it hurts.')),
-      el('h2', { textContent: 'Who are you?' }), el('p', {}, el('small', { textContent: 'The dice are Prowess, Constitution, Intelligence, Wisdom, Charisma and Instinct.' })), races,
+      el('h2', { textContent: 'Who are you?' }), el('p', {}, el('span', { className: 'key' }, ...['pro', 'con', 'int', 'wis', 'cha', 'ins'].map((k) => el('span', {}, window.QT_ART.icon(k), window.QT_RULES.STAT[k])))), races,
       el('h2', { textContent: 'What are you carrying?' }), arms,
       el('button', { type: 'button', className: 'go', textContent: 'Fight the goose', onclick: () => go('') }),
       el('button', { type: 'button', className: 'quiet', textContent: 'Fight it the old way, to compare', onclick: () => go('&rules=old') }))));

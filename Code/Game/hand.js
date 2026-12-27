@@ -1,7 +1,7 @@
 /*
  * A fight with a handful of dice. It's being tried out: see dice.html, and "A handful of dice" in EXPANSION.md.
  *
- * Your six stats are six dice in your hand. Whatever you do is led by one of them, and you can add
+ * Your six stats are six dice in your hand, and engine.js shows them as six cards. Whatever you do is led by one of them, and you can add
  * one more. A weapon adds its own. Every die of yours that you roll gets tired, and rolls as a d4 until you
  * catch your breath, which takes your turn and doesn't defend you.
  *

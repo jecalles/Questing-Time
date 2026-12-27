@@ -182,8 +182,10 @@ window.QT_WORLD = (() => {
 
   // A fight with a handful of dice (hand.js): the words that don't depend on who you're fighting. `why` is what a second die adds.
   const handful = {
-    why: { pro: 'You\'ll put your back into it.', con: 'You\'ll plant your feet, and you won\'t budge.', int: 'You\'ll think it through first.', wis: 'You\'ll take your time.', cha: 'You\'ll make a big show of it.', ins: 'You\'ll go with your gut.' },
-    tip: 'Pick up a die to add it to your roll.', guard: 'Pick up a die to put it in the way as well.', spent: 'Your dice are tired. Catch your breath to get them back.',
+    why: { pro: 'You\'ll put your back into it.', con: 'You\'ll plant your feet.', int: 'You\'ll think it through first.', wis: 'You\'ll take your time.', cha: 'You\'ll make a big show of it.', ins: 'You\'ll go with your gut.' },
+    tip: 'Pick a card to see what you\'d roll. Then you can add another one to it.',
+    guard: 'You can put another card in the way as well.', block: 'You have to use this one.',
+    rest: 'All your dice come back, but it takes your turn.', bet: 'Against {d}. Triple, or lose Health and tire every die.',
     breath: 'You stop, with your hands on your knees, and get your breath back. All of your dice are ready again.',
     bold: 'You tell everybody what you\'re about to do. {It} braces for it.',
     came: 'You said you\'d do it, and you\'ve only gone and done it.', wrong: 'You said you\'d do it, and everybody\'s just watched you not do it.',
@@ -268,13 +270,13 @@ window.QT_WORLD = (() => {
       // Mechanics, Conditions: Tripping. The DC is the game's.
       trip: { stat: 'wis', dc: 4, lines: ['The goose takes the fence for its mortal enemy, and savages it.', 'The goose picks a fight with its own shadow, and loses.', 'The goose honks at the sky until it\'s sure the sky has given in.'] },
       tricks: [
-        { stat: 'int', dc: 5, label: 'Lay a trail of squash', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+        { stat: 'int', dc: 5, label: 'Scatter squash', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
           pass: 'You scatter squash all round the yard. The goose gobbles up the lot, then does another lap in case it missed any.', fail: 'The goose wolfs down the squash in one go and comes to you for seconds.' },
         { stat: 'con', dc: 6, label: 'Hang on until it gets tired', gain: 'Harms it.', effect: { clicks: 1 },
           pass: 'You cling to its neck while it bucks and flaps all over the yard. It\'s puffing now, and sorry it ever started on you.', fail: 'The goose shakes you off.' },
         { stat: 'wis', dc: 5, label: 'Work out what it can see', gain: 'For the rest of the fight, you have advantage whenever it attacks you.', effect: { shield: true },
           pass: 'The goose sees three of you. You shuffle round behind one that isn\'t there.', fail: 'You look deep into the goose\'s eye to see what it\'s seeing, and decide you\'d rather not know.' },
-        { stat: 'cha', dc: 6, lie: true, label: 'Shout at it like a farmer', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+        { stat: 'cha', dc: 6, lie: true, label: 'Shout like a farmer', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
           pass: 'You shout. Some part of the goose remembers being small, and being told off.', fail: 'You shout. The goose shouts back. It\'s better at it.' },
         { stat: 'ins', dc: 6, label: 'Rush it when it blinks', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
           pass: 'It blinks one eye, then the other. You go on the second.', fail: 'You wait. It doesn\'t blink.' },
@@ -292,8 +294,8 @@ window.QT_WORLD = (() => {
         ],
         plans: [
           { id: 'peck', stat: 'pro', often: 4, usual: true, name: 'Peck', tell: 'The goose is staring at your kneecaps.', how: 'It\'ll come one zone closer, and peck you if it can reach.', does: 'The goose goes for your knees.' },
-          { id: 'charge', stat: 'pro', plus: 12, run: true, when: 'far', often: 5, name: 'Charge', tell: 'The goose lowers its head, spreads its wings and scrapes at the grass with one foot.', how: 'It\'ll charge you, wherever you are. If you get right up close, it won\'t have room for a run-up.', does: 'The goose comes thundering across the yard, wings out, honking all the way.', short: 'The goose has no room to run, so it shoves.' },
-          { id: 'honk', stat: 'cha', plus: 12, here: true, when: 'near', often: 4, name: 'Honk', tell: 'The goose is taking a very, very deep breath.', how: 'It\'ll honk in your face. If you\'re out of its zone by then, it can\'t. While it\'s breathing in, you can slip away.', does: 'The goose honks. Your hat would be in the next field, if you\'d brought one.', wide: 'The goose honks at the place where you were. A turnip rolls off the cart.' },
+          { id: 'charge', stat: 'pro', plus: 12, run: true, when: 'far', often: 5, name: 'Charge', tell: 'The goose lowers its head and scrapes at the grass with one foot.', how: 'It\'ll charge, wherever you are. If you\'re right up close, it won\'t have room to run.', does: 'The goose comes thundering across the yard, wings out, honking all the way.', short: 'The goose has no room to run, so it shoves.' },
+          { id: 'honk', stat: 'cha', plus: 12, here: true, when: 'near', often: 4, name: 'Honk', tell: 'The goose is taking a very, very deep breath.', how: 'It\'ll honk in your face, unless you\'re out of its zone by then. You can slip away for free.', does: 'The goose honks. Your hat would be in the next field, if you\'d brought one.', wide: 'The goose honks at the place where you were. A turnip rolls off the cart.' },
           { id: 'dream', lost: true, often: 2, name: 'Not looking', tell: 'The goose has seen something terrible about the fence.', how: 'It won\'t attack you this turn, and it only resists with a d4.' },
         ],
         limp: 'The goose remembers you. It\'s still limping from last time.',

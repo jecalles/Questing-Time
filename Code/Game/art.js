@@ -4022,7 +4022,7 @@ window.QT_ART = (() => {
   /** The backdrop and figures of a fight. v = { VW, VH, floor, hero }: `floor` is how much of the height is clear of the panel. */
   function drawFight(ctx, f, t, v) {
     const { VW, VH } = v, T = still ? 0 : t, def = f.def, sc = def.scene, n = def.zones.length, zw = VW / n, share = Math.min(1, (f.shown || f.clicks) / f.end), near = f.near();
-    const ground = Math.max(56, Math.round(v.floor * 0.84)), far = clamp(ground - 22, 30, 74);
+    const ground = Math.min(Math.max(56, Math.round(v.floor * 0.84)), Math.max(44, Math.round(v.floor) - 4)), far = clamp(ground - 22, 30, 74);
     const hour = v.hour == null ? sky.hour : v.hour, lamps = lampsAt(hour), out = sc.wall === 'fence';
     const wx = out && v.weather || null; sky.kind = wx ? wx.kind : ''; sky.amount = wx ? wx.amount : 0;
     ctx.drawImage(setting(def, VW, VH, far, lamps > 0.5 ? 1 : 0), 0, 0);
@@ -4060,6 +4060,13 @@ window.QT_ART = (() => {
   // Small signs for the dark status bar, 12 by 12. No outline: the bar is the outline.
   const HEART = ['............', '.xxxx..xxxx.', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', '.xxxxxxxxxx.', '..xxxxxxxx..', '...xxxxxx...', '....xxxx....', '.....xx.....', '............'];
   const ICONS = {
+    // The six stats: an arm, a shield, a book, an owl, something to say, and a flash of lightning
+    pro: [{ s: '#ffb27a', l: '#ffd9ae', D: '#e07a4c', k: '#9c4a34' }, '............', '..kssk......', '.kslssk.....', '.kssDkk.....', '.kssk.......', '.kssk.......', '.kssk.ksssk.', '.kssskslllsk', '.ksssssssssk', '..ksssssssDk', '...kDDDDDDk.', '....kkkkkk..'],
+    con: [{ b: '#58b4e8', l: '#b4e6f6', d: '#3a78b8', k: '#24466e' }, '.kkkkkkkkkk.', '.klllbbbddk.', '.klbbbbbddk.', '.klbbbbbddk.', '.klbbbbbddk.', '.klbbbbbddk.', '.klbbbbbddk.', '.kbbbbbdddk.', '..kbbbbddk..', '...kbbddk...', '....kbdk....', '.....kk.....'],
+    int: [{ p: '#fbf0d6', d: '#d9c4a0', v: '#a884e8', V: '#6c4bb0', k: '#8a7698' }, '............', '.ppp....ppp.', 'vpppppppdppv', 'vpkkpppdkkpv', 'vppppppdpppv', 'vpkkpppdkkpv', 'vppppppdpppv', 'vpkkpppdkkpv', 'vppppppdpppv', 'VVpppppdppVV', '.VVVVppVVVV.', '.....VV.....'],
+    wis: [{ o: '#5fc48c', O: '#38875f', w: '#fff6e6', k: '#24343a', y: '#ffc23a', l: '#a4ecc2' }, '.o........o.', '.oo......oo.', '.oooooooooo.', '.owwwoowwwo.', '.owkwoowkwo.', '.owwwyywwwo.', '.oooooooooo.', '.OolololooO.', '.OolololooO.', '.OOooooooOO.', '..OOOOOOOO..', '...y....y...'],
+    cha: [{ p: '#ff7ab8', l: '#ffc2dc', P: '#c94a8c', w: '#fff6fb' }, '............', '..llllllll..', '.lpppppppPp.', '.lppppppppP.', '.lpwpwpwppP.', '.lpwpwpwppP.', '.lppppppppP.', '.PpppppppPP.', '..PPPppPPP..', '...PpP......', '...PP.......', '...P........'],
+    ins: [{ y: '#ffe06a', l: '#fff8c4', Y: '#e8a02c' }, '.......yyy..', '......lyyY..', '.....lyyY...', '....lyyY....', '...lyyyyyy..', '..lyyyyyyY..', '.....lyyY...', '....lyyY....', '...lyyY.....', '...lyY......', '..lyY.......', '..yY........'],
     token: [{ p: '#ff7ab8', P: '#c94a8c', l: '#ffc2dc', w: '#fff6fb' }, '.....ll.....', '...llppPP...', '.llppppppPP.', '.lpppwwpppP.', '.lpppwwpppP.', '.lpwwwwwwpP.', '.lppwwwwppP.', '.lppwwwwppP.', '.lpwwppwwpP.', '.PPppppppPP.', '...PPppPP...', '.....PP.....'],
     map: [{ p: '#f3dfae', d: '#cfa978', D: '#a87a58', r: '#ff5a5a', g: '#5fae6a', b: '#5aa9d6' }, '............', 'ppp......ppp', 'ppppddddpppp', 'ggppddddpprp', 'gppprdddprpr', 'pprpddrdpprp', 'prppddddrppp', 'ppppbdddpppp', 'pppbbbddpppp', 'pppDdbbbpppp', 'DDD.DDDD.DDD', '............'],
     sheet: [{ p: '#fbf0d6', d: '#c9ae92', k: '#7d5f86', r: '#ff7ab8' }, '.pppppppd...', '.pppppppdd..', '.prrrrppddd.', '.pppppppppp.', '.pkkpkkkkpp.', '.pppppppppp.', '.pkkpkkkppp.', '.pppppppppp.', '.pkkpkkkkpp.', '.pppppppppp.', '.dddddddddd.', '............'],
@@ -4088,7 +4095,7 @@ window.QT_ART = (() => {
   /**
    * A 12 by 12 picture for the status bar, a new canvas each time so it can go straight into the page.
    *   'sky' (hour 0 to 23), 'heart' (health step, 0 is Normal, 5 and up is the worst), 'coin' ('copper' | 'silver' | 'gold'),
-   *   'sound' (true | false), 'token', 'map', 'sheet', 'people'
+   *   'sound' (true | false), 'token', 'map', 'sheet', 'people', and the six stats: 'pro', 'con', 'int', 'wis', 'cha', 'ins'
    */
   function icon(name, n) {
     const c = cvs(12, 12), g = c.getContext('2d');

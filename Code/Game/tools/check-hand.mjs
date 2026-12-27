@@ -15,6 +15,7 @@ const { QT_HAND: HAND, QT_WORLD: W } = box.window, { STATS } = HAND, some = (a) 
 let bad = 0, fights = 0; const seen = {}, told = new Set(), no = (...a) => { const k = a.join(' '); if (told.has(k)) return; told.add(k); bad++; console.error('  ' + k); }, saw = (k) => { seen[k] = (seen[k] || 0) + 1; };
 
 for (const k of STATS) if (!W.handful.why[k]) no('no words for adding', k);
+for (const k of ['tip', 'guard', 'block', 'rest', 'bet', 'breath', 'bold', 'came', 'wrong', 'clear', 'caught', 'close', 'back']) if (!W.handful[k]) no('no words for', k);
 for (const [id, def] of Object.entries(W.enemies)) {
   const H = def.hand; if (!H) continue;
   // the words

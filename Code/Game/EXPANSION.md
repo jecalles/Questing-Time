@@ -1141,12 +1141,20 @@ attacks wins 96 in 100, and a Drau 21. John wanted the feeling of a d12 next to 
 **How it plays,** by `tools/sim-hand.mjs`: somebody who always rolls the biggest dice wins about half the time, whoever they are, and
 somebody careful about nine times in ten. It takes six to nine rounds.
 
+**What you see.** Each stat is a card, with its picture, its die and what it can do. You pick one, and the dice that you'd throw are laid out
+next to what it'll resist with. Pick another, and its die goes in with them. Then you roll. When it has a go at you, the cards work the same way.
+
 **Losing changes something.** This part is in the game now, for the goose. The first time it beats you, it sits on you, and decides
 that you're its egg, and from then on you can get it home by being one. In a fight with a handful of dice, whatever you're
 fighting also keeps half of what you did to it, once.
 
 **Failing a check costs a level of Health,** everywhere in the game. It never takes the last one, and every check says how it hurt.
 Spells, haggling, and looking something over are as they were.
+
+**Every fight,** old and new, and the piano, the greater rune and the Feast Week table (Ash, 27 December): the panel is one height, so the picture over
+it keeps still. What's happened reads from the top down, with the newest line at the bottom. Whatever you can do is on one row, or on two or three
+where the screen is small. Each stat has a picture (`icon` in `art.js`), which `signed` in `engine.js` puts wherever its name comes up. There's no
+button for going on: it waits for as long as the line takes to read, and a tap or Space is quicker.
 
 **If they like it:** write `hand` for the other nine enemies, and give each its own habits and its own way of changing things when you
 lose. Then the fights for more than one (`arena.js`), where you could put one of your dice into somebody else's roll.

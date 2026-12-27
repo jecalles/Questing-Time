@@ -103,15 +103,15 @@ window.QT_RULES = (() => {
         o.push({ id: 'throw', label: def.throw.label, hint: def.through ? 'It would go straight through' : `${STAT[s]} d${s === 'pro' ? f.pro() : hero.dice.int} against Constitution d${f.dice.con}${edge}` });
       }
       if (f.tricks().length) o.push({ id: 'try', label: 'Try something', hint: 'One idea for each stat. Each works once.' });
-      if (hero.spark && (f.used.spark || 0) < 2) o.push({ id: 'spark', label: 'Throw a spark', hint: `${STAT[hero.spark.stat]} d${hero.dice[hero.spark.stat]} against ${STAT[hero.spark.resist]} d${f.dice[hero.spark.resist]}${hero.spark.tier > 0 ? ', with advantage' : hero.spark.tier < 0 ? ', with disadvantage' : ''}. It reaches any zone. You can do it ${f.used.spark ? 'once more' : 'twice'}.` });
-      if (hero.ward && !f.used.ward && !f.shield) o.push({ id: 'ward', label: 'Draw a ward', hint: `Intelligence d${hero.dice.int}, DC 5. If it works, you have advantage on every resistance roll in this fight. You can try once.` });
-      if (hero.pal && !f.used.pal) o.push({ id: 'pal', label: `Send in ${hero.pal}`, hint: `Charisma d${hero.dice.cha}, DC 5. ${def.plural ? 'They lose' : 'It loses'} a turn, and your next attack has advantage. You can ask once.` });
-      o.push({ id: 'guard', label: 'Defend', hint: 'Advantage on your next resistance roll this round' });
+      if (hero.spark && (f.used.spark || 0) < 2) o.push({ id: 'spark', label: 'Throw a spark', hint: `${STAT[hero.spark.stat]} d${hero.dice[hero.spark.stat]} against ${STAT[hero.spark.resist]} d${f.dice[hero.spark.resist]}${hero.spark.tier > 0 ? ', with advantage' : hero.spark.tier < 0 ? ', with disadvantage' : ''}. From any zone, ${f.used.spark ? 'once more' : 'twice'}.` });
+      if (hero.ward && !f.used.ward && !f.shield) o.push({ id: 'ward', label: 'Draw a ward', hint: `Intelligence d${hero.dice.int}, DC 5. Then you have advantage whenever ${def.plural ? 'they attack' : 'it attacks'} you. One try.` });
+      if (hero.pal && !f.used.pal) o.push({ id: 'pal', label: `Send in ${hero.pal}`, hint: `Charisma d${hero.dice.cha}, DC 5. ${def.plural ? 'They lose' : 'It loses'} a turn, and your next attack has advantage. One go.` });
+      o.push({ id: 'guard', label: 'Defend', hint: `You have advantage if ${def.plural ? 'they attack' : 'it attacks'} you this round.` });
       if (!f.moved) {
         if (f.near()) o.push({ id: 'back', label: 'Fall back', hint: 'Leave its zone. It may get a swing.' });
         else o.push({ id: 'close', label: 'Close in', hint: `${def.zones[f.pz + Math.sign(f.ez - f.pz)]}, one zone on` });
       }
-      if (def.kind === 'swarm' && !f.handled && hero.lantern && !f.lit) o.push({ id: 'light', label: 'Light the lantern', hint: 'Object interaction. Light is a way out of a swarm.' });
+      if (def.kind === 'swarm' && !f.handled && hero.lantern && !f.lit) o.push({ id: 'light', label: 'Light the lantern', hint: 'You can still do something else. Swarms don\'t like it.' });
       return o;
     };
     f.tricks = () => def.tricks.filter((t) => !f.used[t.stat]).map((t) => ({ id: 'trick:' + t.stat, label: t.label, hint: `${STAT[t.stat]} d${hero.dice[t.stat]}, DC ${t.dc}${sure(t) ? ', no roll' : fibs(t) ? ', with advantage' : ''}. ${t.gain}` }));
