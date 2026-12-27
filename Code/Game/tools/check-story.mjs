@@ -140,6 +140,17 @@ for (const [fold, thorpe, end, early] of [['fold', 'the', 'use', false], ['here'
   g.is('all three', S.quests.seal === 3); await g.talk('elder', 'I\'ve found the other', end === 'use' ? 'Use it' : 'Keep it in'); g.is('finished', S.quests.seal === 4 && S.flags.freeRides && S.items.threehouses);
   await g.use('westline', 'station', 'Climb in and ride. (Free'); await g.talk('thrupp', 'How\'s the new'); await g.talk('sib', 'Has anybody'); await g.use('meetingbell', 'weststop'); await g.use('postbox', 'northstop');
 });
+const three = { ...after1, quests: { ...after1.quests, norecord: 1, seal: 1, gentleman: 1 } };
+for (const [how, rolls, knows] of [['asked', 15, true], ['asked', 1, false], ['key', 15, true], ['key', 1, true]]) await walk(`Chapter four, ${how}, rolling ${rolls}`, structuredClone({ ...three, rolls }), async (g) => {
+  const { S } = g; if (rolls < 5) S.quests.letters = 3; await g.talk('winnie', 'What did your family'); g.is('been told what to do', /Don|repeat|Go and tell/.test(g.next('gentleman')));
+  if (how === 'key') await g.talk('winnie', 'Could you get me', 'They broke', 'They never');
+  else { await g.talk('don', 'What did the Millbanks'); await g.talk('mrsmillbank', 'The Don says'); await g.talk('oldelf', 'Were you there'); await g.talk('mrsmillbank', rolls > 5 ? 'There\'s an elf' : 'I heard that a', 'They changed', 'They never', knows ? 'Yes. Let' : 'That\'s for'); }
+  g.is('finished', S.quests.gentleman === 2 && S.items.foliocopy && (how === 'key' ? S.items.hatpin : S.items.millcard)); g.is('told Winnie or not', !!S.flags.winnieKnows === knows); await g.talk('winnie', 'Are you all right'); await g.talk('mrsmillbank');
+});
+for (const [end, words, more] of [['print', 'Have it stamped', { whoClimbs: 'up', sealEnd: 'use', countEnd: 'tell', winnieKnows: true, foldIs: 'fold', thorpeIs: 'the' }], ['keep', 'Don\'t print', { whoClimbs: 'down', sealEnd: 'box', countEnd: 'keep', winnieKnows: false, foldIs: 'here', thorpeIs: 'plain' }], ['press', 'Print it the way', { whoClimbs: 'up', sealEnd: 'use', winnieKnows: true, foldIs: 'fold', thorpeIs: 'plain' }]]) await walk(`The end, ${end}`, structuredClone({ ...after1, flags: { ...after1.flags, ...more, 'clue:folio': true, 'clue:names': true }, items: { map: 1, rubbing: 1, threehouses: 1, foliocopy: 1 }, quests: { roaddown: 4, rope: 6, norecord: 4, seal: 4, gentleman: 2, complete: 1, count: 2, pot: 4, figures: 3, doors: 3, washed: 5, blank: 2 } }), async (g) => {
+  const { S } = g; await g.talk('oldmunchkin', 'I\'ve got everything'); for (const id of ['halfway', 'elder', 'don', 'errata', 'deuce', 'mrsmillbank', 'winnie']) await g.talk(id, 'Should the old names'); g.is('asked enough', S.quests.complete === 3);
+  await g.talk('oldmunchkin', 'I\'ve asked them', words); g.heard('Enid'); g.is('the end', S.quests.complete === 4 && S.flags.storyEnd === end && S.items.oskpen); g.heard('Ada Crane'); for (const id of ['oldmunchkin', 'halfway', 'elder', 'mapmaker', 'crisp', 'ada', 'don', 'winnie', 'mrsmillbank']) await g.talk(id);
+});
 for (const id of ['decimal', 'blink', 'later']) await blameWalk(id);
 await walk('The count, with every roll going wrong', { rolls: 1, flags: { started: true } }, async (g) => {
   await g.talk('deuce', 'I\'ll follow'); for (const k of ['decimal', 'blink', 'later']) await g.talk(k); await g.talk('deuce', 'Nobody on', 'They\'ve got honest', 'Put a rude', 'Leave Decimal', 'Wait with him', 'Show it'); g.is('finished', g.S.quests.count === 2);

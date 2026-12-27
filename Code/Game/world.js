@@ -174,6 +174,14 @@ window.QT_WORLD = (() => {
       text: 'It\'s black brass, and it weighs as much as a brick. HAMLET, it says round the edge, and M LL R F LD, and T LLY TH RP.' },
     threehouses: { name: 'Three houses in red wax', kind: 'keep', made: true,
       text: 'It has three names round it, and you know where all of them are. It\'s for Osk.' },
+    foliocopy: { name: 'A copy of the last line', kind: 'keep', made: true,
+      text: 'AND LET THE OLD NAMES BE ON EVERY MAP OF THIS PLACE, FOR AS LONG AS THIS PAPER LASTS.' },
+    millcard: { name: 'Mrs Millbank\'s card', kind: 'keep', made: true, helps: { stat: 'cha', n: 1 },
+      text: 'MRS W. MILLBANK. There\'s nothing else on it. People sit up. You add 1 when you roll Charisma for a check.' },
+    hatpin: { name: 'A second-best hatpin', kind: 'keep', made: true, helps: { stat: 'pro', n: 1 },
+      text: 'It\'s nine inches long, and Winnie took it in case there was a lock. You add 1 when you roll Prowess for a check.' },
+    oskpen: { name: 'Osk\'s purple pen', kind: 'keep', made: true, helps: { stat: 'wis', n: 1 },
+      text: 'It wrote MUNCHKINLAND on a map. You add 1 when you roll Wisdom for a check.' },
     standing: { name: 'A standing chit', kind: 'keep', made: true,
       text: '"Once a day, let the bearer have what they need." It works at any desk in the College: ask Martha, Mrs Hallow, Perpetua or Ottoline.' },
     labels: { name: 'A string of Halfway\'s labels', kind: 'keep', made: true,
@@ -6040,8 +6048,26 @@ window.QT_WORLD = (() => {
         : S.quests.seal === 2 && S.flags.foldIs ? 'There\'s one house left to find. Look round the village at the fourth stop on the North Line, for something old with writing on it.'
           : S.quests.seal === 2 && S.flags.thorpeIs ? 'There\'s one house left to find. Look round the village at the end of the West Line, for something old with writing on it.' : '',
     }) },
-    complete: { name: 'Complete and correct', main: 5, stages: ['', 'Take everything you\'ve found to Osk.', 'Done.'] },
-    gentleman: { name: 'The gentleman from Millbank', main: 4, stages: ['', 'Find out what the Millbanks signed. Start with Winnie, at Millbank Manor.', 'Done.'] },
+    gentleman: { name: 'The gentleman from Millbank', main: 4, about: ['ceding', 'millbank'], stages: [
+      '',
+      'Someone from Millbank sat at the table when Munchkinland was cut up. Find out what they signed. Start with Winnie, on the lawn at Millbank Manor, in the Red Line.',
+      'Done. The Millbanks asked for the old names to be on every map, and the College has been careful never to make one.',
+    ], log: (S) => { const f = S.flags, to = [!f['clue:lawn'] && 'the Don, in the oldest street', !f['clue:biscuit'] && 'the old elf who\'s writing his life story, in the College\'s reading room'].filter(Boolean), ready = PUT.filter((k) => heardIt[k](S) && !f['put:' + k]).length; return {
+      want: 'What did the Millbanks sign, and what did they get for it?',
+      found: [f.gentTip && S.quests.gentleman === 1 && 'Mrs Millbank won\'t talk about it, but she can\'t bear to hear anybody get it wrong.', ...foundIn(S, ['lawn', 'biscuit', 'third', 'asked', 'grey', 'gent', 'folio'])].filter(Boolean),
+      next: !f.gentTip ? '' : `${ready ? 'Go and tell Mrs Millbank, at the Manor, what people say about her family.' : `Find out what people say about the Millbanks. Ask ${to.join(', or ')}. Then go and repeat it to Mrs Millbank.`} Or ask Winnie to get the key.`,
+    }; } },
+    complete: { name: 'Complete and correct', main: 5, about: ['maps'], stages: [
+      '',
+      'You know who took Munchkinland off the map, and how. Take everything you\'ve found to Osk, on the west side of the square.',
+      'One proper map would bring all the old names back, and everybody would know where to find the people on it. Ask at least three of them what they want: Halfway, the old woman in Hamlet, the Don, Errata at the library, Deuce, Mrs Millbank or Winnie.',
+      'You\'ve asked enough people to know what they think. Go back to Osk, and decide what happens to the map.',
+      'Done.',
+    ], log: (S) => ({
+      want: 'Should the old names go back on the map?',
+      found: [...foundIn(S, ['folio', 'names']), ...VOICES.filter((id) => S.flags['say:' + id]).map((id) => SAID[id](S)), { print: 'You had the map stamped, and every old name came back.', keep: 'You put the map away in Osk\'s drawer.', press: 'You had it printed with no ink. It looks blank, unless you know what to do.' }[S.flags.storyEnd]].filter(Boolean),
+      next: S.quests.complete === 2 && voted(S) ? `Ask at least three people if they want the old names back. You've asked ${NUMS[voted(S)].toLowerCase()}. There's ${VOICES.filter((id) => !S.flags['say:' + id]).map((id) => ({ halfway: 'Halfway', elder: 'the old woman in Hamlet', don: 'the Don', errata: 'Errata, at the library', deuce: 'Deuce, by the Well', mrsmillbank: 'Mrs Millbank', winnie: 'Winnie' }[id])).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : '',
+    }) },
     letters: { name: 'Small square letters', stages: [
       '',
       'There used to be writing like Halfway\'s all over Munchkinland, for visitors from below. See if there\'s any left in the Red Line, by the Well, in Bill\'s block and in the oldest street.',
@@ -6109,7 +6135,8 @@ window.QT_WORLD = (() => {
     nets: ['', (S) => (S.flags.wrenUp ? 'seaside' : 'station'), 'seaside', 'seaside', ''],
     rope: ['', 'college', 'caves', 'caves', 'caves', 'college', ''],
     roaddown: ['', (S) => (!S.flags.bridged ? 'depot' : S.quests.rope >= 2 ? 'caves' : 'college'), (S) => ((S.flags || {})['met:halfway'] ? 'tanners' : 'caves'), 'board', ''],
-    norecord: ['', 'college', 'college', 'board', ''], seal: ['', (S) => (S.flags['clue:parcel'] ? 'station' : 'hamlet'), (S) => [!S.flags.foldIs && 'weststop', !S.flags.thorpeIs && 'northstop'], 'hamlet', ''], complete: ['', 'board', ''], gentleman: ['', 'manor', ''],
+    norecord: ['', 'college', 'college', 'board', ''], seal: ['', (S) => (S.flags['clue:parcel'] ? 'station' : 'hamlet'), (S) => [!S.flags.foldIs && 'weststop', !S.flags.thorpeIs && 'northstop'], 'hamlet', ''], complete: ['', 'board', (S) => [!S.flags['say:halfway'] && 'tanners', !S.flags['say:elder'] && 'hamlet', !S.flags['say:don'] && 'oldest', !S.flags['say:errata'] && 'library', !S.flags['say:deuce'] && 'well', !(S.flags['say:mrsmillbank'] && S.flags['say:winnie']) && 'manor'], 'board', ''],
+    gentleman: ['', (S) => [S.flags.gentTip && !S.flags['clue:lawn'] && 'oldest', S.flags.gentTip && !S.flags['clue:biscuit'] && 'college', 'manor'], ''],
     letters: ['', (S) => ['well', !S.flags['read:bills'] && 'bills', !S.flags['read:oldest'] && 'oldest'], 'tanners', ''],
     washed: same('tanners', 4),
     goose: ['', 'lastfarm', ['lastfarm', 'lake'], 'lastfarm', 'lastfarm', ''],
@@ -6427,6 +6454,13 @@ window.QT_WORLD = (() => {
     worn: 'The seal was in with the dead letters at the Station, stamped NO SUCH TOWN. It has three names on it: HAMLET, and M LL R F LD, and T LLY TH RP.',
     fold: 'The bell at the end of the West Line says I CALL MILLER FOLD.',
     thorpe: 'Under all the paint, the post box at the fourth stop on the North Line says TALLYTHORPE POST.',
+    lawn: 'The Don\'s grandfather said that the Millbanks sold a third of the place for a lawn.',
+    biscuit: 'An old elf at the College held the inkwell. He says a very small lady put her hand up at the end, and asked for some little thing about names.',
+    third: 'The City wanted all of Munchkinland, with everybody put out on the road. Mrs Millbank\'s grandmother got it down to a third.',
+    asked: 'She asked for one thing in return.',
+    grey: 'The Millbanks bricked up the stair so that nobody would draw it on a plan, and a man in a grey coat was sent to tell the people at the bottom.',
+    gent: 'The Millbanks pay the College to write nothing down on page thirty-one.',
+    folio: 'LET THE OLD NAMES BE ON EVERY MAP OF THIS PLACE, it says. So the College has never made a map of this place. If anybody ever does, a proper one, every old name will come back.',
     names: 'Page thirty-one has no ink on it, but Enid Pettifer went over it with a dry pen. MUNCHKINLAND. THE BRIGHTWATER. HAMLET, A TOWN. MILLER FOLD. TALLYTHORPE. And a lot more.',
     paid: 'Every Feast Week for ninety years, a gentleman has paid the College twelve gold to keep one page blank.',
     labels: 'Halfway writes all her labels twice, once in ordinary letters and once in small square ones, like the ones on the signpost.',
@@ -6564,8 +6598,20 @@ window.QT_WORLD = (() => {
       { do: () => { if (api.has('oskletters')) api.take('oskletters'); api.setQuest('norecord', 4); api.token('You found out who wrote to Osk, and why.'); } },
       ...(openChapters(S) ? [] : allThree),
     ] },
+    ...finale,
   ];
   /** Which of the three you haven't finished. */
+  const finale = [
+    { label: 'I\'ve got everything.', if: (S) => step(S, 'complete') === 1, leave: true, then: [
+      { who: '', say: 'He clears the table with one arm. You put it all down in front of him: Enid Pettifer\'s page, three houses in red wax, and the last line of the folio.', made: true }, { who: '', say: 'He reads the last line with his finger. Then he goes and has a look at the river, and comes back, and reads it again.' },
+      { say: '"Every map of this place." So they never made one. All those years, and it only wanted ONE. One proper map, with a stamp on it, and the whole lot comes back.' },
+      { who: '', say: 'He looks at your map. It\'s got the name on it, and the river, and the houses are where the houses go. It isn\'t far off.' }, { say: 'And then they\'d know where we all are.' },
+      { say: 'I\'d have said yes, a week ago. I\'d have bitten your hand off. But it\'s not just me on that list, is it? You\'d best go and ask them.' }, { do: (S, api) => { if (api.has('threehouses')) api.take('threehouses'); api.setQuest('complete', 2); } },
+      { say: 'Ask a few. Halfway. That old girl in Hamlet. Somebody in Munchkinland who\'d have to live with it. Then come and tell me, and we\'ll do whatever it is.' }] },
+    { label: 'I\'ve asked them. I know what to do with the map.', if: (S) => step(S, 'complete') === 3, leave: true, then: [
+      (S) => [{ say: 'Go on, then. What did they say?', made: true }, ...VOICES.filter((id) => S.flags['say:' + id]).slice(0, 4).map((id) => ({ who: '', say: SAID[id](S) }))], { say: 'So it\'s not all one way. No. It wouldn\'t be.' }, { say: 'You\'ve walked it, and I haven\'t. You say, and I\'ll hold the other end.' },
+      () => [{ menu: [...storyEnds, { label: 'I need to think about it.', leave: true, then: [{ say: 'It\'s kept this long.' }] }] }]] },
+  ];
   const openChapters = (S) => ['norecord', 'seal', 'gentleman'].filter((id) => step(S, id) < quests[id].stages.length - 1).length;
   const allThree = [{ do: (S, api) => { if (!S.quests.complete) api.setQuest('complete', 1); } }];
 
@@ -6668,8 +6714,133 @@ window.QT_WORLD = (() => {
     (S) => (openChapters(S) ? [] : allThree),
   ];
 
+  // ---- four: The gentleman from Millbank
+  // Mrs Millbank won't tell you anything. But she can't bear to hear it told wrong.
+  const PUT = ['lawn', 'elf', 'brick', 'paid'], putRight = (S) => PUT.filter((k) => S.flags['put:' + k]).length;
+  const heardIt = { lawn: (S) => S.flags['clue:lawn'], elf: (S) => S.flags['clue:biscuit'], brick: (S) => S.quests.letters === 3, paid: (S) => S.flags['clue:paid'] || S.flags['clue:page'] };
+  const tellHer = (k, label, ...then) => ({ label, if: (S) => step(S, 'gentleman') === 1 && heardIt[k](S) && !S.flags['put:' + k], leave: true, then: [...then, { do: (S) => { S.flags['put:' + k] = true; } }, (S, api) => (putRight(S) >= 2 ? folioOpened(S, api) : [{ who: '', say: 'She straightens a teaspoon. You have the feeling that if you got something else wrong, she\'d have to put that right as well.' }])] });
+  const folioRead = [
+    { who: '', say: 'It\'s a folio, a chit as big as a tablecloth, and there\'s gold in the ink. THE THIRD PART OF MUNCHKINLAND TO THE CITY, it says. THE OTHER TWO PARTS TO BE LET ALONE.', made: true, fx: 'page', src: 'Mechanics/Items and Equipment.md#ways-and-means-chits' },
+    { who: '', say: 'And at the bottom, squeezed in, as if somebody had asked for it at the very last minute: AND LET THE OLD NAMES BE ON EVERY MAP OF THIS PLACE, FOR AS LONG AS THIS PAPER LASTS.' },
+    { who: '', say: 'It\'s signed by the College and by the Castle. Under those, very small and very neat, it says W. Millbank.' },
+  ];
+  /** The question at the middle of it. `who` is who asks. */
+  const folioAsk = (who, wrong, ...right) => ({ menu: [
+    { label: 'They broke their promise.', then: [{ ...who, say: wrong[0] }] },
+    { label: 'They changed the names.', then: [{ ...who, say: wrong[1] }] },
+    { label: 'They never made a map of it.', leave: true, then: [{ do: (S, api) => { api.clue('folio'); } }, ...right] },
+  ] });
+  const folioWhy = [
+    { who: 'Mrs Millbank', say: 'Every map of this place. So there is no map of this place. There is a hole, with a border round it, and three words so that nobody asks.', src: 'Lore/Places/The Red Line.md' },
+    { who: 'Mrs Millbank', say: 'And then they thought of something cleverer. They were going to fill it in. LOWER COLLEGE GARDENS, VACANT. It wouldn\'t have been a map of this place, you see. It would have been a map of somewhere else.', made: true },
+    { who: 'Mrs Millbank', say: 'So one pays. Twelve gold, every Feast Week, by hand, for that page to be left blank. If they would not have our name on it, they were not going to have another.' },
+    { who: 'Mrs Millbank', say: 'And nobody comes. No surveyors. No police. You will have noticed that there are no police. One has been paying for that as well, as it turns out.' },
+    { who: '', say: 'She looks out at the only lawn in the Red Line.' }, { who: 'Mrs Millbank', say: 'I am told that it is rather hard on the old people.' },
+  ];
+  const folioTeeth = [
+    { who: 'Mrs Millbank', say: 'It is still in force. A folio does what it says. If anybody ever did make a map of this place, a proper one, stamped and correct, then every old name would come back. On every map there is. That same minute.', src: 'Lore/The College of Mages.md#how-the-college-works' },
+    { who: 'Mrs Millbank', say: 'And then they would all know where we live.' },
+  ];
+  const folioDone = (how) => [{ do: (S, api) => { S.flags.folioHow = how; api.give('foliocopy'); api.setQuest('gentleman', 2); api.shift('families', 1, 'You found out what the Millbanks really signed.'); } }, (S) => (openChapters(S) ? [] : allThree)];
+  const folioOpened = () => [
+    { who: '', say: 'She puts down her cup. It doesn\'t make a sound.', made: true }, { say: 'You had better see it. Before you repeat anything else.' },
+    { who: '', say: 'She takes a key from round her neck and leads you indoors, to a sideboard as long as a boat. There\'s a flat case in the bottom drawer, under the good napkins.', fx: 'creak' }, ...folioRead,
+    { say: 'My grandmother read that through eleven times before she signed it. She was so careful. It took her a year to see what they had done. How long will it take you?' },
+    folioAsk({ who: 'Mrs Millbank' }, ['They did not. One can\'t. It is a folio. It does what it says, and it has done it every day since.', 'Did they? Then show me the map that they changed them on.'], { say: 'Oh, well done.' }, { who: '', say: 'She seems to mean it.' }), ...folioWhy, ...folioTeeth,
+    { who: '', say: 'There\'s a creak outside the door. It\'s been standing there for some time, by the sound of it, on one leg.' }, { say: 'My granddaughter thinks that I don\'t know she listens. She thinks that we sold everybody for a lawn. Should she see this, do you think?' },
+    { menu: [
+      { label: 'Yes. Let her read it.', leave: true, then: [{ do: (S) => { S.flags.winnieKnows = true; } }, { say: 'Winifred. Come in, dear, and stop breathing through the keyhole.' }, { who: '', say: 'Winnie reads it standing up. She reads the last line twice, and then she looks at the lawn, and then at her grandmother.' }, { who: 'Winnie Millbank', say: 'You could have just SAID.' }, { say: 'Yes. I dare say one could.' }] },
+      { label: 'That\'s for the two of you to sort out.', leave: true, then: [{ do: (S) => { S.flags.winnieKnows = false; } }, { say: 'So it is. Another day, then.' }, { who: '', say: 'The floorboard outside the door creaks again, further off.' }] },
+    ] },
+    { say: 'You will want a copy. And you had better have one of my cards. People do sit up so when they see one.' }, { do: (S, api) => api.give('millcard') }, ...folioDone('asked'),
+  ];
+  const keyHeist = [
+    { say: 'She takes it off to wash her hands before tea. It\'s about a minute and a half. You go and talk to her about the hedges. Don\'t stop, whatever happens.', made: true },
+    { check: { stat: 'cha', dc: 6, lie: true, label: 'Be fascinated by hedges', hurt: 'You smile for so long that you get cramp in your face.', planned: true },
+      pass: [{ who: '', say: 'You ask Mrs Millbank how she gets the corners so square. It turns out that nobody has ever asked her that before. She\'s still going when Winnie waves at you from the dining room window.' }],
+      fail: [{ who: '', say: 'You say how green they are. She agrees that they\'re green. There\'s a long silence. You can see Winnie\'s feet sticking out of the sideboard, and you\'re fairly sure that Mrs Millbank can as well.' }, { who: 'Mrs Millbank', say: 'Do go in, dear. She\'ll want somebody to hold the other end.' }] },
+    { who: '', say: 'Winnie\'s got it spread out all over the dining table.', fx: 'creak' }, ...folioRead, { say: 'So she DID ask for something. She got it, too, it\'s there in gold! So why aren\'t we on any of the maps? What did they DO?' },
+    folioAsk({ who: 'Winnie Millbank' }, ['They can\'t have. It\'s a folio! If they broke it, it\'d have done something horrible to them. I\'d have HEARD.', 'Where, though? I\'ve been through every map in the library. We\'re not wrong on any of them. We\'re just not there.'], { say: 'Oh, that\'s... they never made ONE? Not ever? That\'s so sneaky I want to be sick.' }),
+    { who: '', say: 'Somebody coughs, very politely, from the doorway.' }, ...folioWhy, { who: 'Winnie Millbank', say: 'You PAY them? To leave us ALONE?' }, ...folioTeeth,
+    { who: '', say: 'She holds out her hand for the key, and she doesn\'t look at you while she does it.' }, { do: (S) => { S.flags.winnieKnows = true; } },
+    { say: 'I\'m going to write it all out for you. Every word. And here, have this, it\'s her second-best hatpin. I took it in case there was a lock.' }, { do: (S, api) => api.give('hatpin') }, ...folioDone('key'),
+  ];
+
+  // ---- five: Complete and correct
+  // Seven people have a say about the names, and you need to have asked three of them. What they say depends on what you did for them.
+  const VOICES = ['halfway', 'elder', 'don', 'errata', 'deuce', 'mrsmillbank', 'winnie'], voted = (S) => VOICES.filter((id) => S.flags['say:' + id]).length;
+  const askNames = (id, lines) => ({ label: 'Should the old names go back on the map?', if: (S) => [2, 3].includes(step(S, 'complete')) && !S.flags['say:' + id], then: [(S, api) => lines(S, api).map((l) => (typeof l === 'string' ? { say: l, made: true } : l)), { do: (S, api) => { S.flags['say:' + id] = true; if (voted(S) === 3) api.setQuest('complete', 3); } }] });
+  const SAID = { halfway: (S) => (S.flags.whoClimbs === 'up' ? 'Halfway would like to be somewhere that people can write to.' : 'Halfway wants to ask them at home before anybody puts Downstairs on a map.'), elder: (S) => (S.flags.sealEnd === 'use' ? 'The old woman in Hamlet says print it, and she\'ll stamp it.' : 'The old woman in Hamlet says that there\'s a lot to be said for a box.'),
+    don: () => 'The Don says that nobody can come for you if they can\'t find you.', errata: () => 'Errata says it isn\'t yours to print. It belongs to whoever\'s on it.', deuce: (S) => (S.flags.countEnd === 'tell' ? 'Ruby says to put the corners on. They\'ve got nothing to hide.' : 'Deuce says that a corner with a name gets a policeman.'),
+    mrsmillbank: () => 'Mrs Millbank has kept it quiet all her life. She doesn\'t know if she did it for them, or to them.', winnie: () => 'Winnie says that being safe because nobody knows you\'re there isn\'t the same as being safe.' };
+  const table = (S) => [ // who comes, and what they bring: everybody you did something for
+    S.flags.whoClimbs && { who: '', say: S.flags.whoClimbs === 'up' ? 'Halfway\'s first. She\'s in her own chair, with the good cloth in front of her, and she\'s telling everybody to mind the step. There isn\'t one.' : 'Halfway\'s come up. Just this once, she says. She\'s brought the toast.' },
+    { who: '', say: S.flags.sealEnd === 'use' ? 'The old woman from Hamlet has walked in with her seal in a wheelbarrow. She stamps your hand, and then the bread.' : 'The old woman from Hamlet has come in on the vegetable train, sitting on a cabbage, in a hat.' },
+    { who: '', say: `Gammer Thrupp and Josper Onley have only just met. She's from ${foldName(S)}, she says, and he's from ${thorpeName(S)}, he says, and then they both say it again, louder.` },
+    { who: '', say: S.flags.winnieKnows ? 'Mrs Millbank has sent a cake, and then she\'s come after it to see that it\'s cut straight. Winnie\'s holding her arm. They\'re arguing, out loud, in front of people.' : 'Mrs Millbank has sent a cake. Winnie\'s brought it. She looks as if she\'d like to ask you something, and she hasn\'t decided what.' },
+    S.quests.count === 2 && { who: '', say: 'Decimal counts the plates, and there\'s one over. Decimal counts them again.' },
+    S.quests.pot > 3 && { who: '', say: 'Alby\'s turned up with an apron on. He\'s told, by nine different people, to sit down.' },
+    S.quests.figures === 3 && { who: '', say: 'Ada Crane is at the far end, in both moustaches, being introduced to people as a student.' },
+    S.quests.doors === 3 && { who: '', say: 'Bill goes round behind everybody with a tray, and if you say no thank you, you get two.' },
+    (S.quests.washed === 5 || S.flags.washEnd) && { who: '', say: 'Tuck Welt is under the table. He\'s looking for the best place to put a tortoise, in spring.' },
+  ].filter(Boolean);
+  const lastTable = [
+    { do: (S, api) => { api.untilDark(); api.settle(); } }, { who: '', say: 'It gets dark. Somebody carries a table out on to the river bank, and then somebody carries out another one, and by the time the lamps are lit there are eleven of them, end to end. It\'s still Feast Week, after all.', src: 'Lore/Factions.md#feast-week', made: true },
+    (S) => table(S),
+    { who: '', say: 'There\'s an empty chair next to Osk, with a clean plate in front of it. Somebody goes to sit down, and he puts his cap on the seat.' },
+    { say: 'That one\'s taken. That\'s for Enid.' },
+    { who: '', say: 'You eat until you can\'t move. Later on, when it\'s mostly crumbs, he reaches across and puts something down beside your plate.' }, { say: 'That\'s the pen. I shan\'t need it. I\'ve only the one place I wanted to write.' },
+    { do: (S, api) => { api.give('oskpen'); api.setQuest('complete', 4); api.heal(3); api.token('You finished the main story.'); } },
+    { who: '', say: 'That\'s the end of the main story. Everybody\'s still here, and so are all the jobs you haven\'t done, and what you\'ve just done to the map will stay done.' },
+  ];
+  const storyEnds = [
+    { label: 'Have it stamped at the College. (Every old name comes back on every map, and everybody will know where to find them)', leave: true, then: [{ do: (S) => { S.flags.storyEnd = 'print'; } },
+      { who: '', say: 'The assistant mapmaker\'s only across the square. They look at your map for a very long time, with their mouth open.', made: true }, { who: 'Assistant mapmaker', say: 'Complete and correct. I\'ve got a stamp for that. We\'ve never, um. We\'ve never had to use it.' },
+      { who: '', say: 'Thump.', fx: 'stamp' }, { who: '', say: 'For a moment nothing happens. Then all over the square you can hear paper. It\'s rustling on the Board, and in people\'s pockets, and in the window of the General Store. Every map in the City is turning itself over to make room.', fx: 'flaps' },
+      { who: '', say: 'MUNCHKINLAND. THE BRIGHTWATER. MILLER FOLD. The ink comes up from underneath, a bit brown, as if it had been there the whole time. Down at the bridge, the paint slides off the sign.' },
+      { who: '', say: 'People have come out on to their steps. A woman you\'ve never met is reading a street name out loud to her mother.' }, { say: 'Well, that\'s torn it.' }, { who: '', say: 'He\'s crying, and he\'s got the biggest grin you\'ve ever seen on anybody.' }, { say: 'They\'ll all come now, won\'t they? Tax men and all sorts. Let them. They can ask the WAY.' },
+      { do: (S, api) => { api.shift('college', 1, 'You finished the College\'s map of the City.'); api.shift('homesteaders', 1, 'Every village has its name back.'); } }, ...lastTable] },
+    { label: 'Don\'t print it. Put it away somewhere safe. (The Red Line stays hidden, and so do the names)', leave: true, then: [{ do: (S) => { S.flags.storyEnd = 'keep'; } },
+      { who: '', say: 'Osk doesn\'t say anything for a bit. Then he folds the map in half, and in half again, and lays the good cloth round it.', made: true }, { say: 'I spent my whole life wanting that on a map. And now I could have it there tomorrow, and I keep thinking about who\'d read it.' },
+      { say: 'It\'ll go in my drawer. It was all right in there last time.' }, { who: '', say: 'You ask him if he minds.' }, { say: 'I thought I was the only one left who knew. There\'s you, now. There\'s her with the toast, and three lots of farmers, and a Millbank. It\'s getting so you can\'t move for people who know.' },
+      { do: (S, api) => api.shift('families', 1, 'You kept the Red Line off the map.') }, ...lastTable] },
+    { label: 'Print it the way Enid did, with no ink. (It\'ll look blank, unless somebody tells you what to do)', leave: true, then: [{ do: (S) => { S.flags.storyEnd = 'press'; } },
+      { who: '', say: 'It takes him a moment. Then he slaps the table so hard that the pen jumps.', made: true }, { say: 'With no INK in it!' },
+      { who: '', say: 'Errata wipes down the press until there isn\'t a speck of black on it, and locks the type in upside down so that it bites. It thumps away half the afternoon. What comes out is blank paper, sheet after sheet of it.', fx: 'press' },
+      { who: '', say: 'Then you get out your own map, and look at the empty patch south of the square. It still says "of no interest". But when you run your thumb across it, you can feel something.' }, { who: 'Errata', say: 'It\'s on every one of them! Every map in the City! You\'d never know! You\'d have to know somebody, and they\'d have to tell you!' },
+      { say: 'So if you\'re one of ours, you get handed a pencil.' }, { who: '', say: 'He takes a stub of one from behind his ear, and he rubs it across the paper, very gently. He does the first word. Then he has to stop and find his cap.' },
+      { do: (S, api) => { api.shift('families', 1, 'You put the Red Line on the map, for anybody who\'s been told how to look.'); api.shift('homesteaders', 1, 'Every village has its name back, if you know where to rub.'); } }, ...lastTable] },
+  ];
+
   const storyAsides = {
-    elder: [askSeal,
+    don: [
+      { label: 'What did the Millbanks get for signing the Ceding?', if: (S) => step(S, 'gentleman') === 1 && !S.flags['clue:lawn'], then: [
+        { say: 'My grandfather told me it was a lawn. A third of the street, with everybody\'s nonna still in it, for a LAWN. He wouldn\'t walk on grass, my grandfather. To his dying day, he went round.', made: true, learn: ['ceding'] },
+        { say: 'I don\'t say it\'s true. I say it\'s what we were told, and I\'ve never been able to look at that lawn without wanting a drink.' }, { do: (S, api) => api.clue('lawn') } ] },
+      askNames('don', () => ['You\'re a good kid, and I\'ll be honest with you. I\'d love it. My grandfather\'s name on a street, in the Castle\'s own ink. I\'d frame it.', 'And the next day there\'s a man at my door with a clipboard. Nobody can come for you if they can\'t find you, my friend. Have a biscuit.']),
+    ],
+    winnie: [
+      { label: 'What did your family sign?', if: (S) => step(S, 'gentleman') === 1 && !S.flags.gentTip, then: [{ do: (S) => { S.flags.gentTip = true; } },
+        { say: 'I\'ve been asking that since I was SIX. It\'s in the dining room, in the sideboard, in a case, and Grandmother wears the key round her neck. "It isn\'t suitable, dear."', made: true, learn: ['ceding'] },
+        { say: 'You won\'t get it by asking. But she can\'t bear anybody getting it wrong. She just can\'t. She corrected a man at a funeral. He was the vicar.' },
+        { say: 'So don\'t ask her anything. Go and find out what people SAY we did, and tell it to her, wrong. The Don\'s got a version. And there\'s an old elf at the College who says he was actually there.' } ] },
+      { label: 'Could you get me the key? (It\'s quicker, and Mrs Millbank won\'t like it)', if: (S) => step(S, 'gentleman') === 1 && S.flags.gentTip, leave: true, then: keyHeist },
+      { label: 'Are you all right?', if: (S) => step(S, 'gentleman') === 2 && !S.flags.winnieAsk, then: [{ do: (S) => { S.flags.winnieAsk = true; } }, (S) => (S.flags.winnieKnows ? [{ say: 'I\'ve been shouting at her my whole life for selling them. And she let me. She just sat there and LET me.', made: true }, { say: 'I still think she was wrong. I just think it in a different voice now.' }] : [{ say: 'She was in there with you for an hour. She came out and asked me if I\'d like to learn about the accounts. She\'s never asked me that. What did you SAY to her?', made: true }])] },
+      askNames('winnie', (S) => [S.flags.winnieKnows ? 'Yes. I know what it cost, and yes. She\'s kept everybody safe by making sure that nobody knows they\'re there. That isn\'t the same as safe.' : 'YES. Put us back. If nobody knows you\'re there, that isn\'t safe, that\'s just quiet.']),
+    ],
+    mrsmillbank: [
+      tellHer('lawn', 'The Don says that you sold everybody for a lawn.', { who: '', say: 'Her cup stops halfway.', made: true }, { say: 'It was not for a lawn. We already had the lawn.' },
+        { say: 'They wanted all of it. Every street, and everybody put out on the road by the spring. My grandmother sat at that table for nine days, and she got it down to a third. One would like to know what Mr Zuccaro\'s grandfather would have got it down to.', src: 'Lore/Factions.md#the-millbanks' }, { do: (S, api) => api.clue('third') }),
+      tellHer('elf', 'There\'s an elf who says your grandmother asked for something, and he thought it was funny.', { say: 'Funny.', made: true }, { who: '', say: 'She puts the lid back on the sugar bowl. It takes her two goes.' },
+        { say: 'She asked for one thing in return. One. And he wrote it down as if she\'d asked him for a biscuit.' }, { do: (S, api) => api.clue('asked') }),
+      tellHer('brick', 'I heard that a Millbank bricked up the stair, to keep people out.', { say: 'To keep them OUT? Certainly not.', made: true }, { say: 'It was so that nobody would draw it. If there is a stair, somebody has to put it on a plan, and then they send a man down to see where it goes. My father thought that the people at the bottom would prefer not to be found.' },
+        { say: 'He did mean to write and tell them. I believe that he sent somebody with a message. A gentleman in a grey coat. I\'m told that he was rather brief.' }, { do: (S, api) => api.clue('grey') }),
+      tellHer('paid', 'Somebody\'s paying the College to pretend that you don\'t exist.', { say: 'Nobody is paying them to PRETEND anything.', made: true }, { say: 'One pays them to write nothing down. It is quite a different thing, and it is a good deal more expensive.' }, { do: (S, api) => api.clue('gent') }),
+      askNames('mrsmillbank', () => ['One has kept it quiet for so long.', { who: '', say: 'You wait. The hedges rustle.' }, 'I used to know whether I did that for them, or to them. I find that I should rather like to be told.']),
+    ],
+    errata: [askNames('errata', () => ['It isn\'t my map! It isn\'t yours, either. It belongs to whoever\'s on it, doesn\'t it? So whatever you do, do it so that they could say no.', 'If you want anything printed, I\'m here. Or anything NOT printed! I can do that too, it\'s only the same machine with less in it.'])],
+    deuce: [askNames('deuce', (S) => (S.flags.countEnd === 'tell' ? ['I asked Ruby. She says put the corners on. All of them, with the names. She says we\'re the only people in this City with a receipt that says we\'re honest.'] : ['A street with no name, they send nobody. A street with a name, they send a policeman, and he needs something to do. That\'s the corner\'s answer.', 'Mine? I\'d like to get a letter. Just one. To see if it came.']))],
+    elder: [askSeal, askNames('elder', (S) => (S.flags.sealEnd === 'use' ? ['Print it, and bring it here, and I\'ll stamp it. I\'ve stamped the pump. I\'m running out of things.'] : ['I\'ve got a seal in a box that nobody knows about, and I\'ve never slept so well. There\'s a lot to be said for a box.', 'But I\'m the one who put it in there. I should want to be asked. That\'s all I ever wanted, you know. To be asked.'])),
       { label: 'Is this your seal?', if: (S, api) => step(S, 'seal') === 2 && api.has('townseal') && !S.flags.elderSaw, then: [{ do: (S) => { S.flags.elderSaw = true; } }, { who: '', say: 'She puts her finger on the first house, and then on the second, and then on the third.', made: true }, { say: 'Who are the other two?' }, { say: 'No, you take it with you. You find me whoever lives in those, and then you can bring it home.' }] },
       { label: 'I\'ve found the other two houses.', if: (S) => step(S, 'seal') === 3, leave: true, then: sealHome }],
     thrupp: [
@@ -6680,6 +6851,7 @@ window.QT_WORLD = (() => {
       { label: 'How old is that post box?', if: (S) => step(S, 'seal') === 2 && !S.flags.thorpeIs, then: [{ say: 'Oh, it was here before I was. It gets a new coat of paint every spring, and everybody has a go. You couldn\'t say what it looked like to start with.', made: true }] },
       { label: 'Has anybody written back?', if: (S) => S.flags.thorpeIs && !S.flags.sibAsk, then: [{ do: (S) => { S.flags.sibAsk = true; } }, { who: '', say: 'She doesn\'t say anything. She opens her satchel and lets you look in. There\'s one letter in it, and it\'s been opened and folded up again so often that it\'s going soft.', made: true }, { say: 'It\'s from Hamlet. They want to know if we\'d like some squash.', mood: 'pleased' }] },
     ],
+    halfway: [askNames('halfway', (S) => (S.flags.whoClimbs === 'up' ? ['Put me on, dear. In ink. I\'ve been halfway to somewhere for forty years, and I\'d like to get some post.', 'But you leave Downstairs off, till somebody\'s been and asked them. It\'s only manners.'] : ['Well, I\'ve got company now, and I didn\'t need a map for that. I needed somebody to come down the ladder.', 'And there\'s them at home. You can\'t put people on a map without asking them. I\'ll write. They\'ll want to talk it over. It might be a year or two.']))],
     ottoline: [askAtlas, askCorrections, perk('a Determination Token', always, { who: '', say: 'She sends for "whatever\'s needed". A very small book flaps in and lands on your head. HOW TO GO ON, it\'s called. It\'s only got the one page.', made: true, fx: 'flaps' }, { do: (S, api) => api.token('You read it twice.') })],
     perpetua: [
       { label: 'Did this letter come through here?', if: (S, api) => step(S, 'norecord') === 1 && api.has('oskletters') && !S.flags['clue:minute'], then: [
@@ -6726,6 +6898,9 @@ window.QT_WORLD = (() => {
         { say: 'Everything else in this book is, well, it\'s soup. And that\'s real. Who on earth pays twelve gold a year for NOTHING?' }, { do: (S, api) => { api.clue('paid'); api.token('You found the one line in the accounts that stays put.'); } } ] },
     ],
     oldelf: [
+      { label: 'Were you there when they signed the Ceding?', if: (S) => step(S, 'gentleman') === 1 && !S.flags['clue:biscuit'], then: [
+        { say: 'I held the inkwell. There was a very long table, and at the other end of it, a very small lady. One could only see her hat.', made: true, src: 'Lore/Factions.md#the-millbanks' },
+        { say: 'They had got to the signing, and she put up her hand. She wanted to add a line. It was some little thing about names. Everybody was so relieved that it wasn\'t money, they let her have it. We did laugh, afterwards.' }, { who: '', say: 'He starts to write that down. Then he looks at it for a while.' }, { do: (S, api) => api.clue('biscuit') } ] },
       { label: 'Did you ever meet an Enid Pettifer?', if: (S) => S.flags['clue:hook'] && !S.flags.elfEnid, then: [{ do: (S) => { S.flags.elfEnid = true; } },
         { say: 'Small, and inky. She came to me once and asked whether there was any other way of putting it. I told her that there was not.', made: true }, { who: '', say: 'The pen stops.' }, { say: 'She did go on looking at me. I shall have to decide what to do about that, when I reach the chapter.' } ] },
     ],
