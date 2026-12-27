@@ -1,5 +1,5 @@
 /**
- * Play the main story's first chapter without a screen, in every order that somebody might, and see that it can be finished.
+ * Play the main story and the bigger side jobs without a screen, in the orders that somebody might, and see that they can be finished.
  *
  *   node Code/Game/tools/check-story.mjs      # from the vault's folder
  *
@@ -20,20 +20,20 @@ function game(name, { race = 'human', rolls = 15, ...from } = {}) {
   const S = { race, flags: { started: true }, quests: {}, items: { stick: 1 }, heard: {}, been: {}, known: {}, marks: {}, align: Object.fromEntries(Object.keys(W.factions).map((f) => [f, 2])), clock: 34, copper: 350, health: 2, tokens: 0, map: 'square', ...from };
   const said = [], no = (...a) => { bad++; console.log(`  ${name}: ${a.join(' ')}`); };
   const api = {
-    has: (id) => S.items[id] > 0, sees: () => S.race === 'drau', runeLit: () => false, night: () => S.clock % 24 >= 20, sketch() {}, settle() {}, untilDark() { S.clock = Math.floor(S.clock / 24) * 24 + 21; },
+    has: (id) => S.items[id] > 0, door: () => S.at, coin: (n) => `${n} copper`, carriedOut() {}, sees: () => S.race === 'drau', runeLit: () => false, night: () => S.clock % 24 >= 20, sketch() {}, settle() {}, untilDark() { S.clock = Math.floor(S.clock / 24) * 24 + 21; },
     give(id) { if (!W.items[id]) no('is given something that is not there:', id); S.items[id] = (S.items[id] || 0) + 1; }, take(id) { S.items[id] = Math.max(0, (S.items[id] || 0) - 1); },
     earn(n) { S.copper += n; }, pay() { return true; }, heal(n) { S.health = Math.max(0, S.health - n); }, token() { S.tokens += 1; }, shift() {}, overnight() { S.clock = (Math.floor(S.clock / 24) + 1) * 24 + 8; }, rest() { S.clock = (Math.floor(S.clock / 24) + 1) * 24 + 8; S.health = 0; }, hour: () => S.clock % 24, dawn: () => (Math.floor(S.clock / 24) + 1) * 24 + 6, standUp() {}, sketch() {}, notes() {}, song() {}, learned() {}, glow() {}, ride(map) { return api.travel(map); }, clue(id) { if (!W.clues[id]) no('finds a clue that is not in clues:', id); S.flags['clue:' + id] = true; },
     setQuest(id, n) { if (n < (S.quests[id] || 0)) no(id, 'went back from', S.quests[id], 'to', n); S.quests[id] = n; log(); }, reach(id, n) { if (S.quests[id] > 0 && S.quests[id] < n) { S.quests[id] = n; log(); } },
     async travel(map) { if (!W.maps[map]) no('goes nowhere:', map); S.map = map; },
   };
   /** The Jobs page has something to say at every stage. */
-  function log() {
+  function log(everything) {
     for (const [id, n] of Object.entries(S.quests)) {
       const q = W.quests[id], l = q.log && q.log(S, api), last = n === q.stages.length - 1;
       if (!q.stages[n]) no(id, 'has no stage', n);
       if (l && (!l.want || !Array.isArray(l.found) || (!last && !(l.next || q.stages[n])) || JSON.stringify(l).includes('undefined') || l.found.some((t) => typeof t !== 'string' || !t))) no(id, 'has a hole in its notes at stage', n, JSON.stringify(l));
       const to = [].concat(typeof W.leads[id][n] === 'function' ? W.leads[id][n](S) : W.leads[id][n]).filter(Boolean);
-      if (!last && !to.length) no(id, 'has no flag at stage', n);
+      if (!last && !to.length && everything !== true) no(id, 'has no flag at stage', n);
     }
     if (!W.story(S).question) no('has no question');
   }
@@ -59,7 +59,7 @@ function game(name, { race = 'human', rolls = 15, ...from } = {}) {
     }
   }
   const at = (id) => { const n = W.npcs.find((p) => p.id === id); return n.talk; };
-  return { S, said, no, async talk(id, ...pick) { said.length = 0; whoNow = id; await run([].concat(at(id)), pick); whoNow = null; if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); }, async use(id, map, ...pick) { S.map = map; said.length = 0; await run(W.uses[id], pick); if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); },
+  return { S, said, no, check: log, async talk(id, ...pick) { said.length = 0; whoNow = id; await run([].concat(at(id)), pick); whoNow = null; if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); }, async use(id, map, ...pick) { S.map = map; said.length = 0; await run(W.uses[id], pick); if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); },
     async sign(map, k) { said.length = 0; const t = W.maps[map].signs[k]; await run(t.old ? W.inscription(t.old) : [], []); log(); },
     async ask(id, what) { const a = W.npcs.find((p) => p.id === id).about[what]; await run(a.steps || a.say, []); log(); },
     is(what, ok) { if (!ok) no('should have', what); }, heard(words) { if (!said.some((t) => t.includes(words))) no('never heard:', words, '\n    ' + said.join('\n    ')); }, next: (id) => { const q = W.quests[id]; return (q.log && q.log(S, api).next) || q.stages[S.quests[id]]; } };
@@ -157,5 +157,45 @@ await walk('The count, with every roll going wrong', { rolls: 1, flags: { starte
 });
 await walk('The count, finished in an old save', { flags: { started: true }, quests: { count: 2 } }, async (g) => { await g.talk('deuce'); g.is('the pencil', g.S.items.pencil === 1); await g.talk('deuce'); });
 
-console.log(`${walked} ways through the first chapter, ${bad} problem${bad === 1 ? '' : 's'}`);
+// ------------------------------------------------ the side jobs that can go more than one way
+await walk('Open doors, and supper afterwards', { flags: { started: true } }, async (g) => {
+  const { S } = g; g.door = (id) => { S.at = id; return g.use('door', { grudge: 'well', pickles: 'well', missed: 'well' }[id] || 'block'); };
+  await g.talk('bill', 'I\'ll take the'); for (const id of ['eager', 'polite', 'dark', 'pickles', 'grudge']) await g.door(id); g.is('all five', S.items.parcel === 0); g.heard('boarded-up');
+  await g.talk('bill', 'The man who isn\'t', 'Nobody was missed'); g.is('finished', S.quests.doors === 3 && S.flags.billTold); await g.door('grudge'); g.heard('PROPER brisket'); g.is('mended', S.health === 1); await g.door('grudge'); g.heard('fed once today');
+  for (const id of ['eager', 'polite', 'dark', 'pickles']) { S.clock += 24; await g.door(id); } await g.door('missed'); await g.talk('bill', 'You missed a door'); await g.door('missed'); S.clock += 24; await g.door('missed'); g.heard('bacon');
+});
+const three3 = { 'pot:book': true, 'pot:seen': true, 'pot:card': true };
+await walk('The pot, with the right reason', { rolls: 1, flags: { started: true, ...three3 }, quests: { pot: 2 } }, async (g) => { await g.talk('crome', '"All he did'); g.is('cleared', g.S.quests.pot === 3); await g.talk('alby'); await g.talk('alby', 'What have you'); g.heard('one word'); await g.talk('alby', 'What have you'); g.heard('night shift'); });
+await walk('The pot, badly argued, then put right', { rolls: 1, flags: { started: true, ...three3 }, quests: { pot: 2 } }, async (g) => {
+  const { S } = g; await g.talk('crome', '"Look at him'); g.is('under a cloud', S.quests.pot === 2 && S.flags.potCloud !== undefined && /tomorrow/.test(g.next('pot'))); await g.talk('crome'); await g.talk('alby', 'It\'s the best'); g.is('left there', S.quests.pot === 4 && S.flags.potEnd === 'cloud');
+  await g.talk('alby', 'I\'ll have another'); S.clock += 24; await g.talk('crome', '"All he did'); g.is('cleared in the end', S.flags.potEnd === 'clear'); await g.talk('alby', 'What have you'); await g.talk('crome');
+});
+await walk('Pills, with salt on', { flags: { started: true }, items: { stick: 1, pill: 1 }, quests: { pills: 1 } }, async (g) => {
+  const { S } = g; await g.talk('bambi', 'What\'s in this'); await g.talk('tansy', 'Do you know what'); await g.use('salttree', 'candywood'); await g.use('sourtree', 'candywood'); await g.use('sweettree', 'candywood'); g.is('a way in', S.flags.patchOpen);
+  await g.use('patch', 'candywood', 'Rub salt'); await g.use('patch', 'candywood'); g.heard('salt all over'); await g.talk('mikey', 'I found where'); g.is('the button', S.items.pimbutton === 1 && S.quests.pills === 5); await g.talk('tansy');
+});
+for (const [how, words] of [['drew', 'Then don\'t'], ['lamp', 'Sign it']]) await walk(`Six hours owed, and Blink ${how}`, { flags: { started: true, bridged: true } }, async (g) => {
+  const { S } = g; await g.talk('dagny', 'I\'ll find you'); await g.talk('blink', 'Did you see', 'It\'s six hours', words); await g.talk('bambi', 'Did you see'); await g.talk('mrsmillbank', 'Did you see'); g.is('three', S.quests.hours === 2);
+  await g.talk('tock', how === 'drew' ? 'Ask him what he sets' : 'Ask for six'); g.is('the cap', S.items.ottarcap === 1); S.clock = 45; await g.use('westline', 'station', 'Climb in and ride. (Free after');
+});
+await walk('The invisible dragon, opened', { flags: { started: true, bridged: true } }, async (g) => {
+  const { S } = g; await g.talk('eustace', 'I\'ll take a look'); await g.use('dragoncrate', 'labs'); await g.use('bowl', 'labs'); await g.talk('muriel'); await g.talk('eustace'); await g.talk('eustace', '"Tell each'); await g.talk('eustace', 'You\'ve both been'); g.is('a dragon, perhaps', S.items.perhaps === 1); await g.talk('eustace'); g.heard('Is it with you'); await g.talk('muriel'); await g.use('dragoncrate', 'labs'); g.heard('hollow');
+});
+await walk('Overdue, and a book out', { flags: { started: true, bridged: true } }, async (g) => {
+  const { S } = g; await g.talk('jeremy', 'I\'ll find your'); await g.talk('hallow', 'Jeremy wants', 'What if I'); await g.talk('jimmy', 'Jeremy wants', 'I\'m sorry'); await g.talk('alistrassa', 'Jeremy wants'); g.is('one left', /HOW TO GET LOST/.test(g.next('overdue')) && !/WAVES/.test(g.next('overdue'))); S.flags['book:lost'] = 'back'; S.quests.overdue = 2;
+  await g.talk('jeremy', 'Tell him about'); await g.talk('jeremy', 'I\'d like to borrow', 'NO, AND'); g.is('a book', S.items.lendno === 1); await g.talk('jeremy', 'I\'d like to borrow', 'THE EVEN'); g.is('only one', S.items.lendkeel === 1 && !S.items.lendno);
+});
+for (const chair of ['mess', 'labs', 'fate']) await walk(`A department, with the chair from ${chair}`, { flags: { started: true, bridged: true, deptChair: chair, deptDone: true, deptDesk: true, deptSign: 'COME IN.' }, quests: { depart: 4 } }, async (g) => { await g.talk('alistair', 'The new desk'); g.is('finished', g.S.quests.depart === 5); await g.use('newdesk', 'karmic', { mess: 'Sit in', labs: 'Look under', fate: 'Sit down' }[chair], 'Put your things', 'Get up'); await g.use('newdesk', 'karmic', 'Get up'); });
+for (const [how, rolls, pick] of [['told', 15, '"It is'], ['lied', 15, '"I wouldn'], ['caught', 1, '"I wouldn']]) await walk(`Tommy's letter, and ${how}`, { rolls, flags: { started: true, tommyRead: true }, items: { tommyletter: 1 }, quests: { tommy: 2 } }, async (g) => { await g.talk('don', 'Give him the letter', pick); g.is(how, g.S.flags.donRead === how && g.S.quests.tommy === 3); });
+for (const how of ['talk', 'fight']) await walk(`The floor, after a ${how}`, { flags: { started: true, fee: 1000, swarmCleared: true, floorHow: how }, quests: { floor: 3 } }, async (g) => { await g.talk('barley'); g.S.clock += 24; await g.use('swarm', 'barley', ...(how === 'talk' ? [] : ['"All right'])); g.is('one toadstool', g.S.flags.floorOne); await g.talk('barley', 'Can I sleep'); g.heard('worse regulars'); });
+// Every job's notes, at every stage, whether you've done nothing on the way or everything. Nobody can do everything, so then it doesn't mind if there's nowhere left to go.
+const choices = { reply: 'record', countBlame: null, countShort: null, storyEnd: 'print', sealEnd: 'use', whoClimbs: 'up', petEnd: 'press', deptChair: 'labs', way: 'gifted', car: 'lent', 'look:letters': 3 };
+for (const [id, q] of Object.entries(W.quests)) {
+  for (const t of q.about || []) if (!W.topics[t] && !W.places[t]) { bad++; console.log(`  ${id}: is about something that nobody can be asked: ${t}`); }
+  if (q.log) for (let n = 1; n < q.stages.length; n++) for (const on of [false, true]) {
+    const g = game(`${id}, stage ${n}`), S = g.S; S.quests[id] = n; if (on) S.flags = new Proxy(S.flags, { get: (o, k) => (k in o ? o[k] : k in choices ? choices[k] : /Day$|Cloud$/.test(String(k)) ? 0 : true) }); g.check(on);
+  }
+}
+
+console.log(`${walked} ways through the story and the jobs, ${bad} problem${bad === 1 ? '' : 's'}`);
 process.exit(bad ? 1 : 0);

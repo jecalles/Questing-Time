@@ -161,7 +161,7 @@
   // ======================================================== time and the map
   const placeOf = (mapId) => W.maps[mapId].place[0];
   const at = (id) => CHART.where(W.places[id]);
-  const weatherNow = () => (S && mode !== 'title' ? WX.at(S.clock, cur) : null);
+  const weatherNow = () => (S && mode !== 'title' && !(S.flags.fineTill > S.clock) ? WX.at(S.clock, cur) : null); // Ra can see to it that a day's fine
   const dayPart = (clock) => `Day ${CHART.dayOf(clock)}, ${CHART.partOf(clock)}`, today = () => dayPart(S.clock);
   /** Somebody mentioned these places. They go on in pencil, if they are not on already. */
   function pencil(ids) {
@@ -419,7 +419,7 @@
 
   /** The first time you speak to somebody on a day with weather in it, they mention it. */
   function weatherTalk(def) {
-    const w = WX.sky(S.clock), mine = W.smalltalk.lines[def.id], day = CHART.dayOf(S.clock), key = `sky:${def.id}`;
+    const w = S.flags.fineTill > S.clock ? null : WX.sky(S.clock), mine = W.smalltalk.lines[def.id], day = CHART.dayOf(S.clock), key = `sky:${def.id}`;
     if (!w || !mine || !mine[w.kind] || S.heard[key] === day || cur.weather === false) return [];
     S.heard[key] = day;
     const words = mine[w.kind];
