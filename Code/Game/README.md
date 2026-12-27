@@ -128,20 +128,29 @@ In the legend, `os` is an object to draw until `art.js` has the first choice, as
 
 ## The main story and the Jobs page
 
-The design is [The main story](EXPANSION.md#the-main-story), in EXPANSION.md. Only the first chapter is built.
+The design is [The main story](EXPANSION.md#the-main-story), in EXPANSION.md. The five chapters are `roaddown`, `norecord`, `seal`, `gentleman` and `complete`.
 
 - A job with `main` on it is a chapter, and goes at the top of the Jobs page. `story(S)` has the question that they all add up to.
 - `log: (S, api) => ({ want, found, next })` on a job is what you want to know, what you've found, and where to go. If `next` is empty,
-  the line from `stages` is used, and so is that line for a job with no `log`.
+  the line from `stages` is used, and so is that line for a job with no `log`, which is now only the Heart's. The side jobs keep theirs together, in `jobNotes`.
+- `about: ['id']` on a job is the topics and places that have to do with it. "Ask about..." puts those first while the job is open.
 - `api.clue(id)` is finding something out. It sets `S.flags['clue:' + id]`, and the words are in `clues`. How well you looked something over
   is in `S.flags['look:' + id]`: the number of tiers, and 0 is a failed roll, which gets you something else.
 - The old writing: `OLD` has the words, and `inscription(id)` is a step that shows them, or says that you can't read them. `old: 'id'` on a sign puts it
   under the paint. A Drau can read it, and so can anybody with Halfway's `labels`.
 - `S.flags.whoClimbs` is who does the stairs every night: `up` is Halfway, and `down` is Osk. `S.flags.oldName` puts the old names on the City map.
+- `S.flags` for the rest of the story: `reply` is what you wrote to Osk (`record`, `sorry`, `ask`), `foldIs` (`fold`, `here`) and `thorpeIs` (`the`, `plain`) are what the two
+  villages are called, `sealEnd` (`use`, `box`), `folioHow` (`asked`, `key`), `winnieKnows`, `say:` and a person's id for whoever you've asked, and `storyEnd` (`print`, `keep`, `press`).
+- `titled(S, id, map)` is what a map is called, and the small line under that, now that some of them change. A sign's words can be a function of `S`, for the same reason.
+- `news` is what people say once about something you've done, in place of their usual hello: `{ person: [[when, line], ...] }`. The first line that's true and hasn't been
+  said is used. `ended('print')`, `done('job')`, `wronged('person')` and `town` are ready-made whens.
+- `NUDGES` is what Alby overhears: a hint for each job that you haven't started.
+- `helps: { stat: 'int', n: 1 }` on an item adds to every check on that stat for as long as you've got it. The roll says so. It doesn't count in fights.
 - Two things from Halfway's shelf do something. The `scarf` takes the first lost Health of the day, in `check()` in engine.js.
   The `moustache` makes you as good a liar as a Fey, in `check()` and, through `heroNow()`, in fights, so a Fey isn't offered it.
 
-`tools/check-story.mjs` plays the chapter in every order that somebody might, and fails if any of them gets stuck.
+`tools/check-story.mjs` plays the story and the changed jobs through, 44 ways, with no screen. It fails if anybody gets stuck, if the Jobs page sends you to the wrong place,
+or if something that you should have been given isn't there. `walk('name', {...}, async (g) => { await g.talk('oldmunchkin', 'It was written down'); })` is one way through.
 
 ## Under the City
 
@@ -253,7 +262,7 @@ node Code/Game/tools/build-icons.mjs    # favicon.ico and icon-app.png, from ico
 node Code/Game/tools/build-site.mjs <folder>  # the folder for the public page. How to put it up is in EXPANSION.md
 node Code/Game/tools/check-sync.mjs    # carrying on from another device, with lines that drop. Needs `npm install` in Code/Game once
 node Code/Game/tools/check-saves.mjs   # an old saved game still loads, and nothing in it is lost
-node Code/Game/tools/check-story.mjs   # the main story can be finished, whatever order you do it in
+node Code/Game/tools/check-story.mjs   # the main story and the side jobs can be finished, whatever order you do them in
 node Code/Game/tools/sim-fights.mjs    # plays every fight thousands of times, per race
 node Code/Game/tools/sim-hand.mjs      # the same, for a fight with a handful of dice
 ```

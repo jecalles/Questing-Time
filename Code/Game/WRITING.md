@@ -72,6 +72,20 @@ moment again.
   it smells of, who's been using it, what it's in the middle of doing. It doesn't need to
   start "It's a".
 
+## The Jobs page, and being noticed
+
+Two sorts of line came in with the main story, and each has its own way of going wrong.
+
+- **What you want to know** is one question, in ordinary words, that a player might really be wondering: "Who told Osk there was no such place as
+  Munchkinland?" It isn't a task with a question mark on it.
+- **What you've found** is what you'd tell a friend who missed the last hour. One fact each, with the names in. Leave out how you got it, unless that's the
+  interesting part. Don't put in anything that the player hasn't been told yet.
+- **Where to go** is plain: a place, a person, and what to do there.
+- **Somebody noticing what you've done** says what it did to *them*. "You mended the bridge, well done" could be anybody. Robert had four regulars on the far side of
+  the river, and one of them owes him for a pie. Keep it to a breath or two. It's only said once, and it's said instead of hello.
+- **People only know what they could know.** The whole City can see a bridge. Hardly anybody knows who paid for page thirty-one.
+- **If two people would give the same answer, one of them shouldn't have it.** Keep it for whoever it matters to most.
+
 ## The old voice
 
 These are each fine once. Together they're what made the game sound written by nobody.

@@ -6115,7 +6115,7 @@ window.QT_WORLD = (() => {
       'Done.',
     ], log: (S) => ({
       want: 'Should the old names go back on the map?',
-      found: [...foundIn(S, ['folio', 'names']), ...VOICES.filter((id) => S.flags['say:' + id]).map((id) => SAID[id](S)), { print: 'You had the map stamped, and every old name came back.', keep: 'You put the map away in Osk\'s drawer.', press: 'You had it printed with no ink. It looks blank, unless you know what to do.' }[S.flags.storyEnd]].filter(Boolean),
+      found: [S.flags['clue:folio'] && 'If anybody ever makes a proper map of this place, every old name will come back.', ...foundIn(S, ['names']), ...VOICES.filter((id) => S.flags['say:' + id]).map((id) => SAID[id](S)), { print: 'You had the map stamped, and every old name came back.', keep: 'You put the map away in Osk\'s drawer.', press: 'You had it printed with no ink. It looks blank, unless you know what to do.' }[S.flags.storyEnd]].filter(Boolean),
       next: S.quests.complete === 2 && voted(S) ? `Ask at least three people if they want the old names back. You've asked ${NUMS[voted(S)].toLowerCase()}. There's ${VOICES.filter((id) => !S.flags['say:' + id]).map((id) => ({ halfway: 'Halfway', elder: 'the old woman in Hamlet', don: 'the Don', errata: 'Errata, at the library', deuce: 'Deuce, by the Well', mrsmillbank: 'Mrs Millbank', winnie: 'Winnie' }[id])).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : '',
     }) },
     letters: { name: 'Small square letters', stages: [
@@ -6954,7 +6954,7 @@ window.QT_WORLD = (() => {
         { who: '', say: '"Let any who write to ask after a place that is not on the map be told, politely, that there is no record of it. E. Pettifer."', fx: 'page' },
         { say: '"Politely." That\'s good. People forget to put that in.' },
         { who: '', say: 'There\'s another behind it, in the same neat hand: "Let page thirty-one of the atlas be kept blank, for as long as it is paid for."' },
-        { say: 'She\'s been dead ninety years. It makes no difference to the hook. It does what it says.', src: 'Lore/The College of Mages.md#how-the-college-works' },
+        { say: 'She\'s been dead for eighty years. It makes no difference to the hook. It does what it says.', src: 'Lore/The College of Mages.md#how-the-college-works' },
         { say: 'You could look at page thirty-one. Ottoline can send for it. It\'ll be blank, though. It\'s been paid for.' },
         { do: (S, api) => { api.clue('hook'); api.clue('page'); } } ] },
       { label: 'There IS a record. Look.', if: (S, api) => step(S, 'norecord') === 2 && api.has('rubbing'), leave: true, then: [

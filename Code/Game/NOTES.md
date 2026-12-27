@@ -126,11 +126,6 @@ has a third mark, `heart:`, and [a list of its own](#the-heart).
   things in them, the sewer and its wheels, Halfway, and the Clog. Osric,
   Hester, Bunt, Nib, the Welts and Mr Buckle. The game does not know what is
   further down, or what the College wants with it.
-- **The main story, chapter one.** That there was a road up to Munchkinland from below, with a signpost on it, and that people came up it for
-  Feast Week. That the stair at the top was walled up in red brick, from the other side, and that a Mr Millbank said it was only until things settled
-  down. The Tibbles, their chair and their tablecloth. The small square letters by the Well, in Bill's block and in the oldest street. That the College
-  says there's no record of Munchkinland. The Ceding, the Millbanks brokering it, Brightwater, "of no interest", and Feast Week being older than the Families
-  are the table's. The game doesn't say when any of it was, who gave the order, or who cut the stair.
 - Ellis's room, how he looks, and nearly everything he says. The three pairs for
   Bill's block, and the glass for one eye, which gives advantage when you look
   something over. "I'm no magician", the bifocals, the few weeks, and teaching
@@ -152,6 +147,38 @@ has a third mark, `heart:`, and [a list of its own](#the-heart).
 - Minnow, the picture cards ("Twelve Things Seen from the Train", and a thirteenth), and
   a card in every packet of the General Store's boiled sweets. The sweets are from the
   game as well.
+
+## The main story
+
+Built on 27 December, and [the plan](EXPANSION.md#the-main-story) says how it goes. It fills in a lot that the vault leaves blank, so
+it's the first place to look for something to strike.
+
+**From the vault:** Munchkinland being there before the City. The Ceding, the third that went, and the Millbanks brokering it. The Brightwater, now the
+Squish. Hamlet having been a township. The railway keeping villages apart. "Of no interest". Feast Week being older than the Families. Chits that
+do exactly what they say, for as long as nobody takes them down.
+
+**Made up:**
+
+- *The road down.* That there was a road up to Munchkinland from below, with a signpost on it, and that people came up it for Feast Week. That the
+  stair at the top was bricked up from the City's side. The Tibbles, their chair and their tablecloth. The small square letters, and the older signs
+  in the Red Line under the new ones.
+- *No record of any such place.* Enid Pettifer, who was a clerk at the College ninety years ago, the chit she hung up, and page thirty-one of the atlas. That
+  the tubes answered Osk's letters by themselves. That somebody has paid twelve gold every Feast Week to keep the page blank, and that it was the Millbanks. It's the
+  only figure in Ada's accounts that never changes, and the game still doesn't say why the others do.
+- *We had a seal.* That the last stop west used to be Miller Fold and the fourth stop north used to be Tallythorpe, and that they were one town with Hamlet. Its seal, with
+  three houses on it, and that it's been in the dead letters at the Station for twenty years. That the railway was laid out to keep the three from meeting.
+- *The gentleman from Millbank.* That the City wanted all of Munchkinland, and Mrs Millbank's grandmother got it down to a third. The line she asked for:
+  AND LET THE OLD NAMES BE ON EVERY MAP OF THIS PLACE. That the College got round it by never making a map. That it's still in force, so that one proper map would bring
+  back every old name at once. That a Millbank bricked up the stair, and meant it kindly. That the old elf who's writing his memoirs held the inkwell.
+- *Complete and correct.* All three endings, and what the Don, Errata, Ruby, Winnie and Mrs Millbank think about it.
+- In the last one, that the homesteads at the second stop south-west were called Nettlewick.
+
+**What the endings change.** If the map is stamped, the game calls the Red Line Munchkinland from then on, for that player, and says that the City's maps have changed. If the table
+would rather that didn't happen, take out the ending called `print`: the other two leave the map as it is.
+
+**In the side jobs:** what each of the five doors says about the others. That Later could be sacked for something he didn't do. Ruby's pencil, Pim's button and Ottar's cap. Jeremy
+lending books, and the six he lends. That there's something in the crate at the College, and that it might be a dragon. What the Don says if you've read Tommy's letter. Ra being
+good for two fine days. That what's left of the poisoned pot, the pills and the short money all still have nobody's name on them is on purpose.
 
 ## The Heart
 

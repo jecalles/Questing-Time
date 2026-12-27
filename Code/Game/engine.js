@@ -939,7 +939,7 @@
       if (fibber) add(fey ? 'Trickster: this is a lie, so you have advantage.' : 'You put on the false moustache. This is a lie, so you have advantage.');
       if (spec.bonus && !auto) add(`${spec.why || 'Your rune'} adds ${spec.bonus} to the roll.`);
       if (pal && !auto) add(`${S.flags.squirrel} ${spec.pal}. That adds ${pal} to the roll.`);
-      if (!auto) for (const it of kit) add(`${it.name} adds ${it.helps.n} to the roll.`);
+      if (!auto) for (const it of kit) add(`${it.name.replace(/, on loan$/, '')} adds ${it.helps.n} to the roll.`);
       if (md) add(md > 0 ? 'Rolled with advantage.' : 'Rolled with disadvantage.');
       else if (fibber) add('Something else is against you, so this is an ordinary roll.');
       const stake = spec.hurt && !auto && S.health < 3; if (stake) add('If you fail, you\'ll lose a level of Health.');
@@ -1053,7 +1053,7 @@
     /** Start drawing: what is in front of you goes on the sheet at once. */
     sketch: () => { sketch(); refreshHud(); },
     /** You found something out. It goes in the notes for whichever job wants it: see `clues` in world.js. */
-    clue(id) { const key = `clue:${id}`; if (S.flags[key]) return; S.flags[key] = true; if (!(S.quests.roaddown > 0)) return; SND.fx('pencil'); toast('You make a note of that. Your notes are on the Jobs page of your Sheet.'); },
+    clue(id) { const key = `clue:${id}`; if (S.flags[key]) return; S.flags[key] = true; if (!(S.quests.roaddown > 0)) return; SND.fx('pencil'); toast(S.flags.noted ? 'You make a note of that.' : 'You make a note of that. Your notes are on the Jobs page of your Sheet.'); S.flags.noted = true; },
     /** It has got late while you were talking, so people go where they go at night. */
     settle() { goIn(); const to = footing(S.map, P.x, P.y); if (to.x !== P.x || to.y !== P.y) placePlayer(S.map, to.x, to.y, P.dir); refreshHud(); },
     /** Raise a job to a stage, but never start it or set it back. */
