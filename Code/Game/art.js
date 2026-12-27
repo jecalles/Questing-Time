@@ -4035,7 +4035,7 @@ window.QT_ART = (() => {
   /** A fight, over the panel. `f.act`, if there is one, is what's happening in it: action.js. */
   function drawFight(ctx, f, t, v) {
     const { VW, VH } = v, T = still ? 0 : t, def = f.def, sc = def.scene, n = def.zones.length, zw = VW / n, share = Math.min(1, (f.shown || f.clicks) / f.end), near = f.near(), by = f.by == null ? +near : f.by, way = f.act && !near && f.pz > f.ez + 0.4 ? -1 : 1; // `by` is how far they've got to being side by side, and `way` is which way you have to face to see it
-    const ground = Math.min(Math.max(56, Math.round(v.floor * 0.84)), Math.max(44, Math.round(v.floor) - 4)), far = clamp(ground - 22, 30, 74);
+    const ground = f.low ? Math.round(f.low()) - 4 : Math.min(Math.max(56, Math.round(v.floor * 0.84)), Math.max(44, Math.round(v.floor) - 4)), far = clamp(ground - 22, 30, f.low ? VH : 74); // `low` is where their feet go, if the picture has the whole screen
     const hour = v.hour == null ? sky.hour : v.hour, lamps = lampsAt(hour), out = sc.wall === 'fence', A = f.act ? f.act.frame() : AT_REST, { hero, foe } = A;
     const wx = out && v.weather || null; sky.kind = wx ? wx.kind : ''; sky.amount = wx ? wx.amount : 0;
     const back = setting(def, VW, VH, far, lamps > 0.5 ? 1 : 0); ctx.drawImage(back, 0, 0); ctx.save();

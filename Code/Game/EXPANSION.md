@@ -1138,19 +1138,31 @@ attacks wins 96 in 100, and a Drau 21. John wanted the feeling of a d12 next to 
 | One hit can't cost you more than two levels of Health | The game's, so that one lucky roll doesn't end it |
 | Zones, *Try something*, exploding dice, clicks | As they were |
 
-**How it plays,** by `tools/sim-hand.mjs`: somebody who always rolls the biggest dice wins about half the time, whoever they are, and
-somebody careful about nine times in ten. It takes six to nine rounds.
+**How it plays,** by `tools/sim-hand.mjs`: somebody who picks cards by the size of the number wins about six times in ten, and takes six
+rounds. Somebody careful hardly ever loses, and takes four. Real people are between those, at about five, which is what Ash asked for.
 
-**What you see.** Each stat is a card, with its picture, its die and what it can do. You pick one, and the dice that you'd throw are laid out
-next to what it'll resist with. Pick another, and its die goes in with them. Then you roll. When it has a go at you, the cards work the same way.
-Anything that only works once has a match by it, and a burnt match once you've tried it. The names of the stats are in full wherever they fit,
-and "Con" and "Int" on the cards of a small phone (Ash, 27 December).
+**What you see** (Ash, 27 December: there was far too much on the screen). The picture is the whole screen, and there's nothing round it. What you
+need to know is beside whoever it's about. This is what it takes from other games:
 
-**You see it happen** (Ash, 27 December). Dice fly from the card to the tray and rattle until they land. Everything you can do is acted out
-in the picture (`action.js`), and the numbers only change when the blow falls. What each of you is about to roll is by your heads, and
-you can tell what it's up to by looking at it: it scrapes at the grass before a charge, swells up before a honk, and turns its back when it's
-lost track of you. The ordinary fights for one, and Roll Till You Sum, move in the same way. The ones for more than one don't yet.
-Somebody whose device asks for less movement gets none of it, and misses nothing: it's all in the words as well.
+| From | What |
+|---|---|
+| *Slay the Spire* | What it's going to do, and the dice it'll do it with, is over its head. Your dice are a hand of cards along the bottom, and they go away when there's something to watch |
+| *Octopath Traveler* | What it's bad at is under its feet. When you pick a card, the number that you'd be up against lights up |
+| *Dragon Quest* | One line of words at a time. It's at the top, and it's never a log |
+| *Final Fantasy VI* | The two of you are as large as there's room for, and stand well apart |
+
+A card has a stat, its die, and what it does. Pick one, and the die goes up over your head, and every other card says what it'd add. A card
+that can do something else says so above it ("or Scatter squash"). Anything that only works once has a match by it, and a burnt match once
+you've tried it. How something works is said once, the first time, in smaller words under the line at the top. The names of the stats are in full
+wherever they fit, and "Con" and "Int" on a phone that's small or on its side.
+
+Before adding anything to this screen, take something off it.
+
+**You see it happen** (Ash, 27 December). Dice fly from the card and rattle over your head until they land. Everything you can do is acted out
+in the picture (`action.js`), and the numbers only change when the blow falls. You can tell what it's up to by looking at it: it scrapes at the
+grass before a charge, swells up before a honk, and turns its back when it's lost track of you. The ordinary fights for one, and Roll Till You
+Sum, move in the same way. The ones for more than one don't yet. Somebody whose device asks for less movement gets none of it, and
+misses nothing: it's all in the words as well.
 
 **Losing changes something.** This part is in the game now, for the goose. The first time it beats you, it sits on you, and decides
 that you're its egg, and from then on you can get it home by being one. In a fight with a handful of dice, whatever you're
@@ -1159,10 +1171,14 @@ fighting also keeps half of what you did to it, once.
 **Failing a check costs a level of Health,** everywhere in the game. It never takes the last one, and every check says how it hurt.
 Spells, haggling, and looking something over are as they were.
 
-**Every fight,** old and new, and the piano, the greater rune and the Feast Week table (Ash, 27 December): the panel is one height, so the picture over
+**The ordinary fights,** and the piano, the greater rune and the Feast Week table, still have the old panel (Ash, 27 December): it's one height, so the picture over
 it keeps still. What's happened reads from the top down, with the newest line at the bottom. Whatever you can do is on one row, or on two or three
 where the screen is small. The corner of the picture has only your Health, your tokens and the menu in it, so that you can see who you're fighting. Each stat has a picture (`icon` in `art.js`), which `signed` in `engine.js` puts wherever its name comes up. There's no
 button for going on: it waits for as long as the line takes to read, and a tap or Space is quicker.
+
+**How long a fight is** (Ash, 27 December: about five rounds is plenty). The ordinary ones took up to ten. `solo`, on an enemy in `world.js`, is
+how much harm sees it off when you're on your own, and now they're between four and seven by `tools/sim-fights.mjs`, with a few more wins.
+Fights for more than one are as they were.
 
 **If they like it:** write `hand` for the other nine enemies, and give each its own habits and its own way of changing things when you
 lose. Then the fights for more than one (`arena.js`), where you could put one of your dice into somebody else's roll.
