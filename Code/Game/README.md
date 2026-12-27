@@ -20,6 +20,7 @@ There is no build step and nothing to install. These files make the page:
 | `rules.js` | Dice, checks and the zone fight, with no drawing in them | When the vault's Mechanics change |
 | `hand.js` | A fight with a handful of dice, which is being tried out at `/dice.html`: see "A handful of dice" in EXPANSION.md. Checked by `tools/check-hand.mjs`, and `tools/sim-hand.mjs` says how often people win | When it's too hard or too easy |
 | `art.js` | Every picture, drawn in code | Whoever is working on the look |
+| `action.js` | How a fight moves: each thing you or they can do, acted out over the picture that `drawFight` in `art.js` makes. In `world.js`, `show` on a move says which one it is, and `what` on a `throw` says what flies | Whoever is working on the look |
 | `landing.js` | The view behind the title: the city from a hilltop, and the party | Whoever is working on the look |
 | `score.js` | Every tune, background and sound effect, as data | Whoever is adding a place |
 | `sound.js` | Plays the score | Rarely |

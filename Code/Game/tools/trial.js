@@ -61,7 +61,7 @@
       el('h1', { textContent: 'A handful of dice' }),
       el('p', { textContent: 'A new way to fight in Questing Time!, to see if it\'s any fun. You\'re up against a giant goose that\'s sitting on a hayrick and won\'t get off. It takes about five minutes. Nothing here touches your own game.' }),
       el('ul', {},
-        li('You have a card for each of your six stats, with <b>its die</b> and what you can do with it. Pick one, add another to it if you like, and roll.'),
+        li('You have a card for each of your six stats, with <b>its die</b> and what you can do with it. Pick one, add another to it if you like, and roll. Anything with <b>a match</b> by it only works once.'),
         li('A die that you\'ve rolled is <b>tired</b>, and rolls as a d4. Catch your breath to get them all back. That takes your turn, and it doesn\'t defend you.'),
         li('You can always see <b>what the goose is about to do</b>. Where you\'re standing matters.'),
         li('Prowess is resisted by Constitution, Intelligence by Wisdom, and Charisma by Instinct. <b>Find what the goose is bad at.</b>'),
