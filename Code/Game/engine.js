@@ -925,7 +925,7 @@
     const fey = spec.lie && can('trickster'), fibber = fey || (spec.lie && has('moustache')); // a lie, told by somebody who is good at them, or is wearing a false moustache
     if (fibber) flags.push(1);
     const md = netMode(flags), planned = spec.planned || fibber;
-    const auto = planned && dc <= die / 2, pal = spec.pal && has('squirrel') ? (S.flags.squirrelTaught ? 3 : 2) : 0, extra = (spec.bonus || 0) + pal;
+    const auto = planned && dc <= die / 2, pal = spec.pal && has('squirrel') ? (S.flags.squirrelTaught ? 3 : 2) : 0, kit = Object.keys(S.items).map((id) => has(id) && W.items[id]).filter((it) => it && it.helps && it.helps.stat === spec.stat), extra = (spec.bonus || 0) + pal + kit.reduce((n, it) => n + it.helps.n, 0);
     return openPanel('check', (el, done) => {
       const box = dieEl(`Your ${STAT[spec.stat]}`, die);
       const lines = h('div', { class: 'lines' });
@@ -939,6 +939,7 @@
       if (fibber) add(fey ? 'Trickster: this is a lie, so you have advantage.' : 'You put on the false moustache. This is a lie, so you have advantage.');
       if (spec.bonus && !auto) add(`${spec.why || 'Your rune'} adds ${spec.bonus} to the roll.`);
       if (pal && !auto) add(`${S.flags.squirrel} ${spec.pal}. That adds ${pal} to the roll.`);
+      if (!auto) for (const it of kit) add(`${it.name} adds ${it.helps.n} to the roll.`);
       if (md) add(md > 0 ? 'Rolled with advantage.' : 'Rolled with disadvantage.');
       else if (fibber) add('Something else is against you, so this is an ordinary roll.');
       const stake = spec.hurt && !auto && S.health < 3; if (stake) add('If you fail, you\'ll lose a level of Health.');
@@ -1919,13 +1920,15 @@
     for (;;) {
       const known = [...Object.keys(W.topics).filter((id) => S.known[id]), ...Object.keys(W.places).filter((id) => S.marks[id])];
       const yes = known.filter((id) => about[id]), no = known.filter((id) => !about[id]);
+      const live = new Set(Object.keys(S.quests).filter((k) => W.quests[k] && S.quests[k] > 0 && S.quests[k] < W.quests[k].stages.length - 1).flatMap((k) => W.quests[k].about || [])), work = yes.filter((id) => live.has(id)), rest = yes.filter((id) => !live.has(id));
       const mine = W.names.people[npc.id], asked = mine && !S.heard[`name:${npc.id}`];
       const id = await openPanel('ask', (el, done, onClose) => {
         onClose(() => done());
         const chip = (k) => { const heard = S.heard[`${npc.id}:${k}`]; return h('button', { type: 'button', class: heard ? 'heard' : '', 'data-first': k === last, text: subject(k), onclick: () => done(k), 'aria-label': subject(k) + (heard ? ', asked already' : '') }); };
         el.append(h('h2', { text: 'Ask about' }), h('p', { class: 'kicker', text: called(npc) }),
           asked ? h('div', { class: 'chips' }, h('button', { type: 'button', class: S.heard[`no-name:${npc.id}`] ? 'heard' : '', 'data-first': last === 'name', text: 'Their name', onclick: () => done('name') })) : '',
-          yes.length ? h('div', { class: 'chips' }, yes.map(chip)) : h('p', { class: 'kicker', text: known.length ? 'Nothing you know of seems to interest them.' : 'You haven\'t heard about anything to ask yet. Read signs, take flyers, and buy somebody an ale.' }),
+          work.length ? h('div', {}, h('h3', { text: 'To do with your jobs' }), h('div', { class: 'chips' }, work.map(chip)), rest.length ? h('h3', { text: 'Anything else' }) : '') : '',
+          yes.length ? h('div', { class: 'chips' }, rest.map(chip)) : h('p', { class: 'kicker', text: known.length ? 'Nothing you know of seems to interest them.' : 'You haven\'t heard about anything to ask yet. Read signs, take flyers, and buy somebody an ale.' }),
           no.length && all ? h('div', {}, h('h3', { text: 'They may not know' }), h('div', { class: 'chips' }, no.map(chip))) : '',
           h('div', { class: 'acts' }, no.length && !all ? h('button', { type: 'button', class: 'quiet', text: 'Something else', onclick: () => { all = true; done('more'); } }) : '', h('button', { type: 'button', class: 'quiet', text: 'That is all', onclick: () => done() })));
       });

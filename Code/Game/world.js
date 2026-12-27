@@ -164,6 +164,8 @@ window.QT_WORLD = (() => {
       text: 'KEEP LEVEL. DO NOT KNOCK. Admiral the tortoise is asleep in here until spring, and he weighs a lot more than you\'d think.' },
     ticket: { name: 'A ticket', kind: 'job', made: true,
       text: 'ONE TORTOISE. ASLEEP. COLLECT IN SPRING. The writing\'s small, and very square.' },
+    pencil: { name: 'Ruby\'s pencil', kind: 'keep', made: true, helps: { stat: 'int', n: 1 },
+      text: 'It\'s an inch long, and it\'s done a lot of sums. You add 1 when you roll Intelligence for a check.' },
     labels: { name: 'A string of Halfway\'s labels', kind: 'keep', made: true,
       text: 'Every label says the same thing twice, once in ordinary letters and once in small square ones. Now you can read the old writing, wherever you find it.' },
     tin: { name: 'A biscuit tin', kind: 'job', made: true,
@@ -2432,16 +2434,18 @@ window.QT_WORLD = (() => {
       } },
     { id: 'decimal', map: 'block', x: 36, y: 7, dir: 2, name: 'Decimal', faction: 'families',
       look: { size: 's', skin: '#8a5a3c', hair: '#231a22', top: '#4f8fa8', legs: '#3a3550', hat: 'cap', hatCol: '#c8c04a' },
-      talk: [(S, api) => (S.quests.count === 1 && !S.flags['hand:decimal'] ? [
+      talk: [(S, api) => (S.flags.countBlame === 'decimal' ? sacked('decimal', S, [{ say: 'I\'m not counting. I\'m not allowed. There\'s... no. I\'m not telling you how many.', made: true }],
+        [{ say: 'I KNOW it wasn\'t me.' }, { who: '', say: 'Decimal wipes a nose on a sleeve, and stands up.' }, { say: 'That wall\'s got nine hundred and four bricks. I wasn\'t counting. I just know.' }])
+        : S.quests.count === 1 && !S.flags['hand:decimal'] ? [
         { say: 'Deuce sent you about the bag. He sends everybody. Two hundred and forty, it was. I counted it, I counted it again, two hundred and forty, and I tied it.', made: true },
         { say: 'You think I can\'t count? Here\'s tonight\'s bag. Two hundred and forty, same again. Go on. You count it.' },
         { check: { stat: 'int', dc: 5, label: 'Count the corner\'s take', hurt: 'All that adding up gives you a splitting headache.', planned: true },
-          pass: [{ who: '', say: 'You make it two hundred and forty, and a button. Decimal knows about the button. It isn\'t money, so it didn\'t come up.' }],
-          fail: [{ who: '', say: 'You get two hundred and thirty-eight. You start again and get two hundred and forty-one.' }, { say: 'Two hundred and forty. You were all right up to a hundred. I was counting along.' }] },
+          pass: [{ do: () => { S.flags['good:decimal'] = true; } }, { who: '', say: 'You make it two hundred and forty, and a button.' }, { say: 'The button\'s mine. It fell off. It isn\'t money, so I didn\'t say.' }],
+          fail: [{ who: '', say: 'You get two hundred and thirty-eight. You start again and get two hundred and forty-one.' }, { say: 'You counted my button. It fell off my coat, it\'s in there somewhere. Two hundred and forty. I was counting along.' }] },
         { who: '', say: 'Decimal ties up the bag with a knot you\'ve never seen before, all loops and tucks, and hangs on to it until the runner comes to fetch it.' },
         { do: () => { S.flags['hand:decimal'] = true; } },
         { say: 'Later carries it from here. That\'s his name, Later. And Blink watches him. That\'s everybody. Two.' },
-      ] : [{ say: S.quests.count >= 2 ? 'Two hundred and forty. I said two hundred and forty, and it was. You can tell people that. Tell all of them.' : 'I\'m counting.' }, askOr(eyes('decimal', { has: 'specsmoke', wants: 'specnear',
+      ] : [{ say: S.quests.count >= 2 ? (S.flags.countEnd && later(S, 'countDay') ? 'They sent my button back! In an envelope! It says NOT MONEY, RETURNED WITH THANKS. That\'s five words.' : 'Two hundred and forty. I said two hundred and forty, and it was. You can tell people that. Tell all of them.') : 'I\'m counting.' }, askOr(eyes('decimal', { has: 'specsmoke', wants: 'specnear',
         how: [{ say: 'They\'re lovely. Tell Ellis they\'re lovely. I put them on and it\'s evening, and I take them off and it\'s daytime again.', made: true }, { say: 'Eleven times I\'ve tried it. I have to take them off to count.' }],
         no: [{ say: 'The Castle roof\'s got four hundred and twelve tiles! Four hundred and twelve! One\'s loose!', made: true }, { say: 'I can\'t find my hands.' }],
         yes: [{ say: 'There\'s words on them. On the money!', made: true }, { who: '', say: 'Decimal reads out what it says on a copper. Then the next one. They all say the same, and Decimal reads every last one to be sure.' }, { say: 'I always thought it was a pattern.' }] }))])],
@@ -2454,14 +2458,16 @@ window.QT_WORLD = (() => {
       } },
     { id: 'blink', map: 'block', x: 21, y: 18, dir: 3, name: 'Blink', faction: 'families',
       look: { size: 's', skin: '#f0c9a8', hair: '#a8452c', top: '#8a4f7a', legs: '#4a3a52', cut: 'tuft' },
-      talk: [(S, api) => (S.quests.count === 1 && !S.flags['hand:blink'] ? [
+      talk: [(S, api) => (S.flags.countBlame === 'blink' ? sacked('blink', S, [{ who: '', say: 'Blink\'s eyes are shut. You didn\'t know they did that.', made: true }, { say: 'Deuce said I\'m not to look any more. So I\'m not.' }],
+        [{ who: '', say: 'Blink opens one eye, and then the other one.' }, { say: 'You look older.' }])
+        : S.quests.count === 1 && !S.flags['hand:blink'] ? [
         { say: 'I\'m the lookout. I look. I saw the money bag leave Decimal\'s hand, and I watched it all the way to the end of the street.', made: true },
         { check: { stat: 'ins', dc: 5, label: 'Is Blink telling the truth?', hurt: 'You go so long without blinking that your eyes stream.', planned: true },
-          pass: [{ who: '', say: 'You stare at Blink and wait for their eyes to slide away, the way a liar\'s do. Your own start to water. Blink\'s don\'t move, and they don\'t blink, not once.' }],
+          pass: [{ do: () => { S.flags['good:blink'] = true; } }, { who: '', say: 'You stare at Blink and wait for their eyes to slide away, the way a liar\'s do. Your own start to water. Blink\'s don\'t move, and they don\'t blink, not once.' }],
           fail: [{ who: '', say: 'You look away first. Everybody does.' }] },
-        { say: 'Later carried it the whole way. He didn\'t stop. He did sneeze.' },
+        { say: 'Later carried it the whole way. He didn\'t stop. He did sneeze, by the bakery. He put the bag down to do it, and then he picked it up.' },
         { do: () => { S.flags['hand:blink'] = true; } },
-      ] : [{ say: S.quests.count >= 2 ? 'You went into Deuce\'s place. Then you came out.' : 'I can see you.' }, askOr(eyes('blink', { has: 'specnear', wants: 'specfar',
+      ] : [{ say: S.flags.countEnd === 'tell' ? 'A lookout off the East corner said good morning to me. They\'ve been looking at me for two years. I didn\'t know they could talk.' : S.quests.count >= 2 ? 'You went into Deuce\'s place. Then you came out.' : 'I can see you.' }, askOr(eyes('blink', { has: 'specnear', wants: 'specfar',
         how: [{ say: 'I can see my own nose. The whole nose. I watched it for an hour in case it did something, and it didn\'t.', made: true }, { say: 'They\'re lovely. I keep them in my pocket. Nothing can happen to them in there.' }],
         no: [{ say: 'Who put the sun out?', made: true }, { say: 'Not these. I couldn\'t see a thing. Somebody could\'ve said I blinked.' }],
         yes: [{ say: 'There\'s a man on the depot wall, all the way over there. He\'s got odd socks on. He doesn\'t know.', made: true }, { who: '', say: 'You squint the same way, and you can just about make out a wall. You\'ll have to take Blink\'s word for the socks.' }] }))])],
@@ -2474,14 +2480,16 @@ window.QT_WORLD = (() => {
       } },
     { id: 'later', map: 'well', x: 31, y: 8, dir: 0, name: 'Later', faction: 'families',
       look: { size: 's', skin: '#c98d62', hair: '#1f1a1e', top: '#c8743a', legs: '#33424f', hat: 'cap', hatCol: '#4a5a78', hold: 'bag' },
-      talk: [(S, api) => (S.quests.count === 1 && !S.flags['hand:later'] ? [
+      talk: [(S, api) => (S.flags.countBlame === 'later' ? sacked('later', S, [{ say: 'I\'ve got nowhere to be. I\'ve never had nowhere to be. I got here an hour ago, and I don\'t know what for.', made: true }],
+        [{ who: '', say: 'He\'s off down the street before you\'ve finished saying it, and then he\'s back.' }, { say: 'Is it the same bag? Same time? Right! I\'m early!' }])
+        : S.quests.count === 1 && !S.flags['hand:later'] ? [
         { say: 'They call me Later, \'cause I\'m never late. It was funny when I was six.', made: true },
-        { say: 'I get the bag off Decimal, once it\'s counted, and I run it up to Ruby\'s people. Never opened it. Couldn\'t! Look at the knot, go on, look at it.' },
+        { say: 'I get the bag off Decimal, once it\'s counted, and I run it up to Ruby. She writes it in her book, and up it goes to them upstairs. Never opened it. Couldn\'t! Look at the knot, go on, look at it.' },
         { check: { stat: 'wis', dc: 5, label: 'Look at the knot', hurt: 'You bend your thumbnail right back.', planned: true },
-          pass: [{ who: '', say: 'It\'s Decimal\'s own knot, and the string\'s only creased in one place. It\'s been tied once, and nobody\'s undone it since.' }],
+          pass: [{ do: () => { S.flags['good:later'] = true; } }, { who: '', say: 'It\'s Decimal\'s own knot, and the string\'s only creased in one place. It\'s been tied once, and nobody\'s undone it since.' }],
           fail: [{ who: '', say: 'You have a go at undoing it yourself, and only hurt your thumbnail. You doubt Later could have managed it either.' }] },
         { do: () => { S.flags['hand:later'] = true; } },
-      ] : [{ say: 'I\'m on time. I\'m always on time, ask anyone.' }, askOr([])])],
+      ] : [{ say: S.flags.countEnd === 'tell' ? 'I ran that slip round every corner in the Red Line! Two of them gave me a drink! One of them CRIED!' : 'I\'m on time. I\'m always on time, ask anyone.' }, askOr([])])],
       shrug: 'Can\'t stop, I\'ve got to... no, I can, I\'m early.',
       about: {
         ruby: { src: 'Lore/Factions.md#the-corner-crew', say: ['Nobody sees her. I hand the bag in at her door and there\'s a pencil going, inside, sums, always sums. That\'s as close as I get.'] },
@@ -2521,46 +2529,27 @@ window.QT_WORLD = (() => {
         const q = S.quests.count || 0;
         if (!q) return [
           { say: 'You\'re not from round here, are you? Good. I need somebody who doesn\'t owe any corner a thing.', made: true, learn: ['ruby'] },
-          { say: 'End of every day we send up the lot, everything the corner\'s made. Upstairs says it got there light. We never touched it, and every other corner says we did. I\'d like that cleared up.', made: true, learn: ['count'] },
+          { say: 'End of every day we send up the lot, everything the corner\'s made, and they work out our share and send that back down. And they say it gets there light. We say it doesn\'t. So every corner thinks some other corner\'s got sticky fingers.', made: true, learn: ['count'] },
           { say: 'I\'m asking for Ruby. Three counts running, her corner\'s made the most, so she\'s in charge. She\'s busy.', src: 'Lore/Factions.md#the-corner-crew' },
           { menu: [
             { label: 'I\'ll follow the money.', leave: true, then: [
               { do: () => api.setQuest('count', 1) },
               { say: 'See Decimal, who counts it, and Blink, who watches it. They\'re both on Bill\'s block. Then Later, who carries it. That\'s him over there, early as usual.' },
+              { say: 'And when you come and tell me it\'s one of them, be sure. I\'ll believe you, you see. That\'s the trouble with asking.' },
             ] },
             { label: 'Ask about...', then: [{ ask: true }] },
             { label: 'Sorry. It\'s not my corner.', leave: true },
           ] },
         ];
         if (q === 1 && counted(S) < 3) return [{ say: ['Decimal, Blink and Later. Any order you like. They\'ll all be rude to you.', 'That\'s one. Two more to see.', 'One left. What do you think so far? No, don\'t tell me. See all three first.'][counted(S)] }, askOr([])];
-        if (q === 1) return [
-          { say: 'So? Who\'s taking it?' },
-          { menu: [
-            { label: 'Nobody on the corner. It\'s all there at the handover.', leave: true, then: [
-              { say: 'Yeah.' },
-              { say: 'Ruby said you\'d say that. She wanted to hear it from somebody with no corner to stick up for.', made: true },
-            ] },
-            { label: 'Decimal, I think.', leave: true, then: [
-              { say: 'No. I counted that bag again myself, after Decimal, and it was right. I wanted to see if you\'d hang somebody on a hunch.' },
-              { say: 'Try again. What did you see? Don\'t guess.' },
-              { who: '', say: 'Two hundred and forty counted, you say, one knot in the string, and no stops on the way.' },
-            ] },
-          ] },
-          { say: 'We send up two hundred and forty, and our cut comes back worked out on two hundred. Every time, every corner. And we\'ve all been down here calling each other thieves.', src: 'Lore/Factions.md#the-corner-crew' },
-          { menu: [
-            { label: 'So it\'s going missing at the top.', leave: true, then: [{ say: 'I didn\'t say that. You didn\'t say that. We\'re two people by a well, not saying anything.' }] },
-            { label: 'Where does the rest go?', leave: true, then: [{ say: 'If I knew that, would I be asking a stranger?' }] },
-          ] },
-          { say: 'Here\'s eight silver. Count it.' },
-          { do: () => { api.earn(800); api.setQuest('count', 2); } },
-          { do: () => api.shift('families', 1, 'You followed the corner\'s money for Deuce.') },
-        ];
-        return [{ say: 'Here\'s the one who counts straight. There aren\'t many of you.' }, askOr([])];
+        if (q === 1) return countTalk(S, api);
+        if (!api.has('pencil')) return [{ say: 'Hang on. Ruby\'s been on at me to give you this.', made: true }, ...rubysPencil, askOr([])];
+        return [{ say: S.flags.countEnd === 'tell' ? 'Four corners came to the count this month and sat down. At the same table. Somebody brought a cake. I checked it, it was just a cake.' : S.flags.countEnd === 'keep' ? 'There was a fight at the East corner over who\'s robbing who. Ruby wrote it down. She\'s got half a book of that now.' : 'Here\'s the one who counts straight. There aren\'t many of you.', made: true }, askOr([])];
       }],
       shrug: 'That\'s not my corner.',
       about: {
         ruby: { src: 'Lore/Factions.md#the-corner-crew', say: ['Whoever\'s corner earns the most runs things till the next count. That\'s been Ruby three times in a row, and nobody\'s ever done that. The old families have started saying good morning to her.', 'You won\'t be meeting her. She\'s doing the figures.'] },
-        count: { made: true, say: (S) => (S.quests.count >= 2 ? ['Short again. Same amount, to the coin. Whoever it is, they\'re tidy.'] : ['It\'s right when it leaves us. Then our share comes back down, and that\'s wrong.']) },
+        count: { made: true, say: (S) => (S.quests.count >= 2 ? ['Short again. Same amount, to the coin. They know we know, or they don\'t, and it comes down exactly the same.', 'Whoever it is, they\'re tidy.'] : ['It\'s right when it leaves us. Then our share comes back down, and that\'s wrong.']) },
         families: { src: 'Lore/Factions.md#the-corner-crew', say: ['People call us a family. No. The Corner Crew\'s just whoever\'s working the corner.'] },
         bill: { src: 'Lore/Factions.md#the-butcher', say: ['Makes the best candy there is, and he\'ll give you a pie. He also runs one of the five families. Enjoy the pie.'] },
         candy: { src: 'Lore/Factions.md#the-corner-crew', say: ['Taffy, chocolate, butterscotch. That\'s the whole hand. If somebody\'s selling you pills, they\'re not with us.', 'They\'re not ours. I mean it.'] },
@@ -2572,7 +2561,7 @@ window.QT_WORLD = (() => {
       talk: meet('mikey', [
         { say: 'Lil Mikey. Go on. You get one laugh.', src: 'Lore/Factions.md#the-corner-crew' },
         { say: 'I look after the corner kids. They think they look after me.', made: true },
-      ], (S) => [{ say: 'All right?' }], [
+      ], (S) => [{ say: S.flags.countEnd === 'tell' ? 'The other corners are being... nice. I don\'t know what to do with my face.' : 'All right?', made: true }], [
         { label: 'You look cross.', if: (S) => !S.quests.pills, leave: true, then: [
           { say: 'I\'m not cross. This is just... my face, when I\'m being careful.', made: true, mood: 'cross' },
           { say: 'Somebody gave Pim a sweet. She\'s one of mine. She thought it was sherbet. It was a pill. Sour, then sweet, and then she starts laughing, and she doesn\'t stop... till Thursday.', learn: ['pills'] },
@@ -2623,6 +2612,64 @@ window.QT_WORLD = (() => {
         well: { src: 'Player Materials/Player Primer.md', say: ['We were coming to it before there was a street. Before there was a here, if you want to be particular about it.'] },
         redline: { made: true, say: ['They laid their red bricks in a ring. Rings belong to the fey. You would think somebody might have asked us.'] },
       } },
+  ];
+
+  // ------------------------------------ The count. You can be wrong about somebody, and it's them who pays for it.
+  // Where the money goes is open at the table, so nobody here finds out. What you prove is that it isn't the corner.
+  const HANDS = { decimal: 'Decimal', blink: 'Blink', later: 'Later' };
+  const sacked = (id, S, lines, sorry) => [...lines, { menu: [
+    { label: 'I got it wrong. It wasn\'t you, and I\'ve come to say so.', if: () => S.flags.countShort, leave: true, then: [...sorry, { do: () => { S.flags['wrong:' + id] = true; S.flags.countBlame = S.flags.countShort = null; } }, { say: { decimal: 'Go and tell Deuce I\'m counting again. Tell him from now.', blink: 'Tell Deuce I\'m looking. He won\'t see me. That\'s how he\'ll know.', later: 'Tell Deuce I\'m on my way! Tell him I\'m there!' }[id] }] },
+    { label: 'Leave.', leave: true },
+  ] }];
+  const rubysPencil = [{ who: '', say: 'It\'s a pencil, about an inch long, with the end chewed flat.', made: true }, { do: (S, api) => api.give('pencil') }, { say: 'She did the last three counts with that. She doesn\'t give people things. I\'d look after it.' }];
+  const blameIt = (id, why) => ({ label: `${HANDS[id]}.`, if: (S) => !S.flags['wrong:' + id], leave: true, then: [{ say: why }, { menu: [
+    { label: `I'm sure. It's ${HANDS[id]}. (Deuce will take them off the job)`, leave: true, then: [
+      { do: (S) => { S.flags.countBlame = id; S.flags.countDay = today(S); } }, { say: `All right. ${HANDS[id]}'s off the bag, from tonight. I'll do it myself.` }, { say: 'If it comes back right in the morning, you get paid.' }, sleepOnIt] },
+    { label: 'No. Let me think about it.', leave: true, then: [{ say: 'Good. Think.' }] },
+  ] }] });
+  const sleepOnIt = { menu: [{ label: 'Wait with him till morning.', leave: true, then: [{ do: (S, api) => { api.overnight(); } }, { who: '', say: 'You sit on the edge of the Well with Deuce. He doesn\'t say much. Somewhere around three in the morning he lends you his coat.', made: true }, (S, api) => countTalk(S, api)] }, { label: 'I\'ll come back tomorrow.', leave: true }] };
+  function countTalk(S, api) {
+    const f = S.flags, over = f.countDay !== undefined && today(S) > f.countDay;
+    if (f.countBlame && !over) return [{ say: 'Bag goes up tonight. Come back in the morning.' }, sleepOnIt];
+    if (f.countBlame) { f.countShort = true; return [
+      { say: `Short. Forty, same as ever. I did ${{ decimal: 'the counting', blink: 'the watching', later: 'the running' }[f.countBlame]} myself last night, and I didn't rob me.` },
+      { say: `So it wasn't ${HANDS[f.countBlame]}. And there's a kid sat in the street with nothing to do, wondering what they did.` },
+      { who: '', say: 'He isn\'t angry with you. You\'d prefer it if he was.', made: true }, { say: 'Don\'t tell me you got it wrong. Go and tell them.' }]; }
+    if (f.countBag) return over ? countSlip : [{ say: 'It\'s gone up. Two hundred and forty, and a button. Ruby\'s written it down. Now we wait.' }, sleepOnIt];
+    return [{ say: Object.keys(HANDS).some((id) => f['wrong:' + id]) ? 'Again, then. Who\'s taking it?' : 'So? Who\'s taking it?' }, { menu: [
+      { label: 'Nobody on the corner.', leave: true, then: [
+        { say: 'And how d\'you know? They\'ll ask me upstairs, so I\'m asking you.', made: true },
+        { menu: [
+          { label: 'I counted the bag myself. It was all there.', if: () => f['good:decimal'], leave: true, then: [{ say: 'So it\'s right when it\'s tied.' }] },
+          { label: 'That knot\'s only ever been tied once.', if: () => f['good:later'], leave: true, then: [{ say: 'So it\'s right when it gets to Ruby\'s door.' }] },
+          { label: 'Blink watched it the whole way, and Blink isn\'t lying.', if: () => f['good:blink'], leave: true, then: [{ say: 'Blink can\'t lie. Blink told me what I was getting for my birthday.' }] },
+          { label: 'They\'ve got honest faces.', leave: true, then: [{ say: 'Blink\'s got a face like a saucer. I counted that bag myself, after Decimal, so I happen to know you\'re right. But don\'t say that to anybody else.' }] },
+        ] },
+        { say: 'It goes up with two hundred and forty in it, and they say they got two hundred. "You must have tied it light," they say. Their word, and a load of kids\' word.', src: 'Lore/Factions.md#the-corner-crew' },
+        { say: 'So I want something in tonight\'s bag that they can\'t say they never got.' },
+        { menu: [
+          { label: 'Leave Decimal\'s button in it.', leave: true, then: [
+            { who: '', say: 'Deuce starts to say something, and stops. It\'s the nearest you\'ve seen him get to a smile.', made: true },
+            { say: 'Two hundred and forty, and a button. And Ruby puts that in the book before it goes. "And a button." Go on, then.' }, { do: () => { f.countBag = true; f.countDay = today(S); } }, sleepOnIt] },
+          { label: 'Put a rude note in it.', then: [{ say: 'Ruby\'s written that note. Ruby\'s written it about nine times. No.' }] },
+        ] },
+      ] },
+      blameIt('decimal', 'Decimal. Who counted it out loud, in front of you.'), blameIt('blink', 'Blink. Who stood there and never went near it.'), blameIt('later', 'Later. Because he sneezed?'),
+      { label: 'I\'m not sure yet.', leave: true, then: [{ say: 'Good. Come back when you are.' }] },
+    ] }];
+  }
+  const countSlip = [
+    { say: 'It\'s come down. Have a look at that.' },
+    { who: '', say: 'He gives you a slip of very good paper, folded exactly in half. RECEIVED FROM THE CORNER, it says, in beautiful handwriting: 200. AND ONE BUTTON.', made: true, fx: 'page' },
+    { say: 'They had that bag open on a table. They had all of it out. They found a button, and they were so careful, they wrote down the button. And they still put two hundred.' },
+    { say: 'So it isn\'t us. It was never any of us.' }, { who: '', say: 'For a second or two he looks about fourteen, and you realise that he might be.' },
+    { say: 'Ruby\'s got it in their own writing now. And she wants to know what you\'d do with it, seeing as you haven\'t got a corner.' },
+    { menu: [
+      { label: 'Show it to every corner. (They\'ll stop blaming each other, and upstairs will find out that you know)', leave: true, then: [{ do: (S) => { S.flags.countEnd = 'tell'; } }, { say: 'Then as of tonight there\'s not one thief on any corner in the Red Line. I\'ll send Later round. He\'ll be done by teatime.' }] },
+      { label: 'Keep it, and say nothing. (Upstairs won\'t know that you know, and the corners will go on fighting)', leave: true, then: [{ do: (S) => { S.flags.countEnd = 'keep'; } }, { say: 'She thought you\'d say that. She\'s got a whole book of things she isn\'t saying.' }, { say: 'It\'s a bit hard on the kids, that\'s all.' }] },
+    ] },
+    { say: 'This is from me. Eight silver. Count it.' }, { do: (S, api) => { api.earn(800); S.flags.countDay = today(S); } }, { say: 'And this is from her.' }, ...rubysPencil,
+    { do: (S, api) => { api.setQuest('count', 2); api.shift('families', 1, 'You proved that nobody on the corners is a thief.'); } },
   ];
 
   // The main job. Five places to decide about, and two more that somebody would rather you did not.
@@ -5892,11 +5939,21 @@ window.QT_WORLD = (() => {
       'Everybody has the right spectacles now, and everybody says they pinch. Go and tell Ellis.',
       'Done. Everybody\'s complaining about their spectacles, so Ellis is happy.',
     ] },
-    count: { name: 'The count', stages: [
+    count: { name: 'The count', about: ['count', 'ruby'], stages: [
       '',
-      'Deuce\'s corner sends its money up to the top, and it comes back short. Follow the bag: talk to Decimal and Blink, on Bill\'s block, and Later, by the Well. Then tell Deuce what you\'ve found.',
-      'Done. Nobody who carries the bag is stealing from it. It\'s already short when it comes down from the top.',
-    ] },
+      'Deuce\'s corner sends all its money up to the top, and the top says it got there short. Talk to Decimal and Blink, on Bill\'s block, and to Later, by the Well.',
+      'Done. Nobody on the corners is a thief. It goes missing further up, and nobody knows where it goes after that.',
+    ], log: (S) => { const f = S.flags, b = f.countBlame, over = f.countDay !== undefined && today(S) > f.countDay; return {
+      want: 'Who\'s taking the corner\'s money?',
+      found: [f['hand:decimal'] && (f['good:decimal'] ? 'Decimal counts the money and ties up the bag. You counted it as well: 240 copper, and a button.' : 'Decimal counts the money and ties up the bag. Decimal says 240 copper, and a button. You couldn\'t make it come out the same twice.'),
+        f['hand:blink'] && `Blink watched Later carry the bag the whole way. He put it down once, to sneeze.${f['good:blink'] ? ' Blink\'s telling the truth.' : ' You couldn\'t tell if Blink was lying.'}`,
+        f['hand:later'] && (f['good:later'] ? 'Later takes the bag up to Ruby. The knot in it has only ever been tied once.' : 'Later takes the bag up to Ruby. You couldn\'t undo the knot, so you don\'t see how he could.'),
+        ...Object.keys(HANDS).map((id) => f['wrong:' + id] && `It wasn't ${HANDS[id]}. You blamed ${HANDS[id]}, and it still came back short.`),
+        f.countEnd && 'They sent a receipt: 200, AND ONE BUTTON. So they had all of it, and they say they didn\'t.'].filter(Boolean),
+      next: b ? (f.countShort ? `You got ${HANDS[b]} the sack, for nothing. Go and put it right, ${b === 'later' ? 'by the Well' : 'on Bill\'s block'}.` : `Deuce has taken ${HANDS[b]} off the job. ${over ? 'It\'s morning, so go and ask him if the money came back right. He\'s by the Well.' : 'See him by the Well tomorrow, and find out if the money came back right.'}`)
+        : f.countBag ? (over ? 'See Deuce, by the Well. The bag with the button in it should have come back down.' : 'The bag\'s gone up, with the button in it. See Deuce, by the Well, tomorrow.')
+          : counted(S) === 3 ? 'You\'ve talked to all three. Tell Deuce, by the Well, who you think it is, and be sure.' : '',
+    }; } },
     petition: { name: 'Hamlet wants to be a town again', stages: [
       '',
       'An old woman in Hamlet has a petition that needs signing. Take the Hamlet road, out of the top of the square.',
@@ -6003,7 +6060,7 @@ window.QT_WORLD = (() => {
     blank: ['', (S) => (ready(S) ? 'board' : asked.filter((k) => S.marks[k] !== 'ink' && S.marks[k] !== 'off')), ''],
     bridge: same('depot', 2),
     specs: ['', 'bills', 'ellis', ''],
-    count: ['', (S) => (counted(S) === 3 ? 'well' : [!(S.flags['hand:decimal'] && S.flags['hand:blink']) && 'bills', !S.flags['hand:later'] && 'well']), ''],
+    count: ['', (S) => (S.flags.countShort ? (S.flags.countBlame === 'later' ? 'well' : 'bills') : counted(S) === 3 ? 'well' : [!(S.flags['hand:decimal'] && S.flags['hand:blink']) && 'bills', !S.flags['hand:later'] && 'well']), ''],
     petition: ['', 'hamlet', (S) => [!S.flags['pet:west'] && 'weststop', !S.flags['pet:north'] && 'northstop'], ['hamlet', 'station'], 'hamlet', ''],
     pills: ['', 'bills', 'candywood', 'patch', 'well', ''],
     goose2: ['', 'lake', 'lastfarm', ''],

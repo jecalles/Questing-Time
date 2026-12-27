@@ -22,7 +22,7 @@ function game(name, { race = 'human', rolls = 15, ...from } = {}) {
   const api = {
     has: (id) => S.items[id] > 0, sees: () => S.race === 'drau', runeLit: () => false, night: () => S.clock % 24 >= 20, sketch() {}, settle() {}, untilDark() { S.clock = Math.floor(S.clock / 24) * 24 + 21; },
     give(id) { if (!W.items[id]) no('is given something that is not there:', id); S.items[id] = (S.items[id] || 0) + 1; }, take(id) { S.items[id] = Math.max(0, (S.items[id] || 0) - 1); },
-    earn(n) { S.copper += n; }, pay() { return true; }, heal(n) { S.health = Math.max(0, S.health - n); }, token() { S.tokens += 1; }, shift() {}, clue(id) { if (!W.clues[id]) no('finds a clue that is not in clues:', id); S.flags['clue:' + id] = true; },
+    earn(n) { S.copper += n; }, pay() { return true; }, heal(n) { S.health = Math.max(0, S.health - n); }, token() { S.tokens += 1; }, shift() {}, overnight() { S.clock = (Math.floor(S.clock / 24) + 1) * 24 + 8; }, rest() { S.clock = (Math.floor(S.clock / 24) + 1) * 24 + 8; S.health = 0; }, hour: () => S.clock % 24, dawn: () => (Math.floor(S.clock / 24) + 1) * 24 + 6, standUp() {}, sketch() {}, notes() {}, song() {}, learned() {}, glow() {}, ride(map) { return api.travel(map); }, clue(id) { if (!W.clues[id]) no('finds a clue that is not in clues:', id); S.flags['clue:' + id] = true; },
     setQuest(id, n) { if (n < (S.quests[id] || 0)) no(id, 'went back from', S.quests[id], 'to', n); S.quests[id] = n; log(); }, reach(id, n) { if (S.quests[id] > 0 && S.quests[id] < n) { S.quests[id] = n; log(); } },
     async travel(map) { if (!W.maps[map]) no('goes nowhere:', map); S.map = map; },
   };
@@ -44,6 +44,7 @@ function game(name, { race = 'human', rolls = 15, ...from } = {}) {
       if (st.if) { await run(st.if(S, api) ? st.then : st.else, pick, depth + 1); continue; }
       if (st.do) { const more = await st.do(S, api); if (Array.isArray(more)) await run(more, pick, depth + 1); continue; }
       if (st.say !== undefined) { const t = typeof st.say === 'function' ? st.say(S) : st.say; if (!t || /undefined|\[object/.test(t)) no('says', t); said.push(t); continue; }
+      if (st.check) { const c = st.check, r = { pass: rolls >= c.dc, total: rolls, dc: c.dc }; if (!c.label || (!c.hurt && c.planned === undefined)) no('has a check with a hole in it:', JSON.stringify(c)); await run(r.pass ? st.pass : st.fail, pick, depth + 1); continue; }
       if (st.look) { const n = S.flags['look:' + st.look.id] ??= st.look.tiers.filter((k) => k[0] <= rolls).length; said.push(...(n ? st.look.tiers.slice(0, n).map((k) => k[1]) : [st.look.none])); continue; }
       if (st.menu) for (let i = 0; ; i++) {
         const open = st.menu.filter((o) => !o.if || o.if(S, api)), k = pick.findIndex((w) => open.some((o) => o.label.startsWith(w)));
@@ -61,6 +62,14 @@ function game(name, { race = 'human', rolls = 15, ...from } = {}) {
     async ask(id, what) { const a = W.npcs.find((p) => p.id === id).about[what]; await run(a.steps || a.say, []); log(); },
     is(what, ok) { if (!ok) no('should have', what); }, heard(words) { if (!said.some((t) => t.includes(words))) no('never heard:', words, '\n    ' + said.join('\n    ')); }, next: (id) => { const q = W.quests[id]; return (q.log && q.log(S, api).next) || q.stages[S.quests[id]]; } };
 }
+const blameWalk = (id) => walk(`The count, and blaming ${id}`, { flags: { started: true } }, async (g) => {
+  const { S } = g, who = { decimal: 'Decimal', blink: 'Blink', later: 'Later' }[id];
+  await g.talk('deuce', 'I\'ll follow'); for (const k of ['decimal', 'blink', 'later']) await g.talk(k);
+  await g.talk('deuce', `${who}.`, 'I\'m sure', 'Wait with him'); g.heard(`it wasn't ${who}`); g.is('somebody to say sorry to', /put it right/.test(g.next('count'))); await g.talk('deuce');
+  await g.talk(id, 'I got it wrong'); g.is('put it right', !S.flags.countBlame); await g.talk(id);
+  await g.talk('deuce', 'Nobody on', 'They\'ve got honest', 'Leave Decimal', 'I\'ll come back'); await g.talk('deuce', 'Wait with him', id === 'blink' ? 'Keep it' : 'Show it'); g.is('finished', S.quests.count === 2 && S.items.pencil === 1);
+  for (const k of ['deuce', 'decimal', 'blink', 'later', 'mikey']) await g.talk(k); S.clock += 24; await g.talk('decimal'); g.heard('button');
+});
 const draw = async (g) => { await g.use('longstair', 'tunnels', '"Mind Your Knees', '"MADE'); await g.use('blueroom', 'tunnels', '"The Blue Room', 'Leave the margin'); await g.use('waypost', 'tunnels', '"Good Manners'); await g.use('floorcrack', 'tunnels', '"The Neighbours', '"GREW'); };
 const walk = async (name, opts, go) => { const g = game(name, opts); await go(g); walked++; };
 
@@ -110,6 +119,12 @@ await walk('Looking round before anybody has asked', { flags: { started: true, b
   await g.use('sitstone', 'tunnels', 'Sit down'); g.heard('toast crumbs'); g.is('felt better', g.S.health === 1); await g.use('sumpgate', 'tunnels', 'Knock', 'I followed'); await g.use('lostshelf', 'sewer'); await g.talk('halfway'); g.is('no story yet', !g.S.quests.roaddown);
   await g.use('well', 'well'); g.heard('can\'t read'); g.is('no tin', !g.S.items.tin); await g.use('waypost', 'tunnels'); g.is('the story', g.S.quests.roaddown === 2); await g.talk('halfway', 'That signpost has', 'It\'s still there', 'A purse'); await g.talk('toft', 'Would you ask one'); await g.ask('wick', 'caves');
 });
+
+for (const id of ['decimal', 'blink', 'later']) await blameWalk(id);
+await walk('The count, with every roll going wrong', { rolls: 1, flags: { started: true } }, async (g) => {
+  await g.talk('deuce', 'I\'ll follow'); for (const k of ['decimal', 'blink', 'later']) await g.talk(k); await g.talk('deuce', 'Nobody on', 'They\'ve got honest', 'Put a rude', 'Leave Decimal', 'Wait with him', 'Show it'); g.is('finished', g.S.quests.count === 2);
+});
+await walk('The count, finished in an old save', { flags: { started: true }, quests: { count: 2 } }, async (g) => { await g.talk('deuce'); g.is('the pencil', g.S.items.pencil === 1); await g.talk('deuce'); });
 
 console.log(`${walked} ways through the first chapter, ${bad} problem${bad === 1 ? '' : 's'}`);
 process.exit(bad ? 1 : 0);
