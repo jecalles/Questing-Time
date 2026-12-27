@@ -166,6 +166,12 @@ window.QT_WORLD = (() => {
       text: 'ONE TORTOISE. ASLEEP. COLLECT IN SPRING. The writing\'s small, and very square.' },
     pencil: { name: 'Ruby\'s pencil', kind: 'keep', made: true, helps: { stat: 'int', n: 1 },
       text: 'It\'s an inch long, and it\'s done a lot of sums. You add 1 when you roll Intelligence for a check.' },
+    oskletters: { name: 'Osk\'s letters', kind: 'job', made: true,
+      text: 'One for every spring. DEAR MR TIBBLE, WE HAVE NO RECORD OF ANY SUCH PLACE. WE REGRET ANY INCONVENIENCE. E. PETTIFER, CORRECTIONS.' },
+    rubbing: { name: 'Page thirty-one', kind: 'keep', made: true,
+      text: 'A sheet of grey pencil, with the names of places in white. THESE WERE HERE, it says in the corner. I HAVE PRESSED AS HARD AS I CAN. ENID PETTIFER.' },
+    standing: { name: 'A standing chit', kind: 'keep', made: true,
+      text: '"Once a day, let the bearer have what they need." It works at any desk in the College: ask Martha, Mrs Hallow, Perpetua or Ottoline.' },
     labels: { name: 'A string of Halfway\'s labels', kind: 'keep', made: true,
       text: 'Every label says the same thing twice, once in ordinary letters and once in small square ones. Now you can read the old writing, wherever you find it.' },
     tin: { name: 'A biscuit tin', kind: 'job', made: true,
@@ -4205,6 +4211,7 @@ window.QT_WORLD = (() => {
           { who: '', say: 'She blows the dust off a stamp that\'s never been used, inks it with great care and prints VISITOR on the back of your hand.', fx: 'stamp' },
           { say: 'Now, you needn\'t go looking for anything. You tell me a subject, and the book comes to you! So. What would you like a book about?', src: 'Lore/The College of Mages.md#how-the-college-works' },
           { menu: [
+            askAtlas, askCorrections,
             { label: 'Who blew up the bridge?', then: [{ say: 'Oh, but that\'s a question. We only do subjects. I could find you something on bridges?' }] },
             { label: 'The night the sky went white.', then: [{ say: 'All we have on that is a box of letters complaining about the lawn.' }] },
             { label: 'The Red Line.', leave: true, then: [
@@ -6000,6 +6007,19 @@ window.QT_WORLD = (() => {
         : S.quests.roaddown === 2 ? (S.flags['met:halfway'] ? (caught(S, api).length ? 'Halfway, who lives in the sewer under the Tanners, is the one who does it. Tell her how you know.' : 'Halfway lives behind the gate at the bottom of the tunnels, under the Tanners. She doesn\'t want to talk about the signpost. Have a look round her room.')
           : S.flags['clue:toast'] ? 'Somebody\'s behind the iron gate at the bottom of the tunnels. Knock on it.' : 'Look round the rest of the tunnels for signs of them, and ask anybody you meet.') : '',
     }) },
+    norecord: { name: 'No record of any such place', main: 2, about: ['figures', 'maps'], stages: [
+      '',
+      'E. Pettifer, of Corrections, has written to Osk every spring to say there\'s no record of Munchkinland. Find Corrections. The tube room at the College sends out all the letters: it\'s down the stairs at the end of the hall.',
+      'Enid Pettifer kept a record after all. Show it to Crisp, in the tube room at the College.',
+      'You\'ve sent Osk an answer. Go and see if he got it.',
+      'Done. There was a record, and the woman who hid it made sure it could be found.',
+    ], log: (S) => ({
+      want: 'Who told Osk there was no such place as Munchkinland?',
+      found: [S.flags['look:letters'] >= 2 && 'All Osk\'s letters are exactly the same, down to the blot. Nobody\'s sitting there writing them.', S.flags['look:letters'] < 2 && 'All Osk\'s letters say the same thing, and they\'re all from E. Pettifer, Corrections.', ...foundIn(S, ['minute', 'hook', 'page', 'heavier', 'names', 'paid']), S.flags.reply && `You wrote to Osk yourself. ${REPLY[S.flags.reply]}`].filter(Boolean),
+      next: S.quests.norecord === 1 && S.flags['clue:hook'] ? 'Ottoline Pinch, at the desk in the College\'s reading room, can send for the atlas. Ask her for page thirty-one, and take a good look at it.' : S.quests.norecord === 1 && S.flags['clue:minute'] ? 'The tube for Corrections goes round behind Sorting. Ask Crisp about it, in the tube room at the College.' : '',
+    }) },
+    seal: { name: 'We had a seal', main: 3, stages: ['', 'Hamlet used to be a town. Ask the old woman there what happened to its seal.', 'Done.'] },
+    gentleman: { name: 'The gentleman from Millbank', main: 4, stages: ['', 'Find out what the Millbanks signed. Start with Winnie, at Millbank Manor.', 'Done.'] },
     letters: { name: 'Small square letters', stages: [
       '',
       'There used to be writing like Halfway\'s all over Munchkinland, for visitors from below. See if there\'s any left in the Red Line, by the Well, in Bill\'s block and in the oldest street.',
@@ -6067,6 +6087,7 @@ window.QT_WORLD = (() => {
     nets: ['', (S) => (S.flags.wrenUp ? 'seaside' : 'station'), 'seaside', 'seaside', ''],
     rope: ['', 'college', 'caves', 'caves', 'caves', 'college', ''],
     roaddown: ['', (S) => (!S.flags.bridged ? 'depot' : S.quests.rope >= 2 ? 'caves' : 'college'), (S) => ((S.flags || {})['met:halfway'] ? 'tanners' : 'caves'), 'board', ''],
+    norecord: ['', 'college', 'college', 'board', ''], seal: ['', 'hamlet', ''], gentleman: ['', 'manor', ''],
     letters: ['', (S) => ['well', !S.flags['read:bills'] && 'bills', !S.flags['read:oldest'] && 'oldest'], 'tanners', ''],
     washed: same('tanners', 4),
     goose: ['', 'lastfarm', ['lastfarm', 'lake'], 'lastfarm', 'lastfarm', ''],
@@ -6375,6 +6396,12 @@ window.QT_WORLD = (() => {
     slippers: 'Somebody in slippers went past Bunt in the dark, and told him to mind the step.',
     crumbs: 'Somebody sits on the flat stone in the blue cave, and eats toast.',
     wick: 'Wick counted two lamps in the tunnels, and only one of them was Wick\'s.',
+    minute: 'Corrections answers every letter in less than a minute.',
+    hook: 'Corrections is a hook in the tube room. An old chit answers every letter about a place that isn\'t on the map, and says there\'s no record of it. E. Pettifer wrote it, ninety years ago.',
+    page: 'E. Pettifer hung up a second chit as well: page thirty-one of the College\'s atlas is to be kept blank, for as long as somebody pays for it.',
+    heavier: 'Enid Pettifer borrowed the atlas for a whole winter, and it was heavier when she brought it back.',
+    names: 'Page thirty-one has no ink on it, but Enid Pettifer went over it with a dry pen. MUNCHKINLAND. THE BRIGHTWATER. HAMLET, A TOWN. MILLER FOLD. TALLYTHORPE. And a lot more.',
+    paid: 'Every Feast Week for ninety years, a gentleman has paid the College twelve gold to keep one page blank.',
     labels: 'Halfway writes all her labels twice, once in ordinary letters and once in small square ones, like the ones on the signpost.',
   };
   /** What you have on Halfway: [label, and what she does about it]. */
@@ -6395,7 +6422,7 @@ window.QT_WORLD = (() => {
   };
   const story = (S) => ({ question: 'What was here before the City, and who took it off the map?',
     next: !S.quests.roaddown ? 'An old Munchkin on the west side of the square, by the river, is shouting at a map. Find out what\'s wrong with it.'
-      : S.quests.roaddown >= 4 ? 'Somebody walled up that stair, and somebody at the College told Osk there was no record of the place. The next part of this story hasn\'t been written yet.' : '' });
+      : S.quests.roaddown >= 4 && !S.quests.norecord ? `Osk Tibble's been thinking, and he wants to see you. ${S.flags.whoClimbs === 'down' ? 'He\'s on the west side of the square by day, and down at Halfway\'s at night.' : 'He\'s on the west side of the square.'}` : '' });
   const hail = [{ do: (S) => { S.flags.hailed = true; } }, { who: '', say: 'On the west side of the square, by the river, an old Munchkin in a red cap is shouting at a map. He sees you looking, and beckons.', made: true }];
 
   /** The old writing, up in the City. Anybody from below can read it, and so can anybody with Halfway's labels. */
@@ -6430,7 +6457,7 @@ window.QT_WORLD = (() => {
             { say: 'That\'s Munchkinland. I was born there. They\'ve called this river the Squish, and it\'s the Brightwater, and I let that go. But you can\'t be born in "of no interest".', src: 'Lore/Places/The River Squish.md' }];
     const wants = q || (met && S.flags.oskAsked) ? [] : [{ do: () => { S.flags.oskAsked = true; } }, { say: 'I wrote to the College about it. They were ever so polite. They\'ve "no record of any such place", they said, only what Munchkins say. And Munchkins would.', made: true },
       { say: 'So find me one place where it\'s written down by somebody else. Somebody who\'d nothing to gain by it. I\'d like to see that before I go.' }];
-    return [...hello, ...wants, { menu: [...ask,
+    return [...hello, ...wants, { menu: [...ask, ...oskChapters(S, api),
       { label: 'I\'ve found a signpost, but I can\'t read it.', if: () => q === 2 && !reads(S, api) && !S.flags.oskSquare, then: [{ do: () => { S.flags.oskSquare = true; } }, { say: 'What\'s the matter with it?', made: true }, { who: '', say: 'You show him the small square letters that you copied down.' }, { say: 'That\'s not writing. That\'s a pattern. Gran had a tablecloth with that on.' }, { say: 'Somebody must know what it\'s for, though. You find me whoever looks after it.' }] },
       { label: 'I\'ve found a signpost. It says MUNCHKINLAND.', if: () => q === 2 && reads(S, api) && !S.flags.oskSquare, then: [{ do: () => { S.flags.oskSquare = true; } }, { say: 'And who put it there? They\'ll ask me that, you know. They\'ll say it was me, with a chisel.', made: true }, { say: 'You find me whoever looks after it.' }] },
       { label: 'It was written down, and not by a Munchkin.', if: () => q === 3, leave: true, then: oskTold },
@@ -6473,6 +6500,131 @@ window.QT_WORLD = (() => {
       { do: (S, api) => { api.setQuest('roaddown', 4); api.shift('families', 1, 'You put Munchkinland back on the map.'); } },
       { who: '', say: who === 'up' ? 'You leave them to it. When you look back they\'re arguing about the river.' : 'You leave them to it. She\'s found a second cup from somewhere.' }];
   }
+
+  // ------------------------------------ the main story, chapters two to five
+  // Two: the College. Three: Hamlet and the railway. Four: the Millbanks. They can be done in any order, and five needs all three.
+  // Canon: the Ceding, and that the Millbanks brokered it; Hamlet's lost township; chits, which do exactly what they say; villages with no names,
+  // and a railway that keeps them apart. Made up: Enid Pettifer and page thirty-one, the seal with three houses on it, the promise in the folio,
+  // and what the villages used to be called (Miller Fold and Tallythorpe are the Cartographer's). Nothing here says who anybody at the table is
+  // working for, or explains the figures that change.
+  const has = (S, id) => S.items[id] > 0, foundIn = (S, ids) => ids.filter((id) => S.flags['clue:' + id]).map((id) => clues[id]);
+  const step = (S, id) => S.quests[id] || 0;
+  /** Osk's three places to start. */
+  const oskThree = [
+    { say: 'I\'ve been lying awake. The cloth was in my own drawer, so that\'s my fault. But the College told me there was "no record". So either they never looked, or they looked.', made: true },
+    { who: '', say: 'He gives you a bundle of letters, tied up with string. There\'s one for every spring since he learned to write a cross one.' },
+    { do: (S, api) => { if (!api.has('oskletters')) api.give('oskletters'); } },
+    { look: { id: 'letters', label: 'Look through the letters', none: 'They all say the same thing. But then, he was asking them all the same question.', tiers: [
+      [5, 'DEAR MR TIBBLE, they all say, WE HAVE NO RECORD OF ANY SUCH PLACE. WE REGRET ANY INCONVENIENCE. E. PETTIFER, CORRECTIONS. Word for word, every year.'],
+      [10, 'You hold two of them up to the light, one on top of the other. They match. It\'s the same blot, over the same R, in letters that were sent ten years apart.'],
+      [15, 'In all that time, E. Pettifer\'s handwriting has never got any older.'],
+    ] } },
+    { say: 'And it won\'t have been only us. Hamlet was a town once. It had a seal, and a man to look after it. Then one day it wasn\'t a town, and nobody could tell you why.', src: 'Lore/Places/Hamlet.md', mark: ['hamlet'], learn: ['township'] },
+    { say: 'And whoever drew that border had a Millbank sat next to him, holding the ruler. Everybody down there knows it. You try getting one of them to say it.', src: 'Lore/Factions.md#the-millbanks', mark: ['manor'], learn: ['millbank', 'ceding'] },
+    { do: (S, api) => { for (const id of ['seal', 'gentleman']) if (!S.quests[id]) S.quests[id] = 1; if (!S.quests.norecord) api.setQuest('norecord', 1); } },
+    { say: 'So that\'s three places to look. The College, Hamlet and the Millbanks. Go in whatever order your feet like.' },
+  ];
+  /** What Osk says about each chapter when you bring it back to him. */
+  const oskChapters = (S, api) => [
+    { label: 'You said you\'d been thinking.', if: () => step(S, 'roaddown') >= 4 && !S.quests.norecord, leave: true, then: oskThree },
+    { label: 'Did you get a letter?', if: () => step(S, 'norecord') === 3, leave: true, then: [
+      { who: '', say: 'He\'s got it in both hands. It came up through the drain by his boots, he says, with a noise like a cork.', made: true },
+      ...({ record: [{ say: '"There is a record. It was hidden, and this is it." And then there\'s a LIST. There\'s us, at the top!' }, { say: 'I\'ve read it eleven times, and we\'re at the top every time.' }],
+        sorry: [{ say: '"Dear Mr Tibble. We are sorry." That\'s all of it.' }, { say: 'I had it all worked out, what I\'d say to them. I\'ve had years. I used to practise it in the bath. And they go and say sorry, and I can\'t think of a word.' }],
+        ask: [{ say: 'They\'ve asked me a QUESTION. "Please tell us about it."' }, { say: 'Well, I don\'t know where to start. I\'ve started with the river. I\'m on page nine, and I haven\'t got as far as the bank.' }] }[S.flags.reply] || []),
+      { who: '', say: 'You tell him about Enid Pettifer, who was told to leave the page blank, and pressed as hard as she could.' },
+      { say: 'And I called her all sorts. Every spring. Out loud, on this bank.' }, { who: '', say: 'He takes his cap off and looks into it for a while.' }, { say: 'What was it, Enid?' }, { say: 'Well. Thank you, Enid.' },
+      { do: () => { if (api.has('oskletters')) api.take('oskletters'); api.setQuest('norecord', 4); api.token('You found out who wrote to Osk, and why.'); } },
+      ...(openChapters(S) ? [] : allThree),
+    ] },
+  ];
+  /** Which of the three you haven't finished. */
+  const openChapters = (S) => ['norecord', 'seal', 'gentleman'].filter((id) => step(S, id) < quests[id].stages.length - 1).length;
+  const allThree = [];
+
+  // ---- two: No record of any such place
+  const asked31 = (S) => step(S, 'norecord') === 1 && S.flags['clue:hook'];
+  const pageThirtyOne = [
+    { say: 'The atlas! Page thirty-one! Oh, nobody\'s ever asked me for a PAGE.', made: true, mood: 'pleased' },
+    { who: '', say: 'The atlas is too big to fly. You hear it coming down the stairs one at a time, thump, thump, thump. It lies down on the desk, gets its breath back and falls open at page thirty-one.', fx: 'thunk' },
+    { who: '', say: 'Page thirty has the Castle and the river. Page thirty-two has the road to the sea. Page thirty-one is blank.' },
+    { say: 'Oh, what a shame. And I did ask so nicely.' },
+    { menu: [
+      { label: 'Read it out loud.', if: (S) => !S.flags.p31read, then: [{ do: (S) => { S.flags.p31read = true; } }, { who: '', say: 'You read out page thirty-one. It doesn\'t take long.' }] },
+      { label: 'Hold it up to the light.', if: (S) => !S.flags.p31light, then: [{ do: (S) => { S.flags.p31light = true; } }, { who: '', say: 'Nothing shows through. There are two sheets here, a clean one pasted down over an old one, right up to the edges. But the light\'s coming across it sideways now, and the clean one isn\'t flat. It\'s covered in little dents.' }] },
+      { label: 'Rub a pencil across it.', if: (S) => S.flags.p31light || S.quests.figures === 3, leave: true, then: [
+        { who: '', say: 'The paper goes grey, and the dents stay white. Somebody\'s been over the whole page with a dry pen, no ink in it at all, and leaned on every letter.', fx: 'pencil' },
+        { who: '', say: 'MUNCHKINLAND, it says. THE BRIGHTWATER. HAMLET, A TOWN. MILLER FOLD. TALLYTHORPE. It goes on like that, name after name, right down to the bottom of the page.' },
+        { who: '', say: 'And in the corner, very small: THESE WERE HERE. I HAVE PRESSED AS HARD AS I CAN. ENID PETTIFER.' },
+        { say: 'But she\'s the one who... she wrote the letters. She made it blank!' }, { who: '', say: 'You both look at it. It\'s still blank, if you go by the ink.' }, { say: 'Oh, the poor thing. Oh, WELL DONE.' },
+        { do: (S, api) => { api.clue('names'); api.give('rubbing'); api.setQuest('norecord', 2); } },
+        { say: 'Take it. The pencil part\'s yours, I should think. I\'ll keep hold of the atlas. I might sit with it for a bit.' },
+      ] },
+      { label: 'Leave it for now.', leave: true },
+    ] },
+  ];
+  const askAtlas = { label: 'I need to see page thirty-one of the atlas.', if: asked31, leave: true, then: pageThirtyOne };
+  const askCorrections = { label: 'Who\'s E. Pettifer, in Corrections?', if: (S) => step(S, 'norecord') === 1 && !S.flags['clue:hook'] && !S.flags.askedCorr, then: [{ do: (S) => { S.flags.askedCorr = true; } },
+    { say: 'Corrections? We haven\'t got a Corrections. We\'ve never needed one!', made: true }, { say: 'But if it was a letter, it went out through the tube room. Down the stairs, at the end of the hall. They see everything that goes in and everything that comes out.' }] };
+  const REPLY = { record: '"There is a record. It was hidden, and this is it."', sorry: '"We are sorry."', ask: '"Please tell us about it."' };
+  const replyWith = (id) => ({ label: `Dear Mr Tibble. ${REPLY[id]}`, leave: true, then: [{ do: (S) => { S.flags.reply = id; } }, { say: { record: 'And you\'re putting the whole list in. All of it. That\'s going to need a bigger tube.', sorry: 'Just that? ... No. No, leave it. There isn\'t a loophole in it anywhere.', ask: 'Then he\'ll write back. And somebody will have to read it. I suppose that\'s me.' }[id] }] });
+  /** The College's own standing chit: once a day, and what you get depends on the desk. */
+  const perk = (gives, ok, ...then) => ({ label: `I've got a standing chit. (Once a day: ${gives})`, if: (S, api) => api.has('standing') && S.flags.chitUsed !== today(S) && ok(S), then: [{ do: (S) => { S.flags.chitUsed = today(S); } }, ...then] });
+  const hurt = (S) => S.health > 0, always = () => true;
+
+  const storyAsides = {
+    ottoline: [askAtlas, askCorrections, perk('a Determination Token', always, { who: '', say: 'She sends for "whatever\'s needed". A very small book flaps in and lands on your head. HOW TO GO ON, it\'s called. It\'s only got the one page.', made: true, fx: 'flaps' }, { do: (S, api) => api.token('You read it twice.') })],
+    perpetua: [
+      { label: 'Did this letter come through here?', if: (S, api) => step(S, 'norecord') === 1 && api.has('oskletters') && !S.flags['clue:minute'], then: [
+        { say: 'Oh, that\'s Mr Tibble\'s! He writes to us every spring. It\'s a lovely hand, and he always asks after my feet.', made: true },
+        { say: 'It\'s about the map, so I pop it in the tube for Corrections, and back comes his answer. Quick as you like! I\'ve never known Corrections take more than a minute.' },
+        { say: 'I couldn\'t tell you who they are, dear. It\'s only a tube. It goes round the back of Sorting. You\'d have to ask Crisp.' }, { do: (S, api) => api.clue('minute') } ] },
+      perk('80 copper', always, { say: 'Then this\'ll be yours, bless you. It\'s somebody\'s change. It\'s been going round and round the tubes since October, and I\'m sick of ducking.', made: true }, { do: (S, api) => api.earn(80) }),
+    ],
+    crisp: [
+      { label: 'Who\'s Corrections?', if: (S) => step(S, 'norecord') === 1 && !S.flags['clue:hook'], leave: true, then: [
+        { say: 'It isn\'t a who. It\'s a hook.', made: true },
+        { who: '', say: 'Crisp takes a candle round behind the wall of chits, where nobody\'s bothered to hang a lamp. There\'s one hook there on its own. The paper on it has gone the colour of tea.' },
+        { who: '', say: '"Let any who write to ask after a place that is not on the map be told, politely, that there is no record of it. E. Pettifer."', fx: 'page' },
+        { say: '"Politely." That\'s good. People forget to put that in.' },
+        { who: '', say: 'There\'s another behind it, in the same neat hand: "Let page thirty-one of the atlas be kept blank, for as long as it is paid for."' },
+        { say: 'She\'s been dead ninety years. It makes no difference to the hook. It does what it says.', src: 'Lore/The College of Mages.md#how-the-college-works' },
+        { say: 'You could look at page thirty-one. Ottoline can send for it. It\'ll be blank, though. It\'s been paid for.' },
+        { do: (S, api) => { api.clue('hook'); api.clue('page'); } } ] },
+      { label: 'There IS a record. Look.', if: (S, api) => step(S, 'norecord') === 2 && api.has('rubbing'), leave: true, then: [
+        { who: '', say: 'Crisp reads your rubbing twice, picks up the candle and goes round the back. You hear them stop.', made: true }, { say: 'It\'s come off.' },
+        { who: '', say: 'The old chit\'s lying on the floor, face down. The hook\'s still swinging.' },
+        { say: 'It says, tell them there\'s no record. And there is one, so it can\'t. Ninety years, that\'s been up. You\'ve killed it with a pencil.' },
+        { say: 'The other one\'s still going. Look at that. It said to keep the page blank, and it IS blank. There\'s not a drop of ink on it. She did exactly what she was paid to.' }, { who: '', say: 'You\'ve never seen Crisp smile before. You think it might be hurting.' },
+        { who: '', say: 'Something rattles down the tube marked CORRECTIONS and lands at your feet. "Dear Sirs," it says. "It\'s me again."', fx: 'tube' },
+        { say: 'Well, that won\'t answer itself. Not any more. Somebody\'s got to write to him. In person, with a pen. I don\'t know how. You do it.' },
+        { menu: [replyWith('record'), replyWith('sorry'), replyWith('ask')] },
+        { who: '', say: 'You feed it into the tube, and it goes up with a whoop.', fx: 'tube' },
+        { say: 'That leaves a hook with nothing on it. I don\'t like that. You\'d better have it.' },
+        { who: '', say: 'You think about it, and write, "Once a day, let the bearer have what they need." Crisp goes over it three times, looking for the catch.' }, { say: '"Need." Not "want". You\'re going to get a lot of soup.' },
+        { do: (S, api) => { api.give('standing'); api.setQuest('norecord', 3); } } ] },
+    ],
+    dot: [
+      { label: 'Did E. Pettifer ever borrow anything?', if: (S) => step(S, 'norecord') > 0 && S.flags['clue:hook'] && !S.flags['clue:heavier'], then: [
+        { who: '', say: 'Dot shuts her eyes. This time it takes a while.', made: true },
+        { say: 'Enid. That\'s long before me, dear. But whoever had this desk then told the next one, and she told the next one, and she told me. We hand them down.' },
+        { say: 'She only ever had the one book. It was the big atlas. She kept it for a whole winter, and then she carried it back herself, through the snow. And it was heavier than when it went out.' },
+        { say: 'Nobody\'s ever asked me about that. I\'ve been hoping somebody would.' }, { do: (S, api) => api.clue('heavier') } ] },
+    ],
+    ada: [
+      { label: 'Is there a figure in there that never changes?', if: (S) => S.quests.figures === 3 && step(S, 'norecord') > 0 && !S.flags['clue:paid'], then: [
+        { say: 'No, they all, every single one, that\'s the whole... oh. Oh! I\'ve only been looking at the ones that MOVE!', made: true },
+        { who: '', say: 'She goes down the columns with her nose almost on the paper. It takes four pages, and then she stops so suddenly that both moustaches quiver.' },
+        { say: '"For one page, kept blank. Twelve gold." First day of Feast Week, every year, in cash, by hand, "from a gentleman". Ninety years! It\'s never moved by a copper!' },
+        { say: 'Everything else in this book is, well, it\'s soup. And that\'s real. Who on earth pays twelve gold a year for NOTHING?' }, { do: (S, api) => { api.clue('paid'); api.token('You found the one line in the accounts that stays put.'); } } ] },
+    ],
+    oldelf: [
+      { label: 'Did you ever meet an Enid Pettifer?', if: (S) => S.flags['clue:hook'] && !S.flags.elfEnid, then: [{ do: (S) => { S.flags.elfEnid = true; } },
+        { say: 'Small, and inky. She came to me once and asked whether there was any other way of putting it. I told her that there was not.', made: true }, { who: '', say: 'The pen stops.' }, { say: 'She did go on looking at me. I shall have to decide what to do about that, when I reach the chapter.' } ] },
+    ],
+    martha: [perk('a packed lunch, and a level of Health', hurt, { say: 'It says "need", darling, and what you need is to sit down. There. Bread, cheese, a boiled egg, and don\'t you dare get up until it\'s gone.', made: true }, { do: (S, api) => api.heal(1) })],
+    hallow: [perk('a hot dinner, and two levels of Health', hurt, { who: '', say: 'She doesn\'t even finish reading it. She sits you down and puts a plate in front of you, and when that\'s empty she puts down another one.', made: true }, { do: (S, api) => api.heal(2) })],
+  };
 
   /** Halfway's shelf of things that nobody came back for. You can have one, and later on another. */
   const shelf = (S, api) => [{ menu: [
@@ -7502,6 +7654,8 @@ window.QT_WORLD = (() => {
       { do: (S, api) => { S.flags.florianTold = true; api.give('romance'); api.token('You told Florian the truth about the sleeper.'); } },
     ] }],
   };
+
+  for (const [id, more] of Object.entries(storyAsides)) asides[id] = [...more, ...(asides[id] || [])];
 
   const mends = { made: true, people: {
     alby: { label: 'That cup\'s lost its handle. I could mend it.', roll: 'Mend Alby\'s cup', done: [{ who: '', say: 'You draw the mending stitch across the break, and the handle clicks back onto the cup.', fx: 'shimmer' }, { say: 'Oh, look at that! I\'ve been drinking out of it sideways since spring. I never thought to ask anybody.', mood: 'pleased' }, { do: (S, api) => { if (S.health > 0) api.heal(1); } }, { who: '', say: 'Alby fills the mended cup and gives it to you, then has his out of a jug. It\'s very good tea.' }] },

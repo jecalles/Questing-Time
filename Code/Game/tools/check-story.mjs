@@ -37,6 +37,7 @@ function game(name, { race = 'human', rolls = 15, ...from } = {}) {
     }
     if (!W.story(S).question) no('has no question');
   }
+  let whoNow = null; // whose `asides` go in the menu, as engine.js does it
   async function run(steps, pick, depth = 0) {
     if (depth > 60) return no('goes round and round');
     for (const st of steps || []) {
@@ -47,7 +48,8 @@ function game(name, { race = 'human', rolls = 15, ...from } = {}) {
       if (st.check) { const c = st.check, r = { pass: rolls >= c.dc, total: rolls, dc: c.dc }; if (!c.label || (!c.hurt && c.planned === undefined)) no('has a check with a hole in it:', JSON.stringify(c)); await run(r.pass ? st.pass : st.fail, pick, depth + 1); continue; }
       if (st.look) { const n = S.flags['look:' + st.look.id] ??= st.look.tiers.filter((k) => k[0] <= rolls).length; said.push(...(n ? st.look.tiers.slice(0, n).map((k) => k[1]) : [st.look.none])); continue; }
       if (st.menu) for (let i = 0; ; i++) {
-        const open = st.menu.filter((o) => !o.if || o.if(S, api)), k = pick.findIndex((w) => open.some((o) => o.label.startsWith(w)));
+        const at = whoNow ? st.menu.findIndex((o) => o.then && o.then[0] && o.then[0].ask) : -1, all = at < 0 || !W.asides[whoNow] ? st.menu : [...st.menu.slice(0, at + 1), ...W.asides[whoNow], ...st.menu.slice(at + 1)];
+        const open = all.filter((o) => !o.if || o.if(S, api)), k = pick.findIndex((w) => open.some((o) => o.label.startsWith(w)));
         if (k < 0 && !open.some((o) => /^(Leave|Not)/.test(o.label))) { no('is stuck. Wanted:', pick.join(' / ') || 'nothing', '. Could have:', open.map((o) => o.label).join(' / ')); break; }
         const o = k < 0 ? open.find((q) => /^(Leave|Not)/.test(q.label)) : open.find((q) => q.label.startsWith(pick[k]));
         if (k >= 0) pick.splice(k, 1);
@@ -57,7 +59,7 @@ function game(name, { race = 'human', rolls = 15, ...from } = {}) {
     }
   }
   const at = (id) => { const n = W.npcs.find((p) => p.id === id); return n.talk; };
-  return { S, said, no, async talk(id, ...pick) { said.length = 0; await run([].concat(at(id)), pick); if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); }, async use(id, map, ...pick) { S.map = map; said.length = 0; await run(W.uses[id], pick); if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); },
+  return { S, said, no, async talk(id, ...pick) { said.length = 0; whoNow = id; await run([].concat(at(id)), pick); whoNow = null; if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); }, async use(id, map, ...pick) { S.map = map; said.length = 0; await run(W.uses[id], pick); if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); },
     async sign(map, k) { said.length = 0; const t = W.maps[map].signs[k]; await run(t.old ? W.inscription(t.old) : [], []); log(); },
     async ask(id, what) { const a = W.npcs.find((p) => p.id === id).about[what]; await run(a.steps || a.say, []); log(); },
     is(what, ok) { if (!ok) no('should have', what); }, heard(words) { if (!said.some((t) => t.includes(words))) no('never heard:', words, '\n    ' + said.join('\n    ')); }, next: (id) => { const q = W.quests[id]; return (q.log && q.log(S, api).next) || q.stages[S.quests[id]]; } };
@@ -120,6 +122,16 @@ await walk('Looking round before anybody has asked', { flags: { started: true, b
   await g.use('well', 'well'); g.heard('can\'t read'); g.is('no tin', !g.S.items.tin); await g.use('waypost', 'tunnels'); g.is('the story', g.S.quests.roaddown === 2); await g.talk('halfway', 'That signpost has', 'It\'s still there', 'A purse'); await g.talk('toft', 'Would you ask one'); await g.ask('wick', 'caves');
 });
 
+const after1 = { flags: { started: true, bridged: true, hailed: true, 'met:oldmunchkin': true, 'met:halfway': true, 'clue:told': true, 'clue:cloth': true, oldName: true, whoClimbs: 'up', gateOpen: true }, quests: { roaddown: 4, rope: 6 }, items: { stick: 1, map: 1, labels: 1 } };
+for (const [reply, rolls, words] of [['record', 15, '"There is a record'], ['sorry', 1, '"We are sorry'], ['ask', 15, '"Please tell us']]) await walk(`Chapter two, ${reply}`, { ...structuredClone(after1), rolls }, async (g) => {
+  const { S } = g;
+  g.is('been sent to Osk', /Osk/.test(W.story(S).next)); await g.talk('oldmunchkin', 'You said you\'d been'); g.is('three chapters open', S.quests.norecord === 1 && S.quests.seal === 1 && S.quests.gentleman === 1);
+  if (reply !== 'sorry') { await g.talk('ottoline', 'Who\'s E. Pettifer', 'Nothing today'); await g.talk('perpetua', 'Did this letter'); }
+  await g.talk('crisp', 'Who\'s Corrections'); g.is('been sent to Ottoline', /Ottoline/.test(g.next('norecord'))); await g.talk('dot', 'Did E. Pettifer'); await g.talk('oldelf', 'Did you ever meet');
+  await g.talk('ottoline', 'I need to see page', 'Read it out', 'Hold it up', 'Rub a pencil'); g.heard('PRESSED AS HARD'); g.is('the rubbing', S.items.rubbing);
+  await g.talk('crisp', 'There IS', `Dear Mr Tibble. ${words}`); g.is('a standing chit', S.items.standing); await g.talk('hallow', 'I\'ve got a standing'); await g.talk('hallow'); S.clock += 24; await g.talk('perpetua', 'I\'ve got a standing');
+  S.quests.figures = 3; await g.talk('ada', 'Is there a figure'); await g.talk('oldmunchkin', 'Did you get a letter'); g.is('finished', S.quests.norecord === 4); await g.talk('oldmunchkin');
+});
 for (const id of ['decimal', 'blink', 'later']) await blameWalk(id);
 await walk('The count, with every roll going wrong', { rolls: 1, flags: { started: true } }, async (g) => {
   await g.talk('deuce', 'I\'ll follow'); for (const k of ['decimal', 'blink', 'later']) await g.talk(k); await g.talk('deuce', 'Nobody on', 'They\'ve got honest', 'Put a rude', 'Leave Decimal', 'Wait with him', 'Show it'); g.is('finished', g.S.quests.count === 2);
