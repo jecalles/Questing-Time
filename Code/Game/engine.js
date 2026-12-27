@@ -268,8 +268,8 @@
     Object.assign(P, { x, y, px: x * TS, py: y * TS, dir, moving: false });
     S.map = mapId; S.x = x; S.y = y; S.dir = dir; S.been[mapId] = 1;
     goIn();
-    $('#place').textContent = cur.name;
-    $('#place-sub').textContent = cur.sub || '';
+    const title = W.titled(S, mapId, cur); $('#place').textContent = title.name;
+    $('#place-sub').textContent = title.sub || '';
     ink([...cur.place, ...built()]); drawMoonChip(); sketch();
     if (homes(cur).length && S.heard.late !== nightNo()) { S.heard.late = nightNo(); toast('It\'s late, and most people have gone home. If there\'s a light under a door, you can knock.'); }
     refreshHud(); announce();

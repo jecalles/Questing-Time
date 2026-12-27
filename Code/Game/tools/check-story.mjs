@@ -20,7 +20,7 @@ function game(name, { race = 'human', rolls = 15, ...from } = {}) {
   const S = { race, flags: { started: true }, quests: {}, items: { stick: 1 }, heard: {}, been: {}, known: {}, marks: {}, align: Object.fromEntries(Object.keys(W.factions).map((f) => [f, 2])), clock: 34, copper: 350, health: 2, tokens: 0, map: 'square', ...from };
   const said = [], no = (...a) => { bad++; console.log(`  ${name}: ${a.join(' ')}`); };
   const api = {
-    has: (id) => S.items[id] > 0, door: () => S.at, coin: (n) => `${n} copper`, carriedOut() {}, sees: () => S.race === 'drau', runeLit: () => false, night: () => S.clock % 24 >= 20, sketch() {}, settle() {}, untilDark() { S.clock = Math.floor(S.clock / 24) * 24 + 21; },
+    has: (id) => S.items[id] > 0, door: () => S.at, coin: (n) => `${n} copper`, cards: () => ({ spare: [], missing: [], have: [] }), carriedOut() {}, sees: () => S.race === 'drau', runeLit: () => false, night: () => S.clock % 24 >= 20, sketch() {}, settle() {}, untilDark() { S.clock = Math.floor(S.clock / 24) * 24 + 21; },
     give(id) { if (!W.items[id]) no('is given something that is not there:', id); S.items[id] = (S.items[id] || 0) + 1; }, take(id) { S.items[id] = Math.max(0, (S.items[id] || 0) - 1); },
     earn(n) { S.copper += n; }, pay() { return true; }, heal(n) { S.health = Math.max(0, S.health - n); }, token() { S.tokens += 1; }, shift() {}, overnight() { S.clock = (Math.floor(S.clock / 24) + 1) * 24 + 8; }, rest() { S.clock = (Math.floor(S.clock / 24) + 1) * 24 + 8; S.health = 0; }, hour: () => S.clock % 24, dawn: () => (Math.floor(S.clock / 24) + 1) * 24 + 6, standUp() {}, sketch() {}, notes() {}, song() {}, learned() {}, glow() {}, ride(map) { return api.travel(map); }, clue(id) { if (!W.clues[id]) no('finds a clue that is not in clues:', id); S.flags['clue:' + id] = true; },
     setQuest(id, n) { if (n < (S.quests[id] || 0)) no(id, 'went back from', S.quests[id], 'to', n); S.quests[id] = n; log(); }, reach(id, n) { if (S.quests[id] > 0 && S.quests[id] < n) { S.quests[id] = n; log(); } },
@@ -50,8 +50,8 @@ function game(name, { race = 'human', rolls = 15, ...from } = {}) {
       if (st.menu) for (let i = 0; ; i++) {
         const at = whoNow ? st.menu.findIndex((o) => o.then && o.then[0] && o.then[0].ask) : -1, all = at < 0 || !W.asides[whoNow] ? st.menu : [...st.menu.slice(0, at + 1), ...W.asides[whoNow], ...st.menu.slice(at + 1)];
         const open = all.filter((o) => !o.if || o.if(S, api)), k = pick.findIndex((w) => open.some((o) => o.label.startsWith(w)));
-        if (k < 0 && !open.some((o) => /^(Leave|Not)/.test(o.label))) { no('is stuck. Wanted:', pick.join(' / ') || 'nothing', '. Could have:', open.map((o) => o.label).join(' / ')); break; }
-        const o = k < 0 ? open.find((q) => /^(Leave|Not)/.test(q.label)) : open.find((q) => q.label.startsWith(pick[k]));
+        if (k < 0 && !open.some((o) => /^(Leave|Not|No\.|Sorry\.)/.test(o.label))) { no('is stuck. Wanted:', pick.join(' / ') || 'nothing', '. Could have:', open.map((o) => o.label).join(' / ')); break; }
+        const o = k < 0 ? open.find((q) => /^(Leave|Not|No\.|Sorry\.)/.test(q.label)) : open.find((q) => q.label.startsWith(pick[k]));
         if (k >= 0) pick.splice(k, 1);
         await run(o.then, pick, depth + 1);
         if (o.leave || i > 20) break;
@@ -196,6 +196,16 @@ for (const [id, q] of Object.entries(W.quests)) {
     const g = game(`${id}, stage ${n}`), S = g.S; S.quests[id] = n; if (on) S.flags = new Proxy(S.flags, { get: (o, k) => (k in o ? o[k] : k in choices ? choices[k] : /Day$|Cloud$/.test(String(k)) ? 0 : true) }); g.check(on);
   }
 }
+
+// What people say about what you've done: everybody has a mouth to say it with, nobody says it before it's true, and it's said once.
+for (const [id, list] of Object.entries(W.news)) {
+  const g = game(`${id}'s news`); if (!W.npcs.some((n) => n.id === id)) g.no('there is nobody called', id);
+  for (const [when, say] of list) { if (when(g.S)) g.no('says too soon:', say); if (typeof say === 'function' ? !say(g.S) : !say) g.no('has nothing to say'); }
+}
+for (const end of ['print', 'keep', 'press']) await walk(`Everybody, after ${end}`, structuredClone({ ...three, flags: { ...three.flags, storyEnd: end, foldIs: 'fold', thorpeIs: 'the', sealEnd: 'use', reply: 'record' }, quests: { roaddown: 4, norecord: 4, seal: 4, gentleman: 2, complete: 4 } }), async (g) => {
+  for (const id of Object.keys(W.news)) { const n = W.npcs.find((k) => k.id === id); if (n.when && !n.when(g.S)) continue; g.S.flags['met:' + id] = true; const say = W.news[id].find(([when]) => when(g.S)); await g.talk(id); if (say) g.heard(typeof say[1] === 'function' ? say[1](g.S) : say[1]); await g.talk(id); if (say && g.said.includes(say[1])) g.no(id, 'says it twice'); }
+  g.is('a last word', W.story(g.S).next);
+});
 
 console.log(`${walked} ways through the story and the jobs, ${bad} problem${bad === 1 ? '' : 's'}`);
 process.exit(bad ? 1 : 0);

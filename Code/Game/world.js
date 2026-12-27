@@ -1029,9 +1029,9 @@ window.QT_WORLD = (() => {
       '13,7': 'THE BATTERED DRUM. Formerly the Broken Drum. Formerly the Mended Drum.',
       '27,7': 'GENERAL STORE. A bit of everything.',
       '22,7': { say: 'STATION ROAD. Vegetables keep left.', mark: ['station'] },
-      '5,5': { say: 'HAMLET. North-west, a long day\'s walk. Well past the squirrel tree.', mark: ['hamlet', 'squirreltree'] },
+      '5,5': (S) => ({ say: S.flags.sealEnd === 'use' ? 'HAMLET, A TOWN. North-west, a long day\'s walk. Somebody\'s painted the A TOWN bit on by hand, and gone over it twice.' : 'HAMLET. North-west, a long day\'s walk. Well past the squirrel tree.', mark: ['hamlet', 'squirreltree'] }),
       '29,11': { say: 'THE FOREST ROAD. The last farm, most of a day\'s walk. The Sharp Forest, a great deal further.', mark: ['lastfarm', 'sharp'] },
-      '4,11': { say: 'BRIDGE STREET. The Castle. The College of Mages.', mark: ['castle', 'college'] },
+      '4,11': (S) => ({ say: S.flags.storyEnd === 'print' ? 'BRIDGE STREET. The Castle. The College of Mages. THE BRIGHTWATER. The paint\'s come off that last line, and nobody\'s put it back.' : 'BRIDGE STREET. The Castle. The College of Mages.', mark: ['castle', 'college'] }),
     },
     bumps: {
       redline: { say: 'The Red Line. It\'s only a road, laid in red brick, and anybody can walk along it, or straight over it.', mark: ['redline'] },
@@ -2053,7 +2053,7 @@ window.QT_WORLD = (() => {
 
   /** Somebody you can ask. `first` is said once, `again` after that. `extra` goes in the menu above "Leave". */
   const meet = (id, first, again, extra = []) => [
-    (S) => { const met = S.flags['met:' + id]; S.flags['met:' + id] = true; return met ? [].concat(again) : first; },
+    (S) => { const met = S.flags['met:' + id]; S.flags['met:' + id] = true; return !met ? first : newsFrom === id ? [] : [].concat(again); },
     { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, ...extra, { label: 'Leave.', leave: true }] },
   ];
 
@@ -2437,13 +2437,11 @@ window.QT_WORLD = (() => {
       shrug: 'You\'re asking a butcher. Have a sausage.',
       about: {
         feast: { src: 'Lore/Factions.md#feast-week', say: ['Feast Week? It\'s older than me. It\'s older than the bricks. If you had more than you needed, you opened your door, and in came anybody who was hungry.', 'They call it Bill\'s week round here, and I tell them to pack it in. It isn\'t mine. I\'ve just got the biggest oven.'] },
-        bill: { made: true, say: ['Me? What\'s to know? I\'m Bill! I like feeding people, and I don\'t like being told they\'re not hungry. And I\'ve got a very sharp knife. For the meat.'] },
         finnegan: { src: 'Lore/Factions.md#the-butcher', say: ['Finnegan. I owe that man a week\'s wages, you know. I\'d like him to come in and get them.', 'I\'d like that very much.'] },
         don: { src: 'Lore/Factions.md#the-butcher', say: ['Oh, he\'s a gentleman, the Don. If somebody needs provisions, he sends them round to see me. I don\'t ask him what it\'s all for, and he doesn\'t ask me what it costs. Lovely manners.'] },
         redline: { made: true, say: ['My gran called it Munchkinland till the day she died, and she\'d have clipped your ear for calling it anything else. I just call it home.'] },
         candy: { src: 'Lore/Factions.md#the-butcher', say: ['I wanted to be a confectioner, did you know that? These hands! You wouldn\'t think it, would you? But I had a way with sugar.', 'Still have. Anyway. I\'ve got this counter to wipe down.'] },
         maps: { src: 'Lore/Places/The Red Line.md', say: (S) => ({ college: ['Two young people from the College came in with your map and a measuring stick, and they measured my counter. Thin as string, the pair of them. I gave them a pie.', 'You should\'ve come to me before you gave them that map. I\'d rather you\'d asked.'], library: ['Your map\'s up in the library window, and I\'m on it! It says BILL, in letters, and there\'s a sausage! I\'ve been telling everybody who comes in. I\'m telling you, and you drew it!'], don: ['I hear there was a map of us, and now the Don\'s seen to it that there isn\'t. Well. That\'s one way to keep a place tidy.'], winnie: ['Winnie showed me your map. You\'ve drawn the whole third we gave up, and my gran\'s house is on there. I had to go and see to something in the back.'] }[S.flags.mapEnd] || ['Is that your map? Give it here, let me see. Oh. You\'ve not put anybody on it.', 'No, you leave it like that, love, if it\'s all the same to you. Mind the grease.']) },
-        families: { made: true, say: ['Family? I\'ve got my boy, and my sister, and everybody on this street, whether they like it or not.'] },
       } },
     { id: 'bambi', map: 'block', x: 19, y: 5, dir: 0, name: 'Bambi', faction: 'families',
       look: { size: 's', skin: '#f1c6a4', hair: '#d98a4a', top: '#f0d7e2', legs: '#8a5a6a', apron: true, cut: 'bun' },
@@ -2467,7 +2465,6 @@ window.QT_WORLD = (() => {
         feast: { made: true, say: ['Everything\'s given away, so nobody writes any of it down. My bookkeeper leaves town for the whole week. For her nerves, she says.'] },
         candy: { made: true, say: ['I don\'t do candy. I do bread.', 'They come in here from the candy shops and I watch their faces drop. Well, I still do bread.'] },
         depot: { src: 'Lore/Places/The Red Line Depot.md', say: ['Some of my flour comes through there, all official, with the paperwork. The rest turns up some other way, and it\'s gorgeous, and I\'ve never once asked.'] },
-        war: { src: 'Sessions/Session One.md', say: ['Men come round collecting and say it\'s for the war. I say, is it our war, then? And they show me where to sign.'] },
       } },
     { id: 'kathy', map: 'block', x: 26, y: 5, dir: 0, name: 'Kathy', faction: 'families',
       look: { size: 's', skin: '#d99e78', hair: '#3a2a3c', top: '#6f8f7a', legs: '#46574c', cut: 'long' },
@@ -2484,7 +2481,6 @@ window.QT_WORLD = (() => {
         feast: { made: true, say: ['There\'s a candle in every window, and that\'s my bit. You have a look down the street tonight, when they\'re all lit.'] },
         ellis: { made: true, say: (S) => (S.quests.specs >= 3 ? ['I went back to complain that my new spectacles pinch, and he shook my hand!'] : ['He says my candles are too bright. I say it\'s his own fault for selling spectacles in a basement.']) },
         well: { src: 'Player Materials/Player Primer.md', say: ['I leave a candle down there now and then. The feyfolk like it. And it\'s the one place round here where nobody\'s trying to sell you anything, me included.'] },
-        families: { made: true, say: ['I sell to all five of them. I\'ve had big lads come in here to frighten me, and it can\'t be done, not while you\'re choosing a candlestick.'] },
         sky: { made: true, say: ['The night it went white, you could see every door on this street, and not one candle lit. You don\'t forget a night like that, in my trade.'] },
       } },
     { id: 'decimal', map: 'block', x: 36, y: 7, dir: 2, name: 'Decimal', faction: 'families',
@@ -2549,7 +2545,6 @@ window.QT_WORLD = (() => {
       about: {
         ruby: { src: 'Lore/Factions.md#the-corner-crew', say: ['Nobody sees her. I hand the bag in at her door and there\'s a pencil going, inside, sums, always sums. That\'s as close as I get.'] },
         count: { made: true, say: ['Weighs the same when I drop it off as when I pick it up. I\'ve carried it every night for a year. I\'d feel it. One coin, I\'d feel it.'] },
-        bills: { made: true, say: ['Bill\'s? Four minutes from here. Three if there\'s pies.'] },
       } },
     { id: 'minnie', map: 'well', x: 27, y: 9, dir: 0, name: 'Minnie Crotchet', faction: 'families', made: true,
       look: { size: 's', skin: '#e8b896', hair: '#d8d4dc', top: '#7a4a6a', legs: '#4a3a52', cut: 'bun' },
@@ -2645,7 +2640,6 @@ window.QT_WORLD = (() => {
         candy: { src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom', say: ['There\'s bad pills going round. Sour, then sweet. They\'re not from my kids. My kids sell taffy, and you know what\'s in taffy? Taffy.'] },
         pills: { src: 'Mechanics/Items and Equipment.md#sour-patch-mushroom', say: (S) => (S.quests.pills >= 5 ? ['One turned up Tuesday, by the bakery. Four of my kids sat on it till I got there. On the pill. Not on... not on a person.'] : ['They\'re not ours. They never were. They turn up already pressed, and nobody\'s seen... nobody ever sees who brings them.']) },
         candywood: { made: true, say: ['The candy forest? I\'d like to see that. Trees\'d be about my height.'] },
-        depot: { src: 'Lore/Places/The Red Line Depot.md', say: ['There\'s a ten-foot fence round the depot. If I stand on something, I can see over. It\'s mostly rust in there.'] },
       } },
     { id: 'pim', map: 'well', x: 15, y: 13, dir: 2, when: (S) => S.quests.pills >= 1, name: 'Pim', faction: 'families',
       look: { size: 's', skin: '#8a5a3c', hair: '#2a1c24', top: '#e0a030', legs: '#4a4152', cut: 'tuft' },
@@ -2929,9 +2923,7 @@ window.QT_WORLD = (() => {
         families: { src: 'Lore/Factions.md#the-don', say: ['When the families quarrel, they come and sit at my table. Nonna feeds them, everybody shouts a little, and nobody has to go and do anything they\'d be sorry for.'] },
         finnegan: { src: 'NPC Sheets/Don Aldo Zuccaro.md', say: ['Finnegan? I\'m waiting for him. Munge thinks it\'s his fault we lost him, the poor boy, and he isn\'t sleeping. I\'ll be taking that up with Finnegan.'] },
         party: { src: 'NPC Sheets/Don Aldo Zuccaro.md', say: ['They\'re friends of the family. My boy Munge was hurt, badly hurt, and one of them put him back together. They can eat here any night they like.'] },
-        bramblebeard: { src: 'Sessions/Session One.md', say: ['Bramblebeard\'s a pirate. I don\'t say it to be unkind. He\'s painted it on the side of the train.'] },
         millbank: { src: 'Lore/Factions.md#the-millbanks', say: ['Mrs Millbank keeps her word. She also writes down yours, and reads it back to you. A fine woman. I\'m very careful what I say to her.'] },
-        college: { src: 'NPC Sheets/Don Aldo Zuccaro.md', say: ['I\'ve never set foot in the College. I write to them, they write to me, and it\'s all very polite. Not one of them has ever asked me to dinner.'] },
         maps: { made: true, say: ['The best map of this street is in a drawer in this room. There\'s nothing on it but names. I know all their mothers.'] },
       } },
     { id: 'errata', map: 'library', x: 9, y: 2, dir: 0, name: 'Errata', faction: 'families',
@@ -2970,7 +2962,6 @@ window.QT_WORLD = (() => {
         chits: { made: true, say: (S) => ((chitSettled(S) && { people: ['A College student turned up! A chit had told them to come and ask somebody who lives here. To ask! Us!', 'We thought it was a raid, of course. They stayed for soup.'], sedge: ['Somebody at the College answers letters about the Red Line now. Got two things wrong, and then wrote back to ask us which two. Which two! I\'ve been showing everybody that letter.'], book: ['Anyone can read the College\'s book about the Red Line now, so anyone can argue with it. I\'ve already filled up the margins.'] }[S.flags.chitTo]) || ['A chit\'s a bit of paper, and what\'s written on it comes true. Well, I make bits of paper. I don\'t think about it. No, I do, most nights.']) },
         library: { src: 'Lore/Places/The Red Line.md', say: ['We lend books. All right, and we do a bit of organising, hardly any. Last month we got a whole staircase of neighbours to agree about a light bulb. All of them!'] },
         redline: { made: true, say: ['People say the red bricks are a road, so they walk along them. Well, you can walk across a road too, can\'t you? Straight across! People forget that.'] },
-        families: { made: true, say: ['We lend to all five families, no favourites! The Butchers are very overdue.'] },
         millbank: { src: 'Lore/Factions.md#the-millbanks', say: ['Winnie comes in, the young one. Reads standing up, like somebody\'s about to call her home. She\'s been through everything we\'ve got on her grandmother.'] },
         maps: { made: true, say: ['A map is a list of who counts.'] },
         war: { src: 'Sessions/Session One.md', say: ['There\'s a shelf for it. It\'s a good shelf, I dust it. Nobody\'s brought me anything to put on it yet.'] },
@@ -3012,7 +3003,6 @@ window.QT_WORLD = (() => {
       about: {
         ceding: { src: 'Lore/Factions.md#the-millbanks', say: ['We gave away a third of the Red Line, with people still living on it. Some of them were us.', 'They say it kept the peace. I\'ve asked them whose.'] },
         millbank: { made: true, say: ['We\'ve got stamped deeds for our land. Ours is the only house in the Red Line that\'s where the Castle thinks it is.'] },
-        library: { made: true, say: ['I go because they argue. Out loud! Here, if you disagree with somebody it all goes quiet, and then there\'s lunch.'] },
         redline: { src: 'Lore/Factions.md#the-millbanks', say: ['They named us the Red Line, after the wall. Imagine doing that to a whole country. You\'d be from Fence.'] },
         ruby: { made: true, say: ['I want to meet her. I\'m told it would \'attract attention\'. Good!'] },
       } },
@@ -3026,7 +3016,6 @@ window.QT_WORLD = (() => {
         chits: { src: 'Mechanics/Items and Equipment.md#ways-and-means-chits', say: ['The family has always found chits most useful. So many of them arrive with our name already filled in.', 'One simply stays on good terms with the people who write them. One sends a card.'] },
         ceding: { src: 'Lore/Factions.md#the-millbanks', say: ['That was all a very long time ago. It was a very long table, too. One could hardly see who was at the other end.', 'Somebody at that table had to be the one to say yes. I hope you never have to be good at it.'] },
         millbank: { src: 'Lore/Factions.md#the-millbanks', say: ['There have always been Millbanks. One tries to go on being one.'] },
-        families: { made: true, say: ['There are some gentlemen in business nearby. They raise their hats to one, and one asks after their mothers. It works very well.'] },
         maps: { made: true, say: ['On the whole, one has found it rather peaceful to be left off them.'] },
       } },
 
@@ -3097,7 +3086,6 @@ window.QT_WORLD = (() => {
         college: { src: 'Lore/Places/The Red Line Depot.md', say: ['People think the College runs this place. They\'re a contractor! I\'ve got that in writing, and I\'ve got the writing in a frame.'] },
         bramblebeard: { src: 'Lore/Factions.md#the-bootleggers', say: ['He cuts the cars off the back of my trains, and then he comes and has a drink with my lads. And they like him! I like him. He asks after my knees.'] },
         party: { src: 'Sessions/Session Three.md', say: ['Some lot had a shoot-out in my yard one night. I never found out who. I know how many holes they left, because I\'m the one going round with the filler.'] },
-        trains: { made: true, say: ['Everybody says a train flies. Does it heck. It\'s two stones having an argument, and you\'re sat on one of them. Get down here and look, you can see them at it!'] },
       } },
     { id: 'dagny', map: 'depot', x: 21, y: 11, dir: 0, name: 'Dagny Coalbright', faction: 'mechanics',
       look: { size: 'd', skin: '#c08a62', hair: '#c86a3a', top: '#4a5a6a', legs: '#3b3a48', cut: 'bun' },
@@ -3161,7 +3149,6 @@ window.QT_WORLD = (() => {
       shrug: 'Couldn\'t tell you. Pass us that spanner.',
       about: {
         crates: { made: true, say: ['Whoever put that staircase up knew nothing about building, and was strong as you like. I\'ve had a good kick at it. Soundest thing in the yard.'] },
-        trains: { made: true, say: ['Shush a sec. Hear that hum? That\'s a happy car. Now listen to that one. That one\'s not happy. Don\'t stand near that one.'] },
         bartholomew: { src: 'NPC Sheets/Bartholomew Groundshaker.md', say: ['He used to talk to the sigils. Good morning, how are we, all that. We laughed at him. They\'ve not been right since he went, so I say good morning to them now. Shift your elbow.'] },
         bramblebeard: { made: true, say: ['Don\'t drink with him. If you\'re going to drink with him, have a big dinner first, and count your teeth before you start.'] },
       } },
@@ -3272,7 +3259,6 @@ window.QT_WORLD = (() => {
         bridge: { src: 'Sessions/Session Six.md', say: ['I heard it go. Great big bang. I thought, that\'s the College again, and I went on with my tea.', 'Sixty years I\'ve fished this bank. Now I cast out and I catch bridge.'] },
         maps: { made: true, say: (S) => (S.flags.oldName ? ['It says Brightwater on yours now. I\'d call that finished.'] : ['Does it say Brightwater on it? No? Then they\'ve not finished it.']) },
         bill: { src: 'Lore/Factions.md#the-butcher', say: ['Free meat on feast days, that\'s Bill. Never seems to remember you owe him for it.', 'You don\'t forget. That\'s how it works.'], learn: ['families'] },
-        families: { src: 'Player Materials/Player Primer.md#names-everyone-knows', say: ['There\'s five of them. And I\'d not say even that much anywhere near the Castle.'] },
         candy: { src: 'Lore/Places/The Red Line.md', say: ['Once a year, we had it, at harvest. You\'d make it last.', 'Now look at it, lying about all over the street. Go on, you tell me that\'s a treat.'] },
       } },
     { id: 'student', map: 'square', x: 19, y: 9, dir: 0, name: 'College student', faction: 'college',
@@ -3287,11 +3273,8 @@ window.QT_WORLD = (() => {
         chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['So a chit\'s a slip of paper, you write what you want, and it gets brought to you. Exactly what you wrote, though, so, um, word it properly. Please.', 'Never sign one you haven\'t read. And if it\'s a long one, read it, and then still don\'t sign it.'] },
         trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['Right, so, runes under the car, runes on the track, and they repel each other. Then a little push of evocation. Not a big push! And off it goes.', 'And they don\'t float! They\'re falling, the whole time, and the track just keeps stopping them.'] },
         college: { src: 'Lore/The College of Mages.md', say: ['Six schools, a spire each, and one quad in the middle that we all share. Oh, and the library, you don\'t browse, nobody browses. You write a chit and they bring you the book.', 'It works the other way too. If your book\'s overdue, they send somebody to find you.'] },
-        castle: { src: 'Lore/Places/The Castle.md', say: ['That\'s next door to us. They\'ve got the crown. We\'ve got the stairs, though. So many stairs.'] },
         sky: { src: 'Sessions/Session Five.md', say: ['There was a party in the quad. Then a flash, a huge one, everything went white. And then there was a dome, over the whole city. Just, there.', 'They told us it was a College matter. I\'m in the College! I live there! And that\'s all anybody would say.'] },
-        moon: { src: 'Sessions/Session Ten.md', say: ['I was looking right at her, and she just went full. All at once. You can\'t revise for that.'] },
         maps: { src: 'Lore/Places/The Red Line.md', say: ['That\'s by our own mapmakers. \'Complete and correct\', they call it.', 'They\'ve put \'of no interest\' on that corner, the whole Red Line. I mean, I\'ve never been either, so...'], mark: ['redline'] },
-        bridge: { src: 'Sessions/Session Six.md', say: ['It came down the same night as the road. Now I have to go right round past the Tanners to get to lectures, and I was always late anyway.'] },
       } },
     { id: 'farmer', map: 'square', x: 28, y: 11, dir: 2, name: 'Homesteader', faction: 'homesteaders',
       look: { size: 'm', skin: '#d9a273', hair: '#6b4423', top: '#7c9a3d', legs: '#5a4630', hat: 'straw' },
@@ -3302,10 +3285,6 @@ window.QT_WORLD = (() => {
       shrug: 'I don\'t know. I grow squash.',
       about: {
         trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['They all go out from the City, like the spokes on a wheel. There\'s not one goes from a village to the next village.', 'I asked a railway official once, was it an accident, them all going that way? He wrote my name down.'] },
-        seaside: { src: 'Sessions/Session Five.md', say: ['There\'s a beach there, at Seaside. My sister\'s got a picture of it. That\'s the nearest any of us has been.'] },
-        stops: { made: true, say: ['It\'s not got a name, my village. It\'s just Second Stop, South-west. Folk ask where I\'m from and I say \'south-west\', and they\'re off before I\'ve got to \'second\'.'] },
-        station: { made: true, mark: ['seaside'], say: ['North end of town. Every squash you\'ve ever seen in this City came in through there. Some of them were mine!', 'There\'s a line to Seaside goes from there, too. I\'ve never been on it.'] },
-        hamlet: { src: 'Lore/Places/Hamlet.md', say: ['That\'s the only one of our villages the City ever bothered to name. And it\'s not even a township now.'], learn: ['township'] },
         township: { src: 'Lore/Places/Hamlet.md', say: ['Hamlet was one, till they dissolved it. That\'s not twenty years back. And nobody came out to tell them. They got a letter.'] },
         war: { src: 'Sessions/Session One.md', say: ['Takes a third of our squash, the war. I\'ve never seen it.', 'I\'ve seen the forms.'] },
         geese: { made: true, say: (S) => (S.quests.goose >= 5 ? ['Hang on. The goose. That was you? A man told me all about it, and he\'d heard it on the squash train! Here, have a squash.'] : ['Geese I don\'t mind. The ones at the lake, though? I wouldn\'t call them geese. I\'d call them weather.']), mark: ['lake'] },
@@ -3319,12 +3298,9 @@ window.QT_WORLD = (() => {
       ], { say: 'Still no Bartholomew. No word, nowt.' }),
       shrug: 'No use asking me that. I\'m just the lifting.',
       about: {
-        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['Runes under the car, runes on the track, and they can\'t stand each other. So up she goes and up she stays. That\'s trains, that is.', 'The College of Mages does the magic, the repelling and that. But it\'s dwarves build the cars.'] },
         bartholomew: { src: "Player Materials/People You've Met.md#bartholomew-groundshaker", say: ['Best on the line at sigils, Bartholomew. He\'d teach anybody who asked, that\'s how he is. We told him, you want to be careful who you\'re showing. We did tell him.'] },
         depot: { src: 'Lore/Places/The Red Line Depot.md', say: ['Far edge of the Red Line. Half of it\'s rust. There\'s a ten-foot fence, and I\'d not climb it if I were you. It rattles that loud they\'d hear you down at the river.', 'Phineas Smithson\'s the foreman. Go easy on him. He\'s not had much of a year.'] },
         bridge: { made: true, say: ['That gap in the bridge is fifteen foot, I\'m told. We\'ve cargo cars longer than that, down the depot.', 'I\'m not saying owt. I\'m telling you how long a car is. Nice bit of sky, that.'] },
-        station: { made: true, say: ['Train Station\'s the College\'s. All polish, that one. The depot\'s ours. You can tell by the holes.'] },
-        college: { src: 'Lore/Places/The Red Line Depot.md', say: ['The College? They\'re contractors. We hire them in for the magic. Mind, ask them and they\'ll tell you we work for them.'] },
       } },
     // They are here day and night: they light the lamps, wait, and put them out again.
     { id: 'posy', map: 'square', x: 11, y: 10, dir: 1, name: 'Posy', faction: 'merchants', made: true,
@@ -3337,8 +3313,6 @@ window.QT_WORLD = (() => {
       about: {
         piano: { made: true, say: (S) => (S.flags.pianoDone ? ['You brought it right through the middle of our game! My kick bounced off the piano, and it was the best one I\'ve ever done, and Bess says it doesn\'t count!'] : ['If it\'s going to the College it\'s got to come through this square. It\'ll have to go round us, though. We\'re in the middle of a game.']) },
         college: { made: true, say: ['There\'s two students there who do bean bag as well! They say they got twenty-one. Twenty-one! I don\'t know, though. You can hear them yelling from here any time they get past ten.'] },
-        board: { made: true, say: ['The lamps are that bright you can read the Board at night! That was meant to be the good bit. Only now people do. They just stand there, all night long, reading it.'] },
-        redline: { made: true, say: ['We only do this side of the red brick. I asked Bess how come, and she said that\'s as far as she\'s carrying the ladder.'] },
       } },
     { id: 'bess', map: 'square', x: 13, y: 10, dir: 2, name: 'Bess', faction: 'merchants', made: true,
       look: { size: 'm', skin: '#e6b694', hair: '#c9c4bc', top: '#4f7a78', legs: '#4a4038', apron: true },
@@ -3349,8 +3323,6 @@ window.QT_WORLD = (() => {
       shrug: 'Nobody\'s said a word to me about it, love.',
       about: {
         bridge: { made: true, say: (S) => (S.flags.bridged ? ['There\'s a train car sitting in the gap now, so you can walk right over the river again. I\'ve been across twice. I didn\'t need anything, I just wanted to see.'] : ['The middle\'s gone out of it, so hardly anybody comes along Bridge Street now. Mind you, we\'ve never had so much room for the bean bag.']) },
-        drum: { made: true, say: ['They come out of the Drum of a night, stop under my lamps and count what they\'ve got left. Then it\'s a long face and off home, poor loves.'] },
-        hamlet: { made: true, say: ['The mist glows all by itself there, so they\'ve no call for a lamplighter. I wouldn\'t live there. Not if they gave me the house.'] },
       } },
     { id: 'cornerkid', map: 'square', x: 12, y: 22, dir: 2, name: 'Corner kid', faction: 'families',
       look: { size: 's', skin: '#e8b48a', hair: '#2a1c24', top: '#ff7ab8', legs: '#2f3640', hat: 'cap', hatCol: '#ffd166' },
@@ -3369,10 +3341,7 @@ window.QT_WORLD = (() => {
       about: {
         piano: { made: true, say: ['Miss Crotchet taught me a whole song, only my hands were too sticky for her piano, so we did it on a table. I can play it on any table. You got a table?'] },
         candy: { src: 'Lore/Places/The Red Line.md', say: ['That\'s what you can smell. It\'s sugar, it gets spilled and goes off in the road. You get used to it.', 'Hang on, are you selling it? If you\'re selling it, don\'t tell me. I don\'t want to know.'] },
-        redline: { src: 'Lore/Factions.md#the-corner-crew', say: ['This corner\'s mine. The next one\'s somebody else\'s. You\'ve got to know which brick it changes at.'] },
         maps: { src: 'Lore/Places/The Red Line.md', say: ['You got a map? Let\'s see. Ha! It\'s blank round here!', 'That\'s where I live. That bit there, with nothing on it.'] },
-        families: { made: true, say: ['My family? I\'ve got a mum. That\'s all you\'re getting.'] },
-        bill: { src: 'Lore/Factions.md#the-butcher', say: ['Bill does the best candy there is. Everyone says so, and they\'re not even just being nice.'] },
         don: { src: 'Lore/Factions.md#the-don', say: ['Never met him. I don\'t want to be somebody who\'s met him.'] },
         depot: { src: 'Sessions/Session Three.md', say: ['There was a shooting. I wasn\'t there. Nobody was there, if anyone asks. It was dead loud, though, for nobody.'] },
       } },
@@ -3417,8 +3386,6 @@ window.QT_WORLD = (() => {
         party: { src: 'Sessions/Session Zero.md', say: ['Finnegan\'s four? They met in here. One of them turned up early and sat a day and a half waiting for the rest.', 'They don\'t get in much these days. I hear about them, though. Something gets broken, and I think, ah, they\'re well, then.'] },
         floor: { src: 'Sessions/Session Zero.md', say: (S) => (S.quests.floor >= 4 ? ['I\'ve had a letter from Matthew Barley, up at the Hamlet tavern. "Floor." That\'s all of it. I\'ve never known him so happy.'] : ['Matthew Barley\'s, you mean, at the tavern in Hamlet. I wrote to say how sorry I was, and gave him the name of a carpenter.']), mark: ['hamlet'] },
         war: { src: 'Sessions/Session One.md', say: ['Oh, everybody knows there\'s a war on. Ask them who it\'s against, though.', 'Go on, try it. I asked this whole room once, on a full night, and nobody knew.'] },
-        redline: { src: 'Lore/Places/The Red Line.md', say: ['They\'ve a tavern of their own down on the Red Line. I don\'t say go, and I don\'t say don\'t. What were you drinking?'] },
-        college: { made: true, say: ['Bar the odd student, they never come in. They\'ll do the City a good turn or a bad one, and not one of them shows his face after.'] },
         sky: { src: 'Sessions/Session Five.md', say: ['Middle of the night, it got light enough to read by. Then a white mist went up, and came down over the whole city like a lid.', 'Best night\'s takings I\'ve had. Nobody wanted to be the first one out of the door, so I kept pouring.'] },
       } },
     { id: 'mender', map: 'drum', x: 11, y: 7, dir: 3, name: 'Restoration student', faction: 'college',
@@ -3435,9 +3402,6 @@ window.QT_WORLD = (() => {
       ]),
       shrug: 'That\'s not my school, sorry. Try one of the others at the College. We\'re mostly bodies.',
       about: {
-        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['Restoration\'s the body. Minor injuries downstairs, surgery upstairs. You can hear the saw from the queue.', 'We don\'t cover karma. Boils, yes. Boils, any time. But not karma.'] },
-        sky: { made: true, say: ['That night? Queue right out of Restoration. Sunburn, mostly. Skin coming off in sheets. At midnight.'] },
-        candy: { made: true, say: ['If they\'ve had too much, they come to us. What comes up is such a lovely pink. We\'re told not to ask which street sold it.'] },
         geese: { made: true, say: ['Pecked or bitten? If it\'s bitten, wash it, then bring it in. It\'s only urgent if there\'s fingers gone. Can you count them for me? All ten? Oh. No, that\'s good, that\'s good.'] },
       } },
     { id: 'florian', map: 'drum', x: 9, y: 5, dir: 0, name: 'Florian Moue', faction: 'merchants',
@@ -3459,10 +3423,7 @@ window.QT_WORLD = (() => {
       shrug: 'I just drink here.',
       about: {
         families: { src: 'Player Materials/Player Primer.md#names-everyone-knows', say: ['Five. Five families. Everybody knows it, only you don\'t say it when there might be somebody from the City listening...', 'Are you a City official?'] },
-        don: { src: 'NPC Sheets/Don Aldo Zuccaro.md', say: ['White suit. Has a cat. And if he calls you his friend... you don\'t want that. You\'ll owe him something, and he\'ll remember what.'] },
-        bill: { src: 'Lore/Factions.md#the-butcher', say: ['They love Bill, on the Red Line. Riot for him, they would. He\'d say don\'t, and send round a pie.'] },
         war: { made: true, say: ['It\'s going very well. It must be. Look how many years we\'ve had of it.'] },
-        party: { made: true, say: ['They sat just there, the four of them. And one of them was... big. You know, big. Nobody asked me to shift my stool. I shifted it.'] },
       } },
 
     // -------------------------------------------------- the store
@@ -3486,11 +3447,9 @@ window.QT_WORLD = (() => {
       about: {
         squirrel: { made: true, say: ['What a beautiful squirrel! And I only mention it, but there were eleven walnuts on this counter before you came in.'] },
         maps: { made: true, say: ['My best seller! Every place there is, and all of it correct! It says so right there on the cover!', 'If it\'s not on the map, it\'s not there!'] },
-        store: { src: 'Lore/Places/The General Store.md', say: ['A bit of everything, that\'s us! Everything that\'s out on the shelves, I mean.'] },
         ellis: { made: true, say: ['Ours are all sunglasses! You\'ll look magnificent and you won\'t see a thing! If it\'s your eyes, you want Ellis, at the bottom of the square.'] },
         candy: { made: true, say: ['Boiled sweets! Sugar, boiled! You eat one, and then you\'ve eaten a sweet, and that\'s all that happens!', 'There\'s a picture card in every packet, twelve to the set! Ask Minnow there. Can\'t run to ten copper a packet, bless them, so they stop in here all day telling everybody else which cards they\'re short of!'] },
         party: { made: true, say: ['Oh, I love an adventurer! They buy all that rope, and they never once come back for their change!'] },
-        college: { made: true, say: ['Lovely people, the College! They pay in little slips of paper. I keep every slip in its own drawer. I didn\'t use to, but I do now!'] },
       } },
 
     { id: 'minnow', map: 'store', x: 8, y: 5, dir: 2, still: true, name: 'Minnow', faction: 'merchants', made: true,
@@ -3526,10 +3485,7 @@ window.QT_WORLD = (() => {
       ],
       shrug: 'Is it on a card? I only know it if it\'s on a card.',
       about: {
-        store: { made: true, say: ['I\'m allowed to stay all day as long as I don\'t lean on anything. I go home when they come round to light the lamps.'] },
         candy: { made: true, say: ['I don\'t like them. I give them to my gran. She doesn\'t like them either, but she hasn\'t said, she just keeps them in a jar. There\'s thirty-one.'] },
-        trains: { made: true, say: ['I\'ve never been on one. I know what you can see out of the window, though, because it\'s on the cards. I know nine of them, and there\'s twelve.'] },
-        maps: { made: true, say: ['Is there a card with a map on? No. There isn\'t. So why are you showing me a map?'] },
       } },
 
     // ------------------------------------------------- the spectacles shop
@@ -3581,14 +3537,11 @@ window.QT_WORLD = (() => {
       about: {
         lenses: { made: true, say: ['I ground every one of those. Then they went off to the College to have the runes put on, and I\'m told it was the sun that finished the job. The sun! If I\'d known that was coming through, I\'d have given them another polish.'] },
         snarfa: { src: 'NPC Sheets/Snarfa.md', say: ['I taught him to blow glass. He made me that bowl in his first week, and it leans. So I built it a shelf that leans the other way.'] },
-        ellis: { src: 'Lore/Places/Ellis\'s Shop.md', say: ['I\'m at the south end of town, right by the red bricks. People ask me which side I\'m on. I tell them I\'m on the ground floor.'] },
-        college: { src: 'NPC Sheets/Snarfa.md', say: ['I taught one of theirs to blow glass once. Snarfa. It\'s all in the breath, glass, and I never had a pupil so good at breathing out.'] },
         party: { src: 'Sessions/Side Session - Alistrassa\'s Lenses.md', say: ['There\'s four of them. One came in about lenses for the College, and she\'d brought a drawing of what she wanted. I\'d walk a long way for a customer who brings a drawing.'] },
         maps: { made: true, say: ['Every year they print the names a bit smaller. I sent the mapmakers a card to say thank you.'] },
         candy: { made: true, say: ['It gets on the glass. I clean everybody\'s spectacles round here, so I know what they\'ve been eating, and I know which hand. I don\'t say anything.'] },
         sky: { made: true, say: ['When it went white I happened to be looking through smoked glass. My eyes are fine. I\'d recommend it.', 'I sold nine smoked pairs the day after. It\'s a bit late, the day after.'] },
         redline: { made: true, say: ['They come in from there with their collars up round their ears, and they look about as if they\'d wanted the shop next door.', 'They don\'t mind who sees them with a knife. They\'d die if you saw them squint.'] },
-        trains: { made: true, say: ['Have you tried reading the timetable? Look at the size of that print. Wonderful people. I hope they never change a letter of it.'] },
       } },
 
     // --------------------------------------------------- the road
@@ -3613,7 +3566,6 @@ window.QT_WORLD = (() => {
         squirrel: { made: true, say: ['You\'ve got a squirrel. Did you get it at the squirrel tree? Yeah. That\'s where you\'d get one. What else have you got?'] },
         squirreltree: { made: true, say: ['It\'s a tree with squirrels in it. People come all the way out from the City and ask me that, and I tell them, and then they go home again.'] },
         hamlet: { src: 'Sessions/Session Zero.md', say: ['Just stay on the road. When the air goes shiny, that\'s Hamlet. That\'s the mist.'], learn: ['mist'] },
-        trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['There\'s one goes by over the far field. It never stops. I give it a wave. It\'s all squash on board, so nobody waves back, but I give it a wave.'] },
         party: { src: 'Sessions/Session Eleven.md', say: ['No, and I\'d remember. Two horses, a wizard and somebody enormous? I\'d be telling everyone. They\'ll have gone by the Forest road, other side of the City. You don\'t have to go right now.'], mark: ['lastfarm'] },
       } },
 
@@ -3681,8 +3633,6 @@ window.QT_WORLD = (() => {
         petition: { made: true, say: (S) => (S.quests.petition >= 5 ? ['That petition was never really for the Council. I see that now. It was so I could find out who\'d sign it.'] : ['The paw print is the cat\'s. The cat was in the room, so the cat signed. I won\'t have anybody saying they were left out.']) },
         deadpost: { made: true, say: (S) => (S.flags.elderLetter ? ['The week they dissolved us, I wrote to the village on the North Line, and they wrote to me. Neither letter was delivered. They lay side by side in a cupboard for twenty years. We could have been friends.'] : ['I wrote to both the other villages, once. You hand your letter in at the store, and the store sends it to the City. What the City does with it after that, I couldn\'t tell you.']) },
         township: { src: 'Lore/Places/Hamlet.md', say: ['We had a seal, you know. An official one, and a man whose whole job was looking after it. Then the Council wrote and told us to send it back.', 'I\'ve still got the box it came in.'] },
-        hamlet: { src: 'Lore/Places/Hamlet.md', say: ['We\'ve got a store, a tavern, and each other. You can see all of Hamlet from here.'] },
-        mist: { src: 'Sessions/Session Zero.md', say: ['It\'s been shiny for a while now. My knees are no worse for it.'] },
         party: { src: 'Sessions/Session Zero.md', say: (S) => (S.quests.floor >= 4 ? ['They were here for one evening, and it took us a good deal longer than that to clear up. You\'re the first person who\'s ever come back and dealt with any of it.'] : ['They were here for one evening. It took us a good deal longer than that to clear up after them.']) },
         trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['We haven\'t got a station. We were going to have one, when we were a township. That went when everything else went.'] },
         war: { made: true, say: ['They came and took our names for the army. Then we had a letter to say they\'d got enough people. I\'ve kept it, with the others.'] },
@@ -3695,7 +3645,6 @@ window.QT_WORLD = (() => {
       shrug: 'Ooh, I don\'t know. I\'d have to ask the squash.',
       about: {
         mist: { made: true, say: ['It doesn\'t wet the leaves, you know. Proper mist, they\'d be dripping.', 'The squash love it, mind. I haven\'t asked them why.'] },
-        redline: { src: 'Lore/Factions.md#the-five-families', say: ['I\'ve got cousins in the Red Line. We don\'t agree on much. They say I\'m only a farmer, and I say they\'ve forgotten how to be one!'] },
         township: { made: true, say: (S) => (S.quests.petition ? ['I signed the petition! Did you see? I\'ve wanted something to sign for years!'] : ['I\'d sign something, to get it back. I\'d sign it like a shot. Only nobody\'s got anything to sign.']) },
         petition: { made: true, say: ['Third name down, that\'s me! I pressed so hard with the pen, you can feel it right through the back of the paper.'] },
       } },
@@ -3775,11 +3724,9 @@ window.QT_WORLD = (() => {
       about: {
         floor: { src: 'Sessions/Session Zero.md', say: ['Smoke first, over there. Then the squirrel. Then the boards burst up, just there, and out came the mushroom, and it just... kept growing.', 'I\'d only just varnished that floor.'] },
         finnegan: { src: 'Sessions/Session Zero.md', say: ['Hit my ceiling, he did. You can still see the mark. Up there.', 'His friends carried him out in a moth cage. Arms and legs sticking out of it every which way.'], learn: ['party'] },
-        party: { src: 'Sessions/Session Zero.md', say: ['Four of them, came in with Finnegan. I\'d know them again if I saw them. You can tell them that from me.'] },
         armour: { src: 'Sessions/Session Zero.md', say: ['Listened to that Munchkin boasting for a bit, then off he went. Night wasn\'t even over.', 'I\'ve thought about it since. Only one in here that night with any sense, I reckon.'] },
         township: { made: true, say: ['If we were still a township, there\'d be public money. For repairs. Floors, say.'] },
         petition: { made: true, say: ['I signed it. Matthew Barley, tavern. Then I had a look at the floor and put a question mark after tavern.'] },
-        mist: { made: true, say: ['It stops at my door, and I\'m glad of it. Trouble is, so do the customers.'] },
       } },
 
     // ---------------------------------------------- the last farm
@@ -3955,7 +3902,6 @@ window.QT_WORLD = (() => {
         station: { src: 'Lore/Questing Time! Geography.md', say: ['Every line in the country ends at this station. At that very tile! Step onto it, do. There! You are now obstructing the entire network.'] },
         trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['The runes push the train up off the track. Gravity carries on as usual. People will say that it floats. Ducks float. My trains are REPELLED.'] },
         stops: { made: true, say: ['Numbers, yes, and quite right too. Nobody can misspell a four. And give a place a name, you know, and it begins to think that it is somewhere.'] },
-        college: { src: 'Lore/New Squishnesta.md#the-trains', say: ['The College does extremely well out of my trains. Its wizards have never ridden on one. They teleport. One hears a sort of... pop. In the middle of a conversation, very often. Pop. I say nothing.'] },
         maps: { made: true, say: ['All seven lines are on the official map! Do look. We are, I am told, the only thing on it that is in the right place. A great honour.'] },
         township: { made: true, say: ['Hamlet applied for a stop, and we drew up very handsome plans. Then the township was dissolved. I cannot stop a train at a place that does not exist, however hard the people there may wave.'] },
         seaside: { made: true, say: (S) => (S.flags.netEnd ? ['Running, and on time! I never doubted it for a moment. If anybody saw me pacing, I was inspecting the floor.'] : ['The Seaside train is experiencing a pause. They have sent us a telegram. It says "OH", and then it says "STOP". Now, is that the end of the sentence, or is it advice? I have read it a great many times.']) },
@@ -3971,12 +3917,9 @@ window.QT_WORLD = (() => {
       }, { menu: [{ label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true }] }],
       shrug: 'No idea! I\'d ask the turnips, only they\'ve had a nasty fall and they want a rest.',
       about: {
-        trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['They\'re for vegetables, not people. I just hop up on top of mine and off we go. Nobody\'s ever told me not to, and I wave at everyone.'] },
         party: { made: true, say: ['A fortnight ago I\'d never heard of them, and now I can\'t sell a turnip without a story about them. They can\'t all be true. I had one this morning with a goose in it.'] },
         candy: { made: true, say: ['My gran lives on the Red Line, and she says if it\'s got a wrapper on, you can eat it. No wrapper, leave it where it is.'] },
-        families: { made: true, say: ['Five of them, on the Red Line, and they all buy my turnips. Lovely manners. Don\'t ever borrow money off them, though. I\'ve known people who did, and now they carry things.'] },
         moon: { made: true, say: ['It shot somebody, up at the College! I didn\'t see it, but everyone says. And I sleep out on top of the car, don\'t I? So I put my hat over me now. You want to get a hat.'] },
-        station: { made: true, say: ['Isn\'t it beautiful? Much too good for turnips. That\'s what Mr Punt says, anyway. He\'s come over and said it every day this week, so I expect he\'ll be along in a minute.'] },
       } },
     { id: 'pell', map: 'station', x: 33, y: 15, dir: 2, name: 'Mrs Trundle', faction: 'homesteaders',
       look: { size: 'm', skin: '#f0c8a8', hair: '#a8a0a0', top: '#4a5a7a', legs: '#3a3a50', cut: 'bun' },
@@ -3985,7 +3928,6 @@ window.QT_WORLD = (() => {
       shrug: 'I couldn\'t say. And I\'d be careful who you go asking.',
       about: {
         sleeper: { made: true, say: ['I was in a cart, on the Hamlet road. There was a man lying there asleep, and this great big fellow crept up on him, wrapped him up in a sheet and carried him off! Like washing!', 'And the gentleman sitting next to me CRIED. I thought, thank heavens, somebody else has got feelings. And then it turned out he was ENJOYING it!'] },
-        trains: { made: true, say: ['I like one with windows. Never mind the view. I want to see the robbers coming.'] },
       } },
     { id: 'plume', map: 'station', x: 15, y: 5, dir: 1, when: (S) => !S.flags.netEnd, name: 'Mrs Plume', faction: 'homesteaders',
       look: { size: 'm', skin: '#c98d62', hair: '#4a3626', top: '#5fb0a8', legs: '#3a6a78', robe: true, hat: 'straw', cut: 'bun' },
@@ -3997,7 +3939,6 @@ window.QT_WORLD = (() => {
       about: {
         seaside: { src: 'Sessions/Session Five.md', say: ['There\'s a beach. And the man said that for the last stretch you can see the sea from the train, with the light on it. With the light on it...', 'Oh, I shan\'t go in. I\'m just going to stand there and look at it, until I\'ve had my money\'s worth.'] },
         trains: { made: true, say: ['It\'s got SEATS, dear. Go and see! All the others are made for cabbages, and then somebody sat down and thought, people will be wanting to sit. I think that\'s so kind.'] },
-        station: { made: true, say: ['I\'ve been all round it since Tuesday, and what I like best is the board. All those little flaps going at once! I sleep next to it. I don\'t even wake up now.'] },
         war: { made: true, say: ['He\'s gone to that, my husband. He writes. It\'s mostly his dinners. I\'m going to find him a shell at Seaside, a nice one, and post it to him.'] },
         stops: { made: true, say: ['I\'m from the sixth stop, on the East Line. It hasn\'t got a name, so we say we\'re from the Sixth. Like a regiment!'] },
       } },
@@ -4057,7 +3998,6 @@ window.QT_WORLD = (() => {
       shrug: 'I\'d have to put that to a vote.',
       about: {
         stops: { src: 'Lore/Places/Hamlet.md', say: ['Hamlet gets a whole name, lucky things. We don\'t even get a number. What do we get? "Last"!', 'Oh, we\'ve voted on a name. Seven for Cabbageton, and seven for anything on this earth but Cabbageton.'] },
-        trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['There\'s the one train. It goes to the City and it comes back. I asked the railwayman once where the line went the other way, and he said, "It doesn\'t, missus. It ends here."'] },
         petition: { made: true, say: (S) => (S.flags['pet:west'] ? ['Have you seen where it says HERE? That\'s us! You\'d know it anywhere, it\'s the one with the cabbage stuck to it.'] : ['Oh, they\'ve lovely handwriting in Hamlet. Look at that H! And is that a paw print?']) },
         township: { made: true, say: ['The City wrote to Hamlet to say it wasn\'t a township any more? An actual letter? With a stamp? Nobody\'s ever sent US a letter.'] },
         deadpost: { made: true, say: ['We write every year, you know, to any other villages there might be. Nobody\'s ever written back. We talked it over, and decided they must be shy.'] },
@@ -4087,8 +4027,6 @@ window.QT_WORLD = (() => {
       about: {
         trains: { made: true, say: ['You put six hundred cabbages in a car... and it doesn\'t sink. Not an inch. Put your hand underneath, go on. You can feel it... pushing back.'] },
         stops: { made: true, say: ['I voted we call it Watton. After... well, me. And six other people put their hands up. I didn\'t know I had six friends.'] },
-        candy: { made: true, say: ['We found a sweet once... in the bottom of an empty car. Pink. We cut it into fourteen.'] },
-        seaside: { made: true, say: ['The sea? It might be bigger... than a cabbage field. It won\'t be as green, though.'] },
         geese: { made: true, say: ['A giant goose flew over last week. I said good morning. From under the car... but I did say it.'] },
       } },
     { id: 'nell', map: 'weststop', x: 12, y: 12, dir: 2, name: 'Nell', faction: 'homesteaders',
@@ -4139,7 +4077,6 @@ window.QT_WORLD = (() => {
         township: { made: true, say: (S) => (S.flags['pet:north'] ? ['The City writes to say Hamlet\'s not a township, and that letter gets there, no trouble at all. We write to Hamlet, and ours doesn\'t. The post works very well when it\'s the City\'s post.'] : ['I heard Hamlet had lost its township. I wasn\'t sorry. ...I was a bit sorry.']) },
         deadpost: { made: true, say: (S) => (S.flags['pet:north'] ? ['Twenty years, our letter sat in a pigeonhole in a wall at the Station. And the pigeonhole had a NUMBER on it!'] : ['We sent it. Sib put that letter on the train with her own two hands, so don\'t you start.']) },
         trains: { src: 'Lore/Questing Time! Geography.md#trains', say: ['The City\'s an hour off by rail. The nearest village is a day\'s walk, and more if it\'s raining. So you tell me who they built the railway for.'] },
-        seaside: { made: true, say: ['Seaside\'s on up this same line. The passenger train goes through, but it doesn\'t stop for us. They all look out of the windows at me, so I hold up an onion.'] },
       } },
     { id: 'sib', map: 'northstop', x: 20, y: 10, dir: 0, name: 'Sib Carrow', faction: 'homesteaders',
       look: { size: 'm', skin: '#e4b892', hair: '#5a5560', top: '#a8433a', legs: '#3a3444', hat: 'cap', hatCol: '#a8433a', cut: 'bun' },
@@ -4152,8 +4089,6 @@ window.QT_WORLD = (() => {
         deadpost: { made: true, say: (S) => (S.flags['pet:north'] ? ['Our letter, and Hamlet\'s? In the same pigeonhole? Side by side, you said?', 'Half an inch apart! Well, that\'s delivered. That\'s as good as delivered.'] : ['It all goes down to the City on the train, and then they\'ll pop it on the right line and send it out again. I should think.', 'I\'ve never liked to ask at the Station, in the City, what happens to them after. They might think I didn\'t trust them.']), mark: ['station'] },
         stops: { made: true, say: ['We\'ve no proper name, so I put "Fourth Stop, North" on the back, for the reply. One year I started them "Dear Sir". One year I just put "Please".'] },
         hamlet: { made: true, say: ['Hamlet\'s a day\'s walk over the fields, and a bit. I\'ve thought about it. I\'ve got the boots.'] },
-        trains: { made: true, say: ['It\'s a very quick train, I will say that for it. I don\'t know what it does with the letters, but it does it quickly.'] },
-        college: { made: true, say: ['The College doesn\'t write to us either. But it\'s ever such nice paper they\'ve got, to not write on.'] },
       } },
     { id: 'tam', map: 'northstop', x: 14, y: 6, dir: 3, name: 'Tam Reddle', faction: 'homesteaders',
       look: { size: 's', skin: '#e8b48a', hair: '#d8a04a', top: '#5f7fa8', legs: '#4a4252', apron: true, cut: 'swept' },
@@ -4164,9 +4099,6 @@ window.QT_WORLD = (() => {
       shrug: 'Sorry, sorry, I can\'t see what you\'ve got there. My eyes are streaming.',
       about: {
         stops: { made: true, say: ['I said we should call it THE BROOK. We haven\'t got a brook, no, but I thought if we had the name up, one might come.'] },
-        redline: { src: 'Lore/Factions.md#the-five-families', say: ['My brother moved to the Red Line. It\'s all sugar there, he says! He posted me a sweet, and I went and plaited it into a rope, and off it went to the City. Sorry. Strong ones, these.'] },
-        candy: { src: 'Lore/Places/Squishnestashire.md', say: ['There\'s whole forests of candy! Not on our line, not up North, but they say you can smell them for miles. I\'d walk right past. I can\'t smell anything but onion.'] },
-        geese: { made: true, say: ['A giant goose? It won\'t come here, not with this smell. Nobody does!'] },
         sky: { made: true, say: ['The night the sky went white, we all came out and stood there with tears running down our faces. Well, we\'re like that every day, with the onions. So you couldn\'t tell if anybody was upset.'] },
       } },
   ];
@@ -4241,9 +4173,7 @@ window.QT_WORLD = (() => {
       ], { say: 'Don\'t lean on my seal. I\'ll know.' }),
       shrug: 'No idea. I do letters. Ask me about an R.',
       about: {
-        college: { src: 'Lore/Places/The Archway.md', say: ['That\'s their seal, up over the arch. Same one\'s on their envelopes. I get paid by the arch. Some other poor devil does the envelopes.'] },
         bridge: { made: true, say: ['Walked over the new one this morning. It\'s a train car. Looks like a bath to me. Decent bath, mind. I\'d have given it a rim.'] },
-        sky: { src: 'Lore/The College of Mages.md', say: ['It burnt a hole in that lawn you could drop a house down. So the College fills it with sand and turns the sand to stone. I\'ve been over it on my hands and knees. Not one join. Not one! Makes me feel ill.'] },
         castle: { src: 'Lore/The College of Mages.md', say: ['Follow the road till it stops. That\'s the crater. Castle\'s on the other side of it.'] },
       } },
     { id: 'tibb', map: 'quad', x: 20, y: 11, dir: 1, name: 'Tibb', faction: 'college',
@@ -4257,9 +4187,6 @@ window.QT_WORLD = (() => {
         greater: { made: true, say: (S) => (S.flags.greaterDone ? ['That was YOU? We were out here all night! We got to fifty-three! Some of those I counted twice.'] : ['I wish somebody\'d light this place up properly! It gets dark and whoosh, another bean bag on the roof. There\'s loads up there!']) },
         dragon: { made: true, say: ['The invisible dragon\'s completely real! I stood right next to it! Couldn\'t see a thing!'] },
         chits: { made: true, say: ['I wrote a chit once that just said "something good". And I got a pear! It was a really good pear!'] },
-        tea: { src: 'Lore/The College of Mages.md', say: ['Somebody put enough poison in a teapot to flatten an elephant, and somebody drank it! And nobody knows who did it! So we only drink squash now.'] },
-        sky: { src: 'Sessions/Session Five.md', say: ['There was a party on! Best one ever, right up until the sky went white.'] },
-        college: { made: true, say: ['Stairs, mostly! You do get to love them. They don\'t love you back!'] },
       } },
     { id: 'orsa', map: 'quad', x: 21, y: 13, dir: 1, name: 'Orsa', faction: 'college',
       look: { size: 'm', skin: '#d8c0dc', hair: '#e6dfc0', top: '#7a4f8a', legs: '#7a4f8a', robe: true, ears: true, specs: true },
@@ -4321,7 +4248,6 @@ window.QT_WORLD = (() => {
         tea: { src: 'Lore/The College of Mages.md', say: (S) => (cleared(S) ? ['I put "Not known". It\'s the truth. I had Alby\'s name all ready, before, and I wasn\'t sleeping. I sleep quite well now.'] : ['Sleeping-willow bark. Enough to fell an elephant. "Willow" has two Ls. I looked it up, to be certain.', 'Who poured it is not a matter for me. I complete the form. That\'s all I do. I complete it.']) },
         college: { src: 'Lore/The College of Mages.md', say: ['The wizards have a council of their own. It sits above mine. In all my time they\'ve never once come down to see what we do, and relations are excellent.'] },
         sky: { made: true, say: ['I had to file the report. "Cause", it said, and then some boxes. None of them was the sun.'] },
-        chits: { made: true, say: ['I prefer a form. You write on a chit and the thing simply happens. A form does nothing until somebody reads it. I find that a comfort.'] },
       } },
     { id: 'ottoline', map: 'reading', x: 16, y: 8, dir: 0, name: 'Ottoline Pinch', faction: 'college',
       look: { size: 'm', skin: '#f0d2b4', hair: '#c9b184', top: '#5a6f4a', legs: '#4a4038', specs: true, cut: 'bun' },
@@ -4363,11 +4289,9 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I\'ve no idea! Shall we send a chit and see? Once I got a ham.',
       about: {
-        chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['You ask for a book, and it comes with a chit to say you\'ve got it. Nobody will ever make you bring it back. But somebody always remembers that you have it. Always. Isn\'t that nice?'] },
         college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['New people do want a list of who\'s in charge of what, and there isn\'t one. You just find whoever knows about the thing, and ask them.', 'I know everything about this room. I couldn\'t tell you a thing about next door, and they couldn\'t tell you a thing about me. It works beautifully.'] },
         redline: { src: 'Lore/Places/The Red Line.md', say: (S) => (S.quests.chit >= 5 ? ['I used to tell people we had nothing on the Red Line. And all the time we had one book, and an old chit that wouldn\'t let anybody have it.'] : ['We must have something. We\'ve got two whole volumes on the drains!']) },
         maps: { made: true, say: ['The mapmakers are just upstairs, and they\'ve never once come down to check anything. I\'ve offered. I sent a note.'] },
-        tea: { made: true, say: ['Since the poisoning, I bring my own tea in a flask.'] },
       } },
     { id: 'ada', map: 'reading', x: 6, y: 9, dir: 1, name: 'Studentsson', codex: 'Ada Crane', faction: null,
       look: { size: 't', skin: '#f0cdae', hair: '#6b3f2a', top: '#5a4a6e', legs: '#4a4258', cut: 'short', hat: 'bowler', hatCol: '#4a4258', moustache: '#6b3f2a', monocle: true, hold: 'upbook', waistcoat: '#c98a3c', codex: 'Ada Crane' },
@@ -4458,7 +4382,6 @@ window.QT_WORLD = (() => {
         redline: { src: 'Lore/Places/The Red Line.md', say: (S) => (S.quests.chit >= 3 ? ['The College\'s map says it\'s "of no interest". The College\'s book says walling it off was "a kindness". Somebody sat down and wrote that, and read it over, and thought, yes, that\'s good, that\'s what I mean.'] : ['Why, has somebody said something? I\'m doing drains. Only drains. I don\'t know anything about the, um, about that.']) },
         ceding: { src: 'Lore/Factions.md#the-millbanks', say: ['The book says a third of the Red Line was given away to keep the peace. It never says there were people living there. You\'d have to work quite hard to leave that out. That\'s, um, that\'s most of my forty pages.'] },
         chits: { made: true, say: ['A chit went wrong and brought me the best book I\'ve ever read. If it had gone right, I\'d just, I\'d know about drains.'] },
-        college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['The elves write books about how they\'ve always been magic. We haven\'t, humans, I mean, we have to work it out from nothing, so we write down every bit we find. That\'s why the shelves are so full. It\'s mostly us, finding out.'] },
       } },
     { id: 'oldelf', map: 'reading', x: 20, y: 6, dir: 2, name: 'Old elf, writing', faction: 'college', voice: { pace: 0.72, breath: 2.2 },
       look: { size: 'm', skin: '#ead9e0', hair: '#f2f0ea', top: '#cfc6da', legs: '#cfc6da', robe: true, ears: true, cut: 'long' },
@@ -4502,7 +4425,6 @@ window.QT_WORLD = (() => {
         figures: { made: true, say: ['If somebody\'s been changing the accounts, darling, they haven\'t filled in the form for it. I\'ve checked twice. I never have to check twice.'] },
         dragon: { made: true, say: ['One crate for Transmutation, no sender\'s name, so I wrote down "crate". Then Eustace popped in, all smiles, could I change it? And then Muriel, on her own, could I change it? And it only says "crate", darling.'] },
         chits: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['A small chit gets you a book. A quarto\'s for something serious. A folio\'s for, oh, giving away a country, and I keep those on the top shelf. I need the steps to reach them, and somebody to hold the steps, so there\'s time to think.', 'They all bind you just the same, mind. A little one\'s as much a promise as a big one.'] },
-        college: { src: 'Lore/The College of Mages.md', say: ['The wizards see to the magic and the staff see to everything else. Have you seen how much everything else there is?'] },
         redline: { made: true, say: ['I\'m a Munchkin, darling. I know where the Red Line is.', 'I send up whatever the wizards ask for, and I write down every bit of it. What, and how many, and who wanted it. It\'s all in the ledger, darling.'] },
         tea: { made: true, say: ['Oh, that poisoning. Horrible. And poor Alby, washing up the pot with no idea. Has anybody sat him down? Has anybody looked after him at all?'] },
         party: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['One of them came in before they set off, and I packed the food myself, all wrapped, with the soft things on top. Oh, I do hope they\'re stopping for proper meals.'] },
@@ -4629,7 +4551,6 @@ window.QT_WORLD = (() => {
         squirrel: { made: true, say: ['Would your squirrel like a crust? Only Mrs Hallow doesn\'t allow animals in here, so if she asks, it\'s a hat.'] },
         tea: { src: 'Sessions/Session Eleven.md', say: (S) => (cleared(S) ? ['It says "Not known" on the form. So it doesn\'t say me. Funny thing to be happy about, isn\'t it?'] : ['A pot of oolong goes out here at eight every morning. It always has. I\'ve never known who for. I keep thinking about that.']) },
         party: { src: 'Sessions/Session Eleven.md', say: ['It was the big man in leather who drank it. I never saw. I only saw his chair, after. They say he\'s better now. I\'d have liked to tell him I was sorry, that\'s all.'] },
-        college: { made: true, say: ['You should hear it in term. Two hundred of them, all shouting, spoons going, you can\'t hear yourself think. I moan about it no end. Then they go home and I... well, I still lay for two hundred.'] },
       } },
     // ------------------------------------ Abjuration. Penny is canon. The porter and the second-year are made up.
     { id: 'penny', map: 'abjuration', x: 19, y: 4, dir: 0, name: 'Penny', faction: 'college',
@@ -4723,9 +4644,6 @@ window.QT_WORLD = (() => {
         runes: { src: 'NPC Sheets/Penny.md', say: ['I just think they look nice. You\'re meant to say it\'s because they\'re the grammar of the universe. Which, I mean, they are. That too.', 'A rune\'s sort of a sieve. It lets one thing through and it stops everything else. I think that\'s all magic is, really, once you write it down.'] },
         darkroom: { src: 'Sessions/Session Eight.md', say: (S) => (S.flags.stacksLit ? ['It\'s fine up there now. I still don\'t know what happened that night, though. Somebody does. I just don\'t think they\'re ever going to tell a first-year.'] : ['The night the library went dark, I was asleep in here, under a blanket. There was a bang, and then a lot more bangs, and then a whole crowd of squirrels came running down the stairs.']) },
         party: { src: 'Sessions/Session Six.md', say: ['I did them some runes, on a parasol and a cloak. They keep out anything that\'d hurt you, like, physically. That\'s what they asked for. You can\'t have everything in one rune, you have to choose.', 'They\'ve gone to the forest. I hope the runes last. I did check them four times.'] },
-        college: { src: 'Lore/The College of Mages.md', say: ['This is the calmest room in the whole College, so everybody comes here before exams to settle their nerves. And then they, um, sleep through the exams. It happens a lot.'] },
-        tea: { made: true, say: ['I drink so much tea. I make my own now, because there was a thing with the teapot in the mess hall. Anyway.'] },
-        moon: { made: true, say: ['The older students say wards are stronger in some months. Mine always seem the same. But nothing\'s ever really tried to get through one of mine, so, I mean, how would I know?'] },
       } },
     { id: 'dunnage', map: 'abjuration', x: 14, y: 2, dir: 0, name: 'Mr Dunnage, the porter', faction: 'college',
       look: { size: 'm', skin: '#b98560', hair: '#8f8a86', top: '#3f5566', legs: '#2f3a46', hat: 'cap', hatCol: '#3f5566', cut: 'short', beard: '#8f8a86' },
@@ -4770,7 +4688,6 @@ window.QT_WORLD = (() => {
       about: {
         lenses: { made: true, say: ['They had a party in here, and a god came to it. He melted a hole in my floor, thirty feet deep, the shape of an ice-cream cone. And could I find a column for it? I could not.'] },
         darkroom: { made: true, say: (S) => (S.flags.dampEnd === 'fight' ? ['It\'s down as a fight now, in the book. No names. I\'ve left room for them, in case anybody ever tells me.'] : S.quests.damp > 10 ? ['The library\'s open again. You can go up and use it.'] : ['That\'s damp, that is. Came on very sudden, one night. Dreadful loud, it was. For damp.']) },
-        college: { made: true, say: ['There\'s twelve of us porters. What comes in, we carry in, what goes out, we carry out, and it all gets written in the book. The wizards see to the rest.'] },
         party: { src: 'Sessions/Session Eight.md', say: ['The ones with the squirrels? Always up in the library. There\'s one of them reads the way other people eat. I used to take her up a sandwich.'] },
         runes: { made: true, say: ['I don\'t hold with runes on stairs. You can\'t mop them.'] },
       } },
@@ -4783,7 +4700,6 @@ window.QT_WORLD = (() => {
       ], (S) => [{ say: S.flags.stacksLit ? 'The library\'s open! It\'s open, and it\'s all lit up, and... I\'ve had a book due back since the night it went dark. I was rather hoping it would stay shut until I\'d got to the end.' : 'I\'m on spiral two hundred and eleven. It\'s leaning.', made: true }]),
       shrug: 'Ask me in a minute. I\'m halfway round a spiral.',
       about: {
-        lenses: { made: true, say: ['I was at that party, the one with the god. There was this bass line, oh, it was gorgeous, and I went round asking who was playing it. It was the god\'s heart. I can\'t enjoy a drum now.'] },
         piano: { made: true, say: (S) => (S.flags.pianoDone ? ['When the wind\'s right I can hear it all the way from the mess hall. It goes round, and round, and round, and so does my pen.'] : ['Mrs Hallow says the mess hall\'s getting a piano. I do hope whoever plays it can keep time. There are five of us, and we can\'t.']) },
         runes: { src: 'Lore/Magic System.md', say: ['Slow round the curves, then quick at the finish. That\'s it, that\'s all there is to it. It takes about nine years.'] },
         darkroom: { made: true, say: (S) => (S.flags.stacksLit ? ['It\'s open, and there\'s a proper ward on the door. None of us did it, I asked. The line\'s a bit wobbly, but whoever it was really meant it.'] : ['We were down here when the library went dark, all five of us, doing spirals. And right at that moment, every one of us drew a straight line. All together. It\'s the only time we\'ve ever been in step.']) },
@@ -4797,7 +4713,6 @@ window.QT_WORLD = (() => {
       ], { say: 'You\'re back. Then you\'ll have another piece.' }),
       shrug: 'If it isn\'t in my kitchen, it isn\'t my business.',
       about: {
-        lenses: { made: true, say: ['They had a god here, at a party, and nobody told the kitchen. I could have done four hundred biscuits. What did they give him? Crisps, I expect. A god. Crisps, out of a bowl.'] },
         piano: { made: true, say: (S) => (S.flags.pianoDone ? ['Six people have sat down at that piano, and they\'ve all played the same song. I asked each of them who taught it to them. Not one could tell me.', 'I could tell them, if they asked me.'] : ['I\'ve bought a piano from Minnie Crotchet, on the Red Line. Her yard\'s by the Well. It\'s paid for, and it\'s no use to me there. I need somebody to carry it here to the mess, and you\'ve got arms.']) },
         dragon: { made: true, say: ['There\'s a woman from Transmutation comes in every evening for one piece of shortbread. It\'s for a friend, she says. She doesn\'t say who, and I don\'t ask. I give her a corner piece.'] },
         tea: { made: true, say: ['I made the shortbread that morning. I did not make the tea. There was nothing wrong with the shortbread, and I\'ve now said so to four people with notebooks.', 'Alby cries in the pantry. He thinks I think it\'s the onions.'] },
@@ -4915,10 +4830,8 @@ window.QT_WORLD = (() => {
         dean: { made: true, say: ['All the way up, as far as the stairs go. Kind man. Honest, too, which is why I don\'t let him anywhere near my patients.'] },
         college: { src: 'Lore/The College of Mages.md#how-the-college-works', say: ['This is the Restoration school. Bodies, we can do. Bones, skin, the odd lung. Karma, no. We\'re human, and humans can\'t mend karma.', 'People take it hard when I tell them I can\'t do karma. You see their shoulders drop. Shoulders, I can treat.'] },
         tea: { src: 'Sessions/Session Eleven.md', say: ['The poisoned tea? Sleeping-willow bark, and enough of it to drop an elephant. The man who drank it was out for one morning. One! I want to publish. I\'ve been told I\'m not to.'] },
-        sky: { made: true, say: ['The night the sky went white, I had forty people in here with sunburn. In December. At night.'] },
         moon: { src: 'NPC Sheets/Tim Aboul.md', say: ['I\'ve had one patient who was hurt by whatever happened with the Moon. The thing that did it was so strong, you couldn\'t have got near it. Nobody could. That\'s all I know.'] },
         party: { src: 'NPC Sheets/Tim Aboul.md', say: ['One of them wasn\'t sleeping, so I handed over something for it. Strong stuff. I hope they\'re taking it. I don\'t think they are.'] },
-        elementals: { made: true, say: ['Burns, mostly. Chills. Bruises. One young man was only windblown, but he was still being windblown when he got here. We stood him in a corner until it stopped.'] },
       } },
     { id: 'dartha', map: 'study', x: 10, y: 9, dir: 0, name: 'Dartha', faction: 'college',
       look: { size: 's', skin: '#d8b8d8', hair: '#7fc48a', top: '#c8587a', legs: '#8a3a5a', wings: true, ears: true, cut: 'leafy', codex: 'Dartha' },
@@ -4936,8 +4849,6 @@ window.QT_WORLD = (() => {
       shrug: 'I don\'t know! See? That\'s how you say it.',
       about: {
         dean: { src: 'NPC Sheets/Dean Alistair.md', say: ['His name\'s Dean. He\'s the Dean. So he\'s Dean Dean! Go on, laugh, everybody does. Then they meet him, and he\'s old and he\'s lovely, and they feel awful. Then they come out here and laugh again.'] },
-        college: { made: true, say: ['Oh, they\'re all so clever here! I\'ve asked every single one of them what they want. Nine of them could tell me.'] },
-        snarfa: { made: true, say: ['He\'s asleep, sweetheart, right down at the bottom of the stairs. He might wake up, and he might not. Everybody down there just says "Well..."'] },
         party: { made: true, say: ['One of them works here now! She came up all those stairs, said what she wanted, and got it. That\'s how you do it!'] },
       } },
     { id: 'alistair', map: 'study', x: 10, y: 3, dir: 0, name: 'Dean Alistair', faction: 'college',
@@ -4961,7 +4872,6 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'Do you know, I haven\'t the least idea. Isn\'t that nice, at my age?',
       about: {
-        college: { src: 'Lore/The College of Mages.md', say: ['Certainly. Six schools, a dean for each, and nobody above us. The others took a vote on who should deal with the City, and it was me. I\'d nodded off, you see.'] },
         snarfa: { made: true, say: ['He\'s been a student here for fifty years. Every autumn he writes and asks me for just one more, and every autumn I sign it. I should very much like to get that letter again.'] },
         tea: { made: true, say: ['Somebody poisoned a teapot, yes, here in my own College. I don\'t know who, or who it was meant for. I still drink the tea. At my age, one has to choose what to be frightened of.'] },
         party: { src: 'NPC Sheets/Dean Alistair.md', say: ['Ah. I sent somebody after them. I\'d heard that they were carrying one of our runes, and that was very nearly all I\'d heard. I ought to have said so at the time.'] },
@@ -5014,7 +4924,6 @@ window.QT_WORLD = (() => {
         redline: { made: true, say: ['The map says "of no interest". I didn\'t write that. When I\'m rude about somebody I do it to their face, and I sign it.'] },
         snarfa: { made: true, say: (S) => (S.flags['book:waves'] ? ['He borrowed THE THEORY OF WAVES before I was born, and now I know where it is, so I\'ve nothing left to hold against him. He\'ll have to wake up and lose another one. Today would suit me.'] : ['He borrowed a book before I was born, and he still says he\'s nearly finished it. So he can wake up and finish it. I want that book.']) },
         darkroom: { made: true, say: (S) => (S.flags.stacksLit ? ['I hear the lights are back on in the Abjuration library. Thank you so much. Now people can get in and pick things up.'] : ['Abjuration\'s library? Pitch dark for weeks, and not one book borrowed. It\'s the best-run library in the College.']) },
-        college: { made: true, say: ['Semester\'s over. The students have all gone home. If you stop talking, you can hear the books unclench.'] },
       } },
     { id: 'brow', map: 'clinic', x: 9, y: 7, dir: 2, name: 'Student with no eyebrows', faction: 'college',
       look: { size: 'm', skin: '#e09a80', hair: '#4a3a30', top: '#b8543a', legs: '#b8543a', robe: true, cut: 'tuft', nobrows: true },
@@ -5082,9 +4991,6 @@ window.QT_WORLD = (() => {
         figures: { made: true, say: ['The numbers that change by themselves? Everybody blames Transmutation, and everybody\'s wrong! When we change a thing it leaves a smell! I\'ve had a good sniff of those, and nothing!'] },
         dragon: { made: true, say: (S) => (S.quests.dragon > 3 ? ['The dragon\'s doing very well! Look at it! No, you can\'t! That\'s how well!'] : ['Come in early and lay your hand on the side of that crate, and it\'s WARM! Muriel says it\'s the furnace! But that\'s the side facing AWAY from the furnace!']) },
         trains: { src: 'Lore/Places/Transmutation.md', say: ['We helped build the railway, you know, right here in this room! There\'s a line with a bend in it where I sneezed! Beautiful bend!'] },
-        college: { made: true, say: ['The other schools just sit there and THINK! We\'ve got a workshop! Look at all these tools! Pick one up! Not that one!'] },
-        elementals: { made: true, say: ['Conjuration whistles them up, and then who builds the cages? We do! You try keeping fire in a box! And does anybody ever ask which job\'s harder?'] },
-        sky: { src: 'Lore/The College of Mages.md', say: ['A hole opened up in the lawn, right down to the dungeons! We poured in sand and turned it to stone while it was still falling! Gorgeous stone! People walk on it every day, and not one of them\'s said a kind word!'] },
       } },
     { id: 'muriel', map: 'labs', x: 11, y: 7, dir: 2, name: 'Muriel', faction: 'college',
       look: { size: 'm', skin: '#dcc4b8', hair: '#4a5a7a', top: '#5a4a7a', legs: '#4a4060', coat: true, ears: true, specs: true, cut: 'bun' },
@@ -5109,7 +5015,6 @@ window.QT_WORLD = (() => {
       about: {
         lenses: { made: true, say: ['Eustace and I made the ink for those. All the light goes through it and none is absorbed. He\'ll tell you he invented it. I have the notebooks.'] },
         dragon: { made: true, say: (S) => (S.quests.dragon > 3 ? ['We\'ve settled what time it gets fed. Whether it exists is still under discussion.'] : ['Eustace says a flying invisible dragon would weigh exactly the same as no dragon. I can\'t accept that, but you should have seen his face when he thought of it.']) },
-        college: { src: 'Lore/The College of Mages.md', say: ['It\'s quiet. The semester\'s ending and the students have gone. I can finally hear which of the cauldrons is out of tune.'] },
         trains: { src: 'Lore/Places/Transmutation.md', say: ['We made the metal. Evocation made the trains move. If you ask Evocation, they\'ll tell you they made the trains.'] },
         maps: { src: 'NPC Sheets/Muriel.md', say: ['The mapmakers once wanted an ink you could see straight through, so we made them one. I asked what it was for. They said it was for the parts they weren\'t certain of.'] },
       } },
@@ -5140,8 +5045,6 @@ window.QT_WORLD = (() => {
         elementals: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['Hmm. Keep your fire ones dry, darling, and your water ones well away from trees. And if you\'re ever bored, don\'t let any of them notice.', 'If you keep one small, in a small cage, it gets weaker. People say oh, the poor thing. Don\'t pity it, darling. It has never once pitied you.'] },
         sky: { src: 'Player Materials/People You\'ve Met.md#fillibus', say: ['Hmm, the night of the party. I\'d had a drink with a rainbow in it, darling, and I hadn\'t a stitch on, and I got chatting to the sun and talked it into stopping. One has so few really good evenings.'] },
         dragon: { made: true, say: ['Everyone thinks a conjurer must know what\'s in Eustace\'s crate. Well, I did go and look, darling. I got my eye right up against the slats, and... hmm. It\'s a lovely crate.'] },
-        college: { src: 'Lore/The College of Mages.md', say: ['Well, this room\'s bigger than the tower it\'s in, and the dungeons are bigger than this room. After that it rather depends who\'s on duty. You\'d have to ask them.'] },
-        tea: { made: true, say: ['Tea? I never touch it. You\'ve seen what I drink.'] },
       } },
     { id: 'jasper', map: 'arena', x: 15, y: 4, dir: 2, name: 'Sir Jasper Montgomery', faction: 'college',
       look: { size: 'l', skin: '#8d95a8', hair: '#8d95a8', top: '#aab2c4', legs: '#7d8498', armour: true, cut: 'bald' },
@@ -5168,7 +5071,6 @@ window.QT_WORLD = (() => {
         tea: { made: true, say: ['The poisoned tea isn\'t my case. Nobody\'s hired me. You want to know what bothers me about it? Nobody\'s hired me.'] },
         party: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['I had a word with the tall elf. Interested in souls. Heading for a forest full of them. I asked if she was sure. Then I told her what to watch out for. The bats. The pumas. The trees.', 'I told her the fairies were nice, too. And they are. They\'re nice.'] },
         dragon: { made: true, say: ['Two witnesses. Eustace says there\'s a dragon in the crate. Muriel says there isn\'t. Muriel\'s also got crumbs on her sleeve. But I\'m only passing through.'] },
-        elementals: { made: true, say: ['The water one and me, we don\'t get along. I can\'t take the texture.'] },
       } },
     { id: 'jeff', map: 'hall', x: 2, y: 3, dir: 1, name: 'Jeff', faction: 'college',
       look: { size: 'm', skin: '#c98a5e', hair: '#e0762a', top: '#d8483a', legs: '#33425a', cut: 'swept', wisps: true },
@@ -5182,7 +5084,6 @@ window.QT_WORLD = (() => {
         college: { src: 'Lore/The College of Mages.md', say: ['There\'s no desks in Evocation. You have a feeling, and it comes out, and it\'s fire. Then you say sorry to the curtains.'] },
         elementals: { made: true, say: ['Fillibus lets me help out with the fire one. Bro, I love that guy. Not a guy. I know it\'s not a guy. I love it so much.'] },
         trains: { src: 'Lore/New Squishnesta.md#the-trains', say: ['That\'s us! Evocation makes them go. It\'s just this tiny, gentle little push. Bruh, gentle is so hard. It\'s the hardest thing we do.'] },
-        sky: { made: true, say: ['I\'m good at fire, yeah? Like, I\'m really good. And then the actual sun shows up at our party. I gotta practise more.'] },
         chits: { made: true, say: ['I\'m not allowed chits. They\'re paper, bro. It\'s fair.'] },
       } },
   );
@@ -6367,7 +6268,6 @@ window.QT_WORLD = (() => {
         moon: { src: 'NPC Sheets/Red Lady.md', say: ['She\'s a friend, darling, and she\'s doing badly. Waning more than waxing. I shan\'t tell a stranger the rest. But if you\'re out at night, do look up at her. She likes being looked at by somebody who doesn\'t want anything.'] },
         redlady: { made: true, say: ['Who do I look after? People who eat mushrooms. People who are bleeding. People who\'d rather die than ask for help. You\'d be amazed how often I get all three at once.'] },
         party: { src: 'NPC Sheets/Red Lady.md', say: ['One of them\'s mine. She prays to me in the small hours, love, and she brings birds. I\'ve told her to go and make friends with a tree. An actual tree, with bark. It\'d do her the world of good.'] },
-        ra: { made: true, say: ['He\'s a dear, and so cheerful. But you can\'t have a quiet word with the sun. There\'s no shade anywhere.'] },
         candy: { made: true, say: ['The mushrooms were here first. They think the candy\'s a phase.'] },
         college: { made: true, say: ['Somebody told me they\'re working me out on a blackboard up there. I don\'t mind. I do hope I come to something nice.'] },
       } },
@@ -6480,10 +6380,8 @@ window.QT_WORLD = (() => {
         nets: { made: true, say: (S) => (S.flags.netEnd ? ['Gran\'s harpoon is over my fireplace. I\'ve carved in the date she lost it, and the date it came back.'] : ['Whatever\'s in there, it\'s shifted the quay. By a yard! That quay\'s stood since they built the Station. I measured it, and then I went back and measured it again.']) },
         seaside: { made: true, say: ['The railway came up with "Seaside". They needed something to put on the front of the train. Nobody asked us. We only ever called it home.'] },
         sand: { src: 'Sessions/Session Four.md', say: ['The barrels? We leave them be. They\'re on the quay every morning, and nobody knows how. Ivo Lugg sees them onto the train, so ask him. It\'s not our sand. We\'ve got a whole beach of our own.'] },
-        trains: { made: true, say: ['They take our fish up to the City, and they bring us back visitors. Pound for pound, it comes out about even.'] },
         bramblebeard: { src: 'Sessions/Session Four.md', say: ['Bramblebeard? He runs his own trains out here at night. Always gives us a wave. Never been in a boat in his life, that man, and you didn\'t hear it from me.'] },
         war: { made: true, say: ['They came to take our boat, for the war. I said, why, are you planning to fight the sea? And the fellow wrote it down.'] },
-        geese: { made: true, say: ['Those giant geese? No. Not on my quay.'] },
       } },
     { id: 'dob', map: 'seaside', x: 10, y: 9, dir: 1, name: 'Dob', faction: 'homesteaders',
       look: { size: 'xl', skin: '#d9a273', hair: '#5a3a2a', top: '#c9b48a', legs: '#4a4a56', beard: '#5a3a2a' },
@@ -6520,7 +6418,6 @@ window.QT_WORLD = (() => {
         sand: { src: 'Sessions/Session Four.md', say: ['It belongs to the College. It\'s all paid for, I\'ve got the receipts. But the barrels are already on the quay when I arrive in the morning, and I\'ve never once seen who brings them. Or what brings them.', 'I count thirty-nine barrels. Then a Munchkin comes to collect them, long moustache, goatee, and he counts forty. So forty goes in the book. Every week! Every single week since I started!', 'So somebody\'s paying for a barrel that doesn\'t exist. I asked him who I ought to report it to, and he said, "Well, exactly."'] },
         nets: { made: true, say: (S) => (S.flags.netEnd === 'landed' ? ['One whale, under "In". There\'s nothing to put under "Out". I didn\'t like writing it.'] : S.flags.netEnd ? ['In, one whale. Out, one whale. It\'s the only entry that\'s balanced all week. Look at it. Isn\'t that beautiful?'] : ['I\'ve put it under "In". One... something. I\'ve left "Out" empty for the moment. I\'m rather hoping to fill it.']) },
         trains: { made: true, say: ['There\'s the official train, and that\'s in my book. Then there are the ones that come at night, and those aren\'t in my book, and I\'m usually in bed, and I haven\'t enquired.'] },
-        college: { made: true, say: ['The College pays for its sand on the day. Every time, on the day. You\'d think I\'d be pleased.'] },
         seaside: { made: true, say: ['A hundred and ninety people, forty boats and one hill. I honestly can\'t see what the visitors come for. I couldn\'t live anywhere else, mind you. I tried to imagine it once, and I had to sit down.'] },
       } },
     // He has many aspects, so one more on a beach moves nobody.
@@ -6582,7 +6479,6 @@ window.QT_WORLD = (() => {
         seaside: { src: 'Sessions/Session Five.md', say: ['They save up for years, some of them, and then they step off the train and just stand there, looking at the sea. I won\'t try to sell them anything for the first ten minutes. It does cost me. But you couldn\'t, could you?'] },
         nets: { made: true, say: ['I threw an ice in, you know, for whatever was in the net. I think it went down well.'] },
         candy: { made: true, say: ['My butterscotch? I get it from a gentleman with a beard. It comes at night. Well, so does he. Did I say a beard? Forget the beard.'] },
-        sky: { made: true, say: ['The sea went white as well, right out to the horizon. I was standing here with the cart, and I\'ve never seen anything like it. Didn\'t sell a thing.'] },
       } },
     { id: 'wrensea', map: 'seaside', x: 29, y: 20, dir: 2, still: true, when: (S) => S.flags.wrenUp && !S.flags.wrenBack, name: 'Wren', faction: 'college',
       look: { size: 'm', skin: '#a9764f', hair: '#2a1c24', top: '#6a7a4a', legs: '#4a4a3a', cut: 'tuft', specs: true },
@@ -6605,7 +6501,6 @@ window.QT_WORLD = (() => {
       about: {
         seaside: { src: 'Sessions/Session Five.md', say: ['I saved up for four years to see this. I\'d have done eight.'] },
         war: { made: true, say: ['I found this shell for my husband, dear. It\'s got a piece missing. He says that\'s all right, so has he, since the war. He was joking. I think he was joking. ... Feel how smooth it is.'] },
-        trains: { made: true, say: ['I had a window seat, the whole way here.'] },
         nets: { made: true, say: (S) => (S.flags.netEnd === 'landed' ? ['I came down by the other steps today, dear, so I wouldn\'t have to see what they\'d done to her. I\'m only a visitor. It\'s not my place to say. ... They\'re very nice steps.'] : ['A whale went by, ever so far out, and blew! I waved to it. I had the hat on, the good one, so it was quite an occasion.']) },
       } },
   ];
@@ -6674,7 +6569,7 @@ window.QT_WORLD = (() => {
   };
   const story = (S) => ({ question: 'What was here before the City, and who took it off the map?',
     next: !S.quests.roaddown ? 'An old Munchkin on the west side of the square, by the river, is shouting at a map. Find out what\'s wrong with it.'
-      : S.quests.roaddown >= 4 && !S.quests.norecord ? `Osk Tibble's been thinking, and he wants to see you. ${S.flags.whoClimbs === 'down' ? 'He\'s on the west side of the square by day, and down at Halfway\'s at night.' : 'He\'s on the west side of the square.'}` : '' });
+      : S.quests.roaddown >= 4 && !S.quests.norecord ? `Osk Tibble's been thinking, and he wants to see you. ${S.flags.whoClimbs === 'down' ? 'He\'s on the west side of the square by day, and down at Halfway\'s at night.' : 'He\'s on the west side of the square.'}` : S.quests.complete === 4 ? { print: 'Munchkinland was here. The Millbanks and the College took it off the map between them, and you put it back.', keep: 'Munchkinland was here, and it still is. You know who took it off the map, and you know where the map is.', press: 'Munchkinland was here. It\'s on every map in the City, for anybody who knows how to look.' }[S.flags.storyEnd] : '' });
   const hail = [{ do: (S) => { S.flags.hailed = true; } }, { who: '', say: 'On the west side of the square, by the river, an old Munchkin in a red cap is shouting at a map. He sees you looking, and beckons.', made: true }];
 
   /** The old writing, up in the City. Anybody from below can read it, and so can anybody with Halfway's labels. */
@@ -6702,7 +6597,8 @@ window.QT_WORLD = (() => {
       { label: 'I\'ll look for it. (Start the main story)', if: () => !S.quests.roaddown, leave: true, then: start },
       { label: 'Who took it off the map?', if: () => !S.flags.askedWho, then: [{ do: () => { S.flags.askedWho = true; } }, { say: 'I\'d give my good boots to know. One day there\'s a new border, and the next day there\'s a new map, and nobody ever put their name to either of them.', made: true, learn: ['ceding'] }] },
     ];
-    const hello = q >= 4 ? [{ say: S.flags.whoClimbs === 'down' ? 'Three hundred and nineteen steps, down to hers. I\'ve counted them every night. Don\'t you let anybody tell you 311.' : 'She\'s up here most nights now. She says the river\'s too loud. I said, it\'s a RIVER.', made: true }]
+    const hello = S.quests.complete === 4 ? [{ say: { print: 'I\'ve stopped shouting at maps. There\'s nothing on them to shout at. I don\'t know what to do with my mornings.', keep: 'I have it out of the drawer of an evening, just to look at. Then I put it back. It\'s the best map in the world, that, and there\'s about nine of us know.', press: 'I\'ve got through eleven pencils. I go into the General Store and I do one of the maps in the window, when they\'re not looking. Just the one word.' }[S.flags.storyEnd], made: true }]
+      : q >= 4 ? [{ say: S.flags.whoClimbs === 'down' ? 'Three hundred and nineteen steps, down to hers. I\'ve counted them every night. Don\'t you let anybody tell you 311.' : 'She\'s up here most nights now. She says the river\'s too loud. I said, it\'s a RIVER.', made: true }]
       : q === 3 ? [{ say: 'You\'ve got a face like you\'ve found something.', made: true }] : q ? [{ say: 'Anything? No? Well, it\'s been lost a long time. It can have another afternoon.', made: true }]
         : met ? [{ say: 'It\'s still the Brightwater, whatever they tell you. And that\'s still Munchkinland, whatever they\'ve printed on it.' }]
           : [{ say: 'You\'ve got young eyes. What does it say there, by my thumb?', made: true }, { who: '', say: 'He\'s got the official map of the City spread out on his knees. South of the square there\'s a big empty patch, with three words printed on it: of no interest.', mark: ['redline'], src: 'Lore/Places/The Red Line.md' },
@@ -7396,7 +7292,6 @@ window.QT_WORLD = (() => {
         dig: { made: true, say: ['There\'s three of them on the dig, and they get their candles and biscuits off me. Bunt, the lad on the rope, he\'s asked me what the date is twice today.'] },
         castle: { made: true, say: ['It\'s right over our heads, and bits come off. I\'ve had a hat so far, and half a cake.'] },
         tanners: { made: true, say: ['It\'s 311 steps up. That\'s official, I\'ve not counted them myself. I know a fella who did and got 319, and him and me aren\'t speaking.'] },
-        redline: { made: true, say: ['That\'s home, the Red Line. I only come out here for the tourists. Oh, we get tourists. There\'s been two.'] },
       } },
     { id: 'osric', map: 'dig', x: 9, y: 9, dir: 1, name: 'Osric Plumb', faction: 'college',
       look: { size: 'd', skin: '#c98d62', hair: '#8c8c96', beard: '#8c8c96', top: '#5a7a4c', legs: '#4a4038', hat: 'cap', hatCol: '#c9a24a' },
@@ -8165,5 +8060,150 @@ window.QT_WORLD = (() => {
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 
-  return { hail, story, clues, inscription, kit: { mk, meet, same, dept, asks }, asOf, vaultUrl, races, abilities, factions, items, enemies, handful, mixed, sides, group, helped, joins, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, cards, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
+  // ------------------------------------------------ what people say about what you've done
+  // One line each, said once, the next time you talk to them, in place of their usual hello. The first one that's true and hasn't been said is the one they say.
+  // Nobody says anything about you until they've met you.
+  const over = (S, id) => (S.quests[id] || 0) >= quests[id].stages.length - 1;
+  const ended = (how) => (S) => S.quests.complete === 4 && (!how || S.flags.storyEnd === how), done = (id) => (S) => over(S, id);
+  const wronged = (id) => (S) => S.flags['wrong:' + id], town = (S) => !!S.flags.sealEnd;
+  const news = {
+    robert: [[(S) => S.flags.bridged, 'I hear it was you who parked a train in the bridge. Good. I had four regulars on the far side of that river, and one of them owes me for a pie.'],
+      [ended('print'), 'I\'ve put the new map up behind the bar. People stand and look at it all night. There was a man in here crying at the word "Brightwater". It\'s good for trade, crying.'],
+      [ended('press'), 'Somebody\'s been and rubbed a pencil all over my map of the City. I was going to have a word with them. Then I looked at it. I\'ve had it framed.'],
+      [(S) => S.flags.netEnd && S.flags.netEnd !== 'landed', 'There\'s fish again. They say there\'s one very big one that they let go. I\'d have liked to have been asked, but I don\'t have the plates.']],
+    posy: [[(S) => S.flags.greaterDone, 'Was that you, up at the College? It lit up the whole SQUARE! We didn\'t have to do one single lamp! Bess says it doesn\'t count as a holiday, but we did play till four!']],
+    bess: [[ended('print'), 'People used to ask me the way to the Red Line. Now it\'s "Which way to Munchkinland?" Same way, I tell them. Same bricks. Mind the edge.'],
+      [(S) => S.flags.greaterDone, 'We\'d a night off, thanks to you. The first in thirty years. I didn\'t know what to do with my arms.']],
+    cornerkid: [[ended('print'), 'I\'m on the map! There! That\'s my CORNER! There was a policeman looking at it as well, so I showed him where he was. He was on Mikey\'s.'],
+      [ended('press'), 'Got a pencil? You want to have a pencil on you, round here. I\'m not saying why.'],
+      [wronged('later'), 'You got Later the sack. And then you went and said sorry, in front of people. I\'ve never seen anybody do the second bit.']],
+    student: [[ended('print'), 'So they\'ve reprinted the map, and now there\'s a test on it. There are forty new names. FORTY. That was you, wasn\'t it? Um. Thanks.'],
+      [(S) => S.flags.greaterDone, 'Everybody says the light on the quad was amazing. I slept through it. I thought it was just morning, and I was late.']],
+    farmer: [[town, 'Did you hear? Hamlet and those two other villages, they were all one town the whole time! So now I\'m wondering who WE used to be. I\'ve started asking the old folk. They\'ve started remembering.'],
+      [ended('print'), 'I found us on the new map. It\'s not Second Stop, South-west. We\'re called Nettlewick. I\'ve told everybody I\'ve met today, and you\'re the first one who\'d understand.']],
+    dwarf: [[(S) => S.flags.bridged, 'Fifteen foot, was it? In the bridge? Well, well. I\'m not saying owt. I\'m just stood here, looking at it, being right.'],
+      [done('hours'), 'There\'s forty of us asleep in the yard, all in a row, snoring in time. We just walk round them. That was good of you.']],
+    shopkeep: [[ended('print'), 'New edition! Complete and correct! AGAIN! I\'ve had to put the old one in the half-price bin, along with all the others that were complete and correct!'],
+      [ended('press'), 'PENCILS! I can\'t get enough of them! Everybody who buys a map wants a pencil, and nobody will tell me why! They just wink!']],
+    minnow: [[ended('print'), 'There are nineteen places on the new map that haven\'t got a card. I\'ve written to the sweet company. I put "yours faithfully".']],
+    ellis: [[ended('print'), 'I\'ve had nineteen people in, wanting something for small print. It\'s your map! They\'ve crammed all those names back on, tiny little things, right up to the edges! It\'s the best thing that\'s ever happened to me!'],
+      [ended('press'), 'A man came in and asked for spectacles, to read a blank piece of paper. I said, hold on. I fetched mine. I gave him a pencil. We had a lovely afternoon.']],
+    hob: [[(S) => S.flags.florianTold, 'That romance fellow came by and shook my hand. He\'s changing it all. "He was cold, so he carried him." That\'s what I\'ve been SAYING.'],
+      [town, 'They want me to cut the big hedge so it says HAMLET along the top. I said, which way do I start? They said, it\'s a town now, you can start where you like.']],
+    farmhand: [[(S) => S.flags.squirrel, 'So you did get one, from the tree. What\'s it called? No, don\'t tell me, I\'ll only get attached.']],
+    elder: [[ended('print'), 'There\'s a letter come for us. HAMLET, A TOWN, it says on the front. I\'ve read the envelope so many times that I haven\'t got round to opening it.'],
+      [ended('press'), 'A girl walked over from the onion village and showed me how it\'s done, with a pencil. I did the whole sheet. It\'s up on the wall, next to the forms.'],
+      [ended('keep'), 'You kept it in the drawer, then. Good. I\'ve a box, he\'s got a drawer. We\'ll see who outlasts who.']],
+    mistfarmer: [[done('floor'), 'You\'re the one who got rid of Matthew\'s toadstools! Do you do slugs?'],
+      [town, 'I\'ve BEEN there! The cabbage village! I walked it! They\'ve got a bell, and they let me have a go!']],
+    child: [[(S) => S.flags.floorOne, 'There\'s a toadstool in the tavern and it\'s allowed to STAY and it\'s got a chair. I said hello to it. It\'s shy. I\'m going to say hello every day.'],
+      [ended('print'), 'A lady came with a big stick and she wrote our house down. I stood outside so she\'d get it right.']],
+    bill: [[(S) => ['decimal', 'blink', 'later'].some((k) => S.flags['wrong:' + k]), 'I heard about you, down on the corner. You got it wrong, and you went back and said so. That\'s harder than carrying meat, that is. Here. Eat this.'],
+      [ended('print'), 'There\'s been a man round with a form. "To the proprietor, Butcherson\'s, MUNCHKINLAND." I\'ve not paid it. But look at that. It\'s TYPED.'],
+      [ended('keep'), 'Nobody\'s been round. No forms, no measuring sticks. You did right by us, love. My gran would have fed you till you burst.']],
+    bambi: [[done('pills'), 'Mikey\'s lot bring me every sweet they find on the pavement now, for a sniff. So far it\'s three bad ones, nine toffees and a button.'],
+      [done('hours'), 'That loaf I lent you! They tell me he\'s got it on his desk, Mr Tock. He uses it to hold the door.']],
+    kathy: [[ended(), 'There was a candle for every place, at that long table of yours, and one for the empty chair. I did that one in beeswax. You wouldn\'t have noticed. It\'s only that I would.']],
+    decimal: [[ended('print'), 'There are two hundred and twelve names on the new map. One\'s spelled wrong. I\'m not telling them which.'],
+      [ended('press'), 'There are two hundred and twelve bumps on that blank map. I counted with my eyes shut. It\'s easier.']],
+    blink: [[(S) => S.flags.blinkDrew && over(S, 'hours'), 'Somebody found some drawings, I hear. On the ground. Forty people went to bed because of it. ... I heard they were good drawings.'],
+      [ended('print'), 'There\'s people coming to look at us. With maps. They look at the map, then they look at us, then they look at the map. I\'ve never had so much to watch.'],
+      [ended('keep'), 'Nobody\'s come. I\'d have seen them.']],
+    later: [[ended('print'), 'They keep stopping me to ask the way! I can\'t stop to tell them, so I run it WITH them! There were nine of them this morning! In a line!'],
+      [(S) => S.flags.countEnd === 'keep', 'Forty of it, still! Every night! And nobody shouts at me any more, they just look at the bag! It\'s horrible! Thank you!']],
+    minnie: [[(S) => S.flags.pianoDone, 'How\'s she settling in, my piano? Is it damp up there? Are people standing cups on her? Don\'t tell me, dear. Tell me one of them can play.']],
+    barrow: [[(S) => S.flags.pianoDone, 'Three hundred stairs. ... Never again. ... What else have you got?']],
+    deuce: [[ended('print'), 'So we\'ve got an address. Nine years I\'ve worked this corner, and I never had an ADDRESS. Ruby\'s had cards printed. I got two. I\'ve given one to my mum.'],
+      [ended('keep'), 'Word is there\'s a map in a drawer somewhere with all our names on. I don\'t know what drawer. Don\'t tell me what drawer. ... Good drawer?'],
+      [ended('press'), 'You know what my best seller was yesterday? It wasn\'t taffy. It was pencils.']],
+    mikey: [[ended('print'), 'There\'s people coming to look at the Well. With guidebooks. One of them asked me to move a bit to the left. ... I moved.'],
+      [done('doors'), 'You took Bill\'s meat round. All five doors. I know, because nobody on this street\'s complained for a whole day.']],
+    pim: [[ended('press'), 'Do you want to see a trick? You get a bit of paper with nothing on it. Then you get a pencil. And you go like this... See? SEE? That\'s my HOUSE.']],
+    feywell: [[done('letters'), 'Something has been taken from behind the third stone. It was not ours. We had been wondering when one of you would come for it.']],
+    mapmaker: [[ended('print'), 'We\'ve had to make the sheet bigger. In the whole history of the department, nobody\'s ever had to make the sheet BIGGER.'],
+      [ended('press'), 'It\'s the oddest thing. We\'ve sold more of the blank ones this week than we usually do in a year. Has it got something to do with pencils? Nobody will tell me.'],
+      [ended('keep'), 'We\'ve had another letter from that Mr Tibble. Only it isn\'t a complaint. It says, "Thank you for looking." And we hadn\'t looked. So now we\'re all rather worried.']],
+    doorman: [[(S) => S.flags.donRead === 'caught', 'He\'s asked me to ask you to keep your hands where he can see them. He asked very nicely. He always does.'],
+      [(S) => S.flags.donRead === 'told', 'He speaks well of you, inside. "Honest", he said. I\'ve only heard him say that twice, and the other one was a cat.'],
+      [ended('print'), 'A gentleman from the City came to see us about rates. He was shown in. He had such a nice time that he forgot his papers. He\'s coming again on Sunday, with his mother.']],
+    nonna: [[ended(), 'That table you had, by the river! Eleven tables! And who made the gravy? No, don\'t tell me. I only want to talk to them.']],
+    munge: [[(S) => S.flags.cratesUp, 'Did you go up my stairs? All the way? And they held? ... It\'s dusty in here. Does it seem dusty to you?']],
+    slomo: [[ended(), 'There was a long table. I sat down. Nobody asked me to stand behind anybody. I\'d like to do that again.']],
+    ziggy: [[done('goose'), 'You walked to that lake? WALKED? That\'s a whole day! What did you do with your legs, afterwards? Did you just stop? I couldn\'t just stop!']],
+    don: [[ended('print'), 'They\'ve sent me a bill, from the City. In forty years they never knew where to send it. It\'s a very small bill. I\'m having it framed, and then I\'m not going to pay it.'],
+      [ended('keep'), 'Nobody has come. Nobody\'s going to come. You could have had your name on that map, and you put it in a drawer. I don\'t forget a thing like that.'],
+      [ended('press'), 'Nonna rubbed a pencil on my best tablecloth, to see if there was anything on it. There wasn\'t. There is now.']],
+    errata: [[ended('print'), 'It\'s on the wall! It\'s on EVERYBODY\'S wall! We had a party, and then we had an argument about the party, and then we voted on the argument!'],
+      [ended('press'), 'Nine hundred copies of NOTHING AT ALL! It\'s the most popular thing we\'ve ever printed! Somebody brought one back because it had a mark on it!'],
+      [ended('keep'), 'A drawer. ... No, it\'s all right. It was yours to put in a drawer. I\'ve only shouted about it twice, and I was by myself.']],
+    winnie: [[ended('print'), 'It\'s on the MAP! And a card came, for Grandmother, addressed to Munchkinland, and she\'s put it on the mantelpiece, and she won\'t say one word about it! It\'s the loudest she\'s ever been!'],
+      [ended('keep'), 'I wanted it printed. You know I did. But I went and looked at our street on Sunday, with nobody in it but us. I can see it. I don\'t like it, but I can see it.'],
+      [ended('press'), 'I gave a sheet to every single person on our street, and a pencil. Grandmother says that it\'s littering. She kept hers.']],
+    mrsmillbank: [[ended('print'), 'One has received a card. It was addressed to one in Munchkinland. It is on the mantelpiece. One has no more to say about it than that.'],
+      [ended('keep'), 'One hears that it is in a drawer. One has always thought highly of drawers.'],
+      [ended('press'), 'Somebody handed one a blank sheet of paper at one\'s own gate. One has been carrying a pencil about ever since. One has not used it. Yet.']],
+    phineas: [[done('hours'), 'I\'ve got the whole night shift back from their beds, and they\'re all SMILING at me. Forty dwarves. It\'s putting me right off.']],
+    rivet: [[(S) => S.flags.bridged, 'I went and had a listen to that car you put in the bridge. It\'s happy. It\'s a bit bored, but it likes being walked on.']],
+    bramblebeard: [[(S) => S.flags.bridged && S.flags.car === 'won', 'There\'s folk WALKING on her! My beautiful car! I go down there of an evening and watch. I\'ve never been so proud of anything I\'ve lost!'],
+      [(S) => S.flags.bridged, 'I saw what you did with that car. In a BRIDGE! I\'ve been stealing them for years, and it never once crossed my mind to put one down!']],
+    carver: [[ended('print'), 'They want MUNCHKINLAND over the arch, down by the red brick. Twelve letters. There\'s not one R in it. Not one. ... I\'ll cut them the best N they ever saw. They get three.']],
+    tibb: [[(S) => S.quests.pot > 3 && cleared(S), 'Alby came out and had a go of the bean bag! In his apron! He got nine! He said sorry to it every time he kicked it!']],
+    orsa: [[(S) => S.quests.pot > 3 && cleared(S), 'We asked Alby how he was. He said, "Clean." Then he laughed for about a minute. I think that\'s good.']],
+    queuer: [[done('pot'), 'I went straight in to breakfast this morning. I just walked up to the hatch. Nobody said anything. I might do it again tomorrow.']],
+    crisp: [[(S) => S.flags.reply && S.quests.norecord === 4, 'Your note\'s on Corrections\' hook. It\'s been out eleven times. I read them all as they go by, now. I don\'t usually.']],
+    ottoline: [[ended('print'), 'Everybody wants page thirty-one! Everybody! I\'ve had to put a ribbon in it! It\'s the first time I\'ve ever had a queue!'],
+      [ended('press'), 'So many people have asked to borrow the atlas, and a pencil. I said, not on the atlas! And then I thought, well... Enid would have.']],
+    ada: [[ended(), 'I wrote it up, all ninety years of it, the twelve gold and everything, and I sent it to my supervisor. He\'s awake. He\'s read it twice. He wants to know if it\'s, he actually asked if it was TRUE.']],
+    sedge: [[ended('print'), 'I finished my essay. Forty pages. And then your map came out, so it\'s, um, it\'s got a picture in it now. I cited you. I hope that\'s all right.'],
+      [ended(), 'I finished my essay. It\'s, um, it\'s forty pages, and I\'ve left a gap on page nine. I put, "There is something here. Ask."']],
+    oldelf: [[ended(), 'I have rewritten chapter nine. I had put that everyone was satisfied. I have now put a list of who "everyone" was. It is a short list.']],
+    martha: [[done('depart'), 'I popped up to see that desk of yours, darling. A hundred and eleven stairs. And you\'d been sitting at it! There was a crumb! I was so pleased that I sat down and had a little cry, and then I dusted.']],
+    perpetua: [[(S) => S.flags.reply && S.quests.norecord === 4, 'Something\'s come back from Mr Tibble, addressed to Corrections. It says "Ta." In all my years, nobody\'s ever written to Corrections to say ta.']],
+    dot: [[(S) => S.items.libcard, 'You\'ve got a card! You\'re number 11,407. I\'ve put you on the walk home, just after the gentleman with the geese.']],
+    penny: [[(S) => S.quests.damp >= 11, 'I go up there to revise now! In the library! With the LIGHTS on! I mean, I still bring a lamp. In case. But I haven\'t lit it!']],
+    dunnage: [[(S) => S.flags.greaterDone, 'Somebody left the quad on all night. I\'m not saying who. I\'ve put it in the book as "lamp".']],
+    hallow: [[(S) => S.flags.pianoDone, 'Somebody played that piano all through breakfast, and not one person said a word about the eggs. I\'d have bought one years ago.']],
+    tim: [[(S) => S.flags.goose2End === 'friend', 'I\'m told that you spent a whole night lying against a goose. How\'s your back? No, don\'t tell me it\'s fine. Bend. ... Huh. It IS fine.']],
+    dartha: [[done('depart'), 'I hear you\'ve got the desk next door, sweetheart! We\'re neighbours! If anybody asks, you\'re in charge of something. I\'ve told them all, so you\'d better find out what!']],
+    jimmy: [[(S) => S.flags['book:waves'] === 'renewed', 'We got to the last chapter. I read it really slowly. I think he smiled. So now I\'m going back to the beginning, because he always says you miss things.']],
+    brow: [[done('bouts'), 'You beat the FIRE one? How? Have you still got... You have! You\'ve still got BOTH of them! Can I touch one?']],
+    jasper: [[ended('print'), 'I hear that they are putting back the names of things which were there all along. I have asked for the form.']],
+    gloop: [[(S) => S.quests.pot > 3 && cleared(S), 'So you closed the teapot job. It wasn\'t Alby. That narrows it down to everybody else. That\'s how they get you.']],
+    jeff: [[(S) => S.flags.greaterDone, 'Bro, that LIGHT! On the lawn! I cried, bro! I didn\'t even set fire to anything! I just stood there and cried, like, a regular amount!']],
+    odda: [[town, 'Somebody came in and asked for a ticket to Hamlet. And I HAD one! I\'ve got two thousand! There isn\'t a train, I did tell him that. He said that was all right. He only wanted the ticket.']],
+    punt: [[(S) => S.flags.foldIs, (S) => `I am informed that the West Line now ends at somewhere called ${foldName(S)}. Nobody consulted the West Line.`]],
+    mab: [[done('goose'), 'I TOLD you there was one with a goose in it! And it was YOU! I\'ve sold every turnip I had on that!']],
+    pell: [[(S) => S.flags.florianTold, 'They tell me that it wasn\'t a kidnapping at all. He was only cold! Well, I\'ve told forty people. I\'ll have to go round and tell them all again, and it\'s not half as good.']],
+    thrupp: [[ended('print'), 'They\'ve sent us a TAX FORM! With our name on it! We took a vote, and we\'re having it framed. Fourteen to nil! It\'s never been fourteen to nil!']],
+    nell: [[(S) => S.flags['pet:west'] || town(S), 'I TOLD them there was another village! With onions! I TOLD them! And nobody\'s said sorry except Wat, and that was for something else!']],
+    onley: [[ended('print'), 'We\'ve had a map come, with us on it. Sib delivered it, and then she stood there on the step until I\'d opened it. We both had a look. Then we had another look.']],
+    tam: [[(S) => S.flags.thorpeIs, 'So we\'ve got the name up. There\'s still no brook come. I\'m giving it till spring.']],
+    fitch: [[(S) => S.flags.patchSalt, 'Who put SALT on them? I only licked the one! I\'ve had this face on since Tuesday!']],
+    pomfret: [[done('ices'), 'He bought an ice! And he ATE it! I\'ve had a sign done, look. AS SUPPLIED TO THE SUN.']],
+    lartha: [[ended(), 'We had you down for a decision, and it didn\'t say which way. Just a line, and then a little question mark. We all sat and looked at it. It was wonderful.']],
+    prudence: [[ended('print'), 'It turns out that this hill used to be called something else. Mr Buckle\'s family have always known. I asked him why he\'d never said. He said, "You never asked." And we hadn\'t.']],
+    buckle: [[(S) => S.flags.ropeEnd === 'lived', 'LIVED IN, they\'ve put, on the map for down there. Took them long enough. Great-grandad could have told them that, and he\'d not have charged.']],
+    nib: [[(S) => S.flags.ropeEnd === 'lived', 'I\'ve got a new mug in. THE UKAVES: SOMEBODY LIVES HERE. I\'ve sold four. One was to HER. She says that she\'s putting toast in it.']],
+    halfway: [[(S) => ended('print')(S) && S.flags.whoClimbs === 'up', 'I sent one of those maps home. And they\'ve written back! WE SAW THE NAME. IS THERE A STEP? I\'ve told them yes. I\'ve told them to mind it.']],
+  };
+  let newsFrom = null; // `meet` leaves out its usual hello if there's been news
+  const newsOf = (id) => (S) => {
+    const known = S.flags['seen:' + id] || S.flags['met:' + id]; S.flags['seen:' + id] = true; newsFrom = null;
+    const n = known ? news[id].findIndex(([when], k) => !S.flags[`news:${id}:${k}`] && when(S)) : -1;
+    if (n < 0) return [];
+    S.flags[`news:${id}:${n}`] = true; newsFrom = id; const say = news[id][n][1];
+    return [{ say: typeof say === 'function' ? say(S) : say, made: true }];
+  };
+  for (const [id, list] of Object.entries(news)) for (const n of npcs.filter((k) => k.id === id)) if (list.length) n.talk = [newsOf(id), ...[].concat(n.talk)];
+
+  // What a place is called when you walk into it. Some of them get their names back.
+  const titled = (S, id, m) => {
+    if (S.flags.storyEnd === 'print' && m.name === 'The Red Line') return { name: 'Munchkinland', sub: m.sub };
+    if (id === 'weststop' && S.flags.foldIs) return { name: foldName(S), sub: 'The end of the West Line' };
+    if (id === 'northstop' && S.flags.thorpeIs) return { name: thorpeName(S), sub: 'The fourth stop on the North Line' };
+    if (id === 'hamlet' && S.flags.sealEnd === 'use') return { name: 'Hamlet', sub: 'A town, in three pieces' };
+    return m;
+  };
+
+  return { titled, news, hail, story, clues, inscription, kit: { mk, meet, same, dept, asks }, asOf, vaultUrl, races, abilities, factions, items, enemies, handful, mixed, sides, group, helped, joins, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, cards, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
 })();
