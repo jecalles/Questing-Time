@@ -164,6 +164,14 @@ window.QT_WORLD = (() => {
       text: 'KEEP LEVEL. DO NOT KNOCK. Admiral the tortoise is asleep in here until spring, and he weighs a lot more than you\'d think.' },
     ticket: { name: 'A ticket', kind: 'job', made: true,
       text: 'ONE TORTOISE. ASLEEP. COLLECT IN SPRING. The writing\'s small, and very square.' },
+    labels: { name: 'A string of Halfway\'s labels', kind: 'keep', made: true,
+      text: 'Every label says the same thing twice, once in ordinary letters and once in small square ones. Now you can read the old writing, wherever you find it.' },
+    tin: { name: 'A biscuit tin', kind: 'job', made: true,
+      text: 'It was behind the third stone in the Well. FOR DOWNSTAIRS, it says on the lid, in ordinary handwriting. Something slides about inside.' },
+    scarf: { name: 'A long red scarf', kind: 'keep', made: true,
+      text: 'It came down the drain in a gale. The first time each day that a failed roll would cost you Health, it doesn\'t.' },
+    moustache: { name: 'A false moustache', kind: 'keep', made: true,
+      text: 'The label says MOUSTACHE (ONE). You have advantage when you tell a lie.' },
     ring: { name: 'A wedding ring', kind: 'job', made: true,
       text: 'BUCKLE is engraved on the inside. The tag says TANNERS, BY THE SECOND GRATE. A LONG TIME AGO.' },
     receipt: { name: 'A receipt', kind: 'job', made: true,
@@ -844,7 +852,7 @@ window.QT_WORLD = (() => {
     'ი': { g: 'sewerwater', or: 'water', solid: true, alt: [{ flag: 'sluice', g: 'sewerbed', or: 'yard' }] }, 'კ': { g: 'sewerbed', or: 'yard', alt: [{ flag: 'sluice', g: 'sewerwater', or: 'water', solid: true }] },
     'ლ': { g: 'cliffface', or: 'wallcap', solid: true }, 'მ': { g: 'cavefloor', or: 'yard', o: 'cavemouth', os: 'archway' },
     'ნ': { g: 'cavefloor', or: 'yard', o: 'ropelamp', os: 'lamp', solid: true, lit: 74 }, 'ო': { g: 'cavefloor', or: 'yard', o: 'ropecoil', os: 'barrel', solid: true, use: 'ropecoil', alt: [{ when: (S) => S.flags.buntLost && !S.flags.buntFound, g: 'cavefloor', or: 'yard', o: 'cleanpatch', os: 'leafflat', flat: true, solid: true, use: 'ropecoil' }] },
-    'პ': { g: 'cavefloor', or: 'yard', o: 'trestle', os: 'readtable', solid: true, use: 'trestle', alt: [{ when: (S) => S.quests.rope >= 6 && S.flags.ropeEnd !== 'open' && Math.floor(S.clock / 24) > S.flags.ropeDay, g: 'cavefloor', or: 'yard', o: 'trestlebare', os: 'readtable', solid: true, use: 'trestle' }] }, 'ჟ': { g: 'cavefloor', or: 'yard', solid: true, use: 'trestle' }, 'რ': { g: 'cavefloor', or: 'yard', o: 'spoil', os: 'crate', solid: true, use: 'spoil' },
+    'პ': { g: 'cavefloor', or: 'yard', o: 'trestle', os: 'readtable', solid: true, use: 'trestle', alt: [{ when: (S) => S.quests.rope >= 6 && !digOpen(S) && Math.floor(S.clock / 24) > S.flags.ropeDay, g: 'cavefloor', or: 'yard', o: 'trestlebare', os: 'readtable', solid: true, use: 'trestle' }] }, 'ჟ': { g: 'cavefloor', or: 'yard', solid: true, use: 'trestle' }, 'რ': { g: 'cavefloor', or: 'yard', o: 'spoil', os: 'crate', solid: true, use: 'spoil' },
     'ს': { g: 'cavefloor', or: 'yard', o: 'stalagmite', os: 'bush', solid: true }, 'ტ': { g: 'cavefloor', or: 'yard', o: 'glowshrooms', os: 'toadstools', solid: true, use: 'blueroom', lit: 44, glow: '#406080' },
     'უ': { g: 'cavefloor', or: 'yard', o: 'wetstair', os: 'crate', solid: true, use: 'longstair' }, 'ფ': { g: 'cavefloor', or: 'yard', solid: true, use: 'longstair' },
     'ქ': { g: 'cavefloor', or: 'yard', o: 'waypost', os: 'lectern', solid: true, use: 'waypost' }, 'ღ': { g: 'cavefloor', or: 'yard', o: 'floorcrack', os: 'feathers', solid: true, use: 'floorcrack', lit: 26 }, 'ყ': { g: 'cavefloor', or: 'yard', solid: true, use: 'floorcrack' },
@@ -908,6 +916,8 @@ window.QT_WORLD = (() => {
     'Ꮫ': { g: 'cavefloor', or: 'yard', o: 'sitstone', os: 'stool', solid: true, use: 'sitstone' }, 'Ꮬ': { g: 'sewerfloor', or: 'labfloor', alt: [{ when: (S) => S.flags.washEnd === 'down', g: 'sewerfloor', or: 'labfloor', o: 'oldchair', os: 'stool', solid: true, use: 'secondchair' }] },
     'Ꮭ': { g: 'yard', or: 'cobble2', o: 'complaints', os: 'barrel', solid: true, use: 'complaints' }, 'Ꮮ': { g: 'yard', or: 'cobble2', o: 'pointslever', os: 'barrel', solid: true, use: 'pointslever' }, 'Ꮯ': { g: 'track', or: 'road', o: 'chaincar', os: 'cargocar', solid: true, use: 'chaincar' },
     'Ꮰ': { g: 'cobble', alt: [{ when: (S, wx) => wx && wx.kind === 'snow' && wx.amount > 0.3, g: 'cobble', o: 'snowtortoise', solid: true, use: 'snowtortoise' }] },
+    'Ꭿ': { g: 'grass', alt: [{ when: (S) => S.flags.whoClimbs === 'up', g: 'grass', o: 'oldchair', os: 'stool', flat: true, solid: true, use: 'granschair' }] }, 'Ꮿ': { g: 'sewerfloor', or: 'labfloor', alt: [{ when: (S) => S.flags.whoClimbs === 'down', g: 'sewerfloor', or: 'labfloor', o: 'oldchair', os: 'stool', flat: true, solid: true, use: 'granschair' }] }, // Osk's gran's chair, wherever it is now
+    'Ꮾ': { g: 'rlstreet', or: 'cobble2', o: 'sitstone', os: 'stool', solid: true, use: 'gueststone' },
     'Ꮱ': { g: 'grass', o: 'bookdown', os: 'leafflat', flat: true }, // ASPECTUAL HARMONICS, on the ninth chapter
   };
 
@@ -945,8 +955,9 @@ window.QT_WORLD = (() => {
       .fill(13, 17, 2, 6, '=').fill(3, 23, 33, 2, '#').fill(3, 25, 33, 3, ';')
       .house(6, 25, 6, 1, '6', { door: 2, doorCh: 'd', windows: [3, 5], win: 'h' }).house(17, 25, 7, 1, '6', { door: 4, doorCh: 'd', windows: [1, 5], win: 'h' }).house(27, 25, 6, 1, '6', { door: 1, doorCh: 'd', windows: [3], win: 'h' })
       .fill(13, 25, 2, 3, 'º')
-      .put(26, 11, 'Ꮂ').put(8, 7, 'Ꮁ').put(11, 22, 'Ꮃ')
+      .put(26, 11, 'Ꮂ').put(8, 7, 'Ꮁ').put(11, 22, 'Ꮃ').put(3, 14, 'Ꭿ')
       .done(),
+    enter: [{ if: (S) => S.flags.started && !S.flags.hailed && !S.quests.roaddown, then: [() => hail] }],
     warps: {
       '6,0': { to: 'road', x: 42, y: 12, dir: 2, travel: 'You walk out along the Hamlet road.' },
       '7,0': { to: 'road', x: 42, y: 13, dir: 2, travel: 'You walk out along the Hamlet road.' },
@@ -1374,7 +1385,7 @@ window.QT_WORLD = (() => {
     },
     enter: [{ survey: 'bills' }],
     doors: { '4,4': 'eager', '14,15': 'polite', '34,15': 'dark' },
-    signs: { '3,6': { say: 'THE WELL. MIND THE STEP. THERE IS NO STEP. MIND IT ANYWAY.', mark: ['well'] }, '17,21': { say: 'THE DEPOT. NO CUTTING THROUGH.', mark: ['depot'] }, '10,6': 'FEAST WEEK! TAKE WHAT YOU NEED. THEN TAKE A BIT MORE.' },
+    signs: { '3,6': { say: 'THE WELL. MIND THE STEP. THERE IS NO STEP. MIND IT ANYWAY.', mark: ['well'], old: 'bills' }, '17,21': { say: 'THE DEPOT. NO CUTTING THROUGH.', mark: ['depot'] }, '10,6': 'FEAST WEEK! TAKE WHAT YOU NEED. THEN TAKE A BIT MORE.' },
     bumps: { locked: 'Nobody answers.' },
   };
 
@@ -1404,7 +1415,7 @@ window.QT_WORLD = (() => {
       .many('Ψ', [[12, 7], [20, 7], [4, 12], [29, 12]])
       .put(9, 11, 'φ').put(10, 11, 'Φ').put(22, 11, 'φ').put(23, 11, 'Φ')
       .many('ψ', [[31, 13], [2, 9]]).many('ε', [[31, 8]]).put(26, 7, 'ζ')
-      .put(9, 10, 'Ꮔ').put(10, 10, 'Ꮕ').put(22, 10, 'Ꮔ').put(23, 10, 'Ꮕ')
+      .put(9, 10, 'Ꮔ').put(10, 10, 'Ꮕ').put(22, 10, 'Ꮔ').put(23, 10, 'Ꮕ').put(14, 7, 'Ꮾ')
       .done(),
     warps: {
       '16,0': { to: 'well', x: 17, y: 22, dir: 3 }, '17,0': { to: 'well', x: 18, y: 22, dir: 3 },
@@ -1842,7 +1853,7 @@ window.QT_WORLD = (() => {
       .fill(2, 10, 32, 4, 'ზ').fill(1, 14, 34, 3, 'თ').fill(19, 14, 16, 3, 'კ').fill(18, 14, 1, 3, 'ვ')
       .fill(2, 17, 32, 4, 'ზ').fill(16, 17, 2, 2, 'ე').put(8, 21, 'წ').put(8, 22, 'ზ')
       .put(5, 3, 'შ').put(14, 3, 'ჩ').put(18, 11, 'ც').put(26, 17, 'ჭ').put(27, 17, 'ხ').put(31, 17, 'ჯ').put(30, 19, 'ჰ').put(24, 17, 'ჱ')
-      .faces('ვ').many('ძ', [[10, 2], [22, 2], [29, 2]]).put(32, 19, 'Ꮬ').done(),
+      .faces('ვ').many('ძ', [[10, 2], [22, 2], [29, 2]]).put(32, 19, 'Ꮬ').put(29, 20, 'Ꮿ').done(),
     warps: { '8,22': { to: 'tunnels', x: 44, y: 31, dir: 3, travel: 'You climb down the steps. They look more grown than built.' } },
     enter: [(S) => (S.flags.lightOut ? [{ do: () => { S.flags.lightOut = false; } }, { who: '', say: 'At the far end of the sewer, somebody\'s got a stove lit. You\'re so glad to see it that you could kiss it. You light your lamp from it instead.', fx: 'match' }] : [])],
   };
@@ -1926,7 +1937,9 @@ window.QT_WORLD = (() => {
       text: 'Rusting away, and only half of it still in use.', go: { map: 'depot', x: 19, y: 1, dir: 0 }, way: 'Go through Bill\'s block and keep on to the far edge of the Red Line.' },
   };
   // What the official sheet has printed where the Red Line should be: "to the College's mapmakers it's just a ghetto of no interest".
-  const blanks = [{ sheet: 'city', at: [1130, 1240], text: 'of no interest', src: 'Lore/Places/The Red Line.md' }];
+  // Osk crosses it out, at the end of the first chapter of the main story, and writes in what he calls it. `pen`: in purple.
+  const blanks = [{ sheet: 'city', at: [1130, 1240], text: 'of no interest', when: (S) => !S.flags.oldName, src: 'Lore/Places/The Red Line.md' },
+    { sheet: 'city', at: [1130, 1240], text: 'MUNCHKINLAND', pen: true, when: (S) => !!S.flags.oldName, src: 'Lore/New Squishnesta.md' }, { sheet: 'city', at: [-120, 420], text: 'BRIGHTWATER', pen: true, when: (S) => !!S.flags.oldName, src: 'Lore/Places/The River Squish.md' }];
 
   // --------------------------------------------------------------- subjects
   // What you can ask people about, besides the places on your map. You have to
@@ -3127,17 +3140,13 @@ window.QT_WORLD = (() => {
     // ------------------------------------------------ the square
     { id: 'oldmunchkin', map: 'square', x: 4, y: 13, dir: 2, name: 'Old Munchkin', faction: 'families', voice: { pace: 0.85, pitch: 0.84, breath: 1.8 },
       look: { size: 's', skin: '#e8b48a', hair: '#d9d9e0', top: '#7a4fa3', legs: '#3b2a4a', hat: 'cap', hatCol: '#c2452f' },
-      talk: meet('oldmunchkin', [
-        { say: 'That\'s the Brightwater, that river. They call it the Squish now. The Squish!', src: 'Lore/Places/The River Squish.md' },
-        { say: 'There\'s something in the water, see, and it shines. Old maps still say Brightwater. So do old folk.' },
-        { say: 'Over the red brick, that\'s Munchkinland. You\'ll hear it called something else, but not by me.', mark: ['redline'], src: 'Lore/New Squishnesta.md' },
-      ], { say: 'It\'s still the Brightwater, whatever they tell you.' }),
+      talk: [(S, api) => oskTalk(S, api)],
       shrug: 'Couldn\'t tell you. I know the one river, and that\'s got two names.',
       about: {
         redline: { src: 'Lore/Places/The Red Line.md', say: ['Munchkinland. My gran called it that, and so did her gran.', 'Somebody lays a red brick road round us, and next thing we\'re all named after the road.'], learn: ['ceding'] },
         ceding: { src: 'Lore/Factions.md#the-millbanks', say: (S) => (S.align.families >= 2 ? ['Munchkinland was a third bigger, once. Then the Millbanks agreed to give some up, to keep the peace, and one day there\'s a new border and that third\'s on the wrong side of it.', 'There\'s a Millbank Street out there still. That\'s all that\'s left of us on that side, one street, and it\'s got the name of the ones who signed it away.'] : ['It was a third bigger once, Munchkinland. Then one day there\'s a new border laid down, and that third\'s on the outside of it.', 'To keep the peace, they said. You ask who got to keep what.']) },
         bridge: { src: 'Sessions/Session Six.md', say: ['I heard it go. Great big bang. I thought, that\'s the College again, and I went on with my tea.', 'Sixty years I\'ve fished this bank. Now I cast out and I catch bridge.'] },
-        maps: { made: true, say: ['Does it say Brightwater on it? No? Then they\'ve not finished it.'] },
+        maps: { made: true, say: (S) => (S.flags.oldName ? ['It says Brightwater on yours now. I\'d call that finished.'] : ['Does it say Brightwater on it? No? Then they\'ve not finished it.']) },
         bill: { src: 'Lore/Factions.md#the-butcher', say: ['Free meat on feast days, that\'s Bill. Never seems to remember you owe him for it.', 'You don\'t forget. That\'s how it works.'], learn: ['families'] },
         families: { src: 'Player Materials/Player Primer.md#names-everyone-knows', say: ['There\'s five of them. And I\'d not say even that much anywhere near the Castle.'] },
         candy: { src: 'Lore/Places/The Red Line.md', say: ['Once a year, we had it, at harvest. You\'d make it last.', 'Now look at it, lying about all over the street. Go on, you tell me that\'s a treat.'] },
@@ -5279,7 +5288,11 @@ window.QT_WORLD = (() => {
     gunstand: [{ who: '', say: 'The umbrella stand by the door holds two umbrellas and a Tommy gun. It\'s Feast Week, so the gun has to stay in there, but Ziggy\'s given it a polish anyway.', made: true }],
     fogbell: [{ who: '', say: 'The big brass bell that guides the boats home in fog. Little Dob\'s in charge of ringing it, and the rope\'s been tied up short so that nobody ends up in the harbour.', made: true }],
     wrentrolley: [{ who: '', say: 'Wren\'s trolley, which is going back to the City when Wren does.', made: true }],
-    sitstone: [{ who: '', say: 'A flat stone at just the right height, with the middle polished smooth by years and years of the same bottom.', made: true }],
+    // Halfway's seat. A minute among the mushrooms does you good, once a day.
+    sitstone: [(S, api) => [{ who: '', say: `${S.flags['clue:told'] ? 'Halfway\'s stone' : 'A flat stone at just the right height'}, with the middle polished smooth by years and years of the same bottom.${S.flags['clue:told'] ? '' : ' There are toast crumbs on it, and they\'re fresh.'}`, made: true }, { do: () => api.clue('crumbs') },
+      { menu: [{ label: 'Sit down for a minute.', leave: true, then: [{ who: '', say: 'You breathe out, slowly, and the blue light comes up all round you.', fx: 'shimmer' }, () => { const day = Math.floor(S.clock / 24); if (S.flags.satDay === day || !S.health) return [{ who: '', say: 'You sit there until your feet have stopped aching.' }]; S.flags.satDay = day; api.heal(1); return [{ who: '', say: 'You sit there until your feet have stopped aching, and by then most of the rest of you has as well. You gain a level of Health.' }]; }] }, { label: 'Leave it.', leave: true }] }]],
+    granschair: [(S) => [{ who: '', say: S.flags.whoClimbs === 'up' ? 'Osk\'s gran\'s kitchen chair, with the good cloth on it. Nobody\'s sitting in it, and nobody else had better.' : 'Osk\'s gran\'s kitchen chair, with the good cloth on it. Halfway\'s put a label on the back. CHAIR, it says. THEIRS. On the other side it says OURS.', made: true }]],
+    gueststone: [{ who: '', say: 'A low stone, set into the edge of the street beside the Don\'s front door. It\'s just the right height to sit on while you take your shoes off.', made: true }, () => inscription('oldest')],
     secondchair: [{ who: '', say: 'A wooden chair for visitors. The tag says CHAIR, SECOND, and underneath that it says which drain it came down.', made: true }],
     complaints: [{ who: '', say: 'COMPLAINTS, says the bucket. It\'s crammed to the brim with letters, and every last one is still sealed.', made: true }],
     pointslever: [{ who: '', say: 'These are the points: haul on the lever, and the rails slide over and send the next car down the other track. Years of hands have polished the handle. You want to pull it so badly that you have to stuff your fists in your pockets.', made: true }],
@@ -5420,6 +5433,8 @@ window.QT_WORLD = (() => {
     sugar: [{ who: '', say: 'These sweets were swept into a heap and forgotten. The rain\'s got in and turned them into one big sticky lump, and the wasp stuck in the side of it has given up struggling.', src: 'Lore/Places/The Red Line.md' }],
     well: [
       { who: '', say: 'The old stone rim is worn smooth from people leaning on it to chat. In one spot it dips, where the same person has sat down day after day. Nobody\'s sitting there now.', src: 'Sessions/Session Four.md' },
+      () => inscription('well'),
+      (S, api) => (S.flags['read:well'] && !S.flags.tinFound ? [{ who: '', say: 'You lean in and wriggle the third stone loose. There\'s a biscuit tin behind it, with FOR DOWNSTAIRS written on the lid.', made: true, fx: 'take' }, { do: () => { S.flags.tinFound = true; api.give('tin'); if (!S.quests.letters) api.setQuest('letters', 1); api.setQuest('letters', 2); } }] : []),
       { look: { id: 'well', label: 'Look down the Well', none: 'It is dark, and it is a well.',
         tiers: [
           [5, 'You drop a pebble in and never hear it hit the bottom.'],
@@ -5911,13 +5926,44 @@ window.QT_WORLD = (() => {
       'It\'s a whale. Tell Hesper Brack, and decide what to do with it.',
       'Done. The train\'s running, and Mrs Plume has seen the sea.',
     ] },
-    rope: { name: 'Rope and lantern', stages: [
+    // The main story. Each chapter is a job with `main` on it, and `story` has what they all add up to.
+    roaddown: { name: 'The road down', main: 1, stages: [
+      '',
+      'Osk Tibble wants to see "Munchkinland" written down by somebody who isn\'t a Munchkin. His gran used to talk about a signpost, on a road that went down under the Castle.',
+      'There\'s a signpost in the tunnels under the Castle, and somebody\'s looking after it. Find out who.',
+      'Halfway has told you what the signpost is for. Go and tell Osk Tibble, on the river bank at the west side of the square.',
+      'Done. It was on the signpost, and it was on Osk\'s tablecloth, and now it\'s on your map as well.',
+    ], log: (S, api) => ({
+      want: 'Did anybody but the Munchkins ever call it Munchkinland?',
+      found: roadFound(S, api),
+      next: S.quests.roaddown === 1 ? (!S.flags.bridged ? 'The Castle\'s on the far side of the river, and the bridge is broken. Phineas, at the Red Line Depot, has train cars that would fill the gap.'
+        : S.quests.rope >= 6 ? 'You\'ve mapped those tunnels already. Go back to them, at the foot of the Castle\'s cliff, and take a proper look at the signpost.'
+          : S.quests.rope >= 2 ? 'Look for a signpost while you\'re mapping the tunnels, at the foot of the Castle\'s cliff.'
+            : 'Lartha, at the front desk of Divination in the College, is paying for those tunnels to be mapped. Take her job, and look for a signpost while you\'re down there.')
+        : S.quests.roaddown === 2 ? (S.flags['met:halfway'] ? (caught(S, api).length ? 'Halfway, who lives in the sewer under the Tanners, is the one who does it. Tell her how you know.' : 'Halfway lives behind the gate at the bottom of the tunnels, under the Tanners. She doesn\'t want to talk about the signpost. Have a look round her room.')
+          : S.flags['clue:toast'] ? 'Somebody\'s behind the iron gate at the bottom of the tunnels. Knock on it.' : 'Look round the rest of the tunnels for signs of them, and ask anybody you meet.') : '',
+    }) },
+    letters: { name: 'Small square letters', stages: [
+      '',
+      'There used to be writing like Halfway\'s all over Munchkinland, for visitors from below. See if there\'s any left in the Red Line, by the Well, in Bill\'s block and in the oldest street.',
+      'There was a biscuit tin behind the third stone in the Well, marked FOR DOWNSTAIRS. Take it to Halfway, in the sewer under the Tanners.',
+      'Done. Halfway\'s had her post.',
+    ], log: (S, api) => ({
+      want: 'What did the Munchkins write up for their visitors from below?',
+      found: Object.keys(OLD).filter((id) => S.flags['read:' + id]).map((id) => OLD[id].note),
+      next: S.quests.letters === 2 && S.flags.whoClimbs === 'up' ? 'Take the biscuit tin to Halfway. She\'s in the sewer under the Tanners by day, and sitting by the river in the square after dark.' : '',
+    }) },
+    rope: { name: 'Rope and lantern', log: (S) => ({
+      want: 'Were the caves under the Castle made, or did they grow? The College will believe whatever your map says.',
+      found: spotIds.filter((id) => drewIt(S, id)).map((id) => `${S.flags['spot:' + id] || SPOTS[id].none.replace(/^t/, 'T')}: ${SPOTS[id].fact}${S.flags['note:' + id] ? ` You wrote ${S.flags['note:' + id]} beside it.` : ''}`),
+      next: '',
+    }), stages: [
       '',
       'Divination wants somebody with a steady hand to map some tunnels. Talk to Lartha at the front desk, in the spire at the lower right of the quad.',
       'The dig is at the foot of the Castle\'s cliff. Cross the quad, go up through the Tanners, then down a very long flight of steps. Ask for Osric Plumb or Hester Quire.',
-      'Map the upper tunnels. Find the four landmarks and pick a name for each. Press M, or the Map button, to see how much you\'ve done.',
+      'Map the upper tunnels. Find the four landmarks, name each one, and make up your mind about it: was it made, or did it grow? Press M, or the Map button, to see how much you\'ve done.',
       'All four landmarks are on the map. Find your way back to the dig, and listen as you go. Somebody\'s out there in the dark, calling hello.',
-      'Everybody\'s safely out of the tunnels. Take the map to Lartha, in Divination. There\'s still one empty box on it for you to fill in.',
+      'Everybody\'s safely out of the tunnels. Take the map to Lartha, in Divination, and decide what goes in the box marked ORIGIN. You\'ll need a good reason for it.',
       'Done. The upper tunnels are mapped, and the map\'s in a drawer in Divination with your name on it.',
     ] },
     washed: { name: 'What the sewer took', stages: [
@@ -5963,6 +6009,8 @@ window.QT_WORLD = (() => {
     goose2: ['', 'lake', 'lastfarm', ''],
     nets: ['', (S) => (S.flags.wrenUp ? 'seaside' : 'station'), 'seaside', 'seaside', ''],
     rope: ['', 'college', 'caves', 'caves', 'caves', 'college', ''],
+    roaddown: ['', (S) => (!S.flags.bridged ? 'depot' : S.quests.rope >= 2 ? 'caves' : 'college'), (S) => ((S.flags || {})['met:halfway'] ? 'tanners' : 'caves'), 'board', ''],
+    letters: ['', (S) => ['well', !S.flags['read:bills'] && 'bills', !S.flags['read:oldest'] && 'oldest'], 'tanners', ''],
     washed: same('tanners', 4),
     goose: ['', 'lastfarm', ['lastfarm', 'lake'], 'lastfarm', 'lastfarm', ''],
   };
@@ -6247,8 +6295,8 @@ window.QT_WORLD = (() => {
   // ------------------------------------ under the City
   // Lartha is canon, and so is her desk. Everybody else is made up. What people in the City know about the caves is narrow, and it stays that way.
   const SPOTS = {
-    stair: { at: [8, 7], none: 'the stair' }, blue: { at: [8, 22], none: 'the blue cave' },
-    post: { at: [39, 7], none: 'the post' }, crack: { at: [40, 21], none: 'the crack' },
+    stair: { at: [8, 7], none: 'the stair', fact: 'somebody cut it, and left chisel marks.' }, blue: { at: [8, 22], none: 'the blue cave', fact: 'the mushrooms grow in rows. But then, damp runs in rows as well.' },
+    post: { at: [39, 7], none: 'the post', fact: 'somebody put it there. That doesn\'t tell you who made the cave.' }, crack: { at: [40, 21], none: 'the crack', fact: 'the floor split by itself. The two edges still fit together.' },
   };
   const spotIds = Object.keys(SPOTS), drewIt = (S, id) => S.flags['spot:' + id] !== undefined, allDrawn = (S) => spotIds.every((id) => drewIt(S, id));
   const spotName = (S, id) => S.flags['spot:' + id] || SPOTS[id].none;
@@ -6258,12 +6306,151 @@ window.QT_WORLD = (() => {
       spots: (S) => spotIds.filter((id) => drewIt(S, id)).map((id) => ({ at: SPOTS[id].at, name: S.flags['spot:' + id] || 'Not named' })).concat(S.flags.heartTold ? [{ at: [45, 14], name: 'The way down' }] : []),
       note: (S) => (S.quests.rope === 3 ? `Landmarks drawn: ${spotIds.filter((id) => drewIt(S, id)).length} of 4. The way in is at the bottom.` : 'The way in is at the bottom.') },
   };
+
+  // ------------------------------------ the main story, chapter one
+  // What was here before the City, and who took it off the map? Canon: Munchkinland, the Ceding, the Millbanks, Brightwater, "of no interest",
+  // and Feast Week being older than the Families. Made up: the road down, the signpost, the walled-up stair, and the Tibbles' chair.
+  // Each thing you find out is a clue. Some are flags (`api.clue`), and some are how well you looked something over.
+  const reads = (S, api) => api.sees() || api.has('labels'); // the old writing
+  const clues = {
+    post: 'There\'s a signpost in the tunnels, in small square letters that you can\'t read. You\'ve copied them down.',
+    toast: 'There\'s a bolted iron gate at the bottom of the tunnels. Somebody behind it was making toast.',
+    slippers: 'Somebody in slippers went past Bunt in the dark, and told him to mind the step.',
+    crumbs: 'Somebody sits on the flat stone in the blue cave, and eats toast.',
+    wick: 'Wick counted two lamps in the tunnels, and only one of them was Wick\'s.',
+    labels: 'Halfway writes all her labels twice, once in ordinary letters and once in small square ones, like the ones on the signpost.',
+  };
+  /** What you have on Halfway: [label, and what she does about it]. */
+  const caught = (S, api) => [
+    api.sees() && ['I can read that signpost.', { say: 'Well, of course you can, dear. It\'s for you.' }],
+    S.flags['clue:labels'] && ['That signpost has the same writing on it as your labels.', { who: '', say: 'She looks at the shelf. She looks at you. Then she sits down.' }],
+    S.flags['clue:slippers'] && ['Somebody in slippers told Bunt to mind the step.', { who: '', say: 'You both look down at her feet. They\'re very nice slippers.' }],
+    (S.flags['look:post'] === 0 || S.flags['clue:crumbs']) && ['You left some toast in the tunnels.', { say: 'So THAT\'S where it went.' }],
+    S.flags['look:post'] >= 3 && ['There\'s fresh soot on that signpost, and there\'s soot on your sleeve.', { who: '', say: 'She whips the sleeve behind her back, like a child with jam on it.' }],
+  ].filter(Boolean);
+  const roadFound = (S, api) => {
+    const f = S.flags, look = f['look:post'], brick = f['look:stair'] === 0 || f['look:stair'] >= 3;
+    if (f['clue:told']) return ['The signpost says MUNCHKINLAND, and how far, and MIND THE STEP. People from below used to follow it up for Feast Week.', 'Halfway keeps it clean, in case any of them still come.',
+      f['clue:cloth'] ? 'The Tibbles\' good tablecloth was a present from below. It says so round the hem.' : 'A family called Tibble always kept a chair for Halfway\'s gran.', 'The stair at the top of the road was walled up, in red brick, from the other side. Nobody\'s said who by.'];
+    return [f['clue:post'] && (reads(S, api) ? 'The signpost says MUNCHKINLAND, and how far, and MIND THE STEP.' : clues.post),
+      f['clue:post'] && 'Everything else down there is furry with moss. Somebody scrapes the letters clean.', look >= 2 && 'The signpost faces people who are climbing up from below.', look >= 3 && 'There was fresh soot in the lamp socket on top of it.',
+      look === 0 && 'Somebody dropped a piece of toast beside it. It was still warm.', ...['crumbs', 'wick', 'slippers', 'toast', 'labels'].map((id) => f['clue:' + id] && clues[id]), brick && 'The stair in the tunnels stops at a wall of red brick, and it was built from the other side.'].filter(Boolean);
+  };
+  const story = (S) => ({ question: 'What was here before the City, and who took it off the map?',
+    next: !S.quests.roaddown ? 'An old Munchkin on the west side of the square, by the river, is shouting at a map. Find out what\'s wrong with it.'
+      : S.quests.roaddown >= 4 ? 'Somebody walled up that stair, and somebody at the College told Osk there was no record of the place. The next part of this story hasn\'t been written yet.' : '' });
+  const hail = [{ do: (S) => { S.flags.hailed = true; } }, { who: '', say: 'On the west side of the square, by the river, an old Munchkin in a red cap is shouting at a map. He sees you looking, and beckons.', made: true }];
+
+  /** The old writing, up in the City. Anybody from below can read it, and so can anybody with Halfway's labels. */
+  const OLD = {
+    bills: { dim: 'Under the paint, there\'s an older line in small square letters. You can\'t read them.', say: 'Under the paint, there\'s an older sign, in small square letters. DOWNSTAIRS, THIS WAY. MIND THE STEP. So there was a step, once.', note: 'The sign in Bill\'s block used to say DOWNSTAIRS, THIS WAY. MIND THE STEP.' },
+    well: { dim: 'A line of small square letters runs round inside the rim, worn nearly flat. You can\'t read them.', say: 'A line of small square letters runs round inside the rim. TAKE WHAT YOU NEED. THEN TAKE A BIT MORE. LEAVE SOMETHING FOR DOWNSTAIRS, BEHIND THE THIRD STONE.', note: 'The Well says TAKE WHAT YOU NEED. THEN TAKE A BIT MORE. LEAVE SOMETHING FOR DOWNSTAIRS, BEHIND THE THIRD STONE.' },
+    oldest: { dim: 'Small square letters are cut along the front of it. You can\'t read them.', say: 'Small square letters are cut along the front of it. COME IN. TAKE YOUR SHOES OFF. YOU\'VE COME A LONG WAY.', note: 'The stone in the oldest street says COME IN. TAKE YOUR SHOES OFF. YOU\'VE COME A LONG WAY.' },
+  };
+  const inscription = (id) => [(S, api) => {
+    if (!reads(S, api)) return [{ who: '', say: OLD[id].dim, made: true }];
+    const fresh = !S.flags['read:' + id]; S.flags['read:' + id] = true;
+    return [{ who: '', say: OLD[id].say, made: true, fx: 'page' }, ...(fresh && id !== 'well' ? [{ do: () => api.token('Somebody wrote that for a visitor.') }] : [])];
+  }];
+
+  /** Osk Tibble, who is the Old Munchkin until he tells you his name. */
+  function oskTalk(S, api) {
+    const q = S.quests.roaddown || 0, met = S.flags['met:oldmunchkin']; S.flags['met:oldmunchkin'] = S.flags.hailed = true;
+    const start = [
+      { say: 'Good. Now, my gran used to say there was a road went down, under where the Castle is, and folk came up it to see us. She said it had a signpost. I thought that was just to get me to eat my soup.', made: true },
+      { say: 'But if there\'s a signpost, there\'s something written on it. The College is digging about down there now, and they want somebody to draw the tunnels. It\'s on that Board. A STEADY HAND, it says.', mark: ['college', 'caves'], learn: ['dig'] },
+      { say: 'Osk Tibble. That\'s who you\'re looking for, when you\'ve found it. I\'ll be here.' },
+      { do: () => { S.heard['name:oldmunchkin'] = 1; api.setQuest('roaddown', 1); } },
+    ];
+    const ask = [
+      { label: 'I\'ll look for it. (Start the main story)', if: () => !S.quests.roaddown, leave: true, then: start },
+      { label: 'Who took it off the map?', if: () => !S.flags.askedWho, then: [{ do: () => { S.flags.askedWho = true; } }, { say: 'I\'d give my good boots to know. One day there\'s a new border, and the next day there\'s a new map, and nobody ever put their name to either of them.', made: true, learn: ['ceding'] }] },
+    ];
+    const hello = q >= 4 ? [{ say: S.flags.whoClimbs === 'down' ? 'Three hundred and nineteen steps, down to hers. I\'ve counted them every night. Don\'t you let anybody tell you 311.' : 'She\'s up here most nights now. She says the river\'s too loud. I said, it\'s a RIVER.', made: true }]
+      : q === 3 ? [{ say: 'You\'ve got a face like you\'ve found something.', made: true }] : q ? [{ say: 'Anything? No? Well, it\'s been lost a long time. It can have another afternoon.', made: true }]
+        : met ? [{ say: 'It\'s still the Brightwater, whatever they tell you. And that\'s still Munchkinland, whatever they\'ve printed on it.' }]
+          : [{ say: 'You\'ve got young eyes. What does it say there, by my thumb?', made: true }, { who: '', say: 'He\'s got the official map of the City spread out on his knees. South of the square there\'s a big empty patch, with three words printed on it: of no interest.', mark: ['redline'], src: 'Lore/Places/The Red Line.md' },
+            { say: 'That\'s Munchkinland. I was born there. They\'ve called this river the Squish, and it\'s the Brightwater, and I let that go. But you can\'t be born in "of no interest".', src: 'Lore/Places/The River Squish.md' }];
+    const wants = q || (met && S.flags.oskAsked) ? [] : [{ do: () => { S.flags.oskAsked = true; } }, { say: 'I wrote to the College about it. They were ever so polite. They\'ve "no record of any such place", they said, only what Munchkins say. And Munchkins would.', made: true },
+      { say: 'So find me one place where it\'s written down by somebody else. Somebody who\'d nothing to gain by it. I\'d like to see that before I go.' }];
+    return [...hello, ...wants, { menu: [...ask,
+      { label: 'I\'ve found a signpost, but I can\'t read it.', if: () => q === 2 && !reads(S, api) && !S.flags.oskSquare, then: [{ do: () => { S.flags.oskSquare = true; } }, { say: 'What\'s the matter with it?', made: true }, { who: '', say: 'You show him the small square letters that you copied down.' }, { say: 'That\'s not writing. That\'s a pattern. Gran had a tablecloth with that on.' }, { say: 'Somebody must know what it\'s for, though. You find me whoever looks after it.' }] },
+      { label: 'I\'ve found a signpost. It says MUNCHKINLAND.', if: () => q === 2 && reads(S, api) && !S.flags.oskSquare, then: [{ do: () => { S.flags.oskSquare = true; } }, { say: 'And who put it there? They\'ll ask me that, you know. They\'ll say it was me, with a chisel.', made: true }, { say: 'You find me whoever looks after it.' }] },
+      { label: 'It was written down, and not by a Munchkin.', if: () => q === 3, leave: true, then: oskTold },
+      { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true },
+    ] }];
+  }
+  const oskTold = [
+    { who: '', say: 'You read him what it says on the signpost. MUNCHKINLAND, and how far, and MIND THE STEP.', made: true, fx: 'page' }, { say: 'Read me the first word again.' }, { who: '', say: 'You read him the first word again.' },
+    { say: 'And who\'d want to put that down THERE?' }, { who: '', say: 'People who were coming up for Feast Week, you say. One of them always came to the same house. There was a family by the river who kept a chair for her, and their name was Tibble.' },
+    { say: 'Gran\'s chair. Nobody was allowed to sit in it. "That\'s for Downstairs," she\'d say. We thought she meant the DEAD. We used to wish it good night.' },
+    { who: '', say: 'He\'s off up the bank before you can say anything else. He comes back with a kitchen chair under one arm and a folded tablecloth under the other.' },
+    { say: 'And it always had to have the good cloth on. That\'s hers. She wouldn\'t let anybody wash it, on account of the pattern.' },
+    { who: '', say: 'It isn\'t a pattern. All the way round the hem, in red thread, there are small square letters.' },
+    { menu: [{ label: 'Read it to him.', leave: true, then: [
+      { who: '', say: 'TO THE TIBBLES OF MUNCHKINLAND, WITH THANKS FOR THE CHAIR.', fx: 'page' }, { do: (S) => { S.flags['clue:cloth'] = true; } },
+      { who: '', say: 'Osk sits down in the chair that nobody was allowed to sit in.' }, { say: 'That was in my drawer.' }, { say: 'All those letters I wrote. And it was in my DRAWER. We had our TEA off it!' },
+      { who: '', say: 'He laughs so hard that he has to hold on to your arm. It takes him a while to stop, and then he wipes his eyes on his cap.' },
+      { who: '', say: 'So you tell him the rest: that her granddaughter came up to look for them, and somebody told her there was no such place, and she\'s been sitting at the bottom of a ladder ever since.' },
+      { say: 'She\'s down there NOW? On her own? In FEAST WEEK?' },
+      (S, api) => [{ say: api.has('map') ? 'Right. Give me that map of yours. And a pen.' : 'Right. You\'d better have this map. I know what it says. And give me a pen.' }, { do: () => { if (!api.has('map')) api.give('map'); S.flags.oldName = true; } }],
+      { who: '', say: 'He crosses out "of no interest", and he takes his time about it. Then he writes MUNCHKINLAND right across the empty patch in purple ink. Then he does the river.', fx: 'ink' },
+      { say: 'Now. One of us has got to do those stairs, her or me. You\'ve met her. What do you think?' },
+      { menu: [
+        { label: 'She should finish the climb. (Halfway comes up to the square every night)', leave: true, then: oskEnd('up', [
+          { who: '', say: 'You go down and ask her. She says no. She says it twice more while she\'s hunting for her shoes.' },
+          { who: '', say: 'It\'s properly dark by the time she comes along the river bank, holding on to your arm, in a pair of shoes that have been in a box for forty years. She looks at the river, and the square, and all the lit windows.' }, { do: (S, api) => api.settle() },
+          { who: 'Halfway', say: 'Is this it?' }, { say: 'This is it. It\'s gone downhill.' }, { who: '', say: 'He gives the chair a wipe with his cap and pulls it out for her.' }, { who: 'Halfway', say: 'Oh, I should have brought something.' }, { say: 'Your gran sent a tablecloth. Sit down.' },
+        ]) },
+        { label: 'You should see that signpost. (Osk goes down to Halfway every night)', leave: true, then: oskEnd('down', [
+          { who: '', say: 'He won\'t let you take even one leg of the chair. He carries it through the Tanners and down every step of the cliff by himself.' },
+          { who: '', say: 'At the signpost he puts it down. He can\'t read a word of the writing, so he goes along it with one finger while you tell him what each letter is. When he gets to the end, he goes back and does it again.' },
+          { say: 'That\'s not my handwriting.' }, { do: (S) => { S.flags.gateOpen = true; } }, { do: (S, api) => api.travel('sewer', 28, 20, 3, 'He picks up the chair again, and you show him the way to the gate.') },
+          { who: 'Halfway', say: 'Feet!' }, { who: '', say: 'Osk wipes his feet.' }, { say: 'I\'ve brought your gran\'s chair back.' }, { who: '', say: 'She looks at it until the toast starts to burn.' }, { who: 'Halfway', say: 'You\'ll be a Tibble, then.' },
+        ]) },
+      ] },
+    ] }] },
+  ];
+  function oskEnd(who, steps) {
+    return [{ do: (S, api) => { api.untilDark(); S.flags.whoClimbs = who; } }, ...steps,
+      { do: (S, api) => { api.setQuest('roaddown', 4); api.shift('families', 1, 'You put Munchkinland back on the map.'); } },
+      { who: '', say: who === 'up' ? 'You leave them to it. When you look back they\'re arguing about the river.' : 'You leave them to it. She\'s found a second cup from somewhere.' }];
+  }
+
+  /** Halfway's shelf of things that nobody came back for. You can have one, and later on another. */
+  const shelf = (S, api) => [{ menu: [
+    { label: 'A long red scarf. (Once a day, a failed roll doesn\'t cost you Health)', if: () => !api.has('scarf'), leave: true, then: [{ do: () => api.give('scarf') }, { say: 'That came down in a gale. I thought it was a snake. I hit it with a pan.' }] },
+    { label: 'A false moustache. (You have advantage when you tell a lie)', if: () => !api.has('moustache') && S.race !== 'fey', /* a Fey has that already */ leave: true, then: [{ do: () => api.give('moustache') }, { say: 'I did hope the rest of him was all right.' }] },
+    { label: 'A purse. (400 copper)', if: () => !S.flags.shelfPurse, leave: true, then: [{ do: () => { S.flags.shelfPurse = true; api.earn(400); } }, { say: 'It\'s all there. I\'ve counted it every New Year, in case they asked.' }] },
+  ] }];
+  /** What she's been doing for forty years, once you've shown her that you know. */
+  const halfwayTold = (S, api) => [
+    { say: 'Well, somebody\'s got to do it. The moss gets in the letters, and then how would anybody know they were on the right road?', made: true },
+    ...(api.sees() ? [] : [{ say: 'It says MUNCHKINLAND, and how far, and MIND THE STEP.' }]),
+    { say: 'That was the way up, for Feast Week. Every door was open, and you went in and sat down. My gran went every year. There was a family by the river that kept a chair for her. Tibble, they were called.', src: 'Lore/Factions.md#feast-week' },
+    { say: 'And then one year there was a wall across the top of the stair. Red brick. Nobody ever came down to say why.', made: true },
+    { who: '', say: 'She gets up and sees to the stove, which doesn\'t need seeing to.' },
+    { say: 'So I said I\'d go and ask. I bought shoes. I got as far as that ladder, and I put my head out of the drain, and I asked a man the way to Munchkinland. And he said there\'s no such place.' },
+    { say: 'I couldn\'t go home and tell them THAT. And I couldn\'t very well go on, could I? So I do the signpost. In case anybody else comes up and wants to know.' },
+    { do: () => { S.flags['clue:told'] = true; if (!S.quests.roaddown) api.setQuest('roaddown', 1); api.reach('roaddown', 3); } },
+    { menu: [
+      { label: 'I know a Tibble.', if: () => S.heard['name:oldmunchkin'], leave: true, then: [{ say: 'You never.' }, { who: '', say: 'You tell her about Osk, and his map, and the three words that are printed on it.' }, { say: 'Of no INTEREST?' }] },
+      { label: 'It\'s still there. They call it the Red Line now.', leave: true, then: [{ say: 'What, all this time? Just up there?' }, { who: '', say: 'It\'s Feast Week, you tell her. All the doors are open.', src: 'Lore/Factions.md#feast-week' }, { say: 'Oh, don\'t.' }] },
+    ] },
+    { say: 'If you see any Tibbles, you could ask if they\'ve still got the chair. No. Don\'t ask them that. ... Ask them.' },
+    ...(api.sees() ? [{ say: 'And there used to be more of our writing about, up top. If you see any, read it for me, would you?' }] : [{ say: 'And you\'d better learn your letters. Take some of these labels, they say the same thing on both sides. There used to be more of our writing about, up top. If you see any, read it for me.' }, { do: () => api.give('labels') }]),
+    { do: () => { if (!S.quests.letters) api.setQuest('letters', 1); } },
+    { say: 'And you\'ll have something off the shelf. Go on. It\'s been years. I don\'t think they\'re coming back for it.' }, ...shelf(S, api),
+  ];
+
   /** Drawing one of the four, and giving it a name. */
   const nameIt = (id, names) => [(S, api) => {
     if (S.quests.rope !== 3 || drewIt(S, id)) return [];
+    const note = (word) => ({ label: word ? `"${word}."` : 'Leave the margin empty.', leave: true, then: [{ do: () => { S.flags['note:' + id] = word; } }] });
     const put = (name) => ({ leave: true, then: [
       { do: () => { S.flags['spot:' + id] = name; } },
       { who: '', say: name ? `You draw it in and write ${name.toUpperCase()} underneath in your best capitals. So that's what it's called now.` : 'You draw it on the map, and leave the line for its name blank. It\'s managed without a name so far.', fx: 'ink' },
+      ...(id === 'post' ? [] : [{ who: '', say: 'There\'s room in the margin for a note. Was it made, or did it grow?' }, { menu: [note('MADE'), note('GREW'), note('')] }]),
       { if: () => allDrawn(S), then: [
         { do: () => { S.flags.buntLost = true; api.setQuest('rope', 4); } },
         { who: '', say: 'That\'s all four, and the map\'s done. Then, a long way behind you, the rope you followed in snaps tight, and twangs.', fx: 'rope' },
@@ -6280,6 +6467,8 @@ window.QT_WORLD = (() => {
     return [{ who: '', say: 'There\'s a blank line on the map for a name. What are you going to call it?' }, { menu: [...names(S, api).map((n) => ({ label: `"${n}."`, ...put(n) })), { label: 'Leave it blank.', ...put('') }] }];
   }];
   const doneRope = (S) => S.quests.rope >= 6;
+  /** Still digging: you left the box empty, or your reason was no good, or you wrote that somebody lives there. */
+  const digOpen = (S) => ['open', 'lived'].includes(S.flags.ropeEnd);
   const ropeEnd = (end, say) => ({ leave: true, then: [
     { do: (S, api) => { S.flags.ropeEnd = end; S.flags.ropeDay = Math.floor(S.clock / 24); } }, ...say,
     (S) => [{ say: named(S) === 4 ? 'All four named. Good. Yes, those are the ones. I\'ve had them written down since May.' : named(S) ? `${named(S)} out of four named. The others have asked me to tell you they're not offended.` : 'No names at all? Oh, thank you. You\'ve no idea how much paperwork comes with a name.' }],
@@ -6287,6 +6476,16 @@ window.QT_WORLD = (() => {
     { say: 'I\'ve had your map copied. They did it yesterday.' }, { who: '', say: 'She hands you the copy to keep. It\'s in your handwriting, right down to the squiggle where you sneezed.' },
     { if: (S, api) => api.has('lamp'), then: [{ say: 'Keep the lamp. You\'ll need it later. No, I shan\'t say when, you\'d only be upset.' }] },
   ] });
+  /** MADE or GREW needs a reason, and it has to be a good one. You can give any that you've been to look at. */
+  const PROOF = { stair: 'The stair. There are chisel marks in it.', crack: 'The crack. Its two edges fit together.', blue: 'The mushrooms. They grow in rows.', post: 'The signpost. Somebody put it there.' };
+  const GOOD = { MADE: { stair: 'Chisel marks. Yes. Nobody can argue with a chisel. Well, Osric can.' }, GREW: { crack: 'One piece of stone, and it split. That\'s very good. That\'s very hard on Hester.' } };
+  const POOR = { MADE: { crack: 'That\'s Osric\'s best evidence, dear, not Hester\'s.', blue: 'That proves somebody made a garden.', post: 'That proves somebody made a signpost.', hunch: 'In this building, that counts. Upstairs, it doesn\'t.' },
+    GREW: { stair: 'I do wish stairs grew. We\'ve only the one, and it\'s murder on the knees.', blue: 'The mushrooms grew. I don\'t think anybody\'s disputing the mushrooms.', post: 'A signpost? That grew?', hunch: 'In this building, that counts. Upstairs, it doesn\'t.' } };
+  const because = (S, word) => ({ leave: true, then: [{ say: 'And what makes you say so? One reason. They only read the first one.', made: true }, { menu: [
+    ...[...spotIds.filter((id) => drewIt(S, id)), 'hunch'].map((id) => ({ label: PROOF[id] || 'It\'s just a feeling I\'ve got.', ...(GOOD[word][id]
+      ? ropeEnd(word.toLowerCase(), [{ say: GOOD[word][id], made: true }, { who: '', say: `You write ${word} in the box.`, fx: 'ink' }, { say: word === 'MADE' ? 'Yes, that\'s what I saw. You pressed rather harder in the vision.' : 'What a handsome G.' }, { say: 'There\'s a bit extra for the reason. We don\'t often get one.' }, { do: (S2, api) => api.earn(200) }])
+      : ropeEnd('open', [{ say: POOR[word][id], made: true }, { who: '', say: `You write ${word} in the box all the same.`, fx: 'ink' }, { say: 'They\'ll send it back. Here it is now.' }, { do: (S2) => { S2.flags.ropeBack = word; } }, { who: '', say: 'She reaches under the desk and brings out your map. Somebody\'s stamped NOT PROVEN across your answer, and the ink\'s already dry.' }, { say: 'So the dig stays open, and they can carry on arguing. I shouldn\'t feel bad about it. They won\'t.' }])) })),
+  ] }] });
   const washedEnd = (end) => ({ do: (S, api) => { S.flags.washEnd = end; S.flags.washDay = Math.floor(S.clock / 24); api.setQuest('washed', 5); } });
   const pet = (S) => S.flags.squirrel || 'your squirrel';
   /** At the top of the squirrel tree. */
@@ -6310,6 +6509,17 @@ window.QT_WORLD = (() => {
   ];
   const later = (S, key) => S.flags[key] !== undefined && Math.floor(S.clock / 24) > S.flags[key];
 
+  /** What the ferns say about the job in hand, besides "damp". */
+  const fernSays = (S, api) => {
+    const r = S.quests.rope || 0, m = S.quests.roaddown || 0, f = S.flags;
+    if (r === 4) return 'Damp... and somebody young, sitting in the dark, who\'s much too polite to shout. Oh, do go and get him, darling.';
+    if (r === 5) return 'Damp, and ink. You\'re going to write something down. He\'d like you to have a reason for it.';
+    if (m === 3) return 'Damp! But fresh damp. A river. And an old gentleman in a cap, who\'s missed his dinner waiting for you.';
+    if (m === 2) return f['met:halfway'] ? 'Damp, and a shelf, and labels. Both sides of the labels. He\'s being most insistent.' : f['clue:toast'] ? 'Damp, and iron. He says one simply knocks.' : 'Damp... and TOAST. Behind something iron, right at the bottom. I never knew he had it in him.';
+    if (r === 3) return 'Damp, and stone, very tall and upright, with something to say for itself. In the top right-hand corner, he thinks.';
+    return r < 2 ? 'Damp, and a lamp. Somebody\'s going to lend you one. Well, darling, she\'s only at the front desk.' : 'Damp. He\'s quite himself again.';
+  };
+
   const below = [
     // ------------------------------------ Divination
     { id: 'lartha', map: 'divination', x: 11, y: 3, dir: 0, name: 'Lartha', faction: 'college',
@@ -6317,25 +6527,26 @@ window.QT_WORLD = (() => {
       talk: [(S, api) => {
         const q = S.quests.rope || 0, met = S.flags['met:lartha']; S.flags['met:lartha'] = true;
         const hello = met ? [] : [{ say: 'Yes, this is it.', made: true }, { who: '', say: 'You were about to ask if you\'d come to the right place.' }, { say: 'Welcome to Divination. I\'m Lartha. You\'ll have met one of my family already. Everybody has.', src: 'NPC Sheets/Lartha.md' }];
-        const line = q >= 6 ? [{ say: S.flags.ropeEnd === 'open' ? 'The dig goes on. Osric and Hester wrote separately to say how happy they are. I\'m glad.' : 'The dig\'s packed up, and we\'ve had our lamps back. It must be very quiet in those tunnels now.', made: true }] : met ? [{ say: q >= 5 ? 'There you are, and that\'s the map finished. All but one box, I think.' : 'Hello again. No, they haven\'t. And it\'s on the left. Oh, you hadn\'t got to those yet, had you? I\'m sorry, I\'m early.', made: true }] : [];
+        const line = q >= 6 ? [{ say: S.flags.ropeEnd === 'lived' ? 'Osric and Hester have been to knock. They were asked to wipe their feet. It\'s the first thing they\'ve ever agreed to.' : digOpen(S) ? 'The dig goes on. Osric and Hester wrote separately to say how happy they are. I\'m glad.' : 'The dig\'s packed up, and we\'ve had our lamps back. It must be very quiet in those tunnels now.', made: true }] : met ? [{ say: q >= 5 ? 'There you are, and that\'s the map finished. All but one box, I think.' : 'Hello again. No, they haven\'t. And it\'s on the left. Oh, you hadn\'t got to those yet, had you? I\'m sorry, I\'m early.', made: true }] : [];
         const work = [
           { label: q ? 'I\'m here about the flyer.' : 'Is there any work?', if: () => q < 2, leave: true, then: [
             { say: 'I know.' }, { who: '', say: 'She slides a drawing board across the desk. The paper\'s already pinned to it, quite blank, and she\'s sharpened you a pencil.' },
-            { say: 'The College has a dig at the foot of the cliff, under the Castle, and the tunnels behind it have never been mapped properly. We\'d like you to map them. The last person drew eleven. There are nine.', learn: ['dig'], mark: ['caves', 'tanners'] },
-            { say: 'There are four landmarks down there without names, and whoever makes the map gets to name them. Do take your time over it. People find they mind about it more than they expected to.' },
+            { say: 'The College has a dig at the foot of the cliff, under the Castle, and nobody\'s ever mapped the tunnels behind it properly. We\'d like you to. There are four landmarks, and you get to name them.', learn: ['dig'], mark: ['caves', 'tanners'] },
+            { say: 'Do you see the box in the corner, marked ORIGIN? It\'s the only part that anybody senior will read. If you write MADE, somebody built the caves. If you write GREW, nobody did. Either way the question\'s answered, so the College stops paying, and the dig shuts.', src: 'Lore/Places/The UKaves.md' },
+            { say: 'Osric and Hester have been arguing about it down there for six years. So we want somebody who hasn\'t got an opinion. You\'ll have one by the time you\'re back.', made: true },
             (S2, a) => (a.sees() ? [{ say: 'I know you see perfectly well in the dark. I put a lamp by for you all the same. I didn\'t want you to feel left out.' }] : a.has('lantern') ? [{ say: 'That\'s a good lantern. Take one of our lamps along as well, would you? They do like to be asked.' }, { do: () => a.give('lamp') }] : [{ who: '', say: 'Hundreds of lamps hang from the ceiling. Lartha runs her eye along them, takes her time choosing, and points. One comes gliding down on its rope until it\'s low enough for you to unhook.' }, { do: () => a.give('lamp') }]),
             { say: 'When you get to the dig, ask for Osric Plumb or ask for Hester Quire. Don\'t ask for both. They\'ll start on each other, and you won\'t get away until Thursday.' },
             { do: (S2, a) => { a.give('sheet'); a.setQuest('rope', 2); } },
           ] },
           { label: 'Here\'s the map of the tunnels.', if: () => q === 5, leave: true, then: [
             { who: '', say: 'Lartha smooths your map flat on the desk and rests a fingertip on each of your four names in turn. She doesn\'t look up, but at one of them she smiles.' },
-            { say: 'There\'s one box left, the one marked ORIGIN. You can write a word in it or leave it empty. It\'s the only part of the map that anybody senior will read.' },
-            { say: 'MADE means somebody built the caves, so Hester\'s right. GREW means they formed by themselves, so Osric\'s right. Either one settles it. The College stops paying, the dig closes, and everybody goes home.', src: 'Lore/Places/The UKaves.md' },
-            { say: 'Osric and Hester have had six years of arguing down there and loved every minute. Bunt, the lad who helps them, would quite like to go home.' },
+            { say: 'That leaves the box. If you write MADE or GREW, you\'ll need one good reason, and then the dig shuts. If it isn\'t a good one they\'ll send it back, and the dig carries on.', src: 'Lore/Places/The UKaves.md' },
             { menu: [
-              { label: 'Write MADE. (Hester was right. The dig closes)', ...ropeEnd('made', [{ who: '', say: 'You remember nineteen steps, each too tall for your legs, and you write MADE.' }, { say: 'MADE. Yes, that\'s what I saw. You pressed rather harder in the vision.' }]) },
-              { label: 'Write GREW. (Osric was right. The dig closes)', ...ropeEnd('grew', [{ who: '', say: 'You remember the crack in the floor, its two edges once a single piece of rock, and you write GREW.' }, { say: 'GREW. I thought so. What a handsome G.' }]) },
+              { label: 'What happens to everybody?', if: () => !S.flags.askedAfter, then: [{ do: () => { S.flags.askedAfter = true; } }, { say: 'If it shuts, Bunt gets to go home, and Osric and Hester go back to two offices at opposite ends of a corridor. And nobody from here goes down those tunnels any more.', made: true }, { say: 'If it stays open, they keep digging, and by next year they\'re through to the iron gate at the far end. They won\'t think to knock.' }, ...(S.flags['clue:told'] ? [{ who: '', say: 'You think of Halfway, and her slippers.' }] : [])] },
+              { label: 'Write MADE. (Hester\'s right. The dig closes, if you\'ve got a good reason)', ...because(S, 'MADE') },
+              { label: 'Write GREW. (Osric\'s right. The dig closes, if you\'ve got a good reason)', ...because(S, 'GREW') },
               { label: 'Leave it blank. (The dig stays open)', ...ropeEnd('open', [{ who: '', say: 'You put the pen down. Some of it was made, and some of it grew, and all of it was there before you were.' }, { say: 'Then the question\'s open, and so is the dig. Osric and Hester will be thrilled. There\'ll be no living with them.' }, { say: 'Don\'t worry about Bunt. He\'ll be home for the holiday. I did the form for his leave in October.' }]) },
+              { label: 'Write LIVED IN. (The dig stays open, but they have to ask Halfway first)', if: () => S.flags.halfwaySays, ...ropeEnd('lived', [{ who: '', say: 'You write LIVED IN. It only just fits in the box.', fx: 'ink' }, { say: 'Oh, that is a nuisance. That\'s a lovely nuisance. We can\'t dig up somebody\'s house without asking. Osric and Hester will have to go and knock.' }, { say: 'I\'ve been sending that gate a birthday card for years, you know. I am glad she\'s in.' }]) },
             ] },
           ] },
         ];
@@ -6347,33 +6558,43 @@ window.QT_WORLD = (() => {
       about: {
         hours: { made: true, say: ['We did see the moon stopping. It looked so wrong on the page that we took it for a stain.'] },
         dean: { made: true, say: ['The Dean came down to ask us how he\'d die, so we told him. He said it sounded very peaceful, thanked us, and went back upstairs.'] },
-        dig: { made: true, say: (S) => (doneRope(S) ? [S.flags.ropeEnd === 'open' ? 'Still going, and it\'ll be going next year. I didn\'t have to look. I\'ve met Osric and Hester.' : 'Six years, that dig ran. I find I miss it. I didn\'t see that coming.'] : ['Hester says somebody built the caves. Osric says they formed by themselves. As long as they disagree it\'s research, and the College pays for it. If they ever agreed, it would be a hole in the ground.']) },
+        dig: { made: true, say: (S) => (doneRope(S) ? [digOpen(S) ? 'Still going, and it\'ll be going next year. I didn\'t have to look. I\'ve met Osric and Hester.' : 'Six years, that dig ran. I find I miss it. I didn\'t see that coming.'] : ['Hester says somebody built the caves. Osric says they formed by themselves. As long as they disagree it\'s research, and the College pays for it. If they ever agreed, it would be a hole in the ground.']) },
         caves: { src: 'Lore/Places/The UKaves.md', say: ['Very deep. We don\'t tell people how deep. It\'s not a secret, but we\'d have to look, and we\'d rather not.', 'People ask me what\'s at the bottom. I have to ask them which bottom they mean.'] },
-        college: { src: 'Lore/The College of Mages.md', say: ['Conjuration\'s just opposite. They summon things, and one of us pops over to ask the poor things if they\'re all right.'] },
         moon: { made: true, say: ['We had a form ready for the moon, and it was the wrong form. That never happens here. Nobody\'s talked about anything else since.'] },
         tea: { made: true, say: ['We don\'t know who poisoned it. None of us do. Is this what it\'s like for other people? It\'s horrible.'] },
-        maps: { made: true, say: ['The official map says it\'s complete and correct. That\'s how you can tell that it isn\'t.'] },
+        maps: { made: true, say: (S) => ['The official map says it\'s complete and correct. That\'s how you can tell that it isn\'t.', ...(S.quests.roaddown ? ['The mapmakers did ask us about that empty patch, once. We said there\'d be a name on it. They said, could we see any way round that.'] : [])] },
         admiral: { made: true, say: ['Tuck\'s tortoise? Asleep. He\'s dreaming about lettuce.'] },
         halfway: { made: true, say: ['Halfway won\'t visit us. I send a card every birthday, all the same. She\'s never told me when it is.'] },
-        tanners: { made: true, say: ['That street smells when it\'s wet. They do know. We told them it would, before there was a street.'] },
         party: { src: 'Sessions/Side Session - Alistrassa and the light elemental.md', say: ['One of them came to see Professor Mirrorstone. We knew she was coming, and then she came, right when we\'d said. It was such a restful afternoon.'] },
       } },
     { id: 'wick', map: 'divination', x: 7, y: 5, dir: 3, name: 'Wick', faction: 'college',
       look: { size: 'm', skin: '#8a5a3c', hair: '#2a1c24', top: '#d0a040', legs: '#6a4a72', robe: true, cut: 'tuft' },
-      talk: meet('wick', [{ say: 'Four hundred and six... please don\'t talk to me... four hundred and seven...', made: true }, { who: '', say: 'You ask Wick why.' }, { say: 'It\'s my exam. You count the lamps. Nobody\'s ever got to the end. Four hundred and... four hundred and... oh no. Oh, no, no.' }],
-        { say: 'Eleven. No... I had to start again. Please, please shush. Twelve...' }),
+      talk: [(S, api) => {
+        const met = S.flags['met:wick'], lent = S.quests.rope >= 2; S.flags['met:wick'] = true;
+        return [...(S.flags.wickPassed ? [{ say: 'I passed! I had a lie-down, to celebrate, and I counted the ceiling. I can\'t stop. Is this for ever?', made: true }]
+          : lent ? [{ say: 'It won\'t come OUT! There\'s one more rope than there are lamps! I\'ve done it nine times! Where would a LAMP go?', made: true }, ...(met ? [] : [{ who: '', say: 'It\'s an exam, it turns out. You count the lamps on the ceiling, and nobody\'s ever passed.' }])]
+            : met ? [{ say: 'Eleven. No... I had to start again. Please, please shush. Twelve...' }] : [{ say: 'Four hundred and six... please don\'t talk to me... four hundred and seven...', made: true }, { who: '', say: 'You ask Wick why.' }, { say: 'It\'s my exam. You count the lamps. Nobody\'s ever got to the end. Four hundred and... four hundred and... oh no. Oh, no, no.' }]),
+        { menu: [
+          { label: api.has('lamp') ? 'Is it this one? (Show Wick your lamp)' : 'Lartha put one by for me.', if: () => lent && !S.flags.wickPassed, then: [
+            { who: '', say: api.has('lamp') ? 'You hold up the lamp that Lartha lent you. Wick reads the number on it, and then looks at the empty rope, and then at the front desk.' : 'You point. There it is on the corner of the front desk, with your name on a tag. Wick looks at it, and at the empty rope.', made: true },
+            { say: 'That\'s... so it\'s four hundred and TWELVE. It\'s four hundred and twelve! She KNEW! She lent it to you in the middle of my EXAM!' }, { who: '', say: 'Without looking up, Lartha says, "Well done, Wick."' },
+            { do: () => { S.flags.wickPassed = true; api.token('You got Wick through an exam.'); api.shift('college', 1, 'Wick has told everybody in Divination.'); } },
+          ] },
+          { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true },
+        ] }];
+      }],
       shrug: 'Is it a number? Don\'t tell me! I\'ve got one in, it\'ll fall out!',
       about: {
         college: { made: true, say: ['Everyone else has broken up for the holiday. We haven\'t. We know exactly when we will, we know it to the minute, and it doesn\'t help, it makes it so much longer... where was I?'] },
         dig: { made: true, say: ['I went once. Pitch dark. I thought, oh, that\'s what lamps are for! I\'d only counted them.'] },
-        caves: { made: true, say: ['I counted the lamps down there and I got it right! The only time ever. There was one. It was mine.'] },
+        caves: { made: true, steps: [{ say: 'I counted the lamps down there, and I got two. One was mine. So whose was the other one? It was just... going along, by itself, a long way off. I didn\'t stay to ask it.' }, { do: (S, api) => api.clue('wick') }] },
       } },
     { id: 'toft', map: 'divination', x: 16, y: 6, dir: 1, name: 'Amaryllis Toft', faction: 'college',
       look: { size: 'm', skin: '#f1d2b0', hair: '#c8b46a', top: '#5a8a5c', legs: '#3f5a48', robe: true, ears: true, cut: 'long' },
-      talk: meet('toft', [{ say: 'I tell the future with ferns.', made: true }, { who: '', say: 'You ask if that\'s difficult.' }, { say: 'Not at all. They only ever say "damp". But oh, the conviction with which they say it!' }], { say: 'The ferns say damp.' }),
+      talk: meet('toft', [{ say: 'I tell the future with ferns.', made: true }, { who: '', say: 'You ask if that\'s difficult.' }, { say: 'Not at all. They only ever say "damp". But oh, the conviction with which they say it!' }], { say: 'The ferns say damp.' },
+        [{ label: 'Would you ask one about me? (A hint)', then: [{ who: '', say: 'She strokes a frond, and holds it to her ear.', made: true }, (S, api) => [{ say: fernSays(S, api) }]] }]),
       shrug: 'I could ask the fern.',
       about: {
-        college: { made: true, say: ['We burn sage, to help us think. Sandalwood, to keep us calm. And a great deal of incense, on account of the drains.'] },
         sewers: { made: true, say: ['When the wind\'s in the right quarter, the sewer comes in to us. It\'s sweet, you know, oddly sweet. One of my ferns adores it. He\'s grown positively stout.'] },
         tea: { made: true, say: ['I do leaves as well. I\'ve been forbidden the ones from the poisoned pot. I should so have liked a peep.'] },
       } },
@@ -6501,7 +6722,7 @@ window.QT_WORLD = (() => {
       shrug: 'Is it a rock? No? Then you\'ll want Hester.',
       about: {
         caves: { src: 'Lore/Places/The UKaves.md', say: ['Water did this. One drip, and then another drip, for longer than you or I can usefully imagine. They go down further than we had string for.'] },
-        dig: { made: true, say: (S) => (doneRope(S) && S.flags.ropeEnd !== 'open' ? ['We\'ve closed, you know. I did begin packing my chair. Then I found I was sitting in it.'] : ['Six years, and we are forty yards in. One could go faster, I dare say, but one keeps having to put down the shovel and explain things to Hester.']) },
+        dig: { made: true, say: (S) => (doneRope(S) && !digOpen(S) ? ['We\'ve closed, you know. I did begin packing my chair. Then I found I was sitting in it.'] : ['Six years, and we are forty yards in. One could go faster, I dare say, but one keeps having to put down the shovel and explain things to Hester.']) },
         college: { made: true, say: ['Once a year the College sends us a form. HAS THE QUESTION BEEN ANSWERED? We have a box each. I write "Yes, water", and Hester writes "Yes, people".'] },
         sewers: { made: true, say: ['The sewer\'s all brick. I do feel for bricks. There\'s a decent rock in there somewhere, and somebody\'s gone and cooked it.'] },
       } },
@@ -6511,7 +6732,7 @@ window.QT_WORLD = (() => {
       shrug: 'Did somebody make it? If nobody made it, it\'s Osric\'s, and you\'ll have to go and ask him. I\'m so sorry.',
       about: {
         caves: { src: 'Lore/Places/The UKaves.md', say: ['People! People made them, every single one. Look at the floors. Level! Swept! And don\'t say water, when did water ever pick up a broom?'] },
-        dig: { made: true, say: (S) => (doneRope(S) && S.flags.ropeEnd !== 'open' ? ['They\'ve closed us! I\'m packed, that\'s all my finds, done. There\'s just this flat stone. It\'s a very good one, and I don\'t know what to do with it. It\'s Osric\'s.'] : ['He labels my finds ROCK! And yes, fine, they\'re made of rock, I know they\'re made of rock, that is NOT the point!']) },
+        dig: { made: true, say: (S) => (doneRope(S) && !digOpen(S) ? ['They\'ve closed us! I\'m packed, that\'s all my finds, done. There\'s just this flat stone. It\'s a very good one, and I don\'t know what to do with it. It\'s Osric\'s.'] : ['He labels my finds ROCK! And yes, fine, they\'re made of rock, I know they\'re made of rock, that is NOT the point!']) },
         college: { made: true, say: ['The College wants one line. Who made the caves, or what, in one line! I\'ve sent four hundred pages. Osric\'s sent four hundred more to say I\'m wrong, and he wrote them with my pen. Our pen.'] },
         maps: { made: true, say: ['You know what the official map has for the caves? A bat. A little picture of a bat! And they call that scholarship!'] },
       } },
@@ -6534,7 +6755,8 @@ window.QT_WORLD = (() => {
       talk: [(S, api) => [
         { say: 'Hello? Is that... are you a person?', made: true }, { who: '', say: 'You say that you are.' },
         { say: 'The rope PULLED, so I thought it was them coming back, and I came in to help. I kept hauling it in, and then I got to the end and there wasn\'t anybody on it.' },
-        { say: 'Then my candle went out. And you\'re meant to stay put if you\'re lost, so people can find you. So I have. I\'ve not moved an inch. Nobody\'s been by, though.' },
+        { say: 'Then my candle went out. And you\'re meant to stay put if you\'re lost, so people can find you. So I have. I\'ve not moved an inch.' },
+        { say: 'Somebody did go by. In slippers! They had a lamp, and I said hello, and they said, "Mind the step, dear," and there wasn\'t a step. So I think I might have made them up.' }, { do: () => api.clue('slippers') },
         { menu: [
           { label: 'Hold on to my sleeve. (Lead him out)', leave: true, then: [
             { who: '', say: 'He takes your sleeve in both hands, just like he held the rope.' },
@@ -6554,13 +6776,29 @@ window.QT_WORLD = (() => {
         const q = S.quests.washed || 0, met = S.flags['met:halfway']; S.flags['met:halfway'] = true;
         const settle = (plan, item, steps) => ({ leave: true, then: [...steps, { do: () => { S.flags.washPlan = plan; if (item) api.give(item); if (plan === 'up') S.flags.boxGone = true; api.setQuest('washed', 4); } }] });
         return [
-          ...(met ? [{ say: q >= 5 && S.flags.washEnd === 'down' ? 'There you are! Feet, and then sit down. There\'s a second chair now, do you see? Forty years, and I never once needed two.' : 'Feet! Yes, I know it\'s a sewer. It\'s my sewer. Wipe them.', made: true, learn: ['halfway'] }] : [
+          ...(met ? [{ say: S.flags.whoClimbs === 'up' ? 'There you are! I\'ve been UP. I\'ve had dinner with a whole table of people, and I only knew the one. Oh, and feet!' : S.flags.whoClimbs === 'down' ? 'Feet! He wipes his. He brings his own chair, too, and he won\'t let me dust it.' : q >= 5 && S.flags.washEnd === 'down' ? 'There you are! Feet, and then sit down. There\'s a second chair now, do you see? Forty years, and I never once needed two.' : 'Feet! Yes, I know it\'s a sewer. It\'s my sewer. Wipe them.', made: true, learn: ['halfway'] },
+            ...(S.flags.ropeEnd && S.flags['clue:told'] && !S.flags.halfwayNews ? [{ do: () => { S.flags.halfwayNews = true; } }, { say: S.flags.ropeEnd === 'lived' ? 'They came and KNOCKED! Two of them, with biscuits. He says it\'s all grown and she says it\'s all made, and I said, well, it all wants SWEEPING. They\'re coming again on Sunday.' : S.flags.ropeEnd === 'open' ? 'They\'re still at it, those two. It\'s getting nearer, you know. The tapping. I\'ve started putting my good cup away at night.' : 'It\'s gone ever so quiet along there. I used to hear them arguing through the pipe. It was like having the wireless on.' }] : [])] : [
             { say: 'Mind the box.', made: true }, { who: '', say: 'She hasn\'t looked up.' },
             { say: 'I\'m Halfway. It isn\'t my real name. It\'s how far I got.', learn: ['halfway'] },
             { say: 'That was forty years ago. I was climbing up from below to see the City, and I stopped here for a bit of a sit-down. And it\'s nice and dim, and all the news comes down the drains anyway, so what would I want to go up for?' },
             ...(api.sees() ? [{ who: '', say: 'Now she looks at you properly, and at your hands, and sees there\'s no lamp in them.' }, { say: 'You\'re from down home! And you went all the way UP? The whole way? Oh, my dear. Was it... is it worth it?' }] : [{ say: 'The stove\'s lit for visitors. I don\'t need it, I can see perfectly well. You\'re the first, as it happens, so that\'s... well, that\'s a lot of coal. Come and get the good of it.' }]),
           ]),
           { menu: [
+            { label: 'There\'s a signpost in the tunnels. Is that yours?', if: () => S.flags['clue:post'] && !S.flags['clue:told'] && !caught(S, api).length, then: [
+              { say: 'A signpost? Is there? Fancy that.', made: true }, { who: '', say: 'She moves the kettle an inch to the left, and then she moves it back.' }, { say: 'I couldn\'t tell you, I\'m sure. I never go out. Have you had a look at my shelf?' },
+            ] },
+            ...(S.flags['clue:post'] && !S.flags['clue:told'] ? caught(S, api) : []).map(([label, step]) => ({ label, leave: true, then: [step, ...halfwayTold(S, api)] })),
+            { label: 'I found this in the Well. It\'s for Downstairs.', if: () => api.has('tin'), leave: true, then: [
+              { who: '', say: 'She wipes her hands twice before she\'ll touch it. Inside there\'s a slab of harvest toffee that\'s gone quite white, and a note.', made: true },
+              { who: '', say: 'DEAR DOWNSTAIRS, THEY ARE BRICKING UP THE STEP ON MONDAY. MR MILLBANK SAYS IT\'S ONLY UNTIL THINGS SETTLE DOWN. WE\'LL KEEP YOUR CHAIR. LOVE, THE TIBBLES.', fx: 'page', learn: ['ceding'] },
+              { say: 'They wrote.' }, { say: 'All that time we thought they\'d gone off us. And they WROTE.' }, { who: '', say: 'She cracks the toffee on the corner of the stove and gives you the bigger half. It\'s still good.' },
+              { do: () => { api.take('tin'); api.heal(1); api.setQuest('letters', 3); api.token('You delivered the post.'); } }, { say: 'And you\'ll have something else off that shelf. No, don\'t argue.' }, ...shelf(S, api),
+            ] },
+            { label: 'Do you want to be on my map?', if: () => S.flags['clue:told'] && !S.flags.halfwaySays && S.quests.rope >= 3 && S.quests.rope < 6, then: [
+              { say: 'On a map? Me?', made: true }, { who: '', say: 'She thinks about it for as long as it takes the kettle to boil.' },
+              { say: 'If I\'m on it, they\'ll come and dig me up. And if I\'m not on it, nobody\'s ever going to come at all. Could you just put that somebody lives here, and they\'ve got to knock?' },
+              { who: '', say: 'You could. There\'s a box marked ORIGIN, and it doesn\'t have to say MADE or GREW.' }, { do: () => { S.flags.halfwaySays = true; } },
+            ] },
             { label: 'I\'m looking for a tortoise.', if: () => q === 2, leave: true, then: [
               { say: 'Are you, now.' }, { who: '', say: 'She parts the straw with two fingers. Underneath is a green shell with a chip out of it, going up, and down, and up. He\'s breathing.' },
               { say: 'He came down in October, on a toy boat. Still ON it, mind you! Sitting up as calm as you please, round that bend and everything. I thought, now there\'s a proper sailor.' },
@@ -6589,7 +6827,7 @@ window.QT_WORLD = (() => {
       about: {
         squirrel: { made: true, say: ['Oh, now, who\'s lost a squirrel? Yours? You mean you\'ve still got each other? Well, that\'s lovely. I don\'t often see that, down here.'] },
         admiral: { made: true, say: (S) => (S.quests.washed >= 3 ? ['Admiral\'s no trouble. Best company I\'ve ever had, he is. Mind you, he\'s been asleep for nearly all of it.'] : ['Admiral, is it? Oh, good. I\'ve been calling him Sir.']) },
-        caves: { src: 'Lore/Places/The UKaves.md', say: ['Ooh, it\'s a long way down, through those caves. My feet hurt just telling you.', 'No, I won\'t draw you a map of it. It\'s not a secret. It\'s just that you\'d go, wouldn\'t you?'] },
+        caves: { src: 'Lore/Places/The UKaves.md', say: (S) => (S.flags['clue:told'] ? ['It\'s a long way down, home. There\'s a signpost at the other end as well. I learned my letters off it.', 'I like the blue cave. I take my toast there of a Sunday. If you breathe out ever so slowly, it all lights up.'] : ['Ooh, it\'s a long way down, through those caves. My feet hurt just telling you.', 'No, I won\'t draw you a map of it. It\'s not a secret. It\'s just that you\'d go, wouldn\'t you?']) },
         sewers: { made: true, say: ['It was built for the cows. What was left of them, I mean, after the slaughtering. I\'ve never met a cow. I\'ve kept a space on the shelf, just in case.', 'The pink\'s all sugar, from the Red Line. It comes down after a holiday and sets like concrete. You\'ll have met the lump on the second wheel.'] },
         tanners: { made: true, say: ['I know them all by their feet. There\'s a mother, very quick, tap tap tap. Some days she stops over the grate and just stands. She thinks nobody knows.'] },
         candy: { made: true, say: ['It gets into everything, candy. I had two boots out of a lump of it last week, and they didn\'t match. So that\'s not one person with no boots, is it? That\'s two people, hopping.'] },
@@ -6603,20 +6841,22 @@ window.QT_WORLD = (() => {
   /** The two at the dig. They finish each other's sentences, and always wrongly. */
   function digTalk(S, api, id) {
     const osric = id === 'osric', other = osric ? 'Hester Quire' : 'Osric Plumb', q = S.quests.rope || 0, met = S.flags['met:' + id]; S.flags['met:' + id] = true;
-    const lost = S.flags.buntLost && !S.flags.buntFound, over = doneRope(S), mine = S.flags.ropeEnd === (osric ? 'grew' : 'made'), theirs = S.flags.ropeEnd === (osric ? 'made' : 'grew');
-    const hello = met ? [{ say: lost ? 'Have you seen Bunt? He was minding the rope for us. Now the rope\'s gone, and so\'s he.' : over ? (mine ? 'I was right. Six years I\'ve been right, and now the College says so too. I thought it\'d feel like more than this.' : theirs ? 'So I was wrong about the caves. I\'m trying to write a nice letter of congratulations. This is my ninth.' : 'The dig\'s still OPEN! We\'ve got ANOTHER WHOLE YEAR! I\'ll have proved I\'m right by spring, you watch!') : osric ? 'These caves grew.' : 'These caves were made.', made: true }]
+    const lost = S.flags.buntLost && !S.flags.buntFound, over = doneRope(S), lived = S.flags.ropeEnd === 'lived', mine = S.flags.ropeEnd === (osric ? 'grew' : 'made'), theirs = S.flags.ropeEnd === (osric ? 'made' : 'grew');
+    const hello = met ? [{ say: lost ? 'Have you seen Bunt? He was minding the rope for us. Now the rope\'s gone, and so\'s he.' : over ? (mine ? 'I was right. Six years I\'ve been right, and now the College says so too. I thought it\'d feel like more than this.' : theirs ? 'So I was wrong about the caves. I\'m trying to write a nice letter of congratulations. This is my ninth.' : lived ? (osric ? 'We had to KNOCK. At my own cave! It is, I will say, an excellent stove.' : 'Somebody LIVES in there! She\'s been sweeping that floor for FORTY YEARS! I SAID it was swept! I\'ve said so since the first DAY!') : S.flags.ropeBack ? `They've stamped you NOT PROVEN! ${osric ? 'I have a drawer of those. One gets quite fond of them.' : 'I\'ve papered my OFFICE with those! Welcome to SCHOLARSHIP!'}` : 'The dig\'s still OPEN! We\'ve got ANOTHER WHOLE YEAR! I\'ll have proved I\'m right by spring, you watch!') : osric ? 'These caves grew.' : 'These caves were made.', made: true }]
       : osric ? [{ say: 'Osric Plumb. I\'m a geologist. This cave you\'re standing in took a million years to form, and it did it all by itself.', made: true, learn: ['dig'] }, { who: other, say: 'It took ELEVEN WEEKS! With CHISELS! You can see the MARKS, Osric!' }, { say: 'That, I\'m afraid, is Hester. An archaeologist. She believes the cave was MADE.' }, { who: '', say: 'He says "made" the way other people say "sneezed on".' }]
         : [{ say: 'Hester Quire, archaeologist. Mind how you tread, somebody built that floor!', made: true, learn: ['dig'] }, { who: other, say: 'It\'s only a FLOOR because it\'s at the BOTTOM!' }, { say: 'That\'s Osric. He\'s a geologist. He thinks it just HAPPENED, because that\'s less work.' }];
-    const news = over && !met ? [{ say: mine ? 'The College has come down on my side, by the way. Six years I\'ve been right. I thought it\'d feel like more than this.' : theirs ? 'The College has ruled, and I was wrong. I\'m being very good about it. Look at me.' : 'And the dig\'s staying OPEN!', made: true }] : [];
+    const news = over && !met ? [{ say: mine ? 'The College has come down on my side, by the way. Six years I\'ve been right. I thought it\'d feel like more than this.' : theirs ? 'The College has ruled, and I was wrong. I\'m being very good about it. Look at me.' : lived ? 'And we\'ve got a NEIGHBOUR!' : 'And the dig\'s staying OPEN!', made: true }] : [];
     return [...hello, ...news, { menu: [
       { label: 'I\'ve come to draw the tunnels.', if: () => q === 2, leave: true, then: [
-        { say: 'At last! The tunnels start at the back of this cave. There are four landmarks in there we can\'t agree about, and I want all four on your map. It won\'t stop us arguing, but at least we\'ll be having the same argument.' },
-        ...(osric ? [{ say: 'You\'ll find a crack in the floor, a fair way in. Do look closely at its edges. A reasonable person would say they were natural. I only ask that you look.' }, { who: other, say: 'And there\'s a STAIR! Make him explain the STAIR!' }] : [{ say: 'There\'s a stair in there, and somebody cut it. Look at the tool marks! A child could see it. I\'ve shown it to a child.' }, { who: other, say: 'There is also a CRACK! Have her explain the CRACK!' }]),
+        { say: osric ? 'Ah. So you\'re to write the word in the box. Six years, and it comes down to one word, and one of us has been wasting our time.' : 'So it\'s YOU who writes the word in the box! One word! One of us has just thrown away six YEARS, and you get to say who!', made: true },
+        { say: 'The tunnels start at the back of this cave. There are four landmarks in there that we can\'t agree about, and I want all four on your map.' },
+        ...(osric ? [{ say: 'Do find the crack in the floor, a fair way in. Look closely at the edges. That was one piece of rock, and it split, all on its own. I only ask that you look.' }, { who: other, say: 'And there\'s a STAIR! Make him explain the STAIR!' }, { say: 'There is also a signpost. It isn\'t natural, and it isn\'t Hester\'s, and somebody keeps cleaning it. We\'ve agreed not to talk about it.' }]
+          : [{ say: 'There\'s a stair in there, and somebody cut it. Look at the chisel marks! A child could see it. I\'ve shown it to a child.' }, { who: other, say: 'There is also a CRACK! Have her explain the CRACK!' }, { say: 'And there\'s a signpost, and somebody keeps CLEANING it. It isn\'t him, and it isn\'t me, and I\'ve asked Bunt. We don\'t talk about the signpost.' }]),
         { say: 'The rope only goes to the hole at the far end, and nobody\'s tugged on it for weeks. Anywhere else, you\'ll be going by the map you\'ve drawn. If it\'s a good one, you\'ll be back for tea.' },
         { do: () => { api.setQuest('rope', 3); api.sketch(); } },
       ] },
       { label: 'I heard somebody calling in the tunnels.', if: () => lost, leave: true, then: [{ say: 'That\'s Bunt! Oh, he\'s not safe in there with a candle. He\'s a lovely boy, but he breathes too hard.' }, { say: 'Would you go and find Bunt? We\'d only argue about the way, and then there\'d be three of us lost.' }, { who: '', say: 'You think back. The voice came from somewhere below the long bend.' }] },
-      { label: 'I\'ve finished the map.', if: () => q === 5, leave: true, then: [{ who: '', say: 'You unroll the map. Osric leans in over one shoulder, Hester over the other, and for ages neither of them says a word.' }, { say: osric ? `You've called it "${spotName(S, 'crack')}". Hm. Well, now. It's a good crack.` : `"${spotName(S, 'stair')}"? That's what you've called my stair? Well. It's a good stair.` }, { who: other, say: osric ? 'It\'s a good MAP.' : 'It\'s a good MAP.' }, { who: '', say: 'Osric and Hester have just agreed about something. It looks like the first time, and neither of them knows what to say next.' }, { say: 'Take the map to Lartha, in Divination. There\'s a box on it where you write whether the caves were made, or grew. So if you could just put... no. Put what you think.' }] },
+      { label: 'I\'ve finished the map.', if: () => q === 5, leave: true, then: [{ who: '', say: 'You unroll the map. Osric leans in over one shoulder, Hester over the other, and for ages neither of them says a word.' }, { say: osric ? `You've called it "${spotName(S, 'crack')}". Hm. Well, now. It's a good crack.` : `"${spotName(S, 'stair')}"? That's what you've called my stair? Well. It's a good stair.` }, { who: other, say: osric ? 'It\'s a good MAP.' : 'It\'s a good MAP.' }, { who: '', say: 'Osric and Hester have just agreed about something. It looks like the first time, and neither of them knows what to say next.' }, { say: 'Take the map to Lartha, in Divination. There\'s a box on it for whether the caves were made, or grew. So if you could just put... no. Put what you think.' }] },
       { label: 'Ask about...', then: [{ ask: true }] }, { label: 'Leave.', leave: true },
     ] }];
   }
@@ -6624,42 +6864,44 @@ window.QT_WORLD = (() => {
   Object.assign(uses, {
     // the four
     longstair: [
-      { who: '', say: 'Wet steps climb through the rock and stop dead at a blank wall. Each one comes up to your hip.', made: true },
-      { look: { id: 'stair', label: 'Look over the stair', none: 'Two steps up, you\'re flat on your back, wheezing. It\'s definitely a stair.',
-        tiers: [[5, 'Water didn\'t do this. Somebody cut these steps, and they\'ve left chisel marks all the way up, so big that your whole thumb fits inside one.'], [10, 'You count nineteen steps, every one exactly the same height. Whoever cut them wouldn\'t have needed to measure. They just made each one a comfortable step up, for them.'], [15, 'The chisel marks all slant upwards, so whoever this was started at the bottom. They were cutting their way up, and then, right here, they changed their mind.']] } },
+      { who: '', say: 'Wet steps climb through the rock and stop dead at a blank wall. Each one comes up to your hip. Somebody cut them: there are chisel marks all the way up, so big that your whole thumb fits inside one.', made: true },
+      { look: { id: 'stair', label: 'Look over the stair', none: 'Two steps up, you\'re flat on your back, wheezing. From down here you can see that the wall at the top isn\'t rock at all. It\'s red brick, with the mortar bulging out on this side. It was built from the other side.',
+        tiers: [[5, 'You count nineteen steps, every one exactly the same height. Whoever cut them wouldn\'t have needed to measure. They just made each one a comfortable step up, for them.'], [10, 'The chisel marks all slant upwards, so whoever this was started at the bottom, and cut their way up.'], [15, 'The wall at the top isn\'t rock. It\'s red brick, a lot newer than the stair, and the mortar has bulged out on this side. So it was built from the other side.']] } },
       ...nameIt('stair', () => ['Mind Your Knees', 'Somebody Else\'s Stair', 'The Second Thought']),
     ],
     blueroom: [
       { who: '', say: 'The whole cave glows a soft, pale blue, and it\'s all mushrooms, hundreds of them. You hold your breath, and they dim. You let it out, slowly, and the light comes swimming back across the room.', made: true, fx: 'shimmer' },
       (S, api) => (api.sees() ? [{ who: '', say: 'You know these mushrooms from home. You had an aunt who couldn\'t be left alone with them.' }] : []),
-      { look: { id: 'blue', label: 'Look over the cave', none: 'Blue. Really, really blue.',
-        tiers: [[5, 'They\'re growing in rows. Wobbly rows, but rows, as if somebody went along planting them.'], [10, 'Maybe this was a garden, and it\'s had a very long time to run wild. Or maybe mushrooms grow where the damp is, and the damp runs in lines.'], [15, 'In among the mushrooms is a flat stone, just the right height for sitting. Somebody used to come and sit here. Not for a long while, though.']] } },
+      { look: { id: 'blue', label: 'Look over the cave', none: 'Blue. Really, really blue. You\'re so busy looking that you walk into a flat stone, at the side of the cave.',
+        tiers: [[5, 'They\'re growing in rows. Wobbly rows, but rows, as if somebody went along planting them.'], [10, 'Maybe this was a garden, and it\'s had a very long time to run wild. Or maybe mushrooms grow where the damp is, and the damp runs in lines.'], [15, 'Somebody\'s worn a path through them, no wider than one pair of feet. It goes to a flat stone at the side of the cave, and back again.']] } },
       ...nameIt('blue', () => ['The Blue Room', 'Breathe Out', 'Good Night']),
     ],
     waypost: [
       { who: '', say: 'The post stands taller than you, its corners still crisp, with a neat fan picked out in gold near the top. It belongs outside a grand hotel, and it\'s in a tunnel full of puddles.', made: true },
-      (S, api) => (api.sees() ? [{ who: '', say: 'Small, square letters, and you can read them. You haven\'t seen that writing since you were little. It gives the distance to somewhere, in a measure nobody uses up here. It\'s a long way. Under that, it says MIND THE STEP.', fx: 'page' }] : [{ who: '', say: 'Small, square writing, in no language you know. Moss has crept over everything else down here, but somebody keeps coming back to scrape it off the letters.' }]),
-      { look: { id: 'post', label: 'Look over the post', none: 'You walk all the way round it. It\'s a post. It\'s a really lovely post, though.',
+      (S, api) => [{ who: '', say: reads(S, api) ? `Small, square letters, and you can read them.${api.sees() ? ' You haven\'t seen that writing since you were little.' : ''} MUNCHKINLAND, they say, and how far, in a measure nobody uses up here. Under that, MIND THE STEP.` : 'Small, square writing, in no language you know.', fx: 'page' },
+        { who: '', say: `Moss has crept over everything else down here, but somebody keeps coming back to scrape it off the letters.${reads(S, api) || S.flags['clue:post'] ? '' : ' You copy them down, in case you meet anybody who can read them.'}` },
+        { do: () => { if (!S.quests.roaddown) api.setQuest('roaddown', 1); api.reach('roaddown', 2); api.clue('post'); } }],
+      { look: { id: 'post', label: 'Look over the post', none: 'You walk all the way round it, looking up, and tread on something soft. It\'s a slice of toast, with one bite out of it. It\'s still warm.',
         tiers: [[5, 'This isn\'t the same stone as the walls. Somebody lugged it here from somewhere else, and it must weigh as much as a horse.'], [10, 'The writing faces down the tunnel, for people climbing up from below. You\'ve come up on it from behind.'], [15, 'You feel about on top and find a socket for a lamp. Your finger comes out black. That\'s fresh soot, so it\'s been lit lately.']] } },
       ...nameIt('post', (S, api) => ['Good Manners', 'Whatever It Says', ...(api.sees() ? ['Mind the Step'] : ['The Back of a Sign'])]),
     ],
     floorcrack: [
       { who: '', say: 'The floor\'s split here, a crack as long as you are and as wide as your hand. Warm air breathes up out of it, and riding on the air, very faintly, there\'s music.', made: true, fx: 'jazz' },
-      { who: '', say: 'That\'s a trumpet, a very long way down, and whoever\'s playing it is having the night of their life.' },
+      { who: '', say: 'Nobody cut this. The two edges would fit back together like a snapped biscuit. It was one stone, and it split.' },
       { look: { id: 'crack', label: 'Look over the crack', none: 'You press your eye to the crack. All you can see is a gold light, miles down, like a stranger\'s window when you\'re out walking in the cold.',
-        tiers: [[5, 'Nobody cut this. The two edges would fit back together like a snapped biscuit. It was one stone, and it split.'], [10, 'You get a noseful of the air coming up: smoke, oranges, and somebody\'s very expensive coat.'], [15, 'You rap on the floor twice, to see if it\'s hollow. Nothing. Then, from underneath: thump, thump, thump. It sounds like a broom handle.']] } },
+        tiers: [[5, 'That\'s a trumpet, a very long way down, and whoever\'s playing it is having the night of their life.'], [10, 'You get a noseful of the air coming up: smoke, oranges, and somebody\'s very expensive coat.'], [15, 'You rap on the floor twice, to see if it\'s hollow. Nothing. Then, from underneath: thump, thump, thump. It sounds like a broom handle.']] } },
       ...nameIt('crack', () => ['The Neighbours', 'Keep It Down', 'Second Trumpet']),
     ],
     hello: [(S) => (S.flags.buntLost && !S.flags.buntFound && !S.flags.heardBunt ? [{ do: () => { S.flags.heardBunt = true; } }, { who: '', say: 'Somebody says, "Hello?"' }, { who: '', say: 'Whoever it is sounds young, and scared, and is putting on a deep voice to hide it. It came from lower down on your map, so there must be a passage there you haven\'t found.' }] : [])],
     ropecoil: [(S) => [{ who: '', say: S.flags.buntFound ? 'The rope\'s been knotted round a boulder the size of a pony, and the rest of it runs away through the tunnels to the hole. Nobody has to stand here holding it now.' : S.flags.buntLost ? 'No Bunt, and no rope. There\'s a scuffed patch in the dust where he stood, right by the mouth of the tunnels.' : 'One end of this coil runs off into the dark. You give it a little tug. You wait. Then, from a long way in, something gives a little tug back.', made: true, fx: 'rope' }]],
-    trestle: [(S) => (S.quests.rope >= 6 && S.flags.ropeEnd !== 'open' && Math.floor(S.clock / 24) > S.flags.ropeDay ? [{ who: '', say: 'Bare boards. Every find\'s been wrapped up and packed away.', made: true }] : [{ who: '', say: 'Every find on the table has a label. Most say TOOL. On most of those, TOOL\'s been crossed out and ROCK written in, in a different ink. On one, ROCK\'s been crossed out too, and TOOL written back in pencil, hard enough to rip the card.', made: true }])],
+    trestle: [(S) => (S.quests.rope >= 6 && !digOpen(S) && Math.floor(S.clock / 24) > S.flags.ropeDay ? [{ who: '', say: 'Bare boards. Every find\'s been wrapped up and packed away.', made: true }] : [{ who: '', say: 'Every find on the table has a label. Most say TOOL. On most of those, TOOL\'s been crossed out and ROCK written in, in a different ink. On one, ROCK\'s been crossed out too, and TOOL written back in pencil, hard enough to rip the card.', made: true }])],
     spoil: [{ who: '', say: 'Somebody\'s sorted this heap of dirt into two careful piles, natural and not. Somebody else has been along since with a shovel.', made: true }],
     potplant: [{ who: '', say: 'This plant reads palms. It leans out of its pot, slides a leaf under your hand and goes over your palm line by line. Then it pats you on the wrist and leans back.', made: true }],
     // the sewer
     tannergrate: [(S, api) => {
       const q = S.quests.washed || 0;
       return [{ who: '', say: 'An iron drain grate, a yard across, with a ladder leading down into the dark. The air drifting up is cool and sickly, like a sweet shop after a flood.', made: true, learn: ['sewers'] },
-        ...(q < 2 ? [{ who: '', say: 'You\'ve got no reason to climb down there, and you\'re in no hurry to find one.' }] : [{ menu: [
+        ...(q < 2 && !S.flags['met:halfway'] ? [{ who: '', say: 'You\'ve got no reason to climb down there, and you\'re in no hurry to find one.' }] : [{ menu: [
           { label: 'Climb down into the sewer.', leave: true, then: [{ do: async () => { await api.travel('sewer', 5, 4, 0, 'You climb down.'); } }, { if: () => !S.flags.sawSewer, then: [{ do: () => { S.flags.sawSewer = true; } }, { who: '', say: api.sees() ? 'You can see every brick. It\'s a pleasant sort of dark, with a bit of an echo to it, and you feel very nearly at home.' : api.has('lantern') || api.has('lamp') ? 'Your light reaches a few feet of wet wall. Past that, it\'s black.' : 'You can just make out your own hands, and not much past them. You should\'ve brought a lantern.', fx: 'drip' }] }] },
           { label: 'Leave it.', leave: true },
         ] }])];
@@ -6686,8 +6928,20 @@ window.QT_WORLD = (() => {
         ] },
       ];
     }],
-    sumpgate: [(S) => [{ who: '', say: S.map === 'tunnels' ? 'The iron gate\'s bolted on the far side. Through the bars you can smell sugar, and somebody\'s toast.' : 'Behind this iron gate, steps lead down into the dark. It\'s bolted, and the bolt\'s shiny with fresh oil, so somebody looks after it. Better ask them before you go sliding it open.', made: true, fx: 'creak' }]],
-    lostshelf: [(S) => [{ who: '', say: 'Little lost things, in neat rows, and every one has a tag with what it is, which drain it came down and the date. BOOT, LEFT. Another BOOT, LEFT. BOAT, HIS. TEETH (NOT MINE).', made: true }, ...(S.flags.washEnd === 'down' ? [{ who: '', say: 'There\'s a gap on the shelf, with the tag still lying in it. GLOVE, CHILD\'S, it says, in small square writing. Underneath, in the same hand, she\'s added ASKED FOR.' }] : [])]],
+    sumpgate: [(S, api) => (S.map !== 'tunnels' ? [{ who: '', say: 'Behind this iron gate, steps lead down into the dark. It\'s bolted, and the bolt\'s shiny with fresh oil, so somebody looks after it. Better ask them before you go sliding it open.', made: true, fx: 'creak' }] : [
+      { who: '', say: 'The iron gate\'s bolted on the far side. Through the bars you can smell sugar, and somebody\'s toast.', made: true, fx: 'creak' }, { do: () => api.clue('toast') },
+      { menu: [{ label: 'Knock.', leave: true, then: S.flags.whoClimbs === 'up' && api.night() ? [{ who: '', say: 'You bang on the iron, and nobody comes. She\'s out for the evening.', fx: 'knock' }] : [
+        { who: '', say: 'You bang on the iron. A long way off, a plate goes down on a table.', fx: 'knock' },
+        ...(S.flags['met:halfway'] ? [{ who: 'Halfway', say: 'It\'s you! Well, why didn\'t you SAY?' }] : [{ who: 'Halfway', say: 'If that\'s the College, I\'ve gone out!' }, { menu: [
+          { label: 'I\'m only making a map.', leave: true, then: [{ who: 'Halfway', say: 'Am I on it?' }, { who: '', say: 'Not yet, you tell her.' }, { who: 'Halfway', say: 'Hm.' }] },
+          { label: 'I followed the toast.', leave: true, then: [{ who: 'Halfway', say: 'Did you? All that way? Well, there\'s plenty of toast.' }] },
+        ] }]),
+        { who: '', say: 'Somebody pads up to the other side in slippers, and slides back the bolt. It doesn\'t make a sound. By the time you\'ve pushed the gate open she\'s halfway back to her stove.', fx: 'creak' },
+        { do: () => { S.flags.gateOpen = true; } }, { who: 'Halfway', say: 'Feet!' },
+      ] }, { label: 'Leave it.', leave: true }] },
+    ])],
+    lostshelf: [(S, api) => [{ who: '', say: 'Little lost things, in neat rows, and every one has a tag with what it is, which drain it came down and the date. BOOT, LEFT. Another BOOT, LEFT. BOAT, HIS. TEETH (NOT MINE).', made: true },
+      { who: '', say: `You turn one over. On the back it says the same thing again, in small square letters.${S.flags['clue:post'] && !S.flags['clue:told'] ? ' You get out the ones that you copied off the signpost. It\'s the same writing.' : ''}` }, { do: () => api.clue('labels') }, ...(S.flags.washEnd === 'down' ? [{ who: '', say: 'There\'s a gap on the shelf, with the tag still lying in it. GLOVE, CHILD\'S, it says, in small square writing. Underneath, in the same hand, she\'s added ASKED FOR.' }] : [])]],
     stove: [{ who: '', say: 'A little iron stove, with the kettle just starting to sing, and one cup.', made: true, fx: 'crackle' }],
     armchair: [(S) => [{ who: '', say: S.flags.washEnd === 'down' ? 'There\'s a new cushion on the armchair, made of something dark, with a tortoise sewn on it.' : 'One person\'s been sitting in this armchair for so many years that it\'s squashed into exactly their shape.', made: true }]],
     tortoisebox: [(S) => [{ who: '', say: S.quests.washed >= 3 ? 'In a box of straw, a green shell rises, and stops, and sinks again. He\'s fast asleep. The card propped against it says NOT UNTIL SPRING.' : 'A wooden box, full of straw. There\'s a card on the front that says DO NOT.', made: true }]],
@@ -6700,7 +6954,7 @@ window.QT_WORLD = (() => {
   // What people who were here already have to say about it.
   for (const [id, about] of Object.entries({
     robert: { caves: { src: 'Sessions/Session Zero.md', say: ['Caves? I\'d just mopped this floor, and in come two people black with cave dirt.', 'I asked where they\'d been, and they pointed DOWN. At my floor!'] } },
-    oldmunchkin: { caves: { src: 'Lore/Places/The UKaves.md', say: ['There\'s deep caves under the City. My grandmother told me so, and the way she told me, I ate my soup and didn\'t ask her another thing.'] }, sewers: { made: true, say: ['The sewers? They come out in the caves. Not the river. If it was the river, darling, you\'d have heard about it from me already.'] } },
+    oldmunchkin: { caves: { src: 'Lore/Places/The UKaves.md', say: ['There\'s deep caves under the City. Gran said there was a road went down, with a signpost on it, and the way she said it, I ate my soup and didn\'t ask her another thing.'] } },
     student: { caves: { src: 'Lore/Places/The UKaves.md', say: ['The College pays geologists and archaeologists to study them. Imagine! They\'re never going to finish. You\'d be set for life.'] }, dig: { made: true, say: ['There\'s two of them on it, and they\'ve shared one tent for six years. Both of them have put in for a wall down the middle.'] } },
     dwarf: { caves: { made: true, say: ['Dwarves won\'t dig there. It\'s already been dug. You ask yourself who by, and then you go home and have your dinner.'] }, sewers: { made: true, say: ['The one under the Tanners bungs up with candy. Every year somebody gets sent down to clear it, and every year they come back with one boot.'] } },
     regular: { caves: { made: true, say: ['I knew a man who went into the caves. He came out again. That\'s the whole story. People are always disappointed.'] } },
@@ -6822,6 +7076,9 @@ window.QT_WORLD = (() => {
   // Red Line, the Station and the students on the quad do not go to bed, and a
   // few others have their reasons.
   const nights = { made: true, people: {
+    // Once Osk and Halfway know about each other, one of them does the stairs every night. You choose which.
+    halfway: { map: 'square', x: 3, y: 14, dir: 0, out: (S) => S.flags.whoClimbs !== 'up', say: [{ say: 'I\'ve had a pie, and a thing on a stick, and two separate people have told me about their knees. Is it always like this?' }] },
+    oldmunchkin: { map: 'sewer', x: 29, y: 20, dir: 0, out: (S) => S.flags.whoClimbs !== 'down', say: [{ say: 'Best chair in the house, this was. We just weren\'t allowed to sit in it.' }] },
     student: { map: 'drum', x: 11, y: 5, dir: 0, say: [{ say: 'It\'s lovely here. There hasn\'t been a single explosion for a whole hour.' }] },
     farmer: { map: 'drum', x: 7, y: 4, dir: 3, say: [{ say: 'Sold all my squash. This is it here.' }, { who: '', say: 'The farmer lifts a mug of ale to show you.' }] },
     dwarf: { map: 'drum', x: 3, y: 5, dir: 0, say: [{ say: 'I\'m not on till six. Say \'train\' to me before then and we\'ll fall out.' }] },
@@ -7208,5 +7465,5 @@ window.QT_WORLD = (() => {
     'Umbrelica von Neus': 'book', 'Untitled Goose Friend': 'goose', 'Winkel\'s Golem': 'helm', Yuhai: 'vial',
   };
 
-  return { kit: { mk, meet, same, dept, asks }, asOf, vaultUrl, races, abilities, factions, items, enemies, handful, mixed, sides, group, helped, joins, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, cards, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
+  return { hail, story, clues, inscription, kit: { mk, meet, same, dept, asks }, asOf, vaultUrl, races, abilities, factions, items, enemies, handful, mixed, sides, group, helped, joins, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, cards, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
 })();

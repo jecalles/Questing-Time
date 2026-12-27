@@ -46,7 +46,9 @@ The game should sound like the campaign, and the campaign sounds like John telli
    contractions unless it's in their voice sheet.
 6. **Pop-ups say what you did**, in words that still make sense a minute later.
 7. **Leave the campaign's open mysteries open.**
-8. **Keep it to about the length it was.** The box is small, and a voice actor made of
+8. **No filler.** A line gives you something you can use, shows what somebody wants, changes with what you've done, or is a joke that only that person
+   could make. If it does none of those, cut it. "They may not know" is a perfectly good answer.
+9. **Keep it to about the length it was.** The box is small, and a voice actor made of
    beeps has to say it.
 
 ## Narration
@@ -329,7 +331,7 @@ Line, and avoids admitting that nobody in the office has dared to go and look.
 **Old Munchkin** (made). Old, stubborn and still angry about the names. Starts gently,
 as if telling a grandchild about the river, then gets shorter and sharper as the lost
 land comes up. Wants somebody young to say the old names back to them, and won't use the
-new ones without a sniff.
+new ones without a sniff. He's Osk Tibble, once he's told you, and he starts the main story. When he's moved he goes quiet and practical, and fetches something.
 
 **College student** (made). Behind with their revision and grateful for any excuse to
 stop. Explains things in a rush, as if you're the examiner, correcting themselves and
@@ -719,12 +721,12 @@ spite of herself, and dodges the matter of her overdue book.
 
 **Wick** (made). A frantic student with a number held in their head like a full cup.
 Speaks in snatches between counts, begs you to be quiet, then can't help answering and
-loses their place. Wants the exam to be over, and wails briefly before starting again.
+loses their place. The sum won't come out, because Lartha lent you one of the lamps. Wants the exam to be over, and wails briefly before starting again.
 
 **Amaryllis Toft** (made). A dreamy, grand fern reader, wholly untroubled by results.
 Lets her voice float and sink, strokes a frond, and delivers "damp" as splendid news.
 Loves her plants like prize pets, gossips about smells, and drifts away from any request
-for a second word.
+for a second word. Ask her about yourself and the fern gives a hint, always starting with damp.
 
 ### The Tanners
 
@@ -773,7 +775,7 @@ for it. In the dark he whispers, and asks whether you're still there.
 out of practice at hiding her delight. Scolds you about your feet, then settles in for a
 long, cosy natter, asking for news and answering herself. Speaks of lost things as
 guests waiting to be collected. Talks lightly of how far she got, and gets fussy with
-the stove if you ask why she stopped.
+the stove if you ask why she stopped. She stopped because a man told her there was no such place as Munchkinland. Once you know, she says so plainly, and once.
 
 ## The Heart
 

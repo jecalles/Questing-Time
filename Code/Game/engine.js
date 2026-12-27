@@ -450,7 +450,7 @@
     const they = facing(), beside = c && c.use && !gone(c); if (they && !(beside && they.x === P.x && they.y === P.y)) return greet(they); // on the same spot as you, they don't get in the way of what's in front
     const door = behind(cur, fx, fy); if (door.length) return knock(door);
     if (c && c.use && !gone(c)) {
-      if (c.use === 'sign') { const t = (cur.signs || {})[`${fx},${fy}`]; if (t) { S.heard[`sign:${S.map}:${fx},${fy}`] = 1; script([{ who: '', say: t.say || t, mark: t.mark, learn: t.learn }]); } return; }
+      if (c.use === 'sign') { const t = (cur.signs || {})[`${fx},${fy}`]; if (t) { S.heard[`sign:${S.map}:${fx},${fy}`] = 1; script([{ who: '', say: t.say || t, mark: t.mark, learn: t.learn }, ...(t.old ? W.inscription(t.old) : [])]); } return; }
       if (W.uses[c.use]) script(W.uses[c.use]);
     }
   }
@@ -922,7 +922,7 @@
     if (spec.faction && tier === 0) flags.push(-1);
     if (spec.faction && tier === 4) flags.push(1);
     if (S.health >= 3 && PROACTIVE[spec.stat]) flags.push(-1);
-    const fibber = spec.lie && can('trickster'); // a lie, told by somebody who is good at them
+    const fey = spec.lie && can('trickster'), fibber = fey || (spec.lie && has('moustache')); // a lie, told by somebody who is good at them, or is wearing a false moustache
     if (fibber) flags.push(1);
     const md = netMode(flags), planned = spec.planned || fibber;
     const auto = planned && dc <= die / 2, pal = spec.pal && has('squirrel') ? (S.flags.squirrelTaught ? 3 : 2) : 0, extra = (spec.bonus || 0) + pal;
@@ -936,7 +936,7 @@
         const f = W.factions[spec.faction];
         add(dc === spec.dc ? `${f.name} are ${TIERS[tier]} toward you. The DC stays ${dc}.` : `${f.name} are ${TIERS[tier]} toward you. DC ${spec.dc} becomes ${dc}.`);
       }
-      if (fibber) add('Trickster: this is a lie, so you have advantage.');
+      if (fibber) add(fey ? 'Trickster: this is a lie, so you have advantage.' : 'You put on the false moustache. This is a lie, so you have advantage.');
       if (spec.bonus && !auto) add(`${spec.why || 'Your rune'} adds ${spec.bonus} to the roll.`);
       if (pal && !auto) add(`${S.flags.squirrel} ${spec.pal}. That adds ${pal} to the roll.`);
       if (md) add(md > 0 ? 'Rolled with advantage.' : 'Rolled with disadvantage.');
@@ -946,7 +946,8 @@
       const finish = (pass, total) => {
         SND.fx(pass ? 'pass' : 'fail');
         const again = spec.once && S.flags[`tried:${spec.once}`]; if (spec.once) S.flags[`tried:${spec.once}`] = true; // something you can try all day teaches you something once
-        if (!pass && spec.hurt) { if (stake) { S.health += 1; SND.fx('hurt'); } out.append(h('p', { class: 'told', text: spec.hurt }), stake ? h('p', { class: 'lose', text: S.giggle ? 'You feel fine about it.' : `You're down to ${HEALTH[S.health]}.` }) : ''); }
+        const padded = !pass && stake && has('scarf') && S.flags.scarfDay !== Math.floor(S.clock / 24); if (padded) S.flags.scarfDay = Math.floor(S.clock / 24);
+        if (!pass && spec.hurt) { if (stake && !padded) { S.health += 1; SND.fx('hurt'); } out.append(h('p', { class: 'told', text: spec.hurt }), padded ? h('p', { class: 'gain', text: 'The scarf takes the worst of it. You don\'t lose any Health.' }) : stake ? h('p', { class: 'lose', text: S.giggle ? 'You feel fine about it.' : `You're down to ${HEALTH[S.health]}.` }) : ''); }
         if (!pass && !again) { S.tokens += 1; out.append(h('p', { class: 'gain', text: 'You take a Determination Token.' })); }
         refreshHud(); save();
         acts.replaceChildren(h('button', { type: 'button', text: 'Continue', onclick: () => done({ pass, total, dc }) }));
@@ -1040,7 +1041,7 @@
     heal(n) { S.health = Math.max(0, S.health - n); refreshHud(); },
     setQuest(id, stage) {
       S.quests[id] = stage;
-      if (stage === 1) { SND.fx('job'); toast(`New job: ${W.quests[id].name}.`); }
+      if (stage === 1) { SND.fx('job'); toast(W.quests[id].main ? `The main story: ${W.quests[id].name}. It's at the top of the Jobs page of your Sheet.` : `New job: ${W.quests[id].name}.`); }
       if (stage === W.quests[id].stages.length - 1) SND.fx('jobdone');
     },
     shift(f, delta, why) {
@@ -1050,6 +1051,10 @@
     },
     /** Start drawing: what is in front of you goes on the sheet at once. */
     sketch: () => { sketch(); refreshHud(); },
+    /** You found something out. It goes in the notes for whichever job wants it: see `clues` in world.js. */
+    clue(id) { const key = `clue:${id}`; if (S.flags[key]) return; S.flags[key] = true; if (!(S.quests.roaddown > 0)) return; SND.fx('pencil'); toast('You make a note of that. Your notes are on the Jobs page of your Sheet.'); },
+    /** It has got late while you were talking, so people go where they go at night. */
+    settle() { goIn(); const to = footing(S.map, P.x, P.y); if (to.x !== P.x || to.y !== P.y) placePlayer(S.map, to.x, to.y, P.dir); refreshHud(); },
     /** Raise a job to a stage, but never start it or set it back. */
     reach(id, stage) { if (S.quests[id] > 0 && S.quests[id] < stage) S.quests[id] = stage; },
     take(id) { S.items[id] = Math.max(0, (S.items[id] || 0) - 1); },
@@ -1321,7 +1326,7 @@
 
   // ---------------------------------------------------------------- battle
   let bat = null; // { f, t0 }: the fight being drawn
-  const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), trickster: can('trickster'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood'), ward: knows('ward'), warded: S.flags.warded > S.clock, spark: canCast('spark') ? { ...MAGIC.WAYS[S.flags.way], tier: MAGIC.tier('spark', S.flags.way, nightMoon()) } : null, pal: has('squirrel') ? S.flags.squirrel : '' });
+  const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), trickster: can('trickster') || has('moustache'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood'), ward: knows('ward'), warded: S.flags.warded > S.clock, spark: canCast('spark') ? { ...MAGIC.WAYS[S.flags.way], tier: MAGIC.tier('spark', S.flags.way, nightMoon()) } : null, pal: has('squirrel') ? S.flags.squirrel : '' });
   function setDie(box, n) { box.n = n; box.face.dataset.d = n; box.face.lastChild.textContent = 'd' + n; box.face.firstChild.textContent = '?'; box.face.classList.remove('boom'); box.note.textContent = ''; }
 
   /** What's happened so far, from the top down. The newest line is at the bottom, and always in sight. */
@@ -1970,6 +1975,10 @@
     }
     return out;
   }
+  /** What is written on a sheet that isn't a place. Some of it can be crossed out, and something else written in. */
+  const printed = (sheet) => (W.blanks || []).filter((b) => b.sheet === sheet && (!b.when || b.when(S)));
+  /** What to do next for a job, in words. */
+  const nextFor = (id) => { const q = W.quests[id], st = S.quests[id]; return (q.log && q.log(S, api).next) || q.stages[st]; };
   /** Where a mark sits on its sheet, in metres. Pencil is a little out. */
   const markAt = (id) => (S.marks[id] === 'pencil' && W.places[id].sheet === 'shire' && !W.places[id].far ? CHART.pencilled(id, at(id)) : at(id));
   function openSheet(sheet) {
@@ -1986,7 +1995,7 @@
     const jobs = leads(), flags = ids.filter((id) => jobs.some((j) => j.place === id || (id === 'city' && W.places[j.place].sheet === 'city')));
     chart = { sheet, pic: c, w, h: hh, ids, jobs, flags, x: null, y: null, tx: 0, ty: 0, sel: null, drag: null };
     pinBox.replaceChildren(...ids.map((id) => h('button', { type: 'button', tabindex: -1, 'data-id': id, class: `pin ${S.marks[id]}${flags.includes(id) ? ' job' : ''}`, text: place(id).name })),
-      ...(W.blanks || []).filter((b) => b.sheet === sheet).map((b) => h('span', { class: 'pin blank', text: b.text })));
+      ...printed(sheet).map((b) => h('span', { class: `pin blank${b.pen ? ' pen' : ''}`, text: b.text })));
     aim(ids.find((id) => cur.place.includes(id)) || ids[0]);
   }
   function aim(id) {
@@ -2036,7 +2045,7 @@
       el.classList.toggle('with', !!troop && all.some((q) => q.u && troop.has(q.u[0])));
       el.style.transform = `translate(${(x - 12 - (few.length - 1) * 6.5) * SC}px, ${(y - 18) * SC}px) translate(-50%, -100%)`;
     });
-    (W.blanks || []).filter((b) => b.sheet === m.sheet).forEach((b, i) => { const [x, y] = spot(b.at); pins[m.ids.length + i].style.transform = `translate(${x * SC}px, ${y * SC}px) translate(-50%, -50%)`; });
+    printed(m.sheet).forEach((b, i) => { const [x, y] = spot(b.at); pins[m.ids.length + i].style.transform = `translate(${x * SC}px, ${y * SC}px) translate(-50%, -50%)`; });
   }
   /**
    * Fast travel: to any place in ink that has a `go`, from anywhere that you can read a map, indoors or out, but not from a dream (`dream` on
@@ -2116,7 +2125,7 @@
         if (fast && fast.poor) lines.push(`The ${fast.by} costs ${coin(fast.fare)}, and you haven't got that much.`);
         if (!sure) lines.push(`${p.sheet === 'shire' && !far ? 'You\'ve only been told about it, so it may not be quite here. ' : ''}${p.way || ''}`);
         if (sure && !here && !fast) lines.push(cur.dream ? 'You\'ll have to wake up before you can set off.' : 'You can\'t fast travel here.');
-        const jobs = chart.jobs.filter((j) => j.place === id).map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), W.quests[j.job].stages[S.quests[j.job]]));
+        const jobs = chart.jobs.filter((j) => j.place === id).map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), nextFor(j.job)));
         const inCity = id === 'city' ? chart.jobs.filter((j) => W.places[j.place].sheet === 'city').map((j) => h('p', {}, h('strong', { class: 'lead', text: `${W.quests[j.job].name}. ` }), `${place(j.place).name}, on the other side of the map.`)) : [];
         el.replaceChildren(h('h2', { text: p.name }), ...lines.map((t) => h('p', { text: t })), ...jobs, ...inCity, h('div', { class: 'acts' },
           fast && !fast.poor ? h('button', { type: 'button', text: fast.fare ? `Fast travel (${coin(fast.fare)})` : 'Fast travel', onclick: () => done(id) }) : null,
@@ -2352,9 +2361,20 @@
       };
       const help = () => [h('h2', { text: 'Help' }), ...howTo(), h('div', { class: 'acts' }, APP ? null : fullSwitch(again), installSwitch()), ...credits()];
       const jobs = () => {
-        const mine = Object.entries(S.quests).filter(([, st]) => st > 0);
-        return [h('h2', { text: 'Jobs' }), ...mine.map(([id, st]) => h('div', { class: 'row' }, h('div', {}, h('strong', { text: W.quests[id].name }), h('p', { text: W.quests[id].stages[st] })))),
-          mine.length ? null : h('p', { text: 'Nothing yet. Jobs are pinned to the Board in the square.' })];
+        const mine = Object.keys(S.quests).filter((id) => S.quests[id] > 0 && W.quests[id]), over = (id) => S.quests[id] >= W.quests[id].stages.length - 1;
+        const main = mine.filter((id) => W.quests[id].main), side = mine.filter((id) => !W.quests[id].main && !over(id)), past = mine.filter((id) => !W.quests[id].main && over(id));
+        // A job with a `log` says what you want to know, what you've found and where to go. The others only say where to go.
+        const card = (id) => {
+          const q = W.quests[id], log = q.log && q.log(S, api);
+          return h('div', { class: 'job' }, h('h4', { text: q.name }), ...(log ? [h('p', { class: 'want', text: log.want }),
+            log.found.length ? h('div', {}, h('h5', { text: 'What you\'ve found' }), h('ul', {}, log.found.map((t) => h('li', { text: t })))) : null,
+            over(id) ? h('p', { text: q.stages[S.quests[id]] }) : h('div', {}, h('h5', { text: 'Where next' }), h('p', { text: nextFor(id) }))] : [h('p', { text: q.stages[S.quests[id]] })]));
+        };
+        const story = W.story(S);
+        return [h('h2', { text: 'Jobs' }),
+          h('h3', { class: 'part' }, 'The main story'), h('p', { class: 'question', text: story.question }), ...main.map(card), story.next ? h('p', { text: story.next }) : null,
+          h('h3', { class: 'part' }, 'Other jobs'), ...side.map(card), side.length ? null : h('p', { text: `${past.length ? 'Nothing at the moment.' : 'Nothing yet.'} Jobs are pinned to the Board in the square.` }),
+          ...(past.length ? [h('h3', { class: 'part' }, 'Done'), ...past.map((id) => h('div', { class: 'row' }, h('div', {}, h('strong', { text: W.quests[id].name }), h('p', { text: W.quests[id].stages[S.quests[id]] }))))] : [])];
       };
       // An emblem from art.js, or a plain bullet for whatever has none.
       const emblem = (kind) => { const c = ART.emblem && ART.emblem(kind); if (!c) return h('span', { class: 'emblem bullet', 'aria-hidden': 'true' }); c.className = 'emblem'; c.setAttribute('aria-hidden', 'true'); return c; };
@@ -2569,6 +2589,7 @@
         () => screening(id), { do: () => { S.flags.started = true; S.flags.byTurnip = true; save(); } }, () => found(job),
         () => (S.quests[job] ? [{ who: '', say: 'That\'s your first job. Your Sheet has a list of your jobs, and it tells you where to go for each one.' }, { who: '', say: 'There are more jobs on the Questing Board, in the middle of the square. You can take as many as you like.' }]
           : [{ who: '', say: 'You pin it back on the Questing Board, in the middle of the square. There are plenty of other jobs on it.' }]),
+        ...W.hail,
       ]);
     }
   }

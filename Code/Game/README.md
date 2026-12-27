@@ -126,6 +126,23 @@ Seaside train runs.
 In the legend, `os` is an object to draw until `art.js` has the first choice, as
 `or` is for ground. `away: true` on a person means they do not turn round.
 
+## The main story and the Jobs page
+
+The design is [The main story](EXPANSION.md#the-main-story), in EXPANSION.md. Only the first chapter is built.
+
+- A job with `main` on it is a chapter, and goes at the top of the Jobs page. `story(S)` has the question that they all add up to.
+- `log: (S, api) => ({ want, found, next })` on a job is what you want to know, what you've found, and where to go. If `next` is empty,
+  the line from `stages` is used, and so is that line for a job with no `log`.
+- `api.clue(id)` is finding something out. It sets `S.flags['clue:' + id]`, and the words are in `clues`. How well you looked something over
+  is in `S.flags['look:' + id]`: the number of tiers, and 0 is a failed roll, which gets you something else.
+- The old writing: `OLD` has the words, and `inscription(id)` is a step that shows them, or says that you can't read them. `old: 'id'` on a sign puts it
+  under the paint. A Drau can read it, and so can anybody with Halfway's `labels`.
+- `S.flags.whoClimbs` is who does the stairs every night: `up` is Halfway, and `down` is Osk. `S.flags.oldName` puts the old names on the City map.
+- Two things from Halfway's shelf do something. The `scarf` takes the first lost Health of the day, in `check()` in engine.js.
+  The `moustache` makes you as good a liar as a Fey, in `check()` and, through `heroNow()`, in fights, so a Fey isn't offered it.
+
+`tools/check-story.mjs` plays the chapter in every order that somebody might, and fails if any of them gets stuck.
+
 ## Under the City
 
 These can be set on any map in world.js:
@@ -145,8 +162,9 @@ These can be set on any map in world.js:
 - `music: null` is a place with no tune.
 - `music` on something in `enemies` is its fight's tune. Without it, the fight has `fight`.
 
-`S.flags.ropeEnd` is the word that went in the College's box: `made`, `grew` or
-`open`. The names of the four places are in `S.flags['spot:...']`.
+`S.flags.ropeEnd` is how the College's dig came out: `made`, `grew`, `open` or `lived`. `digOpen(S)` says if
+they're still digging. MADE or GREW with a poor reason is `open`, with the word in `S.flags.ropeBack`. The names of
+the four places are in `S.flags['spot:...']`, and what you wrote in the margin is in `S.flags['note:...']`.
 `S.flags.washEnd` is where the tortoise is wintering: `up`, `ticket` or `down`.
 
 The rope runs from Bunt's coil in the dig, through the tunnels, to a hole at the far end, and that is the way
@@ -235,6 +253,7 @@ node Code/Game/tools/build-icons.mjs    # favicon.ico and icon-app.png, from ico
 node Code/Game/tools/build-site.mjs <folder>  # the folder for the public page. How to put it up is in EXPANSION.md
 node Code/Game/tools/check-sync.mjs    # carrying on from another device, with lines that drop. Needs `npm install` in Code/Game once
 node Code/Game/tools/check-saves.mjs   # an old saved game still loads, and nothing in it is lost
+node Code/Game/tools/check-story.mjs   # the main story can be finished, whatever order you do it in
 node Code/Game/tools/sim-fights.mjs    # plays every fight thousands of times, per race
 node Code/Game/tools/sim-hand.mjs      # the same, for a fight with a handful of dice
 ```

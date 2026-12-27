@@ -1,0 +1,115 @@
+/**
+ * Play the main story's first chapter without a screen, in every order that somebody might, and see that it can be finished.
+ *
+ *   node Code/Game/tools/check-story.mjs      # from the vault's folder
+ *
+ * It runs the scripts in world.js with a small stand-in for engine.js: `pick` says which option to take, by the first words that match.
+ * If a chapter is rewritten, change the walks here to match. They are the shortest description there is of how it goes.
+ */
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const here = join(dirname(fileURLToPath(import.meta.url)), '..'), box = { window: {} };
+for (const f of ['atlas.js', 'chart.js', 'score.js', 'world.js', 'heart.js']) vm.runInNewContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
+const W = box.window.QT_WORLD;
+let bad = 0, walked = 0;
+
+function game(name, { race = 'human', rolls = 15, ...from } = {}) {
+  const S = { race, flags: { started: true }, quests: {}, items: { stick: 1 }, heard: {}, been: {}, known: {}, marks: {}, align: Object.fromEntries(Object.keys(W.factions).map((f) => [f, 2])), clock: 34, copper: 350, health: 2, tokens: 0, map: 'square', ...from };
+  const said = [], no = (...a) => { bad++; console.log(`  ${name}: ${a.join(' ')}`); };
+  const api = {
+    has: (id) => S.items[id] > 0, sees: () => S.race === 'drau', runeLit: () => false, night: () => S.clock % 24 >= 20, sketch() {}, settle() {}, untilDark() { S.clock = Math.floor(S.clock / 24) * 24 + 21; },
+    give(id) { if (!W.items[id]) no('is given something that is not there:', id); S.items[id] = (S.items[id] || 0) + 1; }, take(id) { S.items[id] = Math.max(0, (S.items[id] || 0) - 1); },
+    earn(n) { S.copper += n; }, pay() { return true; }, heal(n) { S.health = Math.max(0, S.health - n); }, token() { S.tokens += 1; }, shift() {}, clue(id) { if (!W.clues[id]) no('finds a clue that is not in clues:', id); S.flags['clue:' + id] = true; },
+    setQuest(id, n) { if (n < (S.quests[id] || 0)) no(id, 'went back from', S.quests[id], 'to', n); S.quests[id] = n; log(); }, reach(id, n) { if (S.quests[id] > 0 && S.quests[id] < n) { S.quests[id] = n; log(); } },
+    async travel(map) { if (!W.maps[map]) no('goes nowhere:', map); S.map = map; },
+  };
+  /** The Jobs page has something to say at every stage. */
+  function log() {
+    for (const [id, n] of Object.entries(S.quests)) {
+      const q = W.quests[id], l = q.log && q.log(S, api), last = n === q.stages.length - 1;
+      if (!q.stages[n]) no(id, 'has no stage', n);
+      if (l && (!l.want || !Array.isArray(l.found) || (!last && !(l.next || q.stages[n])) || JSON.stringify(l).includes('undefined') || l.found.some((t) => typeof t !== 'string' || !t))) no(id, 'has a hole in its notes at stage', n, JSON.stringify(l));
+      const to = [].concat(typeof W.leads[id][n] === 'function' ? W.leads[id][n](S) : W.leads[id][n]).filter(Boolean);
+      if (!last && !to.length) no(id, 'has no flag at stage', n);
+    }
+    if (!W.story(S).question) no('has no question');
+  }
+  async function run(steps, pick, depth = 0) {
+    if (depth > 60) return no('goes round and round');
+    for (const st of steps || []) {
+      if (typeof st === 'function') { const more = await st(S, api); if (Array.isArray(more)) await run(more, pick, depth + 1); continue; }
+      if (st.if) { await run(st.if(S, api) ? st.then : st.else, pick, depth + 1); continue; }
+      if (st.do) { const more = await st.do(S, api); if (Array.isArray(more)) await run(more, pick, depth + 1); continue; }
+      if (st.say !== undefined) { const t = typeof st.say === 'function' ? st.say(S) : st.say; if (!t || /undefined|\[object/.test(t)) no('says', t); said.push(t); continue; }
+      if (st.look) { const n = S.flags['look:' + st.look.id] ??= st.look.tiers.filter((k) => k[0] <= rolls).length; said.push(...(n ? st.look.tiers.slice(0, n).map((k) => k[1]) : [st.look.none])); continue; }
+      if (st.menu) for (let i = 0; ; i++) {
+        const open = st.menu.filter((o) => !o.if || o.if(S, api)), k = pick.findIndex((w) => open.some((o) => o.label.startsWith(w)));
+        if (k < 0 && !open.some((o) => /^(Leave|Not)/.test(o.label))) { no('is stuck. Wanted:', pick.join(' / ') || 'nothing', '. Could have:', open.map((o) => o.label).join(' / ')); break; }
+        const o = k < 0 ? open.find((q) => /^(Leave|Not)/.test(q.label)) : open.find((q) => q.label.startsWith(pick[k]));
+        if (k >= 0) pick.splice(k, 1);
+        await run(o.then, pick, depth + 1);
+        if (o.leave || i > 20) break;
+      }
+    }
+  }
+  const at = (id) => { const n = W.npcs.find((p) => p.id === id); return n.talk; };
+  return { S, said, no, async talk(id, ...pick) { said.length = 0; await run([].concat(at(id)), pick); if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); }, async use(id, map, ...pick) { S.map = map; said.length = 0; await run(W.uses[id], pick); if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); },
+    async sign(map, k) { said.length = 0; const t = W.maps[map].signs[k]; await run(t.old ? W.inscription(t.old) : [], []); log(); },
+    async ask(id, what) { const a = W.npcs.find((p) => p.id === id).about[what]; await run(a.steps || a.say, []); log(); },
+    is(what, ok) { if (!ok) no('should have', what); }, heard(words) { if (!said.some((t) => t.includes(words))) no('never heard:', words, '\n    ' + said.join('\n    ')); }, next: (id) => { const q = W.quests[id]; return (q.log && q.log(S, api).next) || q.stages[S.quests[id]]; } };
+}
+const draw = async (g) => { await g.use('longstair', 'tunnels', '"Mind Your Knees', '"MADE'); await g.use('blueroom', 'tunnels', '"The Blue Room', 'Leave the margin'); await g.use('waypost', 'tunnels', '"Good Manners'); await g.use('floorcrack', 'tunnels', '"The Neighbours', '"GREW'); };
+const walk = async (name, opts, go) => { const g = game(name, opts); await go(g); walked++; };
+
+await walk('In order', { flags: { started: true } }, async (g) => {
+  const { S } = g;
+  g.is('somewhere to start', W.story(S).next);
+  await g.talk('oldmunchkin', 'I\'ll look for it'); g.is('the main story', S.quests.roaddown === 1); g.is('been told about the bridge', /Phineas/.test(g.next('roaddown')));
+  S.flags.bridged = true; g.is('been sent to Lartha', /Lartha/.test(g.next('roaddown')));
+  await g.talk('lartha', 'Is there any work'); g.heard('ORIGIN'); await g.talk('wick', 'Is it this one'); g.is('got Wick through', S.flags.wickPassed);
+  await g.talk('osric', 'I\'ve come to draw'); await draw(g); g.is('found the signpost', S.quests.roaddown === 2); g.is('lost Bunt', S.quests.rope === 4);
+  await g.talk('buntlost', 'Hold on to my sleeve'); g.is('found Bunt', S.quests.rope === 5);
+  await g.talk('oldmunchkin', 'I\'ve found a signpost, but'); g.heard('tablecloth');
+  g.is('been told about the gate', /signs|gate/.test(g.next('roaddown')));
+  await g.use('sumpgate', 'tunnels', 'Knock', 'I\'m only making'); g.is('the gate open', S.flags.gateOpen);
+  await g.talk('halfway', 'Somebody in slippers', 'I know a Tibble', 'A long red scarf'); g.is('been told', S.quests.roaddown === 3); g.is('labels', S.items.labels); g.is('a scarf', S.items.scarf);
+  await g.talk('halfway', 'Do you want to be on my map');
+  await g.talk('oldmunchkin', 'It was written down', 'Read it to him', 'She should finish'); g.is('finished', S.quests.roaddown === 4); g.is('the old name', S.flags.oldName); g.is('a map', S.items.map); g.heard('Is this it?');
+  await g.talk('lartha', 'What happens to everybody', 'Here\'s the map', 'Write LIVED IN'); g.is('LIVED IN', S.flags.ropeEnd === 'lived' && S.quests.rope === 6);
+  await g.talk('osric'); g.heard('KNOCK'); await g.talk('hester'); g.heard('NEIGHBOUR'); await g.talk('hester'); g.heard('FORTY YEARS'); await g.talk('halfway'); g.heard('SWEEPING');
+  await g.sign('block', '3,6'); g.heard('DOWNSTAIRS'); await g.use('gueststone', 'oldest'); g.heard('SHOES OFF'); await g.use('well', 'well'); g.is('the tin', S.items.tin); g.heard('TAKE A BIT MORE');
+  await g.talk('halfway', 'I found this in the Well', 'A purse'); g.is('delivered it', S.quests.letters === 3 && !S.items.tin); g.is('two things', S.flags.shelfPurse && S.items.scarf);
+});
+await walk('A Drau, who finds the signpost first', { race: 'drau', flags: { started: true, bridged: true } }, async (g) => {
+  const { S } = g;
+  await g.use('waypost', 'tunnels'); g.is('started the story', S.quests.roaddown === 2); g.heard('MUNCHKINLAND');
+  await g.talk('oldmunchkin', 'I\'ve found a signpost. It says');
+  await g.use('sumpgate', 'tunnels', 'Knock', 'I followed the toast'); await g.talk('halfway', 'I can read that signpost', 'It\'s still there', 'A false moustache'); g.is('no need of labels', !S.items.labels);
+  await g.use('well', 'well'); g.is('the tin', S.items.tin); await g.talk('oldmunchkin', 'It was written down', 'Read it to him', 'You should see'); g.is('gone down', S.map === 'sewer' && S.flags.whoClimbs === 'down');
+  await g.talk('halfway', 'I found this in the Well', 'A long red scarf');
+});
+await walk('An old save, with both jobs done', { flags: { started: true, bridged: true, ropeEnd: 'open', ropeDay: 1, washEnd: 'down', washDay: 1, 'met:halfway': true, 'met:oldmunchkin': true, gateOpen: true, 'spot:stair': 'Mind Your Knees', 'spot:post': '', 'spot:blue': 'Good Night', 'spot:crack': 'The Neighbours', 'look:post': 1, 'look:stair': 3, buntLost: true, buntFound: true }, quests: { rope: 6, washed: 5 }, items: { stick: 1, map: 1 } }, async (g) => {
+  const { S } = g;
+  await g.talk('oldmunchkin', 'Who took it off', 'I\'ll look for it'); g.is('been sent back to the tunnels', /Go back/.test(g.next('roaddown')));
+  await g.use('waypost', 'tunnels'); await g.talk('halfway', 'There\'s a signpost'); g.heard('kettle'); g.is('been pointed at the shelf', /room/.test(g.next('roaddown')));
+  await g.use('lostshelf', 'sewer'); g.heard('the same writing'); await g.talk('halfway', 'That signpost has the same', 'I know a Tibble', 'A purse'); await g.talk('oldmunchkin', 'It was written down', 'Read it to him', 'You should see');
+});
+await walk('Every roll goes wrong', { rolls: 1, flags: { started: true, bridged: true } }, async (g) => {
+  const { S } = g;
+  await g.talk('oldmunchkin', 'I\'ll look for it'); await g.talk('lartha', 'Is there any work'); await g.talk('hester', 'I\'ve come to draw'); await draw(g); await g.talk('buntlost', 'Hold on');
+  await g.use('sumpgate', 'tunnels', 'Knock', 'I followed'); await g.talk('halfway', 'You left some toast', 'I know a Tibble', 'A long red scarf'); await g.talk('oldmunchkin', 'It was written down', 'Read it to him', 'She should'); g.is('finished', S.quests.roaddown === 4);
+  await g.talk('lartha', 'Here\'s the map', 'Write GREW', 'The signpost'); g.heard('NOT PROVEN'); g.is('left the dig open', S.flags.ropeEnd === 'open' && S.flags.ropeBack === 'GREW'); await g.talk('osric'); await g.talk('osric'); g.heard('NOT PROVEN'); await g.talk('hester'); g.heard('NOT PROVEN');
+});
+for (const [word, why, end] of [['MADE', 'The stair', 'made'], ['GREW', 'The crack', 'grew'], ['MADE', 'It\'s just a feeling', 'open']]) await walk(`${word}, because of ${why}`, { flags: { started: true, bridged: true, 'spot:stair': '', 'spot:post': '', 'spot:blue': '', 'spot:crack': '', buntLost: true, buntFound: true }, quests: { rope: 5 } }, async (g) => {
+  await g.talk('lartha', 'Here\'s the map', 'Write ' + word, why); g.is(`ended ${end}`, g.S.flags.ropeEnd === end && g.S.quests.rope === 6); for (const id of ['osric', 'hester', 'lartha', 'toft']) await g.talk(id);
+});
+await walk('Looking round before anybody has asked', { flags: { started: true, bridged: true } }, async (g) => {
+  await g.use('sitstone', 'tunnels', 'Sit down'); g.heard('toast crumbs'); g.is('felt better', g.S.health === 1); await g.use('sumpgate', 'tunnels', 'Knock', 'I followed'); await g.use('lostshelf', 'sewer'); await g.talk('halfway'); g.is('no story yet', !g.S.quests.roaddown);
+  await g.use('well', 'well'); g.heard('can\'t read'); g.is('no tin', !g.S.items.tin); await g.use('waypost', 'tunnels'); g.is('the story', g.S.quests.roaddown === 2); await g.talk('halfway', 'That signpost has', 'It\'s still there', 'A purse'); await g.talk('toft', 'Would you ask one'); await g.ask('wick', 'caves');
+});
+
+console.log(`${walked} ways through the first chapter, ${bad} problem${bad === 1 ? '' : 's'}`);
+process.exit(bad ? 1 : 0);

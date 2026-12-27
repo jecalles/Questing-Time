@@ -126,6 +126,11 @@ has a third mark, `heart:`, and [a list of its own](#the-heart).
   things in them, the sewer and its wheels, Halfway, and the Clog. Osric,
   Hester, Bunt, Nib, the Welts and Mr Buckle. The game does not know what is
   further down, or what the College wants with it.
+- **The main story, chapter one.** That there was a road up to Munchkinland from below, with a signpost on it, and that people came up it for
+  Feast Week. That the stair at the top was walled up in red brick, from the other side, and that a Mr Millbank said it was only until things settled
+  down. The Tibbles, their chair and their tablecloth. The small square letters by the Well, in Bill's block and in the oldest street. That the College
+  says there's no record of Munchkinland. The Ceding, the Millbanks brokering it, Brightwater, "of no interest", and Feast Week being older than the Families
+  are the table's. The game doesn't say when any of it was, who gave the order, or who cut the stair.
 - Ellis's room, how he looks, and nearly everything he says. The three pairs for
   Bill's block, and the glass for one eye, which gives advantage when you look
   something over. "I'm no magician", the bifocals, the few weeks, and teaching

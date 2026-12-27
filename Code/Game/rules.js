@@ -83,7 +83,7 @@ window.QT_RULES = (() => {
     };
     /** Injury and the state of the ground, for a proactive roll. */
     const hinder = (stat) => (hero.health >= 3 && PROACTIVE[stat] ? -1 : 0);
-    /** Trickster (Mechanics, Abilities): a lie is a Planned Action, with advantage. */
+    /** Trickster (Mechanics, Abilities): a lie is a Planned Action, with advantage. So it is with a false moustache on. */
     const fibs = (t) => !!(t.lie && hero.trickster);
     const sure = (t) => fibs(t) && t.dc <= hero.dice[t.stat] / 2;
 

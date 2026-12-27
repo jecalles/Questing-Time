@@ -1116,6 +1116,89 @@ karma, the sand, or how to become a god.
    Store now sells packets of sweets with a picture card in each. There are twelve to
    collect, and the three that are hard for you to find are easy for somebody else.*
 
+## The main story
+
+*Asked for by Ash, 27 December. Chapter one is built, on the branch `game-quest-redesign`, for Ash to try. Everything after
+it is a proposal, and John can strike any of it.*
+
+**What was wrong.** There were 27 jobs upstairs and none of them was the main one. Thirteen end in "go and tell them". The log
+said where to walk and never what you were trying to find out. Four end with nobody knowing anything. Nearly all of them pay in
+copper, and the shop sells four things. And of 623 answers to "Ask about...", 538 never change, teach you anything or put
+anything on your map.
+
+### The question
+
+**What was here before the City, and who took it off the map?**
+
+*Canon, and all of it public:* there was Munchkinland before there was a City. The Millbanks brokered the Ceding, and a third of it went. The
+Brightwater was renamed the Squish. Hamlet was a township until it was dissolved. The railway keeps villages apart. The official map has
+three words where the Red Line should be: "of no interest". Feast Week is older than the Families.
+
+*Made up:* that these are one story. Whoever draws the map decides who's there. Leaving somebody off can wipe them out, and it can also
+hide them from the people who'd come and dig them up, so the end is a real choice.
+
+| | Chapter | Where | What you want to know | What you find | You come away with |
+|---|---|---|---|---|---|
+| 1 | **The road down** *(built)* | The square, the tunnels, the sewer | Did anybody but the Munchkins ever call it Munchkinland? | Yes. It's on a signpost for visitors from below, and round the hem of Osk's own tablecloth | Reading the old letters. The name on your map. A way through the gate. Something off Halfway's shelf |
+| 2 | **No record of any such place** | The College | Who wrote Osk that letter? | The clerk who signed it has been dead for years. A standing chit answers all such letters, and swaps the library books as well. *A visitor's chit* and *The figures that change* become its two halves: somebody still pays, once a year, for a page to stay blank | A standing chit of your own: once a day, any desk in the College brings you something |
+| 3 | **We had a seal** | Hamlet, and two villages on the railway | Was it only Munchkinland? | No. Hamlet's old seal is in a box with the same page number on it. *Hamlet wants to be a town again* moves here | Hamlet on the map as a town. Free rides on the vegetable lines |
+| 4 | **The gentleman from Millbank** | The Red Line | What was signed at the Ceding? | The Millbanks' copy promises that the old names will stay on every map. So nobody broke the promise. They left the map blank. *The blank on the map* moves here | The Millbanks' copy, and the Don and Mrs Millbank both wanting it |
+| 5 | **Complete and correct** | The square | Whose name goes on it? | You finish the map and say who gets it. Print it, and the promise has teeth, and the Red Line can be found, taxed and policed. Keep it, and it stays safe, and stays nowhere. Or give it to the people on it | The City changes to match: signs, station boards, and who comes to the last Feast Week table |
+
+Chapters two, three and four can be done in any order. Each gives you one thing that you can put on the table in five.
+
+**What the story leaves alone.** Who made the caves, Old Squishnesta, the money that comes up short, who poisoned the tea, and who
+was paying for the pills. Nobody in it says that anybody at the table did any of this. The clerk and the gentleman are made up.
+
+### What every job has to do
+
+1. **It asks something you'd like to know.** The Jobs page says what that is, then what you've found, then where to go. It's `log` on a job in
+   world.js. A job without one shows its old line until it's rebuilt.
+2. **You can't miss the thing you need.** A roll gets you more. A bad roll gets you something else: fail to look over the signpost, and you tread on a slice of toast.
+3. **You work it out, and you say so.** In chapter one you show Halfway how you know. In *Rope and lantern* you give one reason, and a poor one comes back stamped NOT PROVEN.
+4. **Somebody is different afterwards, where you can see it.** Osk's chair moves.
+5. **It pays in something other than copper:** something to use, something you can now do, something you didn't know, or somebody who wasn't there before.
+6. **You can stumble on any of it first.** The flat stone in the Blue Room was only a stone. Now it has crumbs on it.
+
+**Nobody says anything just to fill the box.** A line has to give you something you can use, show what that person wants, change with what you've done,
+or be a joke that only they could make. If it does none of those, cut it. Miss Toft's ferns now give hints. Wick's exam won't come out
+because Lartha lent you one of the lamps.
+
+### The other jobs
+
+**M** is a job that moves into the main story. **S** stays a side job.
+
+| Job | | What to fix | What it should give you |
+|---|---|---|---|
+| **Rope and lantern** *(rebuilt)* | S, beside chapter 1 | You didn't know what MADE or GREW would do until the end. Now you're told at the start | Who digs next to Halfway, and whether they have to knock |
+| **Small square letters** *(new)* | S, after chapter 1 | | A tin that's been waiting for years, and a second pick from the shelf |
+| **What the sewer took** | S | Little. It's one of the good ones | Company for Halfway |
+| **A visitor's chit** | M, chapter 2 | You learn that the book was swapped, and never why | See above |
+| **The figures that change** | M, chapter 2 | It ends with Ada not knowing why. She can know what the money is for, and still not who sends it | Ada as a friend who can check any paper you bring her |
+| **Hamlet wants to be a town again** | M, chapter 3 | The Council's answer is off stage | See above |
+| **The blank on the map** | M, chapters 4 and 5 | You choose who gets the map before you know why it matters | The ending |
+| **Fifteen feet of nothing** | S, on the way to chapter 1 | It's in the way of the story, so it should start from Osk's side of the river as well | The bridge |
+| **Open doors** | S, the first job | Five deliveries. Each door could tell you one thing about the next | Feast Week: anybody you fed will feed you, and that mends you |
+| **The count** | S | **Next to be rebuilt.** All three checks end in the same place, a wrong accusation bounces off, and Deuce already knew. Let you accuse somebody and be wrong. It still doesn't say where the money goes | Ruby's favour, and a marked coin that turns up later |
+| **Sour first, then sweet** | S | Nobody ever learns who paid. Leave that, but let you shut the patch, warn people or take it over | A nose for a bad pill: you can always tell |
+| **The pot** | S | Clearing Alby can't fail. Let a weak case leave him washing up under a cloud | Alby hears everything that's said over a sink |
+| **They are lovely** | S | Good already | The pair nobody claimed |
+| **Six hours owed** | S | Collecting three signatures. Make one of the three refuse, for a good reason | The night shift lets you ride for nothing |
+| **The library after dark** | S | The longest job. The log should keep its clues | Three runes, as now |
+| **Six small spells** | S | A tour of six desks. Each teacher should want to see you use one | Magic, as now |
+| **The invisible dragon** | S | It ends with the crate still shut. Let you open it | A dragon, possibly |
+| **Bouts** | S | Fine. It's an arena | A title that people use |
+| **Overdue** | S | Four errands. Let each reader argue for keeping the book | Borrowing rights: one book at a time, each with a use |
+| **Two people, one piano**, **Somebody's other hand** | S, for two | Leave them | As now |
+| **A department from nothing** | S | The choice of chair should matter to somebody | A desk of your own, where your finds are shown |
+| **Nothing to report** | S | Reading the letter should have a price | What the Don does with it |
+| **A god wants an ice** | S | Fine. It's short and it's funny | A day of sun |
+| **The floor has not recovered** | S | You pick a stat and it's done. Let what caused it still be there | A free bed in Hamlet, for good |
+| **A goose on the hay**, **The other goose** | S | Good already | Geese that come when you call, as now |
+| **A day at Seaside** | S | Good already. Four endings, and people talk about yours | The Seaside train |
+
+**The order I'd build them in:** *The count*, then chapter two, then three and four, then the finale. The small fixes to side jobs can go in between.
+
 ## A handful of dice
 
 A new sort of fight, from Ash and John, 26 December. **It's only at `/dice.html`,** where anybody can fight the goose

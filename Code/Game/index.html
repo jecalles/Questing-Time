@@ -116,6 +116,11 @@ kbd { font: 15px var(--small); color: var(--dim); }
 .row > div { min-width: 0; }
 .row p { color: var(--dim); font: 15px var(--small); }
 .row .own { color: var(--mint); }
+.job { display: grid; gap: 5px; padding: 8px 0 12px; border-top: 1px dashed var(--plum-3); }
+.job h4 { margin: 0; font: 400 20px/1.15 var(--display); color: var(--butter); }
+.job h5 { margin: 2px 0; font: 15px var(--small); color: var(--mint); }
+.job li + li { margin-top: 2px; } .job .want { color: var(--gum); }
+.question { color: var(--gum); font: 20px/1.2 var(--small); }
 .row button { flex: none; }
 .pic { image-rendering: pixelated; width: 64px; height: 40px; border: 3px solid #fff6e6; outline: 1px solid var(--plum-3); flex: none; display: block; }
 .panel ul.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -286,7 +291,7 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
 button.pin { pointer-events: auto; padding: 1px 5px; border: 0; border-radius: 3px; color: var(--parch-ink); background: rgba(247, 239, 214, .82); }
 button.pin.pencil { color: #5d5862; background: rgba(247, 239, 214, .6); font-style: italic; }
 button.pin.sel { background: var(--butter); color: var(--parch-ink); z-index: 1; }
-.pin.blank { font: italic calc(17px * var(--ui, 1)) var(--flyer); color: #8a7550; }
+.pin.blank { font: italic calc(17px * var(--ui, 1)) var(--flyer); color: #8a7550; } .pin.blank.pen { color: #7a2f6a; font-size: calc(20px * var(--ui, 1)); }
 .panel.mapp { inset: var(--top) var(--right) var(--bottom) auto; width: min(300px, 42%); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { padding: 5px 10px; border-color: var(--gum); }
