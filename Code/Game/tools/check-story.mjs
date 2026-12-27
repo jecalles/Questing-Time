@@ -132,6 +132,14 @@ for (const [reply, rolls, words] of [['record', 15, '"There is a record'], ['sor
   await g.talk('crisp', 'There IS', `Dear Mr Tibble. ${words}`); g.is('a standing chit', S.items.standing); await g.talk('hallow', 'I\'ve got a standing'); await g.talk('hallow'); S.clock += 24; await g.talk('perpetua', 'I\'ve got a standing');
   S.quests.figures = 3; await g.talk('ada', 'Is there a figure'); await g.talk('oldmunchkin', 'Did you get a letter'); g.is('finished', S.quests.norecord === 4); await g.talk('oldmunchkin');
 });
+for (const [fold, thorpe, end, early] of [['fold', 'the', 'use', false], ['here', 'plain', 'box', true]]) await walk(`Chapter three, ${fold}, ${early ? 'the villages first' : 'in order'}`, structuredClone({ ...after1, quests: { ...after1.quests, norecord: 1, seal: 1, gentleman: 1 } }), async (g) => {
+  const { S } = g, west = () => g.use('meetingbell', 'weststop', 'Look up', early ? 'You had a name' : 'It\'s about your name', fold === 'fold' ? 'Vote for Miller' : 'Vote for Here'), north = () => g.use('postbox', 'northstop', 'Scrape some', thorpe === 'the' ? 'There\'s your' : 'You could leave');
+  if (early) { await west(); await north(); }
+  await g.talk('elder', 'What happened to your seal'); g.is('been sent to the Station', /Station/.test(g.next('seal'))); await g.use('deadletters', 'station'); g.is('the seal', S.items.townseal);
+  if (!early) { g.is('two houses to find', S.quests.seal === 2); await g.talk('elder', 'Is this your seal'); await g.talk('thrupp', 'Is there anything really old'); await g.talk('sib', 'How old is that'); await west(); await north(); }
+  g.is('all three', S.quests.seal === 3); await g.talk('elder', 'I\'ve found the other', end === 'use' ? 'Use it' : 'Keep it in'); g.is('finished', S.quests.seal === 4 && S.flags.freeRides && S.items.threehouses);
+  await g.use('westline', 'station', 'Climb in and ride. (Free'); await g.talk('thrupp', 'How\'s the new'); await g.talk('sib', 'Has anybody'); await g.use('meetingbell', 'weststop'); await g.use('postbox', 'northstop');
+});
 for (const id of ['decimal', 'blink', 'later']) await blameWalk(id);
 await walk('The count, with every roll going wrong', { rolls: 1, flags: { started: true } }, async (g) => {
   await g.talk('deuce', 'I\'ll follow'); for (const k of ['decimal', 'blink', 'later']) await g.talk(k); await g.talk('deuce', 'Nobody on', 'They\'ve got honest', 'Put a rude', 'Leave Decimal', 'Wait with him', 'Show it'); g.is('finished', g.S.quests.count === 2);

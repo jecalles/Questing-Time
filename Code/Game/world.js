@@ -170,6 +170,10 @@ window.QT_WORLD = (() => {
       text: 'One for every spring. DEAR MR TIBBLE, WE HAVE NO RECORD OF ANY SUCH PLACE. WE REGRET ANY INCONVENIENCE. E. PETTIFER, CORRECTIONS.' },
     rubbing: { name: 'Page thirty-one', kind: 'keep', made: true,
       text: 'A sheet of grey pencil, with the names of places in white. THESE WERE HERE, it says in the corner. I HAVE PRESSED AS HARD AS I CAN. ENID PETTIFER.' },
+    townseal: { name: 'A seal with three houses on it', kind: 'job', made: true,
+      text: 'It\'s black brass, and it weighs as much as a brick. HAMLET, it says round the edge, and M LL R F LD, and T LLY TH RP.' },
+    threehouses: { name: 'Three houses in red wax', kind: 'keep', made: true,
+      text: 'It has three names round it, and you know where all of them are. It\'s for Osk.' },
     standing: { name: 'A standing chit', kind: 'keep', made: true,
       text: '"Once a day, let the bearer have what they need." It works at any desk in the College: ask Martha, Mrs Hallow, Perpetua or Ottoline.' },
     labels: { name: 'A string of Halfway\'s labels', kind: 'keep', made: true,
@@ -1099,7 +1103,7 @@ window.QT_WORLD = (() => {
       '11,6': { to: 'barley', x: 7, y: 8, dir: 3 },
     },
     signs: {
-      '20,7': 'STORE. LETTERS POSTED. Below, by hand: CLOSED. KNOCK HARD. IF IT\'S ABOUT THE SQUASH, DON\'T.', '12,7': 'THE TAVERN. M. Barley, keep.', '2,10': 'END OF HAMLET. END OF ROAD, TOO.' },
+      '20,7': 'STORE. LETTERS POSTED. Below, by hand: CLOSED. KNOCK HARD. IF IT\'S ABOUT THE SQUASH, DON\'T.', '12,7': 'THE TAVERN. M. Barley, keep.', '2,10': (S) => (S.flags.sealEnd === 'use' ? 'HAMLET, A TOWN. It\'s been stamped, in red wax, in all four corners.' : 'END OF HAMLET. END OF ROAD, TOO.') },
     bumps: { locked: 'The door\'s shut.' },
   };
 
@@ -1233,7 +1237,7 @@ window.QT_WORLD = (() => {
       '33,14': { to: 'square', x: 7, y: 1, dir: 0, travel: 'You trudge the whole long way back to the City.' },
     },
     signs: {
-      '13,5': 'The sign says LAST STOP. The space for the village\'s name is blank, but it\'s been lovingly dusted.',
+      '13,5': (S) => (S.flags.foldIs ? `${S.flags.foldIs === 'fold' ? 'MILLER FOLD' : 'HERE'}, says the sign, in letters so big that the last one's gone round the side.` : 'The sign says LAST STOP. The space for the village\'s name is blank, but it\'s been lovingly dusted.'),
       '16,15': { say: 'HAMLET, over the fields. NO WAY THROUGH TO THE NORTH LINE.', mark: ['hamlet'] },
     },
     bumps: { locked: 'Locked. Everybody\'s out in the far fields, cutting cabbages.' },
@@ -1257,7 +1261,7 @@ window.QT_WORLD = (() => {
       '33,8': { to: 'square', x: 7, y: 1, dir: 0, travel: 'You trudge the whole long way back to the City.' },
     },
     signs: {
-      '11,15': 'FOURTH STOP. Underneath, one of the villagers started scratching in a name, and got as far as THE.',
+      '11,15': (S) => ({ the: 'FOURTH STOP. Underneath, it used to say THE. Now it says THE TALLYTHORPE.', plain: 'TALLYTHORPE. Somebody\'s crossed out the THE that was there before, and then drawn a little flower round it to say sorry.' }[S.flags.thorpeIs] || 'FOURTH STOP. Underneath, one of the villagers started scratching in a name, and got as far as THE.'),
       '15,9': { say: 'HAMLET, over the fields. NO WAY THROUGH TO THE WEST LINE.', mark: ['hamlet'] },
     },
     bumps: { locked: 'Nobody\'s home. The note pinned to the door says OUT PICKING ONIONS, FAR FIELD.' },
@@ -1934,9 +1938,9 @@ window.QT_WORLD = (() => {
     station: { sheet: 'city', name: 'The Train Station', at: 'Train Station', src: 'Lore/Questing Time! Geography.md',
       text: 'All the train lines meet here.', go: { map: 'station', x: 21, y: 21, dir: 3 }, way: 'Go up Station Road, on the north side of the square, between the Battered Drum and the General Store.' },
     // The Cartographer has a village at each of these, on its line, and no name on either. How the stops are counted is made up.
-    weststop: { sheet: 'shire', name: 'West Line, last stop', at: 'Miller Fold', go: { map: 'weststop', x: 18, y: 7, dir: 0 }, made: true,
+    weststop: { sheet: 'shire', name: 'West Line, last stop', later: (S) => (S.flags.foldIs ? { name: S.flags.foldIs === 'fold' ? 'Miller Fold' : 'Here', text: 'It\'s at the end of the West Line. It grows cabbages, and it\'s got a name.' } : null), at: 'Miller Fold', go: { map: 'weststop', x: 18, y: 7, dir: 0 }, made: true,
       text: 'A village that grows cabbages and nothing else. Nobody\'s ever given it a name.', way: 'At the Train Station, climb into an empty car on the West Line.' },
-    northstop: { sheet: 'shire', name: 'North Line, fourth stop', at: 'Tallythorpe', go: { map: 'northstop', x: 17, y: 13, dir: 3 }, made: true,
+    northstop: { sheet: 'shire', name: 'North Line, fourth stop', later: (S) => (S.flags.thorpeIs ? { name: S.flags.thorpeIs === 'the' ? 'The Tallythorpe' : 'Tallythorpe', text: 'It\'s the fourth stop on the North Line. It grows onions, and it\'s got a name.' } : null), at: 'Tallythorpe', go: { map: 'northstop', x: 17, y: 13, dir: 3 }, made: true,
       text: 'They grow onions here, and nothing but onions. This village hasn\'t got a name either.', way: 'At the Train Station, climb into an empty car on the North Line.' },
     redline: { sheet: 'city', name: 'The Red Line', at: [1130, 1100], src: 'Lore/Places/The Red Line.md',
       go: { map: 'well', x: 2, y: 11, dir: 1 },
@@ -3563,7 +3567,7 @@ window.QT_WORLD = (() => {
           { say: 'And no railway line runs from one village to another. The Council made the rule about two villages, and then it sat down and drew the railway so that no village would ever meet another.', src: 'Lore/Questing Time! Geography.md#trains' },
           { say: 'There\'s one at the end of the West Line and one up on the North Line. Neither has a name. I\'ve lived between the two of them for seventy years, and I\'ve never met a soul from either.', learn: ['stops'], mark: ['station', 'weststop', 'northstop'] },
           { say: 'You\'ll want to know my name. I\'ll give it to you when there\'s a town for me to be from.' },
-          { menu: [
+          { menu: [askSeal,
             { label: 'I\'ll take it to them. (Carry the petition to both villages)', leave: true, then: [{ do: () => { api.give('petition'); api.setQuest('petition', 2); } }, { say: 'Go to the Station, in the City. You can\'t get anywhere from here without going through the City first. And don\'t fold it.' }] },
             { label: 'Not now.', leave: true, then: [{ say: 'Well, it\'s waited twenty years.' }] },
           ] },
@@ -3828,9 +3832,11 @@ window.QT_WORLD = (() => {
   // Seaside is a day away. The one passenger train goes in the morning, so if you've missed it you wait. The trolley is slower, and goes when you do.
   const morningTrain = (api, go) => { const late = api.hour() > 9 || api.hour() < 7; if (late) api.overnight(); return go(late ? 'You sleep on the platform and catch the first train in the morning. ' : ''); };
   const byTrolley = (api, go) => { api.overnight(); return go(); };
-  const fare = (map, x, y, dir, text) => ({ label: 'Climb in and ride. (20 copper)', leave: true, then: [(S, api) => (api.pay(20)
+  const fare = (map, x, y, dir, text) => ({ label: 'Climb in and ride. (20 copper)', if: (S) => !S.flags.freeRides, leave: true, then: ride(map, x, y, dir, text, 20) });
+  const fares = (...to) => [fare(...to), { label: 'Climb in and ride. (Free, for a friend of the three houses)', if: (S) => S.flags.freeRides, leave: true, then: ride(...to, 0) }];
+  const ride = (map, x, y, dir, text, cost) => [(S, api) => (!cost || api.pay(cost)
     ? [...(S.flags.rodeEmpty ? [] : [{ who: '', say: 'There\'s no door, so you haul yourself up and tumble in over the side. The walls curve up all round you, like the bottom of an enormous bowl.', src: 'Lore/New Squishnesta.md#the-trains' }, { do: () => { S.flags.rodeEmpty = true; } }]), { do: () => api.ride(map, x, y, dir, text) }]
-    : [{ who: '', say: 'You haven\'t got twenty copper. You can always walk, plenty of people do.' }])] });
+    : [{ who: '', say: 'You haven\'t got twenty copper. You can always walk, plenty of people do.' }])];
   const railway = [
     { id: 'odda', map: 'station', x: 7, y: 13, dir: 0, name: 'Odda Quill', faction: 'mechanics',
       look: { size: 'd', skin: '#d9a273', hair: '#c9b48a', top: '#33425a', legs: '#2f3640', hat: 'cap', hatCol: '#8a2f3a', cut: 'bun', specs: true },
@@ -5117,14 +5123,14 @@ window.QT_WORLD = (() => {
       ...(S.flags.boardRead ? [] : [{ who: '', say: 'Below it there\'s a little map. Seven lines run out from THE CITY like spokes on a wheel with no rim, and none of them ever meets another.', src: 'Lore/Questing Time! Geography.md#trains' }, { do: () => { S.flags.boardRead = true; } }]),
     ]],
     westline: [{ who: '', say: 'This goods car has tipped out its cabbages and it\'s heading back for more, with one leaf still stuck to the floor. Along the side, in chalk, it says WEST, LAST STOP.', made: true, mark: ['weststop'] },
-      { menu: [fare('weststop', 18, 7, 0, 'You lie on your back for an hour or so, watching the sky go by. Now and then a bird peers in over the side at you.'), { label: 'Stay here.', leave: true }] }],
+      { menu: [...fares('weststop', 18, 7, 0, 'You lie on your back for an hour or so, watching the sky go by. Now and then a bird peers in over the side at you.'), { label: 'Stay here.', leave: true }] }],
     northline: [{ who: '', say: 'An empty goods car, on its way back north for more onions. They scrub it out every single day, and still your eyes start to water before you\'ve even got a hand on it.', made: true, mark: ['northstop'] },
-      { menu: [fare('northstop', 17, 13, 3, 'It takes the best part of an hour. You stand up once to admire the view, which is an enormous field, and then another enormous field.'), { label: 'Stay here.', leave: true }] }],
+      { menu: [...fares('northstop', 17, 13, 3, 'It takes the best part of an hour. You stand up once to admire the view, which is an enormous field, and then another enormous field.'), { label: 'Stay here.', leave: true }] }],
     seasideline: [(S) => [{ who: '', say: 'At last, a train for people! This is the one to Seaside, with a stripy roof, open sides and two rows of seats, and there\'s a card tied to one of the poles. ' + (S.flags.netEnd ? 'Somebody\'s flipped the card over. It used to say NOT YET, and now it says NOW.' : 'It says NOT YET.'), src: 'Sessions/Session Four.md', mark: ['seaside'] },
       ...(S.flags.netEnd ? [{ menu: [{ label: 'Take a seat, and go to Seaside. (2 silver)', leave: true, then: [(S2, api) => (api.pay(200) ? [{ do: () => morningTrain(api, (wait) => api.ride('seaside', 15, 19, 3, wait + 'All day you sit in a real seat while the fields roll past. Then, for the last stretch, there\'s the sea, with the light on it.')) }] : [{ who: '', say: 'It\'s two silver, and you haven\'t got it. People save up for this.' }])] }, { label: 'Not today.', leave: true }] }] : S.flags.wrenUp ? [{ who: '', say: 'Wren\'s trolley is still parked behind the train, just where you left it.', made: true },
         { menu: [{ label: 'Pump the handle. (Back to Seaside)', leave: true, then: [{ do: (S2, api) => byTrolley(api, () => api.ride('seaside', 24, 20, 3, 'You pump your way to Seaside, all night and most of the next day. It\'s a lot lighter without all that rope on the back.')) }] }, { label: 'Not yet.', leave: true }] }] : [])]],
     eastline: [{ who: '', say: 'This goods car\'s off east again for more squash. It still smells of the last lot, and underneath there\'s just a whiff of something else. Is that toffee?', made: true, mark: ['candywood'] },
-      { menu: [fare('candywood', 18, 2, 0, 'You hop off at the sixth stop, a bit less than an hour out, and follow your nose the last mile to the candy forest.'), { label: 'Stay here.', leave: true }] }],
+      { menu: [...fares('candywood', 18, 2, 0, 'You hop off at the sixth stop, a bit less than an hour out, and follow your nose the last mile to the candy forest.'), { label: 'Stay here.', leave: true }] }],
     // the candy forest
     syrup: [{ who: '', say: 'The stream is syrup, and it crawls. A leaf floats by so slowly that by the time it\'s passed, you feel you know it.', made: true }],
     pails: [{ who: '', say: 'A pail hangs under a tap in the trunk, catching sap. A drop swells, and hangs there, and hangs there, and just as you give up and turn away, plip.', fx: 'drip', made: true }],
@@ -5221,11 +5227,14 @@ window.QT_WORLD = (() => {
       { who: '', say: 'Tucked in right behind it is another one, to the FOURTH STOP, NORTH, from HAMLET. It has the same stamp on it, and it\'s from the very same week.' },
       { who: '', say: 'Two villages wrote to each other, and both letters ended up in the same pigeonhole. They\'ve been leaning on each other for twenty years.' },
       { do: () => api.give('oldletters') }, { who: '', say: 'You slip both letters into your bag. Nobody stops you, because it\'s nobody\'s job.' },
-    ] : [{ who: '', say: api.has('oldletters') || S.flags['pet:north'] ? 'One pigeonhole\'s empty now. The rest are still crammed with letters somebody wrote and nobody ever got.' : 'Hundreds of pigeonholes, floor to ceiling, and all of them bristling with letters that never got where they were going. You pull out a few. Each one\'s been stamped NO SUCH LINE.', made: true, learn: ['deadpost'] }])],
-    meetingbell: [{ who: '', say: 'The village handbell hangs on a post with two notches in it, one for dawn and one for breakfast. Both have been cut over and over, until they\'re knuckle-deep.', made: true }],
+    ] : [{ who: '', say: api.has('oldletters') || S.flags['pet:north'] ? 'One pigeonhole\'s empty now. The rest are still crammed with letters somebody wrote and nobody ever got.' : 'Hundreds of pigeonholes, floor to ceiling, and all of them bristling with letters that never got where they were going. You pull out a few. Each one\'s been stamped NO SUCH LINE.', made: true, learn: ['deadpost'] }]),
+      (S, api) => (step(S, 'seal') === 1 && S.flags['clue:parcel'] ? sealFound(S, api) : null)],
+    meetingbell: [(S) => [{ who: '', say: S.flags.foldIs ? 'The village handbell. Somebody\'s polished the inside, and hung it a bit higher, so that everybody can get their head in.' : 'The village handbell hangs on a post with two notches in it, one for dawn and one for breakfast. Both have been cut over and over, until they\'re knuckle-deep.', made: true },
+      ...(!S.flags.foldIs ? [{ menu: [{ label: 'Look up inside it.', leave: true, then: [{ who: '', say: 'You get down on your knees and stick your head in the bell. It\'s dark, and it smells of pennies. There are letters all round the inside. You rub at them with your sleeve.' }, bellRead] }, { label: 'Leave it alone.', leave: true }] }] : [])]],
     scales: [{ who: '', say: 'You step up on the scale they use for weighing train cars. The needle doesn\'t budge. You weigh no tons.', made: true }],
     onionrack: [{ who: '', say: 'Strings of onions hang drying in the sun, nodding in the breeze. From down the road you took them for somebody\'s washing.', made: true }],
-    postbox: [(S) => [{ who: '', say: S.flags['pet:north'] ? 'The words ALL PLACES have been painted out. Now the post box says HAMLET, BY HAND.' : 'The post box says COLLECTED DAILY. ALL PLACES. It\'s had so many coats of paint that the slot\'s nearly sealed shut.', made: true }]],
+    postbox: [(S) => [{ who: '', say: S.flags.thorpeIs ? `The post box is down to bare iron, and very proud of itself. ${S.flags.thorpeIs === 'the' ? 'THE TALLYTHORPE' : 'TALLYTHORPE'} POST, it says.` : S.flags['pet:north'] ? 'The words ALL PLACES have been painted out. Now the post box says HAMLET, BY HAND.' : 'The post box says COLLECTED DAILY. ALL PLACES. It\'s had so many coats of paint that the slot\'s nearly sealed shut.', made: true },
+      ...(!S.flags.thorpeIs ? [{ menu: [{ label: 'Scrape some of the paint off.', leave: true, then: boxScraped }, { label: 'Leave it alone.', leave: true }] }] : [])]],
     // the College
     bedcurtain: [{ who: '', say: 'The curtain\'s drawn all the way round this bed. Underneath it you can see a pair of flip-flops, set side by side with the toes pointing out, ready for whoever\'s asleep to step into.', src: 'NPC Sheets/Snarfa.md', learn: ['snarfa'] }, { menu: [
       { label: 'Go behind the curtain, quietly.', leave: true, then: [(S, api) => api.travel('bedside', 5, 6, 3)] },
@@ -6018,7 +6027,20 @@ window.QT_WORLD = (() => {
       found: [S.flags['look:letters'] >= 2 && 'All Osk\'s letters are exactly the same, down to the blot. Nobody\'s sitting there writing them.', S.flags['look:letters'] < 2 && 'All Osk\'s letters say the same thing, and they\'re all from E. Pettifer, Corrections.', ...foundIn(S, ['minute', 'hook', 'page', 'heavier', 'names', 'paid']), S.flags.reply && `You wrote to Osk yourself. ${REPLY[S.flags.reply]}`].filter(Boolean),
       next: S.quests.norecord === 1 && S.flags['clue:hook'] ? 'Ottoline Pinch, at the desk in the College\'s reading room, can send for the atlas. Ask her for page thirty-one, and take a good look at it.' : S.quests.norecord === 1 && S.flags['clue:minute'] ? 'The tube for Corrections goes round behind Sorting. Ask Crisp about it, in the tube room at the College.' : '',
     }) },
-    seal: { name: 'We had a seal', main: 3, stages: ['', 'Hamlet used to be a town. Ask the old woman there what happened to its seal.', 'Done.'] },
+    seal: { name: 'We had a seal', main: 3, about: ['township', 'deadpost', 'stops', 'hamlet'], stages: [
+      '',
+      'Hamlet used to be a town, with a seal of its own. Ask the old woman there what happened to it. Take the Hamlet road, out of the top of the square.',
+      'There are three houses on the seal, and only one of them is Hamlet. Find the other two. There are two villages with no names, at the end of the West Line and at the fourth stop on the North Line. Look for something old, with writing on it.',
+      'You\'ve found all three houses. Take the seal home to the old woman in Hamlet.',
+      'Done. Three villages used to be one town, and now they know it.',
+    ], log: (S) => ({
+      want: 'Was it only Munchkinland that was taken off the map?',
+      found: [...foundIn(S, ['houses', 'parcel', 'worn', 'fold', 'thorpe']), S.quests.seal === 4 && 'Somebody cut a town into three, and drew the railway so that the pieces would never meet.'].filter(Boolean),
+      next: S.quests.seal === 1 && S.flags['clue:parcel'] ? 'The parcel with the seal in it never got further than the Train Station. Look through the wall of dead letters there.'
+        : S.quests.seal === 2 && S.flags.foldIs ? 'There\'s one house left to find. Look round the village at the fourth stop on the North Line, for something old with writing on it.'
+          : S.quests.seal === 2 && S.flags.thorpeIs ? 'There\'s one house left to find. Look round the village at the end of the West Line, for something old with writing on it.' : '',
+    }) },
+    complete: { name: 'Complete and correct', main: 5, stages: ['', 'Take everything you\'ve found to Osk.', 'Done.'] },
     gentleman: { name: 'The gentleman from Millbank', main: 4, stages: ['', 'Find out what the Millbanks signed. Start with Winnie, at Millbank Manor.', 'Done.'] },
     letters: { name: 'Small square letters', stages: [
       '',
@@ -6087,7 +6109,7 @@ window.QT_WORLD = (() => {
     nets: ['', (S) => (S.flags.wrenUp ? 'seaside' : 'station'), 'seaside', 'seaside', ''],
     rope: ['', 'college', 'caves', 'caves', 'caves', 'college', ''],
     roaddown: ['', (S) => (!S.flags.bridged ? 'depot' : S.quests.rope >= 2 ? 'caves' : 'college'), (S) => ((S.flags || {})['met:halfway'] ? 'tanners' : 'caves'), 'board', ''],
-    norecord: ['', 'college', 'college', 'board', ''], seal: ['', 'hamlet', ''], gentleman: ['', 'manor', ''],
+    norecord: ['', 'college', 'college', 'board', ''], seal: ['', (S) => (S.flags['clue:parcel'] ? 'station' : 'hamlet'), (S) => [!S.flags.foldIs && 'weststop', !S.flags.thorpeIs && 'northstop'], 'hamlet', ''], complete: ['', 'board', ''], gentleman: ['', 'manor', ''],
     letters: ['', (S) => ['well', !S.flags['read:bills'] && 'bills', !S.flags['read:oldest'] && 'oldest'], 'tanners', ''],
     washed: same('tanners', 4),
     goose: ['', 'lastfarm', ['lastfarm', 'lake'], 'lastfarm', 'lastfarm', ''],
@@ -6400,6 +6422,11 @@ window.QT_WORLD = (() => {
     hook: 'Corrections is a hook in the tube room. An old chit answers every letter about a place that isn\'t on the map, and says there\'s no record of it. E. Pettifer wrote it, ninety years ago.',
     page: 'E. Pettifer hung up a second chit as well: page thirty-one of the College\'s atlas is to be kept blank, for as long as somebody pays for it.',
     heavier: 'Enid Pettifer borrowed the atlas for a whole winter, and it was heavier when she brought it back.',
+    houses: 'Hamlet\'s seal had three houses on it, and Hamlet\'s only got one street.',
+    parcel: 'The Council told Hamlet to send its seal back. Hamlet sent it, and the Council says it never came. All the post goes through the Station.',
+    worn: 'The seal was in with the dead letters at the Station, stamped NO SUCH TOWN. It has three names on it: HAMLET, and M LL R F LD, and T LLY TH RP.',
+    fold: 'The bell at the end of the West Line says I CALL MILLER FOLD.',
+    thorpe: 'Under all the paint, the post box at the fourth stop on the North Line says TALLYTHORPE POST.',
     names: 'Page thirty-one has no ink on it, but Enid Pettifer went over it with a dry pen. MUNCHKINLAND. THE BRIGHTWATER. HAMLET, A TOWN. MILLER FOLD. TALLYTHORPE. And a lot more.',
     paid: 'Every Feast Week for ninety years, a gentleman has paid the College twelve gold to keep one page blank.',
     labels: 'Halfway writes all her labels twice, once in ordinary letters and once in small square ones, like the ones on the signpost.',
@@ -6540,7 +6567,7 @@ window.QT_WORLD = (() => {
   ];
   /** Which of the three you haven't finished. */
   const openChapters = (S) => ['norecord', 'seal', 'gentleman'].filter((id) => step(S, id) < quests[id].stages.length - 1).length;
-  const allThree = [];
+  const allThree = [{ do: (S, api) => { if (!S.quests.complete) api.setQuest('complete', 1); } }];
 
   // ---- two: No record of any such place
   const asked31 = (S) => step(S, 'norecord') === 1 && S.flags['clue:hook'];
@@ -6572,7 +6599,87 @@ window.QT_WORLD = (() => {
   const perk = (gives, ok, ...then) => ({ label: `I've got a standing chit. (Once a day: ${gives})`, if: (S, api) => api.has('standing') && S.flags.chitUsed !== today(S) && ok(S), then: [{ do: (S) => { S.flags.chitUsed = today(S); } }, ...then] });
   const hurt = (S) => S.health > 0, always = () => true;
 
+  // ---- three: We had a seal
+  const sealSeen = (S, api) => step(S, 'seal') === 2 && S.flags['clue:fold'] && S.flags['clue:thorpe'] && api.setQuest('seal', 3);
+  const askSeal = { label: 'What happened to your seal?', if: (S) => step(S, 'seal') === 1 && !S.flags['clue:parcel'], then: [
+    { who: '', say: 'She fetches the box out to show you. The seal\'s gone, but the velvet\'s still got the dent in it where it used to sit: three little houses, in a ring.', made: true },
+    { say: 'Three houses. I used to think that was a bit much. We\'ve only the one street.' },
+    { say: 'The Council wrote and said we weren\'t a town, and would we send it back. So I did it up in a parcel, with plenty of string, and I handed it in at the store. And then they wrote again to say it never came, and we ought to be ashamed.' },
+    { say: 'Twenty years they\'ve had us down as thieves. I tied that string MYSELF.' }, { do: (S, api) => { api.clue('houses'); api.clue('parcel'); } },
+    { say: 'All our post goes to the Station, in the City. What they do with it after that, I couldn\'t tell you.', mark: ['station'], learn: ['deadpost'] },
+  ] };
+  const sealFound = (S, api) => [
+    { who: '', say: 'Right down at the bottom, holding up all the rest, there\'s a parcel with a great deal of string round it. TO THE COUNCIL, FROM HAMLET. Somebody\'s stamped it RETURN TO SENDER. And somebody\'s stamped it again, over the top: NO SUCH TOWN.', made: true, fx: 'paper' },
+    { who: '', say: 'You undo the string. It takes a while. Inside there\'s a lump of black brass the size of a bun, with three houses on it, and a ring of letters round the edge.' },
+    { who: '', say: 'HAMLET, it says, next to the first house. The other two names are nearly worn away. M LL R F LD, you can make out, and T LLY TH RP.' },
+    S.flags['clue:names'] ? { who: '', say: 'You get out Enid Pettifer\'s page, but you don\'t need to. MILLER FOLD. TALLYTHORPE. You\'ve been carrying them round with you.' } : { who: '', say: 'It wasn\'t one town\'s seal. There were three of them on it.' },
+    { do: () => { api.clue('worn'); api.give('townseal'); api.setQuest('seal', S.flags['clue:fold'] && S.flags['clue:thorpe'] ? 3 : 2); } },
+  ];
+  const nameFold = (is, ...then) => [{ do: (S, api) => { S.flags.foldIs = is; sealSeen(S, api); } }, ...then];
+  const bellRead = (S, api) => [
+    { who: '', say: 'I CALL MILLER FOLD, it says.', made: true }, { who: '', say: 'Then Gammer Thrupp rings it.', fx: 'townbell' },
+    { who: '', say: 'When you can hear again, the whole village is standing round you, with mud to the knee, wanting to know what the meeting\'s about.' }, { do: () => { api.clue('fold'); } },
+    { menu: [
+      { label: 'It\'s about your name. It\'s MILLER FOLD, and it\'s written in the bell.', leave: true, then: [
+        { who: '', say: 'Nobody says anything. Then they start trying it out, very quietly, all fourteen of them, like people tasting soup.' }, { who: 'Gammer Thrupp', say: 'Miller Fold. I\'ve been ringing that at you every morning of my LIFE.' }] },
+      { label: 'You had a name, once. Do you want to know what it was?', leave: true, then: [
+        { who: 'Gammer Thrupp', say: 'Ooh. We\'d have to vote on that.' }, { who: '', say: 'Seven of them want to know. Seven of them say that if it had been any good, somebody would have kept it.' },
+        { who: 'Nell', say: 'It\'s MILLER FOLD! It\'s in the BELL! I\'ve known for AGES! Nobody ASKED me!' }] },
+    ] },
+    { who: 'Gammer Thrupp', say: 'Order! There\'s a motion. Do we go back to being Miller Fold? Or do we stay as we are, and just be Here?' },
+    { who: '', say: 'Seven hands go up for Miller Fold. Seven go up for Here. And then, slowly, all fourteen of them turn round and look at you.' },
+    { who: 'Gammer Thrupp', say: S.flags.westWork ? 'You\'ve done a day\'s work here. You\'ve got a vote, dear, same as last time.' : 'The rule says you\'ve got to have worked here to vote. Well, you\'ve cleaned the bell. I\'ll allow it.' },
+    { menu: [
+      { label: 'Vote for Miller Fold. (It goes back on the map)', leave: true, then: nameFold('fold', { who: '', say: 'The Miller Fold half cheers. The other half says it\'ll take some getting used to, and then can\'t stop saying it.', mood: 'pleased' }) },
+      { label: 'Vote for Here. (That goes on the map instead)', leave: true, then: nameFold('here', { who: '', say: 'The Here half cheers. The other half says that a name\'s a name, and at least they\'ll always know where they are.', mood: 'pleased' }) },
+    ] },
+    { do: () => api.token('A whole village has got a name.') },
+  ];
+  const nameThorpe = (is, ...then) => [{ do: (S, api) => { S.flags.thorpeIs = is; sealSeen(S, api); } }, ...then];
+  const boxScraped = [
+    { who: '', say: 'It comes away in layers, like an onion. Green, then red, then green, then a very unwise yellow. Underneath all of it there\'s bare iron, with raised letters: TALLYTHORPE POST.', made: true, fx: 'grind' }, { do: (S, api) => { api.clue('thorpe'); } },
+    { who: 'Sib Carrow', say: 'What does that say?' }, { who: '', say: 'She\'s come up behind you with her paintbrush. You read it to her.' },
+    { who: 'Sib Carrow', say: 'I put "Fourth Stop, North". On the back of every letter. For thirty years. So that they\'d know where to write to.' },
+    { who: 'Sib Carrow', say: 'And I\'ve been PAINTING over it.' },
+    { who: '', say: 'She sits down on the kerb. Josper Onley comes across the road to see what the matter is, and she points. He reads it, and his lips move.' },
+    { who: 'Josper Onley', say: 'We did try for a name, once. Everybody was happy with THE. We just couldn\'t agree on the second word.' },
+    { menu: [
+      { label: 'There\'s your second word, then. (They\'ll be The Tallythorpe)', leave: true, then: nameThorpe('the', { who: 'Josper Onley', say: 'The Tallythorpe.' }, { who: '', say: 'He says it again, with his chest out. It does sound like somewhere.', mood: 'pleased' }) },
+      { label: 'You could leave off the THE. (They\'ll be Tallythorpe)', leave: true, then: nameThorpe('plain', { who: 'Josper Onley', say: 'Leave off the THE? That THE took us three meetings.' }, { who: '', say: 'He thinks about it. Then he goes to find a pot of paint and a very small brush.' }) },
+    ] },
+    { who: 'Sib Carrow', say: 'I\'ll have to write to everybody again. All of them. With the address on!', mood: 'pleased' }, { do: (S, api) => api.token('A whole village has got a name.') },
+  ];
+  const foldName = (S) => (S.flags.foldIs === 'here' ? 'Here' : 'Miller Fold'), thorpeName = (S) => (S.flags.thorpeIs === 'the' ? 'The Tallythorpe' : 'Tallythorpe');
+  const sealHome = [
+    { who: '', say: 'You put it in her hand. She doesn\'t look at it straight away. She holds it, and feels how heavy it is.', made: true }, { say: 'They said we\'d kept it.' },
+    { who: '', say: 'You show her the string, and NO SUCH TOWN. Then you show her the other two houses, and you tell her what they\'re called, and where they are.' },
+    { say: 'Three houses. It was never one house each, was it? It was one TOWN. Us, and the cabbages, and the onions.' },
+    { say: 'So they didn\'t take our town away. They cut it up. In three. And then they built a railway, so that none of the bits would ever run into one another.', src: 'Lore/Questing Time! Geography.md#trains' },
+    { who: '', say: 'She sits down on the wall. She\'s lived between the two of them all her life.' },
+    (S) => [{ say: S.flags.petEnd ? `And they'll have asked for three signatures from three villages because they thought we'd never get them. ${foldName(S)} and ${thorpeName(S)}. I've already got their names in a box!` : `${foldName(S)}. ${thorpeName(S)}. I'd better go and introduce myself. I'll want a hat.` }],
+    { say: 'So what do I do with this? You found it. You say.' },
+    { menu: [
+      { label: 'Use it. Stamp everything. (Hamlet will call itself a town, and the City may notice)', leave: true, then: [{ do: (S) => { S.flags.sealEnd = 'use'; } }, { who: '', say: 'She lights a candle, there and then, on the wall. She does the gatepost first.' }, { say: 'Let them write to me about it. I\'ll stamp the letter and send it BACK.', mood: 'pleased' }] },
+      { label: 'Keep it in the box until somebody needs it. (Nobody in the City will know)', leave: true, then: [{ do: (S) => { S.flags.sealEnd = 'box'; } }, { who: '', say: 'She lays it in the velvet, in its own dent, and it goes in with a click.' }, { say: 'There. We know, and they don\'t. I shall be unbearable at the Station.', mood: 'pleased' }] },
+    ] },
+    { say: 'And here. This goes to Osk Tibble, whoever he is, for putting you up to it.' }, { who: '', say: 'She stamps a sheet of paper: three houses in red wax, with three names round them. You can read all of them now.', fx: 'stamp' },
+    { say: 'As for you, all those empty cars belong to us, if you think about it. It\'s our cabbages. You get in, and if anybody asks, you\'re a friend of the three houses.' },
+    { do: (S, api) => { api.take('townseal'); api.give('threehouses'); S.flags.freeRides = true; api.setQuest('seal', 4); api.shift('homesteaders', 1, 'You gave three villages their town back.'); } },
+    (S) => (openChapters(S) ? [] : allThree),
+  ];
+
   const storyAsides = {
+    elder: [askSeal,
+      { label: 'Is this your seal?', if: (S, api) => step(S, 'seal') === 2 && api.has('townseal') && !S.flags.elderSaw, then: [{ do: (S) => { S.flags.elderSaw = true; } }, { who: '', say: 'She puts her finger on the first house, and then on the second, and then on the third.', made: true }, { say: 'Who are the other two?' }, { say: 'No, you take it with you. You find me whoever lives in those, and then you can bring it home.' }] },
+      { label: 'I\'ve found the other two houses.', if: (S) => step(S, 'seal') === 3, leave: true, then: sealHome }],
+    thrupp: [
+      { label: 'Is there anything really old in this village?', if: (S) => step(S, 'seal') === 2 && !S.flags.foldIs, then: [{ say: 'Well, there\'s me! And there\'s the bell. My mother always said there was writing up inside it. But you\'d have to put your head in, and then somebody always rings it.', made: true }] },
+      { label: 'How\'s the new name?', if: (S) => S.flags.foldIs && !S.flags.foldAsk, then: [{ do: (S) => { S.flags.foldAsk = true; } }, (S) => [{ say: S.flags.foldIs === 'fold' ? 'Oh, we shout it! We go to the end of the field and shout it. MILLER FOLD! It\'s ever so good for the chest.' : 'Somebody at the Station asked me where I was from, and I said "Here", and he said "No, where are you FROM?" and I said "HERE!" I\'ve not laughed so much since the pump.', made: true }] ] },
+    ],
+    sib: [
+      { label: 'How old is that post box?', if: (S) => step(S, 'seal') === 2 && !S.flags.thorpeIs, then: [{ say: 'Oh, it was here before I was. It gets a new coat of paint every spring, and everybody has a go. You couldn\'t say what it looked like to start with.', made: true }] },
+      { label: 'Has anybody written back?', if: (S) => S.flags.thorpeIs && !S.flags.sibAsk, then: [{ do: (S) => { S.flags.sibAsk = true; } }, { who: '', say: 'She doesn\'t say anything. She opens her satchel and lets you look in. There\'s one letter in it, and it\'s been opened and folded up again so often that it\'s going soft.', made: true }, { say: 'It\'s from Hamlet. They want to know if we\'d like some squash.', mood: 'pleased' }] },
+    ],
     ottoline: [askAtlas, askCorrections, perk('a Determination Token', always, { who: '', say: 'She sends for "whatever\'s needed". A very small book flaps in and lands on your head. HOW TO GO ON, it\'s called. It\'s only got the one page.', made: true, fx: 'flaps' }, { do: (S, api) => api.token('You read it twice.') })],
     perpetua: [
       { label: 'Did this letter come through here?', if: (S, api) => step(S, 'norecord') === 1 && api.has('oskletters') && !S.flags['clue:minute'], then: [
@@ -7331,8 +7438,9 @@ window.QT_WORLD = (() => {
     mender: { name: 'Fenna Pell', say: [{ say: 'Fenna Pell. Oh, that\'s nice, thank you. Everyone else today\'s started with the wound. One of them had it in a hanky.' }] },
     regular: { name: 'Bram', say: [{ say: 'Bram. It\'s on the stool, if you don\'t believe me.' }, { who: '', say: 'He shuffles over, and there\'s BRAM, carved in and worn shiny.' }] },
     farmhand: { name: 'Pip Yarrow', say: [{ say: 'Pip Yarrow. Yarrow\'s a weed. My mum liked it.' }] },
-    elder: { name: 'Bettony Marl', when: (S) => S.quests.petition >= 5, not: [{ say: 'I\'ll tell you my name when there\'s a town for me to be from.' }],
-      say: [{ say: 'I did say, didn\'t I? When there was a town for me to be from. Well, it\'s down on paper, and people have signed it. I think that\'ll do.' }, { say: 'Bettony Marl. It\'s the first name on the petition. You\'ve been carrying it about.' }] },
+    elder: { name: 'Bettony Marl', when: (S) => S.quests.petition >= 5 || step(S, 'seal') === 4, not: [{ say: 'I\'ll tell you my name when there\'s a town for me to be from.' }],
+      say: (S) => (step(S, 'seal') === 4 ? [{ say: 'I did say, didn\'t I? When there was a town for me to be from. Well, there\'s three houses in it, and one of them\'s mine.' }, { say: 'Bettony Marl. My father was the man who looked after the seal.' }]
+        : [{ say: 'I did say, didn\'t I? When there was a town for me to be from. Well, it\'s down on paper, and people have signed it. I think that\'ll do.' }, { say: 'Bettony Marl. It\'s the first name on the petition. You\'ve been carrying it about.' }]) },
     mistfarmer: { name: 'Dunstan Hobb', say: [{ say: 'Dunstan Hobb. You can write it in the mist with your finger, if you like. I do, sometimes. It doesn\'t stay long.' }] },
     child: { name: 'Merle', say: [{ say: 'Merle. When I\'m a giant it\'s going to be MERLE.' }] },
     lastfarmer: { name: 'Gil Ardley', say: [{ say: 'Gil Ardley. I was going to paint it on the gate. Then there was a goose.' }] },

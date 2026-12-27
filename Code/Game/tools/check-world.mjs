@@ -29,7 +29,7 @@ const AROUND = [[0, 1], [1, 0], [0, -1], [-1, 0]];
 const xy = (k) => k.split(',').map(Number);
 const warps = Object.values(W.maps).flatMap((m) => Object.values(m.warps || {}));
 // The trains put you down as well, and so does a curtain: fare('map', x, y), api.ride('map', x, y) and api.travel('map', x, y).
-for (const k of text.matchAll(/(?:fare|api\.ride|api\.travel)\('(\w+)', (\d+), (\d+)/g)) warps.push({ to: k[1], x: +k[2], y: +k[3] });
+for (const k of text.matchAll(/(?:fares?|api\.ride|api\.travel)\('(\w+)', (\d+), (\d+)/g)) warps.push({ to: k[1], x: +k[2], y: +k[3] });
 
 const ids = W.npcs.map((n) => n.id);
 for (const id of Object.keys(W.asides)) if (!ids.includes(id)) no('there is something to ask', id, 'who is not anybody');
@@ -206,7 +206,7 @@ for (const [id, k] of Object.entries(W.names.people)) {
 }
 
 // A place that changes does it when something in a script sets the flag, and says something different afterwards.
-for (const [id, p] of Object.entries(W.places)) if (p.later) {
+for (const [id, p] of Object.entries(W.places)) if (p.later && typeof p.later !== 'function') {
   if (!text.includes(`flags.${p.later.flag} = true`)) no('place', id, 'waits for a flag that nothing sets:', p.later.flag);
   for (const k of ['name', 'text', 'way']) if (p.later[k] && p.later[k] === p[k]) no('place', id, 'has the same', k, 'afterwards');
 }

@@ -196,7 +196,7 @@
     toast(mark === 'ink' ? `You draw in ${named(id)}. Anyone who sees your map can find it now.${W.places[id].go ? ' You can fast travel there, too.' : ''}` : `You leave ${named(id)} off your map. You still know where it is.`);
   }
   /** A place, as it is now. Some change: `later` is what is different once its flag is set. */
-  const place = (id) => { const p = W.places[id], k = p.later; return k && S.flags[k.flag] ? { ...p, ...k } : p; };
+  const place = (id) => { const p = W.places[id], k = typeof p.later === 'function' ? p.later(S) : p.later && S.flags[p.later.flag] && p.later; return k ? { ...p, ...k } : p; };
   /** You did the work there yourself, so it goes on in ink without your having to stand in it. */
   const built = () => Object.keys(W.places).filter((id) => W.places[id].later && place(id).ink);
   const named = (id) => place(id).name.replace(/^The /, 'the ');
@@ -450,7 +450,7 @@
     const they = facing(), beside = c && c.use && !gone(c); if (they && !(beside && they.x === P.x && they.y === P.y)) return greet(they); // on the same spot as you, they don't get in the way of what's in front
     const door = behind(cur, fx, fy); if (door.length) return knock(door);
     if (c && c.use && !gone(c)) {
-      if (c.use === 'sign') { const t = (cur.signs || {})[`${fx},${fy}`]; if (t) { S.heard[`sign:${S.map}:${fx},${fy}`] = 1; script([{ who: '', say: t.say || t, mark: t.mark, learn: t.learn }, ...(t.old ? W.inscription(t.old) : [])]); } return; }
+      if (c.use === 'sign') { const raw = (cur.signs || {})[`${fx},${fy}`], t = typeof raw === 'function' ? raw(S) : raw; if (t) { S.heard[`sign:${S.map}:${fx},${fy}`] = 1; script([{ who: '', say: t.say || t, mark: t.mark, learn: t.learn }, ...(t.old ? W.inscription(t.old) : [])]); } return; }
       if (W.uses[c.use]) script(W.uses[c.use]);
     }
   }
