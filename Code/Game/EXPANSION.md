@@ -2,7 +2,8 @@
 
 A plan for growing the Questing Board from two jobs on eight maps into a
 small world. It is current to Session Eleven. The [build order](#build-order)
-says what is done.
+says what is done. What the game is for, and the rules it's designed by, are in
+[DESIGN.md](DESIGN.md).
 
 **Canon** means the vault says it. **Made up** means it was invented for the
 game, and is the GM's to keep, rewrite or strike. Lines of dialogue are drafts.

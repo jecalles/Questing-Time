@@ -5,6 +5,9 @@ and played by its rules. You make an adventurer, take a flyer off the Questing B
 in New Squishnesta, and go wherever the job is. Friends who are playing at the same
 time are in the world with you. It is live at <https://qt.aeldritch.com>.
 
+[DESIGN.md](DESIGN.md) says what the game is for, and how to decide things for it. Read that first if you're
+adding anything. This page is about how it's made.
+
 ```bash
 node Code/Game/tools/serve.mjs        # http://localhost:5210
 ```
