@@ -230,15 +230,16 @@
   const stage = $('#stage'), cv = $('#cv');
   let ctx = cv.getContext('2d'); // a cut scene borrows it, to draw somewhere else
   let VW = 320, VH = 200, SC = 3;
+  let bat = null; // { f, size }: the fight being drawn, and how large, if it has a say in that
   function fit() {
     const r = stage.getBoundingClientRect();
     if (!r.width) return;
-    SC = Math.max(2, Math.round(r.width / 320));
+    const room = Math.min(r.width / 980, r.height / 600);
+    document.documentElement.style.setProperty('--ui', room >= 2 ? 2 : room >= 1.4 ? 1.5 : 1);
+    SC = bat && bat.size ? bat.size(r) : Math.max(2, Math.round(r.width / 320));
     VW = Math.ceil(r.width / SC); VH = Math.ceil(r.height / SC);
     cv.width = VW; cv.height = VH; cv.style.width = VW * SC + 'px'; cv.style.height = VH * SC + 'px';
     ctx.imageSmoothingEnabled = false;
-    const room = Math.min(r.width / 980, r.height / 600);
-    document.documentElement.style.setProperty('--ui', room >= 2 ? 2 : room >= 1.4 ? 1.5 : 1);
     const box = LAND.clear(VW, VH);
     for (const k of 'xywh') stage.style.setProperty('--clear-' + k, box[k] * SC + 'px');
   }
@@ -1326,7 +1327,6 @@
   }
 
   // ---------------------------------------------------------------- battle
-  let bat = null; // { f, t0 }: the fight being drawn
   const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), trickster: can('trickster') || has('moustache'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood'), ward: knows('ward'), warded: S.flags.warded > S.clock, spark: canCast('spark') ? { ...MAGIC.WAYS[S.flags.way], tier: MAGIC.tier('spark', S.flags.way, nightMoon()) } : null, pal: has('squirrel') ? S.flags.squirrel : '' });
   function setDie(box, n) { box.n = n; box.face.dataset.d = n; box.face.lastChild.textContent = 'd' + n; box.face.firstChild.textContent = '?'; box.face.classList.remove('boom'); box.note.textContent = ''; }
 
@@ -1335,6 +1335,88 @@
     const all = h('div'), el = h('div', { class: 'log', 'aria-live': 'polite' }, all), fade = () => el.classList.toggle('more', all.offsetHeight > el.clientHeight + 1);
     if (window.ResizeObserver) new ResizeObserver(fade).observe(el); // it gives way to whatever is under it, and the CSS holds on to the last line
     return { el, say(text) { all.append(h('p', {}, signed(text))); while (all.children.length > 12) all.firstChild.remove(); fade(); } };
+  }
+  // ---------------------------------------------------------- what a fight looks like
+  // action.js knows what every move looks like. This part puts the words over it, and walks the two of them about.
+  /** Move something in the page, if the player doesn't mind things moving. */
+  const move = (el, frames, ms = 220, delay = 0) => { if (el && !reduced && el.animate) el.animate(frames, { duration: ms, delay, easing: 'cubic-bezier(.3, .7, .3, 1)', fill: 'backwards' }); };
+  const slideIn = (el) => move(el, [{ transform: 'translateX(-14px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], 260);
+  /** Something flies to where `to` is, from where `from` is (or was: it can be a rectangle). */
+  const flight = (from, to) => {
+    if (reduced || !from || !to) return; const a = from.getBoundingClientRect ? from.getBoundingClientRect() : from, b = to.getBoundingClientRect(), k = b.width / (parseFloat(getComputedStyle(to).width) || b.width); if (!b.width) return;
+    const x = (a.left + a.width / 2 - b.left - b.width / 2) / k, y = (a.top + a.height / 2 - b.top - b.height / 2) / k, q = a.width / b.width;
+    move(to, [{ transform: `translate(${x}px, ${y}px) scale(${q})`, zIndex: 9 }, { transform: `translate(${x * 0.45}px, ${y * 0.45 - 16}px) scale(1.25) rotate(160deg)`, zIndex: 9, offset: 0.55 }, { transform: 'rotate(360deg)', zIndex: 9 }], 300);
+  };
+  const jolt = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  /** The sign for something that only works once: a match, and then what's left of it. */
+  const once = (used) => h('span', { class: 'match', title: used ? 'You\'ve tried this.' : 'You can only try this once.' }, icon(used ? 'matchout' : 'match'));
+  const CUES = { whoosh: 'whoosh', throw: 'puff', puzzle: 'bubble', jeer: 'em-laugh', shout: 'em-point', breath: 'gust', spark: 'crackle', step: 'step-soft', bump: 'bump', knock: 'knock' };
+  const add = (o, more) => Object.defineProperties(o, Object.getOwnPropertyDescriptors(more)); // Object.assign would only take what the live ones say now
+  function theatre(def, arm, cry) {
+    const box = $('#pops'), badges = {}, A = window.QT_ACTION.stage(def, { arm, cue: (k, late = 0) => { const go = () => (k === 'cry' ? cry('turn') : SND.fx(CUES[k] || k)); if (late && !reduced) setTimeout(go, late * 1000); else go(); } });
+    box.replaceChildren();
+    let where = null, pace = 460, last = performance.now(), walls = []; const latest = {}, across = () => Math.min(VW * SC, stage.clientWidth);
+    /** What's in the corner of the picture already: a box with everything in it, or on a small screen just the few things themselves. */
+    const corner = () => { const hud = $('#hud'), me = $('.me', hud) || hud, top = stage.getBoundingClientRect(), solid = (e) => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)'; return (solid(hud) ? [hud] : solid(me) ? [me] : [...me.children]).map((e) => e.getBoundingClientRect()).filter((q) => q.width).map((q) => ({ left: q.left - top.left, right: q.right - top.left, bottom: q.bottom - top.top })); };
+    const f = { def, act: A, ease() {
+      const now = performance.now(), dt = Math.min(60, now - last), [pz, ez, near] = where(); last = now;
+      const go = (k, to, ms) => { const far = to - f[k], step = dt / ms; f[k] = reduced || Math.abs(far) <= step ? to : f[k] + Math.sign(far) * step; return Math.sign(to - f[k]); };
+      A.going = go('pz', pz, 420); A.coming = go('ez', ez, pace); go('by', +near, 400);
+    }, after() { // the badges stay by their heads
+      place();
+      const p = A.at; if (!p) return; const wide = across();
+      for (const who of Object.keys(badges)) { const b = badges[who], w = b.offsetWidth, hh = b.offsetHeight, q = p[who]; let x = who === 'foe' ? (q.front + 4) * SC - w : q.x * SC - w / 2, y = who === 'foe' ? q.top * SC - hh * 0.3 : q.top * SC - hh - 8; if (who === 'foe' && p.way > 0 && x < (p.hero.now + 14) * SC) x = Math.max(q.head + 14, p.hero.now + 16) * SC; // not in front of your face
+        x = Math.max(6, Math.min(wide - w - 6, x)); for (const o of walls) if (x + w > o.left - 4 && x < o.right + 4 && y < o.bottom + 4) y = o.bottom + 4; b.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(4, y))}px)`; }
+    } };
+    /** Keep everything that's been pinned to one of them where it belongs: over a head or under some feet, and not on top of each other. */
+    const pins = [], place = () => {
+      const p = A.at; if (!p || !pins.length) return; const wide = across(), at0 = stage.getBoundingClientRect(), solid = (me2.solid ? me2.solid() : []).map((e) => e.getBoundingClientRect()).filter((q) => q.width).map((q) => ({ l: q.left - at0.left - 6, r: q.right - at0.left + 6, b: q.bottom - at0.top + 4 })); // `solid` is what mustn't be covered up
+      for (const where of ['over', 'under']) {
+        const all = pins.filter((q) => q.where === where && !q.el.hidden && q.el.childElementCount).map((q) => { const o = p[q.who], w = q.el.offsetWidth, hh = q.el.offsetHeight, x = where === 'over' && q.who === 'foe' ? p.foe.head : q.who === 'foe' ? p.foe.x : p.hero.x; return { q, w, x: x * SC - w / 2, hh, y: where === 'under' ? (o.y + (q.who === 'foe' ? 1 : 3)) * SC : (o.top - 3) * SC - hh }; }).sort((a, b) => a.x + a.w / 2 - b.x - b.w / 2);
+        const into = (k) => { k.x = Math.max(8, Math.min(wide - k.w - 8, k.x)); }; all.forEach(into);
+        if (all.length > 1) { const [a, b] = all, lap = a.x + a.w + 10 - b.x; if (lap > 0) { a.x -= lap / 2; b.x += lap / 2; into(a); b.x = Math.max(b.x, a.x + a.w + 10); into(b); a.x = Math.min(a.x, b.x - a.w - 10); } }
+        for (const { q, w, hh, x, y } of all) { const clear = (l) => { let up = Math.max(4, y); if (where === 'over') for (const o of solid) if (l < o.r && l + w > o.l && up < o.b) up = o.b; return up; }; let by = x, up = clear(x); if (up > y + 6 && where === 'over' && q.who === 'foe') { by = Math.max(x, Math.min(wide - w - 8, (p.foe.head + 9) * SC)); up = clear(by); } q.el.style.visibility = 'visible'; q.el.style.transform = `translate(${Math.round(by)}px, ${Math.round(up)}px)`; }
+      }
+    }, me2 = {
+      f, A, place, solid: null, pin(el, who, where) { pins.push({ el, who, where }); }, follow(fn) { where = fn; [f.pz, f.ez] = fn(); },
+      /** It's going to charge. It stands off until action.js says go, and then it covers the ground in `ms`. */
+      hold(go) { if (reduced) return go(); A.release = (ms) => { go(); A.release = null; pace = ms / Math.max(1, Math.abs(where()[1] - f.ez)); setTimeout(() => { pace = 460; }, ms + 60); return ms; }; },
+      /** Wait for them both to get where they're going. */
+      async arrive() { if (reduced) return; for (let i = 0; i < 40; i++) { const [pz, ez] = where(); if (Math.abs(f.pz - pz) < 0.02 && Math.abs(f.ez - ez) < 0.02) return; await wait(40); } },
+      /** What one of them is going to throw, by their head. Nothing takes it away. */
+      badge(who, ...bits) { if (badges[who]) { badges[who].remove(); delete badges[who]; } if (!bits.length) return; const el = h('div', { class: `badge ${who}`, 'aria-hidden': 'true' }, h('span', {}, ...bits)); box.append(el); badges[who] = el; walls = corner(); },
+      /** A word or a number that jumps up over somebody. */
+      pop(who, text, cls = '', late = 0) {
+        const go = () => { const p = A.at && A.at[who], now = performance.now(), n = latest[who] && now - latest[who].t < 700 ? latest[who].n + 1 : 0; latest[who] = { t: now, n }; const el = h('div', { class: `pop ${cls}`, 'aria-hidden': 'true' }, h('span', { text })); box.append(el);
+          // `room` is because it's a quarter bigger than itself for a moment
+          const w = el.offsetWidth, x = p ? (who === 'foe' ? p.foe && p.head || p.x : p.x) * SC : across() / 2, y = (p ? p.top : 40) * SC, room = w * 0.14 + 4; el.style.left = `${Math.round(Math.max(room, Math.min(across() - w - room, x - w / 2)))}px`; el.style.top = `${Math.round(Math.max(el.offsetHeight * 0.6, y - n * el.offsetHeight * 0.8))}px`; setTimeout(() => el.remove(), 1500); };
+        if (late && !reduced) setTimeout(go, late); else go();
+      },
+      end() { box.replaceChildren(); },
+    };
+    return me2;
+  }
+
+  /** The ordinary fights, acted out. `rules` is the fight itself, which has always got to the end of a turn before anybody has seen it, so `catchUp` is for when they have. */
+  function onStage(def, rules, shown = () => rules.clicks) {
+    const on = theatre(def, has('stick') ? 'stick' : '', () => {}), X = W.handful.pops, seen = { shown: 0, dazed: 0 };
+    add(on.f, { end: rules.end, clicks: 0, near: rules.near, by: +rules.near(), get shown() { return seen.shown; }, get dazed() { return seen.dazed; }, get lit() { return rules.lit; } }); on.follow(() => [rules.pz, rules.ez, rules.near()]);
+    on.catchUp = () => { seen.shown = shown(); seen.dazed = rules.dazed; on.A.edge = rules.edge; };
+    /** For `play`: `id` is what you're doing, and nothing is what it's doing. */
+    on.act = (id) => { let first = true; return async (e, land) => {
+      const { A, pop } = on, r = e.roll;
+      if (e.hurt !== undefined) { await on.arrive(); await A.strike('peck', { n: e.hurt, land() { pop('hero', e.hurt ? X.hurt.replace('{n}', e.hurt) : X.block, e.hurt ? `bad n${e.hurt}` : 'safe'); land(); } }); return true; }
+      if (!id || !first) return false; first = false;
+      const t = def.tricks.find((k) => `trick:${k.stat}` === id), ok = !!e.hit, n = t ? (ok && t.effect.clicks) || 0 : r && r.b ? e.hit || 0 : 0, how = t ? t.show || 'idea' : { hit: 'swing', throw: 'lob', spark: 'spark', pal: 'idea' }[id];
+      if (id === 'guard' || (id === 'ward' && ok)) A.heroSafe();
+      if (!how) return false;
+      await A[how]({ n: ok ? n : -1, ok, big: n >= 3, stat: t ? t.stat : 'cha', what: def.throw.what, eaten: def.throw.eaten, land() {
+        if (n) pop('foe', `-${n}`, `n${Math.min(9, n)}`); else if (r && r.b) pop('foe', r.a.total === r.b.total ? X.tie : X.miss, 'miss'); else if (!ok) pop(t ? 'hero' : 'foe', t ? X.fail : X.miss, 'miss');
+        if (ok && t) { const g = t.effect; if (g.dazed) pop('foe', X.off, 'good'); if (g.shield || g.edge || g.footing) pop('hero', X.edge, 'good', g.dazed ? 350 : 0); }
+        if (r && r.a.total < (r.b ? r.b.total : r.dc)) A.token(); land();
+      } }); return true;
+    }; };
+    return on;
   }
   /** The parts a fight and a Roll Till You Sum share: dice, log, and playing events out. The dice and the buttons take turns in the same place, `foot`, so that the panel never has to grow. */
   function fightTable(f, draw) {
@@ -1350,7 +1432,8 @@
       return reading(said, panel, pace).then(() => { said = ''; });
     };
     const log = (t) => { said = t; lines.say(t); };
-    const play = async (events) => {
+    /** `show` acts out what happened: it's given each event, and `land`, which is what comes of it. It gives back true if it has called that. */
+    const play = async (events, show) => {
       for (const [i, e] of events.entries()) {
         if (i) await read(); // on a phone each line takes the place of the last
         if (e.roll) {
@@ -1361,11 +1444,14 @@
           if (r.b) { boxes.b.el.firstChild.replaceChildren(...signed(r.lb)); setDie(boxes.b, r.nb); }
           await Promise.all([spin(boxes.a, r.a), r.b ? spin(boxes.b, r.b) : null]);
         }
-        log(e.say);
-        if (e.hit) SND.fx('hit');
-        if (e.hurt) SND.fx('hurt');
-        S.health = f.hero.health; S.tokens = f.hero.tokens;
-        draw();
+        const land = () => {
+          log(e.say);
+          if (e.hit) SND.fx('hit');
+          if (e.hurt) SND.fx('hurt');
+          S.health = f.hero.health; S.tokens = f.hero.tokens;
+          draw();
+        };
+        if (!show || !await show(e, land)) land();
       }
     };
     const pick = (opts) => new Promise((res) => {
@@ -1383,8 +1469,8 @@
   }
   async function battle(id) {
     if (window.QT_TRIAL && window.QT_TRIAL.hand && W.enemies[id].hand) return handful(id);
-    const def = W.enemies[id], f = window.QT_RULES.fight(def, heroNow());
-    bat = { f };
+    const def = W.enemies[id], f = window.QT_RULES.fight(def, heroNow()), show = onStage(def, f);
+    bat = { f: show.f };
     mode = 'battle'; refreshHud(); announce(); soundScene();
     const cry = (k) => { if (def.fx && def.fx[k]) SND.fx(def.fx[k]); };
     cry('start');
@@ -1392,9 +1478,9 @@
       const zones = h('div', { class: 'zones' }, def.zones.map((z, i) => h('div', { class: 'zone', 'data-z': i, text: z })));
       const foe = h('div', { class: 'foe' });
       const draw = () => {
-        foe.textContent = `${def.short}: ${def.states[Math.min(def.states.length - 1, f.clicks)]}`;
+        foe.textContent = `${def.short}: ${def.states[Math.min(def.states.length - 1, Math.ceil((f.clicks / f.end) * (def.states.length - 1)))]}`;
         for (const z of zones.children) { const i = Number(z.dataset.z); z.classList.toggle('here', i === f.pz); z.classList.toggle('foes', i === f.ez); }
-        refreshHud();
+        show.catchUp(); refreshHud();
       };
       const T = fightTable(f, draw);
       el.append(zones, foe, def.rule ? h('p', { class: 'small', text: def.rule }) : '', T.logEl, T.foot);
@@ -1409,14 +1495,15 @@
             if (act === 'try') { el.classList.add('ideas'); act = await T.pick([...f.tricks(), { id: 'back-out', label: 'Never mind', quiet: true }]); el.classList.remove('ideas'); }
             if (act === 'back-out') continue;
             const r = f.act(act);
-            await T.play(r.events); draw();
+            await T.play(r.events, show.act(act)); draw();
             if (r.done || f.over()) break;
           }
-        } else { await T.read(); cry('turn'); await T.play(f.enemyTurn()); }
+        } else { await T.read(); cry('turn'); await T.play(f.enemyTurn(), show.act()); }
         draw();
         mine = !mine;
       }
       const out = f.over();
+      if (out === 'win') show.A.leave(); else show.A.fall();
       await T.read();
       T.log(out === 'win' ? `${def.name} ${def.yield ? (def.plural ? 'have had enough' : 'has had enough') : (def.plural ? 'are finished' : 'is finished')}.` : 'You go down.');
       SND.fx(out === 'win' ? 'win' : 'lose');
@@ -1424,178 +1511,222 @@
       await T.pick([{ id: 'ok', label: 'Continue' }]);
       done(out);
     });
-    S.giggle = false; bat = null; mode = 'world'; refreshHud(); announce();
+    show.end(); S.giggle = false; bat = null; mode = 'world'; refreshHud(); announce();
     return result;
   }
 
   // hand.js has the rules of this one, and says what it's for. It's only at dice.html until it's been played enough to know if it's any good.
-  const HAND = window.QT_HAND, SHORT = { pro: 'Pro', con: 'Con', int: 'Int', wis: 'Wis', cha: 'Cha', ins: 'Ins' };
+  const HAND = window.QT_HAND;
   function dieFace(n, who) { const b = h('b', { text: String(n) }); return { el: h('span', { class: `dice ${who}`, 'data-d': n, 'aria-hidden': true }, window.QT_ART.die(n, who), b), b, n }; }
   /** Some dice in a row. They lie there with their sizes showing until they're thrown, one after another, and the total goes up as they land. */
   function lotOf(list, who) {
-    const faces = list.map((k) => dieFace(k.die, k.gear ? 'gear' : k.tired ? 'tired' : who)), sum = h('span', { class: 'sum' }), el = h('div', { class: 'lot' }, faces.map((k) => k.el), sum);
+    const faces = list.map((k) => { const q = dieFace(k.die, k.gear ? 'gear' : k.tired ? 'tired' : who); if (k.stat) q.el.dataset.stat = k.stat; return q; }), sum = h('span', { class: 'sum' }), el = h('div', { class: 'lot' }, faces.map((k) => k.el), sum);
     return { el, sum, async land(r, from) {
-      let total = 0; for (const q of faces) q.b.textContent = '';
+      let total = 0; for (const q of faces) { q.b.textContent = ''; q.el.classList.add('rolling'); }
       for (const [i, k] of r.dice.entries()) {
         const { b, el: box } = faces[i];
         if (!reduced) for (let t = 0; t < (i ? 4 : 7); t++) { for (const [j, q] of faces.entries()) if (j >= i) q.b.textContent = d(q.n); if (t % 2 === 0) SND.fx('rattle', 0.7, 0.9 + (from + i) * 0.08); await wait(42); }
-        b.textContent = k.total; total += k.total; sum.textContent = total; SND.fx('land', 1, 1 + (from + i) * 0.12);
+        b.textContent = k.total; box.classList.remove('rolling'); box.classList.add('landed'); box.classList.toggle('long', k.total > 9); total += k.total; sum.textContent = total; SND.fx('land', 1, 1 + (from + i) * 0.12);
         if (k.parts.length > 1) { box.classList.add('boom'); SND.fx('boom'); }
         await wait(r.dice.length > 1 ? 170 : 0);
       }
     } };
   }
+  /**
+   * A fight with a handful of dice. hand.js has the rules. The picture gets the whole screen, and anything you need to know is beside whoever
+   * it's about: what it's going to do is over its head, how much it has left is under its feet, and your Health is under yours. One line at the
+   * top says what's going on. Your dice are a hand of six cards, and they drop out of the way while there's something to watch.
+   */
   async function handful(id) {
     const def = W.enemies[id], H = def.hand, X = W.handful, G = HAND.game(def), key = `limp:${id}`, felt = S.flags[key] || 0, arm = window.QT_TRIAL.weapon || (has('stick') && { name: 'stick', die: W.items.stick.die }) || null;
     const it = def.plural ? 'they' : 'it', It = def.plural ? 'They' : 'It';
     const s = G.begin({ dice: { ...S.dice, pro: S.giggle && can('sweetblood') ? window.QT_RULES.stepUp(S.dice.pro) : S.dice.pro }, health: S.health, tokens: S.tokens, weapon: arm && arm.die, grace: can('grace'), trickster: can('trickster') }, felt);
-    const f = { def, end: G.fight, clicks: 0, ez: s.ez, pz: s.pz, near: () => G.near(s), get shown() { return G.fight - Math.max(0, s.left); }, get dazed() { return G.open(s) ? 1 : 0; },
-      ease() { for (const k of ['ez', 'pz']) f[k] = reduced || Math.abs(s[k] - f[k]) < 0.01 ? s[k] : f[k] + (s[k] - f[k]) * 0.16; } };
-    bat = { f }; mode = 'battle'; refreshHud(); announce(); soundScene();
     const cry = (k) => { if (def.fx && def.fx[k]) SND.fx(def.fx[k]); };
+    const show = theatre(def, arm && arm.name.split(' ').pop(), cry), { A, pop } = show;
+    const seen = { left: s.left, off: s.off, pz: s.pz, ez: s.ez, near: G.near(s) }, walk = () => { seen.pz = s.pz; seen.ez = s.ez; seen.near = G.near(s); }; // what the picture has got to. The rules are always ahead of it, until the blow lands
+    const f = add(show.f, { end: G.fight, clicks: 0, ez: s.ez, pz: s.pz, by: +G.near(s), near: () => seen.near, get shown() { return G.fight - Math.max(0, seen.left); }, get dazed() { return seen.off ? 1 : 0; } });
+    show.follow(() => [seen.pz, seen.ez, seen.near]);
+    bat = { f }; mode = 'battle'; refreshHud(); announce(); soundScene();
     cry('start');
-    const result = await openPanel('battle hand', async (el, done, onClose) => {
-      const zones = h('div', { class: 'zones' }, def.zones.map((z, i) => h('div', { class: 'zone', 'data-z': i, text: z }))), foe = h('span', { class: 'foe' }), bar = h('i');
-      const tell = h('span', { class: 'told' }), how = h('p', { class: 'small' }), plan = h('div', { class: 'plan', 'aria-live': 'polite' }, tell, how), lines = feed(), pool = h('div', { class: 'pool' });
-      const cards = h('div', { class: 'cards', role: 'group', 'aria-label': 'Your dice' }), go = h('div', { class: 'go' });
-      el.append(zones, h('div', { class: 'meter' }, foe, h('div', { class: 'bar' }, bar)), plan, h('div', { class: 'felt' }, lines.el, pool), h('div', { class: 'table' }, cards, go));
-      let lift = '', said = '', back = null; // the die that's helping, the last thing there was to read, and how to put a card back
+    const result = await openPanel('duel', async (el, done, onClose) => {
+      const words = h('p', { class: 'told' }), gloss = h('p', { class: 'gloss' }), caption = h('div', { class: 'caption', 'aria-live': 'polite' }, words, gloss);
+      const ways = h('div', { class: 'ways' }), cards = h('div', { class: 'cards', role: 'group', 'aria-label': 'Your dice' }), go = h('div', { class: 'go' }), deck = h('div', { class: 'deck' }, ways, cards, go);
+      const bar = (n, cls) => h('span', { class: `life ${cls}`, role: 'img' }, Array.from({ length: n }, () => h('i')));
+      const life = bar(4, 'mine'), pips = h('span', { class: 'pips2' }), me = h('div', { class: 'plate mine' }, h('span', { class: 'row' }, life, pips));
+      const left = bar(G.fight, 'its'), GUARD = Object.fromEntries(H.ways.map((w) => [HAND.ANSWER[w.stat], w.stat])), guards = Object.keys(GUARD).map((k) => h('span', { 'data-k': k, title: `Its ${STAT[k]}, which it needs against your ${STAT[GUARD[k]]}` }));
+      const them = h('div', { class: 'plate its' }, left, h('span', { class: 'row guards' }, guards));
+      const mine = h('div', { class: 'over mine' }), theirs = h('div', { class: 'over its' }), intent = h('button', { type: 'button', class: 'intent', onclick: () => { tell(G.plan(s).tell, sense()); } });
+      el.append(me, them, mine, theirs, caption, deck, intent);
+      show.pin(me, 'hero', 'under'); show.pin(them, 'foe', 'under'); show.pin(mine, 'hero', 'over'); show.pin(theirs, 'foe', 'over'); show.pin(intent, 'foe', 'over'); show.solid = () => [caption, $('#btn-menu')];
+      // The two of them are drawn as large as there's room for. Under their feet there's what they've got left, and then room to choose between two things a card can do
+      const under = () => { const q = getComputedStyle(deck), u = parseFloat(root.style.getPropertyValue('--ui')) || 1; return { u, foot: deck.getBoundingClientRect().height + (parseFloat(q.bottom) + parseFloat(q.getPropertyValue('--spare'))) * u + 34 * u }; };
+      f.low = () => (stage.clientHeight - under().foot) / SC; bat.size = (r) => { const { u, foot } = under(); return Math.max(2, Math.min(Math.floor((r.height - foot - 70 * u) / 60), Math.round(r.width / (r.width > 620 ? 215 : 125)))); }; fit();
+
+      let lift = '', said = '', back = null; const met = new Set(); // the die that's helping, the last thing there was to read, how to put a card back, and what you've seen it do
       onClose(() => { if (back) back(); });
       const sizes = (list) => list.map((k) => `d${k.die}`).join(' + ');
-      /** On a phone the log and the dice share one place. This is which of them you can see. */
-      const look = (what) => { el.dataset.on = what; };
-      const log = (t, fresh = t) => { said = fresh; lines.say(t); look('log'); };
-      const read = async (pace = 0.42) => { if (!said) return; still(); await reading(said, panel, pace); said = ''; };
+      /** The one line at the top. `more` is smaller, for how something works, and `sums` is only for somebody who's listening to it. */
+      const tell = (text, more = '', sums = '') => { if (words.dataset.t === text + more) return; words.dataset.t = text + more; words.replaceChildren(sums ? h('span', { class: 'sr', text: `${sums} ` }) : '', text); gloss.replaceChildren(...signed(more)); move(caption, [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], 200); };
+      const log = (t, sums) => { said = t; tell(t, '', sums); };
+      const read = async (pace = 0.3) => { if (!said) return; still(); await reading(said, stage, 1, Math.min(2200, timeFor(said) * pace)); said = ''; };
       const draw = () => {
-        foe.textContent = `${def.short}: ${def.states[Math.min(def.states.length - 1, Math.floor((f.shown / G.fight) * (def.states.length - 1)))]}`; bar.style.width = `${(100 * Math.max(0, s.left)) / G.fight}%`; bar.parentNode.title = `${Math.max(0, s.left)} of ${G.fight} left in ${def.plural ? 'them' : 'it'}`;
-        for (const z of zones.children) { const i = Number(z.dataset.z); z.classList.toggle('here', i === s.pz); z.classList.toggle('foes', i === s.ez); }
+        const hurt = S.health < s.hero.health, richer = S.tokens < s.hero.tokens; seen.left = s.left; seen.off = s.off; A.edge = s.edge;
         S.health = s.hero.health; S.tokens = s.hero.tokens; refreshHud();
+        [...life.children].forEach((q, i) => q.classList.toggle('gone', i >= 4 - s.hero.health)); [...left.children].forEach((q, i) => q.classList.toggle('gone', i >= s.left));
+        life.setAttribute('aria-label', HEALTH[s.hero.health]); left.setAttribute('aria-label', `${def.short}: ${Math.max(0, s.left)} left of ${G.fight}`);
+        pips.replaceChildren(...(s.hero.tokens ? [icon('token'), String(s.hero.tokens)] : [])); pips.title = `${s.hero.tokens} Determination Token${s.hero.tokens === 1 ? '' : 's'}`;
+        if (hurt) jolt(me, 'knocked'); if (richer) jolt(pips, 'gained');
+        for (const g of guards) { const n = G.resist(s, GUARD[g.dataset.k]); g.replaceChildren(icon(g.dataset.k), String(n)); g.classList.toggle('weak', n < def.dice[g.dataset.k]); }
       };
-      /** What it's about to do, and with what. */
+      /** Which of its dice you'd be up against. */
+      const aim = (k) => { them.classList.toggle('aimed', !!k); for (const g of guards) g.classList.toggle('on', g.dataset.k === k); };
+      const sense = () => (s.off ? `${It} won't attack you ${s.off > 1 ? `for ${s.off} turns` : 'this turn'}, and ${it} only resist${def.plural ? '' : 's'} with a d4.` : G.plan(s).how);
+      /** What it's going to do, and with what. Its body says so as well. The first time it does something, there's a line about what that means. */
       const foresee = () => {
-        const p = G.plan(s), odds = G.threat(s);
-        if (s.off) { tell.textContent = def.dazedLines[s.turn % def.dazedLines.length]; how.textContent = `Not looking. ${It} won't attack you ${s.off > 1 ? `for ${s.off} turns` : 'this turn'}, and ${it} only resist${def.plural ? '' : 's'} with a d4.`; return; }
-        tell.textContent = p.tell; how.replaceChildren(h('b', {}, `${p.name}${odds.length ? ': ' : '. '}`, odds.length ? [sign(p.stat), ` ${sizes(odds)}. `] : ''), p.how);
+        const p = G.plan(s), odds = G.threat(s), name = s.off ? 'Not looking' : p.name; A.think(s.off ? 'off' : p.show || p.id); el.dataset.turn = 'you';
+        intent.replaceChildren(h('b', { text: name }), ...(odds.length ? [icon(p.stat), ...odds.map((k) => dieFace(k.die, 'foe').el)] : [])); intent.setAttribute('aria-label', `${name}${odds.length ? `, with ${STAT[p.stat]}, ${sizes(odds)}` : ''}. ${sense()}`); intent.hidden = false; show.place();
       };
+      const setScene = (tip) => { const p = G.plan(s), id2 = s.off ? 'off' : p.id; tell(s.off ? def.dazedLines[s.turn % def.dazedLines.length] : p.tell, tip || (met.has(id2) ? '' : sense())); if (!tip) met.add(id2); };
 
-      // ---- the cards: one for each of your dice, with what it can do
-      const press = (cls, label, small, onclick, more = {}) => h('button', { type: 'button', class: cls, ...more, onclick }, h('span', { class: 'what', text: label }), ' ', h('span', { class: 'odds' }, small));
-      const leans = (n) => (n > 0 ? ', with advantage' : n < 0 ? ', with disadvantage' : '');
-      /** What a die can lead. `no` is why it can't, just now. */
-      const leads = (k) => {
-        const can2 = G.options(s), w = G.ways(s).find((q) => q.stat === k), t = def.tricks.find((q) => q.stat === k), out = [];
-        if (w) out.push({ o: can2.find((q) => q.id === w.id), label: w.label, odds: [w.id === 'hit' && arm ? h('em', {}, `+ d${arm.die}`, h('span', { class: 'arm', text: ` ${arm.name}` })) : '', h('span', { class: 'vs' }, sign(HAND.ANSWER[k]), ` d${G.resist(s, k)}`)] });
-        if (t) { const o = can2.find((q) => q.id === `trick:${k}`); out.push({ o, t, label: t.label, odds: [o ? h('span', { class: 'vs', text: `DC ${t.dc}` }) : s.used[k] ? 'Tried.' : 'Get closer first.'] }); }
-        return out;
+      // ---- the cards: one for each of your dice. They stay where they are, and only what's on them changes
+      const hand = HAND.STATS.map((k, i) => { const face = h('span', { class: 'face' }), what = h('span', { class: 'what' }), c = { k, i, face, what, n: 0, worn: null, press: null }; c.el = h('button', { type: 'button', class: `card ${k}`, 'data-k': k, onclick: () => { if (c.press) c.press(); }, onpointerenter: () => { if (!back && c.press) aim(HAND.ANSWER[k]); }, onpointerleave: () => { if (!back) aim(''); } }, h('span', { class: 'whose' }, icon(k), h('span', { class: 'name', 'data-short': STAT[k].slice(0, 3), text: STAT[k] })), face, what); c.el.style.setProperty('--i', i); c.el.style.setProperty('--y', `${[7, 2, 0, 0, 2, 7][i]}px`); return c; });
+      cards.append(...hand.map((c) => c.el)); fit(); for (const c of hand) move(c.el, [{ transform: 'translateY(130px) rotate(9deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 300, 160 + c.i * 60); if (!reduced) SND.fx('flaps', 0.7);
+      const cardOf = (k) => hand.find((c) => c.k === k), dieOn = (k) => cardOf(k).face.querySelector('.dice');
+      /** Deal out what's on the cards: `of` says what each of them is for. `held` leaves the dice as they are, because they're in the middle of being thrown. */
+      const deal = (of, held) => { for (const c of hand) {
+        const worn = !!s.tired[c.k], n = G.size(s, c.k), q = of(c.k);
+        if (!held && (c.worn !== worn || c.n !== n)) { c.face.replaceChildren(dieFace(n, worn ? 'tired' : 'yours').el); if (c.worn !== null) move(c.el, [{ transform: 'rotateY(88deg) scale(1.04)' }, { transform: 'none' }], 230, c.i * 55); c.worn = worn; c.n = n; } // turned over
+        c.press = q.press || null; c.el.disabled = !q.press; c.what.textContent = q.what || ''; for (const m of c.el.querySelectorAll('.match')) m.remove(); if (q.once) c.el.append(once(q.once === 'out'));
+        c.el.className = `card ${c.k} ${held ? c.as : c.as = q.as || ''}${c.worn ? ' is-tired' : ''}${q.off ? ' off' : ''}`; c.el.setAttribute('aria-label', `${STAT[c.k]}, d${n}${worn ? ', tired' : ''}. ${q.says || q.what || ''}`); if (q.held !== undefined) c.el.setAttribute('aria-pressed', String(q.held)); else c.el.removeAttribute('aria-pressed');
+      } };
+      /** Everything a die can lead, as things stand. */
+      const leads = (k) => { const can2 = G.options(s), w = G.ways(s).find((q) => q.stat === k), t = def.tricks.find((q) => q.stat === k), a = w && can2.find((q) => q.id === w.id), b = t && can2.find((q) => q.id === `trick:${k}`); return [a && { o: a, label: w.label }, b && { o: b, t, label: t.label }].filter(Boolean); };
+      const front = (take, held) => deal((k) => {
+        const list = leads(k), t = def.tricks.find((q) => q.stat === k), short = t && (t.card || t.label);
+        if (list.length) return { what: list[0].t ? short : list[0].label, once: list.some((m) => m.t) ? 'in' : '', press: take && (() => take(list, 0)), says: list.map((m) => `${m.label}${m.t ? ', once' : ''}`).join(', or ') };
+        return { what: short, once: s.used[k] ? 'out' : 'in', off: true, says: s.used[k] ? X.tried : X.reach, press: take && (() => { SND.fx('bump'); tell(s.used[k] ? X.tried : X.reach, X.lend); }) };
+      }, held);
+      /** Nothing to choose, so they're out of the way. */
+      const still = (held) => { back = null; el.dataset.hand = 'down'; ways.replaceChildren(); front(null, held); go.replaceChildren(); aim(''); }, up = () => { el.dataset.hand = 'up'; };
+      const act = (label, small, onclick, cls = '') => h('button', { type: 'button', class: cls, onclick }, h('span', { class: 'what' }, label), small ? [' ', h('span', { class: 'odds' }, small)] : '');
+      const offer = (...list) => { go.replaceChildren(...list.filter(Boolean)); const first = go.querySelector('button'); if (first) first.focus({ preventScroll: true }); };
+      /** The other cards, when one of them's picked: each can add its die, unless it's tired. */
+      const helps = (k, again) => (s.tired[k] ? { off: true, says: 'Too tired to help.' } : { what: k === lift ? 'Put it back' : `+ d${s.hero.dice[k]}`, as: k === lift ? 'added' : '', held: k === lift, press: () => { lift = lift === k ? '' : k; SND.fx(lift ? 'pick' : 'back'); again(); } });
+
+      // ---- the dice, which are over the head of whoever's throwing them
+      const worn = (list) => list.map((k) => ({ ...k, tired: !!k.stat && k.die !== s.hero.dice[k.stat] })), leans = (n) => (n > 0 ? 'Advantage' : n < 0 ? 'Disadvantage' : '');
+      const lay = (box, lots, note = '') => { box.className = `over ${box === mine ? 'mine' : 'its'}${lots.length > 1 ? ' two' : ''}`; box.replaceChildren(...lots.map((q) => q.el), note ? h('span', { class: 'note', text: note }) : ''); show.place(); };
+      const sweep = () => { out = {}; mine.replaceChildren(); theirs.replaceChildren(); };
+      // A die goes from its card to over your head, and back again if you change your mind.
+      let out = {}; // where each of the dice that are off their cards is, on the screen
+      const lent = (list) => {
+        const was = out, now = [...mine.querySelectorAll('.dice')]; show.place(); out = {}; for (const q of now) out[q.dataset.stat || 'gear'] = q.getBoundingClientRect();
+        for (const q of now) { const k = q.dataset.stat; if (list.includes(k) && !was[k]) flight(dieOn(k), q); else if (!k && !was.gear) move(q, [{ transform: 'scale(.2) rotate(-90deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220); }
+        for (const k of Object.keys(was)) if (!out[k] && k !== 'gear') flight(was[k], dieOn(k));
       };
-      const deal = (does, as = () => '') => cards.replaceChildren(...HAND.STATS.map((k) => {
-        const worn = !!s.tired[k];
-        const what = does(k);
-        return h('div', { class: `card ${k} ${as(k)}${worn ? ' is-tired' : ''}${what.length > 1 ? ' both' : ''}`, 'data-k': k },
-          h('div', { class: 'face' }, dieFace(G.size(s, k), worn ? 'tired' : 'yours').el, h('div', { class: 'whose' }, h('span', {}, icon(k), worn ? ' Tired' : ''), h('span', { class: 'name', text: STAT[k] }), h('span', { class: 'abbr', text: SHORT[k] }))),
-          h('div', { class: 'does' }, what));
-      }));
-      const front = (take) => deal((k) => leads(k).map((m) => press('do', m.label, m.odds, () => take(m), { disabled: !take || !m.o })));
-      /** The cards face up, and nothing to press. */
-      const still = () => { back = null; front(null); go.replaceChildren(); };
-      /** A card that could help the one you've picked. */
-      const helps = (k, again) => (s.tired[k] ? press('do', 'Too tired', 'It can\'t help.', null, { disabled: true })
-        : press('do', lift === k ? 'Put it back' : `Add its d${s.hero.dice[k]}`, X.why[k], () => { lift = lift === k ? '' : k; SND.fx(lift ? 'pick' : 'back'); again(); }, { 'aria-pressed': String(lift === k) }));
-      const offer = (...list) => { go.replaceChildren(...list.filter(Boolean)); const first = go.querySelector('button:not([disabled])'); if (first) first.focus({ preventScroll: true }); };
-      const act = (label, small, onclick, more = {}) => press(more.class || '', label, small, onclick, { ...more, class: more.class || '' });
-
-      // ---- the dice you're going to throw, and then the dice you threw
-      const worn = (list) => list.map((k) => ({ ...k, tired: !!k.stat && k.die !== s.hero.dice[k.stat] }));
-      const its = (what) => [h('span', { class: 'who', text: `${def.short}: ` }), ...signed(what)]; // on a phone, only what it's rolling
-      const side = (label, lots, note) => h('div', { class: 'side' }, h('div', { class: 'die-label' }, typeof label === 'string' ? signed(label) : label), lots.map((q) => q.el), h('div', { class: 'die-note', text: note || '' }));
-      const lay = (label, lots, note, dc, theirs, foeLot, foeNote) => { pool.className = `pool${lots.length > 1 ? ' two' : ''}${foeLot ? '' : ' dcs'}`; pool.replaceChildren(side(label, lots, note), foeLot ? h('div', { class: 'vs', text: 'against' }) : '', foeLot ? side(theirs, [foeLot], foeNote) : h('div', { class: 'side' }, h('div', { class: 'dc', text: `DC ${dc}` }), ' ', h('p', { class: 'small', text: foeNote }))); look('pool'); };
-      const hint = (text) => { pool.className = 'pool'; pool.replaceChildren(h('p', { class: 'hint', text })); };
 
       /** Choose what to do. Gives back [what, bold]. */
       const choose = () => new Promise((res) => {
-        const end = (what, bold) => { back = null; res([what, bold]); };
+        const end = (what, bold) => { back = null; if (what !== 'breath') met.add(s.off ? 'off' : G.plan(s).id); res([what, bold]); };
         const idle = (from) => {
-          lift = ''; back = null; hint(X.tip); look(lines.el.children.length ? 'log' : 'pool'); front(picked);
-          const o = G.options(s), breath = o.find((k) => k.kind === 'breath'), move = o.find((k) => k.kind === 'move');
-          go.replaceChildren(act('Catch your breath', breath ? X.rest : 'None are tired yet.', () => end('breath'), { disabled: !breath }),
-            act(G.near(s) ? 'Fall back' : 'Close in', !move ? (s.moved ? 'You\'ve moved already this turn.' : 'You\'re hurt, and your Constitution is tired.') : [...(move.stat ? [sign('pro'), ` d${G.size(s, 'pro')} against d${def.dice.pro}, or ${it} get${def.plural ? '' : 's'} a swing.`] : ['You still get your turn.']), ...(G.sore(s) ? [' It tires ', sign('con'), '.'] : [])], () => end(move.id), { disabled: !move }));
-          (cards.querySelector(from ? `[data-k="${from}"] button:not([disabled])` : 'button:not([disabled])') || go.querySelector('button')).focus({ preventScroll: true });
+          const was = out; lift = ''; back = null; ways.replaceChildren(); sweep(); aim(''); front(picked); up(); for (const k of Object.keys(was)) if (k !== 'gear') flight(was[k], dieOn(k));
+          setScene(!s.turn && !s.moved && !from && !felt ? X.tip : '');
+          const o = G.options(s), breath = o.find((k) => k.kind === 'breath'), step = o.find((k) => k.kind === 'move');
+          go.replaceChildren(...[breath && act('Catch your breath', '', () => end('breath')), step && act(G.near(s) ? 'Fall back' : 'Close in', step.stat ? [icon('pro'), ` d${G.size(s, 'pro')} against d${def.dice.pro}`] : G.sore(s) ? ['Tires ', icon('con')] : '', () => end(step.id))].filter(Boolean));
+          (cards.querySelector(from ? `[data-k="${from}"]:not([disabled])` : '.card:not([disabled], .off)') || go.querySelector('button')).focus({ preventScroll: true });
         };
-        const picked = (m) => {
-          const { o, t } = m, put = () => { SND.fx('back'); idle(o.stat); };
+        const picked = (list, i) => {
+          const { o, t, label } = list[i], put = () => { SND.fx('back'); idle(o.stat); };
           SND.fx('pick'); back = put;
           const again = () => {
-            deal((k) => (k === o.stat ? press('do', m.label, 'Put it back', put, { 'aria-pressed': 'true' }) : helps(k, again)), (k) => (k === o.stat ? 'lead' : k === lift ? 'added' : ''));
-            const mine = G.pool(s, o, lift), n = G.lean(s, o);
-            lay(`${m.label}${leans(n)}`, [lotOf(worn(mine), 'yours')], '', t && t.dc, !t && its(STAT[HAND.ANSWER[o.stat]]), !t && lotOf([{ die: G.resist(s, o.stat) }], 'foe'), t ? t.gain : '');
-            offer(act('Roll', sizes(mine), () => end(o.id, false), { class: 'roll' }), !t && act('Roll with Hubrisy', X.bet.replace('{d}', `d${G.best}`), () => end(o.id, true), { class: 'bet' }));
+            deal((k) => (k === o.stat ? { what: t ? t.card || label : label, as: 'lead', held: true, press: put } : helps(k, again))); up();
+            ways.replaceChildren(...list.filter((m) => m !== list[i]).map((m) => h('button', { type: 'button', onclick: () => picked(list, list.indexOf(m)) }, h('span', { class: 'or', text: 'or ' }), m.t ? once(false) : '', m.label))); // the same die can do something else
+            const c = cardOf(o.stat).el; ways.style.left = `${c.offsetLeft + c.offsetWidth / 2}px`; ways.style.setProperty('--at', (o.stat === 'cha' || o.stat === 'ins') ? '-70%' : o.stat === 'pro' || o.stat === 'con' ? '-30%' : '-70%');
+            if (t) tell(t.gain, `DC ${t.dc}. ${X.once}`); else setScene();
+            lay(mine, [lotOf(worn(G.pool(s, o, lift)), 'yours')], leans(G.lean(s, o))); lent([o.stat, lift]); aim(t ? '' : HAND.ANSWER[o.stat]);
+            offer(act('Roll', '', () => end(o.id, false), 'roll'), !t && act('Hubrisy', X.bet, () => end(o.id, true), 'bet'));
           };
           again();
         };
         idle();
       });
-      /** Throw it all. Yours are always on the left. */
-      const cast = async (r, mine, theirs, foeNote) => {
-        const swing = r.k === 'swing', left = swing ? r.b : r.a, right = swing ? r.a : r.b, note = (q) => (q && q.mode ? `${q.mode > 0 ? 'Advantage' : 'Disadvantage'}: kept ${q.total}, not ${q.other}` : '');
-        const rolls = r.bold ? (d(2) === 1 ? [r.two[1], r.two[0]] : r.two) : [left], A = rolls.map((q) => lotOf(worn(q.dice), 'yours')), B = right && lotOf(right.dice, 'foe'); // the better one isn't always on top
-        still(); lay(mine, A, '', r.dc, theirs, B, foeNote || '');
-        await Promise.all([(async () => { for (const [i, q] of A.entries()) await q.land(rolls[i], i * left.dice.length); })(), B && B.land(right, 0)]);
-        if (r.bold) { await wait(700); A.forEach((q, i) => q.el.classList.add(rolls[i] === r.two[r.keep] ? 'in' : 'out')); SND.fx(r.margin > 0 ? 'boom' : 'fail'); await wait(350); }
-        const [a, b] = pool.querySelectorAll('.die-note'); a.textContent = note(left); if (B && b) b.textContent = note(right) || (foeNote || '');
-        if (getComputedStyle(lines.el).position === 'absolute') await wait(650); // a phone, where the words are about to cover it
+      /** Throw it all. */
+      let ours = null;
+      const cast = async (r) => {
+        const swing = r.k === 'swing', yours = swing ? r.b : r.a, its = swing ? r.a : r.b, rolls = r.bold ? (d(2) === 1 ? [r.two[1], r.two[0]] : r.two) : [yours]; // the better one isn't always on top
+        const M = rolls.map((q) => lotOf(worn(q.dice), 'yours')), B = its && lotOf(its.dice, 'foe');
+        still(true); intent.hidden = true; lay(mine, M, leans(yours.mode)); lay(theirs, [B || { el: h('span', { class: 'dc', text: `DC ${r.dc}` }) }], its ? leans(its.mode) : '');
+        await Promise.all([(async () => { for (const [i, q] of M.entries()) await q.land(rolls[i], i * yours.dice.length); })(), B && B.land(its, 0)]);
+        if (r.bold) { await wait(600); M.forEach((q, i) => q.el.classList.add(rolls[i] === r.two[r.keep] ? 'in' : 'out')); SND.fx(r.margin > 0 ? 'boom' : 'fail'); await wait(300); }
+        judge(yours.total, its ? its.total : r.dc, M[rolls.indexOf(yours)] || M[0], !its); await wait(420);
       };
+      /** The better roll lights up, and the other one goes dull. */
+      const judge = (a, b, lot = ours, dc = theirs.querySelector('.dc')) => { ours = lot; const won = dc ? a >= b : a > b; for (const [box, up2] of [[mine, won], [theirs, dc ? !won : b > a]]) { box.classList.toggle('won', up2); box.classList.toggle('lost', !up2 && a !== b); } };
       /** Would a token or two make a difference? */
-      const spend = (r, gain) => { const cost = G.reach(s, r); if (!cost) return 0; return new Promise((res) => { const n = s.hero.tokens, end = (v) => { go.replaceChildren(); if (v) SND.fx('token'); res(v); }; offer(act(`Spend ${cost} token${cost > 1 ? 's' : ''}`, `${gain} You have ${n}.`, () => end(cost)), act(`Keep ${n > 1 ? 'them' : 'it'}`, 'You get one whenever you fail.', () => end(0), { class: 'quiet' })); }); };
-      const token = ' You take a Determination Token.';
-      /** It has a go at you, and you choose what to put in the way. */
-      const defend = async (at, say) => {
-        tell.textContent = say; how.replaceChildren(h('b', {}, sign(at.stat), ` ${sizes(at.dice)}. `), X.guard); lift = '';
-        const mine = s.shield ? 'You, with advantage' : 'You', theirs = its(STAT[at.stat]);
-        await new Promise((res) => { const again = () => {
-          deal((k) => (k === at.answer ? press('do', 'In the way', X.block, null, { disabled: true }) : helps(k, again)), (k) => (k === at.answer ? 'lead' : k === lift ? 'added' : ''));
-          const put = G.guard(s, at, lift); lay(mine, [lotOf(worn(put), 'yours')], '', 0, theirs, lotOf(at.dice, 'foe'), ''); offer(act('Brace yourself', sizes(put), () => res(), { class: 'roll' }));
-        }; again(); });
-        const r = G.defend(s, at, lift); lift = ''; await cast(r, mine, theirs);
-        const got = await spend(r, r.margin < 5 ? 'It\'d miss you.' : 'You\'d lose one less level of Health.'), { n } = G.settle(s, r, got);
-        if (n) SND.fx('hurt');
-        const how2 = `${r.a.total} against your ${r.b.total + got}. ${n ? `${window.QT_RULES.band(n)} ${s.hero.health >= 4 ? 'You\'re Incapacitated.' : `You're down to ${HEALTH[s.hero.health]}.`}` : 'Nothing gets through.'}`;
-        log(`${say} ${how2}`, how2); draw(); // you've been looking at the first part of it all along
+      const spend = async (r, gain) => {
+        const cost = G.reach(s, r); if (!cost) return 0;
+        const got = await new Promise((res) => { const end = (v) => { go.replaceChildren(); if (v) SND.fx('token'); res(v); }; offer(act(`Spend ${cost} token${cost > 1 ? 's' : ''}`, gain, () => end(cost), 'roll'), act(`Keep ${s.hero.tokens > 1 ? 'them' : 'it'}`, '', () => end(0))); });
+        if (got) { const swing = r.k === 'swing', n = (swing ? r.b : r.a).total; for (let i = 1; i <= got; i++) { ours.sum.textContent = n + i; move(ours.sum, [{ transform: 'scale(1.7)' }, { transform: 'none' }], 180); SND.fx('coin', 0.7, 1 + i * 0.1); await wait(130); } judge(n + got, swing ? r.a.total : r.k === 'trick' ? r.dc : r.b.total); await wait(250); }
+        return got;
       };
-      if (felt) { log(H.limp); S.flags[key] = 0; }
-      draw(); foresee();
+      const flop = () => { A.token(); SND.fx('token', 0.6); };
+      /** It has a go at you, and you choose what to put in the way, if there's anything to choose. */
+      const defend = async (at, say, kind, name) => {
+        el.dataset.turn = 'foe'; lift = ''; out = {}; intent.hidden = true; tell(say, met.has('guard') ? '' : X.guard); lay(theirs, [lotOf(at.dice, 'foe')]);
+        const put = () => lay(mine, [lotOf(worn(G.guard(s, at, lift)), 'yours')], s.shield ? 'Advantage' : '');
+        if (HAND.STATS.some((k) => k !== at.answer && !s.tired[k])) {
+          met.add('guard'); await new Promise((res) => { const again = () => { deal((k) => (k === at.answer ? { what: X.block, as: 'lead' } : helps(k, again))); up(); put(); lent([at.answer, lift]); offer(act('Brace yourself', '', () => res(), 'roll')); }; again(); });
+        } else { put(); await wait(500); }
+        const r = G.defend(s, at, lift); lift = ''; await cast(r);
+        const got = await spend(r, r.margin < 5 ? 'It\'d miss you.' : 'It\'d hurt you less.'), { n } = G.settle(s, r, got); sweep();
+        pop('foe', `${name}!`, 'call');
+        await A.strike(kind, { n, land() { SND.fx(n ? 'hurt' : 'thunk'); if (!n) SND.fx('clink'); pop('hero', n ? X.pops.hurt.replace('{n}', n) : X.pops.block, n ? `bad n${n}` : 'safe'); draw(); log(n ? `${window.QT_RULES.band(n)} ${s.hero.health >= 4 ? 'You\'re Incapacitated.' : `You're down to ${HEALTH[s.hero.health]}.`}` : 'Nothing gets through.', `${r.a.total} against your ${r.b.total + got}.`); } });
+        A.think('idle'); if (s.hero.health >= 4) A.fall();
+      };
+
+      if (felt) S.flags[key] = 0;
+      draw(); foresee(); if (felt) { log(H.limp); await read(); }
       while (!G.over(s)) {
         for (;;) { // your turn
           draw(); foresee();
-          const [what, brave] = await choose(), o = G.options(s).find((k) => k.id === what), lean = o.kind === 'way' || o.kind === 'trick' ? leans(brave ? 0 : G.lean(s, o)) : '', r = G.act(s, what, lift, brave); lift = '';
+          const [what, brave] = await choose(), r = G.act(s, what, lift, brave); lift = '';
           if (r.k === 'move') {
-            SND.fx('step-soft'); draw();
-            if (r.a) { await cast({ ...r, k: 'way' }, 'You: Prowess', its('Prowess')); log(`${r.a.total} against ${r.b.total}. ${r.clear ? X.clear : X.caught}`); if (!r.clear) { await read(); cry('turn'); await defend(G.lunge(s), H.plans[0].does); if (G.over(s)) break; } } else log(what === 'close' ? X.close : X.back);
-            continue;
+            still(); if (r.a) { await cast({ ...r, k: 'way' }); sweep(); if (!r.clear) { log(X.caught); await read(); await defend(G.lunge(s), H.plans[0].does, H.plans[0].show || H.plans[0].id, H.plans[0].name); if (G.over(s)) break; } }
+            SND.fx('step-soft'); walk(); draw(); await show.arrive(); continue;
           }
-          if (r.k === 'breath') { SND.fx('gust'); still(); log(X.breath); break; }
+          if (r.k === 'breath') { still(); intent.hidden = true; SND.fx('flaps', 0.7); await A.breath({ land() { log(X.breath); } }); break; }
           const w = H.ways.find((k) => k.id === what), t = r.k === 'trick' && def.tricks.find((k) => k.stat === r.stat);
-          if (r.bold) log(X.bold.replace('{It}', It));
-          await cast(r, `${t ? t.label : w.label}${r.bold ? ', with Hubrisy' : lean}`, r.b && its(r.bold ? 'braced' : STAT[HAND.ANSWER[r.stat]]), t ? t.gain : '');
-          const got = await spend(r, t ? 'It\'d work.' : r.margin < 1 ? 'You\'d get through.' : 'You\'d do one more.'), { n, ok, back: fell } = G.settle(s, r, got), mine = r.a.total + got;
-          if (n || (t && ok)) SND.fx('hit'); if (fell) SND.fx('hurt');
-          if (t) log(`${mine} against DC ${t.dc}. ${ok ? t.pass : t.fail + token}`);
-          else if (fell) log(`${mine} against ${r.b.total}. ${X.wrong} You're down to ${HEALTH[s.hero.health]}, and all your dice are tired.${token}`);
-          else log(`${mine} against ${r.b.total}. ${ok ? (n ? `${r.bold ? `${X.came} ` : ''}${n >= 3 ? w.great : w.good}` : 'A tie. It doesn\'t get through.') : w.miss + token}`);
+          if (r.bold) { A.bold = true; SND.fx('swell', 0.7); tell(X.bold.replace('{It}', It)); }
+          await cast(r);
+          const got = await spend(r, t ? 'It\'d work.' : r.margin < 1 ? 'You\'d get through.' : 'You\'d do one more.'), { n, ok, back: fell } = G.settle(s, r, got), sum = `${r.a.total + got} against ${t ? `DC ${t.dc}` : r.b.total}.${ok ? '' : ' You take a Determination Token.'}`;
+          const line = t ? (ok ? t.pass : t.fail) : fell ? X.wrong : ok ? (n ? `${r.bold ? `${X.came} ` : ''}${n >= 3 ? w.great : w.good}` : X.even) : w.miss;
+          const land = () => {
+            if (n) { SND.fx('hit'); if (n >= 3) SND.fx('thud'); pop('foe', `-${n}`, `n${Math.min(9, n)}${r.bold ? ' bold' : ''}`); } else if (t && ok) SND.fx('pass'); else SND.fx(fell ? 'fail' : 'bump');
+            if (t) { const g = ok ? t.effect : {}; if (!ok) pop('hero', X.pops.fail, 'miss'); if (g.dazed) pop('foe', X.pops.off, 'good'); if (g.shield || g.edge) pop('hero', X.pops[g.shield ? 'shield' : 'edge'], 'good', g.dazed ? 350 : 0); } else if (!n) pop('foe', X.pops[ok ? 'tie' : 'miss'], 'miss');
+            draw(); log(line, sum); if (!ok) flop();
+          };
+          sweep(); await A[t ? t.show || 'idea' : w.show || { hit: 'swing', throw: 'lob' }[w.id] || 'idea']({ n: ok ? n : -1, ok, big: n >= 3, stat: r.stat, land, what: def.throw.what, eaten: def.throw.eaten });
+          A.bold = false; if (fell) { A.heroHit(2); SND.fx('hurt'); pop('hero', X.pops.hurt.replace('{n}', fell), 'bad n2'); if (s.hero.health >= 4) A.fall(); }
           draw(); break;
         }
         if (G.over(s)) break;
         await read(); // its turn
-        const at = G.turn(s), p = G.plan(s); draw();
-        if (at.k === 'at') { cry('turn'); await defend(at, p.run && at.dice.length < 2 ? p.short : p.does); } else { still(); log(at.k === 'comes' ? def.moves : at.k === 'wide' ? p.wide : at.k === 'off' ? def.dazedLines[(s.turn + 1) % def.dazedLines.length] : def.trip.lines[s.turn % def.trip.lines.length]); if (at.k === 'wide') cry('turn'); }
-        if (!G.over(s)) { G.next(s); said = ''; } // it stays in the log while you choose
+        const p = G.plan(s), far = !G.near(s), at = G.turn(s), rush = p.run && far && at.k === 'at'; el.dataset.turn = 'foe'; still();
+        if (rush) show.hold(walk); else walk();
+        if (at.k === 'at') { draw(); if (!rush) await show.arrive(); const shove = p.run && at.dice.length < 2; await defend(at, shove ? p.short : p.does, shove ? 'peck' : p.show || p.id, p.name); await read(); } else {
+          intent.hidden = true; const line = at.k === 'comes' ? def.moves : at.k === 'wide' ? p.wide : at.k === 'off' ? def.dazedLines[(s.turn + 1) % def.dazedLines.length] : def.trip.lines[s.turn % def.trip.lines.length];
+          if (at.k === 'wide') { pop('foe', `${p.name}!`, 'call'); await A.strike(p.show || p.id, { n: -1, land() { pop('hero', X.pops.wide, 'safe'); log(line); } }); await read(0.25); } else { if (at.k === 'comes') cry('turn'); draw(); log(line); await (at.k === 'comes' ? show.arrive() : A.dither(at.k)); await read(at.k === 'comes' ? 0.12 : 0.25); }
+          draw();
+        }
+        if (!G.over(s)) { G.next(s); said = ''; }
       }
-      const out = G.over(s); await read();
-      if (out === 'lose' && S.flags[key] === undefined) S.flags[key] = HAND.limp(def, s); // the next time, and not after that
-      still(); hint(''); tell.textContent = out === 'win' ? `${def.name} ${def.plural ? 'have' : 'has'} had enough.` : 'You go down.'; how.textContent = '';
-      SND.fx(out === 'win' ? 'win' : 'lose'); if (out === 'win') tally('fights');
-      offer(act('Continue', '', () => done(out), { class: 'roll' }));
+      const over = G.over(s); intent.hidden = true; el.dataset.turn = ''; if (over === 'win') { await wait(200); cry('turn'); A.leave(); } await read();
+      if (over === 'lose' && S.flags[key] === undefined) S.flags[key] = HAND.limp(def, s); // the next time, and not after that
+      still(); them.hidden = over === 'win'; tell(over === 'win' ? `${def.short} ${def.plural ? 'have' : 'has'} had enough.` : 'You go down.');
+      SND.fx(over === 'win' ? 'win' : 'lose'); if (over === 'win') tally('fights');
+      offer(act('Continue', '', () => done(over), 'roll'));
     });
-    S.giggle = false; bat = null; mode = 'world'; refreshHud(); announce();
+    show.end(); S.giggle = false; bat = null; mode = 'world'; fit(); refreshHud(); announce();
     return result;
   }
 
@@ -1603,7 +1734,7 @@
   async function wearDown(spec) {
     const def = W.enemies[spec.enemy], f = window.QT_RULES.fight(def, heroNow());
     const die = S.dice[spec.stat];
-    f.pz = f.ez; bat = { f };
+    f.pz = f.ez; let done = 0; const show = onStage(def, f, () => done * f.end); bat = { f: show.f };
     mode = 'battle'; refreshHud(); announce(); soundScene();
     const cry = (k) => { if (def.fx && def.fx[k]) SND.fx(def.fx[k]); };
     cry('start');
@@ -1613,7 +1744,7 @@
       const draw = () => {
         count.textContent = `Roll Till You Sum. ${STAT[spec.stat]} d${die}, ${total} of ${spec.target}. Every explosion counts.`;
         bar.firstChild.style.width = Math.min(100, (total / spec.target) * 100) + '%';
-        f.shown = (total / spec.target) * f.end; refreshHud();
+        done = Math.min(1, total / spec.target); show.catchUp(); refreshHud();
       };
       const T = fightTable(f, draw);
       el.append(h('h2', { text: spec.label }), count, bar, T.logEl, T.foot);
@@ -1625,11 +1756,11 @@
         await T.pick([{ id: 'roll', label: `Roll d${die}` }]);
         const r = roll(die, S.health >= 3 && PROACTIVE[spec.stat] ? -1 : 0);
         total += r.total; round += 1;
-        await T.play([{ roll: { la: `Your ${STAT[spec.stat]}`, na: die, a: r }, say: `${r.total} more. ${Math.min(total, spec.target)} of ${spec.target}.` }]);
+        await T.play([{ roll: { la: `Your ${STAT[spec.stat]}`, na: die, a: r }, say: `${r.total} more. ${Math.min(total, spec.target)} of ${spec.target}.` }], async (e, land) => { await show.A.idea({ stat: spec.stat, ok: true, n: 0, land() { show.pop('foe', `+${r.total}`, 'good'); land(); } }); return true; });
         if (total >= spec.target) { out = 'win'; break; }
         await T.read(); cry('turn');
-        await T.play(f.enemyTurn());
-        if (S.health >= 4) out = 'lose';
+        await T.play(f.enemyTurn(), show.act());
+        if (S.health >= 4) { out = 'lose'; show.A.fall(); }
       }
       await T.read();
       T.log(out === 'win' ? 'That does it.' : 'You go down, still talking.');
@@ -1638,16 +1769,16 @@
       await T.pick([{ id: 'ok', label: 'Continue' }]);
       done(out);
     });
-    bat = null; mode = 'world'; refreshHud(); announce();
+    show.end(); bat = null; mode = 'world'; refreshHud(); announce();
     return result;
   }
 
   function drawBattle(t) {
     if (tagBox.firstChild || sayBox.firstChild) { tagBox.replaceChildren(); sayBox.replaceChildren(); } // nobody else is in this picture
     if (bat.many) return drawBout(t);
-    const f = bat.f, floor = VH - (panel.hidden ? 0 : panel.getBoundingClientRect().height / SC);
+    const f = bat.f, floor = f.low ? VH : VH - (panel.hidden ? 0 : panel.getBoundingClientRect().height / SC);
     if (f.ease) f.ease();
-    drawFight(ctx, f, t, { VW, VH, floor, hour: S.clock % 24, weather: weatherNow(), hero: myLook() });
+    drawFight(ctx, f, t, { VW, VH, floor, hour: S.clock % 24, weather: weatherNow(), hero: myLook() }); if (f.after) f.after();
   }
 
   // -------------------------------------------------------- the mixed one

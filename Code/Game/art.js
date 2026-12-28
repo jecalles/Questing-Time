@@ -1438,18 +1438,19 @@ window.QT_ART = (() => {
       for (let k = 0; k <= 1; k += 0.03) { const [x, y] = neckAt(pose, k), q = 6.6 - k * 2.2; blob(g, x, y, q, q, (i) => pick4(F, 3.4 - ((i - x) / q) * 1.1)); }
       const [hx, hy] = neckAt(pose, 1), X = Math.round(hx), Y = Math.round(hy) - 1;
       blob(g, X, Y, 7, 6, (x, y, k) => pick4(F, 3.6 - ((y - Y) / 6) * 0.9 - (k > 0.8 && x > X ? 0.8 : 0)));
-      const open = pose === 'lunge' ? 4 : 2;
+      const open = pose === 'honk' ? 7 : pose === 'lunge' ? 4 : 2;
       for (let k = 0; k < 11; k++) { const w = k < 8 ? 3 : 2; R(g, X - 5 - k, Y - 1 + (k > 6 ? 1 : 0), 1, w, O[2]); R(g, X - 5 - k, Y - 1 + (k > 6 ? 1 : 0), 1, 1, O[3]); }
       R(g, X - 8, Y - 1, 2, 1, O[0]); // a nostril, flared
       for (let k = 0; k < 9; k++) { const y = Y + 2 + Math.round((k / 9) * open); R(g, X - 5 - k, y, 1, open - Math.round((k / 9) * open) + 1, '#7c2348'); R(g, X - 5 - k, Y + 2 + open - (k > 6 ? 1 : 0), 1, 2, O[1]); }
       R(g, X - 11, Y + 1 + open, 5, 1, '#f58aa8'); // tongue
       for (let k = 0; k < 9; k += 2) { R(g, X - 6 - k, Y + 2, 1, 1, '#fffdf6'); if (open > 2) R(g, X - 7 - k, Y + 1 + open, 1, 1, '#fffdf6'); }
-      R(g, X - 4, Y - 3, 4, 4, '#ffd95e'); R(g, X - 4, Y - 2, 2, 2, '#3a2040'); R(g, X - 4, Y - 2, 1, 1, '#ffffff'); // one eye, and an opinion
+      if (pose === 'blink') { R(g, X - 4, Y - 3, 4, 4, F[2]); R(g, X - 4, Y - 1, 4, 1, F[0]); } else { R(g, X - 4, Y - 3, 4, 4, '#ffd95e'); R(g, X - 4, Y - 2, 2, 2, '#3a2040'); R(g, X - 4, Y - 2, 1, 1, '#ffffff'); } // one eye, and an opinion
       R(g, X - 5, Y - 4, 3, 1, F[0]); R(g, X - 3, Y - 5, 4, 1, F[0]); R(g, X - 2, Y - 4, 3, 1, F[1]);
       R(g, X + 2, Y - 7, 2, 2, F[3]); R(g, X + 4, Y - 6, 2, 1, F[2]); R(g, X, Y - 7, 1, 1, F[3]); // it has not slept
     };
     sprite('goose', 68, 62, (g) => goose(g, 'stand'), [42, 59, 22, 2.4]);
     sprite('gooselunge', 84, 62, (g) => { g.translate(12, 0); goose(g, 'lunge'); g.translate(-12, 0); }, [54, 59, 26, 2.4]);
+    for (const pose of ['honk', 'blink']) sprite('goose' + pose, 68, 62, (g) => goose(g, pose), [42, 59, 22, 2.4]); // only in a fight
     const sitting = cvs(68, 62); goose(sitting.getContext('2d', { willReadFrequently: true }), 'sit');
     const rick = (g, y0) => { // a loaf of hay, roped down
       for (let y = 0; y < 29; y++) { const w = Math.round(30 + Math.min(1, Math.sqrt(y / 13)) * 24), x = 34 - (w >> 1); for (let i = 0; i < w; i++) R(g, x + i, y0 + y, 1, 1, pick4(PAL.thatch, 3.5 - (i / w) * 1.2 - (y / 29) * 1.1 + (rnd2((x + i) >> 1, (y + i) >> 2) - 0.5) * 1.8)); }
@@ -4020,30 +4021,57 @@ window.QT_ART = (() => {
   }
 
   /** The backdrop and figures of a fight. v = { VW, VH, floor, hero }: `floor` is how much of the height is clear of the panel. */
+  const TINTED = new WeakMap();
+  /** The same picture in one flat colour, for the moment that something's hit. */
+  function flat(a, col) { let c = TINTED.get(a); if (!c) TINTED.set(a, c = {}); if (!c[col]) { const k = c[col] = cvs(a.width, a.height), g = k.getContext('2d'); g.drawImage(a, 0, 0); g.globalCompositeOperation = 'source-atop'; R(g, 0, 0, k.width, k.height, col); } return c[col]; }
+  const spare = cvs(120, 120);
+  /** You, or a copy of you, at twice the size, with your feet at x, y. */
+  function drawHero(ctx, look, frame, x, y, { dir = 1, turn = 0, sx = 1, sy = 1, flash = 0, alpha = 1 } = {}) {
+    const g = spare.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 120, 120); blitChar(g, look, dir, frame, 44, 64, 2);
+    if (flash) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = flash; R(g, 0, 0, 120, 120, '#ff5a5a'); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = alpha; ctx.translate(Math.round(x), Math.round(y)); if (turn) ctx.rotate(turn); ctx.scale(sx, sy); ctx.drawImage(spare, -60, -93); ctx.restore();
+  }
+  const AT_REST = { hero: { x: 0, y: 0, turn: 0, flash: 0, walk: 0, dir: 1, sx: 1, sy: 1, ghost: 0, alpha: 1 }, foe: { x: 0, y: 0, sx: 1, sy: 1, flash: 0, pose: '', flip: false, alpha: 1 }, shake: 0, dim: 0, red: 0, bold: 0, draw: [] };
+  /** A fight, over the panel. `f.act`, if there is one, is what's happening in it: action.js. */
   function drawFight(ctx, f, t, v) {
-    const { VW, VH } = v, T = still ? 0 : t, def = f.def, sc = def.scene, n = def.zones.length, zw = VW / n, share = Math.min(1, (f.shown || f.clicks) / f.end), near = f.near();
-    const ground = Math.min(Math.max(56, Math.round(v.floor * 0.84)), Math.max(44, Math.round(v.floor) - 4)), far = clamp(ground - 22, 30, 74);
-    const hour = v.hour == null ? sky.hour : v.hour, lamps = lampsAt(hour), out = sc.wall === 'fence';
+    const { VW, VH } = v, T = still ? 0 : t, def = f.def, sc = def.scene, n = def.zones.length, zw = VW / n, share = Math.min(1, (f.shown || f.clicks) / f.end), near = f.near(), by = f.by == null ? +near : f.by, way = f.act && !near && f.pz > f.ez + 0.4 ? -1 : 1; // `by` is how far they've got to being side by side, and `way` is which way you have to face to see it
+    const ground = f.low ? Math.round(f.low()) - 4 : Math.min(Math.max(56, Math.round(v.floor * 0.84)), Math.max(44, Math.round(v.floor) - 4)), far = clamp(ground - 22, 30, f.low ? VH : 74); // `low` is where their feet go, if the picture has the whole screen
+    const hour = v.hour == null ? sky.hour : v.hour, lamps = lampsAt(hour), out = sc.wall === 'fence', A = f.act ? f.act.frame() : AT_REST, { hero, foe } = A;
     const wx = out && v.weather || null; sky.kind = wx ? wx.kind : ''; sky.amount = wx ? wx.amount : 0;
-    ctx.drawImage(setting(def, VW, VH, far, lamps > 0.5 ? 1 : 0), 0, 0);
+    const back = setting(def, VW, VH, far, lamps > 0.5 ? 1 : 0); ctx.drawImage(back, 0, 0); ctx.save();
+    if (A.shake > 0.4) { ctx.translate(Math.round(Math.sin(t / 13) * A.shake), Math.round(Math.cos(t / 17) * A.shake * 0.6)); ctx.drawImage(back, 0, 0); }
     const ez = zw * f.ez + zw / 2, home = zw * def.zone + zw / 2, prop = sky.kind === 'snow' && sky.amount > 0.3 ? snowed(art[sc.prop]) : art[sc.prop];
     ctx.drawImage(prop, Math.round(Math.min(VW - prop.width * 0.8, home - prop.width / 2 + zw * 0.22)), ground - prop.height + (sc.sprite ? -4 : 6));
+    if (A.dim) { ctx.globalAlpha = A.dim; R(ctx, -9, -9, VW + 18, VH + 18, '#1a0f2a'); ctx.globalAlpha = 1; }
+    const spot = zw * f.pz + zw / 2 - by * zw * 0.3, px = sc.sprite ? spot - by * Math.max(0, spot - (VW - 13 - art[sc.sprite].width * 0.85)) : spot; // on a narrow screen you stand back a bit, so that it isn't half out of the picture
+    const at = f.act ? { VW, VH, ground, way, hero: { x: px, now: Math.max(14, px + hero.x * way), y: ground + 3, mid: ground - 15 + hero.y, top: ground - 45 + hero.y } } : null;
+    if (way < 0) { foe.x *= -1; foe.flip = !foe.flip; hero.x *= -1; hero.turn *= -1; hero.dir = hero.dir === 2 ? 1 : 2; } // everything happens the other way round
     if (sc.body) { // a crowd of them, the back row first
       const few = sc.count, bodies = Math.max(0, few ? Math.ceil(few * (1 - share)) : Math.round(14 * (1 - share))), row = [], big = few ? 2 : 1; // a few are drawn as large as you are
       for (let i = 0; i < bodies; i++) {
         if (few) { row.push([ez + (i - (few - 1) / 2) * Math.min(26, (zw * 0.8) / few) - 24, ground - 60 + (i % 2) * 9, i]); continue; }
         const k = hash('b' + i); row.push([ez - zw * 0.38 + (k % Math.round(zw * 0.62)), ground - 12 + ((k >> 8) % 24), i]); }
-      row.sort((a, b) => a[1] - b[1]);
-      for (const [bx, by, i] of row) { const k = vary[sc.body] && vary[sc.body][i % vary[sc.body].length], a = k ? k[!still && Math.sin(T / 300 + i * 1.3) > 0.2 ? 1 % k.length : 0] : art[sc.body]; ctx.drawImage(a, Math.round(bx), Math.round(by - Math.abs(Math.sin(T / 260 + i)) * (f.dazed ? 0 : 1.6)), a.width * big, a.height * big); }
+      row.sort((a, b) => a[1] - b[1]); ctx.globalAlpha = foe.alpha;
+      for (const [bx, by2, i] of row) { const k = vary[sc.body] && vary[sc.body][i % vary[sc.body].length], a0 = k ? k[!still && Math.sin(T / 300 + i * 1.3) > 0.2 ? 1 % k.length : 0] : art[sc.body], a = foe.flash ? flat(a0, '#ffffff') : a0; ctx.drawImage(a, Math.round(bx + foe.x), Math.round(by2 + foe.y - Math.abs(Math.sin(T / 260 + i)) * (f.dazed ? 0 : 1.6)), a.width * big, a.height * big); }
+      ctx.globalAlpha = 1; const w = Math.max(24, few ? 56 : zw * 0.7), h = few ? 56 : 30; if (at) at.foe = { x: ez, now: ez + foe.x, y: ground + 6, w, h, front: ez - w / 2, head: ez, top: ground - h, eye: ground - h * 0.6, mid: ground - h * 0.4 };
     }
-    const px = zw * f.pz + zw / 2 - (near ? zw * 0.3 : 0);
     if (sc.sprite) {
-      const a = near && !f.dazed && art[sc.sprite + 'lunge'] ? art[sc.sprite + 'lunge'] : art[sc.sprite], sway = f.dazed ? Math.sin(T / 200) * 4 : Math.sin(T / 420);
-      const x = Math.round(Math.max(near ? px + 13 : 0, Math.min(VW - a.width, ez - a.width / 2 + (near ? zw * 0.12 : 0))) + sway), y = ground - a.height + 8 + (near ? 0 : Math.round(Math.sin(T / 520)));
-      ctx.drawImage(a, x, y);
-      if (f.dazed) for (let i = 0; i < 4; i++) { const w = T / 320 + i * 1.571, sx = Math.round(x + 21 + Math.cos(w) * 13), sy = Math.round(y + 2 + Math.sin(w) * 4); R(ctx, sx - 1, sy, 3, 1, '#ffe58a'); R(ctx, sx, sy - 1, 1, 3, '#fffbe0'); }
+      const base = art[sc.sprite], close = near && !f.dazed && !(f.act && f.act.mood), pose = foe.pose || (close ? 'lunge' : ''), a = art[sc.sprite + pose] || base, sway = f.dazed ? Math.sin(T / 200) * 4 : Math.sin(T / 420);
+      const x0 = Math.max(by * (px + 13), Math.min(VW - base.width, ez - base.width / 2 + by * zw * 0.12)) + sway, y0 = ground - base.height + 8 + (near ? 0 : Math.round(Math.sin(T / 520)));
+      const cx = x0 + base.width / 2, cy = y0 + base.height - 3, lean = (a.width - base.width) * (sc.sprite === 'goose' ? 0.75 : 0.5); // a pose can be wider than the thing is, in front
+      if (foe.alpha > 0) {
+        const pic = foe.flash ? flat(a, '#ffffff') : a; ctx.save(); ctx.globalAlpha = foe.alpha; ctx.translate(Math.round(cx + foe.x), Math.round(cy + foe.y)); ctx.scale(foe.flip ? -foe.sx : foe.sx, foe.sy); ctx.drawImage(pic, Math.round(-base.width / 2 - lean), 3 - base.height); ctx.restore();
+        if (f.dazed) for (let i = 0; i < 4; i++) { const w = T / 320 + i * 1.571, sx = Math.round(x0 + foe.x + 21 + Math.cos(w) * 13), sy = Math.round(y0 + 2 + Math.sin(w) * 4); R(ctx, sx - 1, sy, 3, 1, '#ffe58a'); R(ctx, sx, sy - 1, 1, 3, '#fffbe0'); }
+      }
+      if (at) at.foe = { x: cx, now: cx + foe.x, y: cy + 3, w: base.width, h: base.height, front: x0 + base.width * (way < 0 ? 0.88 : sc.sprite === 'goose' ? 0.12 : 0.16), head: x0 + base.width * (sc.sprite === 'goose' ? (foe.flip ? 0.68 : 0.32) : 0.5), top: y0 + 3, eye: y0 + base.height * (sc.sprite === 'goose' ? 0.2 : 0.4), mid: y0 + base.height * 0.55 };
     }
-    blitChar(ctx, v.hero, 1, still || Math.floor(t / 400) % 2 ? 0 : 1, px - 16, ground - 26, 2);
+    if (at) f.act.at = at;
+    const step = still ? 0 : hero.walk ? [1, 0, 2, 0][Math.floor(t / 95) % 4] : Math.floor(t / 400) % 2 ? 0 : 1, hx = Math.max(14, px + hero.x), hy = ground + 3 + hero.y;
+    if (hero.ghost) for (const m of [-1, 1]) drawHero(ctx, v.hero, step, hx + m * (17 + Math.sin(T / 500) * 3) * hero.ghost, hy - 1, { ...hero, alpha: 0.42 * hero.ghost });
+    drawHero(ctx, v.hero, step, hx, hy, hero);
+    if (at) f.act.over(ctx, A);
+    ctx.restore(); ctx.globalAlpha = 1;
+    if (A.red) { ctx.globalAlpha = A.red; for (const [x, y, w, hh] of [[0, 0, VW, 5], [0, v.floor - 5, VW, 5], [0, 0, 5, v.floor], [VW - 5, 0, 5, v.floor]]) R(ctx, x, y, w, hh, '#ff3b4a'); ctx.globalAlpha = A.red * 0.35; R(ctx, 0, 0, VW, v.floor, '#ff3b4a'); ctx.globalAlpha = 1; }
     if (out) { // the same light as outdoors
       const light = lightAt(hour);
       if (light !== '#ffffff') { ctx.globalCompositeOperation = 'multiply'; R(ctx, 0, 0, VW, VH, light); if (lamps > 0) { ctx.globalAlpha = lamps; R(ctx, 0, 0, VW, far - 16, '#8f94d8'); ctx.globalAlpha = 1; } ctx.globalCompositeOperation = 'source-over'; }
@@ -4067,6 +4095,9 @@ window.QT_ART = (() => {
     wis: [{ o: '#5fc48c', O: '#38875f', w: '#fff6e6', k: '#24343a', y: '#ffc23a', l: '#a4ecc2' }, '.o........o.', '.oo......oo.', '.oooooooooo.', '.owwwoowwwo.', '.owkwoowkwo.', '.owwwyywwwo.', '.oooooooooo.', '.OolololooO.', '.OolololooO.', '.OOooooooOO.', '..OOOOOOOO..', '...y....y...'],
     cha: [{ p: '#ff7ab8', l: '#ffc2dc', P: '#c94a8c', w: '#fff6fb' }, '............', '..llllllll..', '.lpppppppPp.', '.lppppppppP.', '.lpwpwpwppP.', '.lpwpwpwppP.', '.lppppppppP.', '.PpppppppPP.', '..PPPppPPP..', '...PpP......', '...PP.......', '...P........'],
     ins: [{ y: '#ffe06a', l: '#fff8c4', Y: '#e8a02c' }, '.......yyy..', '......lyyY..', '.....lyyY...', '....lyyY....', '...lyyyyyy..', '..lyyyyyyY..', '.....lyyY...', '....lyyY....', '...lyyY.....', '...lyY......', '..lyY.......', '..yY........'],
+    // Something that only works once: a match, and the same match afterwards
+    match: [{ y: '#ffe06a', w: '#fffbe0', o: '#ff9a3c', r: '#e8542e', s: '#e8c890', S: '#b08654' }, '.......oo...', '......oyyo..', '......oywyo.', '.....oywwyo.', '.....oywyyr.', '......oyyr..', '.....sSrr...', '....sS......', '...sS.......', '..sS........', '.sS.........', '............'],
+    matchout: [{ k: '#4a3d58', K: '#6f5f80', g: '#a893b8', s: '#8a7698', S: '#6a5880' }, '.....g......', '......g.....', '.....g......', '......gkk...', '......kKk...', '......kkk...', '.....sSk....', '....sS......', '...sS.......', '..sS........', '.sS.........', '............'],
     token: [{ p: '#ff7ab8', P: '#c94a8c', l: '#ffc2dc', w: '#fff6fb' }, '.....ll.....', '...llppPP...', '.llppppppPP.', '.lpppwwpppP.', '.lpppwwpppP.', '.lpwwwwwwpP.', '.lppwwwwppP.', '.lppwwwwppP.', '.lpwwppwwpP.', '.PPppppppPP.', '...PPppPP...', '.....PP.....'],
     map: [{ p: '#f3dfae', d: '#cfa978', D: '#a87a58', r: '#ff5a5a', g: '#5fae6a', b: '#5aa9d6' }, '............', 'ppp......ppp', 'ppppddddpppp', 'ggppddddpprp', 'gppprdddprpr', 'pprpddrdpprp', 'prppddddrppp', 'ppppbdddpppp', 'pppbbbddpppp', 'pppDdbbbpppp', 'DDD.DDDD.DDD', '............'],
     sheet: [{ p: '#fbf0d6', d: '#c9ae92', k: '#7d5f86', r: '#ff7ab8' }, '.pppppppd...', '.pppppppdd..', '.prrrrppddd.', '.pppppppppp.', '.pkkpkkkkpp.', '.pppppppppp.', '.pkkpkkkppp.', '.pppppppppp.', '.pkkpkkkkpp.', '.pppppppppp.', '.dddddddddd.', '............'],
@@ -4074,13 +4105,13 @@ window.QT_ART = (() => {
     soundon: [{ s: '#fbf0d6', d: '#c9ae92', w: '#7fe0b0' }, '............', '....ss....w.', '...sss..w..w', '..ssss...w.w', 'dsssss.w.w.w', 'dsssss.w.w.w', 'dsssss.w.w.w', 'dsssss.w.w.w', '..dsss...w.w', '...dss..w..w', '....ds....w.', '............'],
     soundoff: [{ s: '#a893b8', d: '#7d6a92', w: '#ff7a7a' }, '............', '....ss......', '...sss......', '..ssss.w...w', 'dsssss.ww.ww', 'dsssss..www.', 'dsssss..www.', 'dsssss.ww.ww', '..dsss.w...w', '...dss......', '....ds......', '............'],
   };
-  // Dice, as you'd see them on a table: the more sides, the bigger. Corners are in circles of one, from the top, clockwise.
+  // Dice, all of a size. Corners are in circles of one, from the top, clockwise.
   const DIE = {
-    4: [9, [[0, -1], [0.95, 0.7], [-0.95, 0.7]], [[0, -1, 0, 0.2], [0.95, 0.7, 0, 0.2], [-0.95, 0.7, 0, 0.2]]],
-    6: [9, [[-0.82, -0.82], [0.82, -0.82], [0.82, 0.82], [-0.82, 0.82]], []],
-    8: [11, [[0, -1], [0.82, 0], [0, 1], [-0.82, 0]], [[-0.82, 0.25, 0.82, 0.25]]],
-    10: [11.5, [[0, -1], [0.95, -0.05], [0, 1], [-0.95, -0.05]], [[-0.95, -0.05, -0.4, 0.3], [-0.4, 0.3, 0.4, 0.3], [0.4, 0.3, 0.95, -0.05], [0, 1, 0, 0.45]]],
-    12: [12.5, [[0, -1], [0.62, -0.78], [0.98, -0.25], [0.98, 0.32], [0.6, 0.82], [0, 1], [-0.6, 0.82], [-0.98, 0.32], [-0.98, -0.25], [-0.62, -0.78]], [[0, -1, 0, -0.66], [0, -0.66, 0.62, -0.2], [0.62, -0.2, 0.38, 0.52], [0.38, 0.52, -0.38, 0.52], [-0.38, 0.52, -0.62, -0.2], [-0.62, -0.2, 0, -0.66], [0.62, -0.2, 0.98, -0.25], [0.38, 0.52, 0.6, 0.82], [-0.38, 0.52, -0.6, 0.82], [-0.62, -0.2, -0.98, -0.25]]],
+    4: [14, [[0, -0.98], [1, 0.84], [-1, 0.84]], [[0, -0.98, 0, 0.3], [1, 0.84, 0, 0.3], [-1, 0.84, 0, 0.3]]],
+    6: [14, [[-0.82, -0.82], [0.82, -0.82], [0.82, 0.82], [-0.82, 0.82]], []],
+    8: [14, [[0, -1], [0.92, 0], [0, 1], [-0.92, 0]], [[-0.92, 0, 0, 0.42], [0, 0.42, 0.92, 0]]],
+    10: [14, [[0, -1], [0.95, -0.05], [0, 1], [-0.95, -0.05]], [[-0.95, -0.05, -0.4, 0.3], [-0.4, 0.3, 0.4, 0.3], [0.4, 0.3, 0.95, -0.05], [0, 1, 0, 0.45]]],
+    12: [14, [[0, -1], [0.62, -0.78], [0.98, -0.25], [0.98, 0.32], [0.6, 0.82], [0, 1], [-0.6, 0.82], [-0.98, 0.32], [-0.98, -0.25], [-0.62, -0.78]], [[0, -1, 0, -0.66], [0, -0.66, 0.62, -0.2], [0.62, -0.2, 0.38, 0.52], [0.38, 0.52, -0.38, 0.52], [-0.38, 0.52, -0.62, -0.2], [-0.62, -0.2, 0, -0.66], [0.62, -0.2, 0.98, -0.25], [0.38, 0.52, 0.6, 0.82], [-0.38, 0.52, -0.6, 0.82], [-0.62, -0.2, -0.98, -0.25]]],
     20: [14, [[0, -1], [0.87, -0.5], [0.87, 0.5], [0, 1], [-0.87, 0.5], [-0.87, -0.5]], [[0, -0.62, 0.6, 0.42], [0.6, 0.42, -0.6, 0.42], [-0.6, 0.42, 0, -0.62], [0, -1, 0, -0.62], [0.87, -0.5, 0, -0.62], [-0.87, -0.5, 0, -0.62], [0.87, -0.5, 0.6, 0.42], [-0.87, -0.5, -0.6, 0.42], [0.87, 0.5, 0.6, 0.42], [-0.87, 0.5, -0.6, 0.42], [0, 1, 0.6, 0.42], [0, 1, -0.6, 0.42]]],
   };
   const DIEPAINT = { yours: ['#fff3cf', '#efdba6', '#cfb27a', '#5b3a2c'], tired: ['#6a5880', '#584870', '#4a3b60', '#33264a'], gear: ['#eef4fb', '#c3cfe0', '#94a3bd', '#3a4258'], foe: ['#ffb39a', '#e9795c', '#bd5140', '#4d1c22'] };
@@ -4265,5 +4296,5 @@ window.QT_ART = (() => {
   // The brushes, for landing.js, so that the hilltop is painted with the same hand.
   const kit = { settle, cvs, rgb, mix, tones, selout, foliage, glow, drift, lay, fall, lightAt, lampsAt, rnd2, PAL, SLATE, ASHLAR, BONE };
 
-  return { art, buildArt, propAt, portrait, blitChar, lookFor, BODY, bodyFor, heroLook, drawGround, buildings, drawOver, vignette, darkness, drawFight, icon, die, emblem, emote, codexFace, R, blob, hash, rngFrom, kit };
+  return { turnip, art, buildArt, propAt, portrait, blitChar, lookFor, BODY, bodyFor, heroLook, drawGround, buildings, drawOver, vignette, darkness, drawFight, icon, die, emblem, emote, codexFace, R, blob, hash, rngFrom, kit };
 })();

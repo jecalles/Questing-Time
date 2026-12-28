@@ -322,9 +322,9 @@ window.QT_HEART = (() => {
   // Nobody has to have either of them. The sea can be talked to, and the crab only wants its box.
   W.enemies.lastwave = {
     name: 'The last of the flood', short: 'The wave', kind: 'beast', music: 'bigfight', fx: { start: 'swell', turn: 'swell' }, dice: { pro: 10, con: 20, int: 4, wis: 6, cha: 8, ins: 12 },
-    yield: 3, dead: 5, zones: ['The stairs', 'The cellar', 'Behind the bar'], zone: 2, start: 0,
-    scene: { wall: 'heart', sky: 'brine', near: 'heartfloor', far: 'shallows', prop: 'caskrow', sprite: 'lastwave' },
-    states: ['High tide', 'Going down', 'Letting go of people', 'Going out'], throw: { label: 'Throw a tankard' },
+    yield: 3, solo: 2, dead: 5, zones: ['The stairs', 'The cellar', 'Behind the bar'], zone: 2, start: 0,
+    scene: { wall: 'heart', sky: 'brine', near: 'heartfloor', far: 'shallows', prop: 'caskrow', sprite: 'lastwave', bits: 'drop' },
+    states: ['High tide', 'Going down', 'Letting go of people', 'Going out'], throw: { label: 'Throw a tankard', what: 'tankard' },
     moves: 'The wave comes crashing over the bar at you, and so do the nine people in it.',
     dazedLines: ['A hand flops out of the side of the wave. It isn\'t waving. Then it\'s sucked back in.', 'The wave goes out. Then it remembers you, and comes back in.'],
     trip: { stat: 'wis', dc: 4, lines: ['The wave breaks on the wrong wall.', 'The wave sees its own reflection and charges straight into it.', 'It spends ages drowning a man who\'s already drowned.'] },
@@ -338,9 +338,9 @@ window.QT_HEART = (() => {
   };
   W.enemies.bigcrab = {
     name: 'A crab that kept eating', short: 'The crab', kind: 'beast', fx: { start: 'crabclack', turn: 'crabclack' }, dice: { pro: 12, con: 12, int: 4, wis: 8, cha: 6, ins: 10 },
-    yield: 3, dead: 5, zones: ['The step above', 'The landing', 'The chest'], zone: 2, start: 0,
-    scene: { wall: 'heart', sky: 'coral', near: 'stepstone', far: 'coralfloor', prop: 'coraltree', sprite: 'bigcrab', dress: 'coraltree' },
-    states: ['Hungry', 'Leaking something blue', 'Missing a leg', 'Leaving sideways'], throw: { label: 'Throw a shin bone' },
+    yield: 3, solo: 2, dead: 5, zones: ['The step above', 'The landing', 'The chest'], zone: 2, start: 0,
+    scene: { wall: 'heart', sky: 'coral', near: 'stepstone', far: 'coralfloor', prop: 'coraltree', sprite: 'bigcrab', dress: 'coraltree', bits: 'drop' },
+    states: ['Hungry', 'Leaking something blue', 'Missing a leg', 'Leaving sideways'], throw: { label: 'Throw a shin bone', what: 'bone' },
     moves: 'It hurtles sideways across the landing, shoots straight past you, and gets you on the way back.',
     dazedLines: ['The crab\'s stopped to eat something it\'s got in its claws. It might be a bit of you.', 'It clacks its claws at a skull on the landing, and waits. It clacks again, louder.'],
     trip: { stat: 'wis', dc: 4, lines: ['The crab runs the wrong sideways.', 'It snips off one of its own legs, and eats it.', 'It trips over somebody\'s ribcage.'] },

@@ -14,14 +14,16 @@ for (const f of ['rules.js', 'hand.js', 'world.js']) vm.runInContext(readFileSyn
 const { QT_HAND: HAND, QT_WORLD: W } = box.window, { STATS } = HAND, some = (a) => a[Math.floor(Math.random() * a.length)];
 let bad = 0, fights = 0; const seen = {}, told = new Set(), no = (...a) => { const k = a.join(' '); if (told.has(k)) return; told.add(k); bad++; console.error('  ' + k); }, saw = (k) => { seen[k] = (seen[k] || 0) + 1; };
 
-for (const k of STATS) if (!W.handful.why[k]) no('no words for adding', k);
-for (const k of ['tip', 'guard', 'block', 'rest', 'bet', 'breath', 'bold', 'came', 'wrong', 'clear', 'caught', 'close', 'back']) if (!W.handful[k]) no('no words for', k);
+for (const k of ['tip', 'guard', 'block', 'tried', 'reach', 'lend', 'once', 'bet', 'breath', 'bold', 'came', 'wrong', 'even', 'caught']) if (!W.handful[k]) no('no words for', k);
 for (const [id, def] of Object.entries(W.enemies)) {
   const H = def.hand; if (!H) continue;
   // the words
   for (const k of ['pro', 'int', 'cha']) if (!H.ways.some((w) => w.stat === k)) no(id, 'has no way at it with', k);
   for (const w of H.ways) for (const k of ['label', 'good', 'great', 'miss']) if (!w[k]) no(id, w.id, 'has no', k);
   for (const p of H.plans) { for (const k of ['name', 'tell', 'how', ...(p.lost ? [] : ['does', 'stat']), ...(p.here ? ['wide'] : []), ...(p.run ? ['short'] : [])]) if (!p[k]) no(id, p.id, 'has no', k); }
+  // they've got to fit: what's on a card is a few words, and what's at the top is one line that goes away again
+  for (const c of [...H.ways.map((w) => w.label), ...def.tricks.map((t) => t.card || t.label)]) if (c.length > 14) no(id, 'has too much on a card:', c);
+  for (const t of [...H.ways.flatMap((w) => [w.good, w.great, w.miss]), ...H.plans.flatMap((p) => [p.tell, p.does, p.short, p.wide])]) if (t && t.length > 90) no(id, 'takes too long to say', t);
   if (!H.limp) no(id, 'has no limp'); if (!H.plans.some((p) => p.usual)) no(id, 'has nothing it can do twice running');
   for (const when of ['near', 'far']) if (!H.plans.some((p) => !p.when || p.when === when)) no(id, 'has nothing to do when you are', when);
   const G = HAND.game(def);

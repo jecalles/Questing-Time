@@ -241,14 +241,16 @@ window.QT_WORLD = (() => {
 
   // A fight with a handful of dice (hand.js): the words that don't depend on who you're fighting. `why` is what a second die adds.
   const handful = {
-    why: { pro: 'You\'ll put your back into it.', con: 'You\'ll plant your feet.', int: 'You\'ll think it through first.', wis: 'You\'ll take your time.', cha: 'You\'ll make a big show of it.', ins: 'You\'ll go with your gut.' },
-    tip: 'Pick a card to see what you\'d roll. Then you can add another one to it.',
-    guard: 'You can put another card in the way as well.', block: 'You have to use this one.',
-    rest: 'All your dice come back, but it takes your turn.', bet: 'Against {d}. Triple, or lose Health and tire every die.',
+    tip: 'Pick a card, add another to it if you like, and roll.',
+    guard: 'You can put another card in the way as well.', block: 'In the way',
+    tried: 'You\'ve tried that already.', reach: 'You have to be right beside it for that.', lend: 'You can still add this card to another one.', once: 'You can only try it once.',
+    bet: 'Triple, or it hurts you', even: 'A tie. It doesn\'t get through.',
     breath: 'You stop, with your hands on your knees, and get your breath back. All of your dice are ready again.',
+    // What jumps up over somebody's head
+    pops: { miss: 'Miss!', tie: 'A tie', block: 'Blocked!', wide: 'Missed you!', hurt: '-{n} Health', fail: 'No good!', off: 'Distracted!', edge: 'Advantage!', shield: 'Advantage!' },
     bold: 'You tell everybody what you\'re about to do. {It} braces for it.',
     came: 'You said you\'d do it, and you\'ve only gone and done it.', wrong: 'You said you\'d do it, and everybody\'s just watched you not do it.',
-    clear: 'You get out of its way.', caught: 'It sees you go.', close: 'You get right up close.', back: 'You back off a zone.',
+    caught: 'It sees you go.',
   };
 
   // What you can fight. The dice are the vault's; `tricks` are the game's.
@@ -258,19 +260,20 @@ window.QT_WORLD = (() => {
   // written down. Effects: edge (advantage on your next attack), footing (the
   // swarm no longer hampers you), shield (advantage when it rolls at you, for
   // the rest of the fight), dazed (it loses that many turns), clicks (harm).
+  // `yield` is the harm it gives up at, and `solo` is the same when you're on your own: it's fewer, so that a fight's about five rounds.
   const enemies = {
     // Mechanics/Stat Blocks.md, Swarm: the worked example is a swarm of
     // toadstools, with these dice and this drop at three clicks.
     toadstools: {
       name: 'A swarm of toadstools', short: 'The swarm', kind: 'swarm', fx: { start: 'puff', turn: 'puff' },
       dice: { pro: 4, con: 10, int: 6, wis: 8, cha: 20, ins: 12 },
-      drop: { at: 3, dice: { pro: 4, con: 8, int: 4, wis: 6, cha: 12, ins: 10 },
+      drop: { at: 3, solo: 2, dice: { pro: 4, con: 8, int: 4, wis: 6, cha: 12, ins: 10 },
         text: 'Half of them are mush. The swarm\'s weaker now, and rolls smaller dice when it attacks.' },
-      dead: 5,
+      dead: 5, solo: 3,
       zones: ['By the bar', 'Round the hole'], zone: 1, start: 0,
-      scene: { wall: 'wallface', near: 'floor', far: 'floor_broken', prop: 'bigmush', body: 'toadstools' },
+      scene: { wall: 'wallface', near: 'floor', far: 'floor_broken', prop: 'bigmush', body: 'toadstools', bits: 'mush' },
       states: ['All over the boards', 'Thinning', 'Thinning', 'Half gone', 'Only a few left', 'Finished'],
-      throw: { label: 'Throw a tankard' },
+      throw: { label: 'Throw a tankard', what: 'tankard' },
       lit: 'You light your lantern, and every toadstool cringes away from it.',
       slow: true, moves: 'The toadstools creep towards you across the floorboards. It takes them their whole turn.',
       dazedLines: ['The toadstools rock on the spot, too dazed to attack.', 'The toadstools peer left, then right, then left again, and forget to attack you.'],
@@ -319,43 +322,43 @@ window.QT_WORLD = (() => {
     goose: {
       name: 'A giant goose', short: 'The goose', kind: 'beast', fx: { start: 'honk', turn: 'honk' },
       dice: { pro: 12, con: 20, int: 4, wis: 8, cha: 6, ins: 10 },
-      yield: 3, dead: 5,
+      yield: 3, solo: 2, dead: 5,
       zones: ['The gate', 'The yard', 'The hayrick'], zone: 2, start: 0,
-      scene: { sky: '#8fd0ee', wall: 'fence', near: 'grass', far: 'grass2', prop: 'rick', sprite: 'goose' },
+      scene: { sky: '#8fd0ee', wall: 'fence', near: 'grass', far: 'grass2', prop: 'rick', sprite: 'goose', bits: 'feather' },
       states: ['Unbothered', 'Annoyed', 'Having doubts', 'Leaving'],
-      throw: { label: 'Throw a turnip' },
+      throw: { label: 'Throw a turnip', what: 'turnip', eaten: true },
       moves: 'The goose thunders across the yard at you, a good deal faster than anything that size should be.',
       dazedLines: ['The goose is staring at something behind you. There\'s nothing behind you.', 'The goose has forgotten what it was doing.'],
       // Mechanics, Conditions: Tripping. The DC is the game's.
       trip: { stat: 'wis', dc: 4, lines: ['The goose takes the fence for its mortal enemy, and savages it.', 'The goose picks a fight with its own shadow, and loses.', 'The goose honks at the sky until it\'s sure the sky has given in.'] },
       tricks: [
-        { stat: 'int', dc: 5, label: 'Scatter squash', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+        { stat: 'int', dc: 5, show: 'scatter', label: 'Scatter squash', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
           pass: 'You scatter squash all round the yard. The goose gobbles up the lot, then does another lap in case it missed any.', fail: 'The goose wolfs down the squash in one go and comes to you for seconds.' },
-        { stat: 'con', dc: 6, label: 'Hang on until it gets tired', gain: 'Harms it.', effect: { clicks: 1 },
+        { stat: 'con', dc: 6, show: 'cling', label: 'Hang on until it tires', card: 'Hang on', gain: 'Harms it.', effect: { clicks: 1 },
           pass: 'You cling to its neck while it bucks and flaps all over the yard. It\'s puffing now, and sorry it ever started on you.', fail: 'The goose shakes you off.' },
-        { stat: 'wis', dc: 5, label: 'Work out what it can see', gain: 'For the rest of the fight, you have advantage whenever it attacks you.', effect: { shield: true },
+        { stat: 'wis', dc: 5, show: 'triple', label: 'Work out what it can see', card: 'Study it', gain: 'For the rest of the fight, you have advantage whenever it attacks you.', effect: { shield: true },
           pass: 'The goose sees three of you. You shuffle round behind one that isn\'t there.', fail: 'You look deep into the goose\'s eye to see what it\'s seeing, and decide you\'d rather not know.' },
-        { stat: 'cha', dc: 6, lie: true, label: 'Shout like a farmer', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+        { stat: 'cha', dc: 6, lie: true, show: 'shout', label: 'Shout like a farmer', card: 'Shout at it', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
           pass: 'You shout. Some part of the goose remembers being small, and being told off.', fail: 'You shout. The goose shouts back. It\'s better at it.' },
-        { stat: 'ins', dc: 6, label: 'Rush it when it blinks', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+        { stat: 'ins', dc: 6, show: 'dash', label: 'Rush it when it blinks', card: 'Rush it', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
           pass: 'It blinks one eye, then the other. You go on the second.', fail: 'You wait. It doesn\'t blink.' },
       ],
       // For hand.js, the fight that's being tried out. `fight` is how much it takes to see it off. `worth` is how many of those
       // a trick's `clicks` counts for, and `close` is the tricks that need you to be right beside it. It does one of `plans` each turn, and says so
       // first: `plus` is a second die, `run` needs room for a run-up, `here` can't reach out of its zone, and `lost` isn't about you at all.
       hand: {
-        fight: 10, worth: 2, close: ['con'],
+        fight: 5, worth: 2, close: ['con'],
         ways: [
-          { id: 'hit', stat: 'pro', at: 'near', label: 'Wallop it', good: 'You catch it a good one on the wing, and it looks round to see who did that.', great: 'You wallop it so hard that there are feathers coming down on the far side of the hedge.', miss: 'You wallop it. There\'s an awful lot of feather on a goose, and you don\'t get to the end of it.' },
+          { id: 'hit', stat: 'pro', at: 'near', label: 'Wallop it', good: 'You catch it on the wing, and it looks round to see who did that.', great: 'You wallop it. Feathers come down on the far side of the hedge.', miss: 'You wallop it, and don\'t get any further than the feathers.' },
           { id: 'throw', stat: 'pro', at: 'far', label: 'Throw a turnip', good: 'The turnip bonks it on the bill.', great: 'The turnip gets it square between the eyes, and it sits down with a thump.', miss: 'It catches the turnip and swallows it whole.' },
-          { id: 'baffle', stat: 'int', label: 'Confuse it', good: 'You point at something behind it. It has a good long look, and by the time it turns back it\'s forgotten what it was angry about.', great: 'You run round it one way, then the other. Its head follows you, both times, and now there\'s a knot in its neck.', miss: 'You explain, with a lot of pointing, that a hayrick isn\'t an egg. It bites at the pointing.' },
-          { id: 'insult', stat: 'cha', label: 'Insult it', good: 'You tell it that its egg\'s made of hay. It takes that very badly.', great: 'You tell it what you think of geese, all of it, from the feet up. Its head sinks lower and lower until its bill\'s on the grass.', miss: 'You call it a duck. It looks rather pleased.' },
+          { id: 'baffle', stat: 'int', show: 'point', label: 'Confuse it', good: 'You point at something behind it. It has a good long look.', great: 'You run round it, then back the other way. Now there\'s a knot in its neck.', miss: 'You explain that a hayrick isn\'t an egg. It doesn\'t agree.' },
+          { id: 'insult', stat: 'cha', show: 'insult', label: 'Insult it', good: 'You tell it that its egg\'s made of hay. It takes that very badly.', great: 'You tell it what you think of geese. Its head sinks until its bill\'s on the grass.', miss: 'You call it a duck. It looks rather pleased.' },
         ],
         plans: [
-          { id: 'peck', stat: 'pro', often: 4, usual: true, name: 'Peck', tell: 'The goose is staring at your kneecaps.', how: 'It\'ll come one zone closer, and peck you if it can reach.', does: 'The goose goes for your knees.' },
-          { id: 'charge', stat: 'pro', plus: 12, run: true, when: 'far', often: 5, name: 'Charge', tell: 'The goose lowers its head and scrapes at the grass with one foot.', how: 'It\'ll charge, wherever you are. If you\'re right up close, it won\'t have room to run.', does: 'The goose comes thundering across the yard, wings out, honking all the way.', short: 'The goose has no room to run, so it shoves.' },
+          { id: 'peck', stat: 'pro', plus: 8, often: 4, usual: true, name: 'Peck', tell: 'The goose is staring at your kneecaps.', how: 'It\'ll come one zone closer, and peck you if it can reach.', does: 'The goose goes for your knees.' },
+          { id: 'charge', stat: 'pro', plus: 12, run: true, when: 'far', often: 5, name: 'Charge', tell: 'The goose lowers its head and scrapes at the grass with one foot.', how: 'It\'ll charge, wherever you are. If you\'re right up close, it won\'t have room to run.', does: 'The goose comes thundering across the yard, honking all the way.', short: 'The goose has no room to run, so it shoves.' },
           { id: 'honk', stat: 'cha', plus: 12, here: true, when: 'near', often: 4, name: 'Honk', tell: 'The goose is taking a very, very deep breath.', how: 'It\'ll honk in your face, unless you\'re out of its zone by then. You can slip away for free.', does: 'The goose honks. Your hat would be in the next field, if you\'d brought one.', wide: 'The goose honks at the place where you were. A turnip rolls off the cart.' },
-          { id: 'dream', lost: true, often: 2, name: 'Not looking', tell: 'The goose has seen something terrible about the fence.', how: 'It won\'t attack you this turn, and it only resists with a d4.' },
+          { id: 'dream', show: 'lost', lost: true, often: 1, name: 'Not looking', tell: 'The goose has seen something terrible about the fence.', how: 'It won\'t attack you this turn, and it only resists with a d4.' },
         ],
         limp: 'The goose remembers you. It\'s still limping from last time.',
       },
@@ -366,13 +369,13 @@ window.QT_WORLD = (() => {
     clog: {
       name: 'The Clog', short: 'The taffy', kind: 'conjured', music: 'bigfight', fx: { start: 'clog', turn: 'clog' },
       dice: { pro: 8, con: 20, int: 4, wis: 6, cha: 10, ins: 12 },
-      yield: 3, dead: 5,
+      yield: 3, solo: 2, dead: 5,
       zones: ['The walkway', 'The wheel'], zone: 1, start: 0,
-      scene: { wall: 'sewerface', near: 'sewerfloor', far: 'sewerfloor', prop: 'sluicewheelstuck', sprite: 'clog' },
+      scene: { wall: 'sewerface', near: 'sewerfloor', far: 'sewerfloor', prop: 'sluicewheelstuck', sprite: 'clog', bits: 'goo' },
       rule: 'A great wodge of taffy has jammed the wheel. Every time you harm it, it stretches thinner, and gets easier to hurt.',
       cracks: 'The taffy stretches thinner, and a boot plops out of it.', slow: true,
       states: ['Set', 'Tacky', 'Stringy', 'Syrup'],
-      throw: { label: 'Throw a boot at it' },
+      throw: { label: 'Throw a boot at it', what: 'boot' },
       moves: 'The taffy tips towards you, so slowly that you could nod off watching it. Then you look down, and it\'s nearly at your toes.',
       dazedLines: ['The taffy has found a spoon inside itself, and is turning it over and over.', 'The taffy has got itself stuck to the tunnel wall, and wants the wall to let go.'],
       tricks: [
@@ -399,11 +402,11 @@ window.QT_WORLD = (() => {
       dice: { pro: 6, con: 8, int: 8, wis: 4, cha: 6, ins: 20 },
       yield: 3, dead: 5,
       zones: ['Your end', 'The middle', 'The circle'], zone: 2, start: 0,
-      scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'ember' },
+      scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'ember', bits: 'spark' },
       rule: 'If you don\'t harm the fire on your turn, it grows. If you do, it shrinks back.',
       grows: { up: 'Nobody\'s harmed the fire, so up it roars, bigger than before.', down: 'The fire gutters, and shrinks back.' },
       states: ['Crackling', 'Smoking', 'Low', 'Out'],
-      throw: { label: 'Throw a bucket of water' },
+      throw: { label: 'Throw a bucket of water', what: 'water' },
       moves: 'The fire scampers towards you over the flagstones, leaving a trail of little scorched footprints.',
       dazedLines: ['The fire has pounced on a splinter of wood and is too busy gnawing it to bother you.', 'The fire is trying to set light to a flagstone, and won\'t be told.'],
       tricks: [
@@ -424,13 +427,13 @@ window.QT_WORLD = (() => {
     puddle: {
       name: 'A water elemental, small', short: 'The water', kind: 'conjured', music: 'bigfight', fx: { start: 'splash', turn: 'splash' },
       dice: { pro: 6, con: 8, int: 8, wis: 4, cha: 6, ins: 20 },
-      yield: 3, dead: 5,
+      yield: 3, solo: 2, dead: 5,
       zones: ['Your end', 'The middle', 'The circle'], zone: 2, start: 0,
-      scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'puddle' },
+      scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'puddle', bits: 'drop' },
       rule: 'Anything you throw goes in one side and out the other. To hurt it, you\'ll have to get in close.',
       through: 'It sails clean through and clatters down behind. The water, quite unhurt, leans over for a look at it.',
       states: ['Standing up', 'Slopping', 'Leaning', 'A puddle'],
-      throw: { label: 'Throw something at it' },
+      throw: { label: 'Throw something at it', what: 'lump' },
       moves: 'It slops across the floor towards you.',
       dazedLines: ['It\'s found the drain in the floor, and can\'t stop peering down it.', 'It\'s caught sight of its own reflection, and stopped to admire it.'],
       tricks: [
@@ -451,13 +454,13 @@ window.QT_WORLD = (() => {
     pebble: {
       name: 'An earth elemental, small', short: 'The stone', kind: 'conjured', music: 'bigfight', fx: { start: 'rumble', turn: 'rumble' },
       dice: { pro: 8, con: 20, int: 8, wis: 4, cha: 6, ins: 12 },
-      yield: 3, dead: 5,
+      yield: 3, solo: 2, dead: 5,
       zones: ['Your end', 'The middle', 'The circle'], zone: 2, start: 0,
-      scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'pebble' },
+      scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'pebble', bits: 'stone' },
       rule: 'It\'s slow, and it\'s hard to hurt. But every time you do hurt it, it cracks, and then it\'s easier to hit.',
       cracks: 'Crack! Somewhere deep in the rock, something goes like a dropped dinner plate. It\'ll be easier to hit now.', slow: true,
       states: ['Solid', 'Chipped', 'In two pieces', 'Gravel'],
-      throw: { label: 'Throw a rock at it' },
+      throw: { label: 'Throw a rock at it', what: 'lump' },
       moves: 'It takes one step, and that\'s its whole turn. You feel the thud come up through your knees and into your teeth.',
       dazedLines: ['For the moment it\'s just a rock. You could have a picnic on it.', 'A bit\'s come off, and it\'s feeling around on the floor for it.'],
       tricks: [
@@ -478,13 +481,13 @@ window.QT_WORLD = (() => {
     draught: {
       name: 'An air elemental, small', short: 'The wind', kind: 'conjured', music: 'bigfight', fx: { start: 'gust', turn: 'gust' },
       dice: { pro: 6, con: 8, int: 8, wis: 4, cha: 6, ins: 20 },
-      yield: 3, dead: 5,
+      yield: 3, solo: 2, dead: 5,
       zones: ['Your end', 'The circle'], zone: 1, start: 0,
-      scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'draught' },
+      scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate', sprite: 'draught', bits: 'puff' },
       rule: 'Every time it attacks, it blows you right back to where you started.',
       blows: 'It bowls you all the way back to where you started. Your hat lands a moment later.',
       states: ['Blowing', 'Gusting', 'Only a draught', 'Shut'],
-      throw: { label: 'Throw a chair' },
+      throw: { label: 'Throw a chair', what: 'chair' },
       moves: 'Whoosh! It was over there, and now it\'s over here.',
       dazedLines: ['It\'s wandered off to rattle a shutter.', 'It\'s got hold of a sheet of paper, and it\'s reading both sides very, very fast.'],
       tricks: [

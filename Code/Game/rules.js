@@ -68,7 +68,7 @@ window.QT_RULES = (() => {
     //   through  thrown things go straight through it
     //   cracks   its Constitution steps down each time it is harmed
     //   blows    when it has had its turn at you, you are a zone away
-    const end = def.yield || def.dead;
+    const end = def.solo || def.yield || def.dead; // `solo` is for when there's only one of you: fewer, so that nobody's there all day
     f.end = end;
     f.near = () => f.pz === f.ez;
     f.over = () => (f.clicks >= end ? 'win' : hero.health >= 4 ? 'lose' : null);
@@ -79,7 +79,7 @@ window.QT_RULES = (() => {
       f.clicks += n; f.stung = true;
       if (def.grows && f.dice.pro > def.dice.pro) { f.dice.pro = def.dice.pro; if (f.clicks < end) out.push({ say: def.grows.down }); }
       if (def.cracks && f.dice.con > 4 && f.clicks < end) { f.dice.con = stepDown(f.dice.con); out.push({ say: `${def.cracks} Its Constitution is a d${f.dice.con} now.` }); }
-      if (def.drop && !f.dropped && f.clicks >= def.drop.at && f.clicks < end) { f.dropped = true; f.dice = { ...def.drop.dice }; out.push({ say: def.drop.text }); }
+      if (def.drop && !f.dropped && f.clicks >= (def.drop.solo || def.drop.at) && f.clicks < end) { f.dropped = true; f.dice = { ...def.drop.dice }; out.push({ say: def.drop.text }); }
     };
     /** Injury and the state of the ground, for a proactive roll. */
     const hinder = (stat) => (hero.health >= 3 && PROACTIVE[stat] ? -1 : 0);
