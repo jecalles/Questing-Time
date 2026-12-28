@@ -28,6 +28,7 @@ window.QT_WORLD = (() => {
       name: 'Munchkin', size: 's', illuminated: false,
       dice: { pro: 4, con: 10, int: 6, wis: 8, cha: 20, ins: 12 },
       blurb: 'Humanoid small people, and a human subspecies with a trace of Elf blood too thin to give them magic.',
+      order: ['pro', 'int', 'cha'], // John's page writes a Munchkin's dice out this way round, though his rule would put Charisma and Instinct in the middle. It's a question for him
       abilities: ['sweetblood'],
     },
     highelf: {
@@ -52,11 +53,40 @@ window.QT_WORLD = (() => {
       name: 'Dwarf', size: 'd', illuminated: true,
       dice: { pro: 12, con: 20, int: 8, wis: 10, cha: 6, ins: 4 },
       blurb: "The City's industrial folk: train-depot logistics, and what fine industry happens locally.",
+      blocks: { tinker: { pro: 8, con: 12, int: 20, wis: 10, cha: 6, ins: 4 } }, // John's own dice for a dwarf from the Guild's workshops (Mechanics/Stat Blocks.md#dwarves-artificer--variant)
       abilities: [],
     },
   };
 
   // Mechanics/Abilities.md. `wired` says whether this slice applies it.
+  // What you do. Your character is asked once, in the creator, and nobody has to have an answer.
+  // `top` is the stat whose pair gets your two biggest dice. `way` is how you do magic, if you arrive knowing. `kin` is who starts off a step
+  // friendlier, as they do for a shared race. The three with a `way` are John's (Mechanics/Stat Blocks.md#skews). The rest is made up: see DESIGN.md.
+  const callings = {
+    wizard: { name: 'Wizard', top: 'int', way: 'derived', kin: 'college', blurb: 'You learned it out of books. You like to know how a thing works before you do it, and there\'s always ink on your cuffs.' },
+    sorcerer: { name: 'Sorcerer', top: 'pro', way: 'innate', kin: 'college', blurb: 'Nobody taught you. You lost your temper once, when you were small, and the curtains caught fire.' },
+    druid: { name: 'Druid', top: 'cha', way: 'gifted', kin: 'homesteaders', blurb: 'You ask for things, politely, and somebody answers. You\'ve never found out who.' },
+    bruiser: { name: 'Bruiser', top: 'pro', kin: 'families', blurb: 'You carry things and you stand in doorways, and people think twice before they start anything.' },
+    tinker: { name: 'Tinker', top: 'int', kin: 'mechanics', blurb: 'You take things to pieces to see how they go. Most of them go again afterwards.' },
+    rogue: { name: 'Rogue', top: 'cha', kin: 'families', blurb: 'You can talk your way into most places, and you always know the way out.' },
+    none: { name: 'Nothing much, yet', blurb: 'You got on a train. You\'ll think of something.' },
+  };
+  const PAIRS = { pro: ['pro', 'con'], int: ['int', 'wis'], cha: ['cha', 'ins'] };
+  /**
+   * Your six dice: a race, and what you do (Mechanics/Stat Blocks.md#skews). The pair your calling uses gets the two biggest. Of the other two pairs, the one your
+   * race is better at gets the middle two. In each pair, the bigger die goes where your race has the bigger one.
+   */
+  function diceFor(race, calling) {
+    const dice = races[race].dice, top = (callings[calling] || {}).top; if (!top) return { ...dice };
+    if (races[race].blocks && races[race].blocks[calling]) return { ...races[race].blocks[calling] };
+    const sizes = Object.values(dice).sort((a, b) => b - a), worth = (k) => dice[PAIRS[k][0]] + dice[PAIRS[k][1]];
+    const order = races[race].order || ['pro', 'int', 'cha'].sort((a, b) => worth(b) - worth(a)), out = {};
+    [top, ...order.filter((k) => k !== top)].forEach((k, i) => { const [a, b] = PAIRS[k], big = dice[a] > dice[b] ? a : b; out[big] = sizes[i * 2]; out[big === a ? b : a] = sizes[i * 2 + 1]; });
+    return Object.fromEntries(Object.keys(dice).map((k) => [k, out[k]]));
+  }
+  /** What to call somebody: "Dwarf tinker", or only "Dwarf". */
+  const whatIs = (s) => races[s.race].name.replace(/ \(.*/, '') + (callings[s.calling] && s.calling !== 'none' ? ` ${callings[s.calling].name.toLowerCase()}` : '');
+
   const abilities = {
     sweetblood: { name: 'Sweet Blood', wired: true,
       text: "Sugar, nutmeg, and mad honey hit a Munchkin's body far harder than they hit anyone else's." },
@@ -5784,7 +5814,7 @@ window.QT_WORLD = (() => {
 
   // ------------------------------------------------------------ the Board
   const flyers = [
-    { id: 'spells', quest: 'spells', when: (S) => S.flags.bridged, mark: ['college', 'candywood'], learn: ['runes', 'redlady'], title: 'YOU TOO COULD DO MAGIC', from: 'All six schools of the College of Mages, jointly, after some squabbling',
+    { id: 'spells', quest: 'spells', begins: (S) => (S.flags.way ? 2 : 1), when: (S) => S.flags.bridged, mark: ['college', 'candywood'], learn: ['runes', 'redlady'], title: 'YOU TOO COULD DO MAGIC', from: 'All six schools of the College of Mages, jointly, after some squabbling',
       body: 'Each of our six schools will teach one small spell to anybody who already has a little magic. Haven\'t got any? There are three ways to come by it. You can understand it: see Penny, in Abjuration. You can overpower it: see Jeff, in the long hall. Or you can ask somebody to grant it. We\'re afraid we don\'t know who handles that, but people coming home from the candy forest keep mentioning a woman in red.',
       tag: 'New for the game', note: 'Canon: the three routes to magic, what each one rolls (Lore/Magic System.md), and the Red Lady. Invented for the game: the six small spells. Anybody can learn to cast, whatever kind of person they are.' },
     { id: 'bigrune', quest: 'bigrune', when: (S) => !!S.flags['rune:light'], mark: ['college'], learn: ['runes'], title: 'WANTED: SOMEBODY ELSE\'S HAND', from: 'Penny, the writing desk, Abjuration, the College',
@@ -6195,7 +6225,7 @@ window.QT_WORLD = (() => {
     goose2: { about: ['geese'], want: 'How do you wake a giant goose, gently?', found: (S) => [S.quests.goose2 >= 1 && 'It slept through the whole thing, under a heap of leaves.', S.quests.goose2 >= 2 && 'It\'s up. It ' + (S.flags.goose2End === 'friend' ? 'opened one eye, and decided that you were all right.' : 'wasn\'t pleased, and then it was.')] },
     washed: { about: ['sewers', 'admiral', 'halfway'], want: 'Where\'s Admiral?', found: (S) => [S.quests.washed >= 2 && 'Tuck\'s mum told him that Admiral went to live on a farm. He doesn\'t believe her.', S.quests.washed >= 3 && 'He\'s alive! He\'s asleep in a box of straw beside Halfway\'s stove, and nobody\'s to wake him before spring.'] },
     bouts: { about: ['elementals'], want: 'Can you beat one of each?', found: (S) => BOUTS.filter(([id]) => S.flags['bout:' + id]).map(([, name]) => `You've beaten ${name.replace(/^The /, 'the ')}`) },
-    spells: { about: ['elementals'], want: 'What sort of magic are you any good at?', found: (S) => [S.flags.way && { derived: 'You understand it.', innate: 'You overwhelm it.', gifted: 'You ask for it, and she says yes.' }[S.flags.way], ...Object.keys(magic.spells).filter((k) => S.flags['spell:' + k]).map((k) => `You know ${magic.spells[k].name}.`)],
+    spells: { about: ['elementals'], want: 'What sort of magic are you any good at?', found: (S) => [S.flags.way && { derived: 'You understand it.', innate: 'You overwhelm it.', gifted: S.calling === 'druid' && !S.flags['met:redlady'] ? 'You ask for it, and somebody says yes.' : 'You ask for it, and she says yes.' }[S.flags.way], ...Object.keys(magic.spells).filter((k) => S.flags['spell:' + k]).map((k) => `You know ${magic.spells[k].name}.`)],
       next: (S) => { const left = [['ward', 'Penny, in Abjuration'], ['fetch', 'Fillibus, in the Conjuration arena'], ['notice', 'Lartha, in Divination'], ['mend', 'Tim Aboul, in the Restoration clinic'], ['spark', 'Jeff, in the long hall'], ['turn', 'Muriel, in Transmutation']].filter(([k]) => !S.flags['spell:' + k]).map((k) => k[1]); return S.quests.spells === 2 && left.length ? `Each school will teach you one small spell. You've still to ask ${left.join('; ')}.` : ''; } },
     piano: { about: ['piano'], want: 'How do you carry a piano across the City?', found: (S) => [S.quests.piano >= 1 && 'With two people. Or with one, and Barrow.'] },
     bigrune: { about: ['greater'], want: 'What happens if you light up the whole quad?', found: (S) => [S.quests.bigrune >= 1 && 'It takes two people, each drawing half, and neither of you can see the other half.'] },
@@ -7750,7 +7780,7 @@ window.QT_WORLD = (() => {
       innate: { name: 'Overwhelming it', made: true, text: 'You feel something so strongly that it bursts out of you as magic. You roll Prowess.',
         miss: 'You let go too early, and it goes off somewhere behind you with a bang. There\'s a smell of singed hair.',
         how: { ward: 'You think NO, as hard as you\'ve ever thought anything, and the air in front of you does as it\'s told.', fetch: 'You want it so badly that the whole room seems to tip towards you.', notice: 'You let your mind go quiet and just look, and the things that matter seem to get louder.', mend: 'You feel so dreadfully sorry for it that it gets embarrassed and pulls itself together.', spark: 'You think back to the angriest you\'ve ever been, and your fingertips burst into flame.', turn: 'You stare at it until it isn\'t sure what it is any more.' } },
-      gifted: { name: 'Asking for it', made: true, text: 'You ask the Red Lady for help, and she decides whether you get it. You roll Charisma.',
+      gifted: { name: 'Asking for it', made: true, text: 'You ask the Red Lady for help, and she decides whether you get it. You roll Charisma.', unmet: 'You ask for help, and somebody decides whether you get it. You\'ve never found out who. You roll Charisma.',
         miss: 'You ask, and nobody answers. She hasn\'t said no. She\'s busy, or she\'s worrying about somebody.',
         how: { ward: 'You ask for shelter, and for a moment the brim of a wide red hat dips down between you and the world.', fetch: 'You say please. Something small and pale sprouts up through the floor, hands it to you and sinks back down.', notice: 'You ask what you\'ve missed, and a hand you can\'t see takes you by the chin and gently turns your head.', mend: 'You ask, very quietly, and fine white threads creep up out of nowhere and draw the two broken edges together.', spark: 'You ask if you could borrow a light, and one\'s pressed into your palm. You get the distinct feeling she\'ll want it back.', turn: 'You ask whether it would mind awfully being something else. Then you wait, while somebody you can\'t see asks it the same thing.' } },
     },
@@ -7818,8 +7848,8 @@ window.QT_WORLD = (() => {
     },
   };
   // Who teaches which, once you have a way of your own. Each of them has something to say about how you do it.
-  const lesson = (id, first, by, label) => ({ label: label || `Would you teach me your small spell? (${magic.spells[id].name})`, if: (S) => S.quests.spells === 2 && !S.flags[`spell:${id}`], leave: true, then: [
-    ...first, (S) => [].concat(by[S.flags.way]),
+  const lesson = (id, first, by, label) => ({ label: label || `Would you teach me your small spell? (${magic.spells[id].name})`, if: (S) => S.flags.way && (S.quests.spells || 2) === 2 && !S.flags[`spell:${id}`], leave: true, then: [
+    { do: (S, api) => { if (!S.quests.spells) api.setQuest('spells', 2); } }, ...first, // you may have arrived with a way of your own, and never seen the flyer (S) => [].concat(by[S.flags.way]),
     { do: (S, api) => { S.flags[`spell:${id}`] = true; api.learned(id); const n = Object.keys(magic.spells).filter((k) => S.flags[`spell:${k}`]).length; if (n === 6) { api.setQuest('spells', 3); api.token('You learned the last of the six small spells. You get a Determination Token.'); } } },
   ] });
   const WAYDICE = { derived: ['int', 'Intelligence', 'If you understand it'], innate: ['pro', 'Prowess', 'If you overwhelm it'], gifted: ['cha', 'Charisma', 'If you ask for it'] };
@@ -8189,15 +8219,181 @@ window.QT_WORLD = (() => {
     nib: [[(S) => S.flags.ropeEnd === 'lived', 'I\'ve got a new mug in. THE UKAVES: SOMEBODY LIVES HERE. I\'ve sold four. One was to HER. She says that she\'s putting toast in it.']],
     halfway: [[(S) => ended('print')(S) && S.flags.whoClimbs === 'up', 'I sent one of those maps home. And they\'ve written back! WE SAW THE NAME. IS THERE A STEP? I\'ve told them yes. I\'ve told them to mind it.']],
   };
-  let newsFrom = null; // `meet` leaves out its usual hello if there's been news
+  // ------------------------------------------------ what people make of you
+  // One line each about what you are, and one about what you do, said once. On the day they meet you it's after they've said who they are, and otherwise it's in place
+  // of their usual hello. The keys are races and callings, or both ("highelf wizard"). The first that fits and hasn't been said is the one they say, and they only say
+  // one each time you talk to them. A line can be `{ when, say }`, for one that stops being true. All made up.
+  const inNet = (S) => (S.quests.nets || 0) < 4;
+  const notices = {
+    // the square
+    student: { wizard: { say: 'Oh, you\'re a wizard! Have you been round the schools yet? They each give away one little spell, if you ask. That\'s six. It took me a week to work up to asking for the first one.', mark: ['college'] },
+      sorcerer: { say: 'You\'re a sorcerer? So you never had to learn it! You just, sort of, had it! I\'ve been learning it for two YEARS. ... The schools give away a spell each, by the way. Not that you need them. I mean, you might.', mark: ['college'] },
+      highelf: 'You\'re an elf as well! Did yours tell you to go to the College? Mine said, "Go on, darling, it\'ll be a nice change." They never said there\'d be EXAMS.' },
+    farmer: { druid: 'A druid! Would you have a word with my squash? They\'ve gone off the idea of the train. I can\'t explain it any better than that.',
+      human: 'You look like farm people. Are you farm people? Whose farm? No, I won\'t know it. Is it past the big hedge? ... It would be. Everything\'s past the big hedge.' },
+    dwarf: { tinker: 'You\'ve got tools on you. Here, then. What\'s that noise? That one. ... Loose pin. That\'s what I said. I\'ve been saying loose pin since Monday.',
+      dwarf: 'Which yard are you off, then? ... You\'re not off ANY yard? Well. I\'ll say nowt. Only stand up straight, there\'s folk about.' },
+    posy: { sorcerer: 'You can do it with your FINGERS? Do a lamp! Do that one! ... Oh, that\'s BRILLIANT! Don\'t show Bess, though. She likes the ladder.',
+      wizard: 'You\'re a wizard? So you could magic the bean bag to stay up for EVER? You\'re not allowed to. I\'m only saying. I\'d be able to tell.' },
+    bess: { none: 'And what is it you do, love? ... Well, there\'s no rush. I only picked up this ladder to move it out of somebody\'s way.',
+      tinker: 'If you\'re handy, love, have a look at the end lamp for me, the one by the river. It goes out whenever it rains. Posy says it\'s shy.',
+      drau: 'Is the light a bit much for you, love? You come by at dusk. I do that corner last, so there\'s always somewhere to stand.',
+      fey: 'You\'re one of the Fey, aren\'t you? My gran used to leave milk out for you lot, every night. It was next door\'s cat that had it. I never liked to tell her.' },
+    cornerkid: { 'munchkin bruiser': 'You\'re a Munchkin, and you\'re muscle, and you\'re not in a family? ... Are you LOST?',
+      bruiser: 'Are you muscle? Whose? ... You can\'t be NOBODY\'S. You want to get that sorted out.',
+      rogue: 'You\'ve got your hand on your purse. ... So\'ve I. ... All right. You\'re all right.',
+      none: 'What do you do, then? ... You must do SOMETHING. Everybody does something. ... Are you a spy?',
+      highelf: 'Are you a real elf? Say something stuck-up. Go on. ... You ARE real.',
+      munchkin: 'You\'re a Munchkin, so I don\'t have to tell you. You don\'t stand on that brick. That\'s Mikey\'s brick.' },
+    mapmaker: { wizard: 'You\'re a mage! Then you\'re one of us! Nobody told me we\'d got a new one. Have they given you a desk? You have to ASK for a desk. I had a windowsill until June.',
+      sorcerer: 'Oh! You\'re a sorcerer. We\'re very pleased to have you in the City. You wouldn\'t mind standing a little further from the map?',
+      drau: 'You\'re from the UKaves? Oh dear. We\'ve, um. We\'ve got those down as "a hole". I want you to know that it wasn\'t me who wrote it.' },
+    oldmunchkin: { munchkin: 'Hang on, you\'re one of ours. What did your gran call this river? ... There you are, you see. She knew. And I bet nobody ever wrote it down for her, either.' },
+    // the Drum, the General Store and Ellis's
+    robert: { bruiser: 'You don\'t want a job on the door, do you? I can\'t pay you, but I can feed you. You wouldn\'t have to do anything. You\'d only have to eat facing outwards.',
+      rogue: 'I know your sort. You\'ve already worked out where my back door is. It sticks. I only mention it so that you don\'t hurt yourself.',
+      none: 'And what do you do? ... Nothing at all? I\'d keep that to yourself in here. There\'s a heap of plates out the back, and I\'m not a proud man.',
+      highelf: 'An elf, in my house. I\'ll save you the trouble. No, there isn\'t a wine list. Yes, those are the chairs. And yes, it\'s always this loud.',
+      dwarf: 'A dwarf! Sit wherever you like. Not on that one. That one was mended by a dwarf, and he told me never to let another dwarf look at it.',
+      human: 'Good, somebody my own size. You can have a proper table. Half my chairs are cut down for Munchkins, and you\'d be eating off your knees.' },
+    florian: { rogue: 'A ROGUE! Oh, stand in the light. Yes. Yes! Have you got a tragic past? Could you get one by Thursday?' },
+    shopkeep: { rogue: 'Hello, hello! You move very quietly! I LIKE that in a customer! I\'ll just come round and stand over here, where I can really enjoy it!',
+      fey: 'A Fey! WELCOME! I\'ll just count the till. There! Now, what can I get you? I\'ll be counting it again when you go! Nothing personal!' },
+    minnow: { munchkin: 'You\'re a Munchkin, so you can see under the counter without lying down! I dropped a card there on Wednesday. Is it there? ... It ISN\'T? You have to look again, because it\'s got to be somewhere.' },
+    ellis: { tinker: 'Are those your own tools? Could I see the little one? Oh, that\'s lovely, that is. You\'ve ground it yourself. I won\'t ask to hold it. ... Could I hold it?',
+      munchkin: 'Oh! But you\'re a Munchkin. You needn\'t mind the beams at all. I say it to everybody now. I said it to my own mother.',
+      drau: 'Is it bright up here, for you? I could do you a pair with smoke in the glass. They sell some at the General Store, but those are only dark. I\'d make you a pair that\'s dark in the right places.' },
+    // the road, Hamlet and the last farm
+    hob: { druid: 'You\'re a druid? So you talk to hedges. And do they talk back? ... Only, if one of them\'s been saying something about me, I\'d want to know which one.',
+      human: 'You\'re just the right height for the middle of a hedge. There\'s not many are. I had an elf helping me once, and the tops came out all wavy.' },
+    farmhand: { fey: 'Are you one of them Fey? Only, something turned all our buckets over on Sunday night. It\'s all right if it was you. It was the best thing that\'s happened here since August.' },
+    elder: { wizard: 'You\'re a mage. We get letters from mages. We don\'t often get one who\'ll walk here and say it to our faces. Sit down.' },
+    mistfarmer: { munchkin: 'You\'re a Munchkin too! Are you from the Red Line? Is it true they\'ve got sweets growing in the WALLS? I\'ve got cousins there, and they never write.' },
+    child: { sorcerer: 'Is it true that you can set FIRE to things when you\'re angry and are you angry NOW and what if I took your hat?' },
+    barley: { wizard: 'Wizard, are you? Then point it away from the floor. I\'ve only the one.' },
+    lastfarmer: { wizard: 'You\'re a wizard? Can you do geese? No? What do they TEACH you?',
+      sorcerer: 'You\'re a sorcerer. Right. Have you got a temper? No, don\'t tell me, I\'ll only worry. Just keep on that side of the hay.' },
+    // the Red Line
+    bill: { bruiser: 'Now THAT is a pair of arms! You\'re wasted on parcels, love. You come back and see me when I\'ve got a whole cow.',
+      highelf: 'Look at the wrists on you! I\'ve had more meat on a skewer! What do elves eat, light? Sit down before you fall down, love. I\'m getting the big pan.' },
+    kathy: { sorcerer: 'You\'re a sorcerer? So you can light a candle by getting cross? Come and stand here, love. I\'ll tell you what they\'re charging me for wax.',
+      dwarf: 'You\'re a dwarf. Good. What do you think of the welding on this one? Be honest. ... All right. Not THAT honest.' },
+    blink: { rogue: 'I didn\'t see you come in. ... I see EVERYBODY come in. ... Go out and do it again.' },
+    minnie: { tinker: 'You mend things, don\'t you, dear? Then you\'ll know what a piano is. It\'s a great many bits of wood that would all like to leave. I find it helps to praise them.' },
+    barrow: { bruiser: 'You lift? ... With the knees. ... That\'s all there is to it, really. The rest\'s just furniture.' },
+    deuce: { rogue: 'You looked at the door first, then you looked at me, and then you looked at my hands. That\'s the right order. ... Who taught you?' },
+    mikey: { bruiser: 'You look like trouble. That\'s good. You stand next to me and look like it, and then nobody has to BE any.' },
+    pim: { fey: 'Are you a FEY? Can you turn people into things? Could you do Mikey? Only for a minute! Only into something SMALL!' },
+    feywell: { fey: 'Ah. One of us, walking about in the open. And in shoes. Sit where you like, my dear. Grampus will move.',
+      human: 'We knew a human, once. He had your elbows. He said that he would be back in the morning, and it has been morning a great many times.' },
+    surveyor: { munchkin: 'A Munchkin. Splendid. Back against the wall. Chin up. Don\'t talk. You\'re exactly a yard.' },
+    doorman: { bruiser: 'You\'re in the trade, I see. It\'s a nice stance. You\'re a little bit forward on your left foot. If you\'re looking for something steady, he\'ll want to know about it.',
+      rogue: 'You\'ll have noticed the side door. Everybody in your line of work notices the side door. We do ask them to use the front one. It\'s only a courtesy.',
+      munchkin: 'And welcome home, if you don\'t mind my saying it. I say it to every Munchkin who comes up these steps. The Don likes it said.' },
+    nonna: { bruiser: 'Now THIS one eats! Look at those arms! Ziggy, come and look at these arms! Sit, sit, I\'m getting the big spoon.',
+      none: 'So you\'ve no work to go to? Good. Then you\'re not late for anything. Sit down.',
+      munchkin: 'Hah, you\'re one of ours! Who\'s your grandmother? No, don\'t tell me, I can see it, it\'s in the chin. You\'ll have two bowls.',
+      human: 'And so TALL! What do they feed humans, up there? Hay? Sit. No, on the floor, child, or you\'ll have my lamp down.' },
+    munge: { sorcerer: 'You have to be careful when you\'re upset. ... I have to be careful too.',
+      bruiser: 'People cross the road when they see me. Do they do that to you? ... I say good morning from a long way off. So they\'ve got time to decide.' },
+    slomo: { bruiser: 'You do doors. ... I do doors. ... Do you get an ice cream, after? You should ask.' },
+    ziggy: { sorcerer: 'So you get mad, and stuff just catches FIRE? I get mad all the time! Nothing! Not once! Nobody ever told me that was a thing you could GET!',
+      fey: 'Hey. You\'re a Fey. So if I tell you my name, you get to keep it, right? That\'s what my ma says. ... I already said it! I said it when you walked IN!',
+      drau: 'You\'re from the caves? My friend! Sit! You want a tea? Do you get tea down there? You do? GOOD tea? ... Huh.' },
+    don: { munchkin: 'Look at you, you\'re one of ours! And you came to the front door, like company. Next time you come by the kitchen. Family comes in by the kitchen.',
+      drau: 'It\'s the caves, isn\'t it, my friend? You can\'t fool me. I know some people from the caves. Good people. They never once complained about the candles.' },
+    winnie: { fey: 'You\'re a FEY! Grandmother says you\'re not to come past the hall, because of the spoons. Come past the hall. Come and SEE the spoons.' },
+    mrsmillbank: { rogue: 'One\'s grandfather was in the same line of work as you, one thinks. He is the large portrait, over the stairs. He gave it up when he had enough.',
+      highelf: 'And an elf. How delightful. We had one to tea when one was a girl. He was still here when one was married.' },
+    // the depot and the Station
+    phineas: { 'dwarf tinker': 'A dwarf AND a tinker! Where have you BEEN? Nobody move! Nobody FRIGHTEN them!',
+      tinker: 'You\'re a TINKER? Don\'t touch ANYTHING! ... What would you do about that gear? ... Huh. All right. You can touch THAT.',
+      bruiser: 'LOOK at those shoulders! Do you want a job? It\'s lifting! It\'s ALL lifting! People tell you there\'s more to it, and there ISN\'T!',
+      dwarf: 'A DWARF! Why didn\'t you SAY so? You\'re not a delivery! You\'re a pair of HANDS!' },
+    dagny: { dwarf: 'You\'re a dwarf, so I wouldn\'t stand next to us for long. You\'ll nod off, and Phineas\'ll have you down as night shift. That\'s how he got Ottar.' },
+    tock: { tinker: 'You mend things? Would you listen to that clock for me? I think that it\'s a quarter of a second slow. I haven\'t been able to sleep.' },
+    rivet: { tinker: 'Show us your hands. ... Burn, burn, pinch, burn. All right. You can touch that one.',
+      dwarf: 'You\'ll not need telling, then. Good. Put your ear on that. Hear it? ... Aye, YOU can. All the others say "Hear what?"' },
+    bramblebeard: { dwarf: 'A dwarf, aboard my SHIP! You\'ve not come to take her back, have you? No? Then you\'re CREW! Have a butterscotch, and not a word to Phineas!' },
+    odda: { munchkin: 'And you\'re a Munchkin. Oh dear. There IS a half fare, only it\'s for children, and you\'re not, are you? And you\'d have to stand on a cabbage to see out.',
+      human: 'And you\'re a human! That\'s one of the easy ones. We do it by the crate, you see. You\'d be... let me look at you... two squash and a cabbage.',
+      dwarf: 'Did they send you over from the depot? They\'re not checking up on me, are they? I\'ve only ever lost the one onion.' },
+    punt: { dwarf: 'I observe that you are a dwarf. We do not discuss the depot. ... I trust that they are all keeping well.' },
+    mab: { human: 'You\'ve a country face, if ever I saw one. Here\'s one from me to you, then. When they say "How are you?" in this City, they don\'t stop for the answer.' },
+    wren: { tinker: 'You mend things! And do they PAY you for it? In advance? Before it\'s broken? ... No. No, me neither.' },
+    // the last stop west, the fourth stop north, the candy forest and Seaside
+    thrupp: { human: 'And you\'re a human, dear! Good. The last visitor they sent us was an elf, and he wanted to know where we kept the harp.' },
+    onley: { druid: 'You\'re a druid? Then you can ask those onions something, from me. Ask them what I ever did to THEM.' },
+    tam: { munchkin: 'Oh, lovely, somebody my own size! Grab that end. The last one who helped me held it up so high that I had to stand on a box!' },
+    tansy: { druid: 'You\'re a druid? Then you tell that one she\'s had her turn. I\'ve told her and told her. She might take it from you.',
+      fey: 'You\'re one of the Fey, aren\'t you? I can tell. That tree\'s leaning over to look at you, and she never leans for me. Don\'t you go giving them ideas.' },
+    hesper: { druid: { when: inNet, say: 'Druid, are you? Then get yourself down the end of the quay and ask it what it WANTS! All we\'ve tried is an oar!' } },
+    littledob: { druid: { when: inNet, say: 'You\'re a druid? So you can hear it TOO! What\'s it singing NOW? I think it\'s the one about the boat!' } },
+    ra: { drau: 'You\'re squinting! Is that me? Am I doing that? Oh, dude, I\'m so sorry! Come round this side! Get under the umbrella!' },
+    // the College
+    queuer: { highelf: 'You\'re an elf, so you\'ll understand. One doesn\'t just get ON a stone. How long did you give it, the last time? ... A week! Oh, very good.' },
+    jeff: { sorcerer: ['Bro. BRO. You\'re one! I can tell, you\'re WARM! Okay, be cool, be cool. Who knows? Does your mom know?', 'You want the spark? I\'ll show you the spark. All the schools have got a little one they give you. Mine\'s the best one.'],
+      wizard: 'Whoa, so you do it out of a BOOK? Like, you read it, and THEN it\'s on fire? That\'s so many steps, bro. Respect.' },
+    oldelf: { 'highelf wizard': 'You LEARNED it? From a book? ... Does your mother know?',
+      highelf: 'Which family are you? ... Ah. Your great-great-grandmother is in chapter eleven. She comes out of it rather well. I should not read chapter twelve, if I were you.',
+      human: 'You are a human. I had a great friend who was a human. I must introduce you. I only stopped to finish this page, and I believe that may have been some time ago.' },
+    jeremy: { druid: 'And you\'re a druid. You needn\'t ask the paper, either. It was a tree a long time ago. It\'s got over it.',
+      fey: 'You\'re Fey. You can look at them from there. The last one swapped all the endings round, and nobody noticed for a year.' },
+    martha: { wizard: 'And you\'re a wizard! I\'ve a box for new wizards somewhere. Two inkpots, one blotter, and a form to say that you\'ve had them. Where have they put you, darling? ... Nowhere? They always say nowhere.',
+      bruiser: 'And in your line of work, darling, are you likely to be maimed at all? Only, if I put you down as a "yes" now, the bandages can come out of last year\'s money.',
+      tinker: 'Oh, you\'re handy! Could you have a look at that drawer, darling? It\'s been stuck since the spring, and everything I need\'s in there. ... Oh! Oh, there\'s my other GLASSES!',
+      none: 'And what shall I put for "occupation"? ... I can\'t put "not yet", darling, there isn\'t a box for it. ... There. I\'ve drawn you one.' },
+    crisp: { fey: 'You\'re a Fey. So don\'t breathe on the hooks, either.' },
+    dot: { rogue: 'And I know about the ones you didn\'t sign for, dear. I\'m not cross about those either. But I do know.',
+      wizard: 'And a wizard, too! You\'ll be one of my regulars, then. They all tell me they\'ll bring it back on Friday. I never ask them which Friday.' },
+    hallow: { sorcerer: 'You\'re one of those that go off, aren\'t you? Then you sit by the door, you eat what you\'re given, and nobody\'s to say anything to upset you.',
+      dwarf: 'And you\'re a dwarf. Good. Then I shan\'t be taking half the tray home again.' },
+    penny: { wizard: ['Oh, you do it the book way! Oh, thank goodness. Everybody else says, "Just FEEL it, Penny." I don\'t feel anything! I feel TIRED!', 'All the schools give you one little spell, if you ask. I can do you ours. It\'s, I mean, it\'s only a small one. But it\'s a good one.'] },
+    dunnage: { sorcerer: 'And you\'re a sorcerer. Right you are. I\'ll fetch the other bucket.',
+      drau: 'You\'re a Drau, aren\'t you? Then you could see your way about, up there, lamps or no lamps. ... No, no. I couldn\'t ask you to. It\'s the damp.' },
+    tim: { druid: 'You\'re a druid? Good. I could use somebody who\'ll sit with a patient. My students all want to DO something to them.' },
+    brow: { sorcerer: 'You set fire to things on PURPOSE? Could you stand over there? A bit further? Sorry. It\'s just that I\'ve only got the hair left.' },
+    dartha: { none: 'And what do you do, sweetheart? Nothing yet? Oh, I LOVE that! Everybody who comes in here\'s already something, and you should see the state of them!',
+      human: 'And you\'re a human! You\'re all so FRESH! How old are you, sweetheart? ... NO! And you can already read, and everything!' },
+    alistair: { sorcerer: 'Ah, a sorcerer. Well. We do have courses, you know. People find them very helpful. I believe that people\'s landlords find them very helpful indeed.',
+      highelf: 'And how old are you, if you\'ll forgive my asking? ... Good heavens. And your parents let you come to the City on your own? Well. Do wear a scarf.' },
+    eustace: { tinker: 'And you take things APART? And then you put them BACK? BOTH? Muriel! MURIEL! This one does BOTH!' },
+    fillibus: { druid: 'Hmm, and a druid, darling? So you ASK for your magic. How lovely. I always ask mine nicely as well. They say no, and then they set fire to the curtains.',
+      bruiser: 'And so STURDY, darling! They do so prefer it when somebody gets up again.' },
+    jasper: { none: 'You have no occupation, I think. I had one. I should not hurry, if I were you.' },
+    gloop: { rogue: 'You\'re a grifter. I can always tell. It\'s the shoes, see. You could run in those shoes. ... Relax. I\'m not working today, and neither are you.',
+      none: 'No trade. No tools. No ink on your hands. So either you\'re nobody at all, or you\'re the best I ever met. ... I\'ll keep an open mind.' },
+    prudence: { rogue: 'And what is it that you do? ... "This and that." How interesting. I\'ll just move this bowl.',
+      highelf: 'Oh, and an ELF! On our street! Do come in. Don\'t look at the drain. We none of us look at the drain.' },
+    buckle: { druid: 'You\'re a druid? Then you\'ll feel it, I should think, standing here. All those cows. ... I don\'t notice it, myself.' },
+    // under the City
+    nib: { drau: 'You\'re from down THERE! A real one! Stand by the mugs! You don\'t have to say anything. If anybody asks, you love the mugs.',
+      highelf: 'You\'re an elf! And you lot live for ever, don\'t you? So you\'ve got to work out what a mug costs you by the YEAR. It\'s practically FREE!' },
+    hester: { drau: 'You\'re a Drau! You\'ve LIVED in caves! TELL him! Did they just HAPPEN? DID they?' },
+    halfway: { drau: 'Oh! You can see me, can\'t you? You\'re looking right at me. Everybody else talks to the stove.' },
+    // the meadow
+    redlady: { druid: ['Say something else, darling. Anything. ... It IS you! You\'ve been asking me for things since you were little! You never once said who you were, but you\'ve such lovely manners, and I thought, well, whoever that is, they can have it.', 'Have you been up to the College, love? Every school there gives away one little spell. Collect the lot. They won\'t have the faintest idea what to make of you.'] },
+  };
+  const isYou = (S, k) => k === S.race || k === S.calling || k === `${S.race} ${S.calling}`;
+  /** What somebody makes of you, as steps. It's marked as said. */
+  function remark(S, id) {
+    const all = notices[id] || {}, k = Object.keys(all).find((q) => isYou(S, q) && !S.flags[`saw:${id}:${q}`] && !(all[q].when && !all[q].when(S))); if (!k) return [];
+    for (const q of Object.keys(all)) if (q === k || (k.includes(' ') && k.split(' ').includes(q))) S.flags[`saw:${id}:${q}`] = true; // a line about both is instead of a line about either
+    const { when, ...line } = typeof all[k] === 'string' || Array.isArray(all[k]) ? { say: all[k] } : all[k];
+    return [].concat(line.say).map((say) => ({ ...line, say, made: true }));
+  }
+
+  let newsFrom = null, stranger = null; // `meet` leaves out its usual hello if there's been news. Somebody who has never met you says what they make of you before you can answer them
   const newsOf = (id) => (S) => {
-    const known = S.flags['seen:' + id] || S.flags['met:' + id]; S.flags['seen:' + id] = true; newsFrom = null;
-    const n = known ? news[id].findIndex(([when], k) => !S.flags[`news:${id}:${k}`] && when(S)) : -1;
-    if (n < 0) return [];
+    const known = S.flags['seen:' + id] || S.flags['met:' + id], list = news[id] || []; S.flags['seen:' + id] = true; newsFrom = null; stranger = known ? null : id; if (!known) return [];
+    const n = list.findIndex(([when], k) => !S.flags[`news:${id}:${k}`] && when(S));
+    if (n < 0) { const more = remark(S, id); if (more.length) newsFrom = id; return more; }
     S.flags[`news:${id}:${n}`] = true; newsFrom = id; const say = news[id][n][1];
     return [{ say: typeof say === 'function' ? say(S) : say, made: true }];
   };
-  for (const [id, list] of Object.entries(news)) for (const n of npcs.filter((k) => k.id === id)) if (list.length) n.talk = [newsOf(id), ...[].concat(n.talk)];
+  for (const id of new Set([...Object.keys(news), ...Object.keys(notices)])) for (const n of npcs.filter((k) => k.id === id)) n.talk = [newsOf(id), ...[].concat(n.talk)];
+  /** Whoever runs a conversation asks for this when it gets to the first thing you can answer. */
+  const beforeYouAnswer = (S, id) => { if (!id || stranger !== id) return []; stranger = null; return remark(S, id); };
 
   // What a place is called when you walk into it. Some of them get their names back.
   const titled = (S, id, m) => {
@@ -8208,5 +8404,5 @@ window.QT_WORLD = (() => {
     return m;
   };
 
-  return { titled, news, hail, story, clues, inscription, kit: { mk, meet, same, dept, asks }, asOf, vaultUrl, races, abilities, factions, items, enemies, handful, mixed, sides, group, helped, joins, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, cards, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
+  return { callings, diceFor, whatIs, notices, beforeYouAnswer, titled, news, hail, story, clues, inscription, kit: { mk, meet, same, dept, asks }, asOf, vaultUrl, races, abilities, factions, items, enemies, handful, mixed, sides, group, helped, joins, haul, greater, feast, start, legend, maps, places, blanks, topics, doors, npcs, uses, flyers, shops, cards, quests, leads, asides, magic, rumours, smalltalk, plans, emblems, nights, names, runes, mends };
 })();

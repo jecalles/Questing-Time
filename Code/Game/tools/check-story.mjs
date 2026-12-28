@@ -47,6 +47,7 @@ function game(name, { race = 'human', rolls = 15, ...from } = {}) {
       if (st.say !== undefined) { const t = typeof st.say === 'function' ? st.say(S) : st.say; if (!t || /undefined|\[object/.test(t)) no('says', t); said.push(t); continue; }
       if (st.check) { const c = st.check, r = { pass: rolls >= c.dc, total: rolls, dc: c.dc }; if (!c.label || (!c.hurt && c.planned === undefined)) no('has a check with a hole in it:', JSON.stringify(c)); await run(r.pass ? st.pass : st.fail, pick, depth + 1); continue; }
       if (st.look) { const n = S.flags['look:' + st.look.id] ??= st.look.tiers.filter((k) => k[0] <= rolls).length; said.push(...(n ? st.look.tiers.slice(0, n).map((k) => k[1]) : [st.look.none])); continue; }
+      if (st.menu) await run(W.beforeYouAnswer(S, whoNow), [], depth + 1);
       if (st.menu) for (let i = 0; ; i++) {
         const at = whoNow ? st.menu.findIndex((o) => o.then && o.then[0] && o.then[0].ask) : -1, all = at < 0 || !W.asides[whoNow] ? st.menu : [...st.menu.slice(0, at + 1), ...W.asides[whoNow], ...st.menu.slice(at + 1)];
         const open = all.filter((o) => !o.if || o.if(S, api)), k = pick.findIndex((w) => open.some((o) => o.label.startsWith(w)));

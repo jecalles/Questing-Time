@@ -142,21 +142,22 @@ whether they should go back.
 
 ## Who you are
 
-*Everything under "Callings" is proposed, 28 December. None of it is built.*
+*28 December: the first step of [the order to build it in](#the-order-to-build-it-in) is built, and Ash is trying it out. The rest
+of what's under "Callings" is proposed.*
 
-### What's there now
+### What was there before
 
-Three things say who you are.
+Three things said who you were.
 
-- **Your race** sets your dice, and four of the six races have an ability. It changes what
-  people say, or let you do, in only a handful of places.
+- **Your race** sets your dice, and four of the six races have an ability. It changed what
+  people said, or let you do, in only a handful of places.
 - **How you do magic** is something you choose in the story, from somebody who does it that
-  way: you understand it, you feel it, or you ask for it. More people notice this than
-  notice your race.
+  way: you understand it, you feel it, or you ask for it. More people noticed this than
+  noticed your race.
 - **What you've done.** People bring it up, and it's where most of the reactions are.
 
-There's no class, and nobody ever asks what you do. Two Dwarves who have done the same jobs
-are the same person in different hats.
+There was no class, and nobody ever asked what you did. Two Dwarves who had done the same jobs
+were the same person in different hats.
 
 ### What happens at the table
 
@@ -186,7 +187,7 @@ abilities. The recordings are private, so this only gives the session.
 
 And John has already written the dice. In [Skews](../../Mechanics/Stat%20Blocks.md#skews), **a
 block is race + skew**: your practice says which two stats get your biggest dice, and your
-race settles the rest. The game only does the race half.
+race settles the rest. The game only did the race half.
 
 ### Callings
 
@@ -200,7 +201,7 @@ After your name and your looks, the game asks one more question, on a page of it
 | **Druid** | Charisma, Instinct | Animals, and whatever grows | *Ask it to stop.* The more worn down it is, the better it listens. If it says yes, it's over, and you've won | Priests and gardeners take you for one of their own |
 | **Bruiser** | Prowess, Constitution | Lifting, climbing, holding on | *Stand there.* Once a fight, let a blow land. It does one level at most, and your dice stay fresh | The Five Families have work for you |
 | **Tinker** | Intelligence, Wisdom | Locks, knots, machines | *Do that again.* Once a fight, something you've already tried can be tried again | The Mechanics Guild wants to see your hands |
-| **Rogue** | Charisma, Instinct | Lying, and knowing when you're being lied to | *Slip away.* You can always leave a zone without being hit for it | The Merchants' Guild counts the spoons |
+| **Rogue** | Charisma, Instinct | Lying, and knowing when you're being lied to | *Slip away.* You can always leave a zone without being hit for it | The Five Families know your sort, and so do shopkeepers |
 | **Nothing much, yet** | As your race has them | | | People ask, and you can find out |
 
 The first three are John's three practices, with his dice. The other three have the same dice
@@ -225,11 +226,12 @@ table is made up.
   Bob's Moon, Lark's squirrels and Winkel's golem stay with their players.
 
 **If you start with nothing much,** you can take up a calling later, once, from somebody who
-does it. That's also how a game that's already going gets one, so nobody has to start again.
+does it. A game that was already going is asked the question once, when you carry on with it, so
+nobody has to start again.
 
 **Race needs the same care.** At the table, people react to it as well as to what you do, and
-here they mostly don't. Whoever writes the lines for callings should write the ones for race
-at the same time.
+here they mostly didn't. So the lines for both were written together: whoever is adding to one should
+add to the other.
 
 ### What was considered
 
@@ -242,19 +244,23 @@ at the same time.
 
 ### What could go wrong
 
-- **It could be too thin to notice.** That's what has happened to race. About ten people should have
-  something to say about each calling, and at least one of them in the first ten minutes.
+- **It could be too thin to notice.** That's what had happened to race. Now between ten and thirteen people
+  have something to say about each calling and each race, eight ask about it if you do nothing much, and somebody near
+  the square does in every case. Whether that's enough is for whoever plays it to say.
 - **It could turn into a wall.** The checks should play every job as somebody who does nothing much.
 - **The Sorcerer is the weak one.** Outside the Heart, the jobs have 37 checks. About 30 of them
   already belong to one of the other five, so most of the edge is only a matter of marking them. None of them is the
   Sorcerer's.
-- **The dice could upset the fights.** They don't, against the goose. In 24,000 fights for each set of
-  dice, somebody new to it won between 56% and 59% of the time, with John's skewed dice or without. The six
+- **The dice could upset the fights.** They don't, against the goose with the new rules. In 24,000 fights for each set of
+  dice, somebody new to it won between 56% and 59% of the time, with John's skewed dice or without. The old rules
+  are another matter, because they run on Prowess. There, a Bruiser or a Sorcerer who plays sensibly wins between 87% and 99% of the time,
+  depending on who they're fighting. Doing nothing much, it's between 59% and 92%, and for a Druid or a Rogue it's between 46% and 90%.
+  Race already made that much difference, and moving the other fights to the new rules is the cure. The six
   things to do in a fight haven't been tried at all.
 
 ### The order to build it in
 
-1. The question, the dice, and what people say, for all six callings and all six races.
+1. The question, the dice, and what people say, for all six callings and all six races. *Built, 28 December, and being tried out.*
 2. The edge, and about five jobs for each calling where it gives you another way through.
 3. The six things to do in a fight, on the goose first, along with magic and the bag.
 4. A job for each calling, and taking one up later.
@@ -348,5 +354,5 @@ the same place. Abilities have no button. They work by themselves, and you see i
 | Can a free spell do harm? [Reach by level](../../Lore/Magic%20System.md#reach-by-level) says that small spells don't. Electric Bolt is a cantrip, and it does | John |
 | What do High Elves, Humans and Dwarves get in a fight, if anything? Ancient Instinct tells you whose side somebody is on, and the other two have no racial ability | John |
 | Does the new fight replace the old one everywhere? | Ash and John |
-| Should there be [callings](#callings)? Is that the word, and are those the six? | Ash and John |
-| Which dice does a Munchkin caster have? The rule in [Skews](../../Mechanics/Stat%20Blocks.md#skews) gives a Munchkin's middle two dice to Charisma and Instinct, for a wizard or a sorcerer. The blocks written out [under the race](../../Mechanics/Stat%20Blocks.md#the-munchkin) put them last. The other five races' blocks follow the rule | John |
+| Are those the right six [callings](#callings), and is "And what do you do?" the right question? Ash has said yes to trying it | John |
+| Which dice does a Munchkin caster have? The rule in [Skews](../../Mechanics/Stat%20Blocks.md#skews) gives a Munchkin's middle two dice to Charisma and Instinct, for a wizard or a sorcerer. The blocks written out [under the race](../../Mechanics/Stat%20Blocks.md#the-munchkin) put them last. The other five races' blocks follow the rule. For now the game does what the written blocks say | John |

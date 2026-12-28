@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "hero": "a1b2c3d4e5f6g7h",
+ "name": "Seventh",
+ "race": "munchkin",
+ "body": {
+  "build": 0,
+  "face": 2,
+  "skin": 3,
+  "hair": 4,
+  "beard": 0,
+  "tint": 1,
+  "cloth": 3,
+  "worn": 0
+ },
+ "kit": 3,
+ "dice": {
+  "pro": 4,
+  "con": 10,
+  "int": 6,
+  "wis": 8,
+  "cha": 20,
+  "ins": 12
+ },
+ "health": 1,
+ "tokens": 1,
+ "copper": 845,
+ "items": {
+  "map": 1,
+  "stick": 1
+ },
+ "flags": {
+  "started": true,
+  "byTurnip": true,
+  "way": "innate",
+  "met:student": true,
+  "seen:student": true,
+  "met:jeff": true,
+  "seen:jeff": true,
+  "met:penny": true,
+  "seen:penny": true
+ },
+ "quests": {
+  "spells": 2,
+  "doors": 1
+ },
+ "align": {
+  "homesteaders": 1,
+  "families": 2,
+  "college": 2,
+  "merchants": 1,
+  "mechanics": 1
+ },
+ "map": "quad",
+ "x": 11,
+ "y": 31,
+ "dir": 0,
+ "ale": 0,
+ "lit": false,
+ "giggle": false,
+ "clock": 37,
+ "seed": 4242,
+ "marks": {
+  "city": "ink",
+  "college": "ink",
+  "board": "ink"
+ },
+ "walked": [],
+ "known": {
+  "trains": 1
+ },
+ "heard": {},
+ "been": {
+  "square": 1,
+  "quad": 1,
+  "hall": 1
+ },
+ "days": {},
+ "tally": {}
+}

@@ -163,6 +163,9 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
 .choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; justify-items: stretch; text-align: left; width: 100%; }
 .looks { display: grid; gap: 5px; }
 .creator .stats { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); }
+.callings { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); } .callings button { padding: 8px 4px; } .callings [data-c="none"] { grid-column: 1 / -1; }
+.sixdice { --die: 58px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 8px 4px 6px; background: #120d16; border-radius: 6px; } .slot { display: grid; gap: 4px; justify-items: center; align-content: start; min-width: 0; } .slot .sign { display: grid; justify-items: center; gap: 3px; font: 14px/1 var(--small); } .slot .sign .ico { margin: 0; } .slot .sign .name { position: static; width: auto; height: auto; clip-path: none; } .slot .dice b { font-size: 26px; } .slot .brief { display: none; }
+.mirror.still .face { width: 128px; height: 128px; }
 .pick { display: grid; grid-template-columns: 7em 34px minmax(0, 1fr) 34px; align-items: center; text-align: center; padding: 4px 6px; }
 .pick .what { text-align: left; font: 15px var(--small); }
 .pick .less, .pick .more-of { font-size: 22px; line-height: 1; color: var(--butter); }
@@ -458,7 +461,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
 /* a phone's keyboard comes up from below, so there you type at the top */
 @media (max-width: 620px), (pointer: coarse) { #chat { top: var(--top); bottom: auto; } }
 @media (max-width: 620px) {
-  .panel.creator { grid-template-columns: minmax(0, 1fr); }
+  .panel.creator { grid-template-columns: minmax(0, 1fr); } .sixdice { --die: 50px; padding: 8px 2px 6px; gap: 2px; } .slot .sign .name { display: none; } .slot .brief { display: block; font: 14px/1 var(--small); } .mirror.still .face { width: 96px; height: 96px; }
   .mirror { grid-template-columns: auto auto; align-items: center; justify-content: center; }
   .mirror .figure { width: 96px; height: 120px; grid-row: span 2; }
   .mirror .bust .face { width: 64px; height: 64px; }

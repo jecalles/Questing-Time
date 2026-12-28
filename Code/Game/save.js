@@ -18,12 +18,21 @@ window.QT_SAVE = (() => {
     const align = {};
     for (const [id, f] of Object.entries(W.factions)) align[id] = 1 + (f.kin.includes(race) ? 1 : 0);
     return {
-      v: 1, hero: newHero(), name, race, body, kit: body.cloth % 6 || 0, dice: { ...W.races[race].dice }, health: 0, tokens: 0,
+      v: 1, hero: newHero(), name, race, calling: 'none', body, kit: body.cloth % 6 || 0, dice: { ...W.races[race].dice }, health: 0, tokens: 0,
       copper: W.start.copper, items: { ...W.start.items }, flags: {}, quests: {}, align,
       map: W.start.map, x: W.start.x, y: W.start.y, dir: W.start.dir, ale: 0, lit: false, giggle: false,
       clock: 8, seed: some(1e9), marks: {}, walked: [], known: {}, heard: {}, been: {}, days: {}, tally: {},
     };
   }
+  /** You've said what you do. It moves your dice and it may bring some magic with it, and you're only asked once. Any calling with a way of doing magic that isn't yours is no good to you: see `open`. */
+  function called(W, s, calling) {
+    const c = W.callings[calling], f = c.kin; s.calling = calling; s.dice = W.diceFor(s.race, calling);
+    if (f) s.align[f] = Math.min(4, s.align[f] + 1);
+    if (c.way && !s.flags.way) { s.flags.way = c.way; if (s.quests.spells === 1) s.quests.spells = 2; }
+    return s;
+  }
+  /** What you could say you do. If you've already chosen how you do magic, that rules out the callings that do it another way. */
+  const open = (W, s) => Object.keys(W.callings).filter((k) => !W.callings[k].way || !s.flags.way || W.callings[k].way === s.flags.way);
   /** Bring a save of any age up to now. `bodyFor(race, kit)` is the look it always had. Null if it is not a save. */
   function fill(W, s, bodyFor) {
     if (!s || s.v !== 1 || !W.races[s.race]) return null;
@@ -45,6 +54,8 @@ window.QT_SAVE = (() => {
     // from before anybody counted how long you play (seconds, for each real day), or how often you do some things
     if (!s.hero) s.hero = newHero();
     if (!s.days) s.days = {};
+    // from before anybody asked what you do. Empty means that you haven't been asked yet, and engine.js asks
+    if (typeof s.calling !== 'string' || (s.calling && !W.callings[s.calling])) s.calling = '';
     if (!s.tally) s.tally = {};
     const east = ['lastfarm', 'lake', 'camp'], north = ['hamlet', 'squirreltree', 'weststop', 'northstop'];
     s.walked = [...new Set(s.walked.map((k) => { const [a, b] = k.split('-'), far = [a, b].find((q) => east.includes(q)); return far && [a, b].some((q) => north.includes(q)) ? ['city', far].sort().join('-') : k; }))];
@@ -74,5 +85,5 @@ window.QT_SAVE = (() => {
     const m = Math.floor((Date.now() - last) / 60000);
     return `Saved ${!last || m < 1 ? 'just now' : m === 1 ? 'a minute ago' : `${m} minutes ago`}, in this browser.`;
   }
-  return { KEY, fresh, fill, read, write, keeps, said };
+  return { KEY, fresh, called, open, fill, read, write, keeps, said };
 })();

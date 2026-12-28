@@ -1296,6 +1296,7 @@
         continue;
       }
       if (st.menu) {
+        if (npc) await run(W.beforeYouAnswer(S, npc.id), npc);
         for (;;) {
           const pick = await choose(withMending(st.menu, npc).filter((o) => !o.if || o.if(S, api)));
           await run(pick.then, npc);
@@ -2295,7 +2296,7 @@
   const pinned = (f, ...more) => h('article', { class: 'flyer' + (f.id === 'pin' ? ' blank' : '') },
     h('h3', { text: f.title }), h('p', { class: 'body', text: f.body }), h('p', { class: 'from', text: f.from }),
     h('p', { class: 'tag', text: f.tag }), h('p', { class: 'note', text: f.note }), ...more);
-  function takeFlyer(f) { quiet = true; try { api.setQuest(f.quest, 1); pencil(f.mark); learn(f.learn); } finally { quiet = false; } save(); }
+  function takeFlyer(f) { quiet = true; try { api.setQuest(f.quest, f.begins ? f.begins(S) : 1); pencil(f.mark); learn(f.learn); } finally { quiet = false; } save(); }
   /** One flyer, that has come off the Board and found you. */
   async function found(quest) {
     SND.fx('paper'); const f = W.flyers.find((k) => k.quest === quest), had = { ...S.marks }, knew = { ...S.known }; if (!f || S.quests[quest]) return;
@@ -2441,7 +2442,7 @@
         body.replaceChildren(...({ sheet, bag, jobs, codex, sound, help, magic }[tab])().filter(Boolean)); // an empty place would be written out as "null"
       };
       const sheet = () => [
-        h('div', { class: 'who' }, headshot(S), h('div', {}, h('h2', { text: S.name }), h('p', { class: 'kicker', text: `${race().name}. ${race().blurb}` }))),
+        h('div', { class: 'who' }, headshot(S), h('div', {}, h('h2', { text: S.name }), h('p', { class: 'kicker', text: `${W.whatIs(S)}. ${(S.calling && S.calling !== 'none' ? W.callings[S.calling] : race()).blurb}` }))),
         h('div', { class: 'stats' }, STATS.map((s) => h('div', { class: 'stat' }, sign(s), h('b', { text: 'd' + S.dice[s] })))),
         h('p', { text: `Health: ${HEALTH[S.health]}. Determination Tokens: ${S.tokens}. Purse: ${coin(S.copper)}.` }),
         h('h3', { text: 'Abilities' }),
@@ -2474,10 +2475,10 @@
       };
       const magic = () => {
         const words = W.magic.ways[S.flags.way], left = slotsLeft(), all = Object.keys(W.magic.spells), missing = all.length - spellIds().length;
-        return [h('h2', { text: 'Magic' }), h('p', {}, h('strong', { text: words.name + '. ' }), words.text),
+        return [h('h2', { text: 'Magic' }), h('p', {}, h('strong', { text: words.name + '. ' }), words.unmet && S.calling === 'druid' && !S.flags['met:redlady'] ? words.unmet : words.text),
           h('p', { class: 'kicker', text: `Slots: ${'●'.repeat(left)}${'○'.repeat(MAGIC.SLOTS - left)}. ${nightMoon() ? moonNow().text + '.' : 'By day, the moon makes no difference.'}` }),
           ...spellIds().map((id) => { const sp = W.magic.spells[id]; return h('div', { class: 'row' }, h('div', {}, h('strong', { text: sp.name }), h('p', { text: sp.text }), h('p', { class: 'small', text: whyDC(id) })), h('button', { type: 'button', text: 'Cast it', 'aria-label': `Cast ${sp.name}`, onclick: () => { spell = `cast:${id}`; closer(); } })); }),
-          h('p', { text: missing ? `There ${missing === 1 ? 'is one more small spell' : `are ${missing} more small spells`} to learn. Ask in each of the College's six schools.` : 'You know all six of the small spells.' }),
+          h('p', { text: missing ? `There ${missing === 1 ? 'is one more small spell' : `are ${missing === 6 ? 'six' : `${missing} more`} small spells`} to learn. Ask in each of the College's six schools.` : 'You know all six of the small spells.' }),
           h('p', { class: 'small', text: 'You cast a spell at whoever or whatever you\'re facing. If you aren\'t facing anything, you cast it on yourself. A small spell costs nothing. A clause makes it stronger, and uses up a slot.' })];
       };
       const sound = () => {
@@ -2595,10 +2596,34 @@
   /** How many there are to choose from, and what one of them is called. */
   const choices = (k, r) => (typeof BODY[k] === 'number' ? BODY[k] : (Array.isArray(BODY[k]) ? BODY[k] : BODY[k][r] || []).length);
   /** The screen where you say who you are. `back` is what to do instead. */
-  function creator(el, done, back) {
+  /**
+   * "And what do you do?" Your dice change places as you try the answers. It's the last page of making somebody, and it's also put to
+   * anybody whose game is from before there was a question. `who` is enough of a save to draw, and `done` is given the answer.
+   */
+  function askCalling(el, who, go, done, back) {
+    const early = !who.map, slots = {}, faces = {}, order = STATS.map((s) => W.races[who.race].dice[s]); let chosen = 'none';
+    for (const n of order) faces[n] = dieFace(n, 'yours').el;
+    const dice = h('div', { class: 'sixdice', role: 'img' }, STATS.map((s) => (slots[s] = h('div', { class: 'slot' }, sign(s), h('span', { class: 'brief', text: STAT[s].slice(0, 3) }))))), info = h('div', { class: 'raceinfo' });
+    const list = h('div', { class: 'races callings' }, KEEP.open(W, who).map((id) => h('button', { type: 'button', 'data-c': id, text: W.callings[id].name, onclick: () => { if (chosen !== id) { chosen = id; SND.fx('rattle'); draw(); } } }))), told = h('p', { class: 'small', text: 'Whatever you say, you can still do every job, and learn magic.' });
+    const draw = () => {
+      const c = W.callings[chosen], now = W.diceFor(who.race, chosen), was = {}; for (const n of order) if (faces[n].isConnected) was[n] = faces[n].getBoundingClientRect();
+      for (const s of STATS) slots[s].append(faces[now[s]]);
+      dice.setAttribute('aria-label', STATS.map((s) => `${STAT[s]} d${now[s]}`).join(', '));
+      if (!reduced) for (const n of order) { const a = was[n], b = faces[n].getBoundingClientRect(); if (a && Math.abs(a.left - b.left) + Math.abs(a.top - b.top) > 1) { const x = a.left - b.left, y = a.top - b.top; faces[n].animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${x / 2}px, ${y / 2 - 16}px) rotate(${x > 0 ? -14 : 14}deg)`, offset: 0.5 }, { transform: 'none' }], { duration: 430, easing: 'ease-in-out' }); } }
+      for (const b of list.children) b.setAttribute('aria-pressed', b.dataset.c === chosen);
+      info.replaceChildren(h('p', { text: c.blurb }), h('p', { class: 'small', text: [c.way && !who.flags.way && `You can already do magic, by ${{ derived: 'understanding', innate: 'overwhelming', gifted: 'asking for' }[c.way]} it. You don't know any spells yet, but the College gives them away.`,
+        c.kin && `${W.factions[c.kin].name} ${early ? 'start off' : 'will be'} a step friendlier to you.`, !c.top && 'Your dice stay where they are.'].filter(Boolean).join(' ') }));
+    };
+    el.classList.remove('front'); el.classList.add('creator');
+    el.replaceChildren(h('h2', { text: 'And what do you do?' }), h('div', { class: 'mirror still' }, headshot(who)),
+      h('div', { class: 'choices' }, early ? null : h('p', { class: 'small', text: `Nobody had thought to ask ${who.name}. You're only asked once, and what you say moves your dice.` }), list, dice, info, told),
+      h('div', { class: 'acts' }, h('button', { type: 'button', text: go, onclick: () => done(chosen) }), h('button', { type: 'button', class: 'quiet', text: 'Back', onclick: back })));
+    closer = back; pager = null; el.scrollTop = 0; draw(); list.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+  }
+  function creator(el, done, back, draft = {}) {
     const roll = (n) => Math.floor(Math.random() * n), bare = { beard: 0.6, worn: 0.45 }; // most people have no beard, and a good many no hat
     const any = (r) => Object.fromEntries(Object.keys(BODY).map((k) => [k, Math.random() < (bare[k] || 0) ? 0 : roll(choices(k, r))]));
-    const races = Object.keys(W.races); let chosen = races[roll(races.length)], body = any(chosen), turned = 0;
+    const races = Object.keys(W.races); let chosen = draft.race || races[roll(races.length)], body = draft.body || any(chosen), turned = 0;
     const figure = h('canvas', { class: 'figure', width: 128, height: 160, role: 'img', 'aria-label': 'Your character, turning round' }), bust = h('div', { class: 'bust' });
     const info = h('div', { class: 'raceinfo' }), rows = h('div', { class: 'looks' });
     const grid = h('div', { class: 'races' }, Object.entries(W.races).map(([id, r]) => h('button', { type: 'button', 'data-r': id, text: r.name, onclick: () => { chosen = id; for (const k of Object.keys(body)) body[k] = Math.min(body[k], choices(k, id) - 1); draw(); } })));
@@ -2623,13 +2648,14 @@
         h('p', { class: 'small', text: r.abilities.length ? r.abilities.map((a) => W.abilities[a].name).join(', ') : 'No racial abilities.' }));
       bust.replaceChildren(headshot({ race: chosen, body })); paint();
     };
-    const nameIn = h('input', { id: 'hero-name', type: 'text', maxlength: 16, autocomplete: 'off', placeholder: 'Stranger', 'aria-label': 'Your name' });
+    const nameIn = h('input', { id: 'hero-name', type: 'text', maxlength: 16, autocomplete: 'off', placeholder: 'Stranger', 'aria-label': 'Your name' }); nameIn.value = draft.name || '';
     el.classList.remove('front'); el.classList.add('creator');
     el.replaceChildren(h('h2', { text: 'Who reads the Board?' }),
       h('div', { class: 'mirror' }, figure, bust, h('button', { type: 'button', text: 'Surprise me', onclick: () => { chosen = races[roll(races.length)]; body = any(chosen); SND.fx('rattle'); draw(); } })),
-      h('div', { class: 'choices' }, h('label', { for: 'hero-name', text: 'Name' }), nameIn, grid, info, rows, h('p', { class: 'small', text: 'Your race sets your dice. How you look changes nothing but how you look.' })),
-      h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Walk into the square', onclick: () => {
-        elsewhere = false; S = KEEP.fresh(W, (nameIn.value || 'Stranger').trim().slice(0, 16) || 'Stranger', chosen, body); done();
+      h('div', { class: 'choices' }, h('label', { for: 'hero-name', text: 'Name' }), nameIn, grid, info, rows, h('p', { class: 'small', text: 'Your race sets your dice, to begin with. How you look changes nothing but how you look.' })),
+      h('div', { class: 'acts' }, h('button', { type: 'button', text: 'Next', onclick: () => {
+        const name = nameIn.value.trim().slice(0, 16), who = { name, race: chosen, body };
+        askCalling(el, { ...who, flags: {} }, 'Walk into the square', (calling) => { elsewhere = false; S = KEEP.called(W, KEEP.fresh(W, name || 'Stranger', chosen, body), calling); done(); }, () => creator(el, done, back, who));
       } }), h('button', { type: 'button', class: 'quiet', text: 'Back', onclick: back })));
     closer = back; el.scrollTop = 0;
     pager = { show() {}, turn: (by) => { const b = document.activeElement.closest('.pick'); if (b) change(b.dataset.pick, by); else moveFocus(by); } };
@@ -2647,7 +2673,7 @@
       /** There is one save, so say who goes before anybody does. */
       const sure = () => {
         el.classList.remove('front', 'creator');
-        el.replaceChildren(h('h2', { text: `And ${saved.name}?` }), h('div', { class: 'who' }, headshot(saved), h('p', { text: `${saved.name} the ${W.races[saved.race].name.replace(/ \(.*/, '')}. ${whereabouts(saved)} ${coin(saved.copper)}.` })),
+        el.replaceChildren(h('h2', { text: `And ${saved.name}?` }), h('div', { class: 'who' }, headshot(saved), h('p', { text: `${saved.name} the ${W.whatIs(saved)}. ${whereabouts(saved)} ${coin(saved.copper)}.` })),
           h('p', { text: `You can only have one adventurer at a time. If you make somebody new, ${saved.name} will be gone${SYNC.code() ? ' from all your devices' : ''}, and you can't get them back.` }),
           h('div', { class: 'acts' }, h('button', { type: 'button', 'data-first': true, text: `Keep ${saved.name}`, onclick: () => front('new') }), h('button', { type: 'button', class: 'quiet danger', text: 'Make somebody new', onclick: start })));
         closer = () => front('new'); el.querySelector('[data-first]').focus({ preventScroll: true });
@@ -2662,7 +2688,7 @@
       const goOn = async (b) => {
         const mine = asked; asked = null; let k = null;
         if (mine) { b.disabled = true; b.querySelector('small').textContent = 'Fetching your game...'; k = await Promise.race([mine, new Promise((r) => setTimeout(r, 3000))]); if (!k) mine.then((late) => { if (late.what === 'newer' || late.what === 'both') { news = late; elsewhere = elsewhere || 'device'; } }); }
-        settle(k || { what: 'none' }, () => { elsewhere = false; S = saved; done(); });
+        settle(k || { what: 'none' }, () => { const on = () => { elsewhere = false; S = saved; done(); }; if (saved.calling) on(); else askCalling(el, saved, 'Carry on', (calling) => { KEEP.called(W, saved, calling); on(); }, () => { saved = load(); front('go'); }); });
       };
       /** You have played on another device, and have its code. */
       const enter = (given = '') => {
@@ -2689,7 +2715,7 @@
         el.replaceChildren(h('h1', { class: 'logo', text: 'Questing Time!' }),
         h('p', { class: 'kicker', text: 'A city that runs on magic, money and candy. Somebody has to clean up after the party.' }),
         h('div', { class: 'acts' },
-          saved ? h('button', { type: 'button', class: 'go-on', onclick: (e) => goOn(e.currentTarget) }, headshot(saved), h('span', {}, `Continue as ${saved.name}`, h('small', { text: whereabouts(saved) }))) : null,
+          saved ? h('button', { type: 'button', class: 'go-on', 'data-k': 'go', onclick: (e) => goOn(e.currentTarget) }, headshot(saved), h('span', {}, `Continue as ${saved.name}`, h('small', { text: whereabouts(saved) }))) : null,
           h('button', { type: 'button', class: saved ? 'quiet' : '', 'data-k': 'new', text: 'New adventurer', onclick: () => (saved ? sure() : start()) })),
           KEEP.keeps() ? '' : h('p', { class: 'kicker', text: 'This browser isn\'t saving games. Yours will be gone when you close the page.' }),
           h('div', { class: 'acts more' }, SYNC.state() === 'off' ? null : h('button', { type: 'button', class: 'quiet', 'data-k': 'code', text: 'I have a code', onclick: () => enter() }), h('button', { type: 'button', class: 'quiet', 'data-k': 'help', text: 'How to play', onclick: help }), soundSwitch(front), APP ? null : fullSwitch(front), installSwitch()));

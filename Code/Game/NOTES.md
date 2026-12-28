@@ -40,6 +40,9 @@ has a third mark, `heart:`, and [a list of its own](#the-heart).
 - The layout of the square, the road and Hamlet.
 - What people answer when you ask them about something, where the line has no
   vault page of its own.
+- Being asked what you do when you make somebody: the six answers, how each one is described, and which
+  faction starts a step friendlier because of it. The dice are John's, and so are the three ways of doing magic.
+- Everything people say about your race, or about what you do, unless it shows a page.
 - The official map, its price, and that what people tell you goes on it a little
   wrong.
 - The exact spots of the last farm and the camp. The vault puts both on the road
@@ -238,6 +241,10 @@ the way down says so first. What happened to Rabbit is left out.
   may. The slice says no, and they pile up.
 - Throwing something rolls Prowess or Intelligence, whichever is better. The
   rules leave that choice to the GM.
+- A Munchkin's Derived and Innate blocks, on the Stat Blocks page, don't match the rule for skews at the top of
+  it. The game does what the blocks say.
+- A tinker's dice are Derived ones without the magic, a bruiser's are Innate, and a rogue's are Gifted. A Dwarf tinker
+  has the dice of the Dwarves (Artificer) variant.
 - Tripping gives no DC. A gassed goose rolls Wisdom against 4 each turn or
   wastes it.
 - Toadstools take their whole turn to cross a zone. Everything else moves and

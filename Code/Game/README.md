@@ -70,6 +70,20 @@ Where they go after dark is in `nights`, and what they are called once they have
 told you is in `names`. Both are only for people who were made up for the game.
 They say it once a day, before anything else.
 
+## What you do, and what people make of you
+
+"And what do you do?" is the last page of making somebody. The answers are `callings` in world.js, and the reasons for them are in
+[DESIGN.md](DESIGN.md#callings).
+
+- `S.calling` is the answer. `none` is "Nothing much, yet". Empty means a game from before there was a question, which is asked once, on Continue.
+- `top` is the pair of stats that gets the two biggest dice, and `diceFor(race, calling)` works out the rest by John's rule. Where he has written a
+  block that goes another way, the race has `order` or `blocks`.
+- `kin` is who starts a step friendlier. `way` is how you do magic, if you arrive with some.
+- `notices` is what people say when they see what you are: `{ person: { druid: '...', dwarf: '...', 'dwarf tinker': '...' } }`. The key is a race, a calling,
+  or one of each. They say it once, just before your first chance to answer, and one thing at a time. If there's something else, it waits until you next talk to
+  them. `{ when, say }` works too. Nobody in the party or the Heart has any, because they only say what they said.
+- Anybody can be noticed at a second meeting, but somebody new should be noticed near the square. `check-callings.mjs` counts.
+
 ## The party
 
 The party's characters are in the world where the last session left them. For
@@ -267,7 +281,8 @@ node Code/Game/tools/build-site.mjs <folder>  # the folder for the public page. 
 node Code/Game/tools/check-sync.mjs    # carrying on from another device, with lines that drop. Needs `npm install` in Code/Game once
 node Code/Game/tools/check-saves.mjs   # an old saved game still loads, and nothing in it is lost
 node Code/Game/tools/check-story.mjs   # the main story and the side jobs can be finished, whatever order you do them in
-node Code/Game/tools/sim-fights.mjs    # plays every fight thousands of times, per race
+node Code/Game/tools/check-callings.mjs # what you do: John's dice, who notices, and the six spells. Add `more` for the counts
+node Code/Game/tools/sim-fights.mjs    # plays every fight thousands of times, per race. `sim-fights.mjs 1000 druid` does it with a Druid's dice
 node Code/Game/tools/sim-hand.mjs      # the same, for a fight with a handful of dice
 ```
 
