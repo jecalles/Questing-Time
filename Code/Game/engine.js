@@ -1327,7 +1327,7 @@
   }
 
   // ---------------------------------------------------------------- battle
-  const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), trickster: can('trickster') || has('moustache'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood'), ward: knows('ward'), warded: S.flags.warded > S.clock, spark: canCast('spark') ? { ...MAGIC.WAYS[S.flags.way], tier: MAGIC.tier('spark', S.flags.way, nightMoon()) } : null, pal: has('squirrel') ? S.flags.squirrel : '' });
+  const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), trickster: can('trickster') || has('moustache'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood'), ward: knows('ward'), warded: S.flags.wardOn > S.clock, spark: canCast('spark') ? { ...MAGIC.WAYS[S.flags.way], tier: MAGIC.tier('spark', S.flags.way, nightMoon()) } : null, pal: has('squirrel') ? S.flags.squirrel : '' });
   function setDie(box, n) { box.n = n; box.face.dataset.d = n; box.face.lastChild.textContent = 'd' + n; box.face.firstChild.textContent = '?'; box.face.classList.remove('boom'); box.note.textContent = ''; }
 
   /** What's happened so far, from the top down. The newest line is at the bottom, and always in sight. */

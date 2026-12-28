@@ -51,6 +51,8 @@ window.QT_SAVE = (() => {
     if (s.map === 'camp' && s.x > 27) s.x = 27; // the road goes on at that end now
     // from before you could see Bramblebeard's table
     if (s.flags.car === 'won') { s.flags.tableBare = true; if (s.flags.bridged) s.flags.tableGone = true; }
+    // from when a ward on yourself went under the same name as the one on the library door, which it stopped you from ever warding
+    if (typeof s.flags.warded === 'number') { s.flags.wardOn = s.flags.warded; if (s.flags.wardFor) s.flags.warded = true; else delete s.flags.warded; }
     // the ground may have changed under somebody since
     const row = W.maps[s.map] && W.maps[s.map].rows[s.y], c = row && W.legend[row[s.x]];
     if (!c || (c.solid && !c.unless && !(c.alt || []).some((a) => (a.when ? a.when(s, null) : s.flags[a.flag]) && !a.solid))) Object.assign(s, { map: W.start.map, x: W.start.x, y: W.start.y, dir: W.start.dir });
