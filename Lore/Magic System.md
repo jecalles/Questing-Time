@@ -38,7 +38,7 @@ Inscription, the written art. A rune is a filter drawn in magic ink: it lets one
 
 Magic given freely by a higher Illuminated being, or delegated by a non-Illuminated [Major Aspect](../Lore/Karma%20and%20the%20Planes.md#aspects-and-the-non-illuminated) on its celestial's behalf. The givers are usually celestials and infernals; in some historic cases, genius sorcerers.
 
-- **The work is relationships**: with your gods, your communities, your lands. Improvement is emotional, interpersonal work, and typically involves Charisma or Wisdom.
+- **The work is relationships**: with your gods, your communities, your lands. Improvement is emotional, interpersonal work, and typically involves Charisma or Instinct.
 - **Alignment** affects Gifted magic more than any other source, in casting and in resistance. What counts is the patron's alignment with the target, not the caster's. Rules: [Questing Time! Mechanics > Alignment](../Mechanics/Questing%20Time!%20Mechanics.md#alignment).
 
 **Who is on the other end, by practice.** The practices differ in who answers, not in how the relationship works.
@@ -78,7 +78,7 @@ What a working can do grows with its level. A zone is about 30 ft. Fire is the w
 | --- | --- | --- |
 | Minor | Touch. Utility, no harm. | A spark at the fingers: fuse, lamp, kindling. |
 | Lesser | One zone. A nuisance. | A spark flicked to a point in sight: lights a set charge; in a face, disadvantage on the next roll. |
-| Common | Three zones, or one Health step to one target. | A spark anywhere within 120 ft; a short cone of fire. |
+| Common | Three zones, or one Health step to one target. | A spark anywhere within three zones; a short cone of fire. |
 | Greater | Area harm across a zone, or bending energy already there. | [Snarfa](../NPC%20Sheets/Snarfa.md)'s Fireball; a lantern or a charge going off bigger. |
 | Major | Several zones. | [Ra](../NPC%20Sheets/Ra.md)'s beam. |
 | Majestic | A god's act. | A meteor shower. |

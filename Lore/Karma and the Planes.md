@@ -38,7 +38,7 @@ Any Order above Common is rare. A being rises slowly, over many incarnations.
 
 Reincarnation moves a being along its race's path, and Karma sets the path.
 
-- **Fey return as Fey.** Their progression is conservative: kill a Fae and you mostly get a Fae back, often the same one, sometimes in the same outfit.
+- **Fey return as Fey.** Their progression is conservative: kill a Fae and you usually get the same Fae back, whole, sometimes in the same outfit. Only when something goes really wrong does she come back in pieces.
 - **Elves travel.** At death they break down and re-form, and go on along the antipodes of the karmic realms: into Celestials, or into **Infernals**.
 - **Celestials** return as Elves or Fey.
 - **Infernals** mirror Celestials. A Devil gathers power to work against what it should stand with; a Demon breaks that power up. Devil and Demon are one people under different conduct, not two races.
@@ -51,7 +51,7 @@ Reincarnation moves a being along its race's path, and Karma sets the path.
 **Three shapes of return.**
 
 - **Conservative**: one soul, one incarnation, same Order unless something moves it. The default.
-- **Dissociative**: one soul splits across several incarnations at death. A Common Fey who dies can return as several Minor Fey. Broad strokes only; the finer mechanics are unwritten.
+- **Dissociative**: one soul splits across several incarnations at death. A Common Fey whose death goes really wrong can return as several Minor Fey. Broad strokes only; the finer mechanics are unwritten.
 - **Aggregative**: several souls converge into one incarnation at death. Broad strokes only.
 
 **The ordinary road to godhood.** A soul rising that far alone is rare. A soul rising with a crowd of others is common, and most gods are made that way: what mortals meet as one large being is usually a crowd that stopped being a crowd. The door swings both ways. A god dying and scattering into many new souls is just as ordinary. Aggregation is how a being gets that big; disaggregation is the manner it keeps once it is (a god is a Celestial running disaggregative: [The Immaterial Planes](#the-immaterial-planes)).
