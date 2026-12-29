@@ -43,7 +43,7 @@ Colloquially "the City": a young techno-magical metropolis. Smells faintly of bu
 
 Stat blocks: [Stat Blocks](../Mechanics/Stat%20Blocks.md). Abilities: [Abilities](../Mechanics/Abilities.md).
 
-- **The Munchkin:** small humanoids, a human subspecies with a trace of Elf blood too thin to illuminate them ([Magic System > Aspects and the Non-Illuminated](../Lore/Magic%20System.md#aspects-and-the-non-illuminated)). Indigenous to the farmland around the City. Many come in for work; not all escape poverty. See [The Red Line](../Lore/Places/The%20Red%20Line.md). [Stats](../Mechanics/Stat%20Blocks.md#the-munchkin)
+- **The Munchkin:** small humanoids, a human subspecies with a trace of Elf blood too thin to illuminate them ([Karma and the Planes > Aspects and the Non-Illuminated](../Lore/Karma%20and%20the%20Planes.md#aspects-and-the-non-illuminated)). Indigenous to the farmland around the City. Many come in for work; not all escape poverty. See [The Red Line](../Lore/Places/The%20Red%20Line.md). [Stats](../Mechanics/Stat%20Blocks.md#the-munchkin)
 - **High Elves:** comic parodies of themselves. Long lives, grace and airs, a stagnant and decadent culture. [Stats](../Mechanics/Stat%20Blocks.md#high-elves)
 - **Humans:** usually farmers and countryfolk. Salt of the earth, hearty, no nonsense. [Stats](../Mechanics/Stat%20Blocks.md#humans)
 - **Fey (Seelie):** trickster spirits and faeries. [Stats](../Mechanics/Stat%20Blocks.md#fey-seelie); [Abilities > Faerie's Grace](../Mechanics/Abilities.md#faeries-grace); [Abilities > Trickster](../Mechanics/Abilities.md#trickster)

@@ -16,7 +16,7 @@ Five crime families run the underground trade of [The Red Line](../../Lore/Place
 - **Names:** the family's label is its trade word ("the Butchers" is colloquial; formally "Bill's family"). Bosses' proper names may or may not embed it.
 - **Two are not bloodlines.** The Bootleggers and the Corner Crew are "ragtag groups", drawn together by money. Only the Butchersons, the Zuccaros and the Millbanks are blood. "Family" is a label of convenience, like "the Five Families" itself.
 - **Overlap:** each family specializes in one substance and dabbles in the other two. That overlap is most of what the turf skirmishes are about. See [Items and Equipment > Substances](../../Mechanics/Items%20and%20Equipment.md#substances).
-- **Standing:** Munchkins born in the Red Line are Aligned with all five ([Questing Time! Mechanics > Racial Identity](../../Mechanics/Questing%20Time!%20Mechanics.md#racial-identity)). Munchkins from [Squishnestashire](../../Lore/Places/Squishnestashire.md)'s farms are Misaligned: the Red Line and the Homesteaders draw from the same people and no longer agree on much.
+- **Standing:** Munchkins born in the Red Line are Aligned with all five ([Questing Time! Mechanics > Racial Identity](../../Mechanics/Questing%20Time!%20Mechanics.md#alignment)). Munchkins from [Squishnestashire](../../Lore/Places/Squishnestashire.md)'s farms are Misaligned: the Red Line and the Homesteaders draw from the same people and no longer agree on much.
 
 # The Butcher
 

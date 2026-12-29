@@ -234,8 +234,8 @@ An alcohol substitute. Munchkins are immune to ordinary alcohol; this is what ac
 
 **Effects:**
 
-- One Constitution save per drink consumed.
-- Failed save: Drunk, until a long rest.
+- One Constitution resistance roll per drink consumed.
+- Failed roll: Drunk, until a long rest.
 - While Drunk: see [Drunk](../Mechanics/Questing%20Time!%20Mechanics.md#conditions).
 
 ## Greater Truth Serum

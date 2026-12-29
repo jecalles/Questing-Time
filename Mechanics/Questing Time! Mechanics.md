@@ -4,384 +4,241 @@ tags: [mechanics, magic-system]
 ---
 
 # Dice and Rolls
-Each player starts the game with six (6) unique dice to assign to different stats (see below). 
 
-- **D20 - superb**: anyone meeting you in passing can immediately tell you're good at this.
-- **D12 - impressive**: people who know you would say you're good at this thing, but it may not be obvious at first glance.
-- **D10 - above average**: you're not great, but you are good.
-- **D8 - below average**: you're not bad, but you aren't decent either.
-- **D6 - bad**: people who know you would say you're bad at this thing, but it may not be obvious at first glance.
-- **D4 - terrible**: anyone meeting you in passing can immediately tell you're bad at this.
+Each character has six stats, and assigns one die to each: one each of d20, d12, d10, d8, d6 and d4.
 
-**Exploding dice** - if you roll the maximum value of your die, your die "explodes," and you roll again. Repeat until you do NOT hit the maximum value on your die. Add up all the values that you rolled. Once you succeed at a roll, stop rolling (e.g., DC 14 and you rolled a 20? You succeeded, so stop). Narratively, an "exploded" success should come in part from forces outside of the character (e.g., a lucky break, or an assist from an NPC).
+- **D20, superb:** strangers can tell you're good at this. **D12, impressive:** people who know you would say so.
+- **D10, above average:** good, not great. **D8, below average:** not bad, not decent.
+- **D6, bad:** people who know you would say so. **D4, terrible:** strangers can tell.
 
-**Advantage and Disadvantage** - with advantage, roll your entire dice pool twice, resolving each pool's explosions fully, and take the higher of the two totals. With disadvantage, roll twice the same way and take the lower total.
+**Exploding dice.** Roll your die's maximum and it explodes: roll again and add. Repeat until you don't roll the maximum. Roll every explosion. On a simple pass-or-fail check you may stop once you have succeeded (DC 14, and you rolled a 20). Narrate an exploded success partly as luck or help from outside.
 
-**Planned Actions vs Snap Decisions**: Planned Actions are checks that occur without time pressure and under ideal circumstances. You can automatically succeed a Planned Action whose difficulty is half your die size or smaller in that skill (e.g., DC 10 on a Brains check with a D20 in Brains) without rolling. Snap decisions are the opposite: time pressure and nonideal circumstances. You roll straight, and your party cannot spend Determination Tokens to help your roll.
+**Advantage and disadvantage.** Roll your whole pool twice, resolving each pool's explosions fully. Advantage takes the higher total, disadvantage the lower.
 
-**Take half.** In downtime, a character on a Planned Action may skip the roll and take half the die's top value as the result: a d20 gives 10. The result can be compared with a DC or added toward a [sum](#roll-till-you-sum). The GM names the time the action takes, a day for a textbook.
+**Planned Actions and Snap Decisions.**
 
-**Group checks.** When the whole group makes one check, everyone rolls and the group takes the middle roll. With an even number of rolls, the GM rolls a d4 to pick between the two middle rolls: even, the higher; odd, the lower. With group advantage take the higher; with group disadvantage, the lower.
+- **Planned Action:** no time pressure, ideal circumstances. It succeeds without a roll if the DC is half your die size or less (DC 10 with a d20).
+- **Snap Decision:** time pressure, nonideal circumstances. Roll straight; the party cannot spend Determination Tokens on it.
 
-# Creature Tiers
+**Take half.** In downtime, a Planned Action may skip the roll and take half the die's top (a d20 gives 10), against a DC or toward a [sum](#roll-till-you-sum). The GM names the time: a day for a textbook.
 
-A creature's Order sets its dice. Each step up the [Order list](../Lore/Magic%20System.md#the-karmic-order) means more dice, bigger dice, and a creature that is harder to hurt.
-
-# Determination Tokens
-
-Every time you fail a check, take a Determination Token. All characters can expend a token to increase a roll by +1 per token used. For Planned Actions, other party members can expend tokens on other people's rolls. Determination Tokens cannot be spent to assist another character's roll in combat, unless a specific ability says otherwise. A failed attack in combat still grants a Determination Token, same as any other failed check. A token may be spent **after the roll is seen**, and on a Planned Action tokens may be pooled in the middle of the table and donated.
-
-# Challenge Rating
-
-| **Difficulty** | Explanation and Example                                                                                                                                                                                        |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 20             | Only the most incredible person could ever succeed, and it would be one of the most impressive things this person has ever done. A practical impossibility.<br><br>E.g., A person lifting a car off of a child |
-| 17-19          | An incredible success. Nearly impossible.<br><br>E.g., Talking the police out of arresting you when you obviously broke the law and you have no prior relationship with the officers.                          |
-| 13-16          | An extraordinary success. Possible, but not likely for a truly skilled person.<br><br>E.g., A spy resisting interrogation by the CIA                                                                           |
-| 10-12          | An impressive success, but expected from someone truly skilled.<br><br>E.g., A strong person kicking in a heavy, locked door.                                                                                  |
-| 7-9            | A task where success is certain for the truly skilled, but not for those who aren't.<br><br>E.g., Persuading a Bachelorette party to take shots with your party.                                               |
-| 3-6            | A task that is easy for everyone but the truly unskilled.<br><br>E.g., A character in disguise sitting silently while others talk about their true identity.                                                   |
-| 1-2            | A task where success is guaranteed except in extreme cases.<br><br>E.g., Buying a cheeseburger from a cheeseburger joint.                                                                                      |
-
-## Degrees of Success
-
-Succeeding a check by 10 or more is an unbelievable success. Treat it like rolling a critical.
-
-Succeeding by 5 or more should be flavored to make it look effortless for the character.
-
-Failure by 5 or more should have nonserious short term side effects.
-
-Failure by 10 or more should have serious short term side effects, and potentially long lasting ones.
-
-## Roll Till You Sum
-
-For a job too big for one roll. The GM names a target number. Each roll adds to a running total, and the job is done when the total reaches the target. Dice explode as usual, and every explosion counts toward the total.
-
-- **Long projects.** One free roll at the start of each session, for the time between sessions. One more for a session in which the character works on it at the table.
-- **Learning runes.** Each new rune costs 5 on a running Intelligence total. The learner unlocks runes of her choice, in her own order. [Alistrassa](../Player%20Sheets/Alistrassa.md) starts from her existing 22 and gets one roll toward it in the downtime before the road.
-- **Wearing something down.** The count can also run off a total, round by round, until it is gone.
+**Group checks.** Everyone rolls; the group takes the middle roll. With two middle rolls, the GM picks one. Group advantage takes the higher, group disadvantage the lower.
 
 # Stats
 
-Each character has six (6) stats and assigns a die size to each stat.
+| Stat | Type | Posture | Kinda like | Uses | Magic |
+| --- | --- | --- | --- | --- | --- |
+| Prowess | Physical | Proactive | Strength, Dexterity, Athletics | Attack, pick locks, dance, mobility, stealth | Sorcerers (innate) |
+| Constitution | Physical | Reactive | Constitution, Determination | Resist damage and effects, push through injury | |
+| Intelligence | Mental | Proactive | Intelligence, mental Perception | Cast spells, solve problems, proactive perception | Wizards (derived) |
+| Wisdom | Mental | Reactive | Wisdom | Resist spells and deception | |
+| Charisma | Emotional | Proactive | Charisma | Persuade, deceive | Warlocks, Druids, Clerics (gifted) |
+| Instinct | Emotional | Reactive | Awareness, Intuition, Luck, Perception (social) | Resist persuasion, reactive perception | |
 
-| Stat         | Type      | Posture   | Kinda Like                                                          | Uses                                              | Affinities                               |
-| ------------ | --------- | --------- | ------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------- |
-| Prowess      | Physical  | Proactive | Strength, Dexterity, Athletics                                      | Attack, pick locks, dance, mobility, stealth      | Sorcerers (innate magic)                 |
-| Constitution | Physical  | Reactive  | Constitution, Determination                                         | Resist damage and affects, push through injury    |                                          |
-| Intelligence | Mental    | Proactive | Intelligence, Perception (mental)                                   | cast spells, solve problems, proactive perception | Wizards (derived magic)                  |
-| Wisdom       | Mental    | Reactive  | Wisdom                                                              | Resist spells and deception                       |                                          |
-| Charisma     | Emotional | Proactive | Charisma                                                            | persuade, deceive                                 | Warlocks, Druids, Clerics (gifted magic) |
-| Instinct     | Emotional | Reactive  | Awareness, Wisdom (as defensive stat), Luck, Perception (intuitive) | resist persuasion, reactive perception            |                                          |
+A roll with a reactive stat to resist something is a **resistance roll**.
+
+# Creature Tiers
+
+A creature's Order sets its dice. Each step up the [Order list](../Lore/Karma%20and%20the%20Planes.md#the-karmic-order) means more dice, bigger dice, and a creature that is harder to hurt.
+
+# Determination Tokens
+
+- **Earning one.** Fail a check, take a token. A failed attack counts.
+- **Spending.** +1 per token, even after seeing the roll.
+- **On others' rolls.** Only on a Planned Action, where tokens may be pooled in the middle of the table and donated. Never on another character's roll in combat, unless an ability says so.
+
+# Challenge Rating
+
+| DC | Meaning | Example |
+| --- | --- | --- |
+| 1–2 | Guaranteed, except in extreme cases | Buying a cheeseburger from a cheeseburger joint |
+| 3–6 | Easy for all but the truly unskilled | Sitting silently in disguise while others discuss who you really are |
+| 7–9 | Certain for the truly skilled, not for others | Persuading a bachelorette party to take shots with your party |
+| 10–12 | Impressive, but expected of the truly skilled | A strong person kicking in a heavy, locked door |
+| 13–16 | Extraordinary: possible, unlikely even for the skilled | A spy resisting CIA interrogation |
+| 17–19 | Nearly impossible | Talking the police out of an arrest, caught red-handed, as strangers |
+| 20 | A practical impossibility | Lifting a car off a child |
+
+## Degrees of Success
+
+- **Succeed by 10+:** an unbelievable success. Treat it as a critical.
+- **Succeed by 5+:** flavour it as effortless.
+- **Fail by 5+:** nonserious short-term side effects.
+- **Fail by 10+:** serious short-term side effects, possibly lasting.
+
+## Roll Till You Sum
+
+For a job too big for one roll. The GM names a target. Each roll adds to a running total, explosions included, until the total reaches it.
+
+- **Long projects.** One free roll at each session's start, for the time between; one more for a session spent on it at the table.
+- **Learning runes.** Each new rune costs 5 on a running Intelligence total; the learner picks which, in any order.
+- **Wearing something down.** The count can run off a total instead, round by round, until it is gone.
 
 # Alignment
 
-Alignment is political before it is moral. A character is aligned to a **faction**, not to an abstract good or evil. See [Factions](../Lore/Factions.md).
+Alignment is to a **faction**, not to good or evil ([Factions](../Lore/Factions.md)).
 
-## The Scale
+| Tier | DC change | Also |
+| --- | --- | --- |
+| **Enemy** | +20% | Acting character rolls at disadvantage |
+| **Misaligned** | +20% | |
+| **Neutral** | none | |
+| **Aligned** | −20% | |
+| **Ally** | −20% | Acting character rolls at advantage |
 
-| Tier           | DC change | Also                |
-| -------------- | --------- | ------------------- |
-| **Enemy**      | +20%      | Roll at disadvantage |
-| **Misaligned** | +20%      | —                   |
-| **Neutral**    | none      | —                   |
-| **Aligned**    | -20%      | —                   |
-| **Ally**       | -20%      | Roll at advantage   |
+- **How it applies.** Against a DC, adjust the DC. In an opposed check, adjust the reactive character's total. Advantage and disadvantage go on the acting character's roll.
+- **Rounding.** Nearest whole number, never less than 1 (DC 20 shifts 4, DC 5 shifts 1). Below 1 is DC 1, an automatic success.
+- **Order.** Adjust the DC first, then check Planned Action auto-success against it.
+- **Where it applies.** Social checks with that faction's members.
+- **Gifted magic,** in both casting and resistance (see [Magic System > Gifted Magic](../Lore/Magic%20System.md#gifted-magic)). Alignment keys on the spell target and the caster's patron. A Gifted spell cast on allies is unaffected by the alignment of enemies in the scene. A Gifted spell on a misaligned target is more effective if the spell effect is harmful, less if helpful and the reverse for aligned targets: helpful spells use the table as written, harmful spells read it backwards.
+- **Outside Gifted magic, alignment doesn't apply in combat.**
 
-**Alignment always modifies the reactive side.** For a check against a DC, adjust the DC. For an opposed check, adjust the reactive character's rolled total. The proactive character's own roll is never touched.
+**Default.** Every character starts **Misaligned** with every faction they have no history with.
 
-**Rounding.** Round the adjusted DC to the nearest whole number. The change is never less than 1. Any result below 1 is a DC of 1, which succeeds automatically.
+**Racial identity.** Shared race with a faction raises the starting tier by one, before any other modifier. A Drau meeting the Drau of [the City](../Lore/New%20Squishnesta.md) starts at Neutral. A character can still become an Enemy of their own race's faction.
 
-**Order of operations.** Adjust the DC first. Then check the Planned Action auto-success threshold against the adjusted DC. A Misaligned character loses auto-successes they would otherwise get.
+**Shifting.** The GM moves alignment one tier at a time, either way, when the story earns it, usually on a faction's [Current Move](../Lore/Factions.md).
 
-At DC 20 the shift is 4. At DC 5 it is 1.
-
-Alignment applies to:
-
-- Social checks with members of that faction.
-- Gifted magic, in both casting and resistance (see [Magic System > Gifted Magic](../Lore/Magic%20System.md#gifted-magic)).
-
-**Alignment does not apply to combat.**
-
-Gifted magic is the single exception. It applies in combat as it does everywhere else. Each Gifted spell states this in its own body. See [Abilities > Spells](../Mechanics/Abilities.md#spells).
-
-**The exception keys on the target.** Alignment enters only for the characters a spell targets. A Gifted spell cast on allies is unaffected by the alignment of enemies in the scene. A Gifted spell that targets enemies brings alignment into play in full, for casting and for resistance. A spell that does both does each on its own targets.
-
-## Default Alignment
-
-**Every character starts Misaligned** with every faction they have no history with.
-
-## Racial Identity
-
-**Shared racial identity with a faction raises alignment by one tier.** Apply this before any other modifier.
-
-A Drau meeting the Drau of [the City](../Lore/New%20Squishnesta.md) starts at Neutral, not Misaligned.
-
-A character can still become an Enemy of a faction of their own race.
-
-## Shifting Alignment
-
-Plot points move alignment. A faction's [Current Move](../Lore/Factions.md) is the usual trigger. The GM shifts a character one tier at a time, in either direction, when the story earns it.
-
-## Regional Familiarity
-
-Knowledge keyed to a place runs on the same track, from **unfamiliar to familiar**. A character keys off the region they are from — "the UKs" for the current party — and gains familiarity with a new region by spending time in it. It gates what a Wisdom or knowledge roll can turn up: a stranger to a city knows nothing a local would; a character who has spent real time there knows what an ordinary street person knows, and more through their own faction and social ties under the normal alignment rules. After Sessions Zero–Two all four PCs are at least **Neutrally familiar with [New Squishnesta](../Lore/New%20Squishnesta.md)**.
+**Regional familiarity.** Place knowledge runs unfamiliar to familiar: home is familiar, and time in a region builds it. It gates what a knowledge or Wisdom roll finds: a stranger knows nothing a local would; a resident knows what a street person knows, and more through faction ties.
 
 # Abilities
 
-Full list: [Abilities](../Mechanics/Abilities.md). Default character blocks: [Stat Blocks](../Mechanics/Stat%20Blocks.md).
-
-Abilities are modifiers that give nuance to your character's stat block. For instance, "Prepared" may allow the user to to use proactive skills for defensive checks, whereas "Improviser" may allow the user to use reactive skills for proactive skill checks. These abilities may be permament (true growth) or temporary (to suggest a condition). Named conditions are listed in [Conditions](#conditions).
-
-Your character may start with a set of these abilities and acquire new ones through story beats. Character flaws and strengths SHOULD be captured as abilities.
+Abilities modify a stat block ([Prepared](../Mechanics/Abilities.md#prepared) lets a proactive stat defend). Permanent or temporary (a [condition](#conditions)), they come at chargen and through story beats. Write flaws and strengths as abilities. Full list: [Abilities](../Mechanics/Abilities.md). Default blocks: [Stat Blocks](../Mechanics/Stat%20Blocks.md).
 
 # Items and Equipment
 
-Moved to its own file: [Items and Equipment](../Mechanics/Items%20and%20Equipment.md). Key Items, Weapons, Consumables, and [the Red Line](../Lore/Places/The%20Red%20Line.md) substances all live there now.
+Named gear and [Red Line](../Lore/Places/The%20Red%20Line.md) substances: [Items and Equipment](../Mechanics/Items%20and%20Equipment.md).
+
+- **Key Items** are never used up. They grant an ability or change an action (Swift Boots may double your movement).
+- **Weapons** add a modifier, add dice for some actions, or swap the stat rolled (a Chatty Hammer might add your Charisma die to an attack).
+- **Armor** cuts a landed hit's clicks by one. Better armor adds extra Minor steps to the Health track, ahead of Major.
+- **Consumables** last their charges (default 1) and grant a temporary ability or change a status. A partial dose shortens the effect, not its strength.
+- **Money:** copper, silver, gold; [Currency](../Mechanics/Items%20and%20Equipment.md#currency-and-charges).
 
 # Initiative
 
-At the start of a combat or conflict, every character rolls Prowess (exploding) to determine turn order. Highest total acts first. Some abilities — see [Abilities > Quick](../Mechanics/Abilities.md#quick) — allow a character to roll Instinct instead.
-
-You only roll initiative once per combat. That order holds for the entire fight, even across multiple rounds.
-
-**Ties** are broken by comparing Prowess die size (a d12 beats a d8, regardless of the roll). If the dice are the same size, the GM decides.
-
-## Units
-
-A **unit** is characters or creatures that move on one initiative. A character with [Team Tactics](../Mechanics/Abilities.md#team-tactics) may move on another's initiative. It dissolves its own turn, and the unit has one.
-
-The unit makes one attack, its members' attack dice summed, and one defence roll, its members' defence dice summed. The unit's step is figured from its summed dice. A swarm is one creature, not a unit; see [Stat Blocks > Swarm](../Mechanics/Stat%20Blocks.md#swarm). A hit's clicks are split among the members, at the unit's choice, unless the attacker has [Targeted Attack](../Mechanics/Abilities.md#targeted-attack).
-
-At the end of the unit's turn a member may reroll initiative to go solo. It stays in the unit until the new initiative comes up. This is the one exception to rolling initiative once per combat.
+- Everyone rolls Prowess, exploding, once per fight; highest acts first, and the order holds all fight. [Quick](../Mechanics/Abilities.md#quick) rolls Instinct instead.
+- **Ties:** the bigger Prowess die wins (d12 beats d8). Same size, the GM decides.
+- **Units** move on one initiative: [Abilities > Team Tactics](../Mechanics/Abilities.md#team-tactics).
 
 ## Surprise
 
-A group can only surprise another group while stealthed (see **Stealth**, below). If the attacking group is stealthed when it takes its first action, it triggers a surprise round.
-
-**The free round.** The surprising group gets one full round — movement, action, and object interaction — before the surprised group does anything at all.
-
-**The Surprised condition.** Each member of the surprised group rolls Instinct. Anyone who fails is Surprised. Being Surprised has no bearing on whether the free round happens — that's automatic — it only means attacks against that character get advantage, and some abilities may grant that character's own attacks or defenses advantage or disadvantage in kind.
-
-Surprised lasts one turn. It can be extended past that only if the entire surprising group stays stealthed through the end of their turn — meaning nobody in the group has attacked yet. The moment any attack lands, the attacker (and only the attacker) drops out of stealth.
+- **Who:** a group still stealthed at its first action.
+- **The free round.** The surprising group takes a full round before the other group does anything.
+- **Surprised.** Each member of the other group rolls Instinct; a failure is Surprised: attacks against them get advantage, and some abilities change their rolls. The free round happens either way.
+- **How long.** One turn. It extends only while the whole surprising group stays stealthed through the end of their turn (see [Stealth](#stealth)).
 
 # Stealth
 
-Stealth is a Prowess roll — you're proactively making yourself hard to notice.
-
-The GM sets the DC using the party's average Instinct die size, or may instead call for a straight opposed roll: your Prowess against the target's Instinct.
-
-Terrain can shift the DC at the GM's discretion. Forests, for instance, improve stealth DC, and also impose disadvantage on ranged attacks made into them.
-
-Once in combat, re-entering stealth costs a full action. Movement and object interaction are unaffected and can still happen on that turn.
-
-Stealth breaks the instant an attack lands on a target — not when the attack is declared, and not on a miss.
+- **The roll.** Prowess, against a DC from the party's average Instinct die size, or opposed by their Instinct.
+- **Terrain** shifts the DC: forests help, and give disadvantage on ranged attacks into them.
+- **In combat,** re-entering stealth costs your action, not your move or object interaction.
+- **Attacking from stealth.** Hit or miss, every enemy who could have observed it gets a free Instinct roll (or another stat, by ability) against the attacker's stealth roll. Success perceives the attacker.
 
 # Combat
 
-All combat actions are Snap Decisions, and many are opposed checks. In the case of Physical Damage, the attacker rolls Prowess against the defender's Constitution (or appropriate stat). Projectile Damage uses the attacker's Prowess or Intelligence (at GM's discression). All combat scenarios risk character injury or death, and there are no "pulled punches," "called shots," or "incapacitating blows". 
+All combat actions are Snap Decisions unless an ability says otherwise. Most are opposed: Prowess against Constitution (or another fitting stat); a projectile uses Prowess or Intelligence, the GM's call. Every fight risks death: no pulled punches, called shots or incapacitating blows.
 
-| **Attacker - Defender** | Narrative Result                                                                                                                                                                                                               | Health-Track Clicks |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
-| +0 or lower             | Defender is uninjured and narrates outcome.                                                                                                                                                                                    | 0                   |
-| +1 to +4                | Attacker narrates the attack and defender narrates the defense. Defender is hurt superficially and temporarily (e.g., stunned from a punch).                                                                                   | 1                   |
-| +5 to +9                | Attacker narrates the attack, defender narrates the defense, and attacker explains how they overcome the defense. Defender is hurt moderately (e.g., concussed, cracked rib)                                                   | 2                   |
-| +10 to +14              | Attacker narrates the attack and can alter details of the defender's narrative of the defense. The attacker then explains how the defense is overcome. Defender is badly hurt (e.g., unconscious, loosing blood, broken bones) | 3                   |
-| +15 to +19              | The defender is dead or nearly. Immediate medical attention may save their life, but they will have permanent health issues (e.g., bullet between the eyes, stabbed through the chest).                                        | 4                   |
+| Margin | Narrative | Clicks |
+| --- | --- | --- |
+| +0 or lower | Defender is uninjured and narrates. On a tie the GM narrates the tie. | 0 |
+| +1 to +4 | Attacker narrates the attack, defender the defense. Superficial, brief (stunned by a punch). | 1 |
+| +5 to +9 | As above, and the attacker explains how they overcome the defense. Hurt moderately (concussed, cracked rib). | 2 |
+| +10 to +14 | Attacker can alter the defender's narration, then overcomes it. Badly hurt (unconscious, broken bones). | 3 |
+| +15 to +19 | Dead or nearly; quick medical help may save them, with permanent harm (a bullet between the eyes). | 4 |
 
-Each further step adds one more click. Clicks = 1 + floor(margin / step) for a margin of 1 or more. The step is the defender's, set by its Order; the table above is the Common step, 5. There is no cap on clicks per hit. A tie wins the roll and deals 0 clicks.
-
-**Clicks step the Health track.** Each band steps the [Health track](#health) down by its clicks: a +15 to +19 hit takes a defender from Normal to Incapacitated.
-
-A spell or weapon may deal multiple steps of damage at once, above and beyond what the margin table implies, if its own description says so — there's no upper limit.
-
-**Unarmed attacks.** A character with no weapon rolls Prowess at disadvantage by default. This is waived only for a character who is narratively expected to fight well unarmed (a trained brawler, a martial artist), via the [Unarmed Strikes](../Mechanics/Abilities.md#unarmed-strikes) ability, which removes the disadvantage.
+- **Clicks.** 1 + floor(margin / step) for a margin of 1 or more; no cap. The step is the defender's, set by its Order; the table shows the Common step, 5.
+- **A tie** (+0) deals no damage, and the GM narrates it as a tie.
+- **Clicks step the [Health track](#health)** down: a +15 hit takes a defender from Normal to Incapacitated.
+- **Extra steps.** A spell or weapon whose text says so deals more steps than the margin, without limit.
+- **Unarmed.** Prowess at disadvantage, unless the character has [Unarmed Strikes](../Mechanics/Abilities.md#unarmed-strikes).
 
 ## Actions in Combat
 
-On your turn you get one move, one action, and one object interaction.
-
-**Reactions.** A character with an ability that can be used as a reaction gets **one reaction per turn**. Without such an ability there is no reaction to take. **Defending as a reaction likewise needs an ability**; otherwise it costs a full action, as below.
-
-**Defending** is an action. You give up your attack this turn, and in exchange you get advantage on your next resistance roll against an incoming attack — through the end of the round.
+- **Your turn:** one move, one action, one object interaction.
+- **Reactions:** one per turn, only with a reaction ability.
+- **Defending** costs your action (or a reaction, with an ability that allows it). You give up your attack and get advantage on every resistance roll against an incoming attack until your next turn.
 
 ## Zones and Movement
 
-Combat uses **zones** instead of measured distance. A zone is roughly 30 feet across. Three zones, in a line, is the default setup for most encounters — this is a default, not a hard cap; a bar fight might only need two, a siege might need five.
-
-A fourth "extended" zone exists conceptually for anything too far away to be part of the fight — nothing can be shot at or shot from extended distance. A character entering combat from extended distance does so narratively, by closing to Zone 3 first; depending on the fiction, this might take more than one turn.
-
-A character moves one zone per turn by default, as their move for the turn. Some abilities change this.
-
-**Vertical distance** adds into the total using rough geometric distance: one zone across and one zone up counts as two zones of distance overall.
-
-**Flying and swimming** move in three dimensions; walking moves in two. This means a grounded character can't simply walk over to reach someone directly above them — they need an ability, or some object/interaction that gets them airborne, to close that gap in melee. A ranged attacker, on the other hand, can shoot a flying target normally, applying the usual range penalties for distance.
-
-**Leaving a zone in melee.** You can't leave a zone that an enemy occupies with you without triggering an attack of opportunity, unless you first make a successful Prowess check to disengage. Success removes the attack of opportunity entirely; failure means you still leave, but the enemy gets their swing.
-
-Attacks of opportunity can be made by any character with an enemy in their melee range. Some abilities extend this further, letting a character punish someone leaving an *ally's* melee range too.
-
-**Movement and damage.** A character suffering reduced mobility from injury (see Health, below) must roll Constitution against a DC to cross a zone at all. The DC rises with the severity of the damage they're carrying.
+- **Zones,** about 30 feet across, replace distance. Three in a line by default; a bar fight may need two, a siege five.
+- **Extended zone:** out of the fight; nothing shoots into or out of it. Entering means closing to Zone 3 first.
+- **Moving.** One zone per turn, as your move, unless an ability says otherwise.
+- **Vertical distance** adds: across one, up one, is two.
+- **Flying and swimming** move in three dimensions, walking in two. Reaching someone above you in melee takes an ability or an object. Ranged attacks hit flyers normally.
+- **Leaving melee.** Leaving a zone an enemy shares draws an attack of opportunity, unless you pass a Prowess check to disengage. Fail, and you leave anyway, but they swing.
+- **Attacks of opportunity** come from anyone with an enemy in melee range; some abilities extend it to an ally's.
+- **Hurt and moving.** With reduced mobility, crossing a zone takes a Constitution roll; the DC rises with the damage.
 
 ## Ranged Combat
 
-Weapons and spells have a stated range in zones — two zones is the default, though some weapons (as noted in their description) reach three.
-
-Shooting one zone beyond a weapon's stated range imposes disadvantage. Beyond that, it's an automatic miss.
-
-**Vaporised materials.** A substance delivered as vapour from a rig has a range of **two zones**; otherwise it uses the rolling mechanics of the material itself. Loading is preparation before combat, or an action during it.
-
-You can shoot into a zone where an ally is fighting in melee, but you must make an additional Prowess check (GM sets the DC) to avoid hitting them. Fail that roll, and your ally takes the attack as if they were the intended target — full dice, full damage.
+- **Range,** in zones: two by default, some weapons three. One zone beyond, disadvantage; further, a miss.
+- **Vapour** from a rig reaches two zones, and otherwise uses the material's own rolls. Loading is prep, or an action in combat.
+- **Into melee.** Shooting into a zone where an ally fights takes an extra Prowess check (GM's DC). Fail, and the ally takes the full attack.
 
 ## Health
 
-Typical players will progress across the following stages upon receiving damage (or healing) by one step (unless stated otherwise in the attack or healing action):
+Each click of damage or healing moves one stage, unless the attack or heal says otherwise.
 
-- **Buffed** - varies by buff, but a temporary status of extra health or strength.
-- **Normal** - what it sounds like
-- **Minor Damage** - cosmetic, glancing damage (e.g., a cut to the face). Does nothing to mechanically hinder your character.
-- **Major Damage** - yields short term affects that remain until a long rest (e.g., cracked rib). Characters have reduced mobility OR must roll disadvantage in one stat (at GM's discression, based on type of damage sustained).
-- **Critical Damage** - yields long term affects that remain until medically treated (e.g., broken leg). Characters have reduced mobility AND must roll disadvantage in proactive rolls.
-- **Incapacitated** - character is unconscious and requires immediate medical attention. At risk of death.
-- **Dead** - character is dead. A divine magic is required to revivify them.
+- **Buffed:** temporary extra health or strength, by buff. **Normal.** **Minor Damage:** cosmetic (a cut to the face), no effect.
+- **Major Damage.** Until a long rest (a cracked rib). Reduced mobility OR disadvantage on one stat, the GM's call by the damage.
+- **Critical Damage.** Until medically treated (a broken leg). Reduced mobility AND disadvantage on proactive rolls.
+- **Incapacitated.** Unconscious, at risk of death without immediate medical attention. Rolls only Constitution.
+- **Dead.** Only divine magic revives.
 
-**Incapacitated characters** do not roll saving throws. They can still roll Constitution. A finishing blow (a "coup de grace") is an ordinary attack: Prowess against their Constitution (or Intelligence against Wisdom, for a spell). Incapacitated sits one click above Dead, so any hit of +1 or more kills. A total miss (+0 or lower) leaves them incapacitated.
+**Finishing blow.** An ordinary attack on the Incapacitated: Prowess against Constitution (Intelligence against Wisdom for a spell). Any hit of +1 or more kills. A total miss leaves them Incapacitated.
 
 # Conditions
 
-A condition is a named state a character can be in, apart from the Health track. Each entry says what it does and what ends it. Abilities, spells and items that cause one link here and do not restate it.
+A named state outside the Health track. Its cause links here and sets anything not given below.
 
-**Exhausted.** Comes in levels, and the levels stack. One level: disadvantage on proactive checks until the character rests. Two levels: disadvantage on all checks. Coffee or tea relieves it for a while; when it wears off, the condition returns. Offering a tired character a stimulant can cost a level: at Session Nine mushrooms took [Alistrassa](../Player%20Sheets/Alistrassa.md) from one level to two, and one true eight-hour trance cleared both.
+- **Exhausted.** Levels stack. One: disadvantage on proactive checks until rest. Two: on all checks. Coffee or tea pauses one level for a scene. Stronger stuff too, with a Constitution roll; fail, and gain a level when it wears off. The GM may call for the roll on coffee. A full eight-hour rest, or trance, clears every level.
+- **Tripping.** Hallucinating badly. Before any action that needs true perception, a Wisdom or Constitution check, their choice. Disadvantage on Persuasion and Deception.
+- **Distracted.** Loses its objective and cannot hold a purpose. Duration comes from the cause.
+- **Drunk.** Social checks roll with [Hubrisy](../Mechanics/Abilities.md#hubrisy). Until a long rest.
+- **Sedated.** Heavy-lidded, glassy-eyed. Disadvantage on proactive checks. Until a short rest.
+- **Frightened.** Disadvantage on proactive checks while the source is in view; won't move toward it. Ends when it is out of sight, or at scene's end. Resisted with Wisdom against a spell, Instinct against a threat.
+- **Charmed.** Treats the charmer as a friend: disadvantage on proactive checks against them and on seeing through them; won't attack them. Ends if the charmer harms or betrays them, or at scene's end.
+- **Blinded.** Disadvantage on checks that need sight, and on attacks against a target it cannot otherwise sense. Ends when the cause is cleared, or at the next short rest.
+- **Stunned.** Roll Constitution (against the opponent's roll or the cause's DC) or lose the whole turn. No reaction until its next turn. A +1 to +4 hit can stun.
 
-**Tripping.** Hallucinating badly. Before any action that depends on perceiving the world correctly, the target rolls a Wisdom or Constitution check, their choice. Disadvantage on Persuasion and Deception checks. Causes: [Abilities > Hallucination Gas](../Mechanics/Abilities.md#hallucination-gas), [Abilities > Endless Threat of Distraction](../Mechanics/Abilities.md#endless-threat-of-distraction).
-
-**Distracted.** The target loses its current objective. Its thoughts cascade into unrelated things and it cannot hold a purpose. Duration comes from the cause. Cause: [Abilities > Endless Threat of Distraction](../Mechanics/Abilities.md#endless-threat-of-distraction) (one turn at entry level; it lingers if nobody snaps the target out of it).
-
-**Drunk.** Intoxicated. All social checks roll with Hubrisy. Lasts until a long rest. Causes include [Items and Equipment > The Bee's Needs](../Mechanics/Items%20and%20Equipment.md#the-bees-needs).
-
-**Sedated.** Dulled and slow to respond: heavy-lidded, glassy-eyed. Disadvantage on all proactive checks: Prowess, Intelligence, Charisma. Lasts until a short rest. Causes include [Items and Equipment > Nappy Taffy](../Mechanics/Items%20and%20Equipment.md#nappy-taffy).
-
-**Frightened.** Disadvantage on proactive checks while the source of the fear is in view, and the character cannot willingly move toward it. Ends when the source is out of sight, or at the end of the scene. The cause names the resisting roll: Wisdom against a spell, Instinct against a threat.
-
-**Charmed.** The character treats the charmer as a friend. Disadvantage on proactive checks against the charmer, and on checks to see through what they say. The character will not attack them. Ends when the charmer harms or betrays the character, or at the end of the scene.
-
-**Blinded.** Disadvantage on any check that needs sight, proactive or reactive, and on attacks against a target the character cannot otherwise sense. Ends when the cause is cleared (washed out, healed) or at the next short rest.
-
-**Stunned.** Reeling from a blow or shock. The character rolls Constitution or loses their whole turn. The DC is the opposing character's roll, or a fixed DC set by the cause. Until their next turn they cannot use a reaction. A hit in the +1 to +4 band of the [margin table](../Mechanics/Questing%20Time!%20Mechanics.md#combat) can leave a target Stunned.
-
-# Karmic Damage
-
-A second track, beside Health, for a character whose karma is being spent or eaten. Most characters never touch it: their karma is **Normal** and stays there. A character with a karmic condition — so far only [Alistrassa](../Player%20Sheets/Alistrassa.md)'s wasting disease — tracks it on their sheet.
-
-**Normal → Minor karmic damage → Major karmic damage → Critical karmic damage → Incorporeal → Extinct.**
-
-- **Taking it.** A karmic condition sets how its holder takes karmic damage. Karmic wasting: [Abilities > Karmic Wasting](../Mechanics/Abilities.md#karmic-wasting).
-- **Extinct** is the end: no Celestial, no return.
-- **Incorporeal** is the step before it. The body fades into an immaterial ether that **can be collected and held**. With karmic healing the person can be made corporeal again; without it they go on dissipating.
-- **Healing it.** Bardo sand heals karmic damage, the first thing discovered that does. See [Provisional](#provisional) for what the sand costs. It mends the damage; the disease that deals it is still in her. Curing that is karmic restoration, which nobody alive has, and which is her quest. Short of it only a divine act would serve: communing with something that outranks the Order.
-- **The clock.** A wasting character also progresses without casting, as months and years pass. The GM advances it, roughly once a session when it fits.
-
-Karmic damage is not a [condition](#conditions): it does not impose disadvantage.
+**Karmic damage** is a second track, beside Health, with no disadvantage: [Abilities > Karmic Wasting](../Mechanics/Abilities.md#karmic-wasting).
 
 # Casting
 
-A spell is an action, unless the spell itself specifies otherwise. **Ritual** spells, and any spell requiring material components, must be cast as Planned Actions rather than Snap Decisions.
+- **The roll,** unless the spell says otherwise: Innate is Prowess against Constitution, Derived Intelligence against Wisdom, Gifted Charisma against Instinct.
 
-**Casting check.** The caster rolls their source's proactive stat — Prowess for Innate, Intelligence for Derived, Charisma for Gifted — against the target's resistance stat for that same source: Constitution resists Innate, Wisdom resists Derived, Instinct resists Gifted. Individual spells may call for a different stat instead.
+- **Action.** A spell is an action unless it says otherwise. Rituals and material components make it a Planned Action.
+- **Who can cast.** Holders of a casting ability ([Abilities > Spells](../Mechanics/Abilities.md#spells)), whatever their race.
+- **Any school.** Any source may try any school; outside its affinity ([Magic System](../Lore/Magic%20System.md)) it is harder only through the stats and the fiction.
+- **Cantrips and slots.** Cantrips are free. Other spells spend a slot. A long rest refreshes all slots, a short rest one. Slots come through story beats, at the GM's discretion.
+- **Upcasting.** A higher slot adds casting dice or raises the effect (damage, duration), as the spell says.
+- **Components:** Material (mostly Derived), Somatic, Verbal, or a mix.
+- **Divination** is a conversation: the player questions the GM about what the character could learn, within reason, at a narrative cost.
 
-Any source can attempt any school of magic — a Sorcerer can try their hand at alchemy, a Wizard at divine channeling — but a caster working outside their natural alignment (see the School affinity table under [Magic System](../Lore/Magic%20System.md)) will find it harder through their stat spread and the fiction, with no added mechanical penalty.
+**Elaboration and metamagic** (writing a rune on a rune): [Magic System > Runes](../Lore/Magic%20System.md#runes).
 
-**Cantrips and slots.** Entry-level spells are cantrips and cost nothing to cast. Beyond that, casting draws on spell slots. All slots refresh on a long rest; one slot refreshes on a short rest. Slots are granted like abilities — through story beats, at the GM's discretion, not on a fixed schedule.
+# The Moon
 
-**Upcasting.** Spending a higher slot on a spell either adds dice to the casting check's pool (if the spell specifies this) or increases the stated effect — more damage, longer duration — without touching the pool. Each spell states which applies.
-
-**Damage.** Spell damage uses the same margin-based Health track as weapon damage (see Combat, above).
-
-**Components.** Every spell's template includes a Components field: Material, Somatic, Verbal, or some combination. Material components generally belong to Derived magic, though some Gifted spells call for them too, and they force a Planned Action.
-
-**Who can cast.** Casting is gated by ability, not by race. A character can cast if and only if they hold the relevant casting ability (see [Abilities > Spells](../Mechanics/Abilities.md#spells)).
-
-**Elaboration and metamagic.** An elaboration is a rune written on top of a rune that extends its semantic meaning: it narrows a target, sets a condition, or changes the noun the rune names. A rune with no elaboration is the bare minimum. [Pudge](../Player%20Sheets/Pudge.md)'s armor runes bend magic round his body, and for want of an elaboration they also turn off healing and friendly buffs. Writing elaborations is **metamagic**, semantics about semantics, and it is common metamagic on common runes. A character learns it from a textbook, which a day of reading and a Planned Action ([take half](#dice-and-rolls)) covers. After that she rolls a plain Intelligence check, because Runecraft is still developing. On a good roll the GM lets her choose the clause. The noun can be made dynamic if the clause still holds its null case: "may Pudge, and another body he is touching and wills it to reach."
-
-**Divination is played as a conversation with the GM.** A divination cast — an Identify that points you to the knowledge you need, a comprehension of a text — is an in-universe roll, not a meta roll, but it resolves as the player interrogating the GM about what the character could learn, within reason and paying the narrative cost.
-
-# The Moon Dice
-
-[The Moon](../NPC%20Sheets/The%20Moon.md) is a Majestic Celestial and her attention has a shape — see [Pantheon > The Moon and the Zodiac](../Lore/Pantheon.md#the-moon-and-the-zodiac). In play, two dice describe her.
-
-**Once per night**, at the first moment the moon matters, roll both and keep the results until the next in-world night:
-
-- **d12 — the sign.** Where the moon is in the zodiac. The time of year does not change inside a session, so one roll covers it; a session that spans several nights rolls again each night. Rolling stays even once a calendar exists.
-- **d4 — the phase.** How strong the moon is, and which column of the sign table applies. The phase governs **the character formally aligned with the Moon** — today that is [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md) alone.
-- **The sign's gives and costs reach everyone, but only on a roll the moon touches** — moonlight, night scenes, anything reaching for a patron.
-
-## Phase (d4)
-
-| d4 | Phase | What it does to the sign table | Moon-aligned |
-| --- | --- | --- | --- |
-| 1 | **New** | No moon die. The moon is absent; a reach for it gets nothing and costs nothing. Casting that depends on the moon fails. | weakest |
-| 2 | **Waxing** | The *gives* column on any success; the *costs* column only on a failed roll. | gaining |
-| 3 | **Full** | Both columns, always. The roll the moon touches is made with advantage. | strongest |
-| 4 | **Waning** | The *costs* column first, always; the *gives* column only on an exploded roll. | fading |
-
-## Sign (d12)
-
-Each sign belongs to one element and, in this world, to one school of magic — two signs per school.
-
-| d12 | Sign | Dates | Element | School | The moon gives… | …and it costs |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | Aries | Mar 21 – Apr 19 | Fire | Evocation | Vigour, appetite, nerve. Advantage on the next Prowess or Charisma roll. | Discretion; the character acts before they think. |
-| 2 | Taurus | Apr 20 – May 20 | Earth | Restoration | One band of Health back, or Rooted at night. | Rooted in place: a Constitution check to move, and another to stop moving. |
-| 3 | Gemini | May 21 – Jun 20 | Air | Conjuration | Two answers to one question, both true; or a summoned thing arrives doubled. | Cannot tell which one matters. |
-| 4 | Cancer | Jun 21 – Jul 22 | Water | Restoration | Memory. Recall one thing exactly as it happened, no Wisdom roll; a heal also mends one old hurt. | Homesickness; disadvantage on Charisma until rest. |
-| 5 | Leo | Jul 23 – Aug 22 | Fire | Evocation | Presence. Advantage on Persuasion and Intimidation; a blast lights the whole zone. | Cannot hide; every Instinct roll against you is at advantage. |
-| 6 | Virgo | Aug 23 – Sep 22 | Earth | Divination | Precision. One Planned Action auto-succeeds at any DC; a detection finds the one detail. | One flaw in the plan becomes visible to someone else. |
-| 7 | Libra | Sep 23 – Oct 22 | Air | Transmutation | Balance. One alignment tier shifts toward Neutral, either direction, for the night; a change holds evenly. | Must hear both sides before acting. |
-| 8 | Scorpio | Oct 23 – Nov 21 | Water | Divination | A secret. The moon shows one hidden thing about someone present. | It shows one of yours back. |
-| 9 | Sagittarius | Nov 22 – Dec 21 | Fire | Conjuration | Direction. The GM answers "which way?" honestly, once; a teleport lands where meant. | Restlessness; disadvantage on Wisdom until moving. |
-| 10 | Capricorn | Dec 22 – Jan 19 | Earth | Abjuration | Endurance. Ignore one stage of damage until the scene ends; a ward holds one extra hit. | It lands all at once afterward. |
-| 11 | Aquarius | Jan 20 – Feb 18 | Air | Abjuration | Detachment. Immune to Persuasion and Intimidation for the night; a banishment cannot be resisted. | Cannot Persuade either. |
-| 12 | Pisces | Feb 19 – Mar 20 | Water | Transmutation | Dissolution. A glimpse of a patron, one true image; an illusion is indistinguishable from the thing. | Cannot say afterward whether it was real. |
-
-**The school column in play.** It keys to the **spell being cast**, not the caster's employment, practice, or reputation — **per cast, not per caster.** A cast in the sign's own school that night runs as if one alignment tier better (Misaligned → Neutral → Aligned); a cast in the opposite school, one tier worse. Opposites: Evocation–Abjuration, Conjuration–Divination, Restoration–Transmutation. A caster with no cast in either school that night is untouched.
-
-**The sign's "gives" and the school column do not stack.** A caster in the sign's own school gets one tier better, not two.
-
-A reach aimed at a patron *through* the moon rolls the sign, and the patron's discernment is absent.
-
-## Bob's Moon casting
-
-Rules: [Abilities > Bob's Moon casting](../Mechanics/Abilities.md#bobs-moon-casting).
+Each night, the moon's sign (d12) and phase (d4) shape any roll she touches: [The Moon Dice](../Mechanics/The%20Moon%20Dice.md). Bob's casting: [Abilities > Bob's Moon casting](../Mechanics/Abilities.md#bobs-moon-casting).
 
 # Provisional
 
 Tried at the table; any of it may change.
 
-**Free runes.** A rune costs no roll if the character knows how to draw it and can reasonably inscribe it in that medium. [Alistrassa](../Player%20Sheets/Alistrassa.md) draws runes up to Lesser with no roll, and Common runes if she takes her time.
-
-**Information tiers.** For a search or perception task, the GM can set tiers in place of one DC: a 5 gives some information, a 10 more, a 15 more again. Below 5 is a failure, and the roller takes a token. Perception rolls on Instinct or Intelligence, the player's choice.
-
-**Dice pools.** A player may add a die from a second skill to a pool if they can justify it, and the opponent may roll a pool back.
-
-**Close of session.** Health and tokens are spoken aloud at the end and written to the sheets.
-
-**Quality of made things.** When a character makes something, the GM can read the roll against a scale. 5 is competent but shoddy. 10 is a competent, professional job. 15 is superlative. 20 or more is intricate, and hundreds is worldly.
-
-**Saying the token aloud.** When a failure is unclear, the GM says "take a token" out loud.
-
-**Consuming Bardo sand.** [Alistrassa](../Player%20Sheets/Alistrassa.md) can consume a pinch of Bardo sand for a long rest. Any use counts: consuming it, spending it. The sand gives more time on every axis. It is a conserved resource: she must get more. When [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md) dies, she may get some back on a straight luck check.
+- **Free runes.** A rune costs no roll if the character knows how to draw it and can reasonably inscribe it in that medium.
+- **Information tiers.** For a search or perception task, the GM may set tiers instead of one DC: 5 gives some information, 10 more, 15 more again. Below 5 fails, and the roller takes a token. Perception rolls Instinct or Intelligence, the player's choice.
+- **Dice pools.** A player may add a die from a second skill if they can justify it; the opponent may roll a pool back.
+- **Quality of made things.** The GM can read a maker's roll on a scale: 5 competent but shoddy, 10 professional, 15 superlative, 20+ intricate, hundreds worldly.
+- **Close of session.** Health and tokens are said aloud and written to the sheets.
+- **"Take a token."** When a failure is unclear, the GM says so out loud.
+- **Bardo sand.** Alistrassa can use a pinch for a long rest: more time on every axis. Any use counts. It is conserved; when Bob dies she may get some back on a straight luck check.
 
 # Advancement
 
-This is a milestone-driven game — characters accumulate abilities and equipment far more than they change their base dice. Every character gets story beats at roughly the same rate; whether a beat actually moves the needle depends on whether the character leans into it, and whether they succeed.
+Milestone-driven: characters gain abilities and gear far more than dice. Story beats come at one rate for everyone. On a beat, the GM picks one, by what the beat was about:
 
-When a story beat calls for it, a character may:
+- **Swap** two of the character's dice, or
+- **Step** one die up or down (d8 to d10).
 
-- **Swap** two of their existing dice with each other, or
-- **Upgrade or downgrade** a single die by one step (e.g., d8 to d10).
-
-The GM decides which applies, based on what the beat was about.
-
-The six-die permutation every character starts with (one each of d20 through d4) is a chargen rule, not a lifetime one.
-
-Spell slots and new abilities (including new spells) advance on this same story-beat trigger, at the same pace as dice.
+The one-of-each spread is for chargen only. Spell slots and new abilities, spells included, come the same way.

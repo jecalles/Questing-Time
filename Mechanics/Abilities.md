@@ -105,11 +105,11 @@ Holders: [Slo Mo](../NPC%20Sheets/Slo%20Mo.md), Bill the Butcher, [Ellis](../NPC
 
 ## Magical Dampening
 
-The runes soak any spell cast at the holder at **Common** level or below, friendly or enemy: it does nothing to him. A spell cast at **Greater** or above gets through, whether from a Greater caster or from a Common one who spends slots to push it up. The runes do nothing to spells that are not aimed at the holder: magic cast near him works as usual.
+The runes soak every spell that hits the holder's armor at **Common** level or below, friendly or enemy: it does nothing to him. A spell at **Greater** or above gets through, whether from a Greater caster or from a Common one who spends slots to push it up. Magic that does not hit his armor works as usual around him.
 
 **Drawback.** The holder cannot be healed by magic while in combat. Removing the armor/rune, or a long rest, is required before magic can heal them outside combat.
 
-**Exceptions.** The runes only stop spells cast at the holder through the air. They do nothing against magic that enters the body directly. Drunk or ingested potions, and magical or poison-tipped arrows, affect the holder normally.
+**Exceptions.** The runes only stop spells that hit the armor. They do nothing against magic that enters the body directly. Drunk or ingested potions, and magical or poison-tipped arrows, affect the holder normally.
 
 Holder: [Pudge](../Player%20Sheets/Pudge.md).
 
@@ -189,7 +189,7 @@ For all checks, roll 2x dice pools. The GM secretly rolls a **d4** to set the lu
 
 **Crit-scale rolls.** For a rare high-stakes check rolled on a die larger than a d4 (e.g. a d100 to commune with a higher power), the GM may swap the d4 for wild results on the extremes of that die instead — a natural max or min triggering an outsized narrative outcome. GM's discretion; not a standing rule.
 
-**The deity die.** When Bob invokes [the Moon](../NPC%20Sheets/The%20Moon.md) or [Yuhai](../NPC%20Sheets/Yuhai.md), the d4 becomes a d100: even is advantage, odd is disadvantage, and the size picks the side. See [Bob's Moon casting](#bobs-moon-casting).
+**The deity die.** When Bob invokes [the Moon](../NPC%20Sheets/The%20Moon.md) or [Yuhai](../NPC%20Sheets/Yuhai.md), the d4 becomes a d100: even is advantage, odd is disadvantage, and its size is read against the Line. See [Bob's Moon casting](#bobs-moon-casting).
 
 Spelled **"Hubrisy"**, not "Hubris."
 
@@ -206,9 +206,24 @@ Your character has Disadvantage on rolls of a particular stat or pertaining to a
 
 A condition, not a gift. The character's karma is rotting.
 
-When a karmic-wasting caster casts innately, she rolls **Constitution against DC 4**. A failure costs karmic damage: **one point for a cantrip, two if a spell slot is spent, three for two slots.** Once her karmic damage stands at Major or worse, a failed roll also costs physical damage on the Health track. Her karma save keys off Constitution; that is hers, not a universal rule. When she casts to hurry a task she could have done slowly — reading a library in a night instead of two weeks — she takes **one point of karmic damage per action** instead of the time.
+### The karmic damage track
 
-At the end of the track there is no return. See [Questing Time! Mechanics > Karmic Damage](../Mechanics/Questing%20Time!%20Mechanics.md#karmic-damage). Only [Alistrassa](../Player%20Sheets/Alistrassa.md) carries it.
+A second track, beside Health, for a character whose karma is being spent or eaten. Most characters never touch it: their karma is **Normal** and stays there. A character with a karmic condition — so far only [Alistrassa](../Player%20Sheets/Alistrassa.md)'s wasting disease — tracks it on their sheet.
+
+**Normal → Minor karmic damage → Major karmic damage → Critical karmic damage → Incorporeal → Extinct.**
+
+- **Extinct** is the end: no Celestial, no return.
+- **Incorporeal** is the step before it. The body fades into an immaterial ether that **can be collected and held**. With karmic healing the person can be made corporeal again; without it they go on dissipating.
+- **Healing it.** Bardo sand heals karmic damage, the first thing discovered that does. See [Provisional](../Mechanics/Questing%20Time!%20Mechanics.md#provisional) for what the sand costs. It mends the damage; the disease that deals it is still in her. Curing that is karmic restoration, which nobody alive has, and which is her quest. Short of it only a divine act would serve: communing with something that outranks the Order.
+- **The clock.** A wasting character also progresses without casting, as months and years pass. The GM advances it, roughly once a session when it fits.
+
+Karmic damage is not a [condition](../Mechanics/Questing%20Time!%20Mechanics.md#conditions): it does not impose disadvantage.
+
+### Taking it
+
+When a karmic-wasting caster casts innately, she rolls **Constitution against DC 4**. A failure costs karmic damage: **one point for a cantrip, two if a spell slot is spent, three for two slots.** Once her karmic damage stands at Major or worse, a failed roll also costs physical damage on the Health track. Her karma resistance roll keys off Constitution; that is hers, not a universal rule. When she casts to hurry a task she could have done slowly — reading a library in a night instead of two weeks — she takes **one point of karmic damage per action** instead of the time.
+
+At the end of the track there is no return. See [Questing Time! Mechanics > Karmic Damage](#the-karmic-damage-track). Only [Alistrassa](../Player%20Sheets/Alistrassa.md) carries it.
 
 ## Intimidating 
 Advantage on Intimidation checks.
@@ -238,7 +253,15 @@ The creature exists while its hold lasts: the conjurer's concentration, or the r
 
 ## Team Tactics
 
-You may move on another character's initiative as a unit of two (see [Units](../Mechanics/Questing%20Time!%20Mechanics.md#units)). Greater versions raise the cap: three, then four. Monsters use it too: `@PIRATE ×4, two units of two`.
+You may move on another character's initiative as a unit of two. Greater versions raise the cap: three, then four. Monsters use it too: `@PIRATE ×4, two units of two`.
+
+### Units
+
+A **unit** is characters or creatures that move on one initiative. A character with Team Tactics may move on another's initiative. It dissolves its own turn, and the unit has one.
+
+The unit makes one attack, its members' attack dice summed, and one defence roll, its members' defence dice summed. The unit's step is figured from its summed dice. A swarm is one creature, not a unit; see [Stat Blocks > Swarm](../Mechanics/Stat%20Blocks.md#swarm). A hit's clicks are split among the members, at the unit's choice, unless the attacker has [Targeted Attack](#targeted-attack).
+
+At the end of the unit's turn a member may reroll initiative to go solo. It stays in the unit until the new initiative comes up. This is the one exception to rolling initiative once per combat.
 
 ## Targeted Attack
 
@@ -250,7 +273,7 @@ Your attack may target one member of a unit. That member defends alone, with its
 
 Once per encounter, declare the outcome of any roll.
 
-See [Magic System > Pantheon](../Lore/Pantheon.md).
+See [Pantheon](../Lore/Pantheon.md).
 
 # Generic Abilities
 
@@ -300,11 +323,11 @@ Grants casting access to Derived magic. Roll Intelligence to cast; targets resis
 
 Grants casting access to Innate magic, and opens the innate progression the way [Wizardry](#wizardry) opens the Derived one. Roll Prowess to cast; targets resist with Constitution — the same rolls as [Sorcery](#sorcery).
 
-The difference is where the access comes from. A Sorcerer casts innately because of what they practise. A holder of this ability casts innately because of **what they are**: their rank on the [Karmic Order](../Lore/Magic%20System.md#the-karmic-order), named in the parenthetical. It is not learned and cannot be taught.
+The difference is where the access comes from. A Sorcerer casts innately because of what they practise. A holder of this ability casts innately because of **what they are**: their rank on the [Karmic Order](../Lore/Karma%20and%20the%20Planes.md#the-karmic-order), named in the parenthetical. It is not learned and cannot be taught.
 
 A character may hold this alongside a learned channel, and one is not a cover for the other.
 
-**Every Celestial has two faces** — a person's shape in the Celestial Sphere, a heavenly body in the material world (see [Magic System > The Immaterial Planes](../Lore/Magic%20System.md#the-immaterial-planes)). This block describes the manifested, material-world body, and that body can be killed.
+**Every Celestial has two faces** — a person's shape in the Celestial Sphere, a heavenly body in the material world (see [Karma and the Planes > The Immaterial Planes](../Lore/Karma%20and%20the%20Planes.md#the-immaterial-planes)). This block describes the manifested, material-world body, and that body can be killed.
 
 **Manifestation clause.** Killing a Celestial's manifestation actually harms the Celestial, scaled to its Order. Harm runs one level up, scaled to the piece. A being of small Order dies when its manifestation is killed. A larger piece, killed, **diminishes** the Celestial's Order by a karmic amount. Killing a Greater aspect of [Ra](../NPC%20Sheets/Ra.md) may diminish Ra. Killing Ra, a Major aspect, may put the Sun in peril.
 
@@ -322,26 +345,19 @@ Two rolls, two jobs.
 
 **Bob's roll: does he reach her?** Charisma, against a DC that falls as his bond with [the Moon](../NPC%20Sheets/The%20Moon.md) grows. He is Moon-aligned, so it runs at the Aligned rate on the [Play Card](../Mechanics/Play%20Card.md), 20% under the base DC.
 
-**The GM's d100: who answers, and how hard.** 50 and up, the Moon; 49 and down, [Yuhai](../NPC%20Sheets/Yuhai.md). The further from 50, the stronger.
+**The GM's d100: who answers, and how hard.** 00 counts as 100. The d100 is read against **the Line**.
 
-| d100 | Who answers | Level |
-| --- | --- | --- |
-| 90–100 | the Moon | Major |
-| 80–89 | the Moon | Greater |
-| 70–79 | the Moon | Common |
-| 60–69 | the Moon | Lesser |
-| 50–59 | the Moon | Minor |
-| 40–49 | Yuhai | Minor |
-| 30–39 | Yuhai | Lesser |
-| 20–29 | Yuhai | Common |
-| 10–19 | Yuhai | Greater |
-| 0–9 | Yuhai | Major |
+- **On the Line or above, [the Moon](../NPC%20Sheets/The%20Moon.md) answers.** The spell works as Gifted magic: Charisma against the target's Instinct.
+- **Below the Line, [Yuhai](../NPC%20Sheets/Yuhai.md) grabs the spell and it backfires.** It does the opposite of what Bob wanted: a heal hurts, a shield opens a gap. A Minor backfire stings Bob; a Major one hits everyone near him.
+- **Strength.** Within 10 of the Line is Minor. Each further 10 away is one step stronger: Lesser, Common, Greater, then Major, which is the top.
 
-Otherwise the spell works as Gifted magic: Charisma against the target's Instinct. What a Yuhai-side cast does is not yet written.
+**The Line.** It starts at **45**: Bob burned the locket at Session Nine and rejected Yuhai to his face at Session Ten. It moves **5 at a time, and only on a story beat**. It drops as Bob grows as a spellcaster, or as the Moon pulls away from Yuhai. It rises as she grows more entangled with him. Bob's player sees the number.
 
-**The deity die is Hubrisy's die.** Whenever Bob invokes the Moon or Yuhai, the d4 that sets [Hubrisy](#hubrisy)'s luck becomes this d100, rolled for him in front of the table. Its parity sets the luck as before: **even, advantage; odd, disadvantage.** Its size picks the side, 50 and up the Moon, below 50 Yuhai, and the distance from 50 sets the strength. Yuhai knows Bob's alignment toward him and can use it to keep manipulating him.
+At 45: 85–100 a Major Moon answer, 75–84 Greater, 65–74 Common, 55–64 Lesser, 45–54 Minor; 35–44 a Minor backfire, 25–34 Lesser, 15–24 Common, 5–14 Greater, 1–4 Major.
 
-Holder: [Baeon "Bob" Oberoni](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md). Moon dice: [Questing Time! Mechanics > The Moon Dice](../Mechanics/Questing%20Time!%20Mechanics.md#the-moon-dice).
+**The deity die is Hubrisy's die.** Whenever Bob invokes the Moon or Yuhai, the d4 that sets [Hubrisy](#hubrisy)'s luck becomes this d100, rolled for him in front of the table. Its parity sets the luck as before: **even, advantage; odd, disadvantage.** Its size is read against the Line, above. Yuhai knows Bob's alignment toward him and can use it to keep manipulating him.
+
+Holder: [Baeon "Bob" Oberoni](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md). Moon dice: [Questing Time! Mechanics > The Moon Dice](../Mechanics/The%20Moon%20Dice.md#the-moon-dice).
 
 ### Communing
 
@@ -372,7 +388,7 @@ Growth runs on two tracks at once: stronger versions of the cantrip that still b
 
 The spell is ranged, not touch. That was a deliberate trade. A touch version would heal harder and clear status effects, but it would put the caster in melee — see the D4 Constitution on [Iter Bravus](../Player%20Sheets/Iter%20Bravus.md).
 
-**Healing scales with the party's attunement.** The spell heals harder as the party grows closer to the caster. This is a growth axis of its own, separate from the duration upcast above, and it is earned in play rather than bought. It suits the source: Gifted magic is relationship maintenance. See [Magic System > Pantheon](../Lore/Pantheon.md).
+**Healing scales with the party's attunement.** The spell heals harder as the party grows closer to the caster. This is a growth axis of its own, separate from the duration upcast above, and it is earned in play rather than bought. It suits the source: Gifted magic is relationship maintenance. See [Pantheon](../Lore/Pantheon.md).
 
 **Enemy alignment does not matter here.** The spell targets friends, so where the enemies stand is simply not a consideration for the healing. This closes what was an open question. Once the damage add-on is taken, alignment does apply — at that point the spell targets enemies too. For the general rule on alignment and Gifted magic, see [Questing Time! Mechanics > Alignment](../Mechanics/Questing%20Time!%20Mechanics.md#alignment).
 
@@ -414,7 +430,7 @@ Holder: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
 
 - **Source**: Gifted.
 - **School**: Divination. Misaligned for Gifted: a real contested roll, not an easy win, same as [Hallucination Gas](#hallucination-gas). See [Magic System > Schools of Magic](../Lore/Magic%20System.md#schools-of-magic).
-- **Components**: Material and Somatic — a mushroom-trip ritual that carries the caster into the [Feywild](../Lore/Magic%20System.md#the-feywild), where Fae dead go. Forces a Planned Action; this is not something cast mid-fight.
+- **Components**: Material and Somatic — a mushroom-trip ritual that carries the caster into the [Feywild](../Lore/Karma%20and%20the%20Planes.md#the-feywild), where Fae dead go. Forces a Planned Action; this is not something cast mid-fight.
 - **Action**: Ritual (Planned Action).
 - **Range**: Self.
 - **Effect**: The caster communes with ancestors — and potentially a wider range of beings tied to the same matter/karmic lineage — for knowledge, advice, or perspective. Treat consulted ancestors as advisors the GM can voice, not as a mechanical bonus in its own right.

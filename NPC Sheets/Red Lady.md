@@ -3,7 +3,7 @@ description: The Red Lady, Iter's patron, met in mushroom trances; a scarlet fig
 tags: [npc]
 ---
 
-The Red Lady: [Iter](../Player%20Sheets/Iter%20Bravus.md)'s patron. See [Magic System > Pantheon](../Lore/Pantheon.md).
+The Red Lady: [Iter](../Player%20Sheets/Iter%20Bravus.md)'s patron. See [Pantheon](../Lore/Pantheon.md).
 
 ## WHAT THE PARTY KNOWS
 

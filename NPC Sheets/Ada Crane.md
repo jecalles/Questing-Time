@@ -7,7 +7,7 @@ tags: [npc]
 
 Birdlike and curious; long, scrawny and wry. Five foot eleven, with a real moustache coiled at both ends and a monocle. Out of disguise she dresses like a gentleman of another age: bowler hat, waistcoat, pocket watch. Earnest, well meaning and bumbling, now and then brilliant, and lucky more often than that. She works for [the Castle](../Lore/Places/The%20Castle.md), not [the College](../Lore/The%20College%20of%20Mages.md). She is bad at disguises and worse at names: at [Snarfa](../NPC%20Sheets/Snarfa.md)'s party she was a student called Studentsson, in a Hawaiian shirt and a fake moustache over her real one, and stuck out like a sore thumb. She walks fast, hips going, elbows bent.
 
-**Now:** With the party at [the College](../Lore/The%20College%20of%20Mages.md), having followed them from [the schoolhouse library](../Lore/Places/The%20Schoolhouse%20Library.md) · as of Session Seven (2026-10-15).
+**Now:** Still in [New Squishnesta](../Lore/New%20Squishnesta.md), left behind when the party took the road. Last seen with them at [the College](../Lore/The%20College%20of%20Mages.md), having followed them from [the schoolhouse library](../Lore/Places/The%20Schoolhouse%20Library.md).
 
 ## WHAT THE PARTY KNOWS
 

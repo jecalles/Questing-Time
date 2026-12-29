@@ -111,7 +111,7 @@ Sent [Finnegan](../NPC%20Sheets/Seamus.md) off to pick a flower so the party cou
 ## Session Ten (2026-12-09)
 
 - Told [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md) that her goddess worries about the Moon's company, and that they share a goal in the Moon's well-being and a concern about [Yuhai](../NPC%20Sheets/Yuhai.md).
-- Met [Hailey](../NPC%20Sheets/Hailey.md) in [the quad](../Lore/Places/The%20Quad.md). A 15 on Instinct showed Hailey and [Snarfa](../NPC%20Sheets/Snarfa.md) had been lovers.
+- Met [Hailey](../NPC%20Sheets/Hailey.md) in [the quad](../Lore/Places/The%20Quad.md). Instinct with disadvantage against the light (1), then a 15, showed Hailey and [Snarfa](../NPC%20Sheets/Snarfa.md) had been lovers. She told Hailey that Bob returns a little different each time.
 - After [the Moon](../NPC%20Sheets/The%20Moon.md)'s beam she worked on Snarfa, and returned Bob's clothes, cleaned. Instinct 7 showed only wisps of Hailey.
 - Wrote down Yuhai's line: "Luna, this is how I can join you."
 - A 15 on Charisma and Instinct read apotheosis: Yuhai is so incompetent that he lines up with the universe. On his current path he becomes the most powerful creature in existence, by diminishing all others rather than augmenting himself.

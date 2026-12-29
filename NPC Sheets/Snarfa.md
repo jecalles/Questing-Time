@@ -17,6 +17,7 @@ Fifty years a student at [The College of Mages](../Lore/The%20College%20of%20Mag
 - He put [Iter](../Player%20Sheets/Iter%20Bravus.md) back together after she was decapitated at the depot, with his last two spell slots.
 - He dropped [Bartholomew](../NPC%20Sheets/Bartholomew%20Groundshaker.md) into another plane during the heist. Bartholomew is not back.
 - He drew the killing rune out of the velvet pouch before it reached Alistrassa.
+- Alistrassa has asked him who hands out unsafeguarded kill-runes, and what could light the ROD. He has not answered the first; on the second, "cool ideas, I'll ask".
 - He put up a privacy shield for Alistrassa and agreed to keep what she said inside it.
 - He gave [Finnegan](../NPC%20Sheets/Seamus.md) a new face, then silenced him by accident.
 - He has heard of a wizard raising a man from a fingernail. He costs Finnegan's raising from an arm at about a week, with blood diamonds and goblin fangs.
