@@ -48,7 +48,7 @@ Sheet: [Don Aldo Zuccaro](../NPC%20Sheets/Don%20Aldo%20Zuccaro.md).
 
 ### Ziggy
 
-The Don's son. His runner and talker. Pinstripe suit, Tommy gun. Moves before the Don finishes a sentence.
+The Don's son. His runner and talker. Pinstripe suit. Moves before the Don finishes a sentence.
 
 Sheet: [Ziggy](../NPC%20Sheets/Ziggy.md).
 

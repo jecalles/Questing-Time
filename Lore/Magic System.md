@@ -1,5 +1,5 @@
 ---
-description: Innate, Derived, and Gifted magic, school affinities, the Karmic Order, and the pantheon.
+description: Innate, Derived, and Gifted magic, school affinities, and the Karmic Order. The pantheon has its own page.
 tags: [magic-system, world-lore]
 ---
 
@@ -75,7 +75,7 @@ A caster must flavor a cast as coming from their own source. The school stays th
 
 **Gifted study is prayer.** Abjuration is Neutral for Gifted — the practice differs, the mechanics do not (see [Questing Time! Mechanics > Casting](../Mechanics/Questing%20Time!%20Mechanics.md#casting)). A Gifted caster still studies, but not the way [the College](../Lore/The%20College%20of%20Mages.md) does. The College of Mages works at whiteboards; the Druids sit and pray to the forest for ten hours a day. What a druid maintains is the relationship — see [Gifted Magic](#gifted-magic).
 
-Wizards of [the College](../Lore/Factions.md#the-college-of-mages) find this incomprehensible. They cannot see how a caster who has never studied the arcane physics of a spell can abjure it anyway. Expect that friction when a party reaches the College.
+Wizards of [the College](../Lore/Factions/The%20College%20of%20Mages%20(faction).md) find this incomprehensible. They cannot see how a caster who has never studied the arcane physics of a spell can abjure it anyway. Expect that friction when a party reaches the College.
 
 ## Reach by level
 
@@ -100,7 +100,7 @@ Lark's mind-affecting kit is a Gifted, alchemical route to similar effects, not 
 
 # The Karmic Order
 
-The Karmic order governs how Illuminated beings die and return. It covers every Illuminated race: Elves — **including the [Drau](../Mechanics/Stat%20Blocks.md#drau), who are dark elves** — Fey, Celestials, Devils, Demons, and **Dwarves**. It does not cover non-Illuminated beings — see [Aspects and the Non-Illuminated](#aspects-and-the-non-illuminated), below, which now also covers a return cycle of its own. **Dwarves' pairing axis** (Lawful/Chaotic like Elves, Good/Evil like Fey, or their own) is open.
+The Karmic order governs how Illuminated beings die and return. It covers every Illuminated race: Elves — **including the [Drau](../Mechanics/Stat%20Blocks.md#drau), who are dark elves** — Fey, Celestials, Devils, Demons, and **Dwarves**. It does not cover non-Illuminated beings — see [Aspects and the Non-Illuminated](#aspects-and-the-non-illuminated), below, which now also covers a return cycle of its own. **Dwarves' pairing axis** (Lawful/Chaotic like Elves, Benevolent/Malevolent like Fey, or their own) is open.
 
 **Karma is not part of the magic system.** In this world everything is magic, which makes magic a poor way to tell anything apart. Karma is the other layer, underneath it: what people do to each other, with or without the power to do it. That is what pulls the same people back into each other's lives, life after life.
 
@@ -125,7 +125,7 @@ Any Order above Common is rare. A being rises through these ranks slowly, over m
 
 **Reincarnation** moves a being along its race's path, and Karma sets the path. **Fey tend to return as Fey.** A Fey's progression is conservative: kill a Fae and you mostly get a Fae back, often the same one, sometimes in the same outfit. **Elves are the ones who travel.** At death they break down and re-form, and go on along the antipodes of the karmic realms: into Celestials, or into **Infernals**. A Celestial, in turn, returns as an Elf or a Fey. Infernals mirror Celestials: a Devil gathers power to work against what it should stand with; a Demon breaks that power up instead. The two are one people under different conduct, not two separate races — see **The Elf pairing**, below, for the axis this runs on.
 
-**The Elf pairing.** Elves pair with the immaterial races, Celestial and Infernal. Material-side reincarnation (which race a dying Elf returns as) runs on the **Good/Evil** axis: an Elf goes on as a Celestial, or, on a real moral break, as an Infernal. Immaterial-side reincarnation (what race a Celestial or Infernal returns as, going the other way) runs on the **Lawful/Chaotic** axis instead: a Lawful-aligned Celestial or Infernal returns as an **Elf**; a Chaotic-aligned one returns as **Fey**. This is the same axis that already forks Devil from Demon.
+**The Elf pairing.** Elves pair with the immaterial races, Celestial and Infernal. Material-side reincarnation (which race a dying Elf returns as) runs on the **Benevolent/Malevolent** axis: an Elf goes on as a Celestial, or, on a real moral break, as an Infernal. Immaterial-side reincarnation (what race a Celestial or Infernal returns as, going the other way) runs on the **Lawful/Chaotic** axis instead: a Lawful-aligned Celestial or Infernal returns as an **Elf**; a Chaotic-aligned one returns as **Fey**. This is the same axis that already forks Devil from Demon.
 
 **Where elves come from.** One proto-elven stock, older than the Earth, and older than the Earth's earlier forms. Minor speciation since: breeds more than species, the way dogs are. Scholars guess the branches are grooves that generations of lives wore in the Order. Strip out the geography and elves sit in a niche of the Order: on the Material Plane they crave order, narrative and description. Their range follows migration, not a founding event. They go where they can congregate away from other peoples; see [Stat Blocks > High Elves](../Mechanics/Stat%20Blocks.md#high-elves).
 
@@ -175,31 +175,15 @@ The Fae plane, and the reason Fae are hard to pin down. Most Fae hold **partial 
 
 **What a Fae is.** Fae are bubbles at the interface between the planes, and they stay at that interface. They spawn from no ground in particular. A Fae who dies mostly comes back a Fae, so a fairy war respawns in place and a feud is gallantry and drama. Stab, die, come back, do it again. Or settle it over dinner. Their ancestors are often themselves, recycled: karmic siblings as much as great-aunts, which makes old knowledge easy to pass down. [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) came from the reincarnation of a progenitor fairy, who is herself.
 
-**Pandemonium** sits in it: the fixed seat of the [Unseelie Court](../Lore/Factions.md#the-unseelie-fey). The Seelie Court keeps no fixed seat at all and moves through the plane at Titania's will — the two courts differ in where they are as much as in what they want. Pandemonium **overlaps the Demons' plane**, which in turn **abuts the Seven Hells**; it is the one place the Fae plane touches infernal country.
+**Fae and hierarchy.** To a Fey the Karmic Order is the true hierarchy of the universe, and worldly rank is beneath consideration. Fey are insecure about their own karmic placement and dismissive of every worldly structure, yet most keep courts: the Seelie Court of the High (Light) Fae, the Unseelie Court of the Dark Fae. The Forest Fae keep none, and hold that a court is exactly the worldly structure a Fey should be above.
+
+**Pandemonium** sits in it: the fixed seat of the [Unseelie Court](../Lore/Factions/The%20Unseelie%20Fey.md). The Seelie Court keeps no fixed seat at all and moves through the plane at Titania's will — the two courts differ in where they are as much as in what they want. Pandemonium **overlaps the Demons' plane**, which in turn **abuts the Seven Hells**; it is the one place the Fae plane touches infernal country.
 
 Still open: the full geography beyond what's above — this was flagged for a later, dedicated pass rather than settled in full.
 
 # Pantheon
 
-Deities exist in every moment at once. As a rule, they stay unconcerned with mortal affairs, until the plot demands otherwise. The entries below are interactable characters, not distant, unreachable forces.
-
-**[The Red Lady](../NPC%20Sheets/Red%20Lady.md)** - the patron of [Iter Bravus](../Player%20Sheets/Iter%20Bravus.md). She meets mushroom-users in vision, and she is who Iter prays to and casts through.
-
-**Gaia** - a majestic celestial. She was once a common Fey, and rose through the Order ranks to Majesty before her death. Per [The Karmic Order](#the-karmic-order), she then returned as a Majestic Celestial.
-
-Humanity emerged as a sentient aspect of Gaia, recently and by accident (see [Aspects and the Non-Illuminated](#aspects-and-the-non-illuminated)). Most of her other aspects are non-sentient, with a small number of sentient exceptions — octopi, porpoises, and Munchkins among them. None of these aspects count as Illuminated.
-
-The Illuminated perceive humans as both small, individual beings and as aspects of the larger one, and react to that duality differently by race. Most Elves look down on humans with a quiet insecurity. Fey typically feel kinship with humans instead — a genuinely risky posture, for a Fey — and recognize Gaia's majesty, and her origin as a common Fey, as a mark of what a Fey life can become.
-
-Fey broadly eschew worldly hierarchy altogether: to a Fey, the Karmic Order is the true hierarchy of the universe, and mortal rank is beneath consideration. They are simultaneously insecure about their own karmic placement and dismissive of every worldly structure — and yet they keep courts all the same: the Seelie Court of the High (Light) Fae, and the Unseelie Court of the Dark Fae. Not all of them keep one. The Forest Fae of the [Sharp Forest](../Lore/Sharp%20Forest.md) keep no court at all, and hold that a court is exactly the worldly structure a Fey is supposed to be above. They keep no second address either — alone among the Fae, they live wholly on Gaia, though they return to the Feywild like everyone else when they die.
-
-**[The Moon](../NPC%20Sheets/The%20Moon.md)** - a Majestic Celestial, the third named. Referred to as "her." Her will, as [Yuhai](../NPC%20Sheets/Yuhai.md)'s doctrine frames it, is **transformation** — "we must transform ourselves in a search for her." Her name is Luna; "the Moon" is also a title. Threads that touch her: the crescent on Yuhai's amulet and in the Cult of Bobs' greeting; the Red Lady's monthly, moon-tied visitation of menstruating human and elven women; [Iter](../Player%20Sheets/Iter%20Bravus.md)'s power waxing and waning with the moon; the "temple of the moon" from Bob's vision and the castle seen under a full moon. There is **one moon**. Whether "the Moon" is on the Earth axis at all is open. Since Session Five her magic runs through Bob: he asks, nicely, and she answers. How the roll works is still open.
-
-**The Sun** - a Majestic Celestial, the fourth named. It manifests in the world through its Major Aspect and enforcer, **[Ra](../NPC%20Sheets/Ra.md), the sun god**: eagle-headed, golden, Egyptian, a relatively chill god who parties, comes through a portal when [Snarfa](../NPC%20Sheets/Snarfa.md) phones, and once set [the College](../Lore/The%20College%20of%20Mages.md) library on fire. He etched [Alistrassa](../Player%20Sheets/Alistrassa.md)'s lenses at an Abjuration party, in time with his own heartbeat. At small occasions, a party among them, the Sun sends a Greater aspect of Ra. As an aspect he holds an order but does not climb on his own (see [Aspects and the Non-Illuminated](#aspects-and-the-non-illuminated)); whether the Sun holds other aspects, and where it sits against Earth, Gaia and the Moon, is open. He and the Moon used to date. It went badly. They are still friends, by his account.
-
-## The Moon and the Zodiac
-
-[The Moon](../NPC%20Sheets/The%20Moon.md)'s will is transformation, and the zodiac is the shape her attention takes as the year turns: twelve faces, each a way of being changed. Every school of magic has two faces among them, because every school is a kind of change — Evocation changes the world by force, Abjuration by refusal, Conjuration by distance, Divination by knowing, Restoration by return, Transmutation by becoming. A caster who reaches for the moon gets the face she is wearing, not the one they wanted; and her phase sets how much of it they get. Dice and tables: [Questing Time! Mechanics > The Moon Dice](../Mechanics/Questing%20Time!%20Mechanics.md#the-moon-dice).
+The gods, the Muses and [the Moon](../NPC%20Sheets/The%20Moon.md)'s zodiac have their own page: [Pantheon](../Lore/Pantheon.md).
 
 # Aspects and the Non-Illuminated
 

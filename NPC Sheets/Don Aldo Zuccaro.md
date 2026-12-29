@@ -7,6 +7,8 @@ tags: [npc]
 
 He wears a white suit with a black collar and a bow tie, smokes a sugar-plum cigar, keeps a cat, and pours cognac older than most of his guests. His house is old stone on the district's oldest street, with red leather and a library of old leather. He has not laid a hand on anyone in years; that is what [Ziggy](../NPC%20Sheets/Ziggy.md) and [Slo Mo](../NPC%20Sheets/Slo%20Mo.md) are for. He answers questions honestly, and it tells you nothing. He calls the party friends of the family.
 
+No violence by his own hand, and none in the house. Formal codes over real brutality: the boss most likely to negotiate, and to mean it only until it stops being convenient. "We kill people for the Red Line. We get paid to do it."
+
 **Now:** In his parlour, waiting on [Finnegan](../NPC%20Sheets/Seamus.md) · Feast Week · as of Session Four (2026-09-24).
 
 ## WHAT THE PARTY KNOWS

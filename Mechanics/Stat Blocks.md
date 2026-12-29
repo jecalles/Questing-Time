@@ -115,13 +115,13 @@ Caster skews — Derived: Wis D20 · Int D12 · Ins D10 · Cha D8 · Con D6 · P
 
 ## Dwarves
 
-The City's industrial folk: train-depot logistics, and what fine industry happens locally — jewelry, weapons, armor, useful artifice. Resides in: [New Squishnesta](../Lore/New%20Squishnesta.md). The setting's industrial race; they hold [the Mechanics Guild](../Lore/Factions.md#the-mechanics-guild).
+The City's industrial folk: train-depot logistics, and what fine industry happens locally — jewelry, weapons, armor, useful artifice. Resides in: [New Squishnesta](../Lore/New%20Squishnesta.md). The setting's industrial race.
 
 D20 Constitution; D12 Prowess; D10 Wisdom; D8 Intelligence; D6 Charisma; D4 Instinct.
 
 High constitution, relatively high prowess and wisdom, and intelligence a little below both — a hard-working, level-headed, unbookish people.
 
-**Illuminated** — Dwarves are on the [Karmic Order](../Lore/Magic%20System.md#the-karmic-order). Their **pairing axis** (Lawful/Chaotic like Elves, Good/Evil like Fey, or their own) is open.
+**Illuminated** — Dwarves are on the [Karmic Order](../Lore/Magic%20System.md#the-karmic-order). Their **pairing axis** (Lawful/Chaotic like Elves, Benevolent/Malevolent like Fey, or their own) is open.
 
 ### Dwarves (Artificer) — variant
 
@@ -197,7 +197,7 @@ Already built: race block, a Derived caster skew and Wizardry (see [Skews](#skew
   | Divination | reactive | Emotional, Mental, Physical |
   | Restoration | reactive | Emotional, Physical, Mental |
 
-- **Skill, by reach.** Student is Lesser. Wizard is Common. Master is Greater reach and a Greater tier (see Questing Time! Mechanics > Creature Tiers).
+- **Skill, by reach.** Student is Lesser. Wizard is Common. Master is Greater reach and Greater Order (see [Questing Time! Mechanics > Creature Tiers](../Mechanics/Questing%20Time!%20Mechanics.md#creature-tiers)).
 - **Practice.** **Inscriber** ([Prepared](../Mechanics/Abilities.md#prepared); slow, needs ink; smudge the line). **Incanter** ([Quick](../Mechanics/Abilities.md#quick); loud; silence it). **Psionic** (no voice tell; a break in concentration).
 
 Existing school wizards, such as `@EUSTACE`, keep their dice. The skew applies to new ones.
@@ -216,11 +216,11 @@ Example, a failing ward line. *Tell:* chalk hums and flickers. *Spot 8, cross 12
 - **Brute.** Con D20 · Pro D12 · Ins D10 · Wis D8.
 - **Skulker.** Ins D20 · Pro D12 · Wis D10 · Con D8.
 
-Weakness: Int D4. A lure, trap or false trail works. Add a Tier die for a bigger animal.
+Weakness: Int D4. A lure, trap or false trail works. A bigger animal takes a higher Order; see [Questing Time! Mechanics > Creature Tiers](../Mechanics/Questing%20Time!%20Mechanics.md#creature-tiers).
 
 ## Lieutenant
 
-`@LT` — the team's race block and skew, **Greater tier**, its own initiative, and one grab-bag ability. **Rally:** it spends its action and each unit gets advantage on its next roll, which auto-succeeds. When it falls, each unit rolls at disadvantage for one round. Example, pirate lieutenant: `Pro D12 · Con D10 · Int D6 · Wis D8 · Cha D20 ×2 · Ins D4`, [Reckless](../Mechanics/Abilities.md#reckless).
+`@LT` — the team's race block and skew, **Greater Order**, its own initiative, and one grab-bag ability. **Rally:** it spends its action and each unit gets advantage on its next roll, which auto-succeeds. When it falls, each unit rolls at disadvantage for one round. Example, pirate lieutenant: `Pro D12 · Con D10 · Int D6 · Wis D8 · Cha D20 ×2 · Ins D4`, [Reckless](../Mechanics/Abilities.md#reckless).
 
 A lieutenant is a named block beside its units (see [Questing Time! Mechanics > Units](../Mechanics/Questing%20Time!%20Mechanics.md#units)).
 

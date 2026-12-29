@@ -1,12 +1,12 @@
 ---
-description: "Character sheet for Lark Myca Roux (player: Robyn) — a Forest Fae druidic alchemist of Razor's Edge with a gas rig, five named squirrels, and a Forest for a patron."
+description: "Character sheet for Lark Myca Roux (player: Robyn) — a Forest Fae druidic alchemist with a gas rig, five named squirrels, and a Forest for a patron."
 tags:
   - player-reference
   - magic-system
   - ability
 ---
 
-**Forest Fae of Razor's Edge, [Sharp Forest](../Lore/Sharp%20Forest.md) · she/her · Druidic Alchemist — "Lark"**
+**Forest Fae, [Sharp Forest](../Lore/Sharp%20Forest.md) · she/her · Druidic Alchemist — "Lark"**
 
 **Player:** Robyn
 
@@ -114,13 +114,13 @@ See [Abilities](../Mechanics/Abilities.md) for full entries.
 
 ## FACTION
 
-**Razor's Edge** — her faction; **Forest Fae** her people: the Fae of the [Sharp Forest](../Lore/Sharp%20Forest.md), who keep no court and move through it on a seasonal cycle, named for a cliff face at the far edge of their old range. Independent of both the Seelie and Unseelie Courts. "The Roux of Razor's Edge" are diplomats. See [The Forest Fae > Razor's Edge](../Lore/Factions/The%20Forest%20Fae.md#razors-edge).
+**Forest Fae** — her people: the Fae of the [Sharp Forest](../Lore/Sharp%20Forest.md), who keep no court and move through it on a seasonal cycle. Independent of both the Seelie and Unseelie Courts. The Roux are diplomats. See [The Forest Fae](../Lore/Factions/The%20Forest%20Fae.md#the-fae-of-the-sharp-forest).
 
 ---
 
 ## PATRON
 
-**The [Sharp Forest](../Lore/Sharp%20Forest.md)** — [Gaia](../NPC%20Sheets/Gaia.md)'s Major Aspect. The Forest is Lark's patron. It chooses her tattoos (the forest/universe picks the marks during a mushroom trip) and delegates her magic. Her gas-and-powder kit is Gifted magic, delegated by the Forest the same way it delegates to the Druids of the Forest; she is Forest-patroned without being a Druid.
+**The [Sharp Forest](../Lore/Sharp%20Forest.md)** — [Gaia](../NPC%20Sheets/Gaia.md)'s Major Aspect. The Forest is Lark's patron. It chooses her tattoos (the forest/universe picks the marks during a mushroom trip) and delegates her magic. Her gas-and-powder kit is Gifted magic, delegated by the Forest.
 
 ---
 

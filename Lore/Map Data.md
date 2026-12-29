@@ -63,6 +63,7 @@ The Forest is too far for a flat map. Use a signpost.
 | Density in it | about 90 country people per km² at 30 km, about 20 at 60 km | Estimate |
 | The rest of the way to Seaside | | Open |
 | Borders, and the other shires | | Open |
+| [The River Squish](../Lore/Places/The%20River%20Squish.md) | runs from south to north, through the City | Fixed |
 
 The estimate for the farm country rests on the road out: the party left the College in the morning, was a few hours past the last farm by a lake, and camped that evening. If the farms ran evenly for 320 km in every direction, 300,000 people would leave about one per km², which is close to empty.
 
@@ -71,7 +72,7 @@ The estimate for the farm country rests on the road out: the party left the Coll
 In order from the City. The order is Fixed. The lengths are not set.
 
 1. Farmland, to the last farm: under a day.
-2. A lake where giant geese nest, a few hours on, with a tree line and a clearing.
+2. A lake where giant geese nest, a few hours on, on the north side of the road, with a tree line and a clearing.
 3. Plains, then dry scrub.
 4. Woods.
 5. The mountainside. The range reaches 3,300 meters.
@@ -93,7 +94,6 @@ In order from the City. The order is Fixed. The lengths are not set.
 | High ground | on every side of the basin, within 900 km | Measured |
 | Highest ground | 3,300 m | Fixed |
 | Water | bog, deep rivers and tributaries running every way | Fixed |
-| [Razor's Edge](../Lore/Factions/The%20Forest%20Fae.md#razors-edge) | a cliff about 300 m (1,000 feet) high, deep inside | Fixed |
 | Extent, and where its outer edge lies | | Open. It does not start at Squishnestashire's farms |
 
 # Climate
@@ -122,6 +122,5 @@ No permanent ice anywhere, even at the poles.
 
 # Still open
 
-- Which way [the River Squish](../Lore/Places/The%20River%20Squish.md) runs, where it rises and where it meets the sea. It passes through the City and has a waterfall.
-- Which side of the road the geese's lake is on.
+- Where [the River Squish](../Lore/Places/The%20River%20Squish.md) rises and where it meets the sea. It has a waterfall in the City.
 - Whether the plants are Triassic. The reference world has no grass and no flowers.

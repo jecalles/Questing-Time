@@ -39,7 +39,7 @@ A six-foot high elf in robes who walked into the College on her first day and we
 
 **Mirror Teleport Rune** — [the College](../Lore/The%20College%20of%20Mages.md) has teleportation runes drawn in it: look through a mirror and you are there. Going back to the College is trivial; going back to the party is very hard. Taken with her Runecraft; [Penny](../NPC%20Sheets/Penny.md) drew the runes for her to copy. Hers from the side session (2026-12-19).
 
-**Free runes** — she draws runes up to Lesser with no roll, and Common runes if she takes her time, in any medium she can reasonably inscribe. See [Questing Time! Mechanics > Playtest rulings](../Mechanics/Questing%20Time!%20Mechanics.md#playtest-rulings). A new rune costs 5 on a running Intelligence total, from her existing 22; see [Questing Time! Mechanics > Roll Till You Sum](../Mechanics/Questing%20Time!%20Mechanics.md#roll-till-you-sum).
+**Free runes** — she draws runes up to Lesser with no roll, and Common runes if she takes her time, in any medium she can reasonably inscribe. See [Questing Time! Mechanics > Provisional](../Mechanics/Questing%20Time!%20Mechanics.md#provisional). A new rune costs 5 on a running Intelligence total, from her existing 22; see [Questing Time! Mechanics > Roll Till You Sum](../Mechanics/Questing%20Time!%20Mechanics.md#roll-till-you-sum).
 
 ## ITEMS AND EQUIPMENT
 
@@ -88,7 +88,7 @@ A six-foot high elf in robes who walked into the College on her first day and we
 | Toward | Tier | Since |
 | --- | --- | --- |
 | [Snarfa](../NPC%20Sheets/Snarfa.md) | Aligned | the side session (2026-09-06) |
-| [The College of Mages](../Lore/Factions.md#the-college-of-mages) | Aligned (employed, [Restoration](../Lore/Places/Restoration.md)) | the side session |
+| [The College of Mages](../Lore/Factions/The%20College%20of%20Mages%20(faction).md) | Aligned (employed, [Restoration](../Lore/Places/Restoration.md)) | the side session |
 | The party | Neutral (both ways) | Session Two (2026-09-09) |
 | [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) | Neutral | Session Six |
 | [Ember](../Player%20Sheets/Ember%20Spanner.md) | Neutral | Session Six |
@@ -96,7 +96,7 @@ A six-foot high elf in robes who walked into the College on her first day and we
 
 ## FACTION
 
-[The College of Mages](../Lore/Factions.md#the-college-of-mages), [Restoration](../Lore/Places/Restoration.md); the karmic-restoration desk. An underdean, saddled with building a department and given six weeks to do it. She has asked the Dean for a seal or proxy to hire for six weeks, and wants [Penny](../NPC%20Sheets/Penny.md) as her assistant. Such approvals normally pass about five people, her dean or advisor among them. She has an office and rooms in [Abjuration](../Lore/Places/Abjuration.md).
+[The College of Mages](../Lore/Factions/The%20College%20of%20Mages%20(faction).md), [Restoration](../Lore/Places/Restoration.md); the karmic-restoration desk. An underdean, saddled with building a department and given six weeks to do it. She has asked the Dean for a seal or proxy to hire for six weeks, and wants [Penny](../NPC%20Sheets/Penny.md) as her assistant. Such approvals normally pass about five people, her dean or advisor among them. She has an office and rooms in [Abjuration](../Lore/Places/Abjuration.md).
 
 Karmic restoration is a sub-department of [Restoration](../Lore/Places/Restoration.md). An anonymous grant funds it: 4 gold bars a year, in perpetuity, through [the College](../Lore/The%20College%20of%20Mages.md)'s usual emissaries with the City Council. Through her lens, "in perpetuity" stands out: somebody is betting on her living. The department must formally exist before it can staff. [Dean Alistair](../NPC%20Sheets/Dean%20Alistair.md) says he filed the paperwork weeks ago, and it never landed. He wrote and stamped his consent again. [Martha](../NPC%20Sheets/Martha%20Woolsworth.md)'s pens sent copies to the City Council, the Funders League and Restoration, and the money comes when they clear. A sub-department this size has three to five professors, more research and fieldwork than lectures. She can teach Intro to Karmic Restoration from her notes. Thirty days is the first milestone inside the six weeks. What it asks is not set.
 

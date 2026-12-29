@@ -91,7 +91,7 @@ Holders: [Stat Blocks > City Dwellers](../Mechanics/Stat%20Blocks.md#city-dwelle
 
 Roll advantage for social checks involving people the character may know.
 
-Holders: [Bob (name TBD)](../NPC%20Sheets/Robert.md).
+Holders: [Robert](../NPC%20Sheets/Robert.md).
 
 ## Reckless
 
@@ -189,7 +189,7 @@ For all checks, roll 2x dice pools. The GM secretly rolls a **d4** to set the lu
 
 **Crit-scale rolls.** For a rare high-stakes check rolled on a die larger than a d4 (e.g. a d100 to commune with a higher power), the GM may swap the d4 for wild results on the extremes of that die instead — a natural max or min triggering an outsized narrative outcome. GM's discretion; not a standing rule.
 
-**The deity die.** When Bob invokes [the Moon](../NPC%20Sheets/The%20Moon.md) or [Yuhai](../NPC%20Sheets/Yuhai.md), the d4 becomes a d100: even is advantage, odd is disadvantage, and the size picks the side. See [Questing Time! Mechanics > Bob's Moon casting](../Mechanics/Questing%20Time!%20Mechanics.md#bobs-moon-casting).
+**The deity die.** When Bob invokes [the Moon](../NPC%20Sheets/The%20Moon.md) or [Yuhai](../NPC%20Sheets/Yuhai.md), the d4 becomes a d100: even is advantage, odd is disadvantage, and the size picks the side. See [Bob's Moon casting](#bobs-moon-casting).
 
 Spelled **"Hubrisy"**, not "Hubris."
 
@@ -204,7 +204,11 @@ Your character has Disadvantage on rolls of a particular stat or pertaining to a
 
 ## Karmic Wasting
 
-A condition, not a gift. The character's karma is rotting: each innate cast she rolls Constitution, and a failure costs karmic damage, more for a bigger spell; once her karmic damage stands at Major or worse, a failed roll also costs physical damage. Her karma save keys off Constitution too; that is hers, not a universal rule. Hurrying a task by casting costs a point of karmic damage per action. At the end of the track there is no return. See [Questing Time! Mechanics > Karmic Damage](../Mechanics/Questing%20Time!%20Mechanics.md#karmic-damage). Only [Alistrassa](../Player%20Sheets/Alistrassa.md) carries it.
+A condition, not a gift. The character's karma is rotting.
+
+When a karmic-wasting caster casts innately, she rolls **Constitution against DC 4**. A failure costs karmic damage: **one point for a cantrip, two if a spell slot is spent, three for two slots.** Once her karmic damage stands at Major or worse, a failed roll also costs physical damage on the Health track. Her karma save keys off Constitution; that is hers, not a universal rule. When she casts to hurry a task she could have done slowly — reading a library in a night instead of two weeks — she takes **one point of karmic damage per action** instead of the time.
+
+At the end of the track there is no return. See [Questing Time! Mechanics > Karmic Damage](../Mechanics/Questing%20Time!%20Mechanics.md#karmic-damage). Only [Alistrassa](../Player%20Sheets/Alistrassa.md) carries it.
 
 ## Intimidating 
 Advantage on Intimidation checks.
@@ -246,7 +250,7 @@ Your attack may target one member of a unit. That member defends alone, with its
 
 Once per encounter, declare the outcome of any roll.
 
-See [Magic System > Pantheon](../Lore/Magic%20System.md#pantheon).
+See [Magic System > Pantheon](../Lore/Pantheon.md).
 
 # Generic Abilities
 
@@ -312,11 +316,38 @@ Grants casting access to Gifted magic. Roll Charisma to cast; targets resist wit
 
 A Gifted caster does not analyze a spell. They ask for it — "the spirit of the forest comes upon me, and I wish this spell to go away," or "[Red Lady](../NPC%20Sheets/Red%20Lady.md), give me strength." This decides how a Gifted spell is classified. The patron's intent sets the school, not what the spell looks like. A mushroom is what [Fungal Shield](#fungal-shield) looks like; protection is what the patron wants; the patron's wish is what makes it Abjuration.
 
+### Bob's Moon casting
+
+Two rolls, two jobs.
+
+**Bob's roll: does he reach her?** Charisma, against a DC that falls as his bond with [the Moon](../NPC%20Sheets/The%20Moon.md) grows. He is Moon-aligned, so it runs at the Aligned rate on the [Play Card](../Mechanics/Play%20Card.md), 20% under the base DC.
+
+**The GM's d100: who answers, and how hard.** 50 and up, the Moon; 49 and down, [Yuhai](../NPC%20Sheets/Yuhai.md). The further from 50, the stronger.
+
+| d100 | Who answers | Level |
+| --- | --- | --- |
+| 90–100 | the Moon | Major |
+| 80–89 | the Moon | Greater |
+| 70–79 | the Moon | Common |
+| 60–69 | the Moon | Lesser |
+| 50–59 | the Moon | Minor |
+| 40–49 | Yuhai | Minor |
+| 30–39 | Yuhai | Lesser |
+| 20–29 | Yuhai | Common |
+| 10–19 | Yuhai | Greater |
+| 0–9 | Yuhai | Major |
+
+Otherwise the spell works as Gifted magic: Charisma against the target's Instinct. What a Yuhai-side cast does is not yet written.
+
+**The deity die is Hubrisy's die.** Whenever Bob invokes the Moon or Yuhai, the d4 that sets [Hubrisy](#hubrisy)'s luck becomes this d100, rolled for him in front of the table. Its parity sets the luck as before: **even, advantage; odd, disadvantage.** Its size picks the side, 50 and up the Moon, below 50 Yuhai, and the distance from 50 sets the strength. Yuhai knows Bob's alignment toward him and can use it to keep manipulating him.
+
+Holder: [Baeon "Bob" Oberoni](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md). Moon dice: [Questing Time! Mechanics > The Moon Dice](../Mechanics/Questing%20Time!%20Mechanics.md#the-moon-dice).
+
 ### Communing
 
 A Gifted caster who reaches her patron in a long commune can come back with something she can now do. It is the Gifted counterpart to a wizard's study: the relationship is the practice, and what it pays out is an ability rather than a spell slot.
 
-A commune is a real event with a duration and a cost, not a downtime button. [Iter](../Player%20Sheets/Iter%20Bravus.md) reaches [the Red Lady](../Lore/Magic%20System.md#pantheon) through mushrooms, four hours at a time, and has done it four times — the first taught her nothing but herself, the second [Healing Spore Cloud](#healing-spore-cloud), the third [Fungal Shield](#fungal-shield), and the fourth told her to go and find Bob.
+A commune is a real event with a duration and a cost, not a downtime button. [Iter](../Player%20Sheets/Iter%20Bravus.md) reaches [the Red Lady](../Lore/Pantheon.md) through mushrooms, four hours at a time, and has done it four times — the first taught her nothing but herself, the second [Healing Spore Cloud](#healing-spore-cloud), the third [Fungal Shield](#fungal-shield), and the fourth told her to go and find Bob.
 
 A commune can be played as a one-on-one side session with dice, or assumed between sessions, at the player's preference.
 
@@ -341,7 +372,7 @@ Growth runs on two tracks at once: stronger versions of the cantrip that still b
 
 The spell is ranged, not touch. That was a deliberate trade. A touch version would heal harder and clear status effects, but it would put the caster in melee — see the D4 Constitution on [Iter Bravus](../Player%20Sheets/Iter%20Bravus.md).
 
-**Healing scales with the party's attunement.** The spell heals harder as the party grows closer to the caster. This is a growth axis of its own, separate from the duration upcast above, and it is earned in play rather than bought. It suits the source: Gifted magic is relationship maintenance. See [Magic System > Pantheon](../Lore/Magic%20System.md#pantheon).
+**Healing scales with the party's attunement.** The spell heals harder as the party grows closer to the caster. This is a growth axis of its own, separate from the duration upcast above, and it is earned in play rather than bought. It suits the source: Gifted magic is relationship maintenance. See [Magic System > Pantheon](../Lore/Pantheon.md).
 
 **Enemy alignment does not matter here.** The spell targets friends, so where the enemies stand is simply not a consideration for the healing. This closes what was an open question. Once the damage add-on is taken, alignment does apply — at that point the spell targets enemies too. For the general rule on alignment and Gifted magic, see [Questing Time! Mechanics > Alignment](../Mechanics/Questing%20Time!%20Mechanics.md#alignment).
 

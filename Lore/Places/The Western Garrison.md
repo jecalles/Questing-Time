@@ -6,3 +6,4 @@ tags: [geography]
 # The Western Garrison
 
 **The Western Garrison**: [the City](../../Lore/New%20Squishnesta.md)'s standing force in the west.
+

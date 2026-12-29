@@ -13,7 +13,7 @@ Use this to decide where you're from, who you know, why you read the questing bo
 
 **[Squishnestashire](../Lore/Places/Squishnestashire.md)** — the farm country surrounding the City, stretching all the way to the coast. Sparse, agrarian, and proud of it. The floating traincars that feed the City load up here. Squishnestashire folk are hearty, plainspoken, and suspicious of anything that interrupts the harvest.
 
-**[Sharp Forest](../Lore/Sharp%20Forest.md)** — a distant forest and bogland, named for the density and bite of its vegetation. Only its perimeter is settled, and sparsely. The Druids keep it, and they don't encourage visitors. Travelers' tales say the forest itself is alive, in a slow and creeping way — and that deep inside, where only the Wild ones live, there are humming stones and clockwork things older than anyone can name. Nobody who repeats these tales has seen any of it firsthand.
+**[Sharp Forest](../Lore/Sharp%20Forest.md)** — a distant forest and bogland, named for the density and bite of its vegetation. Only its perimeter is settled, and sparsely. Travelers' tales say the forest itself is alive, in a slow and creeping way — and that deep inside, where only the Wild ones live, there are humming stones and clockwork things older than anyone can name. Nobody who repeats these tales has seen any of it firsthand.
 
 **The lands beyond** — the world is larger than the City and Squishnestashire, but common folk know little of it. Folk say the dead go somewhere — past the River Styx, the stories claim, though no map shows the way. Now and then a stranger turns up in the City — a Drau, one of the walking dead, even an infernal — living proof that other lands exist. Few can say where they hail from, and the strangers rarely volunteer it. Everyone knows there's a war on somewhere, and nobody can tell you against whom.
 
@@ -63,8 +63,6 @@ These are the powers an ordinary person could name, and what they're known for. 
 **The Homesteaders** — the farm folk of [Squishnestashire](../Lore/Places/Squishnestashire.md) and their kin in the City. Not so much an organization as a people. They want to be left alone, and they are slow to rouse — but loyal and fearsome when a cause finally aligns them.
 
 **The Smuggler's Guild** — everyone has heard of the Guild, and most have bought from it once without knowing. It has a hand in every trade, legal or not, and it takes no side in any quarrel: money talks, and the Guild listens. Generally decent to common folk — except to any authority that refuses to bribe or be bribed.
-
-**The Druids of the Forest** — the keepers of [Sharp Forest](../Lore/Sharp%20Forest.md) and its creatures. Good-hearted in a wild, inconvenient way. If you must cross the Forest, ask them first.
 
 **The High Coven** — a legend, maybe. Six ancient witches, each the head of her own coven, said to hold moot over all sorcerous practice and to enforce the old Taboos. No one has seen them convene, and many say they're a myth. Sorcerers, notably, do not laugh when the subject comes up.
 

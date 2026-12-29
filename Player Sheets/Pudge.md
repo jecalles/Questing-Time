@@ -3,7 +3,7 @@ description: Character sheet for Pudge, Alyssa's half-giant Warden — a College
 tags: [player-reference, magic-system, ability]
 ---
 
-**Half-Giant · he/him · Warrior / Warden — enforcer for the [College of Mages](../Lore/Factions.md#the-college-of-mages) · serial N0288/A**
+**Half-Giant · he/him · Warrior / Warden — enforcer for the [College of Mages](../Lore/Factions/The%20College%20of%20Mages%20(faction).md) · serial N0288/A**
 
 **Player:** Alyssa
 
@@ -66,7 +66,7 @@ See [Abilities](../Mechanics/Abilities.md) for full entries.
 
 ## FACTION
 
-**The [College of Mages](../Lore/Factions.md#the-college-of-mages)**, as a Warden — their magic-suppressing enforcer. He was briefed in a College basement before Session Zero and ordered to shadow the party and see their quest succeed; "[the College](../Lore/The%20College%20of%20Mages.md) is deeply interested in the results."
+**The [College of Mages](../Lore/Factions/The%20College%20of%20Mages%20(faction).md)**, as a Warden — their magic-suppressing enforcer. He was briefed in a College basement before Session Zero and ordered to shadow the party and see their quest succeed; "[the College](../Lore/The%20College%20of%20Mages.md) is deeply interested in the results."
 
 ---
 

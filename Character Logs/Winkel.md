@@ -15,6 +15,6 @@ Sheet: [Player Sheets/Winkel](../Player%20Sheets/Winkel.md).
 - Instinct 8 showed him the bars were built for a golem, not a gnome. He slipped out, spent tokens on Prowess to bring his things through (4), and kept a coat, boots, food, the broken device and a small tool set. He left the bedroll. The exhaustion lifted.
 - He is a couple of hundred meters up the slope. The golem stood up, looked around and did not attack. Two more guards were posted by it. He plans to wait for the guards to take it out of the cage themselves.
 - He repaired the device on Intelligence 8, with singed marks, and bedded down with one task: get the golem and get to safety.
-- The GM placed him on the far side of the mountains, down the coast, very far from the party and headed for the same forest.
+- The GM placed him where the Plains meet the foothills of the Mountains, a long way from the party.
 
 **State at close:** Health Major · Tokens 1.

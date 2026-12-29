@@ -54,7 +54,7 @@ See [Abilities](../Mechanics/Abilities.md) for full entries.
 
 ## ALIGNMENT
 
-He has not met the party. They are far away, on the other side of the mountains.
+He has not met the party, who are on the road out of Squishnestashire, still well short of the foothills.
 
 ---
 
