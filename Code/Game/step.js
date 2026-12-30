@@ -22,6 +22,8 @@
  *   stand(st, i)          what the one who is not a player does (who 0)
  *   most, rounds          people, and rounds, at the most
  *   least                 with fewer than this, the one who is not a player joins in
+ *   given(st, i)          what somebody does if there is nothing for them to choose, or null. Nobody waits for them
+ *   cells, top            how many numbers there are on its sheets, if it is more than CELLS, and the biggest number that is a choice
  *
  * Nothing here draws, makes a sound or has any words in it. arena.js and haul.js
  * have the rules, and their checkers play them with slow lines.
@@ -32,22 +34,24 @@ window.QT_STEP = (() => {
   const STATS = ['pro', 'con', 'int', 'wis', 'cha', 'ins'], CELLS = 9; // and numbers on a sheet
   const NONE = 0, GONE = 19, WAIT = 99;
   const WAYS = [null, { stat: 'int', resist: 'wis' }, { stat: 'pro', resist: 'con' }, { stat: 'cha', resist: 'ins' }]; // how somebody throws a spark: see WAYS in magic.js
-  const ABSENT = 20000, DITHER = 45000, IMPATIENT = 25000; // ms: gone from the world; there, but not choosing; and not ready, when others are
+  const ABSENT = 20000, DITHER = 45000, IMPATIENT = 25000, ELSEWHERE = 6000; // ms: gone from the world; there, but not choosing; not ready, when others are; and in another one without us
 
-  const whole = (n, most) => Number.isInteger(n) && n >= 0 && n <= most;
-  /** A sheet: who, the six dice as steps of the ladder, Health, and then some yeses and noes, and how they throw a spark, in one number. Who 0 is not a player. */
+  const whole = (n, most) => Number.isInteger(n) && n >= 0 && n <= most, cellsOf = (game) => (game && game.cells) || CELLS;
+  /** What somebody can say that they do: a small number, or, for a `game` with a `top`, one from 100 up. */
+  const actOk = (n, small, game) => whole(n, small) || (Number.isInteger(n) && n >= 100 && n <= (game.top || 0));
+  /** A sheet: who, the six dice as steps of the ladder, Health, and then some yeses and noes, and how they throw a spark, in one number. Who 0 is not a player. A game with more `cells` has more after that: see arena.js. */
   const sheet = (who, h) => [who, ...STATS.map((s) => R.LADDER.indexOf(s === 'pro' && h.giggle ? R.stepUp(h.dice.pro) : h.dice[s])), Math.min(3, h.health), (h.grace ? 1 : 0) + (h.armed ? 2 : 0) + (h.trickster ? 4 : 0) + (h.warded ? 8 : 0) + 16 * Math.max(0, h.spark ? WAYS.findIndex((w) => w && w.stat === h.spark.stat) : 0)];
-  const sheetOk = (p) => p.length === CELLS && whole(p[0], 1e6) && p.slice(1, 7).every((n) => whole(n, 5)) && whole(p[7], 3) && whole(p[8], 63);
+  const sheetOk = (p, cells = CELLS) => p.length === cells && p.slice(CELLS).every((n) => whole(n, 1e6)) && whole(p[0], 1e6) && p.slice(1, 7).every((n) => whole(n, 5)) && whole(p[7], 3) && whole(p[8], 63);
   const cut = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
   /** Somebody else's claim, if it is one. */
   function clean(c, game) {
     const MOST = game.most, ROUNDS = game.rounds;
     if (!Array.isArray(c) || c.length !== 7) return null;
     const [who, ready, seed, round, act, party, log] = c;
-    if (!whole(who, 1e6) || !who || !whole(ready, 1) || !whole(seed, 1e6) || !whole(round, ROUNDS) || !whole(act, 99) || !Array.isArray(party) || !Array.isArray(log)) return null;
-    const men = cut(party, CELLS);
-    if (!men.length || men.length > MOST || !men.every(sheetOk) || (!seed && (log.length || party[0] !== who || men.length !== 1))) return null;
-    if (log.length % men.length || log.length > ROUNDS * men.length || !log.every((n) => whole(n, GONE))) return null;
+    if (!whole(who, 1e6) || !who || !whole(ready, 1) || !whole(seed, 1e6) || !whole(round, ROUNDS) || !actOk(act, 99, game) || !Array.isArray(party) || !Array.isArray(log)) return null;
+    const men = cut(party, cellsOf(game));
+    if (!men.length || men.length > MOST || !men.every((p) => sheetOk(p, cellsOf(game))) || (!seed && (log.length || party[0] !== who || men.length !== 1))) return null;
+    if (log.length % men.length || log.length > ROUNDS * men.length || !log.every((n) => actOk(n, GONE, game))) return null;
     return c;
   }
 
@@ -57,22 +61,22 @@ window.QT_STEP = (() => {
     return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
   /** The people on a flat list of sheets, before anything has happened to them. */
-  const people = (party) => cut(party, CELLS).map((p) => ({ who: p[0], dice: Object.fromEntries(STATS.map((s, i) => [s, R.LADDER[p[i + 1]]])), health: p[7], grace: !!(p[8] & 1), armed: !!(p[8] & 2), trickster: !!(p[8] & 4), warded: !!(p[8] & 8), spark: WAYS[p[8] >> 4], used: {}, tokens: 0, gone: false }));
+  const people = (party, game) => cut(party, cellsOf(game)).map((p) => ({ who: p[0], dice: Object.fromEntries(STATS.map((s, i) => [s, R.LADDER[p[i + 1]]])), health: p[7], grace: !!(p[8] & 1), armed: !!(p[8] & 2), trickster: !!(p[8] & 4), warded: !!(p[8] & 8), spark: WAYS[p[8] >> 4], used: {}, tokens: 0, gone: false }));
 
   /**
    * One person's part in it, from gathering to the end.
    *   sheet    your own, from sheet()
-   *   spare    the sheet of the one who is not a player
+   *   spare    the sheet of the one who is not a player. A list of them is for trying things out: they're all in it, whoever else is
    *   tell(claim)   say it to everybody else
    */
   function together({ game, mine, spare, tell = () => {}, random = Math.random }) {
-    const who = mine[0];
+    const who = mine[0], cells = cellsOf(game), sheets = (list) => cut(list, cells);
     let claim = [who, 0, 0, 0, WAIT, mine, []], others = new Map(), seen = new Map(), since = 0, readySince = 0, ticked = 0;
     let st = null, rounds = [], full = false;
     const say = (c) => { claim = c; tell(claim); };
-    const size = () => (claim[2] ? claim[5].length / CELLS : 0);
+    const size = () => (claim[2] ? claim[5].length / cells : 0);
     const gathered = () => [...others.values()].filter((c) => !c[2]);
-    const names = () => cut(claim[5], CELLS).map((p) => p[0]);
+    const names = () => sheets(claim[5]).map((p) => p[0]);
 
     /** Take it as it stands, and work out everything that has happened in it. */
     function take(seed, party, log, act = WAIT) {
@@ -82,10 +86,12 @@ window.QT_STEP = (() => {
     }
     /** Is this a truer story than ours, of something we are in? */
     function truer(c) {
-      if (!c[2] || !cut(c[5], CELLS).some((p) => p[0] === who)) return false;
-      if (!claim[2]) return !!claim[1];
+      const at = c[2] ? sheets(c[5]).findIndex((p) => p[0] === who) : -1; if (at < 0) return false;
       const a = c[6], b = claim[6];
-      if (c[2] !== claim[2]) return (!b.length || a.length > b.length) && (a.length > b.length || c[2] < claim[2]) && rounds.every((r) => !r.over);
+      if (c[2] !== claim[2] && cut(a, c[5].length / cells).some((acts) => acts[at] === GONE)) return false; // they gave up on us in that one
+      if (!claim[2]) return !!claim[1];
+      // Two of them can start at once. The one with the most people in it is the one to be in, so nobody's left behind
+      if (c[2] !== claim[2]) return rounds.every((r) => !r.over) && (a.length !== b.length ? a.length > b.length : !b.length && (c[5].length !== claim[5].length ? c[5].length > claim[5].length : c[2] < claim[2]));
       if (a.length !== b.length) return a.length > b.length;
       const i = a.findIndex((n, k) => n !== b[k]); return i >= 0 && a[i] > b[i];
     }
@@ -96,6 +102,10 @@ window.QT_STEP = (() => {
       if (best) take(best[2], best[5], best[6]);
       tick(t);
     }
+    /** What one of them has chosen for the round that is coming, as far as we have heard. */
+    const chose = (m, i) => { if (!m.who) return game.stand(st, i); const only = game.given ? game.given(st, i) : null; if (only !== null) return only; if (m.who === who) return claim[4]; const c = others.get(m.who); return c && c[2] === claim[2] && c[3] === rounds.length ? c[4] : WAIT; };
+    /** They're in another one that we aren't in, or they changed their mind just as it started. Either way they won't be coming. */
+    const elsewhere = (k) => { const c = others.get(k); return !!c && (c[2] ? c[2] !== claim[2] && !sheets(c[5]).some((p) => p[0] === who) : !c[1]); };
     function write(acts) { take(claim[2], claim[5], [...claim[6], ...acts]); }
 
     function tick(t) {
@@ -113,27 +123,26 @@ window.QT_STEP = (() => {
         if (yes.some((c) => c[0] < who) && t - readySince < IMPATIENT + 5000) return; // theirs to start
         const party = [claim, ...yes].sort((a, b) => a[0] - b[0]).slice(0, game.most);
         if (!party.includes(claim)) { full = true; return; }
-        const sheets = party.map((c) => c[5]); if (sheets.length < game.least) sheets.push(spare);
-        take(1 + Math.floor(random() * 999999), sheets.flat(), []);
+        const all5 = party.map((c) => c[5]), more = spare && Array.isArray(spare[0]) ? spare : all5.length < game.least ? [spare] : [];
+        take(1 + Math.floor(random() * 999999), [...all5, ...more].slice(0, game.most).flat(), []);
         return;
       }
       if (!st || st.over) return;
       const all = names(), me = all.indexOf(who); if (st.men[me].gone) return;
-      const picks = st.men.map((m, i) => { if (m.gone) return NONE; if (!m.who) return game.stand(st, i); if (i === me) return claim[4]; const c = others.get(m.who); return c && c[2] === claim[2] && c[3] === rounds.length && c[4] !== WAIT ? c[4] : WAIT; });
+      const picks = st.men.map((m, i) => (m.gone ? NONE : chose(m, i)));
       if (picks.every((a) => a !== WAIT)) return write(picks);
       if (picks[me] === WAIT) return;
       since = since || t;
       // Somebody has not chosen. Whoever has, and comes first, settles it after a while; the next one does if they do not.
       const turn = picks.map((a, i) => i).filter((i) => picks[i] !== WAIT && st.men[i].who && !st.men[i].gone).indexOf(me) * 3000;
-      const late = picks.map((a, i) => (a !== WAIT ? a : !others.has(all[i]) && t - Math.max(since, seen.get(all[i]) || 0) > ABSENT + turn ? GONE : others.has(all[i]) && t - since > DITHER + turn ? NONE : WAIT));
+      const late = picks.map((a, i) => (a !== WAIT ? a : elsewhere(all[i]) && t - since > ELSEWHERE + turn ? GONE : !others.has(all[i]) && t - Math.max(since, seen.get(all[i]) || 0) > ABSENT + turn ? GONE : others.has(all[i]) && t - since > DITHER + turn ? NONE : WAIT));
       if (late.every((a) => a !== WAIT)) write(late);
     }
     return {
       hear, tick, size,
       ready(on, t) { if (!claim[2]) { readySince = 0; say([who, on ? 1 : 0, 0, 0, WAIT, mine, []]); tick(t); } },
-      choose(act, t) { if (claim[2] && claim[4] === WAIT && !st.over) { say([...claim.slice(0, 4), act, claim[5], claim[6]]); tick(t); } },
-      /** What each of them has chosen for the round that is coming, as far as we have heard. */
-      picks() { return st ? st.men.map((m, i) => { if (m.gone) return GONE; if (!m.who) return game.stand(st, i); if (m.who === who) return claim[4]; const c = others.get(m.who); return c && c[2] === claim[2] && c[3] === rounds.length ? c[4] : WAIT; }) : []; },
+      choose(act, t) { if (claim[2] && (claim[4] === WAIT || act === GONE) && !st.over) { say([...claim.slice(0, 4), act, claim[5], claim[6]]); tick(t); } },
+      picks() { return st ? st.men.map((m, i) => (m.gone ? GONE : chose(m, i))) : []; },
       claim: () => claim, state: () => st, rounds: () => rounds, me: () => names().indexOf(who), gathered, full: () => full,
       left: () => !!st && st.men[names().indexOf(who)].gone,
     };

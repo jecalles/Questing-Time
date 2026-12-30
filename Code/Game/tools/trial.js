@@ -4,7 +4,8 @@
  *
  * It runs before anything else, and hides the browser's storage and the game's server, so that a real save is never read or
  * written here and nobody sees you. First it asks what you'd like to fight, and who you'd like to be. That goes in the address, and
- * then the game begins with a stranger who's in the middle of it. `?rules=old` is the fight as it was before 29 December.
+ * then the game begins with a stranger who's in the middle of it. `?rules=old` is the fight as it was before 29 December, and `&friends=2` has the
+ * computer play two friends of yours.
  */
 (() => {
   'use strict';
@@ -15,9 +16,14 @@
   const ask = new URLSearchParams(location.search), WEAPONS = { none: null, stick: { name: 'stick', die: 4 }, broadsword: { name: 'broadsword', die: 6 } };
   const race = ask.get('race'), weapon = ask.get('weapon') in WEAPONS ? ask.get('weapon') : 'stick', old = ask.get('rules') === 'old', bring = (ask.get('bring') || '').split(',');
   // Where each of them is, and if you fight it by walking up to something, what that is and what you'd choose. What happens afterwards is the real thing, then
-  const PLACES = { goose: ['lastfarm', 15, 9, 'rick', /^Drive it off/], toadstools: ['barley', 7, 7, 'swarm', /^Attack/], pirates: ['depot', 18, 10], clog: ['sewer', 17, 12, 'sluice2', /^Fight/], ember: ['arena', 7, 8], puddle: ['arena', 7, 8], pebble: ['arena', 7, 8], draught: ['arena', 7, 8], lastwave: ['drumcellar', 9, 7, 'h_wave', /^Fight/], bigcrab: ['coralstair', 12, 13, 'h_chest', /^Fight/] };
+  const PLACES = { goose: ['lastfarm', 15, 9, 'rick', /^Drive it off/], toadstools: ['barley', 7, 7, 'swarm', /^Attack/], pirates: ['depot', 18, 10], clog: ['sewer', 17, 12, 'sluice2', /^Fight/], ember: ['arena', 7, 8], puddle: ['arena', 7, 8], pebble: ['arena', 7, 8], draught: ['arena', 7, 8], lastwave: ['drumcellar', 9, 7, 'h_wave', /^Fight/], bigcrab: ['coralstair', 12, 13, 'h_chest', /^Fight/], mixed: ['arena', 7, 8] };
   const enemy = ask.get('enemy') in PLACES ? ask.get('enemy') : 'goose', [where, atX, atY, use, choice] = PLACES[enemy];
-  window.QT_TRIAL = { hand: !old, weapon: WEAPONS[weapon] };
+  // The computer can play some friends of yours, against anything that more than one of you can fight. They're all from somewhere you aren't, and each of them has a stick
+  const TEAM = ['goose', 'toadstools', 'pirates', 'clog', 'mixed'], count = old || !TEAM.includes(enemy) ? 0 : Math.min(3, Math.max(0, Math.floor(Number(ask.get('friends')) || 0)));
+  window.QT_TRIAL = { hand: !old, weapon: WEAPONS[weapon], get friends() {
+    const { races } = window.QT_WORLD, { bodyFor, heroLook } = window.QT_ART;
+    return Object.keys(races).filter((r) => r !== race).slice(0, count).map((r, i) => ({ n: races[r].name, look: heroLook(r, bodyFor(r, i + 1), false), hero: { dice: races[r].dice, health: 0, tokens: 0, weapon: 4, grace: races[r].abilities.includes('grace'), trickster: races[r].abilities.includes('trickster') } }));
+  } };
   // The engine takes a game that's already going from here, when it starts
   if (race) window.claude = { hot: { get data() {
     const W = window.QT_WORLD; if (!W.races[race]) return null;
@@ -35,7 +41,7 @@
 #trial>div{max-width:760px;margin:0 auto;padding:22px 18px 40px}#trial h1{font:400 clamp(38px,9vw,60px)/.95 'Jersey 20',ui-monospace,monospace;color:#ff7ab8;text-shadow:3px 3px 0 #5a1f47;margin:0 0 12px}
 #trial h2{font:400 30px/1 'Jersey 15',ui-monospace,monospace;color:#7fe0b0;margin:24px 0 8px}#trial p{margin:0 0 10px}#trial ul{margin:0;padding:0 0 0 20px}#trial li{margin:0 0 7px}#trial b{font-weight:400;color:#ffd166}
 #trial .row{display:grid;align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}#trial button{font:inherit;color:inherit;text-align:left;background:#3d2a52;border:2px solid #5d4578;border-radius:6px;padding:8px 12px;cursor:pointer}#trial button:hover{background:#4d3667}
-#trial button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}#trial button[aria-pressed=true]{border-color:#ffd166;background:#5a3f78}#trial button small{display:block;font:15px/1.2 'Jersey 15',ui-monospace,monospace;color:#bfb0cf}#trial .hand{display:flex;margin:4px 0 0 -4px}
+#trial button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}#trial button[aria-pressed=true]{border-color:#ffd166;background:#5a3f78}#trial button small{display:block;font:15px/1.2 'Jersey 15',ui-monospace,monospace;color:#bfb0cf}#trial [hidden]{display:none}#trial .hand{display:flex;margin:4px 0 0 -4px}
 #trial .hand span{position:relative;width:34px;height:34px;display:grid;place-items:center}#trial .hand canvas{position:absolute;inset:0;width:34px;height:34px;image-rendering:pixelated}#trial .hand i{position:relative;font:15px/1 'Jersey 15',monospace;color:#3b2a1e}
 #trial .hand canvas:last-child{inset:auto;left:10px;bottom:-15px;width:14px;height:14px}#trial .row .hand{margin-bottom:16px}#trial .key{display:flex;flex-wrap:wrap;gap:2px 16px;font:15px 'Jersey 15',ui-monospace,monospace;color:#bfb0cf}#trial .key canvas{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;margin-right:5px}#trial .go{background:#a83a78;border-color:#ff7ab8;font-size:30px;padding:10px 24px;margin:22px 12px 0 0}#trial .quiet{background:none;margin-top:22px}
 #again{position:fixed;z-index:60;right:8px;bottom:8px;font:15px 'Jersey 15',ui-monospace,monospace;color:#f6ecd9;background:#2a1c38;border:2px solid #5d4578;border-radius:6px;padding:6px 10px;cursor:pointer}`;
@@ -50,21 +56,24 @@
       setInterval(() => { again.hidden = window.__qt.mode() === 'battle'; }, 250);
       await until(() => window.__qt.mode() === 'world' && !window.__qt.busy());
       const after = (say) => [{ who: '', say }];
-      window.__qt.script(use ? [(S, api) => W.uses[use][0](S, api).find((k) => k.menu).menu.find((k) => choice.test(k.label)).then] : [{ battle: enemy, win: after('You won. In the game, this is where the job would carry on.'), lose: after('You lost. If you fought it again, it\'d still feel some of what you did.') }]);
+      window.__qt.script(use ? [(S, api) => W.uses[use][0](S, api).find((k) => k.menu).menu.find((k) => choice.test(k.label)).then] : enemy === 'mixed' ? [{ bout: (S, api, r) => after(r.over === 'win' ? 'You won. In the game, Fillibus would have something to say about it.' : 'That\'s the end of the fight.') }] : [{ battle: enemy, win: after('You won. In the game, this is where the job would carry on.'), lose: after('You lost. If you fought it again, it\'d still feel some of what you did.') }]);
       return;
     }
-    let who = 'human', what = 'stick', foe = 'goose'; const got = new Set();
+    let who = 'human', what = 'stick', foe = 'goose', team = 0; const got = new Set();
     const face = (n, k) => el('span', { title: window.QT_RULES.STAT[k] }, window.QT_ART.die(n), el('i', { textContent: n }), window.QT_ART.icon(k));
-    const races = el('div', { className: 'row' }), arms = el('div', { className: 'row' }), foes = el('div', { className: 'row' }), bag = el('div', { className: 'row' });
+    const races = el('div', { className: 'row' }), arms = el('div', { className: 'row' }), foes = el('div', { className: 'row' }), bag = el('div', { className: 'row' }), mates = el('div', { className: 'row' }), alone = el('p', { textContent: 'You\'ll have to fight this one by yourself.' });
     const choice2 = (box, list, on, press) => box.replaceChildren(...list.map(([id, name, small]) => { const b = el('button', { type: 'button', onclick: () => { press(id); draw(); [...box.children][list.findIndex((k) => k[0] === id)].focus(); } }, name, small ? el('small', { textContent: small }) : ''); b.setAttribute('aria-pressed', String(on(id))); return b; }));
+    const before = el('button', { type: 'button', className: 'quiet', textContent: 'Fight it the old way', onclick: () => go('&rules=old') });
     const draw = () => {
-      choice2(foes, Object.keys(PLACES).map((id) => [id, W.enemies[id].name, W.maps[PLACES[id][0]].name]), (id) => id === foe, (id) => { foe = id; });
+      before.hidden = foe === 'mixed' || (team > 0 && TEAM.includes(foe)); // the old way was only ever for one
+      choice2(foes, Object.keys(PLACES).map((id) => [id, (W.enemies[id] || W[id]).name, W.maps[PLACES[id][0]].name]), (id) => id === foe, (id) => { foe = id; });
+      mates.hidden = !(alone.hidden = TEAM.includes(foe)); choice2(mates, [['0', foe === 'mixed' ? 'Only Sir Jasper' : 'Nobody', 'It\'s you against it.'], ['1', 'One friend', 'It\'s tougher, so that it\'s still a fight.'], ['2', 'Two friends', 'It goes for more of you at once.'], ['3', 'Three friends', 'Four people is the most there can be.']], (id) => Number(id) === team, (id) => { team = Number(id); });
       choice2(bag, [['lantern', 'A lantern', 'The toadstools don\'t like it.'], ['ward', 'The ward rune', 'You can draw it once, with Intelligence.'], ['spark', 'The Spark spell', 'Twice in a fight, with your best way of doing magic.'], ['squirrel', 'A squirrel', 'It\'ll join in once, if you ask it nicely.']], (id) => got.has(id), (id) => { if (!got.delete(id)) got.add(id); });
       races.replaceChildren(...Object.entries(W.races).map(([id, r]) => { const b = el('button', { type: 'button', onclick: () => { who = id; draw(); races.querySelector('[aria-pressed=true]').focus(); } }, r.name, el('span', { className: 'hand' }, ...['pro', 'con', 'int', 'wis', 'cha', 'ins'].map((k) => face(r.dice[k], k)))); b.setAttribute('aria-pressed', String(id === who)); return b; }));
       choice2(arms, [['none', 'Nothing', 'You have disadvantage when you hit it.'], ['stick', 'A walking stick', 'Adds a d4 to your Prowess when you\'re close enough to use it.'], ['broadsword', 'A broadsword', 'Adds a d6. Nobody\'s selling them in the game yet.']], (id) => id === what, (id) => { what = id; });
     };
     draw();
-    const go = (rules) => { location.href = `${page}?race=${who}&weapon=${what}&enemy=${foe}${got.size ? `&bring=${[...got].join(',')}` : ''}${rules}`; }, li = (html) => el('li', { innerHTML: html });
+    const go = (rules) => { location.href = `${page}?race=${who}&weapon=${what}&enemy=${foe}${team && TEAM.includes(foe) ? `&friends=${team}` : ''}${got.size ? `&bring=${[...got].join(',')}` : ''}${rules}`; }, li = (html) => el('li', { innerHTML: html });
     document.body.append(el('div', { id: 'trial' }, el('div', {},
       el('h1', { textContent: 'A handful of dice' }),
       el('p', { textContent: 'Every fight in Questing Time!, without having to go and find it. Each one takes about two minutes. Nothing here touches your own game.' }),
@@ -76,12 +85,14 @@
         li('When something of yours fails, you get a <b>token</b>. After a roll, each one you spend adds 1.'),
         li('<b>Hubrisy</b> is the big bet. You roll everything twice, and you don\'t get to know whether the better or the worse one counts. Win, and it counts double. Lose, and it hurts.'),
         li('One roll can take 2 off it at most, or 2 off you. Only Hubrisy can do more.'),
+        li('<b>If you\'ve got friends with you,</b> you all choose at once. Anybody whose name is red is who it\'s going for, and you can put one of your cards in the way for them. Here, the computer plays your friends.'),
         li('<b>Each of them has a habit of its own,</b> and you\'re told what it is when the fight starts.')),
       el('h2', { textContent: 'What are you fighting?' }), foes,
+      el('h2', { textContent: 'Who\'s with you?' }), mates, alone,
       el('h2', { textContent: 'Who are you?' }), el('p', {}, el('span', { className: 'key' }, ...['pro', 'con', 'int', 'wis', 'cha', 'ins'].map((k) => el('span', {}, window.QT_ART.icon(k), window.QT_RULES.STAT[k])))), races,
       el('h2', { textContent: 'What are you carrying?' }), arms,
       el('h2', { textContent: 'Anything else?' }), bag,
       el('button', { type: 'button', className: 'go', textContent: 'Fight', onclick: () => go('') }),
-      el('button', { type: 'button', className: 'quiet', textContent: 'Fight it the old way', onclick: () => go('&rules=old') }))));
+      before)));
   });
 })();

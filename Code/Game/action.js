@@ -5,6 +5,7 @@
  * `stage()` is one fight's worth. `drawFight` in art.js asks it for `frame()`, which says how far out of their places the two of
  * them are, and gives back what it drew in `at`. engine.js tells it what's happened: `swing`, `lob`, `point` and the rest are yours,
  * `strike` is theirs, and each gives back a promise and calls `land` when the blow falls. Nothing here knows any rules.
+ * When there are several of you, `at.hero` is whoever's doing something, and art.js draws the rest standing by. `wear` is for an enemy that turns into something else.
  *
  * An enemy's `scene` in world.js can say what flies off it (`bits`), and a trick or a plan says how it looks with `show`.
  * Anything without one still gets a plain version. If the player would sooner things kept still, `land` is called at once,
@@ -49,12 +50,12 @@ window.QT_ACTION = (() => {
   };
 
   function stage(def, { arm = '', cue = () => {} } = {}) {
-    const acts = [], bits = [], sc = def.scene, dust = BITS[sc.bits] || BITS.chip, bird = sc.bits === 'feather';
+    const acts = [], bits = []; let dust, bird; const wear = (d) => { dust = BITS[d.scene.bits] || BITS.chip; bird = d.scene.bits === 'feather'; }; wear(def);
     const clock = () => performance.now(), after = (ms) => new Promise((r) => setTimeout(r, still ? 0 : ms));
     let at = null, moodAt = 0, scraped = 0, sparked = 0, stepped = 0;
     const me = {
       mood: '', going: 0, coming: 0, // which way each of them is walking
-      ghosts: false, edge: false, bold: false, down: 0, gone: 0, release: null,
+      ghosts: false, edge: false, bold: false, down: 0, gone: 0, release: null, arm,
       get at() { return at; }, set at(v) { at = v; },
     };
     /** Something that takes a while. `fn` is given how long it's been, the frame to change, and where everybody is. */
@@ -92,7 +93,7 @@ window.QT_ACTION = (() => {
     const Y = {
       /** Hit it with whatever's in your hand. */
       async swing({ n, big, land }) {
-        const from = at, reach = from ? clamp((from.foe.front - from.hero.x) * from.way - 16, 5, 40) : 8, draw = ARMS[arm] || ARMS.fist;
+        const from = at, reach = from ? clamp((from.foe.front - from.hero.x) * from.way - 16, 5, 40) : 8, draw = ARMS[me.arm] || ARMS.fist;
         run(640, (e, c) => {
           c.hero.x += key(e, 0, 0, 170, -9, 270, reach, 400, reach, 640, 0); c.hero.turn += key(e, 0, 0, 170, -0.12, 270, 0.14, 420, 0.1, 640, 0);
           const a = key(e, 0, -0.9, 170, -2.5, 270, 0.55, 400, 0.75, 640, -0.9);
@@ -244,7 +245,7 @@ window.QT_ACTION = (() => {
       }
     };
     return Object.assign(me, Y, {
-      strike, dither, foeHit, heroHit, heroSafe, token, puff, shake,
+      strike, dither, foeHit, heroHit, heroSafe, token, puff, shake, wear,
       think(m) { if (m !== me.mood) { me.mood = m; moodAt = clock(); } },
       fall() { me.down = clock(); shake(4); }, leave() { me.gone = clock(); me.mood = ''; },
     });

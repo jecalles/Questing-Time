@@ -719,18 +719,19 @@ nobody comes, Sir Jasper fights beside you.
 - Each one needs something different. Fire attacks everybody if nobody harms it.
   One attack goes straight through water, so it takes two. Stone is hard, and
   cracks. Wind attacks two people, and goes round whoever is in front.
-- You can attack, stand in front, try something with another die, bandage
-  somebody or help them up. If you are down, you can shout, which may give the
-  others advantage.
-- With Sir Jasper, somebody who reads the rule wins about 55 to 95 times in a hundred,
-  depending on their dice, and a group wins 80 to 90. Win or lose, everybody is healed afterwards.
+- Since 29 December it goes by the same rules as every other fight, with a handful of
+  dice each: see [Side by side](#side-by-side).
+- Somebody who is new to it wins about 80 times in a hundred with Sir Jasper, and 83 to 87
+  in a group. Win or lose, everybody is healed afterwards.
   The first win is four silver and a singed rosette, and the College thinks better
   of you, once. After that it is fifty copper.
 - Nobody is in charge of the fight. The dice come from one shared number, so
   everybody works out the same fight. If somebody leaves, or is not heard from for
   twenty seconds, the fight goes on without them, and there is less of it to beat.
   If somebody can't decide, the round goes by after forty-five. How that works is
-  at the top of `arena.js`.
+  at the top of `step.js`.
+- If two people start it at the same moment, everybody moves to the one with more
+  people in it. Somebody who was too late for a fight isn't left waiting for the others.
 
 The third is **the Feast Week table**, the long one on Bill's block, for one to
 six. Sit down at it, or walk up to somebody who is sitting there.
@@ -1108,7 +1109,7 @@ karma, the sand, or how to become a god.
 3. **Fighting side by side,** anywhere there is a fight. `arena.js` already runs one
    for two to four people with nobody in charge, so it grows to take other enemies.
    ***Built, 24 December,*** *for the toadstools, the pirates, the goose and the taffy.
-   Sparks and wards work in any fight for more than one, the mixed one as well.*
+   Since 29 December they go by the new rules: see [Side by side](#side-by-side).*
 4. **Trading.** You offer, they offer, and both say yes. Things for a job, and
    keepsakes, can't be traded. The service keeps nothing, so it can't stop somebody
    who sets out to cheat. The game is among friends, and there is nothing to win.
@@ -1198,9 +1199,9 @@ through the same chapter. A library book adds another 1 for as long as it's out.
 
 ## A handful of dice
 
-A new sort of fight, from Ash and John, 26 December. Since 29 December it's how you fight anything in the game when you're on your own.
-**`/dice.html` lets you try any of the ten,** with whatever you'd like to bring, and it doesn't touch your save. Fights for more than one
-still have the old rules. `hand.js` has the rules, `hand` on an enemy in `world.js` or `heart.js` has its words, and `handful` in `engine.js` shows it.
+A new sort of fight, from Ash and John, 26 December. Since 29 December it's how you fight anything in the game, on your own or
+[with other people](#side-by-side). **`/dice.html` lets you try any of them,** with whatever you'd like to bring, and with up to three friends that the
+computer plays. It doesn't touch your save. `hand.js` has the rules, `hand` on an enemy in `world.js` or `heart.js` has its words, and `handful` in `engine.js` shows it.
 
 **What was wrong.** At a table, somebody makes the most of every roll. In the game, you picked your biggest die and rolled it
 until you won or lost, and then did it again. Your race decided most of it: in the old fights, a Seelie Fey who only ever
@@ -1283,7 +1284,7 @@ Before adding anything to this screen, take something off it.
 **You see it happen** (Ash, 27 December). Dice fly from the card and rattle over your head until they land. Everything you can do is acted out
 in the picture (`action.js`), and the numbers only change when the blow falls. You can tell what it's up to by looking at it: it scrapes at the
 grass before a charge, swells up before a honk, and turns its back when it's lost track of you. Roll Till You Sum
-moves in the same way. The fights for more than one don't yet. Somebody whose device asks for less movement gets none of it, and
+moves in the same way. Somebody whose device asks for less movement gets none of it, and
 misses nothing: it's all in the words as well.
 
 **Losing changes something,** for all ten of them: see the last column of the table. If the fight was in the way of a job, there's another way to do it from then on.
@@ -1293,19 +1294,54 @@ starts the next fight still feeling up to half of what you did to it, once.
 **Failing a check costs a level of Health,** everywhere in the game. It never takes the last one, and every check says how it hurt.
 Spells, haggling, and looking something over are as they were.
 
-**Fights for more than one,** Roll Till You Sum, the piano, the greater rune and the Feast Week table still have the old panel (Ash, 27 December): it's one height, so the picture over
+**Roll Till You Sum,** the piano, the greater rune and the Feast Week table still have the old panel (Ash, 27 December): it's one height, so the picture over
 it keeps still. What's happened reads from the top down, with the newest line at the bottom. Whatever you can do is on one row, or on two or three
 where the screen is small. The corner of the picture has only your Health, your tokens and the menu in it, so that you can see who you're fighting. Each stat has a picture (`icon` in `art.js`), which `signed` in `engine.js` puts wherever its name comes up. There's no
 button for going on: it waits for as long as the line takes to read, and a tap or Space is quicker.
 
 **How long a fight is** (Ash, 27 December: about five rounds is plenty). Between four and a half and seven, for all ten.
-Fights for more than one are as they were.
+With friends it's between six and eight, because there's more of it to beat.
 
 **The old way** is still there at `/dice.html?rules=old`, to compare. `solo`, on an enemy in `world.js`, and `tools/sim-fights.mjs` are only for that. When nobody
 needs it, they can go, along with the second half of `battle` in `engine.js`.
 
-**Next:** the fights for more than one (`arena.js`), where you could put one of your dice into somebody else's roll. After that, the six callings' moves,
-and the rest of the six spells: see [DESIGN.md](DESIGN.md#magic-abilities-and-things-in-a-fight).
+**Next:** the six callings' moves, and the rest of the six spells: see [DESIGN.md](DESIGN.md#magic-abilities-and-things-in-a-fight).
+
+### Side by side
+
+Two to four of you, against the goose, the toadstools, the pirates, the taffy or the mixed one. Asked for by Ash, and built, 29 December. Each of you
+has your own six dice, and everything above still goes, habits and all. `arena.js` has what's different:
+
+| Rule | From |
+|---|---|
+| You all choose at the same time, and then it all happens at once | As it was |
+| You're beside it, or you're further off. That's two places instead of three zones | The game's. With four of you, three zones was a lot to look at |
+| It says who it's going for, and their names turn red. If you fall back and somebody else is beside it, it leaves you alone, unless it can reach you | The game's |
+| When it attacks, you can put one of your cards in the way, for yourself or for somebody else. That die is tired afterwards | The table: *Units*, which add their dice together |
+| An idea works once for all of you, and helps all of you. If two of you have the same one, you do it together and add up your dice | The table: *Units* |
+| Tokens are for your own roll, and never for anybody else's | The table: *Determination Tokens* |
+| If you go down, you can shout, and somebody can help you up. You've only lost when nobody's standing | The table's Incapacitated. The shouting is the game's |
+| It can't lose two turns running | The game's. Four people with an idea each could stop it from ever having one |
+| There's more of it for more of you, it goes for more of you at once, and it has one more die | The game's |
+
+**How it plays,** by `tools/check-arena.mjs`. The wins and the rounds are for people who are new to it, with a walking stick each:
+
+| | Two | Three | Four |
+|---|---|---|---|
+| **The goose** | 88%, 6.8 rounds | 88%, 7.0 | 85%, 7.6 |
+| **The toadstools** | 80%, 6.3 | 85%, 6.8 | 76%, 7.2 |
+| **The pirates** | 83%, 6.2 | 87%, 6.9 | 89%, 7.1 |
+| **The taffy** | 77%, 6.2 | 88%, 6.6 | 83%, 6.8 |
+| **The mixed one** | 87%, 6.6 | 83%, 7.2 | 87%, 7.9 |
+
+People who think about every turn nearly always win, except against the toadstools, where they win about 84 times in a hundred.
+
+**The mixed one** is something else every round, and says what it'll be next. Water has to be attacked by two of you at once, from close up. Stone is hard, and too
+slow to attack, and it cracks. Fire goes for everybody if nobody hurts it. Wind goes for two of you, wherever you are, and blows you back. If you come by
+yourself, Sir Jasper fights beside you, and he does what the others would have done.
+
+**What you see** is the same screen, with a name and a life bar under each of you. When somebody has chosen, what they'll roll is over their head. You can walk
+out from the menu, or while you're waiting, and the others carry on. Nobody has to be asked for anything: whatever you do for somebody else, you do with your own cards.
 
 ## Decisions
 

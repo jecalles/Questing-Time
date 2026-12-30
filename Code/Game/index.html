@@ -230,7 +230,6 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
 /* The mixed one: what it is now and next, and who is in it. */
 .bout .foe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
 .foe small { font: 15px var(--small); color: var(--dim); }
-.bout > .bar { height: 10px; } .bout > .bar i { background: var(--brick); }
 .folk { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 5px; }
 .folk > span { padding: 3px 8px; border: 1px dashed var(--plum-3); border-radius: 4px; min-width: 0; line-height: 1.1; }
 .folk b { display: block; font-weight: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -260,6 +259,9 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
 .dice { position: relative; display: inline-grid; place-items: center; width: var(--die, 50px); height: var(--die, 50px); flex: none; } .dice canvas { position: static; width: var(--die, 50px); height: var(--die, 50px); image-rendering: pixelated; grid-area: 1 / 1; }
 .dice b { grid-area: 1 / 1; z-index: 1; font: 30px/1 var(--small); color: var(--parch-ink); font-variant-numeric: tabular-nums; } .over .dice b { font-size: calc(30px * var(--u)); } .dice[data-d="4"] b { margin-top: .36em; } .dice.long[data-d="4"] b, .over .dice.long[data-d="4"] b, .over.two .dice b { font-size: calc(20px * var(--u, 1)); } .dice.foe b { color: #2b0f12; } .dice.tired b { color: #d9cce8; }
 .dice.boom canvas { filter: brightness(1.12) drop-shadow(0 0 5px var(--gum)); } .dice.boom { animation: pop .35s ease-out; }
+/* two to four of you: a name under each, and a bar that's half as long. A red one is who it's going for */
+.duel.many .plate b { font: calc(15px * var(--u))/1 var(--small); max-width: calc(104px * var(--u)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; color: #fffdf6; } .duel.many .plate.self b { color: #ffc2dc; } .duel.many .plate.mine .life i { width: calc(12px * var(--u)); } .duel.many .plate .row { min-height: calc(15px * var(--u)); align-items: center; } .life.fine { gap: 1px; } .life.its.fine i { width: calc(9px * var(--u)); } .duel.many .plate.sought b { color: #ff9c84; } .duel.many .plate.sought .life { box-shadow: 0 0 0 2px var(--brick); } .plate.out { opacity: .75; } .duel.many .plate { transition: opacity .2s; }
+.did { display: flex; align-items: center; gap: calc(3px * var(--u)); padding: calc(3px * var(--u)) calc(6px * var(--u)); border: 2px solid var(--mint); border-radius: calc(6px * var(--u)); background: rgba(26, 18, 36, .9); color: #fffdf6; font: calc(15px * var(--u))/1 var(--small); } .did .ico { width: calc(15px * var(--u)); height: calc(15px * var(--u)); } .duel.many .over { --die: calc(40px * var(--u)); } .duel.many .over .dice b { font-size: calc(20px * var(--u)); } .duel.many .over.two { --die: calc(30px * var(--u)); }
 /* your hand */
 .deck { --spare: 70; zoom: var(--u); left: 0; right: 0; bottom: max(10px, var(--safe-b)); display: flex; justify-content: center; align-items: center; gap: 14px; } .cards { display: flex; gap: 6px; transition: translate .26s cubic-bezier(.4, 0, .3, 1), opacity .26s; } .duel[data-hand="down"] .cards { translate: 0 calc(100% + 24px); opacity: 0; pointer-events: none; }
 .card { --c: #5d4578; position: relative; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; gap: 3px; width: 108px; height: 124px; padding: 6px 4px 7px; background: var(--plum-2); border: 2px solid #150e1c; border-top: 4px solid var(--c); border-radius: 8px; box-shadow: 0 3px 0 rgba(0, 0, 0, .4); color: var(--ink); text-align: center; rotate: calc((var(--i) - 2.5) * 1.1deg); translate: 0 var(--y); transition: translate .15s, rotate .15s, background .2s, border-color .2s, opacity .2s; }
@@ -281,6 +283,8 @@ input[type="text"] { font: inherit; width: 100%; padding: 7px 10px; background: 
   .card.lead, .card.added, .card:focus-visible { translate: 0 -3px; } .go { width: auto; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 52px; } .go .roll > .what:only-child, .go:not(:has(.bet)) .roll > .what:only-child { font-size: 20px; } .ways { bottom: calc(100% + 8px); left: 0 !important; right: 0; transform: none; width: auto; justify-content: center; }
   .caption { max-width: none; width: auto; margin: 0; left: 8px; right: 62px; padding: 5px 10px 6px; text-align: left; } .caption .told { font-size: 17px; } .caption .gloss { font-size: 15px; }
 }
+@media (max-width: 620px) { .duel.many .plate b { max-width: calc((100vw - 170px) / 4); } .duel.many .plate.mine .life i { width: 9px; } .life.its.fine i { width: 4px; } .duel.many .plate .row { gap: 4px; }
+  .duel.many .over { --die: 30px; } .duel.many .over .dice b { font-size: 17px; } .duel.many .over .lot { flex-wrap: wrap; max-width: 140px; gap: 2px; } .duel.many .over :is(.sum, .dc) { font-size: 30px; } }
 @media (max-width: 365px), (max-height: 520px) and (min-width: 621px) { .card .name { font-size: 0; } .card .name::after { content: attr(data-short); content: attr(data-short) / ''; font-size: 15px; } } /* no room for all of the name */
 @media (max-width: 365px) { .card .face { --die: 34px; } .card .what { font-size: 15px; } .card .arm { left: 20px; } }
 @media (max-height: 520px) and (min-width: 621px) { /* a phone on its side */
@@ -507,7 +511,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
   .panel.battle.ideas > :is(.log, .zones, .foe, .bar, .small) { display: none; }
   .folk { grid-template-columns: 1fr 1fr; } .folk > span { padding: 2px 6px; font-size: 17px; }
   .panel.feast .acts button small.how { display: none; } .panel.feast .rest button { padding: 5px 4px; font-size: 16px; text-align: center; }
-  .panel.bout.going .small, .panel.bout.ideas .folk { display: none; }
+  .panel.bout.going .small { display: none; }
   .die { width: 44px; height: 44px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .hud .me { font: 15px var(--small); gap: 2px 8px; }
@@ -522,7 +526,7 @@ html.full .stage { position: fixed; inset: 0; width: auto; aspect-ratio: auto; b
   .sign .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .stat .sign .name, .die-label .sign .name, .kicker .sign .name { position: static; width: auto; height: auto; clip-path: none; }
   .panel.battle .acts button { padding: 3px 8px; font-size: 17px; line-height: 1; } .panel.battle .acts button small { font: 15px/1 var(--small); }
   .bout .folk { grid-template-columns: repeat(4, 1fr); } .bout .folk > span { padding: 2px 7px; font-size: 16px; }
-  .bout > .bar { height: 7px; } .bout.ideas .folk, .bout.going > .small { display: none; }
+  .bout.going > .small { display: none; }
 }
 /* A fight: no box in the corner, and only what you need, so that you can see what they're both doing */
 .hud.fight, .hud.fight > .me { background: none; border: 0; padding: 0; } .hud.fight .me > :not(#hp, #tok, #btn-menu) { display: none; } .hud.fight .me { gap: 2px 8px; } .hud.fight #tok { color: #fffdf6; } .hud.fight :is(#tok, #hp) { text-shadow: 2px 0 #2b1c38, -2px 0 #2b1c38, 0 2px #2b1c38, 0 -2px #2b1c38; } .hud.fight #btn-menu { padding: 2px 5px; }

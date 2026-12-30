@@ -1,5 +1,6 @@
 /*
- * A fight with a handful of dice, for one. See "A handful of dice" in EXPANSION.md. You can try any of them at dice.html.
+ * A fight with a handful of dice. See "A handful of dice" in EXPANSION.md. You can try any of them at dice.html.
+ * This file has the rules for one of you. arena.js has the rest of them, for two to four, and asks this one what each of you can do.
  *
  * Your six stats are six dice in your hand, and engine.js shows them as six cards. Whatever you do is led by one of them, and you can add
  * one more. A weapon adds its own. Every die of yours that you roll gets tired, and rolls as a d4 until you
@@ -110,8 +111,9 @@ window.QT_HAND = (() => {
      * Do something. What comes back has been rolled and hasn't happened yet: see if `reach` can better it, then `settle` it.
      *   { k: 'way' | 'trick', a, b, dc, margin }    `a` is yours and `b` is its
      *   { k: 'breath' } or { k: 'move', a, b, clear }    done already. If you aren't clear, it gets a swing: `lunge`
+     * `more` is other people's dice, if they're in on it too: see arena.js.
      */
-    function act(s, id, extra, bold) {
+    function act(s, id, extra, bold, more = []) {
       const o = options(s).find((k) => k.id === id);
       if (o.kind === 'breath') { s.tired = {}; return { k: 'breath' }; }
       if (o.kind === 'move') {
@@ -121,7 +123,7 @@ window.QT_HAND = (() => {
         const mine = [{ stat: 'pro', die: size(s, 'pro') }], a = roll(mine, s.hero.health >= 3 ? -1 : 0), b = roll([{ die: s.dice.pro }]), clear = a.total >= b.total;
         tire(s, mine); s.pz = to; return { k: 'move', id, a, b, clear };
       }
-      const dice = pool(s, o, extra), mode = lean(s, o); tire(s, dice);
+      const dice = [...pool(s, o, extra), ...more], mode = lean(s, o); tire(s, pool(s, o, extra));
       if (o.kind === 'trick') { s.used[o.id] = 1; const a = roll(dice, mode); return { k: 'trick', id, stat: o.stat, dc: o.dc, a, margin: a.total - o.dc }; }
       if (SPARKS.some((w) => w.id === id)) s.used[id] = (s.used[id] || 0) + 1;
       s.edge = false;
@@ -183,7 +185,7 @@ window.QT_HAND = (() => {
       if (H.blows && s.struck) { if (near(s)) s.pz = s.ez > 0 ? s.ez - 1 : s.ez + 1; news.push('blows'); }
       s.stung = s.struck = s.moved = false; if (s.held) s.held -= 1; s.turn += 1; think(s); return news;
     }
-    return { begin, idea, hidden, others, size, over, near, plan, open, threat, answer, resist, sore, slip, ways, tricks, options, pool, lean, act, reach, settle, lunge, turn, guard, defend, next, fight: H.fight };
+    return { begin, idea, hidden, others, size, over, near, plan, open, threat, answer, resist, sore, slip, ways, tricks, options, pool, tire, lean, sting, act, reach, settle, lunge, turn, guard, defend, next, fight: H.fight };
   }
   /** What it still feels if you come back for another go: half of what you did, the first time and never again. */
   const limp = (def, s) => Math.max(0, Math.min(Math.floor(def.hand.fight / 2), Math.floor((def.hand.fight - s.left) / 2)));

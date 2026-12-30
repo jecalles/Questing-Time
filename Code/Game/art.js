@@ -3954,7 +3954,7 @@ window.QT_ART = (() => {
   let backdrop = { key: '' };
   /** Everything behind a fight, painted once for a size of window. `far` is where the ground meets what is behind it. */
   function setting(def, VW, VH, far, dusk) {
-    const white = def.scene.wall === 'fence' && sky.kind === 'snow' && sky.amount > 0.25, key = `${def.name}/${VW}/${VH}/${far}/${dusk}/${white && Math.round(sky.amount * 4)}`;
+    const white = def.scene.wall === 'fence' && sky.kind === 'snow' && sky.amount > 0.25, key = `${def.name}${def.open ? '+' : ''}/${VW}/${VH}/${far}/${dusk}/${white && Math.round(sky.amount * 4)}`;
     if (backdrop.key === key) return backdrop.c;
     const c = cvs(VW, VH), g = c.getContext('2d'), sc = def.scene, n = def.zones.length, zw = VW / n, split = zw * (n - 1);
     const ground = (kind, x, y) => (GROUND[kind] ? groundTile(kind, x, y, null) : art[kind]);
@@ -4015,7 +4015,7 @@ window.QT_ART = (() => {
       const by = far + 6; for (let x = 0; x < bar; x += 16) g.drawImage(vary.counter[(x >> 4) % 4][0], x, by - 17); R(g, bar + (16 - bar % 16) % 16, by - 12, 2, 18, PAL.timber[0]); // the bar
       g.drawImage(vignette(VW, VH), 0, 0);
     }
-    for (let i = 1; i < n; i++) for (let y = far + 8; y < VH; y += 7) R(g, Math.round(zw * i) - ((y >> 2) & 1), y, 2, 3, 'rgba(255,250,225,.34)'); // where one zone stops
+    if (!def.open) for (let i = 1; i < n; i++) for (let y = far + 8; y < VH; y += 7) R(g, Math.round(zw * i) - ((y >> 2) & 1), y, 2, 3, 'rgba(255,250,225,.34)'); // where one zone stops
     backdrop = { key, c };
     return c;
   }
@@ -4032,6 +4032,20 @@ window.QT_ART = (() => {
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = alpha; ctx.translate(Math.round(x), Math.round(y)); if (turn) ctx.rotate(turn); ctx.scale(sx, sy); ctx.drawImage(spare, -60, -93); ctx.restore();
   }
   const AT_REST = { hero: { x: 0, y: 0, turn: 0, flash: 0, walk: 0, dir: 1, sx: 1, sy: 1, ghost: 0, alpha: 1 }, foe: { x: 0, y: 0, sx: 1, sy: 1, flash: 0, pose: '', flip: false, alpha: 1 }, shake: 0, dim: 0, red: 0, bold: 0, draw: [] };
+  const LANES = [0, 10, 4, 14], TALL = new WeakMap();
+  /** How far it is from somebody's feet to the top of their hat, when they're drawn at twice the size. */
+  function tall(look) { const c = sheetFor(look); let n = TALL.get(c); if (!n) { const { data } = c.getContext('2d').getImageData(0, CH, CW, CH); let row = 0; while (row < CH && !data.subarray(row * CW * 4, (row + 1) * CW * 4).some((v, i) => i % 4 === 3 && v > 40)) row++; TALL.set(c, n = Math.max(47, 29 + 2 * (CY + 8) - 2 * row)); } return n; }
+  /**
+   * Where everybody stands, when there are several of you. `f.men` is them, and `lane` is 0 for you, and then the rest, further back. `by` is 0 if they're further off
+   * and 1 if they're beside it, or something in between if they're walking.
+   */
+  function places(f, front, ground, t) {
+    const n = f.men.length, wide = Math.min(32, (front * 0.6 - 17) / Math.max(1, n - 0.5)), close = Math.min(21, (front * 0.5) / n);
+    return f.men.map((m) => {
+      const k = m.by * m.by * (3 - 2 * m.by), e = m.hit ? t - m.hit.t : 999, back = e < 70 ? e / 70 : e < 520 ? 1 - (e - 70) / 450 : 0, x = 17 + m.lane * wide + (front - 9 - m.lane * close - 17 - m.lane * wide) * k, y = ground + 3 - LANES[m.lane];
+      return { x, now: x - back * (6 + (m.hit ? m.hit.n : 0) * 4), y, mid: y - 18, top: y - 1 - tall(m.look), flash: e < 130 ? 1 : 0, turn: m.down ? -Math.PI / 2 * Math.min(1, (t - m.down) / 360) : -0.16 * back };
+    });
+  }
   /** A fight, over the panel. `f.act`, if there is one, is what's happening in it: action.js. */
   function drawFight(ctx, f, t, v) {
     const { VW, VH } = v, T = still ? 0 : t, def = f.def, sc = def.scene, n = def.zones.length, zw = VW / n, share = Math.min(1, (f.shown || f.clicks) / f.end), near = f.near(), by = f.by == null ? +near : f.by, way = f.act && !near && f.pz > f.ez + 0.4 ? -1 : 1; // `by` is how far they've got to being side by side, and `way` is which way you have to face to see it
@@ -4040,11 +4054,12 @@ window.QT_ART = (() => {
     const wx = out && v.weather || null; sky.kind = wx ? wx.kind : ''; sky.amount = wx ? wx.amount : 0;
     const back = setting(def, VW, VH, far, lamps > 0.5 ? 1 : 0); ctx.drawImage(back, 0, 0); ctx.save();
     if (A.shake > 0.4) { ctx.translate(Math.round(Math.sin(t / 13) * A.shake), Math.round(Math.cos(t / 17) * A.shake * 0.6)); ctx.drawImage(back, 0, 0); }
-    const ez = zw * f.ez + zw / 2, home = zw * def.zone + zw / 2, prop = sky.kind === 'snow' && sky.amount > 0.3 ? snowed(art[sc.prop]) : art[sc.prop];
+    const big2 = f.men ? (sc.sprite ? art[sc.sprite].width / 2 : zw * 0.4) : 0, base2 = f.men ? VW - Math.max(VW * 0.25, big2 + 5) : 0, ez = f.men ? base2 + (f.slide || 0) * VW * 0.16 : zw * f.ez + zw / 2, home = f.men ? base2 : zw * def.zone + zw / 2, prop = sky.kind === 'snow' && sky.amount > 0.3 ? snowed(art[sc.prop]) : art[sc.prop];
     ctx.drawImage(prop, Math.round(Math.min(VW - prop.width * 0.8, home - prop.width / 2 + zw * 0.22)), ground - prop.height + (sc.sprite ? -4 : 6));
     if (A.dim) { ctx.globalAlpha = A.dim; R(ctx, -9, -9, VW + 18, VH + 18, '#1a0f2a'); ctx.globalAlpha = 1; }
-    const spot = zw * f.pz + zw / 2 - by * zw * 0.3, px = sc.sprite ? spot - by * Math.max(0, spot - (VW - 13 - art[sc.sprite].width * 0.85)) : spot; // on a narrow screen you stand back a bit, so that it isn't half out of the picture
-    const at = f.act ? { VW, VH, ground, way, hero: { x: px, now: Math.max(14, px + hero.x * way), y: ground + 3, mid: ground - 15 + hero.y, top: ground - 45 + hero.y } } : null;
+    const all = f.men ? places(f, base2 - big2 * (sc.sprite ? 0.75 : 1), ground, t) : null, me = all && all[f.who];
+    const spot = zw * f.pz + zw / 2 - by * zw * 0.3, px = me ? me.x : sc.sprite ? spot - by * Math.max(0, spot - (VW - 13 - art[sc.sprite].width * 0.85)) : spot; // on a narrow screen you stand back a bit, so that it isn't half out of the picture
+    const at = me && f.act ? { VW, VH, ground, way, men: all, hero: { x: me.x, now: Math.max(14, me.now + hero.x), y: me.y, mid: me.mid + hero.y, top: me.top + hero.y } } : f.act ? { VW, VH, ground, way, hero: { x: px, now: Math.max(14, px + hero.x * way), y: ground + 3, mid: ground - 15 + hero.y, top: ground - 45 + hero.y } } : null;
     if (way < 0) { foe.x *= -1; foe.flip = !foe.flip; hero.x *= -1; hero.turn *= -1; hero.dir = hero.dir === 2 ? 1 : 2; } // everything happens the other way round
     if (sc.body) { // a crowd of them, the back row first
       const few = sc.count, bodies = Math.max(0, few ? Math.ceil(few * (1 - share)) : Math.round(14 * (1 - share))), row = [], big = few ? 2 : 1; // a few are drawn as large as you are
@@ -4057,7 +4072,7 @@ window.QT_ART = (() => {
     }
     if (sc.sprite) {
       const base = art[sc.sprite], close = near && !f.dazed && !(f.act && f.act.mood), pose = foe.pose || (close ? 'lunge' : ''), a = art[sc.sprite + pose] || base, sway = f.dazed ? Math.sin(T / 200) * 4 : Math.sin(T / 420);
-      const x0 = Math.max(by * (px + 13), Math.min(VW - base.width, ez - base.width / 2 + by * zw * 0.12)) + sway, y0 = ground - base.height + 8 + (near ? 0 : Math.round(Math.sin(T / 520)));
+      const x0 = (all ? ez - base.width / 2 : Math.max(by * (px + 13), Math.min(VW - base.width, ez - base.width / 2 + by * zw * 0.12))) + sway, y0 = ground - base.height + 8 + (near ? 0 : Math.round(Math.sin(T / 520)));
       const cx = x0 + base.width / 2, cy = y0 + base.height - 3, lean = (a.width - base.width) * (sc.sprite === 'goose' ? 0.75 : 0.5); // a pose can be wider than the thing is, in front
       if (foe.alpha > 0) {
         const pic = foe.flash ? flat(a, '#ffffff') : a; ctx.save(); ctx.globalAlpha = foe.alpha; ctx.translate(Math.round(cx + foe.x), Math.round(cy + foe.y)); ctx.scale(foe.flip ? -foe.sx : foe.sx, foe.sy); ctx.drawImage(pic, Math.round(-base.width / 2 - lean), 3 - base.height); ctx.restore();
@@ -4067,8 +4082,14 @@ window.QT_ART = (() => {
     }
     if (at) f.act.at = at;
     const step = still ? 0 : hero.walk ? [1, 0, 2, 0][Math.floor(t / 95) % 4] : Math.floor(t / 400) % 2 ? 0 : 1, hx = Math.max(14, px + hero.x), hy = ground + 3 + hero.y;
-    if (hero.ghost) for (const m of [-1, 1]) drawHero(ctx, v.hero, step, hx + m * (17 + Math.sin(T / 500) * 3) * hero.ghost, hy - 1, { ...hero, alpha: 0.42 * hero.ghost });
-    drawHero(ctx, v.hero, step, hx, hy, hero);
+    if (all) for (const [m, q] of f.men.map((m2, i) => [m2, all[i]]).sort((a, b) => a[1].y - b[1].y)) { // whoever's furthest back goes first
+      if (m.gone) continue; const on = q === me, pace = still || m.down ? 0 : m.going || (on && hero.walk) ? [1, 0, 2, 0][Math.floor(t / 95) % 4] : Math.floor(t / 400 + m.lane * 0.5) % 2 ? 0 : 1, X = Math.max(14, q.now + (on ? hero.x : 0));
+      if (on && hero.ghost) for (const g of [-1, 1]) drawHero(ctx, m.look, pace, X + g * (17 + Math.sin(T / 500) * 3) * hero.ghost, q.y - 1, { ...hero, alpha: 0.42 * hero.ghost });
+      drawHero(ctx, m.look, pace, X, q.y + (on ? hero.y : 0), on && !m.down ? { ...hero, flash: Math.max(hero.flash, q.flash), turn: hero.turn + q.turn } : { dir: m.going < 0 ? 2 : 1, turn: still ? (m.down ? -Math.PI / 2 : 0) : q.turn, flash: q.flash });
+      const safe = m.safe ? t - m.safe : 999; if (safe < 420) { const w = Math.round(30 * (safe < 84 ? 2 - safe / 84 : 1)); ctx.globalAlpha = safe > 300 ? (420 - safe) / 120 : 1; ctx.drawImage(icon('con'), Math.round(q.x + 13 - w / 2), Math.round(q.mid - w / 2), w, w); ctx.globalAlpha = 1; }
+    }
+    if (!all && hero.ghost) for (const m of [-1, 1]) drawHero(ctx, v.hero, step, hx + m * (17 + Math.sin(T / 500) * 3) * hero.ghost, hy - 1, { ...hero, alpha: 0.42 * hero.ghost });
+    if (!all) drawHero(ctx, v.hero, step, hx, hy, hero);
     if (at) f.act.over(ctx, A);
     ctx.restore(); ctx.globalAlpha = 1;
     if (A.red) { ctx.globalAlpha = A.red; for (const [x, y, w, hh] of [[0, 0, VW, 5], [0, v.floor - 5, VW, 5], [0, 0, 5, v.floor], [VW - 5, 0, 5, v.floor]]) R(ctx, x, y, w, hh, '#ff3b4a'); ctx.globalAlpha = A.red * 0.35; R(ctx, 0, 0, VW, v.floor, '#ff3b4a'); ctx.globalAlpha = 1; }
@@ -4080,8 +4101,9 @@ window.QT_ART = (() => {
       if (sky.kind === 'rain' || sky.kind === 'storm') { ctx.globalCompositeOperation = 'multiply'; R(ctx, 0, 0, VW, VH, greyed()); ctx.globalCompositeOperation = 'source-over'; }
       if (sky.kind) falling(ctx, T, { cx: 0, cy: 0, VW, VH });
     }
-    if (f.lit) { ctx.globalCompositeOperation = 'lighter'; const q = 42 + (still ? 0 : Math.round(Math.sin(T / 170))); ctx.drawImage(glow(q, '#c98a3c'), Math.round(px - q), ground - 12 - q); ctx.globalCompositeOperation = 'source-over'; }
-    if (f.lit) { const x = Math.round(px + 10), y = ground - 12; R(ctx, x, y, 6, 8, '#4b2f58'); R(ctx, x + 1, y + 2, 4, 5, '#ffe08a'); R(ctx, x + 2, y + 3, 2, 3, '#fffbe0'); R(ctx, x + 1, y - 2, 4, 1, '#4b2f58'); }
+    for (const [lx, ly] of all ? f.men.map((m, i) => m.lit && !m.gone && [all[i].x, all[i].y - 3]).filter(Boolean) : f.lit ? [[px, ground]] : []) { // a lantern
+      ctx.globalCompositeOperation = 'lighter'; const q = 42 + (still ? 0 : Math.round(Math.sin(T / 170))); ctx.drawImage(glow(q, '#c98a3c'), Math.round(lx - q), ly - 12 - q); ctx.globalCompositeOperation = 'source-over';
+      const x = Math.round(lx + 10), y = ly - 12; R(ctx, x, y, 6, 8, '#4b2f58'); R(ctx, x + 1, y + 2, 4, 5, '#ffe08a'); R(ctx, x + 2, y + 3, 2, 3, '#fffbe0'); R(ctx, x + 1, y - 2, 4, 1, '#4b2f58'); }
   }
 
   // ================================================================= icons

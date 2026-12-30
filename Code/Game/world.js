@@ -291,6 +291,39 @@ window.QT_WORLD = (() => {
       ward: { stat: 'int', dc: 5, label: 'Draw a ward', gain: 'For the rest of the fight, you have advantage whenever {they} attack{s} you.', effect: { shield: true }, pass: 'You draw a ward on your sleeve, and the ink takes.', fail: 'You draw a ward on your sleeve, and it smudges.' },
       pal: { stat: 'cha', dc: 5, label: 'Send in {pal}', gain: '{They} lose{s} a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true }, pass: '{pal} comes out of your bag like a cork, and goes everywhere at once.', fail: '{pal} looks out of your bag, and goes back in.' },
     },
+    // When there's more than one of you (arena.js). {n} is somebody else, {who} is whoever it's going for, and the first of two is when it's you.
+    party: {
+      tip: 'You all choose at the same time, and then it all happens at once.',
+      apart: 'If you fall back, and somebody else stays beside {them}, {they} leave{s} you alone, unless {they} can reach you.',
+      how: {
+        near: ['{They}\'ll go for {who}. If you fall back, it\'ll be somebody else who\'s beside {them}.', '{They}\'ll go for {who}.'],
+        run: ['{They}\'ll charge at {who}, wherever you are. If you\'re right up close, there\'s no room for a run-up.', '{They}\'ll charge at {who}.'],
+        reach: ['{They}\'ll go for {who}, wherever you are.', '{They}\'ll go for {who}, near or far.'],
+        here: ['{They}\'ll get everybody who\'s beside {them}. You can slip away for free.', '{They}\'ll get everybody who\'s beside {them}.'],
+        gang: ['They\'ll all go for {who} at once.', 'They\'ll all go for {who} at once, so save a card to help.'],
+        all: ['{They}\'ll go for all of you, near or far.', '{They}\'ll go for all of you, near or far.'],
+      },
+      gains: { clicks: 'It harms {them}.', dazed: ['', '{They} lose{s} a turn.', '{They} lose{s} two turns.'], edge: 'Everybody\'s next attack has advantage.', shield: 'For the rest of the fight, everybody has advantage when {they} attack{s} them.', footing: 'Prowess stops having disadvantage, for everybody.' },
+      wary: '{They} lost a turn just now, and won\'t fall for anything like that twice running.', again: 'Not again!',
+      others: {
+        hit: ['{n} hits {them}.', '{n} hits {them}, very hard.', '{n} tries to hit {them}, and misses.'], throw: ['{n} throws something at {them}, and it lands.', '{n} throws something at {them}, very hard.', '{n} throws something at {them}, and misses.'],
+        int: ['{n} confuses {them}.', '{n} confuses {them} completely.', '{n} tries to confuse {them}, and it doesn\'t work.'], cha: ['{n} insults {them}, and it hurts.', '{n} insults {them}, and it hurts a lot.', '{n} insults {them}. {They} {dont} mind.'],
+        spark: ['{n}\'s spark lands, and something sizzles.', '{n}\'s spark goes off like a firework.', '{n}\'s spark goes wide.'],
+        ward: ['{n} draws a ward on a sleeve, and the ink takes.', '{n} draws a ward on a sleeve, and it smudges.'], pal: ['{n}\'s squirrel comes out like a cork, and goes everywhere at once.', '{n}\'s squirrel looks out, and goes back in.'],
+        idea: ['{n} tries to {t}, and it works.', '{n} tries to {t}, and it doesn\'t work.'], team: ['{n} try to {t}, and it works.', '{n} try to {t}, and it doesn\'t work.'], bold: '{n} says what\'s about to happen, out loud. {They} brace{s} for it.', came: '{n} said it\'d work, and it\'s only gone and worked.', wrong: '{n} said it\'d work, and everybody\'s just watched it not work.',
+      },
+      both: '{n} had the same idea, so you do it together.', bothOther: '{n} have the same idea, and do it together.',
+      caught: ['{They} see{s} you go, and you don\'t get away.', '{They} see{s} {n} trying to get away.'], comes: 'Nobody\'s beside {them}, so {they} come{s} over to you.',
+      raise: ['You haul {o} up off the floor.', '{n} hauls {o} up off the floor.'], mend: ['You bandage {o}, and it helps.', '{n} bandages {o}, and it helps.'], fumble: ['You try to help {o}, and get in a tangle.', '{n} tries to help {o}, and gets in a tangle.'],
+      up: 'Help {o} up', bandage: 'Bandage {o}', upGain: 'If it works, {o} can fight again.', bandageGain: 'If it works, {o} gets one level of Health back.',
+      shout: ['You can\'t get up, but you can shout, and it helps. Everybody\'s next attack has advantage.', '{n} shouts encouragement from the floor, and it helps. Everybody\'s next attack has advantage.'], hush: ['You shout from the floor, and nobody can hear you over the noise.', '{n} shouts something from the floor. Nobody can hear what.'],
+      breath: '{n} stops, and gets some breath back.', none: ['You\'re still making up your mind, so you get your breath back.', '{n} is still making up their mind.'],
+      nearly: 'So close! With {c}, it would have worked.', nearlyMore: 'With {c}, you\'d have hurt {them} more than that.', token: ['You spend {c}, and it works after all.', '{n} spends {c}, and it works after all.'],
+      guard: 'You can put a card in the way.', guardFor: 'You can put a card in the way for {o}.', guardAny: 'You can put a card in the way, for yourself or for somebody else.', leave: 'Do nothing',
+      hurt: '{n} is down to {h}.', down: ['You\'re Incapacitated. Somebody has to help you up. Until then, you can shout.', '{n} is Incapacitated. Somebody has to help them up.'], safe: 'Nothing gets through to {n}.',
+      gone: ['You\'ve left the fight.', '{n} has left the fight.'], waiting: 'Waiting for {n}.', hurry: 'Everybody else has chosen. They\'re waiting for you.', quit: 'Do you want to leave the others to it?', pops: { up: 'Up you get!', mend: 'Better!' }, lose: 'Nobody\'s left standing.',
+      lost: 'We hadn\'t heard from your connection for a while, so the others went on without you.',
+    },
   };
 
   // What you can fight. The dice are the vault's; `tricks` are the game's.
@@ -302,7 +335,7 @@ window.QT_WORLD = (() => {
   // the rest of the fight), dazed (it loses that many turns), clicks (harm).
   // `yield` is the harm it gives up at, when there are several of you (arena.js).
   //
-  // `hand` is for when you're on your own (hand.js). `fight` is how much it takes to see it off. `worth` is how many of those a trick's
+  // `hand` is how it fights (hand.js), and arena.js uses it too, for more than one of you. `fight` is how much it takes to see it off. `worth` is how many of those a trick's
   // `clicks` counts for, and `close` is the tricks that need you to be right beside it. It does one of `plans` each turn, and says so first:
   // `plus` is a second die, `run` needs room for a run-up, `here` can't reach out of its zone, `reach` can, and `lost` isn't about you at all.
   // Each of them has one habit of its own, which `habit` tells you. hand.js has a list of them.
@@ -672,77 +705,60 @@ window.QT_WORLD = (() => {
   const mixed = {
     made: true, name: 'The mixed one', music: 'bigfight',
     // Sir Jasper stands in for anybody who comes alone. He is armour, so he is hard to hurt.
-    jasper: { name: 'Sir Jasper', npc: 'jasper', dice: { pro: 10, con: 12, int: 6, wis: 8, cha: 8, ins: 6 }, health: 0, armed: true, grace: false, trickster: false, giggle: false },
+    jasper: { name: 'Sir Jasper', npc: 'jasper', dice: { pro: 10, con: 12, int: 6, wis: 8, cha: 8, ins: 6 }, health: 0, armed: true, weapon: 4, grace: false, trickster: false, giggle: false },
     zones: ['', '', ''], zone: 2, scene: { wall: 'arena', near: 'arenafloor', far: 'arenafloor', prop: 'crate' },
     when: 'The fight starts when everybody is ready.',
     gather: 'This is the mixed one: fire, water, stone and wind, all in one body. Every round it turns into a different one of the four. You all choose what to do at the same time, and then the round plays out.',
     alone: 'Other people can join you by talking to Fillibus or by walking up to you. If nobody does, Sir Jasper will fight at your side.',
+    // `plan` is what it does while it's that: see the top of arena.js. What you can do to it is what you can do to the little one, in `enemies`.
     forms: {
-      ember: { is: 'Fire', rule: 'It\'s fire. If nobody hurts it this round, it\'ll attack all of you.', hit: 'and a good few of its flames go out.', miss: 'but the flames bend out of the way.' },
-      puddle: { is: 'Water', rule: 'It\'s water, and a single attack will pass right through. At least two of you have to attack this round to hurt it.', hit: 'and it splashes halfway across the floor.', miss: 'but the water just closes up again.' },
-      pebble: { is: 'Stone', rule: 'It\'s stone: hard to hurt, but too slow to attack this round. Each time it\'s hurt it cracks and gets easier to hurt, and the cracks stay, whatever it turns into.', hit: 'and a great lump drops off.', miss: 'but it never feels a thing.' },
-      draught: { is: 'Wind', rule: 'It\'s wind. It\'ll attack two of you, and standing in front won\'t help, because it blows round whoever\'s there.', hit: 'and the wind drops for a moment.', miss: 'but it\'s already blown past.' },
+      ember: { is: 'Fire', them: 'the fire', dice: { pro: 8 }, plan: { id: 'roar', stat: 'pro', plus: 8, wild: true, show: 'honk', name: 'Fire', tell: 'It\'s fire now, and it\'s sucking in air.', how: 'If nobody hurts it this round, it\'ll go for all of you. If somebody does, it\'ll only go for {who}.', at: 'The fire goes up with a roar, all over {who}.' } },
+      puddle: { is: 'Water', them: 'the water', pair: true, dice: { pro: 8 }, plan: { id: 'crash', stat: 'pro', plus: 8, show: 'slam', name: 'Water', tell: 'It\'s water now, and you can see right through it.', how: 'If only one of you attacks, you\'ll go straight through it. It takes two of you at once, from close up.', at: 'The water comes down on {who}.' } },
+      pebble: { is: 'Stone', them: 'the stone', dice: {}, plan: { id: 'foot', idle: true, show: 'slam', name: 'Stone', tell: 'It\'s stone now. It\'s lifting one foot, very slowly.', how: 'It\'s too slow to attack you this round. It\'s hard to hurt, but each time you do it cracks, and the cracks stay.', does: 'It still hasn\'t put its foot down when the round ends, so nobody gets attacked.' } },
+      draught: { is: 'Wind', them: 'the wind', dice: { pro: 8 }, plan: { id: 'gust', stat: 'pro', plus: 8, two: true, show: 'honk', name: 'Wind', tell: 'It\'s wind now, and it\'s blowing from everywhere.', how: 'It\'ll go for {who}, near or far. Anybody it goes for gets blown back.', at: 'The wind rushes at {who}, all at once.' } },
     },
+    more: [0, 5, 10, 15, 21], cross: [0, 0, 8, 20, 20], // how much of it there is, and its extra die, for one, two, three and four of you
     says: {
       first: 'Fire, water, stone and wind heave themselves up in one body, and all four try to set off in different directions.',
       turns: { ember: 'Flames race up it from the feet, and now it\'s fire.', puddle: 'It collapses with a splash, and what climbs back up is water.', pebble: 'It creaks, turns grey and sets solid. It\'s stone now.', draught: 'It flies apart in all directions, and comes howling back as wind.' },
-      gone: ['You\'ve left the fight.', '{n} has left the fight.'],
-      front: ['You stand in front of the others.', '{n} stands in front of the others.'],
-      none: ['You\'re still making up your mind when the round ends.', '{n} is still making up their mind when the round ends.'],
-      shout: ['You can\'t get up, but you can still shout, and it does them all good. Everybody attacks with advantage this round.', '{n} yells encouragement from flat on the floor. Everybody attacks with advantage this round.'],
-      hush: ['You shout from the floor, but nobody can hear you over the din.', '{n} is shouting something from the floor, but it\'s lost in the din.'],
-      works: ['', '{n} tries to {t}, and it works.'], fails: ['', '{n} tries to {t}, but it doesn\'t work.'],
-      through: ['Nobody else attacked, and you go right through the water. It takes two of you in the same round to hurt it.', '{n} attacks alone, and goes right through the water. It takes two of you in the same round to hurt it.'],
-      hit: ['You hit the mixed one, {x}', '{n} hits the mixed one, {x}'], miss: ['You swing at the mixed one, {x}', '{n} swings at the mixed one, {x}'],
-      spark: ['You throw a spark at the mixed one, {x}', '{n} throws a spark at the mixed one, {x}'], fizz: ['You throw a spark at the mixed one, but it fizzles out halfway.', '{n} throws a spark at the mixed one, but it fizzles out halfway.'],
-      raise: ['You haul {o} up off the floor.', '{n} hauls {o} up off the floor.'], mend: ['You bandage {o}, and it helps.', '{n} bandages {o}, and it helps.'],
-      fumble: ['You run to help {o}, but the round\'s over before you can.', '{n} runs to help {o}, but the round\'s over before they can.'],
-      dazed: 'The mixed one\'s lost its place, and its turn. Is it meant to be water now, or was that last time?',
-      slow: 'It lifts one enormous stone foot, and the round\'s over before it can put it down. Nobody gets attacked.',
-      grown: 'Nobody hurt the fire this round, so up it roars, and it attacks all of you.',
-      swing: ['The mixed one hits you.', 'The mixed one hits {o}.'], dodge: ['The mixed one attacks you, and misses.', 'The mixed one attacks {o}, and misses.'],
-      down: ['The mixed one knocks you down. Somebody has to help you up.', 'The mixed one knocks {o} down. Somebody has to help them up.'],
+      through: ['Nobody else attacked it, so you go right through the water.', '{n} attacks alone, and goes right through the water.'],
       jasper: 'The mixed one knocks Sir Jasper to bits, and every bit says sorry as it lands. He can\'t fight again until somebody helps him up.',
       win: 'You\'ve won! The mixed one comes apart into four little elementals, who glance at each other and file back into the circle without a word.',
-      lose: 'Nobody is left standing.', time: 'Fillibus claps his hands, and everything stops. \'Hmm. That\'s twenty rounds, darlings, and twenty\'s the limit. Fight\'s over.\'',
-      lost: 'We hadn\'t heard from your connection for a while, so the others went ahead and played that round without you.',
+      time: 'Fillibus claps his hands, and everything stops. \'Hmm. That\'s fifteen rounds, darlings, and fifteen\'s the limit. Fight\'s over.\'',
     },
-    gains: { clicks: 'Harms it.', edge: 'Everybody attacks with advantage for two rounds.', shield: 'Everybody defends with advantage for two rounds.', dazed: ['', 'It loses a turn.', 'It loses two turns.'] },
+    next: 'Next, it\'ll be {next}.',
   };
 
   /*
    * Fighting side by side. Any enemy with an entry here can be fought by two to four people at once, wherever its fight is.
-   * arena.js has the rules, and the enemy keeps its own dice. `them` is what to call it in the middle of a sentence, and `rule` is
-   * its rule for a group. `tough` is how much more of it there is than there would be. `thanks` is for somebody who only came to help. Everything else is made from the enemy's own entry, below.
+   * arena.js has the rules, and the enemy keeps its own dice, its own habit, and everything that you can do to it. `them` is what to call it in the
+   * middle of a sentence. `plans` has a line for each of its plans that says who it's going for, and another way to say what it's up to, if the one it has
+   * is about you. `more`, `aims` and `cross` are how hard it is for one, two, three and four of you, if it isn't the same as the rest of them.
+   * `thanks` is for somebody who only came to help.
    */
   const sides = {
-    toadstools: { them: 'the toadstools', plural: true, rule: 'The toadstools attack every one of you, every round. They\'re crowded round your feet and hard to hit, until one of you finds the root they all grow from.', where: 'the Hamlet Tavern',
-      footing: 'They stop getting under everybody\'s feet, so they\'re easier to hit.', hit: ['You flatten some toadstools.', '{n} flattens some toadstools.'], miss: ['You kick at the toadstools, miss, and stub your toe on the floor.', '{n} kicks at the toadstools, misses, and stubs a toe on the floor.'],
+    toadstools: { them: 'the toadstools', plural: true, where: 'the Hamlet Tavern', cross: [0, 0, 0, 0, 4], rule: 'They go for everybody who\'s beside them, all at once.',
+      plans: { nibble: { tell: 'The toadstools are all looking at somebody\'s ankles.', at: 'The toadstools go for {who}, ankles first.' }, spores: { at: 'The toadstools breathe out, and the air round {who} goes pink.' } },
       thanks: 'Matthew Barley shakes your hand, and goes on shaking it. \'People come in for the ale,\' he says. \'Nobody\'s ever come in to help with the floor.\' He counts forty copper into your palm.' },
-    pirates: { them: 'the pirates', plural: true, rule: 'There are three pirates, so more of you will be attacked each round than in most fights.', where: 'the night train',
-      hit: ['You knock one of the pirates sideways.', '{n} knocks one of the pirates sideways.'], miss: ['You swing at a pirate, who\'s already ducked.', '{n} swings at a pirate, who\'s already ducked.'],
+    pirates: { them: 'the pirates', plural: true, where: 'the night train', more: [0, 1, 1.7, 2.6, 3.6], cross: [0, 0, 4, 12, 20], rule: 'There are three pirates, so they can go for three of you at once.',
+      plans: { grab: { at: 'The pirates make a grab for {who}.' }, all: { at: 'The pirates come at {who} all together, on three.', alone: 'The last pirate counts to three, all by himself, and comes at {who}.' }, behind: { at: '"Look out! Behind you!" a pirate tells {who}.' } },
       thanks: 'The pirates are beaten, and the night train rolls into the depot at dawn. Phineas counts forty copper into your hand, then walks the length of the train counting the cars, and gives each one a pat.' },
-    goose: { them: 'the goose', rule: 'The goose is hard to hurt. It\'s also seeing things, and now and then it\'ll attack one of those instead of you.', where: 'the Last Farm',
-      hit: ['You catch the goose a good one, and feathers fly.', '{n} catches the goose a good one, and feathers fly.'], miss: ['You wallop the goose. It hasn\'t noticed.', '{n} wallops the goose. It hasn\'t noticed.'],
+    goose: { them: 'the goose', where: 'the Last Farm',
+      plans: { peck: { tell: 'The goose is staring at somebody\'s kneecaps.', at: 'The goose goes for {who}, beak first.' }, charge: { at: 'The goose comes thundering across the yard at {who}, honking all the way.', short: 'The goose has no room to run, so it shoves {who}.' }, honk: { at: 'The goose honks at {who}. A turnip rolls off the cart.' } },
       thanks: '\'You did that for nothing?\' The farmer gives you a long look, then shoves forty copper into your hand. \'Well, now you didn\'t.\'' },
-    clog: { them: 'the taffy', tough: 2.8, rule: 'Every time one of you hurts the taffy, it stretches thinner, and then it\'s easier to hurt.', where: 'the sewer under the Tanners',
-      hit: ['You pull a long piece off the taffy.', '{n} pulls a long piece off the taffy.'], miss: ['You hit the taffy, stick fast, and come away an inch at a time.', '{n} hits the taffy, sticks fast, and comes away an inch at a time.'],
+    clog: { them: 'the taffy', where: 'the sewer under the Tanners', cross: [0, 0, 6, 6, 6],
+      plans: { slap: { at: 'The taffy swings somebody\'s old boot at {who}.' }, fling: { at: 'A boot shoots out of the taffy, straight at {who}.' }, flop: { at: 'The taffy comes down on {who}, all of it.' } },
       thanks: 'The taffy comes loose and floats off down the sewer, and forty copper and a spoon drop out of it. You leave the spoon.' },
   };
-  /** Everything the group fight says, for one of those, in the same shape as `mixed`. */
+  /** What the group fight for one of those needs, in the same shape as `mixed`. */
   const group = (id) => {
-    const def = enemies[id], s = sides[id], The = s.them[0].toUpperCase() + s.them.slice(1), v = (one, many) => (s.plural ? many : one), it = v('it', 'them'), M = mixed.says;
+    const def = enemies[id], s = sides[id], The = s.them[0].toUpperCase() + s.them.slice(1), v = (one, many) => (s.plural ? many : one);
     return {
-      made: true, side: true, name: def.name, them: s.them, its: v('Its', 'Their'), states: def.states, plural: !!s.plural, when: 'The fight starts when everybody is ready.',
+      made: true, side: true, name: def.name, when: 'The fight starts when everybody is ready.',
       gather: `You're about to fight ${s.them}. You all choose what to do at the same time, and then the round plays out. The more of you there are, the tougher ${s.them} ${v('is', 'are')} to beat.`,
       alone: 'There\'s somebody else here. They can join your fight by walking up to you, or you can start without any help.', left: 'Whoever you came to help has left, so there\'s no fight to join.',
-      forms: { [id]: { rule: s.rule } }, dazed: def.dazedLines, trip: def.trip ? def.trip.lines : [], drop: def.drop ? def.drop.text : '',
-      says: { ...M, first: `${The} ${v('looks', 'look')} each of you up and down, and ${v('doesn\'t seem', 'don\'t seem')} the least bit worried.`, hit: s.hit, miss: s.miss,
-        spark: [`You throw a spark, and it hits ${s.them}.`, `{n} throws a spark, and it hits ${s.them}.`], fizz: [`You throw a spark at ${s.them}, but it fizzles out halfway.`, `{n} throws a spark at ${s.them}, but it fizzles out halfway.`],
-        swing: [`${The} ${v('hits', 'hit')} you.`, `${The} ${v('hits', 'hit')} {o}.`], dodge: [`${The} ${v('attacks', 'attack')} you, and ${v('misses', 'miss')}.`, `${The} ${v('attacks', 'attack')} {o}, and ${v('misses', 'miss')}.`],
-        down: [`${The} ${v('knocks', 'knock')} you down. Somebody has to help you up.`, `${The} ${v('knocks', 'knock')} {o} down. Somebody has to help them up.`],
-        win: `${The} ${v('has', 'have')} had enough. You've won!`, time: `You're all bent double, gasping for breath. ${The} ${v('doesn\'t', 'don\'t')} even look tired. You've lost.` },
-      gains: { ...mixed.gains, clicks: `Harms ${it}.`, footing: s.footing || '', dazed: ['', `${v('It loses', 'They lose')} a turn.`, `${v('It loses', 'They lose')} two turns.`] },
+      forms: { [id]: { them: s.them, plans: s.plans } }, rule: s.rule || '',
+      says: { first: `${The} ${v('looks', 'look')} each of you up and down, and ${v('doesn\'t seem', 'don\'t seem')} the least bit worried.`, win: `${The} ${v('has', 'have')} had enough. You've won!`, time: `You're all bent double, gasping for breath. ${The} ${v('doesn\'t', 'don\'t')} even look tired. You've lost.` },
     };
   };
   /** What happens to somebody who only came to help. `r` is { over, name }, from the engine, and `name` is whose fight it was. */
@@ -4927,7 +4943,7 @@ window.QT_WORLD = (() => {
       { who: '', say: 'Sir Jasper unlatches his breastplate and swings it open. There\'s a first-aid box inside, where his ribs would be. He kneels down and bandages everybody who\'s hurt, one at a time.', made: true },
       { do: () => api.heal(4) },
     ];
-    if (r.over === 'time') return [...box, { who: 'Fillibus', say: 'That\'s twenty rounds, darlings, and I\'m stopping it there. Nobody\'s won. The elementals were beginning to have fun, and we can\'t have that. Do come back and try again.', made: true }];
+    if (r.over === 'time') return [...box, { who: 'Fillibus', say: 'That\'s fifteen rounds, darlings, and I\'m stopping it there. Nobody\'s won. The elementals were beginning to have fun, and we can\'t have that. Do come back and try again.', made: true }];
     const first = !S.flags['bout:mixed'];
     return [...box,
       { do: () => { S.flags['bout:mixed'] = true; api.earn(first ? 400 : 50); } },

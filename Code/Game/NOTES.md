@@ -97,7 +97,7 @@ has a third mark, `heart:`, and [a list of its own](#the-heart).
   people draw half each. That a serious working is countersigned is canon. Penny's prize
   for Handwriting is made up too.
 - What the toadstools, the pirates, the goose and the taffy do when more than one person
-  fights them. Their dice are the same as before.
+  fights them. The numbers that make it harder for more people are in `arena.js`.
 - The six small spells, what they do, who teaches them, and what a clause does. That
   there are three ways to do magic, what each one rolls, which schools suit it, and what
   the moon's sign does to a cast are the table's own rules. That the Red Lady will be

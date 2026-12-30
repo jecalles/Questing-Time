@@ -21,7 +21,7 @@ There is no build step and nothing to install. These files make the page:
 | `heartart.js` | What the Heart is drawn with. `art.js` asks it, so it loads first | Whoever is working on the look |
 | `codex.js` | The in-game Codex | Nobody. `tools/build-codex.mjs` writes it from the vault |
 | `rules.js` | Dice, checks and the zone fight, with no drawing in them | When the vault's Mechanics change |
-| `hand.js` | The rules of any fight that you have on your own: see "A handful of dice" in EXPANSION.md. The top of the file lists the habits that an enemy can have. You can try them all at `/dice.html`. Checked by `tools/check-hand.mjs`, and `tools/sim-hand.mjs` says how often people win | When it's too hard or too easy |
+| `hand.js` | The rules of a fight, for each person in it: see "A handful of dice" in EXPANSION.md. The top of the file lists the habits that an enemy can have. You can try them all at `/dice.html`. Checked by `tools/check-hand.mjs`, and `tools/sim-hand.mjs` says how often people win | When it's too hard or too easy |
 | `art.js` | Every picture, drawn in code | Whoever is working on the look |
 | `action.js` | How a fight moves: each thing you or they can do, acted out over the picture that `drawFight` in `art.js` makes. In `world.js`, `show` on a move says which one it is, and `what` on a `throw` says what flies | Whoever is working on the look |
 | `landing.js` | The view behind the title: the city from a hilltop, and the party | Whoever is working on the look |
@@ -332,7 +332,9 @@ A fight in `world.js` is `{ battle: 'goose', win: [...], lose: [...] }`. If the 
 is in `sides`, and another player is on the same map, they can join in. Nothing in
 the job has to change: whoever has the job gets its `win` or `lose`, and somebody who
 only came to help gets `thanks`. To let people fight something else together, add it to
-`sides`, and to the end of `JOINT` in `engine.js`.
+`sides`, and to the end of `JOINT` in `engine.js`, and to `TEAM` in `tools/trial.js`. It fights by
+its own `hand`, with more of it for more people. Then run `check-arena.mjs`, which says how often
+people win, and try it at `/dice.html` with some friends that the computer plays.
 
 ### Trading
 

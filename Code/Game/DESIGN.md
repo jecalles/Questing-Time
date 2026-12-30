@@ -269,8 +269,8 @@ with more than a race.
 
 ## Fights
 
-Every fight that you have on your own goes by these rules, and any of the ten can be tried at
-[/dice.html](https://qt.aeldritch.com/dice.html). Fights for more than one don't yet. How they work, and why, is in [A handful of dice](EXPANSION.md#a-handful-of-dice). In short:
+Every fight goes by these rules, on your own or with other people, and any of them can be tried at
+[/dice.html](https://qt.aeldritch.com/dice.html). How they work, and why, is in [A handful of dice](EXPANSION.md#a-handful-of-dice). In short:
 
 - **Your six stats are six dice, and rolling one tires it.** That's what stops you from
   rolling your best die until it's over.
@@ -285,7 +285,10 @@ Every fight that you have on your own goes by these rules, and any of the ten ca
 - **One roll can't end it.** Nobody can take more than 2 off anybody with one roll, or 4 with Hubrisy, and they
   all have 5 or 6 (Ash, 29 December).
 - **It takes about five rounds.** `tools/sim-hand.mjs` says so, and it's
-  run again whenever anything here changes.
+  run again whenever anything here changes. With friends it's six to eight.
+- **With friends, you help with your own dice.** You put a card in the way of what's coming at them, or do the same
+  thing at the same time and add it up. Nobody ever has to wait to be told what to do. See
+  [Side by side](EXPANSION.md#side-by-side) *(29 December)*.
 
 ### Magic, abilities and things in a fight
 
@@ -308,8 +311,8 @@ cards for your spells or your things, in the same place. Abilities have no butto
 
 - What you roll, and what it's resisted with, come from how you do magic: Prowess, Intelligence
   or Charisma ([Casting](../../Mechanics/Questing%20Time!%20Mechanics.md#casting)).
-- Being bad at a school of magic has no penalty of its own. *The game breaks this in
-  fights for more than one, where Spark is easier or harder according to your way of doing magic. That should go.*
+- Being bad at a school of magic has no penalty of its own. *(The game used to break this in
+  fights for more than one. It doesn't since 29 December.)*
 - A slot either adds dice or makes the spell stronger, and each spell says which.
 - Six schools have six default spells for a fight ([Wizard](../../Mechanics/Stat%20Blocks.md#wizard)), and they match the game's six.
 - On your turn you get a move, an action and one use of an object. So using a thing is free, once a turn.
@@ -365,6 +368,5 @@ cards for your spells or your things, in the same place. Abilities have no butto
 |---|---|
 | Can a free spell do harm? [Reach by level](../../Lore/Magic%20System.md#reach-by-level) says that small spells don't. Electric Bolt is a cantrip, and it does | John |
 | What do High Elves, Humans and Dwarves get in a fight, if anything? Ancient Instinct tells you whose side somebody is on, and the other two have no racial ability | John |
-| Does the new fight replace the old one for groups as well? For one person, it has (Ash, 29 December) | Ash and John |
 | Are those the right six [callings](#callings), and is "And what do you do?" the right question? Ash has said yes | John |
 | Which dice does a Munchkin caster have? The rule in [Skews](../../Mechanics/Stat%20Blocks.md#skews) gives a Munchkin's middle two dice to Charisma and Instinct, for a wizard or a sorcerer. The blocks written out [under the race](../../Mechanics/Stat%20Blocks.md#the-munchkin) put them last. The other five races' blocks follow the rule. For now the game does what the written blocks say | John |
