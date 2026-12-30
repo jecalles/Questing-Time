@@ -13,7 +13,7 @@
  * If you win, it counts twice over. If you lose, you lose a level of Health, and your whole hand is tired. No tokens.
  *
  * From the table: exploding dice, clicks from the margin, advantage, zones, tokens for +1 after the roll, weapon dice,
- * and a die from a second skill (Mechanics, Playtest rulings). Tired dice are the game's, and so is `CAP`: at the table
+ * and a die from a second skill (Mechanics, Provisional). Tired dice are the game's, and so is `CAP`: at the table
  * one lucky roll can finish you, but there's somebody there to make that worth your while.
  *
  * Nothing here draws or has any words in it. The state is plain data, so that tools/sim-hand.mjs can copy it and

@@ -1058,7 +1058,7 @@ window.QT_WORLD = (() => {
       ...Object.fromEntries([13, 14].map((x) => [`${x},27`, { to: 'well', x: x + 3, y: 1, dir: 0, travel: 'You step across the red bricks.' }])),
     },
     signs: {
-      '12,17': { say: 'MILLBANK STREET. It\'s outside the Red Line, on the wrong side of the red brick for a Millbank, but somebody still keeps the sign polished.', learn: ['millbank'], src: 'Lore/Factions.md#the-millbanks' },
+      '12,17': { say: 'MILLBANK STREET. It\'s outside the Red Line, on the wrong side of the red brick for a Millbank, but somebody still keeps the sign polished.', learn: ['millbank'], src: 'Lore/Factions/The Five Families.md#the-millbanks' },
       '22,21': { say: 'ELLIS. SPECTACLES. Under that, smaller: NEAR, FAR, AND BOTH. Under that, so tiny you have to squint: YOU SHOULD COME IN.', mark: ['ellis'], made: true },
       '13,7': 'THE BATTERED DRUM. Formerly the Broken Drum. Formerly the Mended Drum.',
       '27,7': 'GENERAL STORE. A bit of everything.',
@@ -1423,7 +1423,7 @@ window.QT_WORLD = (() => {
     enter: [
       { if: (S) => !S.flags.sawRedline, then: [
         { who: '', say: 'The smell gets to you first: a whole street\'s worth of sugar, just on the turn.', src: 'Lore/Places/The Red Line.md' },
-        { who: '', say: 'Then somebody you\'ve never met is waving you over to a table. It\'s Feast Week, and every house here has thrown its doors open to everybody.', src: 'Lore/Factions.md#feast-week', learn: ['feast', 'candy'] },
+        { who: '', say: 'Then somebody you\'ve never met is waving you over to a table. It\'s Feast Week, and every house here has thrown its doors open to everybody.', src: 'Lore/Factions/The Five Families.md#feast-week', learn: ['feast', 'candy'] },
         { do: (S) => { S.flags.sawRedline = true; } },
       ] },
       { survey: 'well' },
@@ -1997,7 +1997,7 @@ window.QT_WORLD = (() => {
       text: 'It has the only lawn in the Red Line.', way: 'Start at the north-west corner by the Well, and go up between the first two houses.' },
     lookout: { sheet: 'city', survey: true, name: 'Blink\'s corner', at: [1625, 1290], made: true,
       text: 'You can see both ends of the street from here, which is why there\'s a lookout.' },
-    kitchens: { sheet: 'city', survey: true, name: 'The back of Bill\'s', at: [1600, 1130], src: 'Lore/Factions.md#the-butcher',
+    kitchens: { sheet: 'city', survey: true, name: 'The back of Bill\'s', at: [1600, 1130], src: 'Lore/Factions/The Five Families.md#the-butcher',
       text: 'The door\'s hidden behind some crates, but you can feel warm air blowing out underneath.' },
     college: { sheet: 'city', name: 'The College of Mages', at: 'College of Mages', src: 'Lore/The College of Mages.md',
       text: 'Six schools, and a spire for each of them.', go: { map: 'quad', x: 22, y: 28, dir: 3 }, way: 'Go down Bridge Street and over the river, once somebody\'s mended the bridge.',
@@ -2111,8 +2111,8 @@ window.QT_WORLD = (() => {
   ] });
   const s11 = 'Session Eleven';
 
-  // Where everybody is: map, x, y, and which way they face. Winkel is far down
-  // the coast, so he is not here yet. Ember's player has left the campaign.
+  // Where everybody is: map, x, y, and which way they face. Winkel is where
+  // the plains meet the mountains, so he is not here yet. Ember's player has left the campaign.
   const stands = {
     pudge: ['camp', 12, 8, 1],
     patsy: ['camp', 12, 9, 1],
@@ -2439,9 +2439,9 @@ window.QT_WORLD = (() => {
           { say: 'I\'ll go round. Tonight. I\'ll go round with a proper one. What do you say, after four years? No, I know. I\'ll say, "It\'s brisket."' },
           { do: () => api.token('You got Bill and his neighbour talking again.') }] };
         if (q < 2) return [
-          { say: q === 1 ? 'You took my flyer! Come here, let me look at you. Two good arms, and you can read. You\'ll do, love.' : 'In, in, you\'re letting the warm out! It\'s Feast Week. Are you hungry? You look hungry. You look like you walked here. Who let you walk here on an empty stomach?', src: 'Lore/Factions.md#the-butcher', learn: ['feast'] },
+          { say: q === 1 ? 'You took my flyer! Come here, let me look at you. Two good arms, and you can read. You\'ll do, love.' : 'In, in, you\'re letting the warm out! It\'s Feast Week. Are you hungry? You look hungry. You look like you walked here. Who let you walk here on an empty stomach?', src: 'Lore/Factions/The Five Families.md#the-butcher', learn: ['feast'] },
           { say: 'Now, I\'ve got five parcels of meat for five doors, and the one boy I had to carry them has gone off with the cart. That\'s lovely meat, that is. Tomorrow it won\'t be.', made: true },
-          { say: 'You don\'t take any money, and you don\'t write anything down. If anybody says thank you, tell them it\'s Feast Week. If they say they couldn\'t possibly, tell them Bill says they could.', src: 'Lore/Factions.md#feast-week' },
+          { say: 'You don\'t take any money, and you don\'t write anything down. If anybody says thank you, tell them it\'s Feast Week. If they say they couldn\'t possibly, tell them Bill says they could.', src: 'Lore/Factions/The Five Families.md#feast-week' },
           { menu: [
             { label: 'I\'ll take the parcels round.', leave: true, then: [
               { do: () => { for (let i = 0; i < 5; i++) api.give('parcel'); api.setQuest('doors', 2); } },
@@ -2470,17 +2470,17 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'You\'re asking a butcher. Have a sausage.',
       about: {
-        feast: { src: 'Lore/Factions.md#feast-week', say: ['Feast Week? It\'s older than me. It\'s older than the bricks. If you had more than you needed, you opened your door, and in came anybody who was hungry.', 'They call it Bill\'s week round here, and I tell them to pack it in. It isn\'t mine. I\'ve just got the biggest oven.'] },
-        finnegan: { src: 'Lore/Factions.md#the-butcher', say: ['Finnegan. I owe that man a week\'s wages, you know. I\'d like him to come in and get them.', 'I\'d like that very much.'] },
-        don: { src: 'Lore/Factions.md#the-butcher', say: ['Oh, he\'s a gentleman, the Don. If somebody needs provisions, he sends them round to see me. I don\'t ask him what it\'s all for, and he doesn\'t ask me what it costs. Lovely manners.'] },
+        feast: { src: 'Lore/Factions/The Five Families.md#feast-week', say: ['Feast Week? It\'s older than me. It\'s older than the bricks. If you had more than you needed, you opened your door, and in came anybody who was hungry.', 'They call it Bill\'s week round here, and I tell them to pack it in. It isn\'t mine. I\'ve just got the biggest oven.'] },
+        finnegan: { src: 'Lore/Factions/The Five Families.md#the-butcher', say: ['Finnegan. I owe that man a week\'s wages, you know. I\'d like him to come in and get them.', 'I\'d like that very much.'] },
+        don: { src: 'Lore/Factions/The Five Families.md#the-butcher', say: ['Oh, he\'s a gentleman, the Don. If somebody needs provisions, he sends them round to see me. I don\'t ask him what it\'s all for, and he doesn\'t ask me what it costs. Lovely manners.'] },
         redline: { made: true, say: ['My gran called it Munchkinland till the day she died, and she\'d have clipped your ear for calling it anything else. I just call it home.'] },
-        candy: { src: 'Lore/Factions.md#the-butcher', say: ['I wanted to be a confectioner, did you know that? These hands! You wouldn\'t think it, would you? But I had a way with sugar.', 'Still have. Anyway. I\'ve got this counter to wipe down.'] },
+        candy: { src: 'Lore/Factions/The Five Families.md#the-butcher', say: ['I wanted to be a confectioner, did you know that? These hands! You wouldn\'t think it, would you? But I had a way with sugar.', 'Still have. Anyway. I\'ve got this counter to wipe down.'] },
         maps: { src: 'Lore/Places/The Red Line.md', say: (S) => ({ college: ['Two young people from the College came in with your map and a measuring stick, and they measured my counter. Thin as string, the pair of them. I gave them a pie.', 'You should\'ve come to me before you gave them that map. I\'d rather you\'d asked.'], library: ['Your map\'s up in the library window, and I\'m on it! It says BILL, in letters, and there\'s a sausage! I\'ve been telling everybody who comes in. I\'m telling you, and you drew it!'], don: ['I hear there was a map of us, and now the Don\'s seen to it that there isn\'t. Well. That\'s one way to keep a place tidy.'], winnie: ['Winnie showed me your map. You\'ve drawn the whole third we gave up, and my gran\'s house is on there. I had to go and see to something in the back.'] }[S.flags.mapEnd] || ['Is that your map? Give it here, let me see. Oh. You\'ve not put anybody on it.', 'No, you leave it like that, love, if it\'s all the same to you. Mind the grease.']) },
       } },
     { id: 'bambi', map: 'block', x: 19, y: 5, dir: 0, name: 'Bambi', faction: 'families',
       look: { size: 's', skin: '#f1c6a4', hair: '#d98a4a', top: '#f0d7e2', legs: '#8a5a6a', apron: true, cut: 'bun' },
       talk: meet('bambi', [
-        { say: 'I\'m Bambi, I\'m the baker. Put your money away, love, it\'s Feast Week! Nobody pays in Feast Week.', src: 'Lore/Factions.md#feast-week', learn: ['feast'] },
+        { say: 'I\'m Bambi, I\'m the baker. Put your money away, love, it\'s Feast Week! Nobody pays in Feast Week.', src: 'Lore/Factions/The Five Families.md#feast-week', learn: ['feast'] },
         { say: 'You\'ve got plain, or plain with a hole in. Not that one, that\'s for Bill the butcher, next door. Eat that and he\'d be ever so nice about it, and you\'d feel awful till the day you died.', made: true },
       ], { say: 'What\'ll it be, love? Plain, or plain with a hole in?' }, [
         { label: 'What\'s in this sweet?', if: (S) => S.quests.pills === 1, leave: true, then: [
@@ -2538,7 +2538,7 @@ window.QT_WORLD = (() => {
       about: {
         count: { made: true, say: ['It\'s never short when it leaves me. Never. It\'s only short when they say it is.'] },
         ellis: { made: true, say: ['Four steps down. Six rows of spectacles. One pair sold, ever. One. I wasn\'t buying, I only went in to count.'] },
-        ruby: { src: 'Lore/Factions.md#the-corner-crew', say: ['Ruby\'s got a book with what every corner takes, and she checks me against it. My number, her number, same number, every single time.'] },
+        ruby: { src: 'Lore/Factions/The Five Families.md#the-corner-crew', say: ['Ruby\'s got a book with what every corner takes, and she checks me against it. My number, her number, same number, every single time.'] },
         candy: { made: true, say: ['I count the candy. I don\'t eat it. You can\'t do both.'] },
       } },
     { id: 'blink', map: 'block', x: 21, y: 18, dir: 3, name: 'Blink', faction: 'families',
@@ -2577,7 +2577,7 @@ window.QT_WORLD = (() => {
       ] : [{ say: S.flags.countEnd === 'tell' ? 'I ran that slip round every corner in the Red Line! Two of them gave me a drink! One of them CRIED!' : 'I\'m on time. I\'m always on time, ask anyone.' }, askOr([])])],
       shrug: 'Can\'t stop, I\'ve got to... no, I can, I\'m early.',
       about: {
-        ruby: { src: 'Lore/Factions.md#the-corner-crew', say: ['Nobody sees her. I hand the bag in at her door and there\'s a pencil going, inside, sums, always sums. That\'s as close as I get.'] },
+        ruby: { src: 'Lore/Factions/The Five Families.md#the-corner-crew', say: ['Nobody sees her. I hand the bag in at her door and there\'s a pencil going, inside, sums, always sums. That\'s as close as I get.'] },
         count: { made: true, say: ['Weighs the same when I drop it off as when I pick it up. I\'ve carried it every night for a year. I\'d feel it. One coin, I\'d feel it.'] },
       } },
     { id: 'minnie', map: 'well', x: 27, y: 9, dir: 0, name: 'Minnie Crotchet', faction: 'families', made: true,
@@ -2614,7 +2614,7 @@ window.QT_WORLD = (() => {
         if (!q) return [
           { say: 'You\'re not from round here, are you? Good. I need somebody who doesn\'t owe any corner a thing.', made: true, learn: ['ruby'] },
           { say: 'End of every day we send up the lot, everything the corner\'s made, and they work out our share and send that back down. And they say it gets there light. We say it doesn\'t. So every corner thinks some other corner\'s got sticky fingers.', made: true, learn: ['count'] },
-          { say: 'I\'m asking for Ruby. Three counts running, her corner\'s made the most, so she\'s in charge. She\'s busy.', src: 'Lore/Factions.md#the-corner-crew' },
+          { say: 'I\'m asking for Ruby. Three counts running, her corner\'s made the most, so she\'s in charge. She\'s busy.', src: 'Lore/Factions/The Five Families.md#the-corner-crew' },
           { menu: [
             { label: 'I\'ll follow the money.', leave: true, then: [
               { do: () => api.setQuest('count', 1) },
@@ -2632,18 +2632,18 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'That\'s not my corner.',
       about: {
-        ruby: { src: 'Lore/Factions.md#the-corner-crew', say: ['Whoever\'s corner earns the most runs things till the next count. That\'s been Ruby three times in a row, and nobody\'s ever done that. The old families have started saying good morning to her.', 'You won\'t be meeting her. She\'s doing the figures.'] },
+        ruby: { src: 'Lore/Factions/The Five Families.md#the-corner-crew', say: ['Whoever\'s corner earns the most runs things till the next count. That\'s been Ruby three times in a row, and nobody\'s ever done that. The old families have started saying good morning to her.', 'You won\'t be meeting her. She\'s doing the figures.'] },
         count: { made: true, say: (S) => (S.quests.count >= 2 ? ['Short again. Same amount, to the coin. They know we know, or they don\'t, and it comes down exactly the same.', 'Whoever it is, they\'re tidy.'] : ['It\'s right when it leaves us. Then our share comes back down, and that\'s wrong.']) },
-        families: { src: 'Lore/Factions.md#the-corner-crew', say: ['People call us a family. No. The Corner Crew\'s just whoever\'s working the corner.'] },
-        bill: { src: 'Lore/Factions.md#the-butcher', say: ['Makes the best candy there is, and he\'ll give you a pie. He also runs one of the five families. Enjoy the pie.'] },
-        candy: { src: 'Lore/Factions.md#the-corner-crew', say: ['Taffy, chocolate, butterscotch. That\'s the whole hand. If somebody\'s selling you pills, they\'re not with us.', 'They\'re not ours. I mean it.'] },
+        families: { src: 'Lore/Factions/The Five Families.md#the-corner-crew', say: ['People call us a family. No. The Corner Crew\'s just whoever\'s working the corner.'] },
+        bill: { src: 'Lore/Factions/The Five Families.md#the-butcher', say: ['Makes the best candy there is, and he\'ll give you a pie. He also runs one of the five families. Enjoy the pie.'] },
+        candy: { src: 'Lore/Factions/The Five Families.md#the-corner-crew', say: ['Taffy, chocolate, butterscotch. That\'s the whole hand. If somebody\'s selling you pills, they\'re not with us.', 'They\'re not ours. I mean it.'] },
         maps: { src: 'Lore/Places/The Red Line.md', say: (S) => ({ college: ['There\'s a College man on my corner with a measuring stick and your map. Says he isn\'t here. He wrote that down, too.'], library: ['Your map\'s up on my wall. I didn\'t hang it there. I haven\'t taken it down, have I?'], don: ['I heard the Don burned your map. Is that good for the corner? Bad for the corner? Ask me in a year.'], winnie: ['Winnie got you to draw the old border in. Know what that makes the Red Line? Two thirds of itself.'] }[S.flags.mapEnd] || ['Stay off the map, and nobody comes looking for you. Then you\'re in trouble, and nobody comes looking for you.', 'So which is better? I\'m asking.']) },
-        party: { src: 'Lore/Factions.md#the-corner-crew', say: ['One of that lot was supposed to come and see Ruby. The one with the squirrels. Never happened.'] },
+        party: { src: 'Lore/Factions/The Five Families.md#the-corner-crew', say: ['One of that lot was supposed to come and see Ruby. The one with the squirrels. Never happened.'] },
       } },
     { id: 'mikey', map: 'well', x: 13, y: 13, dir: 3, name: 'Lil Mikey', faction: 'families',
       look: { size: 'xl', skin: '#b98a68', hair: '#3b2c26', top: '#7a9a5a', legs: '#4a4152' },
       talk: meet('mikey', [
-        { say: 'Lil Mikey. Go on. You get one laugh.', src: 'Lore/Factions.md#the-corner-crew' },
+        { say: 'Lil Mikey. Go on. You get one laugh.', src: 'Lore/Factions/The Five Families.md#the-corner-crew' },
         { say: 'I look after the corner kids. They think they look after me.', made: true },
       ], (S) => [{ say: S.flags.countEnd === 'tell' ? 'The other corners are being... nice. I don\'t know what to do with my face.' : 'All right?', made: true }], [
         { label: 'You look cross.', if: (S) => !S.quests.pills, leave: true, then: [
@@ -2729,7 +2729,7 @@ window.QT_WORLD = (() => {
           { label: 'Blink watched it the whole way, and Blink isn\'t lying.', if: () => f['good:blink'], leave: true, then: [{ say: 'Blink can\'t lie. Blink told me what I was getting for my birthday.' }] },
           { label: 'They\'ve got honest faces.', leave: true, then: [{ say: 'Blink\'s got a face like a saucer. I counted that bag myself, after Decimal, so I happen to know you\'re right. But don\'t say that to anybody else.' }] },
         ] },
-        { say: 'It goes up with two hundred and forty in it, and they say they got two hundred. "You must have tied it light," they say. Their word, and a load of kids\' word.', src: 'Lore/Factions.md#the-corner-crew' },
+        { say: 'It goes up with two hundred and forty in it, and they say they got two hundred. "You must have tied it light," they say. Their word, and a load of kids\' word.', src: 'Lore/Factions/The Five Families.md#the-corner-crew' },
         { say: 'So I want something in tonight\'s bag that they can\'t say they never got.' },
         { menu: [
           { label: 'Leave Decimal\'s button in it.', leave: true, then: [
@@ -2820,7 +2820,7 @@ window.QT_WORLD = (() => {
       about: {
         don: { src: 'NPC Sheets/Don Aldo Zuccaro.md', say: ['Ask him whatever you like, he\'ll take any question. You\'ll be halfway home before you notice he didn\'t tell you a thing. It\'s beautiful to watch.'] },
         library: { made: true, say: ['According to the sign, it\'s a book mender\'s. If you should notice some books in there that don\'t need mending, kindly don\'t mention it.'] },
-        feast: { src: 'Lore/Factions.md#feast-week', say: ['Nobody gets hurt in Feast Week. It\'d be terribly rude.'] },
+        feast: { src: 'Lore/Factions/The Five Families.md#feast-week', say: ['Nobody gets hurt in Feast Week. It\'d be terribly rude.'] },
       } },
     { id: 'nonna', map: 'parlour', x: 4, y: 2, dir: 0, name: 'Nonna', faction: 'families',
       look: { size: 's', skin: '#dca985', hair: '#e4dfe2', top: '#3a2f3e', legs: '#3a2f3e', robe: true, apron: true, cut: 'bun' },
@@ -2924,18 +2924,18 @@ window.QT_WORLD = (() => {
         const q = S.quests.blank || 0;
         const open = met ? [{ say: 'Sit, sit, if you\'re staying. What are you drinking?' }] : [
           { who: '', say: 'The parlour\'s all old red leather and sweet smoke. In the best chair, in a white suit with a black collar, the Don is puffing on a cigar that smells of sugar plums. He doesn\'t get up, but he waves you to the seat by the fire.', src: 'NPC Sheets/Don Aldo Zuccaro.md' },
-          { say: 'You came in by the front door, in Feast Week, and you didn\'t bring a weapon! Somebody raised you properly, my friend. Where are your people from? No, let me guess. The coast.', src: 'Lore/Factions.md#feast-week' },
+          { say: 'You came in by the front door, in Feast Week, and you didn\'t bring a weapon! Somebody raised you properly, my friend. Where are your people from? No, let me guess. The coast.', src: 'Lore/Factions/The Five Families.md#feast-week' },
         ];
         if (q === 2 && S.flags.mapEnd === 'don') return [{ say: 'You gave me your map, and I don\'t forget a thing like that. If you\'re hungry, tell Nonna I said you\'re to have seconds.' }, askOr([])];
         return [...open,
           { if: () => q === 1 && !S.flags.donAsked, then: [
             { say: 'So. I hear you\'ve been drawing a map of us.', made: true },
-            { say: 'I\'m sure it\'s lovely work. But people see a map, and then they come and look. My family has papers for this street that are older than the Castle, and I\'d be happier if nobody came to check them.', src: 'Lore/Factions.md#the-don' },
+            { say: 'I\'m sure it\'s lovely work. But people see a map, and then they come and look. My family has papers for this street that are older than the Castle, and I\'d be happier if nobody came to check them.', src: 'Lore/Factions/The Five Families.md#the-don' },
             { do: (S2) => { S2.flags.donAsked = true; } },
           ] },
           askOr([
             { label: 'Talk about your map of the Red Line.', if: () => ready(S), leave: true, then: [
-              { say: 'I\'d like you to give me your map. I\'m asking over a meal, in Feast Week, because I like you. There are other ways I could ask, and... have you had enough to eat?', src: 'Lore/Factions.md#feast-week' },
+              { say: 'I\'d like you to give me your map. I\'m asking over a meal, in Feast Week, because I like you. There are other ways I could ask, and... have you had enough to eat?', src: 'Lore/Factions/The Five Families.md#feast-week' },
               { menu: [
                 { label: 'Give him the map. (Two gold, and nobody will see it again)', leave: true, then: [
                   { who: '', say: 'He goes over it street by street until he finds his own house, and he beams, and taps it with one finger. Then he lays the map across the coals, and the two of you watch it curl up and burn to ash.', fx: 'crackle' },
@@ -2954,10 +2954,10 @@ window.QT_WORLD = (() => {
         tommy: { src: 'NPC Sheets/Tommy Two Cheeks.md', say: ['Tommy\'s a sweet boy. He doesn\'t talk, so people forget he\'s listening. I never had a better man. I only wish somebody had taught him to spell.'] },
         chits: { src: 'Mechanics/Items and Equipment.md#ways-and-means-chits', say: ['I don\'t touch chits. The last fellow to hold one is in jail, or he\'s dead, or he\'s on fire, and I\'m the one who has to go and see his wife.', 'If a man says something foolish, I pour him a drink, and he takes it back. A piece of paper just goes and does what it says. What am I going to pour it?'] },
         redline: { src: 'NPC Sheets/Don Aldo Zuccaro.md', say: ['My people were here before the City. There was a village here, sweet little streets, everybody\'s nonna at the window. Then there\'s a wall round it, and they tell us the wall\'s a road. I ask you.'] },
-        families: { src: 'Lore/Factions.md#the-don', say: ['When the families quarrel, they come and sit at my table. Nonna feeds them, everybody shouts a little, and nobody has to go and do anything they\'d be sorry for.'] },
+        families: { src: 'Lore/Factions/The Five Families.md#the-don', say: ['When the families quarrel, they come and sit at my table. Nonna feeds them, everybody shouts a little, and nobody has to go and do anything they\'d be sorry for.'] },
         finnegan: { src: 'NPC Sheets/Don Aldo Zuccaro.md', say: ['Finnegan? I\'m waiting for him. Munge thinks it\'s his fault we lost him, the poor boy, and he isn\'t sleeping. I\'ll be taking that up with Finnegan.'] },
         party: { src: 'NPC Sheets/Don Aldo Zuccaro.md', say: ['They\'re friends of the family. My boy Munge was hurt, badly hurt, and one of them put him back together. They can eat here any night they like.'] },
-        millbank: { src: 'Lore/Factions.md#the-millbanks', say: ['Mrs Millbank keeps her word. She also writes down yours, and reads it back to you. A fine woman. I\'m very careful what I say to her.'] },
+        millbank: { src: 'Lore/Factions/The Five Families.md#the-millbanks', say: ['Mrs Millbank keeps her word. She also writes down yours, and reads it back to you. A fine woman. I\'m very careful what I say to her.'] },
         maps: { made: true, say: ['The best map of this street is in a drawer in this room. There\'s nothing on it but names. I know all their mothers.'] },
       } },
     { id: 'errata', map: 'library', x: 9, y: 2, dir: 0, name: 'Errata', faction: 'families',
@@ -2996,7 +2996,7 @@ window.QT_WORLD = (() => {
         chits: { made: true, say: (S) => ((chitSettled(S) && { people: ['A College student turned up! A chit had told them to come and ask somebody who lives here. To ask! Us!', 'We thought it was a raid, of course. They stayed for soup.'], sedge: ['Somebody at the College answers letters about the Red Line now. Got two things wrong, and then wrote back to ask us which two. Which two! I\'ve been showing everybody that letter.'], book: ['Anyone can read the College\'s book about the Red Line now, so anyone can argue with it. I\'ve already filled up the margins.'] }[S.flags.chitTo]) || ['A chit\'s a bit of paper, and what\'s written on it comes true. Well, I make bits of paper. I don\'t think about it. No, I do, most nights.']) },
         library: { src: 'Lore/Places/The Red Line.md', say: ['We lend books. All right, and we do a bit of organising, hardly any. Last month we got a whole staircase of neighbours to agree about a light bulb. All of them!'] },
         redline: { made: true, say: ['People say the red bricks are a road, so they walk along them. Well, you can walk across a road too, can\'t you? Straight across! People forget that.'] },
-        millbank: { src: 'Lore/Factions.md#the-millbanks', say: ['Winnie comes in, the young one. Reads standing up, like somebody\'s about to call her home. She\'s been through everything we\'ve got on her grandmother.'] },
+        millbank: { src: 'Lore/Factions/The Five Families.md#the-millbanks', say: ['Winnie comes in, the young one. Reads standing up, like somebody\'s about to call her home. She\'s been through everything we\'ve got on her grandmother.'] },
         maps: { made: true, say: ['A map is a list of who counts.'] },
         war: { src: 'Sessions/Session One.md', say: ['There\'s a shelf for it. It\'s a good shelf, I dust it. Nobody\'s brought me anything to put on it yet.'] },
       } },
@@ -3015,7 +3015,7 @@ window.QT_WORLD = (() => {
           { label: 'Talk about your map of the Red Line.', if: () => ready(S), leave: true, then: [
             { say: 'It\'s wrong. It stops at the red bricks, and we didn\'t.' },
             { if: () => !knows, then: [
-              { if: () => !sign, then: [{ say: 'The Red Line used to be a third bigger. Don\'t take my word for it. Cross the red bricks to the square and find the street sign that says MILLBANK. That\'s outside the Red Line now.', learn: ['ceding'], src: 'Lore/Factions.md#the-millbanks' }] },
+              { if: () => !sign, then: [{ say: 'The Red Line used to be a third bigger. Don\'t take my word for it. Cross the red bricks to the square and find the street sign that says MILLBANK. That\'s outside the Red Line now.', learn: ['ceding'], src: 'Lore/Factions/The Five Families.md#the-millbanks' }] },
               { if: () => !old, then: [{ say: 'Ask the old Munchkin by the river about the third of the Red Line we gave away, then come back to me. Sorry, but your map isn\'t finished until you\'ve heard about it.', learn: ['ceding'] }] },
             ], else: [
               { who: '', say: 'You tell Winnie what the old Munchkin by the river said, and about the Millbank street sign, and how somebody\'s been keeping it scrubbed.' },
@@ -3035,21 +3035,21 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'I don\'t know. I hate that. Ask me again tomorrow.',
       about: {
-        ceding: { src: 'Lore/Factions.md#the-millbanks', say: ['We gave away a third of the Red Line, with people still living on it. Some of them were us.', 'They say it kept the peace. I\'ve asked them whose.'] },
+        ceding: { src: 'Lore/Factions/The Five Families.md#the-millbanks', say: ['We gave away a third of the Red Line, with people still living on it. Some of them were us.', 'They say it kept the peace. I\'ve asked them whose.'] },
         millbank: { made: true, say: ['We\'ve got stamped deeds for our land. Ours is the only house in the Red Line that\'s where the Castle thinks it is.'] },
-        redline: { src: 'Lore/Factions.md#the-millbanks', say: ['They named us the Red Line, after the wall. Imagine doing that to a whole country. You\'d be from Fence.'] },
+        redline: { src: 'Lore/Factions/The Five Families.md#the-millbanks', say: ['They named us the Red Line, after the wall. Imagine doing that to a whole country. You\'d be from Fence.'] },
         ruby: { made: true, say: ['I want to meet her. I\'m told it would \'attract attention\'. Good!'] },
       } },
     { id: 'mrsmillbank', map: 'manor', x: 12, y: 7, dir: 1, name: 'Mrs Millbank', faction: 'families',
       look: { size: 's', skin: '#f0d2b8', hair: '#eeeae6', top: '#8a86a8', legs: '#8a86a8', robe: true, cut: 'bun' },
       talk: [(S) => { const met = S.flags['met:mrsm']; S.flags['met:mrsm'] = true; return (S.flags.mapEnd === 'winnie'
         ? [{ say: 'My granddaughter has hung your map in the dining room. It is very nicely drawn. Good afternoon.' }]
-        : met ? [{ say: 'How nice. It is you again.' }] : [{ say: 'Welcome. We have so few visitors, and fewer still who take an interest in the family.', src: 'Lore/Factions.md#the-millbanks', learn: ['millbank'] }]).concat(askOr([])); }],
+        : met ? [{ say: 'How nice. It is you again.' }] : [{ say: 'Welcome. We have so few visitors, and fewer still who take an interest in the family.', src: 'Lore/Factions/The Five Families.md#the-millbanks', learn: ['millbank'] }]).concat(askOr([])); }],
       shrug: 'What an unusual question. Have you seen the hedges?',
       about: {
         chits: { src: 'Mechanics/Items and Equipment.md#ways-and-means-chits', say: ['The family has always found chits most useful. So many of them arrive with our name already filled in.', 'One simply stays on good terms with the people who write them. One sends a card.'] },
-        ceding: { src: 'Lore/Factions.md#the-millbanks', say: ['That was all a very long time ago. It was a very long table, too. One could hardly see who was at the other end.', 'Somebody at that table had to be the one to say yes. I hope you never have to be good at it.'] },
-        millbank: { src: 'Lore/Factions.md#the-millbanks', say: ['There have always been Millbanks. One tries to go on being one.'] },
+        ceding: { src: 'Lore/Factions/The Five Families.md#the-millbanks', say: ['That was all a very long time ago. It was a very long table, too. One could hardly see who was at the other end.', 'Somebody at that table had to be the one to say yes. I hope you never have to be good at it.'] },
+        millbank: { src: 'Lore/Factions/The Five Families.md#the-millbanks', say: ['There have always been Millbanks. One tries to go on being one.'] },
         maps: { made: true, say: ['On the whole, one has found it rather peaceful to be left off them.'] },
       } },
 
@@ -3118,7 +3118,7 @@ window.QT_WORLD = (() => {
         bartholomew: { src: 'NPC Sheets/Bartholomew Groundshaker.md', say: ['He\'s my engineer. He went to show some visitor the sigils. He\'d show anybody, he\'d show a pigeon if it stood still. Nobody\'s seen him since.', 'We\'ve kept his mug.'] },
         depot: { src: 'Lore/Places/The Red Line Depot.md', say: ['Half of it works. I\'d tell you which half, but it\'ll have moved by the time you get there.'] },
         college: { src: 'Lore/Places/The Red Line Depot.md', say: ['People think the College runs this place. They\'re a contractor! I\'ve got that in writing, and I\'ve got the writing in a frame.'] },
-        bramblebeard: { src: 'Lore/Factions.md#the-bootleggers', say: ['He cuts the cars off the back of my trains, and then he comes and has a drink with my lads. And they like him! I like him. He asks after my knees.'] },
+        bramblebeard: { src: 'Lore/Factions/The Five Families.md#the-bootleggers', say: ['He cuts the cars off the back of my trains, and then he comes and has a drink with my lads. And they like him! I like him. He asks after my knees.'] },
         party: { src: 'Sessions/Session Three.md', say: ['Some lot had a shoot-out in my yard one night. I never found out who. I know how many holes they left, because I\'m the one going round with the filler.'] },
       } },
     { id: 'dagny', map: 'depot', x: 21, y: 11, dir: 0, name: 'Dagny Coalbright', faction: 'mechanics',
@@ -3191,7 +3191,7 @@ window.QT_WORLD = (() => {
       talk: [(S) => {
         const met = S.flags['met:bramble']; S.flags['met:bramble'] = true;
         return [
-          { say: met ? 'You\'re back! Sit, sit. And you\'ve still got all your teeth. Well, there\'s no rush.' : 'Come aboard, come aboard! Welcome to the docks. Now SIT, you\'re standing there like somebody with a question, and I can\'t be asked things by a person with no drink.', src: 'Lore/Factions.md#the-bootleggers' },
+          { say: met ? 'You\'re back! Sit, sit. And you\'ve still got all your teeth. Well, there\'s no rush.' : 'Come aboard, come aboard! Welcome to the docks. Now SIT, you\'re standing there like somebody with a question, and I can\'t be asked things by a person with no drink.', src: 'Lore/Factions/The Five Families.md#the-bootleggers' },
           askOr([
             { label: 'I want that cargo car.', if: () => S.quests.bridge === 1, then: [
               { say: 'My table? You walk into my docks, and you want my TABLE? Oh, I like you. I\'ll drink you for it.', made: true },
@@ -3200,7 +3200,7 @@ window.QT_WORLD = (() => {
                 { label: 'Pour.', leave: true, then: [
                   { drink: { foe: 'Bramblebeard', die: 10, target: 24, label: 'Drink against Bramblebeard for the car' },
                     win: [{ say: 'Did you see that? Did everybody see that? At my own table! No, no, leave me, I\'m going to lie down here now. I was going to anyway. Lovely bit of deck.' }, { who: '', say: 'His crew whisk the tablecloth off the car, take a corner each and walk in to meet one another, folding it the way their mothers taught them. One of them shakes your hand.' }, { do: (S2, api) => { S2.flags.car = 'won'; S2.flags.tableBare = true; api.setQuest('bridge', 2); } }],
-                    lose: [{ who: '', say: 'You wake up next morning with your head pounding and your tongue still coated in honey. There\'s a tooth in your pocket. You count your own, carefully, with a finger, and then count them again. They\'re all there.', src: 'Lore/Factions.md#the-bootleggers' }, { do: (S2, api) => { api.overnight(); } }, { say: 'You went down like a gentleman. Slid, really. It was beautiful, we all stood up. Same again tonight?' }] },
+                    lose: [{ who: '', say: 'You wake up next morning with your head pounding and your tongue still coated in honey. There\'s a tooth in your pocket. You count your own, carefully, with a finger, and then count them again. They\'re all there.', src: 'Lore/Factions/The Five Families.md#the-bootleggers' }, { do: (S2, api) => { api.overnight(); } }, { say: 'You went down like a gentleman. Slid, really. It was beautiful, we all stood up. Same again tonight?' }] },
                 ] },
                 { label: 'Perhaps not.', leave: true, then: [{ say: 'Wise! I was wise once. Terrible afternoon. Sit down anyway.' }] },
               ] },
@@ -3210,9 +3210,9 @@ window.QT_WORLD = (() => {
       }],
       shrug: 'HA! Not a clue. Ask me another.',
       about: {
-        finnegan: { src: 'Lore/Factions.md#the-bootleggers', say: ['Finnegan\'s my brother. Well, half of him is, and wouldn\'t you know it, it\'s the half that owes me money.'] },
-        bill: { src: 'Lore/Factions.md#the-bootleggers', say: ['Bill\'s the only honest man in the Red Line. I\'d trust him with my life. The rest of them I wouldn\'t trust with a spoon, and I\'ve lost some lovely spoons.'] },
-        depot: { src: 'Lore/Factions.md#the-bootleggers', say: ['Depot? What depot? These are the DOCKS, where the ships come in. If you see a train, that\'s a ship, and if there\'s a nice car on the end of it, that\'s mine.'] },
+        finnegan: { src: 'Lore/Factions/The Five Families.md#the-bootleggers', say: ['Finnegan\'s my brother. Well, half of him is, and wouldn\'t you know it, it\'s the half that owes me money.'] },
+        bill: { src: 'Lore/Factions/The Five Families.md#the-bootleggers', say: ['Bill\'s the only honest man in the Red Line. I\'d trust him with my life. The rest of them I wouldn\'t trust with a spoon, and I\'ve lost some lovely spoons.'] },
+        depot: { src: 'Lore/Factions/The Five Families.md#the-bootleggers', say: ['Depot? What depot? These are the DOCKS, where the ships come in. If you see a train, that\'s a ship, and if there\'s a nice car on the end of it, that\'s mine.'] },
         trains: { made: true, say: ['Once an hour that train goes past with no roof on, all her cargo sitting out in the fresh air, looking at me, and they call US thieves!'] },
         seaside: { src: 'Sessions/Session Four.md', say: ['I run between here and Seaside. Have you seen the sea? Oh, you should! It\'s just like this, only it never keeps still. I don\'t know how they put up with it.'] },
       } },
@@ -3229,7 +3229,7 @@ window.QT_WORLD = (() => {
       about5('pickles', { who: 'Through the door', say: 'If you\'re doing the two by the Well, the old couple\'ll tell you it was tough last time. It wasn\'t. I had some.', made: true })],
     pickles: [{ who: 'An old couple', say: 'Ooh, is it Feast Week already?' }, { who: 'An old couple', say: 'Bill never forgets us. Say thank you. No, say it was tough! He likes to have something to worry about.' },
       about5('grudge', { who: 'An old couple', say: 'Are you doing him along the road? He\'s not speaking to Bill. Four years! Over a bit of beef! You give it to him anyway. He\'ll want to know what cut it is.', made: true })],
-    grudge: [{ who: 'A man in a doorway', say: 'From Bill? We\'ve not spoken in four years, me and Bill.' }, { who: '', say: 'He stares at the parcel for a long time. He doesn\'t hand it back.' }, { who: 'A man in a doorway', say: 'What cut is it?', src: 'Lore/Factions.md#feast-week' },
+    grudge: [{ who: 'A man in a doorway', say: 'From Bill? We\'ve not spoken in four years, me and Bill.' }, { who: '', say: 'He stares at the parcel for a long time. He doesn\'t hand it back.' }, { who: 'A man in a doorway', say: 'What cut is it?', src: 'Lore/Factions/The Five Families.md#feast-week' },
       { if: (S) => !S.flags.missedMet && !S.flags['fed:missed'], then: [{ who: 'A man in a doorway', say: 'There\'s a light on some nights in that boarded-up place, down past the Well. I\'d have told Bill. Only we\'re not speaking.', made: true }] }],
   };
   // Anybody you fed will feed you, once a day between them.
@@ -3289,10 +3289,10 @@ window.QT_WORLD = (() => {
       shrug: 'Couldn\'t tell you. I know the one river, and that\'s got two names.',
       about: {
         redline: { src: 'Lore/Places/The Red Line.md', say: ['Munchkinland. My gran called it that, and so did her gran.', 'Somebody lays a red brick road round us, and next thing we\'re all named after the road.'], learn: ['ceding'] },
-        ceding: { src: 'Lore/Factions.md#the-millbanks', say: (S) => (S.align.families >= 2 ? ['Munchkinland was a third bigger, once. Then the Millbanks agreed to give some up, to keep the peace, and one day there\'s a new border and that third\'s on the wrong side of it.', 'There\'s a Millbank Street out there still. That\'s all that\'s left of us on that side, one street, and it\'s got the name of the ones who signed it away.'] : ['It was a third bigger once, Munchkinland. Then one day there\'s a new border laid down, and that third\'s on the outside of it.', 'To keep the peace, they said. You ask who got to keep what.']) },
+        ceding: { src: 'Lore/Factions/The Five Families.md#the-millbanks', say: (S) => (S.align.families >= 2 ? ['Munchkinland was a third bigger, once. Then the Millbanks agreed to give some up, to keep the peace, and one day there\'s a new border and that third\'s on the wrong side of it.', 'There\'s a Millbank Street out there still. That\'s all that\'s left of us on that side, one street, and it\'s got the name of the ones who signed it away.'] : ['It was a third bigger once, Munchkinland. Then one day there\'s a new border laid down, and that third\'s on the outside of it.', 'To keep the peace, they said. You ask who got to keep what.']) },
         bridge: { src: 'Sessions/Session Six.md', say: ['I heard it go. Great big bang. I thought, that\'s the College again, and I went on with my tea.', 'Sixty years I\'ve fished this bank. Now I cast out and I catch bridge.'] },
         maps: { made: true, say: (S) => (S.flags.oldName ? ['It says Brightwater on yours now. I\'d call that finished.'] : ['Does it say Brightwater on it? No? Then they\'ve not finished it.']) },
-        bill: { src: 'Lore/Factions.md#the-butcher', say: ['Free meat on feast days, that\'s Bill. Never seems to remember you owe him for it.', 'You don\'t forget. That\'s how it works.'], learn: ['families'] },
+        bill: { src: 'Lore/Factions/The Five Families.md#the-butcher', say: ['Free meat on feast days, that\'s Bill. Never seems to remember you owe him for it.', 'You don\'t forget. That\'s how it works.'], learn: ['families'] },
         candy: { src: 'Lore/Places/The Red Line.md', say: ['Once a year, we had it, at harvest. You\'d make it last.', 'Now look at it, lying about all over the street. Go on, you tell me that\'s a treat.'] },
       } },
     { id: 'student', map: 'square', x: 19, y: 9, dir: 0, name: 'College student', faction: 'college',
@@ -3376,7 +3376,7 @@ window.QT_WORLD = (() => {
         piano: { made: true, say: ['Miss Crotchet taught me a whole song, only my hands were too sticky for her piano, so we did it on a table. I can play it on any table. You got a table?'] },
         candy: { src: 'Lore/Places/The Red Line.md', say: ['That\'s what you can smell. It\'s sugar, it gets spilled and goes off in the road. You get used to it.', 'Hang on, are you selling it? If you\'re selling it, don\'t tell me. I don\'t want to know.'] },
         maps: { src: 'Lore/Places/The Red Line.md', say: ['You got a map? Let\'s see. Ha! It\'s blank round here!', 'That\'s where I live. That bit there, with nothing on it.'] },
-        don: { src: 'Lore/Factions.md#the-don', say: ['Never met him. I don\'t want to be somebody who\'s met him.'] },
+        don: { src: 'Lore/Factions/The Five Families.md#the-don', say: ['Never met him. I don\'t want to be somebody who\'s met him.'] },
         depot: { src: 'Sessions/Session Three.md', say: ['There was a shooting. I wasn\'t there. Nobody was there, if anyone asks. It was dead loud, though, for nobody.'] },
       } },
 
@@ -4193,7 +4193,7 @@ window.QT_WORLD = (() => {
     { check: { stat, dc: 7, label: 'Read between the lines', hurt: 'The print\'s so tiny that it makes your head pound.', planned: true },
       pass: [
         { who: '', say: 'The word "generously" turns up eleven times. After the first few you start slowing down whenever you see it, to check what\'s sitting next to it.' },
-        { who: '', say: 'A third of the Red Line was "generously given" away. You hunt for who was living there at the time, and the book doesn\'t say. There\'s a footnote where the names ought to be. It says "see drains".', learn: ['ceding'], src: 'Lore/Factions.md#the-millbanks' },
+        { who: '', say: 'A third of the Red Line was "generously given" away. You hunt for who was living there at the time, and the book doesn\'t say. There\'s a footnote where the names ought to be. It says "see drains".', learn: ['ceding'], src: 'Lore/Factions/The Five Families.md#the-millbanks' },
       ],
       fail: [{ who: '', say: 'You learn that walling off the Red Line was a kindness, and that everybody concerned was very generous about it. There\'s a handsome engraving of the wall. You close the book feeling a good deal better informed.' }] },
     { do: (S) => { S.flags.readKindness = true; } },
@@ -4414,7 +4414,7 @@ window.QT_WORLD = (() => {
         lenses: { made: true, say: ['The night the sun god came? I was in here, trying to read, and the whole room kept filling up with gold light. It was, honestly, it was lovely to read by. I got through twelve pages. I\'ve never done twelve pages.'] },
         figures: { made: true, say: ['I sit near Studentsson, and I, um, I wasn\'t listening, but she counted up one page four times and got four different answers. I didn\'t say anything. I thought it might be a game.'] },
         redline: { src: 'Lore/Places/The Red Line.md', say: (S) => (S.quests.chit >= 3 ? ['The College\'s map says it\'s "of no interest". The College\'s book says walling it off was "a kindness". Somebody sat down and wrote that, and read it over, and thought, yes, that\'s good, that\'s what I mean.'] : ['Why, has somebody said something? I\'m doing drains. Only drains. I don\'t know anything about the, um, about that.']) },
-        ceding: { src: 'Lore/Factions.md#the-millbanks', say: ['The book says a third of the Red Line was given away to keep the peace. It never says there were people living there. You\'d have to work quite hard to leave that out. That\'s, um, that\'s most of my forty pages.'] },
+        ceding: { src: 'Lore/Factions/The Five Families.md#the-millbanks', say: ['The book says a third of the Red Line was given away to keep the peace. It never says there were people living there. You\'d have to work quite hard to leave that out. That\'s, um, that\'s most of my forty pages.'] },
         chits: { made: true, say: ['A chit went wrong and brought me the best book I\'ve ever read. If it had gone right, I\'d just, I\'d know about drains.'] },
       } },
     { id: 'oldelf', map: 'reading', x: 20, y: 6, dir: 2, name: 'Old elf, writing', faction: 'college', voice: { pace: 0.72, breath: 2.2 },
@@ -5555,7 +5555,7 @@ window.QT_WORLD = (() => {
         { if: (S2) => fed(S2) === 5, then: [{ who: '', say: 'That\'s all five doors fed. Go back and tell Bill.' }] }];
     }],
     lookout: [{ who: '', say: 'Blink\'s backside has polished this crate to a shine. Sit on it and you can see the whole street, both ways, and nobody at either end can see you.', made: true }, { survey: 'lookout' }],
-    kitchens: [{ who: '', say: 'You peer behind the stacked crates and find a door. Warm air curls out from under it, and after all that sawdust and sausage you smell hot sugar. Somebody in there always wanted to be a confectioner.', src: 'Lore/Factions.md#the-butcher' }, { survey: 'kitchens' }],
+    kitchens: [{ who: '', say: 'You peer behind the stacked crates and find a door. Warm air curls out from under it, and after all that sawdust and sausage you smell hot sugar. Somebody in there always wanted to be a confectioner.', src: 'Lore/Factions/The Five Families.md#the-butcher' }, { survey: 'kitchens' }],
     press: [{ who: '', say: 'The press is still warm, and the last sheet leaves ink on your thumb. It\'s a recipe for soup, though the paragraph between the onions and the stock doesn\'t mention soup at all.', fx: 'press', made: true }],
     cat: [{ who: '', say: 'The Don\'s cat is toasty from the fire and smells faintly of his cigars. It lets you scratch behind one ear for a while, then turns its head and presents you with the other.', src: 'NPC Sheets/Don Aldo Zuccaro.md', fx: 'purr' }],
     mug: [{ who: '', say: 'The mug on this crate says B. GROUNDSHAKER. It\'s been washed, and there isn\'t a speck of dust on it, but nobody\'s drinking out of it.', made: true, learn: ['bartholomew'] }],
@@ -5568,8 +5568,8 @@ window.QT_WORLD = (() => {
     tallfence: [{ who: '', say: 'Ten foot of rickety planks. You lean on just one, and the creak runs all the way round the yard and back.', src: 'Lore/Places/The Red Line Depot.md', fx: 'creak' }],
     feast: [
       { if: (S) => !S.flags.sawFeast, then: [
-        { who: '', say: 'A long table runs right down the middle of the road. A woman hands you a plate, takes one look at it, snatches it back, and returns it with twice as much on.', src: 'Lore/Factions.md#feast-week', made: true, learn: ['feast'] },
-        { who: '', say: 'Two people who plainly can\'t stand each other are passing the salt back and forth.', src: 'Lore/Factions.md#feast-week' },
+        { who: '', say: 'A long table runs right down the middle of the road. A woman hands you a plate, takes one look at it, snatches it back, and returns it with twice as much on.', src: 'Lore/Factions/The Five Families.md#feast-week', made: true, learn: ['feast'] },
+        { who: '', say: 'Two people who plainly can\'t stand each other are passing the salt back and forth.', src: 'Lore/Factions/The Five Families.md#feast-week' },
         { do: (S) => { S.flags.sawFeast = true; } },
       ], else: [{ who: '', say: 'The long table\'s still going, all down the middle of the road. Somebody shuffles along the bench and pats the space for you.', made: true }] },
       { menu: [{ label: 'Sit down. (Alone, or with other players)', leave: true, then: [() => [tableGame]] }, { label: 'Not just now.', leave: true }] },
@@ -6702,7 +6702,7 @@ window.QT_WORLD = (() => {
       [15, 'In all that time, E. Pettifer\'s handwriting has never got any older.'],
     ] } },
     { say: 'And it won\'t have been only us. Hamlet was a town once. It had a seal, and a man to look after it. Then one day it wasn\'t a town, and nobody could tell you why.', src: 'Lore/Places/Hamlet.md', mark: ['hamlet'], learn: ['township'] },
-    { say: 'And whoever drew that border had a Millbank sat next to him, holding the ruler. Everybody down there knows it. You try getting one of them to say it.', src: 'Lore/Factions.md#the-millbanks', mark: ['manor'], learn: ['millbank', 'ceding'] },
+    { say: 'And whoever drew that border had a Millbank sat next to him, holding the ruler. Everybody down there knows it. You try getting one of them to say it.', src: 'Lore/Factions/The Five Families.md#the-millbanks', mark: ['manor'], learn: ['millbank', 'ceding'] },
     { do: (S, api) => { for (const id of ['seal', 'gentleman']) if (!S.quests[id]) S.quests[id] = 1; if (!S.quests.norecord) api.setQuest('norecord', 1); } },
     { say: 'So that\'s three places to look. The College, Hamlet and the Millbanks. Go in whatever order your feet like.' },
   ];
@@ -6906,7 +6906,7 @@ window.QT_WORLD = (() => {
     (S.quests.washed === 5 || S.flags.washEnd) && { who: '', say: 'Tuck Welt is under the table. He\'s looking for the best place to put a tortoise, in spring.' },
   ].filter(Boolean);
   const lastTable = [
-    { do: (S, api) => { api.untilDark(); api.settle(); } }, { who: '', say: 'It gets dark. Somebody carries a table out on to the river bank, and then somebody carries out another one, and by the time the lamps are lit there are eleven of them, end to end. It\'s still Feast Week, after all.', src: 'Lore/Factions.md#feast-week', made: true },
+    { do: (S, api) => { api.untilDark(); api.settle(); } }, { who: '', say: 'It gets dark. Somebody carries a table out on to the river bank, and then somebody carries out another one, and by the time the lamps are lit there are eleven of them, end to end. It\'s still Feast Week, after all.', src: 'Lore/Factions/The Five Families.md#feast-week', made: true },
     (S) => table(S),
     { who: '', say: 'There\'s an empty chair next to Osk, with a clean plate in front of it. Somebody goes to sit down, and he puts his cap on the seat.' },
     { say: 'That one\'s taken. That\'s for Enid.' },
@@ -6951,7 +6951,7 @@ window.QT_WORLD = (() => {
     ],
     mrsmillbank: [
       tellHer('lawn', 'The Don says that you sold everybody for a lawn.', { who: '', say: 'Her cup stops halfway.', made: true }, { say: 'It was not for a lawn. We already had the lawn.' },
-        { say: 'They wanted all of it. Every street, and everybody put out on the road by the spring. My grandmother sat at that table for nine days, and she got it down to a third. One would like to know what Mr Zuccaro\'s grandfather would have got it down to.', src: 'Lore/Factions.md#the-millbanks' }, { do: (S, api) => api.clue('third') }),
+        { say: 'They wanted all of it. Every street, and everybody put out on the road by the spring. My grandmother sat at that table for nine days, and she got it down to a third. One would like to know what Mr Zuccaro\'s grandfather would have got it down to.', src: 'Lore/Factions/The Five Families.md#the-millbanks' }, { do: (S, api) => api.clue('third') }),
       tellHer('elf', 'There\'s an elf who says your grandmother asked for something, and he thought it was funny.', { say: 'Funny.', made: true }, { who: '', say: 'She puts the lid back on the sugar bowl. It takes her two goes.' },
         { say: 'She asked for one thing in return. One. And he wrote it down as if she\'d asked him for a biscuit.' }, { do: (S, api) => api.clue('asked') }),
       tellHer('brick', 'I heard that a Millbank bricked up the stair, to keep people out.', { say: 'To keep them OUT? Certainly not.', made: true }, { say: 'It was so that nobody would draw it. If there is a stair, somebody has to put it on a plan, and then they send a man down to see where it goes. My father thought that the people at the bottom would prefer not to be found.' },
@@ -7020,7 +7020,7 @@ window.QT_WORLD = (() => {
     ],
     oldelf: [
       { label: 'Were you there when they signed the Ceding?', if: (S) => step(S, 'gentleman') === 1 && !S.flags['clue:biscuit'], then: [
-        { say: 'I held the inkwell. There was a very long table, and at the other end of it, a very small lady. One could only see her hat.', made: true, src: 'Lore/Factions.md#the-millbanks' },
+        { say: 'I held the inkwell. There was a very long table, and at the other end of it, a very small lady. One could only see her hat.', made: true, src: 'Lore/Factions/The Five Families.md#the-millbanks' },
         { say: 'They had got to the signing, and she put up her hand. She wanted to add a line. It was some little thing about names. Everybody was so relieved that it wasn\'t money, they let her have it. We did laugh, afterwards.' }, { who: '', say: 'He starts to write that down. Then he looks at it for a while.' }, { do: (S, api) => api.clue('biscuit') } ] },
       { label: 'Did you ever meet an Enid Pettifer?', if: (S) => S.flags['clue:hook'] && !S.flags.elfEnid, then: [{ do: (S) => { S.flags.elfEnid = true; } },
         { say: 'Small, and inky. She came to me once and asked whether there was any other way of putting it. I told her that there was not.', made: true }, { who: '', say: 'The pen stops.' }, { say: 'She did go on looking at me. I shall have to decide what to do about that, when I reach the chapter.' } ] },
@@ -7039,7 +7039,7 @@ window.QT_WORLD = (() => {
   const halfwayTold = (S, api) => [
     { say: 'Well, somebody\'s got to do it. The moss gets in the letters, and then how would anybody know they were on the right road?', made: true },
     ...(api.sees() ? [] : [{ say: 'It says MUNCHKINLAND, and how far, and MIND THE STEP.' }]),
-    { say: 'That was the way up, for Feast Week. Every door was open, and you went in and sat down. My gran went every year. There was a family by the river that kept a chair for her. Tibble, they were called.', src: 'Lore/Factions.md#feast-week' },
+    { say: 'That was the way up, for Feast Week. Every door was open, and you went in and sat down. My gran went every year. There was a family by the river that kept a chair for her. Tibble, they were called.', src: 'Lore/Factions/The Five Families.md#feast-week' },
     { say: 'And then one year there was a wall across the top of the stair. Red brick. Nobody ever came down to say why.', made: true },
     { who: '', say: 'She gets up and sees to the stove, which doesn\'t need seeing to.' },
     { say: 'So I said I\'d go and ask. I bought shoes. I got as far as that ladder, and I put my head out of the drain, and I asked a man the way to Munchkinland. And he said there\'s no such place.' },
@@ -7047,7 +7047,7 @@ window.QT_WORLD = (() => {
     { do: () => { S.flags['clue:told'] = true; if (!S.quests.roaddown) api.setQuest('roaddown', 1); api.reach('roaddown', 3); } },
     { menu: [
       { label: 'I know a Tibble.', if: () => S.heard['name:oldmunchkin'], leave: true, then: [{ say: 'You never.' }, { who: '', say: 'You tell her about Osk, and his map, and the three words that are printed on it.' }, { say: 'Of no INTEREST?' }] },
-      { label: 'It\'s still there. They call it the Red Line now.', leave: true, then: [{ say: 'What, all this time? Just up there?' }, { who: '', say: 'It\'s Feast Week, you tell her. All the doors are open.', src: 'Lore/Factions.md#feast-week' }, { say: 'Oh, don\'t.' }] },
+      { label: 'It\'s still there. They call it the Red Line now.', leave: true, then: [{ say: 'What, all this time? Just up there?' }, { who: '', say: 'It\'s Feast Week, you tell her. All the doors are open.', src: 'Lore/Factions/The Five Families.md#feast-week' }, { say: 'Oh, don\'t.' }] },
     ] },
     { say: 'If you see any Tibbles, you could ask if they\'ve still got the chair. No. Don\'t ask them that. ... Ask them.' },
     ...(api.sees() ? [{ say: 'And there used to be more of our writing about, up top. If you see any, read it for me, would you?' }] : [{ say: 'And you\'d better learn your letters. Take some of these labels, they say the same thing on both sides. There used to be more of our writing about, up top. If you see any, read it for me.' }, { do: () => api.give('labels') }]),

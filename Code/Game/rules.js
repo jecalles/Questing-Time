@@ -143,7 +143,7 @@ window.QT_RULES = (() => {
         const a = roll(die, mode), b = roll(f.dice.con), margin = a.total - b.total, n = clicksFor(margin);
         let say;
         if (margin < 0) { hero.tokens += 1; say = `${a.total} against ${b.total}. You miss, and take a Determination Token.`; }
-        else if (!n) say = `${a.total} against ${b.total}. A tie: you win the roll and do no harm.`;
+        else if (!n) say = `${a.total} against ${b.total}. A tie. It doesn't get through.`;
         else say = `${a.total} against ${b.total}, a margin of ${margin}. ${band(n)} ${n} click${n > 1 ? 's' : ''}.`;
         out.push({ roll: { la: `Your ${STAT[stat]}`, na: die, a, lb: `${def.short}: Constitution`, nb: f.dice.con, b }, say, hit: n });
         if (n) hurtFoe(n, out);

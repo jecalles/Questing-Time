@@ -109,7 +109,7 @@ can talk to them. After each session they move.
 | Who | Where, after Session Eleven |
 |---|---|
 | Alistrassa, Bob, Iter, Lark, Pudge | Camped on the road past the goose lake, under a new moon, with two horses, Patsy, and a giant goose ([Session Eleven](../../Sessions/Session%20Eleven.md)) |
-| Winkel | Far down the coast, on the far side of the mountains. Too far to reach yet |
+| Winkel | Where the plains meet the foothills of the mountains (John moved him, 29 December). Too far to reach yet |
 | Ember | Left the schoolhouse library in the night. Her player has left the campaign, so she stays out of the game |
 
 **The camp** is a new map: a fire, tents, the scarred horse, the goose. You
@@ -754,7 +754,7 @@ six. Sit down at it, or walk up to somebody who is sitting there.
   `tools/check-table.mjs` plays it with slow lines.
 
 It is made up, on top of what the vault says about
-[Feast Week](../../Lore/Factions.md#feast-week).
+[Feast Week](../../Lore/Factions/The%20Five%20Families.md#feast-week).
 
 **Setting out together.** Built, 24 December. Walk up to another player and choose
 "Set out together". If they say yes, you share a clock, up to six of you.
@@ -1208,7 +1208,7 @@ attacks wins 96 in 100, and a Drau 21. John wanted the feeling of a d12 next to 
 
 | Rule | From |
 |---|---|
-| Your six stats are six dice in your hand. You can add a second to any roll | The table: *Dice pools*, in Playtest rulings |
+| Your six stats are six dice in your hand. You can add a second to any roll | The table: *Dice pools*, in Provisional |
 | A weapon adds a die of its own | The table: *Items and Equipment* |
 | A die that you've rolled is **tired**, and is a d4 until you catch your breath. That takes your turn, and doesn't defend you | The game's |
 | There are three ways at anything: Prowess against Constitution, Intelligence against Wisdom, Charisma against Instinct | The table: *Stats* |

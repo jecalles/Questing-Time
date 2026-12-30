@@ -257,8 +257,11 @@ for (const name of Object.keys(W.emblems)) if (!pages.includes(name)) no('an emb
 // Failing a check costs something, and it says how
 for (const f of ['world.js', 'heart.js']) for (const k of readFileSync(join(here, f), 'utf8').matchAll(/\b(?:check: \{ stat|rune: \{(?=[^}]*\bdc:))[^}]*\}?/g)) if (!/hurt: '/.test(k[0])) no('a check that does not say how it hurts:', k[0].slice(0, 110));
 
-const cited = new Set([...text.matchAll(/src: (?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/g)].map((k) => (k[1] || k[2]).replace(/\\'/g, "'").split('#')[0]));
+// Every page we cite has to be there, and so does the heading, because John moves things about
+const slug = (s) => s.replace(/^#+ /, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+const cites = new Set([...text.matchAll(/src: (?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/g)].map((k) => (k[1] || k[2]).replace(/\\'/g, "'"))), cited = new Set([...cites].map((k) => k.split('#')[0]));
 for (const f of cited) if (!existsSync(join(vault, f))) no('cited but not in the vault:', f);
+for (const k of cites) { const [f, at] = k.split('#'); if (at && existsSync(join(vault, f)) && !readFileSync(join(vault, f), 'utf8').split('\n').some((l) => /^#+ /.test(l) && slug(l) === at)) no('cited, but there is no such heading:', k); }
 
 console.log(`${Object.keys(W.maps).length} maps, ${W.npcs.length} people, ${answers} answers, ${quotes} quotes checked, ${cited.size} vault pages cited, ${bad} problem${bad === 1 ? '' : 's'}`);
 process.exit(bad ? 1 : 0);

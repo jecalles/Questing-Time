@@ -309,6 +309,11 @@ the same place. Abilities have no button. They work by themselves, and you see i
 - Six schools have six default spells for a fight ([Wizard](../../Mechanics/Stat%20Blocks.md#wizard)), and they match the game's six.
 - On your turn you get a move, an action and one use of an object. So using a thing is free, once a turn.
 - Armour takes one level off a hit that lands.
+- Alignment only counts in a fight for Gifted magic, and what counts is how your *patron* stands with
+  whoever you're aiming at, not how you do. A spell that does harm works better on somebody your patron is against,
+  and worse on a friend of theirs ([Alignment](../../Mechanics/Questing%20Time!%20Mechanics.md#alignment), John, 29 December).
+- Bigger creatures are harder to hurt: it takes a bigger margin to do each level of harm. An ordinary one takes 5. The rest aren't
+  written down ([Combat](../../Mechanics/Questing%20Time!%20Mechanics.md#combat), John, 29 December).
 - New abilities and new slots come from the story, and not from a shop or a count of fights won.
 
 | In the game | John's | In a fight *(proposed)* |
