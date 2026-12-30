@@ -10,7 +10,7 @@
  *
  * Hubrisy is the big bet. As at the table (Mechanics, Abilities) you roll everything twice, and a d4 that you never see says whether the
  * better roll counts or the worse. What's the game's is what rides on it: you said it out loud, so it resists with its best die.
- * If you win, it counts three times over. If you lose, you lose a level of Health, and your whole hand is tired. No tokens.
+ * If you win, it counts twice over. If you lose, you lose a level of Health, and your whole hand is tired. No tokens.
  *
  * From the table: exploding dice, clicks from the margin, advantage, zones, tokens for +1 after the roll, weapon dice,
  * and a die from a second skill (Mechanics, Playtest rulings). Tired dice are the game's, and so is `CAP`: at the table
@@ -23,9 +23,10 @@ window.QT_HAND = (() => {
   'use strict';
   const R = window.QT_RULES;
   const STATS = ['pro', 'con', 'int', 'wis', 'cha', 'ins'], ANSWER = { pro: 'con', int: 'wis', cha: 'ins' };
-  const TIRED = 4, STEP = 5, CAP = 2; // what a tired die rolls as, the margin that is worth one more click, and the most Health that one hit can cost you
-  const BET = { pays: 3, costs: 1 }; // Hubrisy: how many times over it counts, and the Health it costs you if it goes wrong (0 is by how much you missed)
-  const clicks = (margin) => R.clicksFor(margin, STEP);
+  const TIRED = 4, STEP = 5, CAP = 2; // what a tired die rolls as, the margin that is worth one more click, and the most that one hit can do, to it or to you
+  const BET = { pays: 2, costs: 1 }; // Hubrisy: how many times over it counts, and the Health it costs you if it goes wrong (0 is by how much you missed)
+  const clicks = (margin) => Math.min(CAP, R.clicksFor(margin, STEP));
+  const NUDGE = 1; // what any idea that works takes off it, if doing harm isn't the point of it
 
   /** Several dice rolled as one. With advantage or disadvantage the whole lot is rolled twice. */
   function roll(dice, mode = 0) {
@@ -104,15 +105,15 @@ window.QT_HAND = (() => {
     /** How many tokens it would take to do one better, if you have them. */
     function reach(s, r) {
       if (r.bold) return 0;
-      const n = r.k === 'swing' ? Math.min(CAP, clicks(r.margin)) : clicks(r.margin), cost = r.k === 'trick' ? -r.margin : r.k === 'way' ? (r.margin < 1 ? 1 - r.margin : STEP * n - r.margin) : n < 1 ? 0 : n === 1 ? r.margin : r.margin - STEP * (n - 1) + 1;
+      const n = clicks(r.margin), over = r.margin - STEP * (CAP - 1), cost = r.k === 'trick' ? -r.margin : r.k === 'way' ? (r.margin < 1 ? 1 - r.margin : n < CAP ? STEP * n - r.margin : 0) : n < 1 ? 0 : n === 1 ? r.margin : over + 1;
       return cost > 0 && cost <= s.hero.tokens ? cost : 0;
     }
     /** It happens. `spent` is how many tokens you put on it. Gives back { n: clicks, ok }. */
     function settle(s, r, spent = 0) {
       s.hero.tokens -= spent; const m = r.margin + (r.k === 'swing' ? -spent : spent);
-      if (r.k === 'swing') { const n = Math.min(CAP, clicks(m)); s.hero.health = Math.min(4, s.hero.health + n); return { n, ok: !n }; }
+      if (r.k === 'swing') { const n = clicks(m); s.hero.health = Math.min(4, s.hero.health + n); return { n, ok: !n }; }
       if (r.k === 'trick') {
-        const ok = m >= 0, g = ok ? def.tricks.find((t) => t.stat === r.stat).effect : {}, n = (g.clicks || 0) * H.worth;
+        const ok = m >= 0, g = ok ? def.tricks.find((t) => t.stat === r.stat).effect : {}, n = ok ? (g.clicks || 0) * H.worth || NUDGE : 0;
         if (!ok) s.hero.tokens += 1;
         if (g.edge) s.edge = true; if (g.shield) s.shield = true; if (g.dazed) s.off = Math.max(s.off, g.dazed);
         s.left -= n; return { n, ok };
@@ -146,5 +147,5 @@ window.QT_HAND = (() => {
   }
   /** What it still feels if you come back for another go: half of what you did, the first time and never again. */
   const limp = (def, s) => Math.max(0, Math.min(Math.floor(def.hand.fight / 2), Math.floor((def.hand.fight - s.left) / 2)));
-  return { STATS, ANSWER, TIRED, STEP, CAP, BET, roll, game, limp, clicks };
+  return { STATS, ANSWER, TIRED, STEP, CAP, BET, NUDGE, roll, game, limp, clicks };
 })();

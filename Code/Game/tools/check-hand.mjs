@@ -24,6 +24,7 @@ for (const [id, def] of Object.entries(W.enemies)) {
   // they've got to fit: what's on a card is a few words, and what's at the top is one line that goes away again
   for (const c of [...H.ways.map((w) => w.label), ...def.tricks.map((t) => t.card || t.label)]) if (c.length > 14) no(id, 'has too much on a card:', c);
   for (const t of [...H.ways.flatMap((w) => [w.good, w.great, w.miss]), ...H.plans.flatMap((p) => [p.tell, p.does, p.short, p.wide])]) if (t && t.length > 90) no(id, 'takes too long to say', t);
+  if (H.fight <= HAND.CAP * HAND.BET.pays) no(id, 'can be seen off with one roll');
   if (!H.limp) no(id, 'has no limp'); if (!H.plans.some((p) => p.usual)) no(id, 'has nothing it can do twice running');
   for (const when of ['near', 'far']) if (!H.plans.some((p) => !p.when || p.when === when)) no(id, 'has nothing to do when you are', when);
   const G = HAND.game(def);
@@ -39,7 +40,7 @@ for (const [id, def] of Object.entries(W.enemies)) {
         if (!s.tired[o.stat]) no('rolled a die, and it is not tired'); if (before.tired[o.stat] && a.a.dice[0].die !== HAND.TIRED) no('a tired die rolled as more than a d4');
         const c = G.reach(s, a); if (bold && c) no('tokens on Hubrisy'); if (c > s.hero.tokens) no('offered more tokens than there are');
         const t = s.hero.tokens, g = G.settle(s, a, c && Math.random() < 0.5 ? c : 0);
-        if (g.back) { saw('wrong'); if (STATS.some((q) => !s.tired[q])) no('lost a bet and kept some dice'); } if (bold && g.n && g.n % HAND.BET.pays) no('a bet that did not pay in full'); if (!g.ok && s.hero.tokens !== t + 1) no('something failed without a token');
+        if (g.back) { saw('wrong'); if (STATS.some((q) => !s.tired[q])) no('lost a bet and kept some dice'); } if (bold && g.n && g.n % HAND.BET.pays) no('a bet that did not pay in full'); if (g.n > HAND.CAP * (bold ? HAND.BET.pays : 1)) no('one roll took', g.n); if (o.kind === 'trick' && g.ok !== g.n > 0) no('a trick that worked and took nothing off it, or the other way round'); if (!g.ok && s.hero.tokens !== t + 1) no('something failed without a token');
       }
       if (G.over(s)) break;
       const p = G.plan(s), far = !G.near(s), was = G.threat(s), t = G.turn(s); saw(t.k === 'at' ? p.id : t.k);

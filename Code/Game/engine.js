@@ -1645,7 +1645,7 @@
             deal((k) => (k === o.stat ? { armed: o.id === 'hit', what: t ? t.card || label : label, as: 'lead', held: true, press: put } : helps(k, again))); up();
             ways.replaceChildren(...list.filter((m) => m !== list[i]).map((m) => h('button', { type: 'button', onclick: () => picked(list, list.indexOf(m)) }, h('span', { class: 'or', text: 'or ' }), m.t ? once(false) : '', m.label))); // the same die can do something else
             const c = cardOf(o.stat).el; ways.style.left = `${c.offsetLeft + c.offsetWidth / 2}px`; ways.style.setProperty('--at', (o.stat === 'cha' || o.stat === 'ins') ? '-70%' : o.stat === 'pro' || o.stat === 'con' ? '-30%' : '-70%');
-            if (t) tell(t.gain, `DC ${t.dc}. ${X.once}`); else setScene(news);
+            if (t) tell(t.gain, [`DC ${t.dc}.`, t.effect.clicks ? '' : X.nudge.replace('{n}', HAND.NUDGE), X.once].filter(Boolean).join(' ')); else setScene(news);
             lay(mine, [lotOf(worn(G.pool(s, o, lift)), 'yours')], leans(G.lean(s, o))); lent([o.stat, lift]); aim(t ? '' : HAND.ANSWER[o.stat]);
             offer(act('Roll', '', () => end(o.id, false), 'roll'), !t && act('Hubrisy', X.bet, () => end(o.id, true), 'bet'));
           };
@@ -1702,13 +1702,13 @@
           if (r.bold) { A.bold = true; SND.fx('swell', 0.7); tell(X.bold.replace('{It}', It)); }
           await cast(r);
           const got = await spend(r, t ? 'It\'d work.' : r.margin < 1 ? 'You\'d get through.' : 'You\'d do one more.'), { n, ok, back: fell } = G.settle(s, r, got), sum = `${r.a.total + got} against ${t ? `DC ${t.dc}` : r.b.total}.${ok ? '' : ' You take a Determination Token.'}`;
-          const line = t ? (ok ? t.pass : t.fail) : fell ? X.wrong : ok ? (n ? `${r.bold ? `${X.came} ` : ''}${n >= 3 ? w.great : w.good}` : X.even) : w.miss;
+          const line = t ? (ok ? t.pass : t.fail) : fell ? X.wrong : ok ? (n ? `${r.bold ? `${X.came} ` : ''}${n >= HAND.CAP ? w.great : w.good}` : X.even) : w.miss;
           const land = () => {
-            if (n) { SND.fx('hit'); if (n >= 3) SND.fx('thud'); pop('foe', `-${n}`, `n${Math.min(9, n)}${r.bold ? ' bold' : ''}`); } else if (t && ok) SND.fx('pass'); else SND.fx(fell ? 'fail' : 'bump');
+            if (n) { SND.fx('hit'); if (n >= HAND.CAP) SND.fx('thud'); pop('foe', `-${n}`, `n${Math.min(9, n)}${r.bold ? ' bold' : ''}`); } else if (t && ok) SND.fx('pass'); else SND.fx(fell ? 'fail' : 'bump');
             if (t) { const g = ok ? t.effect : {}; if (!ok) pop('hero', X.pops.fail, 'miss'); if (g.dazed) pop('foe', X.pops.off, 'good'); if (g.shield || g.edge) pop('hero', X.pops[g.shield ? 'shield' : 'edge'], 'good', g.dazed ? 350 : 0); } else if (!n) pop('foe', X.pops[ok ? 'tie' : 'miss'], 'miss');
             draw(); log(line, sum); if (!ok) flop();
           };
-          sweep(); await A[t ? t.show || 'idea' : w.show || { hit: 'swing', throw: 'lob' }[w.id] || 'idea']({ n: ok ? n : -1, ok, big: n >= 3, stat: r.stat, land, what: def.throw.what, eaten: def.throw.eaten });
+          sweep(); await A[t ? t.show || 'idea' : w.show || { hit: 'swing', throw: 'lob' }[w.id] || 'idea']({ n: ok ? n : -1, ok, big: n >= HAND.CAP, stat: r.stat, land, what: def.throw.what, eaten: def.throw.eaten });
           A.bold = false; if (fell) { A.heroHit(2); SND.fx('hurt'); pop('hero', X.pops.hurt.replace('{n}', fell), 'bad n2'); if (s.hero.health >= 4) A.fall(); }
           draw(); break;
         }

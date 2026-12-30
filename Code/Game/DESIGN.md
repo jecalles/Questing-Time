@@ -252,7 +252,7 @@ add to the other.
   already belong to one of the other five, so most of the edge is only a matter of marking them. None of them is the
   Sorcerer's.
 - **The dice could upset the fights.** They don't, against the goose with the new rules. In 24,000 fights for each set of
-  dice, somebody new to it won between 56% and 59% of the time, with John's skewed dice or without. The old rules
+  dice, somebody new to it won between 73% and 79% of the time, with John's skewed dice or without. The old rules
   are another matter, because they run on Prowess. There, a Bruiser or a Sorcerer who plays sensibly wins between 87% and 99% of the time,
   depending on who they're fighting. Doing nothing much, it's between 59% and 92%, and for a Druid or a Rogue it's between 46% and 90%.
   Race already made that much difference, and moving the other fights to the new rules is the cure. The six
@@ -280,6 +280,8 @@ How they work, and why, is in [A handful of dice](EXPANSION.md#a-handful-of-dice
 - **There are three ways at anything,** as at the table: Prowess against Constitution,
   Intelligence against Wisdom, and Charisma against Instinct.
 - **Every enemy has one habit of its own.** Learning it is how you beat it.
+- **One roll can't end it.** Nobody can take more than 2 off anybody with one roll, or 4 with Hubrisy, and the goose
+  has 5 (Ash, 29 December).
 - **It takes about five rounds.** `tools/sim-hand.mjs` and `tools/sim-fights.mjs` say so,
   and they're run again whenever anything here changes.
 

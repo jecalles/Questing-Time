@@ -273,8 +273,8 @@ window.QT_WORLD = (() => {
   const handful = {
     tip: 'Pick a card, add another to it if you like, and roll.',
     guard: 'You can put another card in the way as well.', block: 'In the way',
-    tried: 'You\'ve tried that already.', reach: 'You have to be right beside it for that.', lend: 'You can still add this card to another one.', once: 'You can only try it once.',
-    bet: 'Triple, or it hurts you', even: 'A tie. It doesn\'t get through.',
+    tried: 'You\'ve tried that already.', reach: 'You have to be right beside it for that.', lend: 'You can still add this card to another one.', once: 'You can only try it once.', nudge: 'If it works, it takes {n} off it too.',
+    bet: 'Double, or it hurts you', even: 'A tie. It doesn\'t get through.',
     arm: { hit: 'Your {arm} adds a {die}.', throw: 'Your {arm} would add a {die}, if you were right beside it.' },
     breath: 'You stop, with your hands on your knees, and get your breath back. All of your dice are ready again.',
     // What jumps up over somebody's head
@@ -386,10 +386,10 @@ window.QT_WORLD = (() => {
           { id: 'insult', stat: 'cha', show: 'insult', label: 'Insult it', good: 'You tell it that its egg\'s made of hay. It takes that very badly.', great: 'You tell it what you think of geese. Its head sinks until its bill\'s on the grass.', miss: 'You call it a duck. It looks rather pleased.' },
         ],
         plans: [
-          { id: 'peck', stat: 'pro', plus: 8, often: 4, usual: true, name: 'Peck', tell: 'The goose is staring at your kneecaps.', how: 'It\'ll come one zone closer, and peck you if it can reach.', does: 'The goose goes for your knees.' },
-          { id: 'charge', stat: 'pro', plus: 12, run: true, when: 'far', often: 5, name: 'Charge', tell: 'The goose lowers its head and scrapes at the grass with one foot.', how: 'It\'ll charge, wherever you are. If you\'re right up close, it won\'t have room to run.', does: 'The goose comes thundering across the yard, honking all the way.', short: 'The goose has no room to run, so it shoves.' },
-          { id: 'honk', stat: 'cha', plus: 12, here: true, when: 'near', often: 4, name: 'Honk', tell: 'The goose is taking a very, very deep breath.', how: 'It\'ll honk in your face, unless you\'re out of its zone by then. You can slip away for free.', does: 'The goose honks. Your hat would be in the next field, if you\'d brought one.', wide: 'The goose honks at the place where you were. A turnip rolls off the cart.' },
-          { id: 'dream', show: 'lost', lost: true, often: 1, name: 'Not looking', tell: 'The goose has seen something terrible about the fence.', how: 'It won\'t attack you this turn, and it only resists with a d4.' },
+          { id: 'peck', stat: 'pro', plus: 4, often: 4, usual: true, name: 'Peck', tell: 'The goose is staring at your kneecaps.', how: 'It\'ll come one zone closer, and peck you if it can reach.', does: 'The goose goes for your knees.' },
+          { id: 'charge', stat: 'pro', plus: 8, run: true, when: 'far', often: 5, name: 'Charge', tell: 'The goose lowers its head and scrapes at the grass with one foot.', how: 'It\'ll charge, wherever you are. If you\'re right up close, it won\'t have room to run.', does: 'The goose comes thundering across the yard, honking all the way.', short: 'The goose has no room to run, so it shoves.' },
+          { id: 'honk', stat: 'cha', plus: 8, here: true, when: 'near', often: 4, name: 'Honk', tell: 'The goose is taking a very, very deep breath.', how: 'It\'ll honk in your face, unless you\'re out of its zone by then. You can slip away for free.', does: 'The goose honks. Your hat would be in the next field, if you\'d brought one.', wide: 'The goose honks at the place where you were. A turnip rolls off the cart.' },
+          { id: 'dream', show: 'lost', lost: true, often: 2, name: 'Not looking', tell: 'The goose has seen something terrible about the fence.', how: 'It won\'t attack you this turn, and it only resists with a d4.' },
         ],
         limp: 'The goose remembers you. It\'s still limping from last time.',
       },

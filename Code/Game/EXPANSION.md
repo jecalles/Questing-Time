@@ -1214,12 +1214,23 @@ attacks wins 96 in 100, and a Drau 21. John wanted the feeling of a d12 next to 
 | There are three ways at anything: Prowess against Constitution, Intelligence against Wisdom, Charisma against Instinct | The table: *Stats* |
 | You can see what it's about to do, and with which dice. Where you stand changes it | The game's |
 | Tokens add 1 each, after the roll. In the old fights you earned them and couldn't spend them | The table: *Determination Tokens* |
-| **Hubrisy:** roll twice, not knowing if the better or the worse one counts. It resists with its best die. Win, and it counts three times over. Lose, and you lose a level of Health and tire your whole hand | The rolling is the table's. The bet is the game's (Ash) |
-| One hit can't cost you more than two levels of Health | The game's, so that one lucky roll doesn't end it |
+| **Hubrisy:** roll twice, not knowing if the better or the worse one counts. It resists with its best die. Win, and it counts double. Lose, and you lose a level of Health and tire your whole hand | The rolling is the table's. The bet is the game's (Ash) |
+| One roll can't take more than 2 off anybody: not off you, and not off the goose, which has 5. Hubrisy can take 4 | The game's, so that one lucky roll doesn't end it. At the table there's no limit |
+| Any idea under *Try something* that works takes 1 off it too | The game's, so that setting something up isn't a turn spent on nothing |
 | Zones, *Try something*, exploding dice, clicks | As they were |
 
-**How it plays,** by `tools/sim-hand.mjs`: somebody who picks cards by the size of the number wins about six times in ten, and takes six
-rounds. Somebody careful hardly ever loses, and takes four. Real people are between those, at about five, which is what Ash asked for.
+**How it plays,** by `tools/sim-hand.mjs`:
+
+| Somebody who | Wins | Rounds | Over in two rounds |
+|---|---|---|---|
+| Always rolls their two biggest dice | 71% | 4.8 | Never |
+| Is new to it, and tries whatever has a big number on it | 74% | 6.2 | Never |
+| Bets on Hubrisy whenever they can | 63% | 3.6 | 29% |
+| Thinks about every turn | 98% | 5.2 | Never |
+
+That's as of 29 December, when Ash found that the goose often went down in one roll. It did: 19 times in 100 for the first of those, and 66 for
+the third. Hubrisy counted triple then, and there was no limit on what a roll could take off the goose. With a limit, the fight was longer and so
+harder, so the goose's second die is smaller now (d4 for a peck, and d8 for a charge or a honk), and it loses track of you a bit more often.
 
 **What you see** (Ash, 27 December: there was far too much on the screen). The picture is the whole screen, and there's nothing round it. What you
 need to know is beside whoever it's about. This is what it takes from other games:
