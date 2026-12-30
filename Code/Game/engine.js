@@ -1591,20 +1591,21 @@
 
       // ---- the cards: one for each of your dice. They stay where they are, and only what's on them changes
       const hand = HAND.STATS.map((k, i) => { const face = h('span', { class: 'face' }), what = h('span', { class: 'what' }), c = { k, i, face, what, n: 0, worn: null, press: null }; c.el = h('button', { type: 'button', class: `card ${k}`, 'data-k': k, onclick: () => { if (c.press) c.press(); }, onpointerenter: () => { if (!back && c.press) aim(HAND.ANSWER[k]); }, onpointerleave: () => { if (!back) aim(''); } }, h('span', { class: 'whose' }, icon(k), h('span', { class: 'name', 'data-short': STAT[k].slice(0, 3), text: STAT[k] })), face, what); c.el.style.setProperty('--i', i); c.el.style.setProperty('--y', `${[7, 2, 0, 0, 2, 7][i]}px`); return c; });
+      const steel = arm && h('span', { class: 'arm', title: `Your ${arm.name}` }, dieFace(arm.die, 'gear').el); if (steel) hand.find((c) => c.k === 'pro').el.append(steel); // what you're carrying is on the card that uses it, and it's dull when it's no help
       cards.append(...hand.map((c) => c.el)); fit(); for (const c of hand) move(c.el, [{ transform: 'translateY(130px) rotate(9deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 300, 160 + c.i * 60); if (!reduced) SND.fx('flaps', 0.7);
-      const cardOf = (k) => hand.find((c) => c.k === k), dieOn = (k) => cardOf(k).face.querySelector('.dice');
+      const cardOf = (k) => hand.find((c) => c.k === k), dieOn = (k) => (k === 'gear' ? steel : cardOf(k).face).querySelector('.dice');
       /** Deal out what's on the cards: `of` says what each of them is for. `held` leaves the dice as they are, because they're in the middle of being thrown. */
       const deal = (of, held) => { for (const c of hand) {
         const worn = !!s.tired[c.k], n = G.size(s, c.k), q = of(c.k);
         if (!held && (c.worn !== worn || c.n !== n)) { c.face.replaceChildren(dieFace(n, worn ? 'tired' : 'yours').el); if (c.worn !== null) move(c.el, [{ transform: 'rotateY(88deg) scale(1.04)' }, { transform: 'none' }], 230, c.i * 55); c.worn = worn; c.n = n; } // turned over
-        c.press = q.press || null; c.el.disabled = !q.press; c.what.textContent = q.what || ''; for (const m of c.el.querySelectorAll('.match')) m.remove(); if (q.once) c.el.append(once(q.once === 'out'));
+        c.press = q.press || null; c.el.disabled = !q.press; if (steel && c.k === 'pro') steel.classList.toggle('off', !q.armed); c.what.textContent = q.what || ''; for (const m of c.el.querySelectorAll('.match')) m.remove(); if (q.once) c.el.append(once(q.once === 'out'));
         c.el.className = `card ${c.k} ${held ? c.as : c.as = q.as || ''}${c.worn ? ' is-tired' : ''}${q.off ? ' off' : ''}`; c.el.setAttribute('aria-label', `${STAT[c.k]}, d${n}${worn ? ', tired' : ''}. ${q.says || q.what || ''}`); if (q.held !== undefined) c.el.setAttribute('aria-pressed', String(q.held)); else c.el.removeAttribute('aria-pressed');
       } };
       /** Everything a die can lead, as things stand. */
       const leads = (k) => { const can2 = G.options(s), w = G.ways(s).find((q) => q.stat === k), t = def.tricks.find((q) => q.stat === k), a = w && can2.find((q) => q.id === w.id), b = t && can2.find((q) => q.id === `trick:${k}`); return [a && { o: a, label: w.label }, b && { o: b, t, label: t.label }].filter(Boolean); };
       const front = (take, held) => deal((k) => {
         const list = leads(k), t = def.tricks.find((q) => q.stat === k), short = t && (t.card || t.label);
-        if (list.length) return { what: list[0].t ? short : list[0].label, once: list.some((m) => m.t) ? 'in' : '', press: take && (() => take(list, 0)), says: list.map((m) => `${m.label}${m.t ? ', once' : ''}`).join(', or ') };
+        if (list.length) return { armed: list.some((m) => m.o.id === 'hit'), what: list[0].t ? short : list[0].label, once: list.some((m) => m.t) ? 'in' : '', press: take && (() => take(list, 0)), says: list.map((m) => `${m.label}${m.o.id === 'hit' && arm ? `, with your ${arm.name}, d${arm.die}` : m.t ? ', once' : ''}`).join(', or ') };
         return { what: short, once: s.used[k] ? 'out' : 'in', off: true, says: s.used[k] ? X.tried : X.reach, press: take && (() => { SND.fx('bump'); tell(s.used[k] ? X.tried : X.reach, X.lend); }) };
       }, held);
       /** Nothing to choose, so they're out of the way. */
@@ -1622,15 +1623,15 @@
       let out = {}; // where each of the dice that are off their cards is, on the screen
       const lent = (list) => {
         const was = out, now = [...mine.querySelectorAll('.dice')]; show.place(); out = {}; for (const q of now) out[q.dataset.stat || 'gear'] = q.getBoundingClientRect();
-        for (const q of now) { const k = q.dataset.stat; if (list.includes(k) && !was[k]) flight(dieOn(k), q); else if (!k && !was.gear) move(q, [{ transform: 'scale(.2) rotate(-90deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220); }
-        for (const k of Object.keys(was)) if (!out[k] && k !== 'gear') flight(was[k], dieOn(k));
+        for (const q of now) { const k = q.dataset.stat || 'gear'; if ((k === 'gear' || list.includes(k)) && !was[k]) flight(dieOn(k), q); }
+        for (const k of Object.keys(was)) if (!out[k]) flight(was[k], dieOn(k));
       };
 
       /** Choose what to do. Gives back [what, bold]. */
       const choose = () => new Promise((res) => {
-        const end = (what, bold) => { back = null; if (what !== 'breath') met.add(s.off ? 'off' : G.plan(s).id); res([what, bold]); };
+        const end = (what, bold) => { back = null; res([what, bold]); };
         const idle = (from) => {
-          const was = out; lift = ''; back = null; ways.replaceChildren(); sweep(); aim(''); front(picked); up(); for (const k of Object.keys(was)) if (k !== 'gear') flight(was[k], dieOn(k));
+          const was = out; lift = ''; back = null; ways.replaceChildren(); sweep(); aim(''); front(picked); up(); for (const k of Object.keys(was)) flight(was[k], dieOn(k));
           setScene(!s.turn && !s.moved && !from && !felt ? X.tip : '');
           const o = G.options(s), breath = o.find((k) => k.kind === 'breath'), step = o.find((k) => k.kind === 'move');
           go.replaceChildren(...[breath && act('Catch your breath', '', () => end('breath')), step && act(G.near(s) ? 'Fall back' : 'Close in', step.stat ? [icon('pro'), ` d${G.size(s, 'pro')} against d${def.dice.pro}`] : G.sore(s) ? ['Tires ', icon('con')] : '', () => end(step.id))].filter(Boolean));
@@ -1639,11 +1640,12 @@
         const picked = (list, i) => {
           const { o, t, label } = list[i], put = () => { SND.fx('back'); idle(o.stat); };
           SND.fx('pick'); back = put;
+          const news = arm && X.arm[o.id] && !met.has(`arm:${o.id}`) ? X.arm[o.id].replace('{arm}', arm.name).replace('{die}', `d${arm.die}`) : ''; met.add(`arm:${o.id}`); // said the first time that it helps, and the first time that it can't
           const again = () => {
-            deal((k) => (k === o.stat ? { what: t ? t.card || label : label, as: 'lead', held: true, press: put } : helps(k, again))); up();
+            deal((k) => (k === o.stat ? { armed: o.id === 'hit', what: t ? t.card || label : label, as: 'lead', held: true, press: put } : helps(k, again))); up();
             ways.replaceChildren(...list.filter((m) => m !== list[i]).map((m) => h('button', { type: 'button', onclick: () => picked(list, list.indexOf(m)) }, h('span', { class: 'or', text: 'or ' }), m.t ? once(false) : '', m.label))); // the same die can do something else
             const c = cardOf(o.stat).el; ways.style.left = `${c.offsetLeft + c.offsetWidth / 2}px`; ways.style.setProperty('--at', (o.stat === 'cha' || o.stat === 'ins') ? '-70%' : o.stat === 'pro' || o.stat === 'con' ? '-30%' : '-70%');
-            if (t) tell(t.gain, `DC ${t.dc}. ${X.once}`); else setScene();
+            if (t) tell(t.gain, `DC ${t.dc}. ${X.once}`); else setScene(news);
             lay(mine, [lotOf(worn(G.pool(s, o, lift)), 'yours')], leans(G.lean(s, o))); lent([o.stat, lift]); aim(t ? '' : HAND.ANSWER[o.stat]);
             offer(act('Roll', '', () => end(o.id, false), 'roll'), !t && act('Hubrisy', X.bet, () => end(o.id, true), 'bet'));
           };

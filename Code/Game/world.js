@@ -275,6 +275,7 @@ window.QT_WORLD = (() => {
     guard: 'You can put another card in the way as well.', block: 'In the way',
     tried: 'You\'ve tried that already.', reach: 'You have to be right beside it for that.', lend: 'You can still add this card to another one.', once: 'You can only try it once.',
     bet: 'Triple, or it hurts you', even: 'A tie. It doesn\'t get through.',
+    arm: { hit: 'Your {arm} adds a {die}.', throw: 'Your {arm} would add a {die}, if you were right beside it.' },
     breath: 'You stop, with your hands on your knees, and get your breath back. All of your dice are ready again.',
     // What jumps up over somebody's head
     pops: { miss: 'Miss!', tie: 'A tie', block: 'Blocked!', wide: 'Missed you!', hurt: '-{n} Health', fail: 'No good!', off: 'Distracted!', edge: 'Advantage!', shield: 'Advantage!' },

@@ -1232,7 +1232,8 @@ need to know is beside whoever it's about. This is what it takes from other game
 | *Final Fantasy VI* | The two of you are as large as there's room for, and stand well apart |
 
 A card has a stat, its die, and what it does. Pick one, and the die goes up over your head, and every other card says what it'd add. A card
-that can do something else says so above it ("or Scatter squash"). Anything that only works once has a match by it, and a burnt match once
+that can do something else says so above it ("or Scatter squash"). Your weapon's die is on the Prowess card, small and made of steel. It's dull until you're
+close enough to use it, and then it goes up with the other one (Ash, 29 December: there was no telling that you had a weapon). Anything that only works once has a match by it, and a burnt match once
 you've tried it. How something works is said once, the first time, in smaller words under the line at the top. The names of the stats are in full
 wherever they fit, and "Con" and "Int" on a phone that's small or on its side.
 

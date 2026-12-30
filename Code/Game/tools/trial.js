@@ -53,7 +53,7 @@
     const races = el('div', { className: 'row' }), arms = el('div', { className: 'row' });
     const draw = () => {
       races.replaceChildren(...Object.entries(W.races).map(([id, r]) => { const b = el('button', { type: 'button', onclick: () => { who = id; draw(); races.querySelector('[aria-pressed=true]').focus(); } }, r.name, el('span', { className: 'hand' }, ...['pro', 'con', 'int', 'wis', 'cha', 'ins'].map((k) => face(r.dice[k], k)))); b.setAttribute('aria-pressed', String(id === who)); return b; }));
-      arms.replaceChildren(...[['none', 'Nothing', 'You have disadvantage when you wallop it.'], ['stick', 'A walking stick', 'Adds a d4 when you wallop it.'], ['broadsword', 'A broadsword', 'Adds a d6 when you wallop it.']].map(([id, name, small]) => { const b = el('button', { type: 'button', onclick: () => { what = id; draw(); arms.querySelector('[aria-pressed=true]').focus(); } }, name, el('small', { textContent: small })); b.setAttribute('aria-pressed', String(id === what)); return b; }));
+      arms.replaceChildren(...[['none', 'Nothing', 'You have disadvantage when you hit it.'], ['stick', 'A walking stick', 'Adds a d4 to your Prowess when you\'re right beside the goose.'], ['broadsword', 'A broadsword', 'Adds a d6 to your Prowess when you\'re right beside the goose.']].map(([id, name, small]) => { const b = el('button', { type: 'button', onclick: () => { what = id; draw(); arms.querySelector('[aria-pressed=true]').focus(); } }, name, el('small', { textContent: small })); b.setAttribute('aria-pressed', String(id === what)); return b; }));
     };
     draw();
     const go = (rules) => { location.href = `${page}?race=${who}&weapon=${what}${rules}`; }, li = (html) => el('li', { innerHTML: html });

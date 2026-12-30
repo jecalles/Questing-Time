@@ -142,7 +142,7 @@ whether they should go back.
 
 ## Who you are
 
-*28 December: the first step of [the order to build it in](#the-order-to-build-it-in) is built, and Ash is trying it out. The rest
+*The first step of [the order to build it in](#the-order-to-build-it-in) is in the game. Ash played it and said yes, 29 December. The rest
 of what's under "Callings" is proposed.*
 
 ### What was there before
@@ -260,7 +260,7 @@ add to the other.
 
 ### The order to build it in
 
-1. The question, the dice, and what people say, for all six callings and all six races. *Built, 28 December, and being tried out.*
+1. The question, the dice, and what people say, for all six callings and all six races. *In the game since 29 December.*
 2. The edge, and about five jobs for each calling where it gives you another way through.
 3. The six things to do in a fight, on the goose first, along with magic and the bag.
 4. A job for each calling, and taking one up later.
@@ -354,5 +354,5 @@ the same place. Abilities have no button. They work by themselves, and you see i
 | Can a free spell do harm? [Reach by level](../../Lore/Magic%20System.md#reach-by-level) says that small spells don't. Electric Bolt is a cantrip, and it does | John |
 | What do High Elves, Humans and Dwarves get in a fight, if anything? Ancient Instinct tells you whose side somebody is on, and the other two have no racial ability | John |
 | Does the new fight replace the old one everywhere? | Ash and John |
-| Are those the right six [callings](#callings), and is "And what do you do?" the right question? Ash has said yes to trying it | John |
+| Are those the right six [callings](#callings), and is "And what do you do?" the right question? Ash has said yes | John |
 | Which dice does a Munchkin caster have? The rule in [Skews](../../Mechanics/Stat%20Blocks.md#skews) gives a Munchkin's middle two dice to Charisma and Instinct, for a wizard or a sorcerer. The blocks written out [under the race](../../Mechanics/Stat%20Blocks.md#the-munchkin) put them last. The other five races' blocks follow the rule. For now the game does what the written blocks say | John |
