@@ -101,7 +101,8 @@ window.QT_WORLD = (() => {
   };
 
   // Lore/Factions.md. `kin` is the shared racial identity that lifts a
-  // stranger from Misaligned to Neutral (Mechanics, Racial Identity).
+  // stranger from Misaligned to Neutral (Mechanics, Racial Identity). John took the Mechanics Guild out on 29 December, so
+  // `mechanics` is now just the dwarves who work at the depot. The id stays, because people's saves have it in them.
   const factions = {
     homesteaders: { name: 'The Homesteaders', kin: ['human', 'munchkin'],
       text: 'The farm folk of Squishnestashire and their kin in the City. They want to be left alone.' },
@@ -111,8 +112,8 @@ window.QT_WORLD = (() => {
       text: 'Canonizes the Derived Magics. The dominant political faction of the City.' },
     merchants: { name: "The Merchants' Guild", kin: [],
       text: "Governs the City's legal trade, such as anyone does." },
-    mechanics: { name: 'The Mechanics Guild', kin: ['dwarf'],
-      text: "The dwarves' guild. They build and run the trains." },
+    mechanics: { name: 'The depot dwarves', kin: ['dwarf'],
+      text: 'The dwarves who keep the trains running, and everybody who used to work with them.' },
   };
 
   // Mechanics/Items and Equipment.md for the canon ones. Prices in copper:
@@ -991,7 +992,7 @@ window.QT_WORLD = (() => {
     'Ꮖ': { g: 'track', or: 'road', o: 'cabbagehalf', os: 'cabbagecar', solid: true, use: 'westhalf', alt: [{ flag: 'westWork', g: 'track', or: 'road', o: 'cabbagecar', solid: true, use: 'westhome' }] },
     'Ꮗ': { g: 'road', o: 'bigfeather', os: 'leafflat', flat: true, alt: [{ flag: 'gooseGone', g: 'road' }] },
     'Ꮘ': { g: 'cobble2', over: 'washing1' }, 'Ꮙ': { g: 'cobble2', over: 'washing2' }, 'Ꮚ': { g: 'wall', solid: true, alt: [{ when: (S) => S.flags.mapEnd === 'library', g: 'wall', o: 'mapposter', os: 'wallshelf', solid: true, use: 'mapposter' }] },
-    'Ꮛ': { g: 'cobble', o: 'gatepost', os: 'lamp', solid: true }, 'Ꮜ': { g: 'rug', o: 'dontable', os: 'table', solid: true }, 'Ꮝ': { g: 'rug', o: 'donchair', os: 'stool', solid: true }, 'Ꮞ': { g: 'floor', o: 'gunstand', os: 'barrel', solid: true, use: 'gunstand' },
+    'Ꮛ': { g: 'cobble', o: 'gatepost', os: 'lamp', solid: true }, 'Ꮜ': { g: 'rug', o: 'dontable', os: 'table', solid: true }, 'Ꮝ': { g: 'rug', o: 'donchair', os: 'stool', solid: true }, 'Ꮞ': { g: 'floor', o: 'swordstand', os: 'barrel', solid: true, use: 'swordstand' },
     'Ꮟ': { g: 'floor', o: 'sidetable', os: 'table', solid: true }, 'Ꮠ': { g: 'floor', o: 'hearthplain', os: 'stove', solid: true, lit: 60 }, 'Ꮡ': { g: 'floor', solid: true }, 'Ꮢ': { g: 'floor', o: 'stove', os: 'furnace', solid: true, lit: 50 },
     'Ꮣ': { g: 'wallface', o: 'meatrail', os: 'wallshelf', solid: true }, 'Ꮤ': { g: 'floor', o: 'counter', over: 'meatparcels', solid: true, counter: true }, 'Ꮥ': { g: 'floor', o: 'crate', over: 'warmcrack', solid: true, use: 'kitchens' },
     'Ꮦ': { g: 'jetty', or: 'bridge', o: 'fogbell', os: 'lamp', solid: true, use: 'fogbell' }, 'Ꮧ': { g: 'track', or: 'road', solid: true, use: 'rails', alt: [{ when: (S) => S.flags.netEnd && S.flags.wrenUp && !S.flags.wrenBack, g: 'track', or: 'road', o: 'trolley', os: 'cargocar', solid: true, use: 'wrentrolley' }] },
@@ -2907,7 +2908,7 @@ window.QT_WORLD = (() => {
           { say: 'He was at the last farm, on the Forest road, so go and find him there and bring my father the letter. Hat on sideways, you can\'t miss him. He won\'t say anything. He never does! I don\'t know how he stands it.' },
           { do: (S, api) => api.setQuest('tommy', 1) },
         ] },
-        { label: 'Ask where his Tommy gun is.', then: [{ say: 'It\'s in the umbrella stand. It\'s Feast Week, so it\'s got to stay in the umbrella stand. I go and look at it sometimes, you know? So it doesn\'t think I forgot.', made: true }] },
+        { label: 'Ask where his swordstick is.', then: [{ say: 'It\'s in the umbrella stand. It\'s Feast Week, so it\'s got to stay in the umbrella stand. I go and look at it sometimes, you know? So it doesn\'t think I forgot.', made: true }] },
       ]),
       shrug: 'How should I know? Ask somebody! I\'d go and ask them for you, but I\'m not allowed out. Me! A grown man!',
       about: {
@@ -5428,7 +5429,7 @@ window.QT_WORLD = (() => {
     leanshelf: [{ who: '', say: 'A crooked glass bowl sits on a crooked shelf. Between the two of them, they\'ve come out dead level.', src: 'NPC Sheets/Snarfa.md' }],
     buckets: [{ who: '', say: 'Two buckets catch the drips from the roof, plink, plonk. The floor used to do that job.', made: true }],
     mapposter: [{ who: '', say: 'A copy of your own map of the Red Line, pasted up on the wall. Somebody\'s written HELLO on it.', made: true }],
-    gunstand: [{ who: '', say: 'The umbrella stand by the door holds two umbrellas and a Tommy gun. It\'s Feast Week, so the gun has to stay in there, but Ziggy\'s given it a polish anyway.', made: true }],
+    swordstand: [{ who: '', say: 'The umbrella stand by the door holds two umbrellas and a swordstick. It\'s Feast Week, so the swordstick has to stay in there, but Ziggy\'s given it a polish anyway.', made: true }],
     fogbell: [{ who: '', say: 'The big brass bell that guides the boats home in fog. Little Dob\'s in charge of ringing it, and the rope\'s been tied up short so that nobody ends up in the harbour.', made: true }],
     wrentrolley: [{ who: '', say: 'Wren\'s trolley, which is going back to the City when Wren does.', made: true }],
     // Halfway's seat. A minute among the mushrooms does you good, once a day.

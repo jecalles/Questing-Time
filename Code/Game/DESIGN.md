@@ -167,7 +167,7 @@ abilities. The recordings are private, so this only gives the session.
 - **Nobody has a class, and everybody has a calling.** John has never argued for classes or
   against them. But people say "I'm a spore druid" or "a warden for the College" when they
   meet somebody, and it settles what happens next (Sessions Zero, Two and Ten).
-- **A calling is mostly who you answer to.** It's a god, a College, a Guild or a maker, and
+- **A calling is mostly who you answer to.** It's a god, a College, a crew or a maker, and
   that's what people react to. Finnegan frets about a rotting dress until he hears the word
   "druid", and then it makes perfect sense to him (Session Zero).
 - **It's small.** Everybody has one or two things that only they can do, and they get used
@@ -200,7 +200,7 @@ After your name and your looks, the game asks one more question, on a page of it
 | **Sorcerer** | Prowess, Constitution | Magic by main force | *Push.* Once a fight, a tired die is fresh again, for a level of Health | The College would like you to take a class |
 | **Druid** | Charisma, Instinct | Animals, and whatever grows | *Ask it to stop.* The more worn down it is, the better it listens. If it says yes, it's over, and you've won | Priests and gardeners take you for one of their own |
 | **Bruiser** | Prowess, Constitution | Lifting, climbing, holding on | *Stand there.* Once a fight, let a blow land. It does one level at most, and your dice stay fresh | The Five Families have work for you |
-| **Tinker** | Intelligence, Wisdom | Locks, knots, machines | *Do that again.* Once a fight, something you've already tried can be tried again | The Mechanics Guild wants to see your hands |
+| **Tinker** | Intelligence, Wisdom | Locks, knots, machines | *Do that again.* Once a fight, something you've already tried can be tried again | The dwarves at the depot want to see your hands |
 | **Rogue** | Charisma, Instinct | Lying, and knowing when you're being lied to | *Slip away.* You can always leave a zone without being hit for it | The Five Families know your sort, and so do shopkeepers |
 | **Nothing much, yet** | As your race has them | | | People ask, and you can find out |
 

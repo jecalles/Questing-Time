@@ -2238,8 +2238,8 @@ window.QT_ART = (() => {
       blob(g, 10, 12, 4, 2.2, (x, y, k) => (k > 0.6 ? '#c9b0c0' : '#f6ecf0')); R(g, 8, 11, 4, 1, '#c8643e'); R(g, 5, 11, 1, 3, '#a89ab0'); R(g, 15, 11, 1, 3, '#a89ab0'); R(g, 16, 6, 3, 3, '#8a2f4a'); R(g, 17, 9, 1, 2, '#d8c8d4'); R(g, 16, 11, 3, 1, '#d8c8d4'); R(g, 16, 5, 3, 1, '#f0d8e0');
     }, [11, 24, 8.5, 1.7]);
     sprite('donchair', 20, 34, (g) => { const C = ['#5a1f3a', '#8a3550', '#b8506a', '#e08a98']; R(g, 2, 3, 15, 24, T[0]); R(g, 3, 1, 13, 4, BRASS[2]); R(g, 3, 1, 13, 1, BRASS[3]); R(g, 4, 5, 11, 18, C[1]); R(g, 4, 5, 3, 18, C[2]); R(g, 4, 5, 11, 1, C[3]); for (const [x, y] of [[7, 9], [11, 9], [9, 13], [7, 17], [11, 17]]) R(g, x, y, 1, 1, C[0]); R(g, 2, 26, 2, 6, T[1]); R(g, 15, 26, 2, 6, T[1]); }, [10, 32, 8, 1.6]);
-    sprite('gunstand', 16, 32, (g) => { // it has to stay in there till Feast Week is over
-      R(g, 9, 1, 3, 7, '#6a3a2c'); R(g, 9, 1, 1, 7, '#b5764c'); R(g, 8, 6, 4, 6, IRON[1]); R(g, 8, 6, 1, 6, IRON[3]); blob(g, 12, 10, 2.6, 2.6, (x, y, k) => (k > 0.5 ? IRON[0] : IRON[2])); // the butt of it, and the drum
+    sprite('swordstand', 16, 32, (g) => { // the swordstick has to stay in there till Feast Week is over
+      R(g, 9, 4, 2, 11, '#2a2430'); R(g, 9, 4, 1, 11, '#5b4f66'); R(g, 9, 6, 2, 1, '#eef4fb'); R(g, 8, 5, 4, 1, BRASS[2]); blob(g, 10, 2.4, 2.8, 2.4, (x, y, k) => (k > 0.7 ? BRASS[0] : x + y < 12 ? BRASS[3] : BRASS[2])); // a black stick with a brass knob, and a bit of the blade showing
       R(g, 3, 4, 2, 2, T[2]); R(g, 2, 5, 1, 3, T[2]); R(g, 4, 6, 2, 9, '#3f6a9c'); R(g, 4, 6, 1, 9, '#7fa6cc'); R(g, 6, 7, 2, 8, '#a8455a');
       R(g, 2, 14, 11, 15, BRASS[2]); R(g, 2, 14, 2, 15, BRASS[3]); R(g, 11, 14, 2, 15, BRASS[1]); for (const y of [14, 21, 28]) { R(g, 1, y, 13, 1, BRASS[y === 14 ? 3 : 0]); }
     }, [8, 29.4, 6.5, 1.6]);
