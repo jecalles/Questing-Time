@@ -5,7 +5,7 @@ tags: [geography, faction, npc, world-lore]
 
 # The College of Mages
 
-The seat of Derived magic in [New Squishnesta](../Lore/New%20Squishnesta.md), abutting [the Castle](../Lore/Places/The%20Castle.md). "The Harvard of the wizarding world." On the inside, a party school that runs on who you know. The faction is [Factions > The College of Mages](../Lore/Factions.md#the-college-of-mages); this note is the building and the people in it.
+The seat of Derived magic in [New Squishnesta](../Lore/New%20Squishnesta.md), abutting [the Castle](../Lore/Places/The%20Castle.md). "The Harvard of the wizarding world." On the inside, a party school that runs on who you know. The faction is [Factions > The College of Mages](../Lore/Factions/The%20College%20of%20Mages%20(faction).md); this note is the building and the people in it.
 
 # The Hexagon
 
@@ -17,8 +17,8 @@ Six schools, a spire each, small rooms off every spire, one shared quad in the m
 | **[Abjuration](../Lore/Places/Abjuration.md)** | The calmest room in the College. Rune-stone couches, tea, a writing room with ink and quills, intro texts, a seminar on the board. If the College is ever attacked, everyone falls back here. | [Snarfa](../NPC%20Sheets/Snarfa.md) at the clerk's desk; [Penny](../NPC%20Sheets/Penny.md) in the writing room |
 | **[Transmutation](../Lore/Places/Transmutation.md)** | Laboratories. Reaction chambers, cauldrons, glass furnaces, glass boxes with something changing inside, a tool shop, a dark room behind black curtains. Lab coats on humans, an elf and a gnome. "We helped build the train lines." | [Eustace](../NPC%20Sheets/Eustace.md) and [Muriel](../NPC%20Sheets/Muriel.md) at the bench |
 | **[Evocation](../Lore/Places/Evocation.md)** | An amphitheatre of charred cobblestone panels where the fire wizards practise. A cold plunge for afterwards. | Victoria Ashburne, the dean; [Jeff](../NPC%20Sheets/Jeff.md) |
-| **Divination** | The College's archaeology: the obsidian, the digs. Not yet walked. | [Lartha](../NPC%20Sheets/Lartha.md) at the front desk |
-| **Conjuration** | Not yet walked. Dungeons underneath: trapped creatures, demons. When something gets out, Conjuration feeds the deep — a Kraken comes down through a portal, upside down, and takes it. | — |
+| **Divination** | The College's archaeology: the obsidian, the digs. Sage, sandalwood and incense from round the corner. Lamps on ropes, plants everywhere, full of people. | [Lartha](../NPC%20Sheets/Lartha.md) at the front desk; [Professor Evelyn Mirrorstone](../NPC%20Sheets/Evelyn%20Mirrorstone.md) at the back |
+| **Conjuration** | An arena bigger than the room that holds it. Pocked, singed stone under curling bleachers. Dungeons underneath: trapped creatures, demons. When something gets out, Conjuration feeds the deep — a Kraken comes down through a portal, upside down, and takes it. | [Fillibus](../NPC%20Sheets/Fillibus.md) on the couches at the far end |
 
 **The ring.** Six vertices round [the quad](../Lore/Places/The%20Quad.md), a spire at each. Picture the clock: [Evocation](../Lore/Places/Evocation.md) at nine, [Abjuration](../Lore/Places/Abjuration.md) at three, straight across the quad from it. Nine is the Castle side. Opposite schools face each other, so Conjuration and Divination share a diagonal, and [Restoration](../Lore/Places/Restoration.md) and [Transmutation](../Lore/Places/Transmutation.md) the other. Which vertex each takes is not set.
 At nine, Evocation's hallway runs on past the vertex and splits three ways: out to the City, so the fire wizards have their amphitheatre and the open air; on to the reading room and the bureaucratic offices; and down, by a stairwell, to the dungeons. Each school has stairs to its own dungeons, a second hexagon under the first.
@@ -26,13 +26,15 @@ At nine, Evocation's hallway runs on past the vertex and splits three ways: out 
 **The offices** are not schools. They sit on the Bureaucratic Council, below, and the day-to-day runs through them.
 
 - **[Procurement](../Lore/Places/Procurement.md).** [Martha](../NPC%20Sheets/Martha%20Woolsworth.md)'s. Every school's errand for paper, ink, folio or glass goes through her.
-- **Ways and Means.** Where the money is. On [the Castle](../Lore/Places/The%20Castle.md) side of the hexagon, where the College meets [the City](../Lore/New%20Squishnesta.md). See [Factions > The College of Mages](../Lore/Factions.md#the-college-of-mages).
+- **Ways and Means.** Where the money is. On [the Castle](../Lore/Places/The%20Castle.md) side of the hexagon, where the College meets [the City](../Lore/New%20Squishnesta.md). See [Factions > The College of Mages](../Lore/Factions/The%20College%20of%20Mages%20(faction).md).
 - **Accounting.** The books.
 - **[Groundskeeping](../Lore/Places/Groundskeeping.md).** Porters and the grounds.
 
+**The mess hall** is on the west side of [the quad](../Lore/Places/The%20Quad.md), shared by all six schools.
+
 # The Two Councils
 
-**The Academic Council.** Six deans, one per school, nothing above them. A vacancy is filled by the other five, by election. They hold a **courtesy seat in government** for ruling on magical affairs, which rarely comes up; otherwise, administration. **All elves** but one: Victoria Ashburne, Dean of [Evocation](../Lore/Places/Evocation.md), a human sorcerer. Few evocation wizards will sit still to *study* — it is a vibe-based practice — so the chair goes to whichever sorcerer is too powerful to refuse.
+**The Academic Council.** Six deans, one per school, nothing above them. A vacancy is filled by the other five, by election. They hold a **courtesy seat in government** for ruling on magical affairs, which rarely comes up; otherwise, administration. **All elves** but one: Victoria Ashburne, Dean of [Evocation](../Lore/Places/Evocation.md), a human sorcerer, and the only human academic dean. Few evocation wizards will sit still to *study* — it is a vibe-based practice — so the chair goes to whichever sorcerer is too powerful to refuse.
 
 **The courtesy seat is a real appointment.** The Council elects one of its six as **Chair**, and the Chair is the face New Squishnesta City Council actually sees. Right now that is [Dean Alistair](../NPC%20Sheets/Dean%20Alistair.md), sitting the seat for all six.
 
@@ -48,7 +50,7 @@ At nine, Evocation's hallway runs on past the vertex and splits three ways: out 
 
 **Indexing is social.** No catalogue a stranger can read. Clerks know where things are. The only index you own is the one you write yourself, as an inscription of your own. Ask the clerk of the school whose subject you want.
 
-**Who studies here.** The place began as a mission: elves, casting by innate magic, set out to educate the poor humans. Charity, the elven kind. Mostly elves now, with a number of humans: the upper ranks elven, the scholarship largely human (see [Factions > The College of Mages](../Lore/Factions.md#the-college-of-mages)). For an elf, magical study is writing a history of having been magical. For a human, it is discovery, and the human scholars fill the shelves. The mix runs by school. Divination is even. Evocation, oddly, has fewer elves and more humans, though it leans on innate magic.
+**Who studies here.** The place began as a mission: elves, casting by innate magic, set out to educate the poor humans. Charity, the elven kind. Mostly elves now, with a number of humans: the upper ranks elven, the scholarship largely human (see [Factions > The College of Mages](../Lore/Factions/The%20College%20of%20Mages%20(faction).md)). For an elf, magical study is writing a history of having been magical. For a human, it is discovery, and the human scholars fill the shelves. The mix runs by school. Divination is even. Evocation, oddly, has fewer elves and more humans, though it leans on innate magic.
 
 **The magic is in the ink.** Runes go down in an ink that shimmers as it dries; the caster spends nothing. What the student learns is the calligraphy — "the flick" — because the shape and the motion are the spell. See [Magic System > Runes](../Lore/Magic%20System.md#runes).
 
@@ -65,7 +67,7 @@ At nine, Evocation's hallway runs on past the vertex and splits three ways: out 
 - **The amphitheatre.** Charred stone, fire wizards letting off steam, one of them in a bucket.
 - **[Transmutation](../Lore/Places/Transmutation.md)'s labs and tool shop.** Where a thing gets made once someone has decided what it is.
 - **[The quad](../Lore/Places/The%20Quad.md).** Hacky sack, and the party when there is one. A plug of new stone where Ra's beam went through.
-- **The public reading room.** The College's common library, semi-public, written from the College's own lens; read it against the grain with an Instinct or Wisdom roll. A visitor desk inside the door, where a clerk stamps visitor chits.
+- **The public reading room.** The College's common library, semi-public, written from the College's own semi-colonial lens; read it against the grain with an Instinct or Wisdom roll. A visitor desk inside the door, where a clerk stamps visitor chits.
 - **The restricted libraries.** Internal, for the dark and restricted arts. Not for visitors. Nobody outside says where.
 - **The basement.** Under the College. [Mark Thornbush](../NPC%20Sheets/Mark%20Thornbush.md) briefed [Pudge](../Player%20Sheets/Pudge.md) down here.
 
@@ -86,7 +88,7 @@ Who you meet, and where they are. Blocks in Stat Blocks > Named Characters.
 | Victoria Ashburne, Dean of [Evocation](../Lore/Places/Evocation.md) | the Evocation spire |
 | [Jeff](../NPC%20Sheets/Jeff.md), fire | the amphitheatre |
 | [Martha Woolsworth](../NPC%20Sheets/Martha%20Woolsworth.md) | [Procurement](../Lore/Places/Procurement.md) |
-| [Mark Thornbush](../NPC%20Sheets/Mark%20Thornbush.md), [Pudge](../Player%20Sheets/Pudge.md)'s handler | the basement |
+| [Mark Thornbush](../NPC%20Sheets/Mark%20Thornbush.md), [Pudge](../Player%20Sheets/Pudge.md)'s old handler | removed; no longer in the basement |
 | [Ada Crane](../NPC%20Sheets/Ada%20Crane.md), Castle inspector (not College) | upstairs in Abjuration, with her books |
 | [Ellis](../NPC%20Sheets/Ellis.md), glassmaker (not College) | the south end of town, by [the Red Line](../Lore/Places/The%20Red%20Line.md) |
 | [Ra](../NPC%20Sheets/Ra.md), the sun god (not College) | wherever Snarfa's party is |

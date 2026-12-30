@@ -365,6 +365,35 @@ The tables below give the chance of each, per die, across the same DC range as D
 
 ---
 
+## Alignment DC Lookup
+
+The alignment tiers from [Questing Time! Mechanics > Alignment](../Mechanics/Questing%20Time!%20Mechanics.md#alignment), applied to base DCs 1–20.
+
+Precomputed adjusted DC, base DC 1–20 (do not recompute at the table):
+
+| Base DC | Enemy / Misaligned | Neutral | Aligned / Ally |
+| --- | --- | --- | --- |
+| 1 | 2 | 1 | 1 |
+| 2 | 3 | 2 | 1 |
+| 3 | 4 | 3 | 2 |
+| 4 | 5 | 4 | 3 |
+| 5 | 6 | 5 | 4 |
+| 6 | 7 | 6 | 5 |
+| 7 | 8 | 7 | 6 |
+| 8 | 10 | 8 | 6 |
+| 9 | 11 | 9 | 7 |
+| 10 | 12 | 10 | 8 |
+| 11 | 13 | 11 | 9 |
+| 12 | 14 | 12 | 10 |
+| 13 | 16 | 13 | 10 |
+| 14 | 17 | 14 | 11 |
+| 15 | 18 | 15 | 12 |
+| 16 | 19 | 16 | 13 |
+| 17 | 20 | 17 | 14 |
+| 18 | 22 | 18 | 14 |
+| 19 | 23 | 19 | 15 |
+| 20 | 24 | 20 | 16 |
+
 ## Opposed Rolls
 
 This covers opposed rolls — one exploding die directly against another, the resolution system for combat and most contests per [Questing Time! Mechanics > Dice and Rolls](../Mechanics/Questing%20Time!%20Mechanics.md#dice-and-rolls). Unlike a DC-based check, there's no fixed target: two dice compete directly. This covers two things:
@@ -718,5 +747,5 @@ This falls out of the rule directly: a non-max roll stops the chain, and a max r
 - [Questing Time! Mechanics > Challenge Rating](../Mechanics/Questing%20Time!%20Mechanics.md#challenge-rating) — the DC scale these success percentages line up with.
 - [Questing Time! Mechanics > Degrees of Success](../Mechanics/Questing%20Time!%20Mechanics.md#degrees-of-success) — the source rule for the Degrees of Success thresholds.
 - [Questing Time! Mechanics > Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat) — the margin table the Opposed Rolls section resolves against.
-- [Questing Time! Mechanics > Alignment](../Mechanics/Questing%20Time!%20Mechanics.md#alignment) — the alignment rules. The precomputed alignment-adjusted DC table (no die involved) is not here — it lives on [the Play Card](../Mechanics/Play%20Card.md#alignment--dc--tier-lookup).
+- [Questing Time! Mechanics > Alignment](../Mechanics/Questing%20Time!%20Mechanics.md#alignment) — the alignment rules. The precomputed alignment-adjusted DC table (no die involved) is not here — it lives on [the Play Card](#alignment-dc-lookup).
 - [Questing Time! Mechanics > Combat](../Mechanics/Questing%20Time!%20Mechanics.md#combat) — the margin table the Opposed Rolls margin-band data speaks to.

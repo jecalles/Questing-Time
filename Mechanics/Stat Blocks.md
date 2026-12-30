@@ -47,7 +47,7 @@ Racial abilities are unchanged by the skew. Each race below lists its three skew
 
 ## The Munchkin
 
-Humanoid small people — and a human subspecies, carrying a trace of Elf blood too thin to illuminate them. Non-Illuminated; an aspect of [Gaia](../NPC%20Sheets/Gaia.md), the same as any human. See [Magic System > Aspects and the Non-Illuminated](../Lore/Magic%20System.md#aspects-and-the-non-illuminated). Resides in: [New Squishnesta](../Lore/New%20Squishnesta.md).
+Humanoid small people — and a human subspecies, carrying a trace of Elf blood too thin to illuminate them. Non-Illuminated; an aspect of [Gaia](../NPC%20Sheets/Gaia.md), the same as any human. See [Karma and the Planes > Aspects and the Non-Illuminated](../Lore/Karma%20and%20the%20Planes.md#aspects-and-the-non-illuminated). Resides in: [New Squishnesta](../Lore/New%20Squishnesta.md).
 
 D20 Charisma; D12 Instinct; D10 Constitution; D8 Wisdom; D6 Intelligence; D4 Prowess.
 
@@ -73,7 +73,7 @@ Comical parodies of themselves. Long life spans, grace and airs, and a stagnant 
 
 **Arts.** Magic does the chores, so elves are gracefully incompetent. They tell good stories, and the elven bard is great. Elves who paint are rare, and most live on the continent, where they chose to join the rest of society.
 
-Branches and neighbours: [Magic System > The Karmic Order](../Lore/Magic%20System.md#the-karmic-order).
+Branches and neighbours: [Karma and the Planes > The Karmic Order](../Lore/Karma%20and%20the%20Planes.md#the-karmic-order).
 
 D20 Wisdom; D12 Prowess; D10 Instinct; D8 Intelligence; D6 Constitution; D4 Charisma.
 
@@ -101,7 +101,7 @@ Caster skews — Derived: Wis D20 · Int D12 · Pro D10 · Con D8 · Cha D6 · I
 
 ## Drau
 
-**Illuminated — the Drau are dark elves**. A subrace of Elf: a Drau *is* an Elf, on the [Karmic Order](../Lore/Magic%20System.md#the-karmic-order), and reincarnates as an Elf. This is why a Drau relates to Innate magic casually — see [Iter Bravus](../Player%20Sheets/Iter%20Bravus.md)'s notes.
+**Illuminated — the Drau are dark elves**. A subrace of Elf: a Drau *is* an Elf, on the [Karmic Order](../Lore/Karma%20and%20the%20Planes.md#the-karmic-order), and reincarnates as an Elf. This is why a Drau relates to Innate magic casually — see [Iter Bravus](../Player%20Sheets/Iter%20Bravus.md)'s notes.
 
 D20 Instinct; D12 Wisdom; D10 Intelligence; D8 Charisma; D6 Constitution; D4 Prowess.
 
@@ -115,13 +115,13 @@ Caster skews — Derived: Wis D20 · Int D12 · Ins D10 · Cha D8 · Con D6 · P
 
 ## Dwarves
 
-The City's industrial folk: train-depot logistics, and what fine industry happens locally — jewelry, weapons, armor, useful artifice. Resides in: [New Squishnesta](../Lore/New%20Squishnesta.md). The setting's industrial race; they hold [the Mechanics Guild](../Lore/Factions.md#the-mechanics-guild).
+The City's industrial folk: train-depot logistics, and what fine industry happens locally — jewelry, weapons, armor, useful artifice. Resides in: [New Squishnesta](../Lore/New%20Squishnesta.md). The setting's industrial race.
 
 D20 Constitution; D12 Prowess; D10 Wisdom; D8 Intelligence; D6 Charisma; D4 Instinct.
 
 High constitution, relatively high prowess and wisdom, and intelligence a little below both — a hard-working, level-headed, unbookish people.
 
-**Illuminated** — Dwarves are on the [Karmic Order](../Lore/Magic%20System.md#the-karmic-order). Their **pairing axis** (Lawful/Chaotic like Elves, Good/Evil like Fey, or their own) is open.
+**Illuminated** — Dwarves are on the [Karmic Order](../Lore/Karma%20and%20the%20Planes.md#the-karmic-order). What Dwarves return as, the books do not agree.
 
 ### Dwarves (Artificer) — variant
 
@@ -137,7 +137,7 @@ D20 Constitution; D12 Prowess; D10 Instinct; D8 Wisdom; D6 Charisma; D4 Intellig
 
 Abilities: [Abilities > Beefy](../Mechanics/Abilities.md#beefy) — racial, holds for Giants and Half-Giants both.
 
-**Non-Illuminated** — an aspect of [Gaia](../NPC%20Sheets/Gaia.md). See [Magic System > Aspects and the Non-Illuminated](../Lore/Magic%20System.md#aspects-and-the-non-illuminated).
+**Non-Illuminated** — an aspect of [Gaia](../NPC%20Sheets/Gaia.md). See [Karma and the Planes > Aspects and the Non-Illuminated](../Lore/Karma%20and%20the%20Planes.md#aspects-and-the-non-illuminated).
 
 ## Half-Giants
 
@@ -197,7 +197,7 @@ Already built: race block, a Derived caster skew and Wizardry (see [Skews](#skew
   | Divination | reactive | Emotional, Mental, Physical |
   | Restoration | reactive | Emotional, Physical, Mental |
 
-- **Skill, by reach.** Student is Lesser. Wizard is Common. Master is Greater reach and a Greater tier (see Questing Time! Mechanics > Creature Tiers).
+- **Skill, by reach.** Student is Lesser. Wizard is Common. Master is Greater reach and Greater Order (see [Questing Time! Mechanics > Creature Tiers](../Mechanics/Questing%20Time!%20Mechanics.md#creature-tiers)).
 - **Practice.** **Inscriber** ([Prepared](../Mechanics/Abilities.md#prepared); slow, needs ink; smudge the line). **Incanter** ([Quick](../Mechanics/Abilities.md#quick); loud; silence it). **Psionic** (no voice tell; a break in concentration).
 
 Existing school wizards, such as `@EUSTACE`, keep their dice. The skew applies to new ones.
@@ -216,13 +216,13 @@ Example, a failing ward line. *Tell:* chalk hums and flickers. *Spot 8, cross 12
 - **Brute.** Con D20 · Pro D12 · Ins D10 · Wis D8.
 - **Skulker.** Ins D20 · Pro D12 · Wis D10 · Con D8.
 
-Weakness: Int D4. A lure, trap or false trail works. Add a Tier die for a bigger animal.
+Weakness: Int D4. A lure, trap or false trail works. A bigger animal takes a higher Order; see [Questing Time! Mechanics > Creature Tiers](../Mechanics/Questing%20Time!%20Mechanics.md#creature-tiers).
 
 ## Lieutenant
 
-`@LT` — the team's race block and skew, **Greater tier**, its own initiative, and one grab-bag ability. **Rally:** it spends its action and each unit gets advantage on its next roll, which auto-succeeds. When it falls, each unit rolls at disadvantage for one round. Example, pirate lieutenant: `Pro D12 · Con D10 · Int D6 · Wis D8 · Cha D20 ×2 · Ins D4`, [Reckless](../Mechanics/Abilities.md#reckless).
+`@LT` — the team's race block and skew, **Greater Order**, its own initiative, and one grab-bag ability. **Rally:** it spends its action and each unit gets advantage on its next roll, which auto-succeeds. When it falls, each unit rolls at disadvantage for one round. Example, pirate lieutenant: `Pro D12 · Con D10 · Int D6 · Wis D8 · Cha D20 ×2 · Ins D4`, [Reckless](../Mechanics/Abilities.md#reckless).
 
-A lieutenant is a named block beside its units (see [Questing Time! Mechanics > Units](../Mechanics/Questing%20Time!%20Mechanics.md#units)).
+A lieutenant is a named block beside its units (see [Questing Time! Mechanics > Units](../Mechanics/Abilities.md#units)).
 
 # City Dwellers
 

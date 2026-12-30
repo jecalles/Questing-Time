@@ -34,6 +34,7 @@ credits you. A change to the lore is the GM's call, as it is at the
 table.
 
 A folder of your own is different. The build never touches it, so a
-pull request inside it merges as normal. `Cartographer/`, the map
-generator, is one. To start a folder of your own, ask the GM
+pull request inside it merges as normal. `Code/`, which holds the map
+generator and the game, is one. `Maps/`, the finished maps, is
+another. To start a folder of your own, ask the GM
 to add it to the build's keep list.

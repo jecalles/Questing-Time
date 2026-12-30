@@ -1,5 +1,5 @@
 ---
-description: Yuhai, the god Bob serves; his ash rides in a vial at Bob's side.
+description: Yuhai, the god Bob served, who killed the Guardian in the Bardo at Session Ten.
 tags: [npc]
 ---
 
@@ -16,4 +16,7 @@ Yuhai: the god [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md) serves. Bob 
 - He calls the Moon Luna and told her: "this is the only way for me to join you." He must become powerful.
 - Bob says he teaches apotheosis as destroying everything but yourself. [Iter](../Player%20Sheets/Iter%20Bravus.md) reads him as so incompetent that he lines up with the universe. On his current path he becomes the most powerful creature in existence, by diminishing all others rather than augmenting himself.
 - Behind his eyes Bob saw sharp rectilinear lines in a glowing pattern, the one from the sand tablet.
+- In Bob's Session Eight dream, the [Red Lady](../NPC%20Sheets/Red%20Lady.md) told the Moon he chases fantasies. The Moon: "I know him, he's an idiot, but he's good."
+- At Session Ten, Bob rejected him to his face, and his heart weighed lighter.
+- At Session Eleven, the pattern in his eyes shifted toward gold.
 

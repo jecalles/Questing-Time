@@ -9,7 +9,11 @@ tags: [player-reference, magic-system, ability]
 
 > _It has to be something, because it can't be nothing. We are not doing nothing anymore._
 
-A fifteen-year-old human, underfed and pale from seven years asleep, in a one-piece worker's coverall, the trousers baggy and cinched at the ankle over boots, a white tee under it, and a thigh holster for her weapon, tools and reagents, everything oversized, workwear cut the Japanese way; her hair grown to her ankles and worn in one long braid. Undercover, she wears whatever uniform the job needs. A work hammer too big for her, a multi-tool on her belt, a bag of tools with a manifesto in it. She slips out of rooms as a first instinct and camouflages into any company as a second. Something follows her that is most visible in shadow. The night she ran with [Ada](../NPC%20Sheets/Ada%20Crane.md)'s books, forest-green fatigues.
+- **Look:** fifteen, underfed and pale from seven years asleep. Hair grown to her ankles, worn in one long braid.
+- **Wears:** a one-piece worker's coverall, the trousers baggy and cinched at the ankle over boots, a white tee under it, and a thigh holster for her weapon, tools and reagents. Everything oversized, workwear cut the Japanese way. Undercover, whatever uniform the job needs; the night she ran with [Ada](../NPC%20Sheets/Ada%20Crane.md)'s books, forest-green fatigues.
+- **Carries:** a work hammer too big for her, a multi-tool on her belt, a bag of tools with a manifesto in it.
+- **Habits:** slips out of rooms as a first instinct, and camouflages into any company as a second.
+- **Shadow:** something follows her that is most visible in shadow.
 
 **Now:** Health **Normal** · Tokens not given at Session Six · with the party in [the schoolhouse library](../Lore/Places/The%20Schoolhouse%20Library.md), before dawn · as of Session Six (2026-10-07). Log: [Character Logs/Ember Spanner](../Character%20Logs/Ember%20Spanner.md).
 
@@ -36,14 +40,14 @@ A fifteen-year-old human, underfed and pale from seven years asleep, in a one-pi
 
 **Rebellious** — Authority does not land on her the way it's supposed to. No mechanic yet; one gets written when play calls for it.
 
-**Shy** — disadvantage on Charisma checks against anyone she is **Misaligned** with. Unfamiliarity, not timidity: fluent with her own people, lost with everyone else. It lifts as she earns standing. Mechanically it keys off Alignment, so it lifts as standing is earned rather than at the GM's discretion, and it starts near-total: every character begins Misaligned with every faction. This is what a d20 Charisma costs her. The stat is her magic and her camouflage; it is not a licence to talk anyone into anything. Designed jointly with the player.
+**Shy** — disadvantage on Charisma checks against anyone she is **Misaligned** with. Unfamiliarity, not timidity: fluent with her own people, lost with everyone else. It keys off Alignment, so it lifts as she earns standing, not at the GM's discretion. It starts near-total: every character begins Misaligned with every faction.
 
 **Evasive** — advantage on reactive checks to avoid damage. A lifetime of leaving rooms before anyone noticed, turned into a habit the body keeps. She can leave a melee zone without the Prowess check, as a rogue does. The Shade shares it, and the two upgrade together, along Shade Advancement.
 
 **Tinkering** — traps only, for now. Given sufficient material components, she can build common items: simple traps, simple weapons, and comparable workshop goods. Planned Actions only; this needs hands, tools and time. Traps may be built to type — smoke, explosive, frost, poison — where she has the components for it. Magical traps carry a higher DC than mundane ones, and those DCs ease as her tinkering improves. Acquired, not innate: the GM grants it after a short narrative beat of her remembering the workshop she grew up in, roughly five minutes at the table, and eligible to happen during Session Zero. It supersedes the narrower Skilled at Mending it grew out of.
 
 **Spark** — Minor, Gifted, Evocation. A spark at her fingers: no roll to light a fuse, a lamp, kindling or a charge she set. Against a person, Charisma against their Instinct.
-- **Upgrades.** Lesser reaches a point she can see within one zone: it lights a set charge, or flashes in a face (disadvantage on that target's next roll). Common reaches about 120 ft, or throws a short cone of fire for one Health step. Making fire that is already there go off bigger is Greater, and comes only through her patron. See [Magic System > Reach by level](../Lore/Magic%20System.md#reach-by-level).
+- **Upgrades.** Lesser reaches a point she can see within one zone: it lights a set charge, or flashes in a face (disadvantage on that target's next roll). Common reaches three zones, or throws a short cone of fire for one Health step. Making fire that is already there go off bigger is Greater, and comes only through her patron. See [Magic System > Reach by level](../Lore/Magic%20System.md#reach-by-level).
 
 **Peripheral Sight** — she perceives what is watching — presence, intent, things past the party's vision — and must describe it **while looking somewhere else.** If she turns to look directly, it's gone. For reactive perception she rolls **Charisma in place of Instinct**, but only while looking away. _Lost entirely while Drowsy._
 
@@ -70,7 +74,7 @@ _All Shade powers are Gifted magic: Charisma against the target's Instinct._
 
 **Mirror Manifestation** — a shadowy mirror of Ember: distraction, hallucination, a spook, or a scout as long as there is ample shadow. In combat it has Ember's basic abilities and her Evasive — but any damage done to it is also done to Ember.
 
-**Damage sharing is intended, not a hole** — it is the deliberate cost of a companion that can, at higher tiers, dodge or ghost a hit entirely. Base state: any damage done to the Shade is also done to Ember. **Sharing survives the Goad.** Pulling attacks onto a damage-sharing companion looks self-defeating, and it is not: the Shade is harder to hit than Ember, because it shares Evasive and that shared evasion upgrades over play. The Goad trades a certain hit on a d4 Constitution for a contested one against advantage. See Shade Advancement.
+**Damage sharing** — any damage done to the Shade is also done to Ember. At higher tiers the Shade can dodge or ghost a hit entirely. It still pays to Goad: the Shade shares Evasive, which upgrades over play, so the Goad trades a certain hit on her d4 Constitution for a contested one against advantage. See Shade Advancement.
 
 **Goad** — the Shade makes itself the obvious threat. Charisma against the target's Instinct; on a success, the target's next attack goes at the Shade instead. Her aggro tool, and why she can stand on a front line at all.
 

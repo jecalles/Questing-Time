@@ -72,8 +72,8 @@ Runic Mending.
 **Home: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).** You are adopted, and you left on bad terms. You are on
 the road back.
 
-**[The golem](../NPC%20Sheets/Winkel's%20Golem.md): [Winkel](../Player%20Sheets/Winkel.md).** A gnome far down the coast, on the far side of the
-mountains, has slipped his cage. Get the golem and get to safety.
+**[The golem](../NPC%20Sheets/Winkel's%20Golem.md): [Winkel](../Player%20Sheets/Winkel.md).** A gnome where the plains meet the mountains has slipped
+his cage. Get the golem and get to safety.
 
 ## Done
 

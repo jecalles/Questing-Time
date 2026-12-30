@@ -105,6 +105,7 @@ Sheet: [Player Sheets/Alistrassa](../Player%20Sheets/Alistrassa.md).
 - Read the metamagic textbook in a day, rolled 18 on Runecraft, and wrote an elaboration on [Pudge](../Player%20Sheets/Pudge.md)'s armor runes: they extend to a body he touches and wills the effect onto.
 - Talked meta-runes with [Penny](../NPC%20Sheets/Penny.md). Looking for funding.
 - In a side scene with Penny and the Dean's office she learned she is now an underdean, saddled with building a department in six weeks. Approval to hire normally goes through five people, her advisor and dean among them. She asked the Dean for a seal to hire.
+- **A reason to go.** [The Sharp Forest](../Lore/Sharp%20Forest.md) has silicon, and the silicon is sand, which she needs. She was unconscious both times the table heard it, so she does not know. She has a reason to go that she cannot name.
 - Wants a quick way back if she leaves town. The Dean's office suggested [the College](../Lore/The%20College%20of%20Mages.md)'s mirrors; a rune of seeing written to each place would also work.
 
 **State at close:** Health Normal · Karma Normal · Tokens 0 · Gold 0.

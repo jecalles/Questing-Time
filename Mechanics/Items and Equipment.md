@@ -59,7 +59,7 @@ Holder: [Bob](../Player%20Sheets/Baeon%20"Bob"%20Oberoni.md), who fought with bo
 
 A modular rucksack built around Lark's gas-based alchemy. A thin backplate on the outside holds her active canister — ornate glass vacuum-tube vials with valve tops, roughly half a liter to a liter, swapped in and out like a magazine. Spare canisters ride inside the pack. Two hoses run off it with switchable nozzles: one setting to spray a crowd, one to inhale personally. Can be pre-loaded with multiple charges ahead of a fight.
 
-**Form.** Built like a photographer's bag — many compartments, attachments added and removed as needed. The gas tank mounts on the front or in its own compartment; her tent (below) rolls into the bottom. The material is a mushroom/mycelial leather, possibly living. It may be expandable on the inside through her people's smart-material transmutation (see [The Forest Fae > Razor's Edge](../Lore/Factions/The%20Forest%20Fae.md#razors-edge)) if her inventory outgrows it — the same principle as the tent.
+**Form.** Built like a photographer's bag — many compartments, attachments added and removed as needed. The gas tank mounts on the front or in its own compartment; her tent (below) rolls into the bottom. The material is a mushroom/mycelial leather, possibly living. It may be expandable on the inside through her people's smart-material transmutation (see [The Forest Fae](../Lore/Factions/The%20Forest%20Fae.md#the-fae-of-the-sharp-forest)) if her inventory outgrows it — the same principle as the tent.
 
 **Delivery beyond the rig.** Lark can also throw or place her mixes without it: Molotov-style glass bottles with a rag wick (powder worked into a liquid), leaf packets tied with grass and a tree-sap wick, small satchels, or bone vials. Improvised per fight, not fixed gear.
 
@@ -69,7 +69,7 @@ Holder: [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md).
 
 ## Lark's Tent
 
-A shelter that is magically larger on the inside — currently one small room, empty, upgradable. From outside it looks and packs like an ordinary tent, and it rolls into the bottom of her gas rig. The larger-inside space comes from her people's smart-material transmutation (see [The Forest Fae > Razor's Edge](../Lore/Factions/The%20Forest%20Fae.md#razors-edge)).
+A shelter that is magically larger on the inside — currently one small room, empty, upgradable. From outside it looks and packs like an ordinary tent, and it rolls into the bottom of her gas rig. The larger-inside space comes from her people's smart-material transmutation (see [The Forest Fae](../Lore/Factions/The%20Forest%20Fae.md#the-fae-of-the-sharp-forest)).
 
 **Safe-room use.** It counts as a safe rest space only where pitching a tent is actually reasonable. In combat an enemy can climb in or attack it like any tent — it grants no hiding exploit. Upgrades are open; a localised alchemy station inside was floated as one path.
 
@@ -85,7 +85,7 @@ Holder: [Pudge](../Player%20Sheets/Pudge.md).
 
 ## Pudge's Leather Armor
 
-A journeyman's set, gift from the [College of Mages](../Lore/Factions.md#the-college-of-mages). **Armor.** Base effect only — reduces incoming Health-track clicks by one step, per the general armor rule above. No extra Minor buffer clicks; a basic set, not a progression piece. Closes the item-side gap
+A journeyman's set, gift from the [College of Mages](../Lore/Factions/The%20College%20of%20Mages%20(faction).md). **Armor.** Base effect only — reduces incoming Health-track clicks by one step, per the general armor rule above. No extra Minor buffer clicks; a basic set, not a progression piece. Closes the item-side gap
 
 **Key Item.** Also carries the abjurative runes that grant [Magical Dampening](../Mechanics/Abilities.md#magical-dampening) — removing the armor is one of the two ways to let magic heal Pudge outside combat (the other is a long rest).
 
@@ -169,7 +169,7 @@ Three substances circulate through [The Red Line](../Lore/Places/The%20Red%20Lin
 
 ## Guns
 
-Common, unremarkable, and not magical. A gun is a weapon with reach: **two zones**, three at disadvantage, an automatic miss beyond that, per [Questing Time! Mechanics > Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat). Damage is the ordinary margin table, and every gun adds a d6, as below.
+Rare, and not magical. Most people in [New Squishnesta](../Lore/New%20Squishnesta.md) have never seen one. A gun is a weapon with reach: **two zones**, three at disadvantage, an automatic miss beyond that, per [Questing Time! Mechanics > Ranged Combat](../Mechanics/Questing%20Time!%20Mechanics.md#ranged-combat). Damage is the ordinary margin table, and every gun adds a d6, as below.
 
 **Familiarity sets the roll.** A shooter who is not familiar with guns rolls Prowess at disadvantage. If the shot lands on Prowess alone, add a d6 to the damage. A proficient shooter adds the d6 to the Prowess roll itself, so it helps the shot land. A roll that teaches a shooter the weapon can lift the disadvantage for one shot: at Session Eleven [Alistrassa](../Player%20Sheets/Alistrassa.md) read a blunderbuss through her lens (26) and fired it without disadvantage. That did not make her familiar with guns.
 
@@ -234,8 +234,8 @@ An alcohol substitute. Munchkins are immune to ordinary alcohol; this is what ac
 
 **Effects:**
 
-- One Constitution save per drink consumed.
-- Failed save: Drunk, until a long rest.
+- One Constitution resistance roll per drink consumed.
+- Failed roll: Drunk, until a long rest.
 - While Drunk: see [Drunk](../Mechanics/Questing%20Time!%20Mechanics.md#conditions).
 
 ## Greater Truth Serum
@@ -250,7 +250,7 @@ Truthful is not helpful: a disciplined target chooses every word.
 
 ## Sour Patch Mushroom
 
-A candied psychedelic mushroom, sour first and then sweet, native to the munchkin candy forests of [Squishnestashire](../Lore/Places/Squishnestashire.md) and nowhere near [the Sharp Forest](../Lore/Sharp%20Forest.md)'s Razor's Edge — [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) knew it only as a story until she reached [the Red Line](../Lore/Places/The%20Red%20Line.md). The corner kids do not sell it; what reaches the street with it in it is a pressed pill, the mushroom melted into candy with other things. Who supplies the pill is open.
+A candied psychedelic mushroom, sour first and then sweet, native to the munchkin candy forests of [Squishnestashire](../Lore/Places/Squishnestashire.md) and nowhere near [the Sharp Forest](../Lore/Sharp%20Forest.md) — [Lark](../Player%20Sheets/Lark%20Myca%20Roux.md) knew it only as a story until she reached [the Red Line](../Lore/Places/The%20Red%20Line.md). The corner kids do not sell it; what reaches the street with it in it is a pressed pill, the mushroom melted into candy with other things. Who supplies the pill is open.
 
 **A greater agent**. Common foraged reagents give advantage or an extra die; this is the next tier up. Spend one whole mushroom to make **about three charges of a Lark consumable at greater level**, or **one cast at greater level** in a single go. The exact potency of each product is set when it is brewed, the way the greater truth serum was.
 
@@ -262,9 +262,9 @@ A candied psychedelic mushroom, sour first and then sweet, native to the munchki
 
 ## Enchanted confections — the butter trade
 
-**New at Session Zero (2026-08-29), and distinct from the three substances above.** [Finnegan](../NPC%20Sheets/Seamus.md) smuggles "enchanted candy and syrupy confections" into [the Red Line](../Lore/Places/The%20Red%20Line.md) — magical product, tied somehow to the [College of Mages](../Lore/Factions.md#the-college-of-mages) (not the Munchkin-drug trade the three substances above cover). Named lines so far:
+**New at Session Zero (2026-08-29), and distinct from the three substances above.** [Finnegan](../NPC%20Sheets/Seamus.md) smuggles "enchanted candy and syrupy confections" into [the Red Line](../Lore/Places/The%20Red%20Line.md) — magical product, tied somehow to the [College of Mages](../Lore/Factions/The%20College%20of%20Mages%20(faction).md) (not the Munchkin-drug trade the three substances above cover). Named lines so far:
 
-- **Butterbeer** and **butter-rum** — run by [Bill the Butcher](../Lore/Factions.md#the-butcher) out of the eastern Red Line.
-- **Butterscotch** — cornered by [Bramblebeard Thramplesnatch](../Lore/Factions.md#the-bootleggers), the Bootlegger boss.
+- **Butterbeer** and **butter-rum** — run by [Bill the Butcher](../Lore/Factions/The%20Five%20Families.md#the-butcher) out of the eastern Red Line.
+- **Butterscotch** — cornered by [Bramblebeard Thramplesnatch](../Lore/Factions/The%20Five%20Families.md#the-bootleggers), the Bootlegger boss.
 
 Mechanics: none written yet. What they do, and whether Sweet Blood applies, are open — this is a live plot thread, not a finished item.
