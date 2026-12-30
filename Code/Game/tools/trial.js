@@ -14,23 +14,26 @@
   const real = window.fetch; window.fetch = (u, o) => (/(^|\/)api\//.test(String(u && u.url || u)) ? Promise.reject(new Error('not from here')) : real(u, o));
 
   const ask = new URLSearchParams(location.search), WEAPONS = { none: null, stick: { name: 'stick', die: 4 }, broadsword: { name: 'broadsword', die: 6 } };
-  const race = ask.get('race'), weapon = ask.get('weapon') in WEAPONS ? ask.get('weapon') : 'stick', old = ask.get('rules') === 'old', bring = (ask.get('bring') || '').split(',');
+  const race = ask.get('race'), weapon = ask.get('weapon') in WEAPONS ? ask.get('weapon') : 'stick', old = ask.get('rules') === 'old', bring = (ask.get('bring') || '').split(','), calling = ask.get('calling') || 'none';
+  const SPELLS = ['ward', 'fetch', 'notice', 'mend', 'spark', 'turn'], cast = SPELLS.filter((id) => bring.includes(`cast:${id}`) || bring.includes('spells') || (id === 'spark' && bring.includes('spark')));
   // Where each of them is, and if you fight it by walking up to something, what that is and what you'd choose. What happens afterwards is the real thing, then
   const PLACES = { goose: ['lastfarm', 15, 9, 'rick', /^Drive it off/], toadstools: ['barley', 7, 7, 'swarm', /^Attack/], pirates: ['depot', 18, 10], clog: ['sewer', 17, 12, 'sluice2', /^Fight/], ember: ['arena', 7, 8], puddle: ['arena', 7, 8], pebble: ['arena', 7, 8], draught: ['arena', 7, 8], lastwave: ['drumcellar', 9, 7, 'h_wave', /^Fight/], bigcrab: ['coralstair', 12, 13, 'h_chest', /^Fight/], mixed: ['arena', 7, 8] };
   const enemy = ask.get('enemy') in PLACES ? ask.get('enemy') : 'goose', [where, atX, atY, use, choice] = PLACES[enemy];
-  // The computer can play some friends of yours, against anything that more than one of you can fight. They're all from somewhere you aren't, and each of them has a stick
+  // The computer can play some friends of yours, against anything that more than one of you can fight. They're all from somewhere you aren't, and each of them has a stick, a calling and two spells
   const TEAM = ['goose', 'toadstools', 'pirates', 'clog', 'mixed'], count = old || !TEAM.includes(enemy) ? 0 : Math.min(3, Math.max(0, Math.floor(Number(ask.get('friends')) || 0)));
+  const DOES = [{ calling: 'bruiser', spells: ['mend', 'turn'], cast: 'pro' }, { calling: 'sorcerer', spells: ['fetch', 'notice'], cast: 'cha' }, { calling: 'rogue', spells: ['mend', 'ward'], cast: 'int' }];
   window.QT_TRIAL = { hand: !old, weapon: WEAPONS[weapon], get friends() {
-    const { races } = window.QT_WORLD, { bodyFor, heroLook } = window.QT_ART;
-    return Object.keys(races).filter((r) => r !== race).slice(0, count).map((r, i) => ({ n: races[r].name, look: heroLook(r, bodyFor(r, i + 1), false), hero: { dice: races[r].dice, health: 0, tokens: 0, weapon: 4, grace: races[r].abilities.includes('grace'), trickster: races[r].abilities.includes('trickster') } }));
+    const { races, diceFor } = window.QT_WORLD, { bodyFor, heroLook } = window.QT_ART;
+    return Object.keys(races).filter((r) => r !== race).slice(0, count).map((r, i) => ({ n: races[r].name, look: heroLook(r, bodyFor(r, i + 1), false), hero: { ...DOES[i], dice: diceFor(r, DOES[i].calling), health: 0, tokens: 0, weapon: 4, grace: races[r].abilities.includes('grace'), trickster: races[r].abilities.includes('trickster') } }));
   } };
   // The engine takes a game that's already going from here, when it starts
   if (race) window.claude = { hot: { get data() {
     const W = window.QT_WORLD; if (!W.races[race]) return null;
     const s = window.QT_SAVE.fresh(W, 'Stranger', race, window.QT_ART.bodyFor(race, 0));
+    if (W.callings[calling]) window.QT_SAVE.called(W, s, calling); const dice = s.dice;
     Object.assign(s, { map: where, x: atX, y: atY, dir: 1, clock: 10 }); s.flags.started = true; s.quests.goose = s.quests.floor = 2; for (const id of Object.keys(window.QT_SCENES)) s.heard[`film:${id}`] = 1;
     for (const id of Object.keys(W.places)) s.marks[id] = 'ink'; s.been[where] = 1; for (const k of ['lantern', 'squirrel']) if (bring.includes(k)) s.items[k] = 1; if (bring.includes('squirrel')) s.flags.squirrel = 'Biscuit';
-    if (bring.includes('ward')) s.flags['rune:ward'] = true; if (bring.includes('spark')) { s.flags['spell:spark'] = true; s.flags.way = { pro: 'innate', int: 'derived', cha: 'gifted' }[['pro', 'int', 'cha'].sort((a, b) => W.races[race].dice[b] - W.races[race].dice[a])[0]]; }
+    if (bring.includes('ward')) s.flags['rune:ward'] = true; for (const id of cast) s.flags[`spell:${id}`] = true; if (cast.length && !s.flags.way) s.flags.way = { pro: 'innate', int: 'derived', cha: 'gifted' }[['pro', 'int', 'cha'].sort((a, b) => dice[b] - dice[a])[0]];
     s.items = { ...s.items, map: 1, squash: 1, ...(weapon === 'none' ? {} : { stick: 1 }) }; if (weapon === 'none') delete s.items.stick;
     return { save: s };
   } } };
@@ -59,21 +62,22 @@
       window.__qt.script(use ? [(S, api) => W.uses[use][0](S, api).find((k) => k.menu).menu.find((k) => choice.test(k.label)).then] : enemy === 'mixed' ? [{ bout: (S, api, r) => after(r.over === 'win' ? 'You won. In the game, Fillibus would have something to say about it.' : 'That\'s the end of the fight.') }] : [{ battle: enemy, win: after('You won. In the game, this is where the job would carry on.'), lose: after('You lost. If you fought it again, it\'d still feel some of what you did.') }]);
       return;
     }
-    let who = 'human', what = 'stick', foe = 'goose', team = 0; const got = new Set();
+    let who = 'human', what = 'stick', foe = 'goose', team = 0, does = 'none'; const got = new Set();
     const face = (n, k) => el('span', { title: window.QT_RULES.STAT[k] }, window.QT_ART.die(n), el('i', { textContent: n }), window.QT_ART.icon(k));
-    const races = el('div', { className: 'row' }), arms = el('div', { className: 'row' }), foes = el('div', { className: 'row' }), bag = el('div', { className: 'row' }), mates = el('div', { className: 'row' }), alone = el('p', { textContent: 'You\'ll have to fight this one by yourself.' });
+    const races = el('div', { className: 'row' }), arms = el('div', { className: 'row' }), foes = el('div', { className: 'row' }), bag = el('div', { className: 'row' }), trades = el('div', { className: 'row' }), mates = el('div', { className: 'row' }), alone = el('p', { textContent: 'You\'ll have to fight this one by yourself.' });
     const choice2 = (box, list, on, press) => box.replaceChildren(...list.map(([id, name, small]) => { const b = el('button', { type: 'button', onclick: () => { press(id); draw(); [...box.children][list.findIndex((k) => k[0] === id)].focus(); } }, name, small ? el('small', { textContent: small }) : ''); b.setAttribute('aria-pressed', String(on(id))); return b; }));
     const before = el('button', { type: 'button', className: 'quiet', textContent: 'Fight it the old way', onclick: () => go('&rules=old') });
     const draw = () => {
       before.hidden = foe === 'mixed' || (team > 0 && TEAM.includes(foe)); // the old way was only ever for one
       choice2(foes, Object.keys(PLACES).map((id) => [id, (W.enemies[id] || W[id]).name, W.maps[PLACES[id][0]].name]), (id) => id === foe, (id) => { foe = id; });
       mates.hidden = !(alone.hidden = TEAM.includes(foe)); choice2(mates, [['0', foe === 'mixed' ? 'Only Sir Jasper' : 'Nobody', 'It\'s you against it.'], ['1', 'One friend', 'It\'s tougher, so that it\'s still a fight.'], ['2', 'Two friends', 'It goes for more of you at once.'], ['3', 'Three friends', 'Four people is the most there can be.']], (id) => Number(id) === team, (id) => { team = Number(id); });
-      choice2(bag, [['lantern', 'A lantern', 'The toadstools don\'t like it.'], ['ward', 'The ward rune', 'You can draw it once, with Intelligence.'], ['spark', 'The Spark spell', 'Twice in a fight, with your best way of doing magic.'], ['squirrel', 'A squirrel', 'It\'ll join in once, if you ask it nicely.']], (id) => got.has(id), (id) => { if (!got.delete(id)) got.add(id); });
-      races.replaceChildren(...Object.entries(W.races).map(([id, r]) => { const b = el('button', { type: 'button', onclick: () => { who = id; draw(); races.querySelector('[aria-pressed=true]').focus(); } }, r.name, el('span', { className: 'hand' }, ...['pro', 'con', 'int', 'wis', 'cha', 'ins'].map((k) => face(r.dice[k], k)))); b.setAttribute('aria-pressed', String(id === who)); return b; }));
+      choice2(bag, [['lantern', 'A lantern', 'The toadstools don\'t like it.'], ['ward', 'The ward rune', 'You can draw it once, with Intelligence.'], ['spells', 'All six spells', 'They\'re behind the Magic button. Each works once, and a spark works twice.'], ['squirrel', 'A squirrel', 'It\'ll join in once, if you ask it nicely.']], (id) => got.has(id), (id) => { if (!got.delete(id)) got.add(id); });
+      races.replaceChildren(...Object.entries(W.races).map(([id, r]) => { const b = el('button', { type: 'button', onclick: () => { who = id; draw(); races.querySelector('[aria-pressed=true]').focus(); } }, r.name, el('span', { className: 'hand' }, ...['pro', 'con', 'int', 'wis', 'cha', 'ins'].map((k) => face(W.diceFor(id, does)[k], k)))); b.setAttribute('aria-pressed', String(id === who)); return b; }));
+      choice2(trades, Object.entries(W.callings).map(([id, c]) => [id, c.name, c.fight || 'Your dice stay where your race has them.']), (id) => id === does, (id) => { does = id; });
       choice2(arms, [['none', 'Nothing', 'You have disadvantage when you hit it.'], ['stick', 'A walking stick', 'Adds a d4 to your Prowess when you\'re close enough to use it.'], ['broadsword', 'A broadsword', 'Adds a d6. Nobody\'s selling them in the game yet.']], (id) => id === what, (id) => { what = id; });
     };
     draw();
-    const go = (rules) => { location.href = `${page}?race=${who}&weapon=${what}&enemy=${foe}${team && TEAM.includes(foe) ? `&friends=${team}` : ''}${got.size ? `&bring=${[...got].join(',')}` : ''}${rules}`; }, li = (html) => el('li', { innerHTML: html });
+    const go = (rules) => { location.href = `${page}?race=${who}${does === 'none' ? '' : `&calling=${does}`}&weapon=${what}&enemy=${foe}${team && TEAM.includes(foe) ? `&friends=${team}` : ''}${got.size ? `&bring=${[...got].join(',')}` : ''}${rules}`; }, li = (html) => el('li', { innerHTML: html });
     document.body.append(el('div', { id: 'trial' }, el('div', {},
       el('h1', { textContent: 'A handful of dice' }),
       el('p', { textContent: 'Every fight in Questing Time!, without having to go and find it. Each one takes about two minutes. Nothing here touches your own game.' }),
@@ -90,6 +94,7 @@
       el('h2', { textContent: 'What are you fighting?' }), foes,
       el('h2', { textContent: 'Who\'s with you?' }), mates, alone,
       el('h2', { textContent: 'Who are you?' }), el('p', {}, el('span', { className: 'key' }, ...['pro', 'con', 'int', 'wis', 'cha', 'ins'].map((k) => el('span', {}, window.QT_ART.icon(k), window.QT_RULES.STAT[k])))), races,
+      el('h2', { textContent: 'And what do you do?' }), trades,
       el('h2', { textContent: 'What are you carrying?' }), arms,
       el('h2', { textContent: 'Anything else?' }), bag,
       el('button', { type: 'button', className: 'go', textContent: 'Fight', onclick: () => go('') }),

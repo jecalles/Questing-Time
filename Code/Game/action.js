@@ -46,7 +46,15 @@ window.QT_ACTION = (() => {
     bone: (g, x, y, a) => { rod(g, x, y, a, -8, 8, 4, '#2b1c38'); for (const e of [-8, 8]) blob(g, x + Math.cos(a) * e, y + Math.sin(a) * e, 3.6, 3.6, () => '#2b1c38'); rod(g, x, y, a, -8, 8, 2, '#e8dcc8'); for (const e of [-8, 8]) blob(g, x + Math.cos(a) * e, y + Math.sin(a) * e, 2.5, 2.5, () => '#fff6dc'); },
     chair: (g, x, y, a) => { const b = a + Math.PI / 2, at2 = (i, j) => [x + Math.cos(a) * i + Math.cos(b) * j, y + Math.sin(a) * i + Math.sin(b) * j]; for (const [w, col] of [[4, '#2b1c38'], [2, '#b87a48']]) { rod(g, ...at2(-5, -9), b, 0, 18, w, col); rod(g, ...at2(-5, 1), a, 0, 10, w, col); rod(g, ...at2(5, 1), b, 0, 8, w, col); } },
     spark: (g, x, y, a) => { for (let i = 0; i < 5; i++) { const X = x + Math.cos(a * 0.7 + i * 1.3) * (2 + i), Y = y + Math.sin(a + i * 1.9) * (2 + i); R(g, Math.round(X), Math.round(Y), 3, 3, ['#ffffff', '#ffe06a', '#ffc23a', '#ff9a3c', '#e8542e'][i]); } },
+    flowers: (g, x, y, a) => { const s = Math.cos(a) > 0 ? 1 : -1; rod(g, x, y + 1, Math.PI / 2 + s * 0.35, 0, 8, 3, '#2b1c38'); rod(g, x, y + 1, Math.PI / 2 + s * 0.35, 0, 7, 1, '#5fae5a'); for (const [i, j, col] of [[-5, -1, '#ff7ab8'], [5, -1, '#ffe06a'], [0, -6, '#fffdf6']]) { blob(g, x + i, y + j, 4.4, 4.2, (u, v, k) => (k > 0.72 ? '#2b1c38' : k < 0.12 ? '#e8a02c' : col)); } },
+    sock: (g, x, y) => { R(g, x - 4, y - 7, 7, 10, '#2b1c38'); R(g, x - 4, y + 1, 11, 6, '#2b1c38'); R(g, x - 3, y - 6, 5, 9, '#ff7ab8'); R(g, x - 3, y + 2, 9, 4, '#ff7ab8'); R(g, x - 3, y - 6, 5, 2, '#fffdf6'); R(g, x - 3, y - 2, 5, 2, '#ffc2dc'); R(g, x + 4, y + 2, 2, 4, '#fffdf6'); },
     squash: (g, x, y) => { blob(g, x, y, 6.4, 5, (i, j, k) => (k > 0.8 ? '#7a3a1c' : Math.round(i) % 4 === 0 ? '#d96a2c' : i + j < x + y ? '#ffc067' : '#f5923c')); R(g, Math.round(x), Math.round(y - 7), 2, 3, '#4f7a3a'); },
+  };
+
+  /** A wardrobe, standing on `y`. */
+  const wardrobe = (g, x, y) => {
+    const X = Math.round(x - 13), Y = Math.round(y - 42), k = '#2b1c38'; R(g, X, Y, 26, 42, k); R(g, X - 2, Y, 30, 5, k); R(g, X - 1, Y + 1, 28, 3, '#d99a62'); R(g, X + 1, Y + 5, 24, 33, '#a8683e'); R(g, X + 1, Y + 38, 24, 1, '#7d4a30'); R(g, X + 4, Y + 39, 18, 3, '#1a1224');
+    for (const d of [2, 14]) { R(g, X + d, Y + 7, 10, 29, '#7d4a30'); R(g, X + d + 1, Y + 8, 8, 12, '#c98a5a'); R(g, X + d + 1, Y + 22, 8, 13, '#c98a5a'); R(g, X + d + 1, Y + 8, 8, 1, '#e8b080'); R(g, X + d + 1, Y + 22, 8, 1, '#e8b080'); } R(g, X + 10, Y + 20, 2, 3, '#ffe06a'); R(g, X + 14, Y + 20, 2, 3, '#ffe06a');
   };
 
   function stage(def, { arm = '', cue = () => {} } = {}) {
@@ -55,7 +63,7 @@ window.QT_ACTION = (() => {
     let at = null, moodAt = 0, scraped = 0, sparked = 0, stepped = 0;
     const me = {
       mood: '', going: 0, coming: 0, // which way each of them is walking
-      ghosts: false, edge: false, bold: false, down: 0, gone: 0, release: null, arm,
+      ghosts: false, edge: false, bold: false, down: 0, gone: 0, release: null, arm, walls: new Map(), mark: false, // whose wardrobes are up, and whether you can see where to hit it
       get at() { return at; }, set at(v) { at = v; },
     };
     /** Something that takes a while. `fn` is given how long it's been, the frame to change, and where everybody is. */
@@ -64,6 +72,7 @@ window.QT_ACTION = (() => {
     const rnd = (a, b) => a + Math.random() * (b - a);
     const shake = (n, ms = 260) => run(ms, (e, c) => { c.shake = Math.max(c.shake, n * (1 - e / ms)); });
 
+    const spotOf = (who) => at && (typeof who === 'number' ? at.men && at.men[who] : at[who]), before = (q) => q.x + 21 * at.way; // and where a wardrobe goes
     // ----------------------------------------------------------- the small stuff
     const burst = (x, y, n, big) => { // a star where the blow fell
       const col = big ? '#ffe06a' : '#fffdf6', r = 7 + n * 3; bit({ ms: 200 + n * 25, draw: (g, u) => { const q = r * (0.5 + u * 0.7), w = u < 0.5 ? 3 : 2; for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.3; rod(g, x, y, a, q * (i % 2 ? 0.35 : 0.5) + u * 6, q * (i % 2 ? 0.8 : 1.25), w, i % 2 ? '#ff9a3c' : col); } if (u < 0.35) blob(g, x, y, q * 0.5, q * 0.5, () => '#ffffff'); } });
@@ -71,9 +80,13 @@ window.QT_ACTION = (() => {
     const fluff = (x, y, n) => { for (let i = 0; i < n; i++) { const col = dust[i % dust.length], w = rnd(1.5, 3.5), ph = rnd(0, 6); bit(bird ? { x, y, vx: rnd(-50, 60), vy: rnd(-90, -20), g: 90, drag: 2.2, ms: rnd(700, 1300), draw: (g, u, X, Y) => { const s = Math.sin(u * 9 + ph) * 4; R(g, Math.round(X + s), Math.round(Y), Math.round(w + 1), 2, '#7f86b4'); R(g, Math.round(X + s), Math.round(Y), Math.round(w + 1), 1, col); } } : { x, y, vx: rnd(-70, 70), vy: rnd(-110, -30), g: 320, ms: rnd(350, 700), draw: (g, u, X, Y) => R(g, Math.round(X), Math.round(Y), Math.round(w), Math.round(w), col) }); } };
     const puff = (x, y, n = 3, col = '#fff6dc') => { for (let i = 0; i < n; i++) { const r = rnd(2, 4), vx = rnd(-26, 26); bit({ x: x + rnd(-6, 6), y: y + rnd(-2, 1), vx, vy: rnd(-22, -6), ms: rnd(260, 460), alpha: 0.75, draw: (g, u, X, Y) => blob(g, X, Y, r * (0.7 + u), r * (0.7 + u) * 0.8, () => col) }); } };
     const rise = (who, ch, col, n = 3) => { for (let i = 0; i < n; i++) bit({ wait: i * 130, ms: 800, draw: (g, u) => { const p = at && at[who]; if (p) { g.globalAlpha = 1 - u * u; glyph(g, ch, p.x - 3 + (i - (n - 1) / 2) * 11 + Math.sin(u * 7 + i) * 2, p.top - 4 - u * 16, col); } } }); };
-    const words = (x, y, cols) => ({ ms: 520, draw: (g, u) => { const w = 32, k = Math.min(1, u * 5), X = Math.round(x), Y = Math.round(y - 14 * k); R(g, X, Y, Math.round(w * k), 13, '#2b1c38'); if (k === 1) { R(g, X + 1, Y + 1, w - 2, 11, '#fffaf0'); R(g, X - 2, Y + 9, 4, 3, '#2b1c38'); R(g, X - 1, Y + 9, 4, 2, '#fffaf0'); ['#', '@', '*', '!'].forEach((ch, i) => glyph(g, ch, X + 3 + i * 7, Y + 3, cols[i % cols.length], '')); } } });
+    const words = (x, y, cols, say = ['#', '@', '*', '!']) => ({ ms: 520, draw: (g, u) => { const w = 32, k = Math.min(1, u * 5), X = Math.round(x), Y = Math.round(y - 14 * k); R(g, X, Y, Math.round(w * k), 13, '#2b1c38'); if (k === 1) { R(g, X + 1, Y + 1, w - 2, 11, '#fffaf0'); R(g, X - 2, Y + 9, 4, 3, '#2b1c38'); R(g, X - 1, Y + 9, 4, 2, '#fffaf0'); say.forEach((ch, i) => ch && glyph(g, ch, X + 3 + i * 7, Y + 3, cols[i % cols.length], '')); } } });
     const shield = () => { const p = at && at.hero; if (!p) return; const pic = icon('con'); bit({ ms: 420, draw: (g, u) => { const q = u < 0.2 ? 2 + (1 - u / 0.2) : 2, w = Math.round(12 * q * 1.25); g.globalAlpha = u > 0.7 ? (1 - u) / 0.3 : 1; g.drawImage(pic, Math.round(at.hero.x + 13 - w / 2), Math.round(at.hero.mid - w / 2), w, w); } }); for (let i = 0; i < 6; i++) bit({ x: p.x + 24, y: p.mid, vx: rnd(10, 80), vy: rnd(-60, 40), g: 160, ms: 320, draw: (g, u, X, Y) => R(g, Math.round(X), Math.round(Y), 2, 2, i % 2 ? '#ffffff' : '#b4e6f6') }); };
 
+    const shieldOn = (q) => { if (q) bit({ ms: 420, draw: (g, u) => { const w = Math.round(12 * (u < 0.2 ? 2 + (1 - u / 0.2) : 2) * 1.25); g.globalAlpha = u > 0.7 ? (1 - u) / 0.3 : 1; g.drawImage(icon('con'), Math.round(q.x + 13 - w / 2), Math.round(q.mid - w / 2), w, w); } }); };
+    const FALL = 300, heart = icon('heart', 0), weak = () => [at.foe.front + at.foe.w * 0.2 * at.way + at.foe.now - at.foe.x, at.foe.mid];
+    /** That was the end of the wardrobe. */
+    const smash = (who) => { const q = spotOf(who); me.walls.delete(who); if (!q) return; const x = before(q); burst(x, q.mid, 2); shake(4, 300); puff(x, q.y, 5); for (let i = 0; i < 16; i++) { const col = ['#c98a5a', '#a8683e', '#7d4a30', '#e8b080'][i % 4], w = rnd(2, 7), h2 = rnd(2, 4); bit({ x: x + rnd(-10, 10), y: q.y - rnd(4, 38), vx: rnd(-90, 60) * at.way, vy: rnd(-150, -30), g: 420, floor: q.y - 2, ms: rnd(600, 950), draw: (g, u, X, Z) => { g.globalAlpha = Math.min(1, (1 - u) * 3); R(g, Math.round(X), Math.round(Z), Math.round(w), Math.round(h2), col); } }); } bit({ x, y: q.y - 30, vx: -30 * at.way, vy: -120, g: 300, floor: q.y - 6, ms: 1300, draw: (g, u, X, Z) => LOBBED.sock(g, Math.round(X), Math.round(Z)) }); };
     // ---------------------------------------------------------------- being hit
     /** It's been hit, for `n`. */
     const foeHit = (n, big) => {
@@ -171,6 +184,31 @@ window.QT_ACTION = (() => {
         if (ok && n > 0) foeHit(n, big); else if (ok) { if (p) for (let i = 0; i < 10; i++) bit({ x: p.foe.head, y: p.foe.top + 6, vx: rnd(-50, 50), vy: rnd(-60, 10), g: 60, ms: 520, draw: (g, u, X, Z) => R(g, Math.round(X), Math.round(Z), 2, 2, i % 2 ? col : light) }); run(420, (e, c) => { c.foe.x += Math.sin(e / 30) * 3; }); } else rise('foe', '!', '#ff8a72', 1); await after(320);
       },
       async spark(o) { const p = at; run(260, (e, c) => { c.hero.x += key(e, 0, 0, 90, 5, 260, 0); }); if (p) bit({ ms: 300, draw: (g, u) => { const x = lerp(p.hero.x + 14 * p.way, p.foe.front + 8 * p.way, u), y = lerp(p.hero.mid - 6, p.foe.eye, u); for (let i = 0; i < 6; i++) R(g, Math.round(x - i * 5 * p.way), Math.round(y + Math.sin(u * 26 + i) * 3), 3, 3, i ? '#ffc23a' : '#ffffff'); } }); cue('spark'); await after(300); o.land(); if (o.n > 0) foeHit(o.n, o.big); else puff(p ? p.foe.front : 0, p ? p.foe.eye : 0, 3); await after(300); },
+      // ---- the spells, and what a druid says. `who` is whoever has it done to them, if there are several of you
+      async ward({ ok, land, who = 'hero' }) {
+        const q = spotOf(who); if (q) bit({ ms: 620, draw: (g, u) => { const k = ok ? 1 : 1 - Math.max(0, u - 0.4) * 1.6; if (k <= 0) return; g.globalAlpha = u > 0.8 ? (1 - u) * 5 : 1; for (let i = 0; i < 4; i++) ringOf(g, q.x, q.mid, 27 * Math.min(1, u * 3) * k, u * 5 + i * 1.571, u * 5 + i * 1.571 + 1.1, i % 2 ? '#dccbff' : '#a884e8', 2); } });
+        cue('puzzle'); await after(430); land(); if (ok) shieldOn(q); else if (q) puff(q.x, q.mid, 4, '#dccbff'); await after(340);
+      },
+      async fetch({ ok, land, who = 'hero' }) {
+        run(420, (e, c) => { c.hero.sy *= key(e, 0, 1, 120, 0.94, 220, 1.05, 420, 1); }); cue('whoosh'); await after(200); const q = spotOf(who);
+        if (ok) { me.walls.set(who, clock()); await after(FALL); cue('bump'); shake(5, 320); if (q) for (const k of [-12, 0, 12]) puff(before(q) + k, q.y, 3); land(); } else { if (q) bit({ x: before(q), y: q.y - 90, vy: 30, g: 520, floor: q.y - 5, ms: 1000, draw: (g, u, X, Z) => LOBBED.sock(g, Math.round(X), Math.round(Z)) }); await after(FALL + 160); cue('step'); land(); } await after(320);
+      },
+      async notice({ ok, n, big, land }) {
+        const p = at; if (p) bit({ ms: 520, draw: (g, u) => { const k = soft(Math.min(1, u * 1.2)), X = lerp(p.foe.x, weak()[0], k) + Math.sin(u * 9) * (1 - k) * 22, Z = lerp(p.foe.top, weak()[1], k), r2 = lerp(30, 7, k); ringOf(g, X, Z, r2 + 1, 0, 6.283, '#2b1c38', 3); ringOf(g, X, Z, r2, 0, 6.283, '#ffe06a', 2); } }); cue('puzzle'); await after(520); land();
+        if (ok) { me.mark = true; foeHit(n, big); } else rise('hero', '?', HUE.wis[1], 2); await after(320);
+      },
+      async mend({ ok, land, who = 'hero' }) {
+        const q = spotOf(who); if (q) for (let i = 0; i < 14; i++) { const a = i * 0.9, col = ['#fffdf6', '#a4ecc2', '#ffc2dc'][i % 3]; bit({ wait: i * 28, ms: 520, draw: (g, u) => { const X = Math.round(q.x + Math.cos(a + u * 5) * 15 * (1 - u * 0.5)), Z = Math.round(q.y - 2 - u * 42); g.globalAlpha = Math.min(1, (1 - u) * 3); R(g, X - 1, Z, 5, 1, col); R(g, X + 1, Z - 2, 1, 5, col); } }); }
+        cue('breath'); await after(520); land(); if (ok && q) burst(q.x, q.mid, 0); await after(380);
+      },
+      async turn({ ok, n, big, land }) {
+        const p = at, X = p && p.foe.front + 6 * p.way, Z = p && p.foe.eye + 4; run(260, (e, c) => { c.hero.x += key(e, 0, 0, 90, 5, 260, 0); }); if (p) for (let i = 0; i < 12; i++) { const a = i * 0.52; bit({ ms: 400, draw: (g, u) => { const q = 26 * (1 - u); R(g, Math.round(X + Math.cos(a + u * 4) * q), Math.round(Z + Math.sin(a + u * 4) * q), 2, 2, i % 2 ? '#ff7ab8' : '#ffe06a'); } }); }
+        cue('puzzle'); await after(400); if (p) puff(X, Z, 7); land(); if (p) bit({ x: X, y: Z, vy: ok ? -20 : 40, g: 60, ms: ok ? 1000 : 420, floor: p.foe.y - 4, draw: (g, u, x, y) => { if (ok) LOBBED.flowers(g, x, y, 0); else { R(g, Math.round(x) - 5, Math.round(y) - 5, 10, 10, '#2b1c38'); R(g, Math.round(x) - 4, Math.round(y) - 4, 8, 8, '#b87a48'); R(g, Math.round(x) - 2, Math.round(y) - 2, 2, 2, '#fffdf6'); R(g, Math.round(x) + 1, Math.round(y) - 2, 2, 2, '#fffdf6'); } } }); if (ok && n > 0) foeHit(n, big); await after(480);
+      },
+      async ask({ ok, land }) {
+        const p = at; run(420, (e, c) => { c.hero.sy *= key(e, 0, 1, 140, 0.95, 420, 1); }); if (p) bit(words(p.hero.x + (p.way > 0 ? 14 : -46), p.hero.top + 8, ['#5fae5a'], ['', '?', '?'])); cue('step'); await after(620); land();
+        if (ok) { run(900, (e, c) => { c.foe.sy *= key(e, 0, 1, 300, 0.88, 900, 0.88); }); if (p) for (let i = 0; i < 3; i++) bit({ wait: i * 150, ms: 760, draw: (g, u) => { g.globalAlpha = 1 - u * u; g.drawImage(heart, Math.round(p.foe.head - 6 + (i - 1) * 15), Math.round(p.foe.top - 4 - u * 18)); } }); await after(700); } else { run(420, (e, c) => { c.foe.pose = 'lunge'; c.foe.flip = false; c.foe.x += key(e, 0, 0, 90, -9, 420, 0); }); rise('foe', '#', '#ff8a72', 2); await after(420); }
+      },
       /** Hands on knees. */
       async breath({ land }) {
         const p = at; run(900, (e, c) => { c.hero.sy *= 1 + Math.sin(e / 143) * 0.05; }); if (p) for (let i = 0; i < 20; i++) { const a = rnd(0, 6.28), r = rnd(34, 56); bit({ wait: i * 26, ms: 380, draw: (g, u) => { const q = r * (1 - u * u); g.globalAlpha = Math.min(1, u * 3); rod(g, p.hero.x + Math.cos(a) * q, p.hero.mid + Math.sin(a) * q * 0.8, a, 0, 6 * (1 - u), 1, i % 3 ? '#b4e6f6' : '#ffffff'); } }); } cue('breath'); land(); await after(700);
@@ -179,8 +217,8 @@ window.QT_ACTION = (() => {
 
     // ------------------------------------------------------------------- theirs
     /** It has a go at you. `n` is how much of it gets through. */
-    async function strike(kind, { n, land, what }) {
-      const p = at, d2 = p ? clamp((p.foe.front - p.hero.x) * p.way - 8, 5, 400) : 8, hit = () => { land(); if (n > 0) heroHit(n); else heroSafe(); };
+    async function strike(kind, { n, land, what, wall = null }) { // `wall` is whose wardrobe it hits, if it does
+      const p = at, d2 = p ? clamp((p.foe.front - p.hero.x) * p.way - 8, 5, 400) : 8, hit = () => { land(); if (wall !== null) smash(wall); if (n > 0) heroHit(n); else if (wall === null) heroSafe(); };
       if (kind === 'honk') {
         run(760, (e, c) => { const q = key(e, 0, 1.06, 230, 1.2, 290, 0.92, 420, 1.04, 760, 1); c.foe.sx *= q; c.foe.sy *= q; c.foe.pose = e > 235 ? 'honk' : ''; }); await after(240); cue('cry'); shake(4, 480);
         if (p) for (let i = 0; i < 6; i++) bit({ wait: i * 60, ms: 460, draw: (g, u) => { g.globalAlpha = 1 - u; ringOf(g, p.foe.front + 2, p.foe.eye + 2, 6 + u * (d2 + 50), 2.3 - (p.way < 0 ? Math.PI : 0), 3.98 - (p.way < 0 ? Math.PI : 0), i % 2 ? '#ffe06a' : '#fffdf6', 2); } });
@@ -237,7 +275,9 @@ window.QT_ACTION = (() => {
     };
     /** Everything that's flying about, over the top of the two of them. */
     me.over = (g, c) => {
-      const now = clock(); for (const d of c.draw) { d(g); g.globalAlpha = 1; }
+      const now = clock(); for (const [who, t0] of me.walls) { const q = spotOf(who); if (q) { const u = still ? 1 : Math.min(1, (now - t0) / FALL); wardrobe(g, before(q), q.y - (1 - u * u) * (q.y + 6)); } }
+      if (me.mark && at && !me.gone && me.mood !== 'gone') { const [x, y] = weak(), k = still ? 5 : 5 + Math.sin(now / 240); ringOf(g, x, y, k + 1, 0, 6.283, '#2b1c38', 2); ringOf(g, x, y, k, 0, 6.283, '#ffe06a', 1); R(g, Math.round(x), Math.round(y), 1, 1, '#fff8c4'); }
+      for (const d of c.draw) { d(g); g.globalAlpha = 1; }
       for (let i = 0; i < bits.length; i++) {
         const b = bits[i], e = now - b.t0; if (e < 0) continue; if (e >= b.ms) { bits.splice(i--, 1); continue; }
         const t = e / 1000, slow = b.drag ? (1 - Math.exp(-b.drag * t)) / b.drag : t; let y = b.y + b.vy * slow + (b.g * t * t) / (b.drag ? 2 + b.drag * 2 : 2); if (b.floor && y > b.floor) y = b.floor - Math.abs(Math.sin((y - b.floor) / 9)) * 3;
@@ -245,8 +285,12 @@ window.QT_ACTION = (() => {
       }
     };
     return Object.assign(me, Y, {
-      strike, dither, foeHit, heroHit, heroSafe, token, puff, shake, wear,
+      strike, dither, smash, foeHit, heroHit, heroSafe, token, puff, shake, wear,
       think(m) { if (m !== me.mood) { me.mood = m; moodAt = clock(); } },
+      /** It loses sight of you. */
+      vanish() { if (at) puff(at.hero.x, at.hero.y - 14, 9, '#cfc4da'); run(760, (e, c) => { c.hero.alpha *= key(e, 0, 1, 90, 0.12, 520, 0.12, 760, 1); }); },
+      /** You aren't going anywhere. */
+      stand() { run(1100, (e, c) => { c.hero.sx *= key(e, 0, 1, 160, 1.14, 900, 1.14, 1100, 1); c.hero.sy *= key(e, 0, 1, 160, 0.95, 900, 0.95, 1100, 1); }); },
       fall() { me.down = clock(); shake(4); }, leave() { me.gone = clock(); me.mood = ''; },
     });
   }

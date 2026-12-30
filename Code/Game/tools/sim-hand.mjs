@@ -1,7 +1,9 @@
 /**
  * Play a handful-of-dice fight many times, and say who wins and what they did.
  *
- *   node Code/Game/tools/sim-hand.mjs [enemy] [fights] [weapon die, or 0] [one race, or all] [calling]
+ *   node Code/Game/tools/sim-hand.mjs [enemy] [fights] [weapon die, or 0] [one race, or all] [calling] [what they've brought: spark,ward,fetch,notice,mend,turn,pal]
+ *
+ * A calling gives them its dice, and what it can do in a fight. IDLE=1 leaves out what it can do, to see what that's worth.
  *
  * "Mash" always rolls the biggest dice in its hand, and catches its breath when they've gone. "Careful" tries out everything it
  * could do in its head a few hundred times, and picks what goes best. "New" is somebody who's never fought one, and picks a card because
@@ -16,9 +18,11 @@ import vm from 'node:vm';
 const here = join(dirname(fileURLToPath(import.meta.url)), '..'), box = { window: {}, console }; vm.createContext(box);
 for (const f of ['rules.js', 'hand.js', 'world.js', 'heart.js']) vm.runInContext(readFileSync(join(here, f), 'utf8'), box, { filename: f });
 const { QT_HAND: HAND, QT_WORLD: W } = box.window, { STATS } = HAND;
-const [id = 'goose', fights = '60', weapon = '4', only = 'all', calling = 'none'] = process.argv.slice(2), def = W.enemies[id];
+const [id = 'goose', fights = '60', weapon = '4', only = 'all', calling = 'none', bring = ''] = process.argv.slice(2), def = W.enemies[id];
 const twist = JSON.parse(process.env.TWIST || '{}'); if (twist.fight) def.hand.fight = twist.fight; for (const p of def.hand.plans) Object.assign(p, twist[p.id]); // to try other numbers: TWIST='{"fight":8,"honk":{"plus":10}}'
-Object.assign(HAND.BET, twist.bet); const G = HAND.game(def);
+Object.assign(HAND.BET, twist.bet); let G; const X = W.handful.extras, best = (dice) => ['int', 'pro', 'cha'].reduce((b, k) => (dice[k] > dice[b] ? k : b)), top = (W.callings[calling] || {}).top;
+/** What they've got with them. A spell goes on their best way of doing magic, or their calling's. */
+const laden = (dice) => HAND.game(def, [...bring.split(',').filter(Boolean).map((k) => ({ id: k, ...X[k], ...(X[k].spell || k === 'spark' ? { stat: (W.callings[calling] || {}).way ? top : best(dice) } : {}) })), ...(calling === 'druid' && !process.env.IDLE ? [{ id: 'ask', ...X.ask }] : [])]);
 const copy = (s) => ({ ...s, hero: { ...s.hero }, tired: { ...s.tired }, used: { ...s.used }, dice: { ...s.dice } });
 const ready = (s, not) => STATS.filter((k) => k !== not && !s.tired[k]);
 const biggest = (s, list) => list.reduce((b, k) => (!b || s.hero.dice[k] > s.hero.dice[b] ? k : b), '');
@@ -27,17 +31,21 @@ const tokens = (s, r) => { const c = G.reach(s, r); return c && c <= 4 ? c : 0; 
 /** It's their go: they defend, by `how`, and the round ends. */
 function foe(s, how) {
   const t = G.turn(s);
-  if (t.k === 'at') { const r = G.defend(s, t, how(s, t)); G.settle(s, r, tokens(s, r)); }
+  if (t.k === 'at') { const r = G.defend(s, t, ...how(s, t)); G.settle(s, r, tokens(s, r)); }
   if (!G.over(s)) G.next(s);
 }
 function go(s, id2, extra, how, bold) { // one thing. True if that was your turn
   const r = G.act(s, id2, extra, bold); if (r.bold && !quiet) { bets++; if (r.margin > 0) wins++; }
-  if (r.k === 'move') { if (!r.clear) { const at = G.lunge(s), q = G.defend(s, at, how(s, at)); G.settle(s, q, tokens(s, q)); } return false; }
+  if (r.k === 'move') { if (!r.clear) { const at = G.lunge(s), q = G.defend(s, at, ...how(s, at)); G.settle(s, q, tokens(s, q)); } return false; }
+  if (r.free) return false;
   if (r.k !== 'breath') G.settle(s, r, tokens(s, r));
   return true;
 }
-const guardBig = (s, at) => biggest(s, ready(s, at.answer));
-const guardWise = (s, at) => { const mean = at.dice.reduce((t, k) => t + (k.die + 1) / 2, 0); if (G.size(s, at.answer) >= mean * 2) return ''; const list = ready(s, at.answer).filter((k) => s.hero.dice[k] >= 6).sort((a, b) => s.hero.dice[a] - s.hero.dice[b]); return list.find((k) => (s.hero.dice[k] + G.size(s, at.answer) + 2) / 2 >= mean) || list.pop() || ''; };
+const guardBig = (s, at) => [biggest(s, ready(s, at.answer))];
+const mean2 = (list) => list.reduce((t, k) => t + (k + 1) / 2, 0);
+/** With whatever their calling can do as well: a bruiser stands there if it's more than they could stop, and a wizard answers with Intelligence if it's the bigger die. */
+const guardWise = (s, at) => { const x = wise(s, at); if (G.canStand(s) && mean2(at.dice.map((k) => k.die)) > G.size(s, at.answer) / 2 + 5) return ['', 'stand']; return at.apart && s.hero.dice.int > G.size(s, at.answer) && !s.tired.int ? [wise(s, { ...at, answer: 'int' }), 'apart'] : [x]; };
+const wise = (s, at) => { const mean = at.dice.reduce((t, k) => t + (k.die + 1) / 2, 0); if (G.size(s, at.answer) >= mean * 2) return ''; const list = ready(s, at.answer).filter((k) => s.hero.dice[k] >= 6).sort((a, b) => s.hero.dice[a] - s.hero.dice[b]); return list.find((k) => (s.hero.dice[k] + G.size(s, at.answer) + 2) / 2 >= mean) || list.pop() || ''; };
 const bold = (s) => { const [id2, x] = mash(s); return id2 === 'breath' ? [id2, ''] : [id2, x, !!x && s.hero.health < 3]; };
 function mash(s) { const o = G.options(s), ways = o.filter((k) => k.kind === 'way').sort((a, b) => G.size(s, b.stat) - G.size(s, a.stat)); if (!ways.length) return [o.some((k) => k.id === 'close') ? 'close' : 'breath', '']; if (s.tired[ways[0].stat]) return ['breath', '']; return [ways[0].id, biggest(s, ready(s, ways[0].stat))]; }
 /** Somebody who hasn't fought it before: one of their three biggest dice, whatever it's for, with another half the time, until there's nothing left. */
@@ -63,9 +71,9 @@ function careful(s) {
 let bets = 0, wins = 0, quiet = true; const bet = {}, N = Number(fights), out = { mash: {}, new: {}, bold: {}, careful: {} }, len = { mash: 0, new: 0, bold: 0 }, fast = { mash: 0, new: 0, bold: 0, careful: 0 }, did = {}; let raced = 0; let turns = 0, played = 0, after = 0, breaths = 0, was = '', last = 0;
 for (const [race, r] of Object.entries(W.races)) {
   if (only !== 'all' && only !== race) continue;
-  const hero = () => ({ dice: W.diceFor(race, calling), health: 0, tokens: 0, weapon: Number(weapon), grace: r.abilities.includes('grace'), trickster: r.abilities.includes('trickster') });
-  let w; for (const [who, pick, how] of [['mash', mash, guardBig], ['new', fresh, guardWise], ['bold', bold, guardBig]]) { w = 0; for (let i = 0; i < 4000; i++) { const s = G.begin(hero()), won = play(s, pick, how); w += won; len[who] += s.turn + 1; fast[who] += won && s.turn < 2 ? 1 : 0; } out[who][race] = Math.round(w / 40); } raced++;
-  w = 0; for (let i = 0; i < N; i++) { const s = G.begin(hero()); was = ''; const won = play(s, (t) => { quiet = true; const c = careful(t); quiet = false; const k = c[2] ? 'HUBRISY' : c[0].startsWith('trick') ? 'try' : c[0]; if (c[2]) bet[G.over(t) ? 0 : t.hero.health] = (bet[t.hero.health] || 0) + 1; did[k] = (did[k] || 0) + 1; if (k === 'breath') { breaths++; if (was && was !== 'breath' && last !== 'breath') after++; } last = was; was = k; return c; }, guardWise); w += won; fast.careful += won && s.turn < 2 ? 1 : 0; turns += s.turn + 1; played++; } out.careful[race] = Math.round((100 * w) / Math.max(1, N));
+  const hero = () => ({ calling: process.env.IDLE ? '' : calling, dice: W.diceFor(race, calling), health: Number(process.env.HURT || 0), tokens: 0, weapon: Number(weapon), grace: r.abilities.includes('grace'), trickster: r.abilities.includes('trickster') });
+  G = laden(hero().dice); let w; for (const [who, pick, how] of [['mash', mash, guardBig], ['new', fresh, guardWise], ['bold', bold, guardBig]]) { w = 0; for (let i = 0; i < 4000; i++) { const s = G.begin(hero()), won = play(s, pick, how); w += won; len[who] += s.turn + 1; fast[who] += won && s.turn < 2 ? 1 : 0; } out[who][race] = Math.round(w / 40); } raced++;
+  w = 0; for (let i = 0; i < N; i++) { const s = G.begin(hero()); was = ''; const won = play(s, (t) => { quiet = true; const c = careful(t); quiet = false; const k = c[2] ? 'HUBRISY' : c[0].startsWith('trick') ? 'try' : c[0].split(':')[0]; if (c[2]) bet[G.over(t) ? 0 : t.hero.health] = (bet[t.hero.health] || 0) + 1; did[k] = (did[k] || 0) + 1; if (k === 'breath') { breaths++; if (was && was !== 'breath' && last !== 'breath') after++; } last = was; was = k; return c; }, guardWise); w += won; fast.careful += won && s.turn < 2 ? 1 : 0; turns += s.turn + 1; played++; } out.careful[race] = Math.round((100 * w) / Math.max(1, N));
 }
 const sum = Object.values(did).reduce((a, b) => a + b, 0), avg = (o) => Math.round(Object.values(o).reduce((a, b) => a + b, 0) / Object.keys(o).length);
 console.log(`${def.name}, ${G.fight} to wear down, a d${weapon} in hand`);

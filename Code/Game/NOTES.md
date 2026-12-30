@@ -260,4 +260,11 @@ the way down says so first. What happened to Rabbit is left out.
   a Charisma roll at DC 6. It adds two to some rolls, or three once Lark has met it.
   In a fight you can send it in once, on Charisma against DC 5.
 - A ward drawn in a fight takes the turn. If it works, it is advantage on every
-  resistance roll until the fight is over. It can be tried once.
+  resistance roll until the fight is over. It can be tried once. John's Ward has you name
+  what it blocks.
+- What the other small spells do in a fight, at DC 5, once each. Fetch puts a wardrobe in the way
+  of one attack. Notice gives advantage on every attack afterwards. Mend gives back a level
+  of Health, and every tired die. Turn makes one of their moves a d4 for good. John's have
+  no DC, and his Mend is only the Health.
+- What each calling can do in a fight, except that a rogue can slip away, which is his ruling
+  at the table (Session Six). That they are lost sight of as well, the first time, is made up.

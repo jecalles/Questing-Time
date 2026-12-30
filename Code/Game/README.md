@@ -78,6 +78,8 @@ They say it once a day, before anything else.
 - `S.calling` is the answer. `none` is "Nothing much, yet". Empty means a game from before there was a question, which is asked once, on Continue.
 - `top` is the pair of stats that gets the two biggest dice, and `diceFor(race, calling)` works out the rest by John's rule. Where he has written a
   block that goes another way, the race has `order` or `blocks`.
+- `fight` is what they can do in a fight, in one sentence. How it works is in `hand.js`, and in `arena.js` when there are several of you. Its words are `moves` in
+  `handful`, and `party.others` when it's somebody else doing it. The six spells are in `extras`, next to that, and `/dice.html` lets you try all of them.
 - `kin` is who starts a step friendlier. `way` is how you do magic, if you arrive with some.
 - `notices` is what people say when they see what you are: `{ person: { druid: '...', dwarf: '...', 'dwarf tinker': '...' } }`. The key is a race, a calling,
   or one of each. They say it once, just before your first chance to answer, and one thing at a time. If there's something else, it waits until you next talk to
@@ -282,7 +284,7 @@ node Code/Game/tools/check-sync.mjs    # carrying on from another device, with l
 node Code/Game/tools/check-saves.mjs   # an old saved game still loads, and nothing in it is lost
 node Code/Game/tools/check-story.mjs   # the main story and the side jobs can be finished, whatever order you do them in
 node Code/Game/tools/check-callings.mjs # what you do: John's dice, who notices, and the six spells. Add `more` for the counts
-node Code/Game/tools/sim-hand.mjs      # plays a fight thousands of times, per race. `sim-hand.mjs pirates 0 4 all druid` is the pirates, with a d4 stick and a Druid's dice, and leaves out the careful player, who's slow
+node Code/Game/tools/sim-hand.mjs      # plays a fight thousands of times, per race. `sim-hand.mjs pirates 0 4 all druid mend,turn` is the pirates, with a d4 stick, a Druid's dice and move, and two spells, and leaves out the careful player, who's slow
 node Code/Game/tools/sim-fights.mjs    # the same, by the old rules. Nobody plays by them now, except at /dice.html?rules=old
 ```
 

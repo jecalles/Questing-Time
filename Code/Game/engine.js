@@ -1330,7 +1330,7 @@
   }
 
   // ---------------------------------------------------------------- battle
-  const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), trickster: can('trickster') || has('moustache'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood'), ward: knows('ward'), warded: S.flags.wardOn > S.clock, spark: canCast('spark') ? { ...MAGIC.WAYS[S.flags.way], tier: MAGIC.tier('spark', S.flags.way, nightMoon()) } : null, pal: has('squirrel') ? S.flags.squirrel : '' });
+  const heroNow = () => ({ dice: S.dice, health: S.health, tokens: S.tokens, grace: can('grace'), trickster: can('trickster') || has('moustache'), armed: has('stick'), lantern: has('lantern'), giggle: S.giggle && can('sweetblood'), ward: knows('ward'), warded: S.flags.wardOn > S.clock, calling: S.calling || '', spells: spellIds(), cast: S.flags.way ? MAGIC.WAYS[S.flags.way].stat : '', spark: canCast('spark') ? { ...MAGIC.WAYS[S.flags.way], tier: MAGIC.tier('spark', S.flags.way, nightMoon()) } : null, pal: has('squirrel') ? S.flags.squirrel : '' });
   function setDie(box, n) { box.n = n; box.face.dataset.d = n; box.face.lastChild.textContent = 'd' + n; box.face.firstChild.textContent = '?'; box.face.classList.remove('boom'); box.note.textContent = ''; }
 
   /** What's happened so far, from the top down. The newest line is at the bottom, and always in sight. */
@@ -1550,7 +1550,7 @@
    */
   function cardTable(el, show, arm, dice) {
     const words = h('p', { class: 'told' }), gloss = h('p', { class: 'gloss' }), caption = h('div', { class: 'caption', 'aria-live': 'polite' }, words, gloss);
-    const ways = h('div', { class: 'ways' }), cards = h('div', { class: 'cards', role: 'group', 'aria-label': 'Your dice' }), go = h('div', { class: 'go' }), deck = h('div', { class: 'deck' }, ways, cards, go);
+    const ways = h('div', { class: 'ways' }), cards = h('div', { class: 'cards hand', role: 'group', 'aria-label': 'Your dice' }), book = h('div', { class: 'cards book', role: 'group', 'aria-label': 'Your spells' }), go = h('div', { class: 'go' }), deck = h('div', { class: 'deck' }, ways, cards, book, go);
     const mine = h('div', { class: 'over mine' }), theirs = h('div', { class: 'over its' });
     const T = { words, gloss, caption, ways, cards, go, deck, mine, theirs, lift: '', back: null, out: {}, ours: null, now: '', aim() {} }; let said = '';
     /** The one line at the top. `more` is smaller, for how something works, and `sums` is only for somebody who's listening to it. */
@@ -1577,6 +1577,11 @@
     const offer = (...list) => { go.replaceChildren(...list.filter(Boolean)); const first = go.querySelector('button'); if (first) first.focus({ preventScroll: true }); };
     /** The other cards, when one of them's picked: each can add its die, unless it's tired. */
     const helps = (k, again) => (dice.tired(k) ? { off: true, says: 'Too tired to help.' } : { what: k === T.lift ? 'Put it back' : `+ d${dice.full(k)}`, as: k === T.lift ? 'added' : '', held: k === T.lift, press: () => { T.lift = T.lift === k ? '' : k; SND.fx(T.lift ? 'pick' : 'back'); again(); } });
+    /** Your spells, where your cards were: { id, name, what, used, off, press }. */
+    const open = (list) => {
+      book.replaceChildren(...list.map((q, i) => { const c = h('button', { type: 'button', class: `card spell${q.off ? ' off' : ''}`, 'data-k': q.id, 'aria-label': `${q.name}. ${q.what}${q.used ? '. You\'ve used it' : ''}`, onclick: q.press }, h('span', { class: 'whose' }, h('span', { class: 'name', 'data-short': q.name, text: q.name })), h('span', { class: 'face' }, icon(q.id)), h('span', { class: 'what', text: q.what }), once(q.used)); c.style.setProperty('--i', i + 2.5 - (list.length - 1) / 2); c.style.setProperty('--y', '2px'); return c; }));
+      el.dataset.hand = 'book'; for (const [i, c] of [...book.children].entries()) move(c, [{ transform: 'rotateY(88deg) scale(1.04)' }, { transform: 'none' }], 230, i * 45); (book.querySelector('.card:not(.off)') || go.querySelector('button')).focus({ preventScroll: true });
+    };
     /** Put `ways` over one of the cards. */
     const above = (k) => { const c = cardOf(k).el; ways.style.left = `${c.offsetLeft + c.offsetWidth / 2}px`; ways.style.setProperty('--at', k === 'pro' || k === 'con' ? '-30%' : '-70%'); };
 
@@ -1592,8 +1597,13 @@
     };
     /** The better roll lights up, and the other one goes dull. */
     const judge = (a, b, lot = T.ours, dc = theirs.querySelector('.dc'), one = mine) => { T.ours = lot; const won = dc ? a >= b : a > b; for (const [box, up2] of [[one, won], [theirs, dc ? !won : b > a]]) { box.classList.toggle('won', up2); box.classList.toggle('lost', !up2 && a !== b); } };
-    return Object.assign(T, { hand, steel, cardOf, dieOn, tell, log, read, hush() { said = ''; }, fit: room, deal, act, offer, helps, above, worn, leans, lay, sweep, lent, judge });
+    return Object.assign(T, { hand, steel, cardOf, dieOn, tell, log, read, hush() { said = ''; }, fit: room, deal, open, act, offer, helps, above, worn, leans, lay, sweep, lent, judge });
   }
+  /** What an idea has done, in a word over whoever it's done it to: `pop` is the theatre's, and `i` is whoever had the idea. */
+  const marksOf = (pop) => (g, i) => {
+    const X = W.handful.pops; if (g.dazed) pop('foe', X.off, 'good'); if (g.turn) pop('foe', X.turn, 'good'); if (g.stop) pop('foe', X.stop, 'good');
+    for (const k of ['shield', 'edge', 'keen', 'wall', 'mend']) if (g[k]) { pop(i, X[k], 'good', g.dazed ? 350 : 0); break; }
+  };
   /** What you've got in your hand: { name, die }, or null. */
   const armNow = () => (window.QT_TRIAL ? window.QT_TRIAL.weapon : has('stick') ? { name: 'stick', die: W.items.stick.die } : null);
   /**
@@ -1602,13 +1612,12 @@
    * top says what's going on. Your dice are a hand of six cards, and they drop out of the way while there's something to watch.
    */
   async function handful(id) {
-    const def = W.enemies[id], H = def.hand, X = W.handful, you = heroNow(), key = `limp:${id}`, felt = S.flags[key] || 0, arm = armNow();
-    // What you've brought: a spark, a ward to draw, and a squirrel
-    const G = HAND.game(def, [you.spark && { id: 'spark', stat: you.spark.stat, ...X.extras.spark }, you.ward && !you.warded && { id: 'ward', ...X.extras.ward }, you.pal && { id: 'pal', ...X.extras.pal }].filter(Boolean));
-    const many = !!(def.plural || H.crowd), it = many ? 'they' : 'it', It = many ? 'They' : 'It', SAY = { they: it, They: It, them: many ? 'them' : 'it', s: many ? '' : 's', pal: you.pal }, gram = (q) => (q || '').replace(/\{(\w+)\}/g, (all, k) => (k in SAY ? SAY[k] : all));
-    const s = G.begin({ dice: { ...S.dice, pro: S.giggle && can('sweetblood') ? window.QT_RULES.stepUp(S.dice.pro) : S.dice.pro }, health: S.health, tokens: S.tokens, weapon: arm && arm.die, grace: you.grace, trickster: you.trickster, lantern: you.lantern, warded: you.warded }, felt);
+    const def = W.enemies[id], H = def.hand, X = W.handful, you = heroNow(), key = `limp:${id}`, felt = S.flags[key] || 0, arm = armNow(), M = X.moves;
+    const bag = HAND.brought(X.extras, you), spells = bag.filter((q) => q.spell), G = HAND.game(def, bag);
+    const many = !!(def.plural || H.crowd), it = many ? 'they' : 'it', It = many ? 'They' : 'It', SAY = { they: it, They: It, them: many ? 'them' : 'it', their: many ? 'their' : 'its', Their: many ? 'Their' : 'Its', s: many ? '' : 's', pal: you.pal, stat: STAT[you.cast], more: HAND.AGAIN }, gram = (q) => (q || '').replace(/\{(\w+)\}/g, (all, k) => (k in SAY ? SAY[k] : all));
+    const s = G.begin({ dice: { ...S.dice, pro: S.giggle && can('sweetblood') ? window.QT_RULES.stepUp(S.dice.pro) : S.dice.pro }, health: S.health, tokens: S.tokens, weapon: arm && arm.die, grace: you.grace, trickster: you.trickster, lantern: you.lantern, warded: you.warded, calling: you.calling }, felt);
     const cry = (k) => { if (def.fx && def.fx[k]) SND.fx(def.fx[k]); };
-    const show = theatre(def, arm && arm.name.split(' ').pop(), cry), { A, pop } = show;
+    const show = theatre(def, arm && arm.name.split(' ').pop(), cry), { A, pop } = show, marks = marksOf(pop);
     const seen = { left: s.left, off: s.off, pz: s.pz, ez: s.ez, near: G.near(s) }, walk = () => { seen.pz = s.pz; seen.ez = s.ez; seen.near = G.near(s); }; // what the picture has got to. The rules are always ahead of it, until the blow lands
     const f = add(show.f, { lit: !!(H.crowd && you.lantern), end: G.fight, clicks: 0, ez: s.ez, pz: s.pz, by: +G.near(s), near: () => seen.near, get shown() { return G.fight - Math.max(0, seen.left); }, get dazed() { return seen.off ? 1 : 0; } });
     show.follow(() => [seen.pz, seen.ez, seen.near]);
@@ -1653,7 +1662,7 @@
 
       // ---- the cards: one for each of your dice. They stay where they are, and only what's on them changes
       /** Everything a die can lead, as things stand. */
-      const wayOf = (what) => H.ways.find((q) => q.id === what) || X.extras.spark, leads = (k) => G.options(s).filter((o) => o.stat === k && o.kind !== 'move').map((o) => { const t = o.kind === 'trick' && G.idea(o.id); return { o, t, label: gram(t ? t.label : wayOf(o.id).label) }; });
+      const wayOf = (what) => H.ways.find((q) => q.id === what) || X.extras.spark, choice = (o) => { const t = o.kind === 'trick' && G.idea(o.id); return { o, t, label: gram(t ? t.label : wayOf(o.id).label) }; }, leads = (k) => G.options(s).filter((o) => o.stat === k && o.kind !== 'move' && !o.spell).map(choice).sort((a, b) => (b.o.id === 'ask') - (a.o.id === 'ask')); // the spells are behind a button of their own
       const front = (take, held) => deal((k) => {
         const list = leads(k), w = H.ways.find((q) => q.stat === k), t = def.tricks.find((q) => q.stat === k), tried = t && s.used[`trick:${k}`], why = gram(!w && !t ? X.nothing : !w && tried ? X.tried : X.reach);
         if (list.length) return { armed: list.some((m) => m.o.id === 'hit'), what: list[0].t ? list[0].t.card || list[0].label : list[0].label, once: list.some((m) => m.t) ? 'in' : '', press: take && (() => take(list, 0)), says: list.map((m) => `${m.label}${m.o.id === 'hit' && arm ? `, with your ${arm.name}, d${arm.die}` : m.t ? ', once' : ''}`).join(', or ') };
@@ -1661,26 +1670,34 @@
       }, held);
       /** Nothing to choose, so they're out of the way. */
       const still = T.still = (held) => { T.back = null; el.dataset.hand = 'down'; ways.replaceChildren(); front(null, held); go.replaceChildren(); aim(''); }, up = () => { el.dataset.hand = 'up'; };
+      /** Your spells, and whether each of them would do anything just now. */
+      const known = () => { const o = G.options(s); return spells.map((q) => { const can = o.find((k) => k.id === q.id), used = !can && (s.used[q.id] || 0) >= (q.uses || 1); return { q, can, used, why: gram(used ? X.tried : q.uses ? X.reach : q.effect.mend ? X.full : q.effect.wall ? X.up : X.flowers) }; }); };
+      /** What your calling can do, the first time that it's any use. */
+      const mine2 = () => { const k = you.calling, now2 = G.options(s); if (met.has(k) || !(k === 'druid' ? now2.some((o) => o.id === 'ask') : k === 'tinker' && now2.some((o) => o.again))) return ''; met.add(k); return gram(M[k].tip); };
 
       /** Choose what to do. Gives back [what, bold]. */
       const choose = () => new Promise((res) => {
         const end = (what, bold) => { T.back = null; res([what, bold]); };
         const idle = (from) => {
           const was = T.out; T.lift = ''; T.back = null; ways.replaceChildren(); T.sweep(); aim(''); front(picked); up(); for (const k of Object.keys(was)) flight(was[k], T.dieOn(k));
-          setScene(from ? '' : s.held ? gram(X.stuck) : s.moved ? '' : lessons.shift() || '');
-          const o = G.options(s), breath = o.find((k) => k.kind === 'breath'), step = o.find((k) => k.kind === 'move');
-          go.replaceChildren(...[breath && act(HAND.STATS.some((k) => s.tired[k]) ? 'Catch your breath' : 'Wait', '', () => end('breath')), step && act(G.near(s) ? 'Fall back' : 'Close in', step.stat ? [icon('pro'), ` d${G.size(s, 'pro')} against d${s.dice.pro}`] : G.sore(s) ? ['Tires ', icon('con')] : '', () => end(step.id))].filter(Boolean));
+          setScene(from ? '' : s.held ? gram(X.stuck) : s.moved ? '' : mine2() || lessons.shift() || '');
+          const o = G.options(s), breath = o.find((k) => k.kind === 'breath'), step = o.find((k) => k.kind === 'move'), rogue = you.calling === 'rogue' && G.near(s);
+          go.replaceChildren(...[known().some((k) => !k.used) && act([icon('magic'), X.magic], '', book, 'magic'), breath && act(G.worn(s) ? 'Catch your breath' : 'Wait', breath.free ? M.sorcerer.small : '', () => end('breath')), step && act(rogue ? M.rogue.label : G.near(s) ? 'Fall back' : 'Close in', rogue ? (G.vanish(s) ? gram(M.rogue.small) : '') : step.stat ? [icon('pro'), ` d${G.size(s, 'pro')} against d${s.dice.pro}`] : G.sore(s) ? ['Tires ', icon('con')] : '', () => end(step.id))].filter(Boolean));
           (cards.querySelector(from ? `[data-k="${from}"]:not([disabled])` : '.card:not([disabled], .off)') || go.querySelector('button')).focus({ preventScroll: true });
+        };
+        const book = () => {
+          const shut = () => { SND.fx('back'); idle(); }; SND.fx('pick'); T.back = shut; tell(X.spells); go.replaceChildren(act(X.cards, '', shut));
+          T.open(known().map(({ q, can, used, why }) => ({ id: q.id, name: W.magic.spells[q.id].name, what: q.card, used, off: !can, press: () => { if (can) picked([choice(can)], 0); else { SND.fx('bump'); tell(why); } } })));
         };
         const picked = (list, i) => {
           const { o, t, label } = list[i], put = () => { SND.fx('back'); idle(o.stat); };
           SND.fx('pick'); T.back = put;
           const news = met.has(`arm:${o.id}`) ? '' : o.id === 'spark' ? X.extras.spark.gain : arm && X.arm[o.id] ? gram(X.arm[o.id].replace('{arm}', arm.name).replace('{die}', `d${arm.die}`)) : ''; met.add(`arm:${o.id}`); // said the first time that it helps, and the first time that it can't
           const again = () => {
-            deal((k) => (k === o.stat ? { armed: o.id === 'hit', what: t ? t.card || label : label, as: 'lead', held: true, press: put } : helps(k, again))); up();
+            deal((k) => (k === o.stat ? { armed: o.id === 'hit', what: t && !o.spell ? t.card || label : label, as: 'lead', held: true, press: put } : helps(k, again))); up();
             ways.replaceChildren(...list.filter((m) => m !== list[i]).map((m) => h('button', { type: 'button', onclick: () => picked(list, list.indexOf(m)) }, h('span', { class: 'or', text: 'or ' }), m.t ? once(false) : '', m.label))); // the same die can do something else
             T.above(o.stat);
-            if (t) tell(gram(t.gain), [`DC ${t.dc}.`, t.effect.clicks ? '' : gram(X.nudge).replace('{n}', HAND.NUDGE), X.once].filter(Boolean).join(' ')); else setScene(news);
+            if (t) tell(gram(t.gain), [`DC ${o.dc}.`, t.effect.clicks || t.effect.mend || t.effect.stop ? '' : gram(X.nudge).replace('{n}', HAND.NUDGE), t.keep ? gram(t.keep) : o.again ? '' : X.once].filter(Boolean).join(' ')); else setScene(news);
             lay(mine, [lotOf(worn(G.pool(s, o, T.lift)), 'yours')], leans(G.lean(s, o))); lent([o.stat, T.lift]); aim(t ? '' : HAND.ANSWER[o.stat]);
             offer(act('Roll', '', () => end(o.id, false), 'roll'), !t && act('Hubrisy', X.bet, () => end(o.id, true), 'bet'));
           };
@@ -1707,15 +1724,20 @@
       const flop = () => { A.token(); SND.fx('token', 0.6); };
       /** It has a go at you, and you choose what to put in the way, if there's anything to choose. */
       const defend = async (at, say, kind, name, what) => {
-        el.dataset.turn = 'foe'; T.lift = ''; T.out = {}; intent.hidden = true; tell(say, met.has('guard') ? '' : X.guard); lay(theirs, [lotOf(at.dice, 'foe')]);
-        const put = () => lay(mine, [lotOf(worn(G.guard(s, at, T.lift)), 'yours')], s.shield ? 'Advantage' : '');
-        if (HAND.STATS.some((k) => k !== at.answer && !s.tired[k])) {
-          met.add('guard'); await new Promise((res) => { const again = () => { deal((k) => (k === at.answer ? { what: X.block, as: 'lead' } : helps(k, again))); up(); put(); lent([at.answer, T.lift]); offer(act('Brace yourself', '', () => res(), 'roll')); }; again(); });
+        // A wizard who's seen it before can answer with Intelligence instead, which is `apart`, and a bruiser can `stand` there
+        const can = G.canStand(s), first = at.apart && !met.has('wizard') ? 'wizard' : can && !met.has('bruiser') ? 'bruiser' : met.has('guard') ? '' : 'guard'; let how = ''; const lead = () => (how === 'apart' ? 'int' : at.answer);
+        el.dataset.turn = 'foe'; T.lift = ''; T.out = {}; intent.hidden = true; tell(say, first && gram(M[first] ? M[first].tip : X.guard)); lay(theirs, [lotOf(at.dice, 'foe')]);
+        const put = () => lay(mine, [lotOf(worn(G.guard(s, { ...at, answer: lead() }, T.lift)), 'yours')], s.shield ? 'Advantage' : '');
+        if (at.apart || can || HAND.STATS.some((k) => k !== at.answer && !s.tired[k])) {
+          met.add('guard'); met.add(first); await new Promise((res) => {
+            const swap = () => { how = how ? '' : 'apart'; T.lift = ''; T.sweep(); SND.fx(how ? 'pick' : 'back'); again(); };
+            const again = () => { deal((k) => (k === lead() ? { what: how ? M.wizard.label : X.block, as: 'lead', ...(how ? { press: swap, held: true } : {}) } : at.apart && !how && k === 'int' ? { what: M.wizard.label, press: swap } : helps(k, again))); up(); put(); lent([lead(), T.lift]); offer(act('Brace yourself', '', () => res(), 'roll'), can && act(M.bruiser.label, gram(M.bruiser.small), () => { how = 'stand'; T.lift = ''; res(); }, 'bet')); }; again();
+          });
         } else { put(); await wait(500); }
-        const r = G.defend(s, at, T.lift); T.lift = ''; await cast(r);
-        const got = await spend(r, r.margin < 5 ? `${It}'d miss you.` : `${It}'d hurt you less.`), { n, news } = G.settle(s, r, got); T.sweep();
-        pop('foe', `${name}!`, 'call');
-        await A.strike(kind, { n, what, land() { SND.fx(n ? 'hurt' : 'thunk'); if (!n) SND.fx('clink'); pop('hero', n ? X.pops.hurt.replace('{n}', n) : X.pops.block, n ? `bad n${n}` : 'safe'); draw(); const how = habits(news); log(n ? `${window.QT_RULES.band(n)} ${s.hero.health >= 4 ? 'You\'re Incapacitated.' : `You're down to ${HEALTH[s.hero.health]}.`}` : 'Nothing gets through.', `${r.a.total} against your ${r.b.total + got}.`, how); } });
+        const r = G.defend(s, at, T.lift, how); T.lift = ''; await cast(r);
+        const got = await spend(r, r.margin < 5 || r.stand ? `${It}'d miss you.` : `${It}'d hurt you less.`), { n, back, news } = G.settle(s, r, got); T.sweep();
+        pop('foe', `${name}!`, 'call'); if (r.stand) A.stand();
+        await A.strike(kind, { n, what, land() { SND.fx(n ? 'hurt' : 'thunk'); if (!n) SND.fx('clink'); pop('hero', n ? X.pops.hurt.replace('{n}', n) : X.pops.block, n ? `bad n${n}` : 'safe'); draw(); const how2 = habits(news), down = n ? `${window.QT_RULES.band(n)} ${s.hero.health >= 4 ? 'You\'re Incapacitated.' : `You're down to ${HEALTH[s.hero.health]}.`}` : ''; log(back && r.stand ? gram(M.bruiser.done[n ? 1 : 0]) : back ? M.wizard.done : down || 'Nothing gets through.', `${r.a.total} against your ${r.b.total + got}. ${back ? down : ''}`, how2); if (back) { A.foeHit(back, false); SND.fx('hit'); pop('foe', `-${back}`, 'n1', 260); } } });
         A.think('idle'); if (s.hero.health >= 4) A.fall();
       };
 
@@ -1728,17 +1750,17 @@
           const [what, brave] = await choose(), was = s.tired, r = G.act(s, what, T.lift, brave); T.lift = '';
           if (r.k === 'move') {
             still(); if (r.a) { await cast({ ...r, k: 'way' }); T.sweep(); if (!r.clear) { log(gram(X.caught)); await read(); await defend(G.lunge(s), H.plans[0].does, H.plans[0].show || H.plans[0].id, H.plans[0].name); if (G.over(s)) break; } }
-            SND.fx('step-soft'); walk(); draw(); await show.arrive(); continue;
+            if (r.lost) { A.vanish(); SND.fx('puff'); } SND.fx('step-soft'); walk(); draw(); await show.arrive(); if (r.lost) { foresee(); log(gram(M.rogue.done)); await read(); } continue;
           }
-          if (r.k === 'breath') { still(); intent.hidden = true; SND.fx('flaps', 0.7); await A.breath({ land() { log(HAND.STATS.some((k) => was[k]) ? X.breath : gram(X.wait)); } }); break; }
+          if (r.k === 'breath') { still(); intent.hidden = true; SND.fx('flaps', 0.7); await A.breath({ land() { draw(); log(r.free ? M.sorcerer.done : HAND.STATS.some((k) => was[k]) ? X.breath : gram(X.wait)); } }); if (r.free) { await read(); continue; } break; }
           const t = r.k === 'trick' && G.idea(r.id), w = !t && wayOf(what);
           if (r.bold) { A.bold = true; SND.fx('swell', 0.7); tell(gram(X.bold)); }
           await cast(r);
-          const got = await spend(r, t ? 'It\'d work.' : r.margin < 1 ? 'You\'d get through.' : 'You\'d do one more.'), { n, ok, back: fell, news } = G.settle(s, r, got), sum = `${r.a.total + got} against ${t ? `DC ${t.dc}` : r.b.total}.${ok ? '' : ' You take a Determination Token.'}`;
+          const got = await spend(r, t ? 'It\'d work.' : r.margin < 1 ? 'You\'d get through.' : 'You\'d do one more.'), { n, ok, back: fell, news } = G.settle(s, r, got), sum = `${r.a.total + got} against ${t ? `DC ${r.dc}` : r.b.total}.${ok ? '' : ' You take a Determination Token.'}`;
           const line = t ? gram(ok ? t.pass : t.fail) : fell ? X.wrong : ok ? (n ? `${r.bold ? `${X.came} ` : ''}${n >= HAND.CAP ? w.great : w.good}` : X.even) : w.miss;
           const land = () => {
-            if (n) { SND.fx('hit'); if (n >= HAND.CAP) SND.fx('thud'); pop('foe', `-${n}`, `n${Math.min(9, n)}${r.bold ? ' bold' : ''}`); } else if (t && ok) SND.fx('pass'); else SND.fx(fell ? 'fail' : 'bump');
-            if (t) { const g = ok ? t.effect : {}; if (!ok) pop('hero', X.pops.fail, 'miss'); if (g.dazed) pop('foe', X.pops.off, 'good'); if (g.shield || g.edge) pop('hero', X.pops[g.shield ? 'shield' : 'edge'], 'good', g.dazed ? 350 : 0); } else if (!n) pop('foe', X.pops[ok ? 'tie' : 'miss'], 'miss');
+            const g = t && ok ? t.effect : {}; if (n && !g.stop) { SND.fx('hit'); if (n >= HAND.CAP) SND.fx('thud'); pop('foe', `-${n}`, `n${Math.min(9, n)}${r.bold ? ' bold' : ''}`); } else if (t && ok) SND.fx('pass'); else SND.fx(fell ? 'fail' : 'bump');
+            if (t) { if (!ok) pop('hero', X.pops.fail, 'miss'); marks(g, 'hero'); } else if (!n) pop('foe', X.pops[ok ? 'tie' : 'miss'], 'miss');
             draw(); log(line, sum, habits(news)); if (!ok) flop();
           };
           T.sweep(); await A[t ? t.show || 'idea' : w.show || { hit: 'swing', throw: 'lob' }[w.id] || 'idea']({ n: ok ? n : -1, ok, big: n >= HAND.CAP, stat: r.stat, land, what: def.throw.what, eaten: def.throw.eaten });
@@ -1747,9 +1769,11 @@
         }
         if (G.over(s)) break;
         await read(); // its turn
-        const p = G.plan(s), far = !G.near(s), at = G.turn(s), rush = p.run && far && at.k === 'at'; el.dataset.turn = 'foe'; still();
+        const p = G.plan(s), far = !G.near(s), at = G.turn(s), rush = p.run && far && (at.k === 'at' || at.k === 'wall'), soft = s.soft === p.id; el.dataset.turn = 'foe'; still(); // `soft` is that it's been turned into flowers
         if (rush) show.hold(walk); else walk();
-        if (at.k === 'at') { draw(); if (!rush) await show.arrive(); const shove = p.run && !far; await defend(at, shove ? p.short : p.gang && p.alone && !G.others(s) ? p.alone : p.does, shove ? 'peck' : p.show || p.id, p.name, p.what); await read(); } else {
+        if (at.k === 'at') { draw(); if (!rush) await show.arrive(); const shove = p.run && !far; await defend(at, shove ? p.short : p.gang && p.alone && !G.others(s) ? p.alone : p.does, soft ? 'spit' : shove ? 'peck' : p.show || p.id, p.name, soft ? 'flowers' : p.what); await read(); } else if (at.k === 'wall') {
+          draw(); intent.hidden = true; if (!rush) await show.arrive(); pop('foe', `${p.name}!`, 'call'); await A.strike(soft ? 'spit' : p.show || p.id, { n: 0, wall: 'hero', what: soft ? 'flowers' : p.what, land() { SND.fx('thud'); SND.fx('knock'); draw(); log(gram(X.wall)); } }); await read();
+        } else {
           intent.hidden = true; const line = at.k === 'comes' ? def.moves : at.k === 'wide' ? p.wide : at.k === 'off' ? def.dazedLines[(s.turn + 1) % def.dazedLines.length] : p.does || def.trip.lines[s.turn % def.trip.lines.length];
           if (at.k === 'wide') { pop('foe', `${p.name}!`, 'call'); await A.strike(p.show || p.id, { n: -1, land() { pop('hero', X.pops.wide, 'safe'); log(line); } }); await read(0.25); } else { if (at.k === 'comes') cry('turn'); draw(); log(line); await (at.k === 'comes' ? show.arrive() : A.dither(at.k)); await read(at.k === 'comes' ? 0.12 : 0.25); }
           draw();
@@ -1906,11 +1930,11 @@
    * what the picture has got to.
    */
   async function abreast(own, X, K, arm, men) {
-    const { b } = own, me = b.me(), seed = b.claim()[2], moved = () => b.claim()[2] !== seed, X0 = W.handful, P = X0.party, says = X.says, first = K.begin(b.claim()[2], b.claim()[5]), had = S.tokens - first.men[me].hero.tokens, armOf = arm ? arm.name.split(' ').pop() : '';
-    const snap = (st) => ({ left: st.foe.left, off: st.foe.off, dice: { ...st.foe.dice[K.now(st)] }, health: st.men.map((m) => m.hero.health), tokens: st.men.map((m) => m.hero.tokens), near: st.men.map((m) => m.near), gone: st.men.map((m) => m.gone) });
-    let form = K.now(first), seen = snap(first), going = false, tiring = {}, won = false; // `going` is that you've said you'll move, and you're there already, and `tiring` is what that will cost you
+    const { b } = own, me = b.me(), seed = b.claim()[2], moved = () => b.claim()[2] !== seed, X0 = W.handful, P = X0.party, M = X0.moves, says = X.says, first = K.begin(b.claim()[2], b.claim()[5]), had = S.tokens - first.men[me].hero.tokens, armOf = arm ? arm.name.split(' ').pop() : '';
+    const snap = (st) => ({ left: st.foe.left, off: st.foe.off, dice: { ...st.foe.dice[K.now(st)] }, health: st.men.map((m) => m.hero.health), tokens: st.men.map((m) => m.hero.tokens), near: st.men.map((m) => m.near), gone: st.men.map((m) => m.gone), walls: st.men.map((m) => !!m.wall), keen: st.men.map((m) => m.keen) });
+    let form = K.now(first), seen = snap(first), going = false, tiring = {}, fresh = false, won = false; // `going` is that you've said you'll move, and you're there already, and `tiring` is what that will cost you. `fresh` is a sorcerer who's got their breath back, and still has their turn
     const foe = () => K.foes[form], scene = () => ({ ...foe(), name: X.name, zones: ['', ''], zone: 1, start: 0, open: true, ...(X.side ? {} : { scene: { ...X.scene, sprite: form, bits: foe().scene.bits } }) });
-    const plural = !!(foe().plural || foe().hand.crowd), SAY = { they: plural ? 'they' : 'it', They: plural ? 'They' : 'It', them: plural ? 'them' : 'it', s: plural ? '' : 's', dont: plural ? 'don\'t' : 'doesn\'t', pal: heroNow().pal };
+    const plural = !!(foe().plural || foe().hand.crowd), SAY = { they: plural ? 'they' : 'it', They: plural ? 'They' : 'It', them: plural ? 'them' : 'it', s: plural ? '' : 's', dont: plural ? 'don\'t' : 'doesn\'t', their: plural ? 'their' : 'its', Their: plural ? 'Their' : 'Its', pal: heroNow().pal, stat: STAT[first.men[me].cast], more: HAND.AGAIN };
     const gram = (q, more = {}) => (q || '').replace(/\{(\w+)\}/g, (all, k) => (k in more ? more[k] : k in SAY ? SAY[k] : all));
     const them = (j) => (j === me ? 'you' : men[j].n), all = (list) => (list.length > 2 && list.length === seen.health.filter((n, i) => n < 4 && !seen.gone[i]).length && list.includes(me) ? 'all of you' : listed([...list].sort((p, q) => (q === me) - (p === me)).map(them))), two = (pair, i, more) => gram(pair[i === me ? 0 : 1], { n: men[i].n, ...more }), some = (n) => `${n} token${n === 1 ? '' : 's'}`;
     const cry = (k) => { const fx = foe().fx; if (fx && fx[k]) SND.fx(fx[k]); };
@@ -1931,7 +1955,7 @@
     bat = { f }; mode = 'battle'; refreshHud(); announce(); soundScene(); cry('start');
 
     const out = await openPanel('duel many', async (el, done, onClose) => {
-      let held = b.state(); const now = () => (moved() ? held : (held = b.state())), my = () => now().men[me], T = cardTable(el, show, arm, { size: (k) => (my().tired[k] || tiring[k] ? HAND.TIRED : my().hero.dice[k]), full: (k) => my().hero.dice[k], tired: (k) => !!(my().tired[k] || tiring[k]) });
+      let held = b.state(); const now = () => (moved() ? held : (held = b.state())), my = () => now().men[me], spent = () => ({ ...(!fresh ? my().tired : my().wall ? { [my().wall]: true } : {}), ...tiring }), T = cardTable(el, show, arm, { size: (k) => (spent()[k] ? HAND.TIRED : my().hero.dice[k]), full: (k) => my().hero.dice[k], tired: (k) => !!spent()[k] });
       const { ways, cards, go, caption, tell, log, read, deal, act, offer, helps, lay, lent, leans, mine, theirs } = T, boxes = men.map((m, i) => (i === me ? mine : h('div', { class: 'over mine' })));
       const bar = (n, cls) => h('span', { class: `life ${cls}`, role: 'img' }, Array.from({ length: n }, () => h('i')));
       const plates = men.map((m, i) => { const life = bar(4, 'mine'), pips = i === me ? h('span', { class: 'pips2' }) : ''; return { life, pips, el: h('div', { class: `plate mine${i === me ? ' self' : ''}` }, h('b', { text: i === me ? 'You' : m.n }), h('span', { class: 'row' }, life, pips)) }; });
@@ -1945,6 +1969,9 @@
       onClose(() => { if (T.back) T.back(); else if (quit) quit(); });
       /** Whose turn it is to be watched. action.js moves whoever that is, and it needs a moment to find out where they are. */
       const turnTo = async (i) => { if (f.who === i && A.at && A.at.men) return; f.who = i; A.arm = i === me ? armOf : first.men[i].hero.weapon ? 'stick' : ''; A.edge = false; await wait(40); };
+      const stood = new Map(); // whose wardrobe is in front of whom
+      /** The wardrobes go to whoever they turn out to be for. `walls` is { whoever it's for: whose it is }. */
+      const settle = (walls) => { for (const [j, i] of Object.entries(walls)) { const to = Number(j), at = stood.get(i); if (at === to) continue; A.walls.delete(at); stood.set(i, to); } for (const to of stood.values()) if (!A.walls.has(to)) { A.walls.set(to, performance.now() - 200); SND.fx('bump', 0.5); } };
       const sweep = () => { T.sweep(); for (const q of boxes) q.replaceChildren(); };
       const mark = (list) => plates.forEach((p, i) => p.el.classList.toggle('sought', list.includes(i)));
       /** The picture catches up with what's happened. */
@@ -1954,6 +1981,7 @@
           const n = seen.health[i]; [...p.life.children].forEach((q, k) => q.classList.toggle('gone', k >= 4 - n)); p.life.setAttribute('aria-label', HEALTH[n]); p.el.hidden = boxes[i].hidden = seen.gone[i]; p.el.classList.toggle('out', n >= 4);
           folk[i].gone = seen.gone[i]; if (n >= 4 && !folk[i].down) folk[i].down = performance.now(); else if (n < 4) folk[i].down = 0; if (n > was.health[i]) jolt(p.el, 'knocked');
         });
+        A.mark = seen.keen[me]; for (const i of [...stood.keys()]) if (!seen.walls[i]) { A.walls.delete(stood.get(i)); stood.delete(i); } // somebody who goes down lets go of it
         const { pips } = plates[me], n = S.tokens; pips.replaceChildren(...(n ? [icon('token'), String(n)] : [])); pips.title = `${n} Determination Token${n === 1 ? '' : 's'}`; if (seen.tokens[me] > was.tokens[me]) jolt(pips, 'gained');
         [...left.children].forEach((q, i) => q.classList.toggle('gone', i >= seen.left)); left.setAttribute('aria-label', `${foe().short}: ${Math.max(0, seen.left)} left of ${full}`);
         const soft = seen.off || lost; for (const g of guards) { const n2 = soft ? HAND.TIRED : seen.dice[g.dataset.k]; g.replaceChildren(icon(g.dataset.k), String(n2)); g.classList.toggle('weak', n2 < foe().dice[g.dataset.k]); }
@@ -1962,13 +1990,16 @@
 
       // ---- what it's going to do, and to whom
       const ownWords = (p) => (X.side && X.forms[form].plans[p.id]) || {}, telling = (st) => { const p = K.plan(st); return st.foe.off ? foe().dazedLines[st.round % foe().dazedLines.length] : ownWords(p).tell || p.tell; };
+      /** You're a rogue, and you've said you'll go, and it'll lose sight of you. */
+      const lose = (st) => going && seen.near[me] && K.rules(st, me).vanish(K.view(st, me));
       const sense = (st) => {
-        const p = K.plan(st), { off, aim } = st.foe, crowd = K.hand(st).crowd, how = crowd && p.reach ? 'all' : p.here || crowd ? 'here' : p.gang ? 'gang' : p.run ? 'run' : p.reach ? 'reach' : 'near';
+        const p = K.plan(st), { off } = st.foe, aim = lose(st) ? sought(st) : st.foe.aim, crowd = K.hand(st).crowd, how = crowd && p.reach ? 'all' : p.here || crowd ? 'here' : p.gang ? 'gang' : p.run ? 'run' : p.reach ? 'reach' : 'near';
         if (off) return gram(`{They} won't attack anybody ${off > 1 ? `for ${off} turns` : 'this turn'}, and {they} only resist{s} with a d4.`);
+        if (!off && lose(st) && !aim.length) return `${gram(M.rogue.small)}.`;
         const line = X.side && !p.lost ? P.how[how][(how === 'here' ? near(me) : how === 'near' ? aim.includes(me) && near(me) : aim.includes(me)) ? 0 : 1] : p.how; return gram(line, { who: all(aim) });
       };
       /** Who it's going for, if nobody moves but you. */
-      const sought = (st) => { const p = K.plan(st), up2 = men.map((m, i) => i).filter((i) => ARENA.up(st.men[i])), crowd = K.hand(st).crowd; return st.foe.off || p.lost || p.idle ? [] : crowd && p.reach ? up2 : p.here || crowd ? up2.filter(near) : st.foe.aim.filter((i) => i !== me || p.reach || p.run || p.wild || p.two || near(me) || !up2.some(near)); };
+      const sought = (st) => { const p = K.plan(st), up2 = men.map((m, i) => i).filter((i) => ARENA.up(st.men[i])), crowd = K.hand(st).crowd; return st.foe.off || p.lost || p.idle ? [] : crowd && p.reach ? up2 : p.here || crowd ? up2.filter(near) : st.foe.aim.filter((i) => i !== me || !lose(st)).filter((i) => i !== me || p.reach || p.run || p.wild || p.two || near(me) || !up2.some(near)); };
       const foresee = (st) => {
         const p = K.plan(st), aim = sought(st), odds = K.threat(st, !p.run || aim.some((i) => !near(i))), name = st.foe.off ? 'Not looking' : p.name; A.think(st.foe.off ? 'off' : p.show || p.id); el.dataset.turn = 'you'; mark(aim);
         intent.replaceChildren(h('b', { text: name }), ...(odds.length ? [icon(p.stat), ...odds.map((k) => dieFace(k.die, 'foe').el)] : [])); intent.setAttribute('aria-label', `${name}${odds.length ? `, with ${STAT[p.stat]}, ${odds.map((k) => `d${k.die}`).join(' + ')}` : ''}. ${sense(st)}`); intent.hidden = false; show.place();
@@ -1978,10 +2009,11 @@
 
       // ---- your cards
       const wayOf = (id) => foe().hand.ways.find((w) => w.id === id) || X0.extras.spark, G = () => K.rules(now(), me);
-      /** Work something out as if you'd already moved, if you've said that you will. */
-      const as = (fn) => { const st = now(), m = st.men[me], was = [m.near, m.tired]; if (going) { m.near = !m.near; m.tired = { ...m.tired, ...tiring }; } try { return fn(st, K.view(st, me)); } finally { [m.near, m.tired] = was; } };
+      /** Work something out as if you'd already moved, if you've said that you will, and got your breath back. */
+      const as = (fn) => { const st = now(), m = st.men[me], was = [m.near, m.tired], tired = spent(); if (going) m.near = !m.near; m.tired = tired; try { return fn(st, K.view(st, me)); } finally { [m.near, m.tired] = was; } };
       const options = () => as((st, v) => K.options(st, me, v));
-      const leads = (k) => options().filter((o) => o.stat === k && o.kind !== 'move').map((o) => { const t = o.kind === 'trick' && G().idea(o.id), low = o.kind === 'help' ? now().men[o.j].hero.health : 0; return { o, t, first: low >= 4 ? 2 : t ? 1 : 0, label: o.kind === 'help' ? gram(low >= 4 ? P.up : P.bandage, { o: men[o.j].n }) : gram(t ? t.label : wayOf(o.id).label) }; }).sort((p, q) => q.first - p.first);
+      const entry = (o) => { const t = o.kind === 'trick' && G().idea(o.id), low = o.kind === 'help' ? now().men[o.j].hero.health : 0; return { o, t, first: o.id === 'ask' ? 3 : low >= 4 ? 2 : t ? 1 : 0, label: o.kind === 'help' ? gram(low >= 4 ? P.up : P.bandage, { o: men[o.j].n }) : gram(t ? t.label : wayOf(o.id).label) }; };
+      const leads = (k) => options().filter((o) => o.stat === k && o.kind !== 'move' && !o.spell).map(entry).sort((p, q) => q.first - p.first); // the spells are behind a button of their own
       const front = (take, held) => deal((k) => {
         const list = ARENA.up(my()) ? leads(k) : [], w = foe().hand.ways.find((q) => q.stat === k), t = foe().tricks.find((q) => q.stat === k), tried = t && K.view(now(), me).used[`trick:${k}`], why = gram(!w && !t ? X0.nothing : !w && tried ? X0.tried : X0.reach);
         if (list.length) return { armed: list.some((m) => m.o.id === 'hit'), what: list[0].t ? list[0].t.card || list[0].label : list[0].label, once: list.some((m) => m.t) ? 'in' : '', press: take && (() => take(list, 0)), says: list.map((m) => `${m.label}${m.o.id === 'hit' && arm ? `, with your ${arm.name}, d${arm.die}` : m.t ? ', once' : ''}`).join(', or ') };
@@ -1989,14 +2021,20 @@
       }, held);
       T.still = (held) => { T.back = null; el.dataset.hand = 'down'; ways.replaceChildren(); front(null, held); go.replaceChildren(); T.aim(''); }; const still = T.still, up = () => { el.dataset.hand = 'up'; };
       const dull = (list, i) => list.map((k) => ({ ...k, tired: !!k.stat && !k.lent && k.die !== first.men[i].hero.dice[k.stat] }));
+      /** Your spells, and whether each of them would do anything just now. */
+      const known = () => { const o = options(), used2 = my().used; return HAND.brought(X0.extras, { ...my(), ward: false, pal: '' }).filter((q) => q.spell).map((q) => { const can = o.find((k) => k.id === q.id), used = !can && (used2[q.id] || 0) >= (q.uses || 1); return { q, can, used, why: gram(used ? X0.tried : q.uses ? X0.reach : q.effect.mend ? P.full : q.effect.wall ? X0.up : X0.flowers) }; }); };
+      /** What your calling can do, the first time that it's any use. */
+      const mine2 = () => { const k = my().hero.calling, now2 = options(); if (met.has(k) || !(k === 'druid' ? now2.some((o) => o.id === 'ask') : k === 'tinker' && now2.some((o) => o.again))) return ''; met.add(k); return gram(M[k].tip); };
+      /** Whoever's worst off, which is who a spell to mend somebody is for. */
+      const worst = (st) => st.men.reduce((w, m, i) => (!m.gone && m.hero.health > st.men[w].hero.health ? i : w), me);
       /** What an idea does, for all of you. */
-      const gains = (t, st) => { const g = t.effect; return t.id === 'ward' ? gram(t.gain) : [g.clicks ? P.gains.clicks : '', g.dazed && !st.foe.wary ? P.gains.dazed[g.dazed] : '', g.edge ? P.gains.edge : '', g.shield ? P.gains.shield : '', g.footing ? P.gains.footing : '', g.dazed && st.foe.wary ? P.wary : ''].map((q) => gram(q)).filter(Boolean).join(' '); };
+      const gains = (t, st) => { const g = t.effect, to = worst(st); return g.wall ? gram(P.gains.wall) : g.mend && to !== me ? gram(P.gains[st.men[to].hero.health >= 4 ? 'raise' : 'mend'], { o: men[to].n }) : t.id !== 'pal' && !t.id.startsWith('trick:') ? gram(t.gain) : [g.clicks ? P.gains.clicks : '', g.dazed && !st.foe.wary ? P.gains.dazed[g.dazed] : '', g.edge ? P.gains.edge : '', g.shield ? P.gains.shield : '', g.footing ? P.gains.footing : '', g.dazed && st.foe.wary ? P.wary : ''].map((q) => gram(q)).filter(Boolean).join(' '); };
 
       /** What somebody else is going to do, over their head, as soon as they've said. */
-      const HAS = { pro: ['pro'], int: ['int'], cha: ['cha'], ward: ['int'], pal: ['cha'], shout: ['cha'] };
+      const HAS = { pro: ['pro'], int: ['int'], cha: ['cha'], pal: ['cha'], shout: ['cha'], ask: ['cha'] }, SPELLS = ['ward', 'fetch', 'notice', 'mend', 'turn'];
       const ready = (picks) => picks.forEach((a, i) => {
         if (i === me || seen.gone[i]) return; const st = now(); let bits = [];
-        if (a !== ARENA.WAIT && a !== ARENA.GONE && ARENA.up(st.men[i])) { const { what, extra } = ARENA.uncode(a), k = HAS[what] || (what.startsWith('trick:') ? [what.slice(6)] : what.startsWith('help') ? ['wis'] : what === 'spark' ? [st.men[i].spark.stat] : []); bits = k.length ? [...k, extra].filter(Boolean).map((q) => icon(q)) : [h('span', { text: 'Resting' })]; }
+        if (a !== ARENA.WAIT && a !== ARENA.GONE && ARENA.up(st.men[i])) { const { what, extra } = ARENA.uncode(a), k = HAS[what] || (SPELLS.includes(what) ? [st.men[i].spells.includes(what) ? st.men[i].cast : 'int'] : what.startsWith('trick:') ? [what.slice(6)] : what.startsWith('help') ? ['wis'] : what === 'spark' ? [st.men[i].spark.stat] : []); bits = k.length ? [...k, extra].filter(Boolean).map((q) => icon(q)) : [h('span', { text: 'Resting' })]; }
         boxes[i].className = 'over mine'; boxes[i].replaceChildren(...(bits.length ? [h('span', { class: 'did' }, bits)] : [])); show.place();
       });
       /**
@@ -2021,23 +2059,29 @@
       /** The first half of a round: what you'll do. */
       const choose = () => together((send) => {
         const st = now(), step = K.options(st, me).find((o) => o.kind === 'move'), v = K.view(st, me), rules = G(); f.who = me; A.arm = armOf; A.edge = my().edge;
-        const end = (what, bold) => { send(ARENA.code({ what, extra: T.lift, bold, move: going })); };
+        const end = (what, bold) => { send(ARENA.code({ what, extra: T.lift, bold, move: going, fresh: fresh && what !== 'breath' })); };
         const walk = () => { going = !going; tiring = going ? { ...(rules.sore(v) ? { con: true } : {}), ...(step.stat ? { pro: true } : {}) } : {}; SND.fx('step-soft'); foresee(st); idle(); };
+        const breathe = () => { fresh = true; T.back = null; SND.fx('flaps', 0.7); A.breath({ land() {} }); idle(); tell(M.sorcerer.done); };
         const idle = (from) => {
           const was = T.out; T.lift = ''; T.back = null; ways.replaceChildren(); T.sweep(); T.aim(''); front(picked); up(); for (const k of Object.keys(was)) flight(was[k], T.dieOn(k));
-          setScene(st, from ? '' : st.men[me].held ? gram(X0.stuck) : going ? sense(st) : lessons.shift() || '');
-          go.replaceChildren(...[act(HAND.STATS.some((k) => my().tired[k]) ? 'Catch your breath' : 'Wait', '', () => end('breath')), step && act(going ? 'Stay here' : step.id === 'back' ? 'Fall back' : 'Close in', going ? '' : step.stat ? [icon('pro'), ` d${rules.size(v, 'pro')} against d${v.dice.pro}`] : rules.sore(v) ? ['Tires ', icon('con')] : '', walk)].filter(Boolean));
+          setScene(st, from ? '' : st.men[me].held ? gram(X0.stuck) : going ? sense(st) : mine2() || lessons.shift() || '');
+          const deep = !fresh && rules.second(v), rogue = step && rules.is(v, 'rogue') && near(me) !== going;
+          go.replaceChildren(...[known().some((k) => !k.used) && act([icon('magic'), X0.magic], '', book, 'magic'), act(HAND.STATS.some((k) => k !== my().wall && spent()[k] && !tiring[k]) ? 'Catch your breath' : 'Wait', deep ? M.sorcerer.small : '', deep ? breathe : () => end('breath')), step && act(going ? 'Stay here' : rogue ? M.rogue.label : step.id === 'back' ? 'Fall back' : 'Close in', going ? '' : rogue ? (rules.vanish(v) ? gram(M.rogue.small) : '') : step.stat ? [icon('pro'), ` d${rules.size(v, 'pro')} against d${v.dice.pro}`] : rules.sore(v) ? ['Tires ', icon('con')] : '', walk)].filter(Boolean));
           (cards.querySelector(from ? `[data-k="${from}"]:not([disabled])` : '.card:not([disabled], .off)') || go.querySelector('button')).focus({ preventScroll: true });
+        };
+        const book = () => {
+          const shut = () => { SND.fx('back'); idle(); }; SND.fx('pick'); T.back = shut; tell(X0.spells); go.replaceChildren(act(X0.cards, '', shut));
+          T.open(known().map(({ q, can, used, why }) => ({ id: q.id, name: W.magic.spells[q.id].name, what: q.id === 'mend' ? P.mends : q.card, used, off: !can, press: () => { if (can) picked([entry(can)], 0); else { SND.fx('bump'); tell(why); } } })));
         };
         const picked = (list, i) => {
           const { o, t, label } = list[i], put = () => { SND.fx('back'); idle(o.stat); };
           SND.fx('pick'); T.back = put;
           const news = met.has(`arm:${o.id}`) ? '' : o.id === 'spark' ? X0.extras.spark.gain : arm && X0.arm[o.id] ? gram(X0.arm[o.id].replace('{arm}', arm.name).replace('{die}', `d${arm.die}`)) : ''; met.add(`arm:${o.id}`);
           const again = () => {
-            deal((k) => (k === o.stat ? { armed: o.id === 'hit', what: t ? t.card || label : label, as: 'lead', held: true, press: put } : helps(k, again))); up();
+            deal((k) => (k === o.stat ? { armed: o.id === 'hit', what: t && !o.spell ? t.card || label : label, as: 'lead', held: true, press: put } : helps(k, again))); up();
             ways.replaceChildren(...list.filter((m) => m !== list[i]).map((m) => h('button', { type: 'button', onclick: () => picked(list, list.indexOf(m)) }, h('span', { class: 'or', text: 'or ' }), m.t ? once(false) : '', m.label)));
             T.above(o.stat);
-            if (t) tell(gains(t, st), [`DC ${t.dc}.`, t.effect.clicks ? '' : gram(X0.nudge).replace('{n}', HAND.NUDGE), X0.once].filter(Boolean).join(' ')); else if (o.kind === 'help') tell(gram(st.men[o.j].hero.health >= 4 ? P.upGain : P.bandageGain, { o: men[o.j].n }), `DC ${o.dc}.`); else setScene(st, news);
+            if (t) tell(gains(t, st), [`DC ${o.dc}.`, t.effect.clicks || t.effect.mend || t.effect.stop ? '' : gram(X0.nudge).replace('{n}', HAND.NUDGE), t.keep ? gram(t.keep) : o.again ? '' : X0.once].filter(Boolean).join(' ')); else if (o.kind === 'help') tell(gram(st.men[o.j].hero.health >= 4 ? P.upGain : P.bandageGain, { o: men[o.j].n }), `DC ${o.dc}.`); else setScene(st, news);
             lay(mine, [lotOf(dull(as((s, w) => K.pool(s, me, o, T.lift, w)), me), 'yours')], leans(as((s, w) => K.lean(s, me, o, w)))); lent([o.stat, T.lift]); T.aim(o.kind === 'way' ? HAND.ANSWER[o.stat] : '');
             offer(act('Roll', '', () => end(o.what, false), 'roll'), o.kind === 'way' && act('Hubrisy', X0.bet, () => end(o.what, true), 'bet'));
           };
@@ -2048,20 +2092,21 @@
 
       /** The other half: what you'll put in the way, and for whom, and whether a token or two would put right what you did before. */
       const guard = () => {
-        const st = now(), { mine: answer, cards: spare } = K.shields(st, me), who = st.at && !st.at.comes ? st.at.who : [], low = [...who].sort((p, q) => st.men[q].hero.health - st.men[p].hero.health)[0], short = my().short; let whom = who.includes(me) ? me : low, spend = false, asked = false;
+        const st = now(), { mine: answer, cards: spare, own: does } = K.shields(st, me), who = st.at && !st.at.comes ? st.at.who.filter((j) => !(j in st.at.walls)) : [], lead = () => (how === 'apart' ? 'int' : answer), low = [...who].sort((p, q) => st.men[q].hero.health - st.men[p].hero.health)[0], short = my().short; let whom = who.includes(me) ? me : low, spend = false, asked = false, how = ''; // `how` is 'apart' for a wizard's answer, and 'stand' for a bruiser's
         /** Everybody it's going for has got something in front of them already. The rest is what's been lent to them, so far. */
-        const put = (picks) => { for (const j of who) { const Gj = K.rules(st, j), v = K.view(st, j), list = dull(Gj.guard(v, { answer: Gj.answer(v, st.at.stat) }, ''), j); picks.forEach((a, i) => { const c = i === me ? { card: T.lift, whom } : a === ARENA.WAIT || a === ARENA.GONE ? {} : ARENA.uncover(a); if (c.card && c.whom === j) list.push({ stat: c.card, die: st.men[i].hero.dice[c.card], lent: i !== j }); }); lay(boxes[j], [lotOf(list, 'yours')], st.men[j].shield ? 'Advantage' : ''); } };
+        const put = (picks) => { for (const j of who) { const Gj = K.rules(st, j), v = K.view(st, j), said = j !== me && picks[j] > ARENA.PASS && ARENA.uncover(picks[j]).own && K.shields(st, j).own, list = dull(Gj.guard(v, { answer: (j === me ? how : said) === 'apart' ? 'int' : Gj.answer(v, st.at.stat) }, ''), j); picks.forEach((a, i) => { const c = i === me ? { card: T.lift, whom } : a === ARENA.WAIT || a === ARENA.GONE ? {} : ARENA.uncover(a); if (c.card && c.whom === j) list.push({ stat: c.card, die: st.men[i].hero.dice[c.card], lent: i !== j }); }); lay(boxes[j], [lotOf(list, 'yours')], st.men[j].shield ? 'Advantage' : ''); } };
         const line = aimed;
         return together((send) => {
-          const end = () => send(ARENA.cover({ card: T.lift, whom: Math.max(0, whom || 0), spend }));
+          const end = () => send(ARENA.cover({ card: T.lift, whom: Math.max(0, whom || 0), spend, own: !!how }));
           const block = () => {
-            const idea = spend && short.r.k === 'trick' && G().idea(short.r.id).effect; T.lift = ''; T.out = {};
-            if (!spare.length || !who.length || (idea && idea.dazed && !st.foe.wary) || (spend && short.r.k === 'way' && HAND.clicks(short.r.margin + short.cost) - HAND.clicks(short.r.margin) >= st.foe.left)) return end(); // there won't be anything to block, or there's nothing to do it with
-            const tip = met.has('guard') ? '' : answer ? (who.length > 1 ? P.guardAny : X0.guard) : gram(P.guardFor, { o: who.length > 1 ? 'one of them' : men[low].n }); met.add('guard'); tell(line, tip);
+            const idea = spend && short.r.k === 'trick' && G().idea(short.r.id).effect; T.lift = how = ''; T.out = {};
+            if (!(spare.length || does) || !who.length || (idea && (idea.stop || (idea.wall && who.length === 1))) || (idea && idea.dazed && !st.foe.wary) || (spend && short.r.k === 'way' && HAND.clicks(short.r.margin + short.cost) - HAND.clicks(short.r.margin) >= st.foe.left)) return end(); // there won't be anything to block, or there's nothing to do it with
+            const own = does && !met.has(my().hero.calling) ? gram(M[my().hero.calling].tip) : '', tip = own || (met.has('guard') ? '' : answer ? (who.length > 1 ? P.guardAny : X0.guard) : gram(P.guardFor, { o: who.length > 1 ? 'one of them' : men[low].n })); met.add(own ? my().hero.calling : 'guard'); tell(line, tip);
+            const swap = () => { how = how ? '' : 'apart'; T.lift = ''; T.sweep(); SND.fx(how ? 'pick' : 'back'); again(); };
             const again = () => {
-              deal((k) => (k === answer ? { what: X0.block, as: 'lead' } : helps(k, again))); up(); put(b.picks()); if (whom !== undefined) lent([answer, T.lift], boxes[whom]);
+              deal((k) => (k === lead() && answer ? { what: how ? M.wizard.label : X0.block, as: 'lead', ...(how ? { press: swap, held: true } : {}) } : does === 'apart' && !how && k === 'int' ? { what: M.wizard.label, press: swap } : helps(k, again))); up(); put(b.picks()); if (whom !== undefined) lent([lead(), T.lift], boxes[whom]);
               ways.replaceChildren(...(T.lift ? who.filter((j) => j !== whom).map((j) => h('button', { type: 'button', onclick: () => { whom = j; T.out = {}; SND.fx('pick'); again(); } }, h('span', { class: 'or', text: 'or ' }), `for ${them(j)}`)) : [])); if (T.lift) T.above(T.lift);
-              offer(act(T.lift && whom !== me ? `Help ${men[whom].n}` : answer ? 'Brace yourself' : P.leave, '', end, 'roll'));
+              offer(act(T.lift && whom !== me ? `Help ${men[whom].n}` : answer ? 'Brace yourself' : P.leave, '', end, 'roll'), does === 'stand' && act(M.bruiser.label, gram(M.bruiser.small), () => { how = 'stand'; T.lift = ''; end(); }, 'bet'));
             };
             again();
           };
@@ -2083,21 +2128,29 @@
         T.judge(r.a.total, r.b ? r.b.total : r.dc, M[rolls.indexOf(r.a)] || M[0], !r.b, boxes[i]); await wait(quick ? 260 : 420);
       };
       const against = (r, ok) => `${r.a.total} against ${r.b ? r.b.total : `DC ${r.dc}`}.${ok ? '' : ' You take a Determination Token.'}`, flop = () => { A.token(); SND.fx('token', 0.6); };
-      const ideaPops = (g, wise, i) => { if (g.dazed) pop('foe', wise ? P.again : X0.pops.off, wise ? 'miss' : 'good'); if (g.shield || g.edge) pop(i, X0.pops[g.shield ? 'shield' : 'edge'], 'good', g.dazed ? 350 : 0); };
+      const marks = marksOf(pop), ideaPops = (g, wise, i) => { if (wise) pop('foe', P.again, 'miss'); marks(wise ? { ...g, dazed: 0 } : g, i); };
+      /** What to say about a spell, or a druid, or an idea. `to` is who it was for, if that isn't everybody. */
+      const ideaSays = ({ i, id, idea = id, ok, to = -1 }, t, team, ours) => {
+        const g = t.effect, o = team.length > 1 ? P.others.team : P.others[t.spell && idea === 'ward' ? 'cast' : idea] || P.others.idea, more = { n: listed(team.map(them)), o: to < 0 || to === i ? '' : them(to), t: ownWay(t.label) };
+        if (ok && to >= 0 && g.mend && raised) return two(P.raised, i, more); if (ok && more.o && (g.wall || g.mend)) return two(P[g.wall ? 'fetched' : 'mended'], i, more);
+        return ours ? gram(ok ? t.pass : t.fail) : gram(o[ok ? 0 : 1], more);
+      };
+      let raised = false; // that somebody who was down has just been mended
       const harmed = (n, bold) => { if (!n) return; SND.fx('hit'); if (n >= HAND.CAP) SND.fx('thud'); pop('foe', `-${n}`, `n${Math.min(9, n)}${bold ? ' bold' : ''}`); };
       const SHOW = {
         async gone(e) { draw(e.after); SND.fx('back'); log(two(P.gone, e.i)); },
         async move(e, next) {
           if (e.i === me) { going = false; tiring = {}; }
           if (e.r) { await turnTo(e.i); await cast(e.i, { ...e.r, margin: e.r.a.total - e.r.b.total }); sweep(); }
+          if (e.lost) { await turnTo(e.i); A.vanish(); SND.fx('puff'); log(two([M.rogue.done, P.others.rogue], e.i)); }
           draw(e.after); SND.fx('step-soft'); if (e.r && !e.ok) { SND.fx('bump'); log(two(P.caught, e.i)); } if (!next || next.k !== 'move') await arrive();
         },
         async idea(e) {
           const { i, r, ok, n, help } = e, mine2 = i === me || help.includes(me), t = K.rules(now(), i, e.form).idea(e.id), g = ok ? t.effect : {}, team = [i, ...help]; await turnTo(i);
           if (help.length) tell(mine2 ? gram(P.both, { n: listed(team.filter((j) => j !== me).map(them)) }) : gram(P.bothOther, { n: listed(team.map(them)) }));
           await cast(i, r, help.length ? 'Together' : ''); sweep();
-          const o = help.length ? P.others.team : P.others[e.id] || P.others.idea, line = mine2 ? gram(ok ? t.pass : t.fail) : gram(o[ok ? 0 : 1], { n: listed(team.map(them)), t: ownWay(t.label) });
-          await A[t.show || 'idea']({ n: ok ? n : -1, ok, big: n >= HAND.CAP, stat: r.stat, what: foe().throw.what, eaten: foe().throw.eaten, land() { harmed(n); if (!n) SND.fx(ok ? 'pass' : 'bump'); if (!ok) pop(i, X0.pops.fail, 'miss'); ideaPops(g, e.wise, i); draw(e.after); log(line, against(r, ok || i !== me), habits(e.news)); if (!ok) flop(); } }); A.ghosts = false;
+          raised = e.to >= 0 && seen.health[e.to] >= 4; const line = ideaSays(e, t, team, mine2), to = e.to >= 0 ? e.to : i; if (g.wall) stood.set(i, to);
+          await A[t.show || 'idea']({ who: to, n: ok ? n : -1, ok, big: n >= HAND.CAP, stat: r.stat, what: foe().throw.what, eaten: foe().throw.eaten, land() { if (g.stop) SND.fx('pass'); else harmed(n); if (!n) SND.fx(ok ? 'pass' : 'bump'); if (!ok) pop(i, X0.pops.fail, 'miss'); ideaPops(g, e.wise, to); draw(e.after); log(line, against(r, ok || i !== me), habits(e.news)); if (!ok) flop(); } }); A.ghosts = false;
         },
         async shout(e) { await turnTo(e.i); await cast(e.i, e.r); sweep(); SND.fx(e.ok ? 'pass' : 'bump'); pop(e.i, X0.pops[e.ok ? 'edge' : 'fail'], e.ok ? 'good' : 'miss'); draw(e.after); log(two(e.ok ? P.shout : P.hush, e.i)); },
         async help(e) {
@@ -2113,33 +2166,38 @@
           await A[w.show || { hit: 'swing', throw: 'lob' }[w.id] || 'idea']({ n: ok ? n : -1, ok, big: great, stat: r.stat, what: foe().throw.what, eaten: foe().throw.eaten, land() { harmed(n, bold); if (!n) { SND.fx(back ? 'fail' : 'bump'); pop('foe', X0.pops[ok ? 'tie' : 'miss'], 'miss'); } if (!back) draw(e.after); log(line, against(r, ok || i !== me), habits(e.news)); if (!ok && !back) flop(); } });
           A.bold = false; if (back) { A.heroHit(2); SND.fx('hurt'); pop(i, X0.pops.hurt.replace('{n}', back), 'bad n2'); draw(e.after); }
         },
-        async breath(e) { await turnTo(e.i); SND.fx('flaps', 0.7); await A.breath({ land() { draw(e.after); log(e.none ? two(P.none, e.i) : e.i !== me ? gram(P.breath, { n: men[e.i].n }) : e.was ? X0.breath : gram(X0.wait)); } }); },
+        async breath(e) { if (e.free && e.i === me) return draw(e.after); await turnTo(e.i); SND.fx('flaps', 0.7); await A.breath({ land() { draw(e.after); log(e.none ? two(P.none, e.i) : e.i !== me ? gram(e.free ? P.others.sorcerer : P.breath, { n: men[e.i].n }) : e.was ? X0.breath : gram(X0.wait)); } }); },
         async comes(e) { cry('turn'); log(gram(P.comes)); f.over = true; await wait(260); draw(e.after); await arrive(); f.over = false; },
         async aims(e, next) {
-          const p = foe().hand.plans[e.plan], o = ownWords(p), { crew } = foe().hand, alone = p.gang && crew && e.after.left <= crew.per; el.dataset.turn = 'foe'; intent.hidden = true; mark(e.who); draw(e.after); lay(theirs, [lotOf(e.dice, 'foe')]);
+          const p = foe().hand.plans[e.plan], o = ownWords(p), { crew } = foe().hand, alone = p.gang && crew && e.after.left <= crew.per; el.dataset.turn = 'foe'; intent.hidden = true; mark(e.who); draw(e.after); settle(e.walls); lay(theirs, [lotOf(e.dice, 'foe')]);
           log(gram(e.short && o.short ? o.short : alone && o.alone ? o.alone : o.at || p.at || p.does, { who: all(e.who) })); aimed = T.now; if (!next) T.hush();
         },
         async token(e) {
           await turnTo(e.i); const t = e.idea && K.rules(now(), e.i, e.form).idea(e.idea); for (let i = 0; i < e.cost; i++) { SND.fx('coin', 0.7, 1 + i * 0.1); await wait(110); }
-          pop(e.i, `+${e.cost}`, 'good'); if (e.n) A.foeHit(e.n, false); harmed(e.n); if (t) ideaPops(t.effect, e.wise, e.i); draw(e.after); log(two(P.token, e.i, { c: some(e.cost) }), '', habits(e.news)); await wait(300);
+          const to = e.to >= 0 ? e.to : e.i, g = t ? t.effect : {}; pop(e.i, `+${e.cost}`, 'good'); if (e.n) A.foeHit(e.n, false); if (!g.stop) harmed(e.n); if (t) ideaPops(g, e.wise, to); if (g.wall) { stood.set(e.i, to); A.walls.set(to, performance.now()); } draw(e.after); log(two(P.token, e.i, { c: some(e.cost) }), '', habits(e.news)); await wait(300);
         },
+        async seek(e) { mark([]); intent.hidden = true; draw(e.after); log(gram(P.seek, { o: them(e.i) })); await A.dither('off'); },
         async off(e) { sweep(); mark([]); draw(e.after); const list = foe().dazedLines; log(list[b.rounds().length % list.length]); await A.dither('off'); },
         async lost(e) { const p = foe().hand.plans[e.plan], trip = foe().trip; mark([]); log(p.does || (trip ? trip.lines[b.rounds().length % trip.lines.length] : p.tell)); await A.dither('lost'); },
         async idle(e) { const p = foe().hand.plans[e.plan]; mark([]); log(p.does); },
         async wide(e) { const p = foe().hand.plans[e.plan]; mark([]); intent.hidden = true; pop('foe', `${p.name}!`, 'call'); await A.strike(p.show || p.id, { n: -1, land() { draw(e.after); log(p.wide); } }); },
         async at(e) {
-          const p = foe().hand.plans[e.plan], { hurt, a } = e, worst = hurt.find((q) => q.j === me) || [...hurt].sort((x, y) => y.n - x.n)[0], B = lotOf(a.dice, 'foe'), M = hurt.map((q) => lotOf(dull(q.b.dice.map((k) => ({ ...k })), q.j), 'yours')); el.dataset.turn = 'foe'; intent.hidden = true;
+          const p = foe().hand.plans[e.plan], { hurt, a, walls } = e, soft = e.soft, kind = soft ? 'spit' : e.short ? 'peck' : p.show || p.id, what = soft ? 'flowers' : p.what, safe2 = walls.map((q) => q.j), wood = () => { SND.fx('thud'); SND.fx('knock'); return gram(X0.party.wall, { o: all(safe2) }); };
+          for (const { j, by } of walls) stood.delete(by); const crash = () => { for (const j of safe2) if (A.walls.has(j)) A.smash(j); };
+          if (!hurt.length) { el.dataset.turn = 'foe'; intent.hidden = true; await turnTo(safe2[0]); sweep(); mark(safe2); pop('foe', `${p.name}!`, 'call'); await A.strike(kind, { n: 0, wall: safe2[0], what, land() { const t = wood(); for (const j of safe2.slice(1)) A.smash(j); draw(e.after); log(t); } }); return; }
+          const worst = hurt.find((q) => q.j === me) || [...hurt].sort((x, y) => y.n - x.n)[0], B = lotOf(a.dice, 'foe'), M = hurt.map((q) => lotOf(dull(q.b.dice.map((k) => ({ ...k })), q.j), 'yours')); el.dataset.turn = 'foe'; intent.hidden = true;
           await turnTo(worst.j); sweep(); mark(hurt.map((q) => q.j)); lay(theirs, [B], leans(a.mode)); hurt.forEach((q, i) => lay(boxes[q.j], [M[i]], leans(q.b.mode)));
-          await Promise.all([B.land(a, 0), ...hurt.map((q, i) => M[i].land(q.b, i + 1))]); hurt.forEach((q, i) => T.judge(q.b.total, a.total, M[i], null, boxes[q.j])); const some2 = hurt.some((q) => q.n); theirs.classList.toggle('won', some2); theirs.classList.toggle('lost', !some2); await wait(620);
+          await Promise.all([B.land(a, 0), ...hurt.map((q, i) => M[i].land(q.b, i + 1))]); hurt.forEach((q, i) => T.judge(q.b.total, a.total, M[i], null, boxes[q.j])); const some2 = hurt.some((q) => q.n), own = hurt.find((q) => q.how && q.back); if (hurt.some((q) => q.how === 'stand' && q.j === f.who)) A.stand(); theirs.classList.toggle('won', some2); theirs.classList.toggle('lost', !some2); await wait(620);
           sweep(); pop('foe', `${p.name}!`, 'call');
           const line = () => { // you first, and then whoever's hurt, and then whoever isn't
-            const you = hurt.find((q) => q.j === me), rest = hurt.filter((q) => q.j !== me), safe = rest.filter((q) => !q.n), bad = rest.filter((q) => q.n); if (!some2) return 'Nothing gets through.';
-            return [you && (you.n ? `${window.QT_RULES.band(you.n)} ${you.fell ? P.down[0] : `You're down to ${HEALTH[e.after.health[me]]}.`}` : ''), ...bad.map((q) => (q.fell ? (men[q.j].who || !says.jasper || men[q.j].n !== X.jasper.name ? gram(P.down[1], { n: men[q.j].n }) : says.jasper) : gram(P.hurt, { n: men[q.j].n, h: HEALTH[e.after.health[q.j]] }))), (safe.length || (you && !you.n)) && gram(P.safe, { n: all([...(you && !you.n ? [me] : []), ...safe.map((q) => q.j)]) })].filter(Boolean).join(' ');
+            const you = hurt.find((q) => q.j === me), rest = hurt.filter((q) => q.j !== me), safe = rest.filter((q) => !q.n), bad = rest.filter((q) => q.n); if (!some2 && !own) return 'Nothing gets through.';
+            const did = own && (own.how === 'stand' ? (own.j === me ? gram(X0.moves.bruiser.done[own.n ? 1 : 0]) : gram(P.others.bruiser[own.n ? 1 : 0], { n: men[own.j].n })) : own.j === me ? X0.moves.wizard.done : gram(P.others.wizard, { n: men[own.j].n }));
+            return [did, you && !(own === you && you.n && !you.fell) && (you.n ? `${window.QT_RULES.band(you.n)} ${you.fell ? P.down[0] : `You're down to ${HEALTH[e.after.health[me]]}.`}` : ''), ...bad.filter((q) => q !== own || q.fell).map((q) => (q.fell ? (men[q.j].who || !says.jasper || men[q.j].n !== X.jasper.name ? gram(P.down[1], { n: men[q.j].n }) : says.jasper) : gram(P.hurt, { n: men[q.j].n, h: HEALTH[e.after.health[q.j]] }))), some2 && (safe.filter((q) => q !== own).length || (you && !you.n && you !== own)) && gram(P.safe, { n: all([...(you && !you.n && you !== own ? [me] : []), ...safe.filter((q) => q !== own).map((q) => q.j)]) })].filter(Boolean).join(' ');
           };
-          await A.strike(e.short ? 'peck' : p.show || p.id, { n: worst.n, what: p.what, land() {
+          await A.strike(kind, { n: worst.n, what, land() {
             SND.fx(some2 ? 'hurt' : 'thunk'); if (hurt.some((q) => !q.n)) SND.fx('clink'); const t = performance.now(); let how = '';
             for (const q of hurt) { pop(q.j, q.n ? X0.pops.hurt.replace('{n}', q.n) : X0.pops.block, q.n ? `bad n${q.n}` : 'safe'); if (q !== worst) { if (q.n) folk[q.j].hit = { t, n: q.n }; else folk[q.j].safe = t; } how = habits(q.news, q.j) || how; }
-            draw(e.after); log(line(), hurt.some((q) => q.j === me) ? `${a.total} against your ${hurt.find((q) => q.j === me).b.total}.` : '', how);
+            const w = safe2.length ? wood() : ''; crash(); draw(e.after); log([line(), w].filter(Boolean).join(' '), hurt.some((q) => q.j === me) ? `${a.total} against your ${hurt.find((q) => q.j === me).b.total}.` : '', how); const lose = hurt.reduce((n, q) => n + (q.back || 0), 0); if (lose) { A.foeHit(lose, false); SND.fx('hit'); pop('foe', `-${lose}`, 'n1', 260); }
           } }); if (hurt.some((q) => q.news.includes('blows'))) { SND.fx('gust'); await arrive(); }
         },
         async next(e) {
@@ -2150,7 +2208,7 @@
       /** Everything that happened in one step, in order. */
       const watch = async (events) => {
         if (!events.some((e) => e.k === 'move' && e.i === me)) { going = false; tiring = {}; }
-        still(true); quit = null; if (events.length && events[0].k !== 'at') sweep(); A.edge = false; intent.hidden = events.some((e) => e.k !== 'next' && e.k !== 'gone') || intent.hidden;
+        fresh = false; still(true); quit = null; if (events.length && events[0].k !== 'at') sweep(); A.edge = false; intent.hidden = events.some((e) => e.k !== 'next' && e.k !== 'gone') || intent.hidden;
         for (const [k, e] of events.entries()) { if (e.k === 'move' && k && events[k - 1].k === 'move' && !events[k - 1].r) { /* they all walk at once */ } else await read(events[k - 1] && events[k - 1].i !== undefined && events[k - 1].i !== me ? 0.2 : 0.28); await SHOW[e.k](e, events[k + 1]); }
       };
 
@@ -2613,12 +2671,12 @@
         for (const b of tabs.children) b.setAttribute('aria-selected', b.dataset.tab === tab);
         body.replaceChildren(...({ sheet, bag, jobs, codex, sound, help, magic }[tab])().filter(Boolean)); // an empty place would be written out as "null"
       };
-      const sheet = () => [
-        h('div', { class: 'who' }, headshot(S), h('div', {}, h('h2', { text: S.name }), h('p', { class: 'kicker', text: `${W.whatIs(S)}. ${(S.calling && S.calling !== 'none' ? W.callings[S.calling] : race()).blurb}` }))),
+      const trade = S.calling && S.calling !== 'none' ? W.callings[S.calling] : null, sheet = () => [
+        h('div', { class: 'who' }, headshot(S), h('div', {}, h('h2', { text: S.name }), h('p', { class: 'kicker', text: `${W.whatIs(S)}. ${(trade || race()).blurb}` }))),
         h('div', { class: 'stats' }, STATS.map((s) => h('div', { class: 'stat' }, sign(s), h('b', { text: 'd' + S.dice[s] })))),
         h('p', { text: `Health: ${HEALTH[S.health]}. Determination Tokens: ${S.tokens}. Purse: ${coin(S.copper)}.` }),
         h('h3', { text: 'Abilities' }),
-        ...(race().abilities.length ? race().abilities.map((a) => h('p', {}, h('strong', { text: W.abilities[a].name + '. ' }), W.abilities[a].text, W.abilities[a].wired ? '' : ' (This doesn\'t do anything in the game yet.)')) : [h('p', { text: 'None. Humans and Dwarves get by on their dice.' })]),
+        ...race().abilities.map((a) => h('p', {}, h('strong', { text: W.abilities[a].name + '. ' }), W.abilities[a].text, W.abilities[a].wired ? '' : ' (This doesn\'t do anything in the game yet.)')), trade && h('p', {}, h('strong', { text: `${trade.name}. ` }), trade.fight), race().abilities.length || trade ? null : h('p', { text: 'None. Humans and Dwarves get by on their dice.' }),
         h('h3', { text: 'Alignment' }),
         ...Object.entries(W.factions).map(([id, f]) => h('p', {}, h('strong', { text: `${f.name}: ${TIERS[S.align[id]]}. ` }), f.text)),
         h('h3', { text: 'Tonight' }), h('p', { text: `${today()}. ${moonNow().text}. ${moonNow().gives}` }),
@@ -2649,7 +2707,7 @@
         const words = W.magic.ways[S.flags.way], left = slotsLeft(), all = Object.keys(W.magic.spells), missing = all.length - spellIds().length;
         return [h('h2', { text: 'Magic' }), h('p', {}, h('strong', { text: words.name + '. ' }), words.unmet && S.calling === 'druid' && !S.flags['met:redlady'] ? words.unmet : words.text),
           h('p', { class: 'kicker', text: `Slots: ${'●'.repeat(left)}${'○'.repeat(MAGIC.SLOTS - left)}. ${nightMoon() ? moonNow().text + '.' : 'By day, the moon makes no difference.'}` }),
-          ...spellIds().map((id) => { const sp = W.magic.spells[id]; return h('div', { class: 'row' }, h('div', {}, h('strong', { text: sp.name }), h('p', { text: sp.text }), h('p', { class: 'small', text: whyDC(id) })), h('button', { type: 'button', text: 'Cast it', 'aria-label': `Cast ${sp.name}`, onclick: () => { spell = `cast:${id}`; closer(); } })); }),
+          ...spellIds().map((id) => { const sp = W.magic.spells[id]; return h('div', { class: 'row' }, h('div', {}, h('strong', { text: sp.name }), h('p', { text: [sp.text, sp.fight].filter(Boolean).join(' ') }), h('p', { class: 'small', text: whyDC(id) })), h('button', { type: 'button', text: 'Cast it', 'aria-label': `Cast ${sp.name}`, onclick: () => { spell = `cast:${id}`; closer(); } })); }),
           h('p', { text: missing ? `There ${missing === 1 ? 'is one more small spell' : `are ${missing === 6 ? 'six' : `${missing} more`} small spells`} to learn. Ask in each of the College's six schools.` : 'You know all six of the small spells.' }),
           h('p', { class: 'small', text: 'You cast a spell at whoever or whatever you\'re facing. If you aren\'t facing anything, you cast it on yourself. A small spell costs nothing. A clause makes it stronger, and uses up a slot.' })];
       };
@@ -2783,7 +2841,7 @@
       dice.setAttribute('aria-label', STATS.map((s) => `${STAT[s]} d${now[s]}`).join(', '));
       if (!reduced) for (const n of order) { const a = was[n], b = faces[n].getBoundingClientRect(); if (a && Math.abs(a.left - b.left) + Math.abs(a.top - b.top) > 1) { const x = a.left - b.left, y = a.top - b.top; faces[n].animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${x / 2}px, ${y / 2 - 16}px) rotate(${x > 0 ? -14 : 14}deg)`, offset: 0.5 }, { transform: 'none' }], { duration: 430, easing: 'ease-in-out' }); } }
       for (const b of list.children) b.setAttribute('aria-pressed', b.dataset.c === chosen);
-      info.replaceChildren(h('p', { text: c.blurb }), h('p', { class: 'small', text: [c.way && !who.flags.way && `You can already do magic, by ${{ derived: 'understanding', innate: 'overwhelming', gifted: 'asking for' }[c.way]} it. You don't know any spells yet, but the College gives them away.`,
+      info.replaceChildren(h('p', { text: c.blurb }), h('p', { class: 'small', text: [c.fight, c.way && !who.flags.way && `You can already do magic, by ${{ derived: 'understanding', innate: 'overwhelming', gifted: 'asking for' }[c.way]} it. You don't know any spells yet, but the College gives them away.`,
         c.kin && `${W.factions[c.kin].name} ${early ? 'start off' : 'will be'} a step friendlier to you.`, !c.top && 'Your dice stay where they are.'].filter(Boolean).join(' ') }));
     };
     el.classList.remove('front'); el.classList.add('creator');

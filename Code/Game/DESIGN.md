@@ -196,17 +196,27 @@ After your name and your looks, the game asks one more question, on a page of it
 
 | | Best dice | An edge at | In a fight | Who has something to say about it |
 |---|---|---|---|---|
-| **Wizard** | Intelligence, Wisdom | Runes, letters, anything the College wrote | *Take it apart.* Once you've seen a move, you can answer it with Intelligence | The College thinks you're theirs |
-| **Sorcerer** | Prowess, Constitution | Magic by main force | *Push.* Once a fight, a tired die is fresh again, for a level of Health | The College would like you to take a class |
-| **Druid** | Charisma, Instinct | Animals, and whatever grows | *Ask it to stop.* The more worn down it is, the better it listens. If it says yes, it's over, and you've won | Priests and gardeners take you for one of their own |
-| **Bruiser** | Prowess, Constitution | Lifting, climbing, holding on | *Stand there.* Once a fight, let a blow land. It does one level at most, and your dice stay fresh | The Five Families have work for you |
-| **Tinker** | Intelligence, Wisdom | Locks, knots, machines | *Do that again.* Once a fight, something you've already tried can be tried again | The dwarves at the depot want to see your hands |
-| **Rogue** | Charisma, Instinct | Lying, and knowing when you're being lied to | *Slip away.* You can always leave a zone without being hit for it | The Five Families know your sort, and so do shopkeepers |
+| **Wizard** | Intelligence, Wisdom | Runes, letters, anything the College wrote | *Take it apart.* Once you've seen a move, you can answer it with Intelligence. If you stop it, they lose 1 | The College thinks you're theirs |
+| **Sorcerer** | Prowess, Constitution | Magic by main force | *One deep breath.* The first time you catch your breath, it doesn't take your turn | The College would like you to take a class |
+| **Druid** | Charisma, Instinct | Animals, and whatever grows | *Ask them to stop.* Once, when they're half beaten. The more worn down they are, the better they listen. If they say yes, it's over, and you've won | Priests and gardeners take you for one of their own |
+| **Bruiser** | Prowess, Constitution | Lifting, climbing, holding on | *Stand there.* Once, when you're already hurt. You lose one level at most, your dice stay ready, and they lose 1 | The Five Families have work for you |
+| **Tinker** | Intelligence, Wisdom | Locks, knots, machines | *One more go.* Once, you can try something again that you've already tried. It's 2 harder | The dwarves at the depot want to see your hands |
+| **Rogue** | Charisma, Instinct | Lying, and knowing when you're being lied to | *Slip away.* You can always get away without a roll. The first time they're after you, they lose you, and their turn | The Five Families know your sort, and so do shopkeepers |
 | **Nothing much, yet** | As your race has them | | | People ask, and you can find out |
 
 The first three are John's three practices, with his dice. The other three have the same dice
 without the magic. *Slip away* is John's own ruling for a rogue (Session Six). The rest of the
 table is made up.
+
+**What changed when the moves were built** *(30 December)*. Each of them should be worth having, and none of them should win the fight for you:
+
+- The Sorcerer's was going to be *Push*: a tired die is ready again, for a level of Health. However it was priced, it lost more fights than it
+  won. A free breath is the same idea, of doing more than you should be able to, and it doesn't hurt.
+- The Wizard's and the Bruiser's also take 1 off them. Without that, nobody would have noticed the difference.
+- A Bruiser has to be hurt first. Otherwise standing there in the first two rounds could end a fight in two.
+- The Rogue's was only free walking, which is no use against anything that follows you.
+- The Tinker's second go is 2 harder, or it was the best of the six by a long way.
+- A Druid can only ask at half. It's a step harder with friends there, because there's more of the fight left to save.
 
 **What a calling gives you:**
 
@@ -254,14 +264,14 @@ add to the other.
 - **The dice could upset the fights.** They don't, against the goose with the new rules. In 24,000 fights for each set of
   dice, somebody new to it won between 73% and 79% of the time, with John's skewed dice or without. The old rules
   were another matter, because they ran on Prowess. Moving the other nine fights was the cure. Against all ten, somebody new to it wins
-  76% of the time as a Bruiser or a Sorcerer, 78% as a Tinker or a Wizard, and 82% as a Druid or a Rogue. The six
-  things to do in a fight haven't been tried at all.
+  78% of the time if they do nothing much, and between 77% and 86% with a calling and its move. A Sorcerer does best, and a Tinker does worst, because
+  a second go is only worth having if you know what to spend it on.
 
 ### The order to build it in
 
 1. The question, the dice, and what people say, for all six callings and all six races. *In the game since 29 December.*
 2. The edge, and about five jobs for each calling where it gives you another way through.
-3. The six things to do in a fight, along with the rest of the magic and the bag.
+3. The six things to do in a fight, and the rest of the magic. *In the game since 30 December (Ash).* The bag is still to do.
 4. A job for each calling, and taking one up later.
 
 It's working if somebody who has played for an evening is asked "who are you?" and answers
@@ -286,52 +296,62 @@ Every fight goes by these rules, on your own or with other people, and any of th
   all have 5 or 6 (Ash, 29 December).
 - **It takes about five rounds.** `tools/sim-hand.mjs` says so, and it's
   run again whenever anything here changes. With friends it's six to eight.
+- **There's one thing that only you can do,** if you have a calling, and whatever magic you've learned. Each is worth a turn, and none of them
+  wins the fight for you *(30 December)*.
 - **With friends, you help with your own dice.** You put a card in the way of what's coming at them, or do the same
   thing at the same time and add it up. Nobody ever has to wait to be told what to do. See
   [Side by side](EXPANSION.md#side-by-side) *(29 December)*.
 
 ### Magic, abilities and things in a fight
 
-What there is now, since 29 December. It's what the old fights had, and no more:
+*Built, 30 December, for one person and for several.* What's still missing is the bag, and slots.
 
 | | |
 |---|---|
-| **Magic** | Spark, twice, which adds a d6. Ward, drawn there or cast on yourself beforehand. Nothing for the other four spells |
-| **Abilities** | A Fey dodges better and lies better. Giggle Juice, drunk beforehand, gives a Munchkin a bigger Prowess die. Night Vision and Ancient Instinct do nothing |
+| **Magic** | All six spells, below |
+| **Callings** | One move each: see [Callings](#callings) |
+| **Abilities** | A Fey dodges better and lies better. Giggle Juice, drunk beforehand, gives a Munchkin a bigger Prowess die. Night Vision and Ancient Instinct do nothing yet |
 | **Things** | The walking stick, which adds its die. The lantern against a swarm. The squirrel |
-
-The rest of this part is *proposed, 28 December, and not built*.
-
-**On the screen:** for now, a spell or a thing is one more use for a card that you already have, and
-it's offered just above that card when you pick it. That's enough for three of them. With six spells and
-a full bag, there'd be two small buttons beside your cards, Magic and Bag, and either one would swap your six
-cards for your spells or your things, in the same place. Abilities have no button. They work by themselves, and you see it when they do.
 
 **John's rules that this stands on:**
 
 - What you roll, and what it's resisted with, come from how you do magic: Prowess, Intelligence
   or Charisma ([Casting](../../Mechanics/Questing%20Time!%20Mechanics.md#casting)).
-- Being bad at a school of magic has no penalty of its own. *(The game used to break this in
-  fights for more than one. It doesn't since 29 December.)*
+- Being bad at a school of magic has no penalty of its own.
 - A slot either adds dice or makes the spell stronger, and each spell says which.
 - Six schools have six default spells for a fight ([Wizard](../../Mechanics/Stat%20Blocks.md#wizard)), and they match the game's six.
-- On your turn you get a move, an action and one use of an object. So using a thing is free, once a turn.
+- On your turn you get a move, an action and one use of an object. A spell is an action, so it takes your turn. Using a thing is free, once a turn.
 - Armour takes one level off a hit that lands.
 - Alignment only counts in a fight for Gifted magic, and what counts is how your *patron* stands with
   whoever you're aiming at, not how you do. A spell that does harm works better on somebody your patron is against,
-  and worse on a friend of theirs ([Alignment](../../Mechanics/Questing%20Time!%20Mechanics.md#alignment), John, 29 December).
+  and worse on a friend of theirs ([Alignment](../../Mechanics/Questing%20Time!%20Mechanics.md#alignment), John, 29 December). *Not in the game's fights yet.*
 - Bigger creatures are harder to hurt: it takes a bigger margin to do each level of harm. An ordinary one takes 5. The rest aren't
   written down ([Combat](../../Mechanics/Questing%20Time!%20Mechanics.md#combat), John, 29 December).
 - New abilities and new slots come from the story, and not from a shop or a count of fights won.
 
-| In the game | John's | In a fight *(proposed)* |
-|---|---|---|
-| **Ward** | Blocks what the caster names | Name one of its moves. That one can't reach you |
-| **Fetch** | *Call:* one conjured thing, held while you concentrate | It gets in the way. The die you cast it with stays tired for as long as it's there |
-| **Notice** | *Identify:* one question, answered | You see what it'll do after this |
-| **Spark** | *Bolt:* one level of harm, at a distance | Free, it dazzles. With a slot, it does harm |
-| **Mend** | Takes away one level of harm | The same |
-| **Turn** | *Reshape:* changes one thing's form | One of the dice it's about to roll becomes a d4 |
+**The six spells.** Each works once in a fight, except for Spark, which works twice. You cast it with the die that your sort of magic uses, and you can
+add another, like anything else. All but Spark need a 5. If one works, it takes 1 off them as well, the same as any other idea. Mend doesn't, because it's for you.
+
+| In the game | John's | In a fight | How it's different from his |
+|---|---|---|---|
+| **Ward** | Blocks what the caster names | You have advantage whenever they attack you, for the rest of the fight | You don't name anything. This is what a ward on your sleeve already did, and two sorts of ward would be one too many |
+| **Fetch** | *Call:* one conjured thing, held while you concentrate | A wardrobe takes the next hit for you. The die you cast it with stays tired until it's been smashed | None |
+| **Notice** | *Identify:* one question, answered | You find a weak spot. All your attacks have advantage for the rest of the fight | The question is always the same one |
+| **Spark** | *Bolt:* one level of harm, at a distance | A way at them from anywhere, which adds a d6 | It's an attack like the others, and so it can miss |
+| **Mend** | Takes away one level of harm | The same, and you get your breath back | The breath |
+| **Turn** | *Reshape:* changes one thing's form | The move that's coming turns into flowers, and is only a d4 whenever they do it again | It's the whole move, and not one die |
+
+**What was tried first, and didn't work.** A spell takes your turn, so it has to be worth more than hitting them. By playing each version some thousands of times:
+
+- *Notice* told you what they'd do *after* this. You can already see what's coming, and one move further wasn't worth a turn. Advantage by itself wasn't, either, so now it does harm too.
+- *Turn* changed one of the dice they resist you with. You'd mostly just hit them somewhere else.
+- *Mend* gave you one Health for a turn in which they usually took one off you. That's why it gives your breath back.
+
+**On the screen,** there's one more button, *Magic*, and only if you know a spell. It swaps your six cards for your spells, in the same place. A thing in your bag would get
+a button like it. Abilities have no button. They work by themselves, and you see it when they do.
+
+**With friends,** a spell is still yours, and helps you. There are two that somebody else might need more. A wardrobe goes in front of whoever's worst off, if nobody's after you. Mend
+goes to whoever's worst off, and that can be somebody who's on the floor, who then gets up.
 
 ## What the game doesn't have, on purpose
 

@@ -1249,16 +1249,32 @@ matters. The wins and the rounds are for somebody who's new to it, with a walkin
 | **The last wave** | A small one, a bigger one, and then the big one, always in that order | Be somewhere else for the third | 75% | 6.2 | You come round with an earring, and you can give it back |
 | **The crab** | When it hurts you, it gets some of its strength back | Defend well | 74% | 7.0 | You find out where its pantry is, and can bring it something from there |
 
-None of the ten is ever over in two rounds, except by Hubrisy, which does it in about 3 fights out of 10. Your race and your calling matter much less than they did.
+None of the ten is ever over in two rounds, except by Hubrisy, which does it in about 3 fights out of 10, and by a Bruiser, about once in a hundred. Your race and your calling matter much less than they did.
 Somebody new to it wins between 69% and 90% of the time, whichever they are and whoever they're fighting. By the old rules, that was between 46% and 92%.
 
-**What you've brought with you** is on the cards that you already have, so there's nothing more on the screen. If a card can do two things, the second is just above it.
+**What you do for a living** gives you one move, since 30 December. You're told about it the first time that it's any use:
+
+| | |
+|---|---|
+| Wizard | If you've seen this one before, you can stop it with Intelligence. If you do, they lose 1 |
+| Sorcerer | Your first breath doesn't take your turn |
+| Druid | Once they're half beaten, you can ask them to stop, once. It's a Charisma roll, against 9 at half and 3 near the end. With friends it's 3 more |
+| Bruiser | Once you're hurt, you can stand there, once. One level at most, no dice tired, and they lose 1 |
+| Tinker | You can try one idea a second time. It's 2 harder |
+| Rogue | You never need to roll to get away. The first time you do it when they're after you, they lose a turn looking for you |
+
+**What you've brought with you** is on the cards that you already have. If a card can do two things, the second is just above it. If you know any of the six
+spells, there's a *Magic* button too, and it swaps your cards for your spells.
 
 | You have | What it does |
 |---|---|
 | A walking stick | Adds a d4 to Prowess, right beside them |
 | *Spark* | From any zone, on whichever stat your sort of magic uses, and adds a d6. Twice in a fight. Water lets it straight through, like everything else |
-| *Ward* | An idea, on Intelligence, that works once. You have advantage whenever they attack you. If you'd already drawn one on yourself, you start with it |
+| *Ward* | Works once. You have advantage whenever they attack you. If you'd already drawn one on yourself, you start with it. If you only know the rune, and not the spell, it's an idea on Intelligence |
+| *Fetch* | Works once. A wardrobe takes their next attack. The die you cast it with stays tired until then |
+| *Notice* | Works once. Your attacks have advantage for the rest of the fight |
+| *Mend* | Works once. One level of Health, and all of your dice are ready |
+| *Turn* | Works once. The move that's coming is only a d4, now and every time |
 | A squirrel | An idea, on Charisma, that works once. They lose a turn, and your next attack has advantage |
 | A lantern | The toadstools don't crowd you |
 | Giggle Juice, if you're a Munchkin | Your Prowess is a size bigger, for one fight |
@@ -1305,7 +1321,10 @@ With friends it's between six and eight, because there's more of it to beat.
 **The old way** is still there at `/dice.html?rules=old`, to compare. `solo`, on an enemy in `world.js`, and `tools/sim-fights.mjs` are only for that. When nobody
 needs it, they can go, along with the second half of `battle` in `engine.js`.
 
-**Next:** the six callings' moves, and the rest of the six spells: see [DESIGN.md](DESIGN.md#magic-abilities-and-things-in-a-fight).
+**How the moves and the spells play:** somebody new to it wins 78% of the time with none of them, and between 77% and 86% with a calling. A single spell adds up to 2 to that,
+and more in a hard fight, for somebody who thinks about it. Why each of them does what it does is in [DESIGN.md](DESIGN.md#magic-abilities-and-things-in-a-fight).
+
+**Next:** a Bag button, for using a thing you're carrying. Some of what's in the bag has nothing to do in a fight yet.
 
 ### Side by side
 
@@ -1322,6 +1341,8 @@ has your own six dice, and everything above still goes, habits and all. `arena.j
 | Tokens are for your own roll, and never for anybody else's | The table: *Determination Tokens* |
 | If you go down, you can shout, and somebody can help you up. You've only lost when nobody's standing | The table's Incapacitated. The shouting is the game's |
 | It can't lose two turns running | The game's. Four people with an idea each could stop it from ever having one |
+| Your calling's move and your spells are yours. A wardrobe goes in front of whoever's worst off if it isn't after you, and Mend goes to whoever's worst off, even if they're on the floor | The game's |
+| If it loses a rogue, it doesn't go for anybody else instead. A sorcerer's free breath goes with whatever else they're doing | The game's |
 | There's more of it for more of you, it goes for more of you at once, and it has one more die | The game's |
 
 **How it plays,** by `tools/check-arena.mjs`. The wins and the rounds are for people who are new to it, with a walking stick each:
@@ -1335,6 +1356,7 @@ has your own six dice, and everything above still goes, habits and all. `arena.j
 | **The mixed one** | 87%, 6.6 | 83%, 7.2 | 87%, 7.9 |
 
 People who think about every turn nearly always win, except against the toadstools, where they win about 84 times in a hundred.
+Four people with a calling and five spells each win about 90 times in a hundred when they're new to it, in seven rounds, and people who think get it done in four or five.
 
 **The mixed one** is something else every round, and says what it'll be next. Water has to be attacked by two of you at once, from close up. Stone is hard, and too
 slow to attack, and it cracks. Fire goes for everybody if nobody hurts it. Wind goes for two of you, wherever you are, and blows you back. If you come by
