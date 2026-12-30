@@ -45,6 +45,10 @@ for (const f of files) {
 for (const [what, to] of [['a map that has gone', { map: 'nowhere' }], ['a wall', { map: 'divination', x: 0, y: 0 }], ['off the edge', { x: 999, y: -4 }]]) {
   const s = K.fill(W, { ...copy(now), ...to }, bodyFor); if (!s || !stands(s)) no('somebody left on', what, 'is not put anywhere');
 }
+// a ward on yourself once went under the same name as the one on the library door, so you could never ward the door
+for (const [what, flags, door] of [['a ward on, and the door not done', { warded: 400 }, undefined], ['a ward on, and the door done', { warded: 400, wardFor: 'harm' }, true]]) {
+  const s = K.fill(W, { ...copy(now), flags: { ...now.flags, ...flags } }, bodyFor); if (!s || s.flags.warded !== door || s.flags.wardOn !== 400) no('somebody with', what, 'comes back wrong:', JSON.stringify(s && s.flags));
+}
 for (const junk of [null, {}, { v: 2 }, { v: 1, race: 'goose' }, 'x', 7]) if (K.fill(W, junk, bodyFor)) no('took', JSON.stringify(junk), 'for a save');
 
 K.write(now); if (JSON.stringify(K.read()) !== JSON.stringify(now)) no('what is written is not what is read');

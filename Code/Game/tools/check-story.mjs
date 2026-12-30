@@ -47,6 +47,7 @@ function game(name, { race = 'human', rolls = 15, wins = [], ...from } = {}) {
       if (st.do) { const more = await st.do(S, api); if (Array.isArray(more)) await run(more, pick, depth + 1); continue; }
       if (st.say !== undefined) { const t = typeof st.say === 'function' ? st.say(S) : st.say; if (!t || /undefined|\[object/.test(t)) no('says', t); said.push(t); continue; }
       if (st.check) { const c = st.check, r = { pass: rolls >= c.dc, total: rolls, dc: c.dc }; if (!c.label || (!c.hurt && c.planned === undefined)) no('has a check with a hole in it:', JSON.stringify(c)); await run(r.pass ? st.pass : st.fail, pick, depth + 1); continue; }
+      if (st.rune) { const c = st.rune, r = { pass: !!c.lesson || rolls >= c.dc, total: rolls, dc: c.dc, bonus: 1, led: false }, more = r.pass ? st.pass : st.fail; if (!W.runes[c.id]) no('draws a rune that is not there:', c.id); if (!st.away || (!c.lesson && (!c.label || !c.hurt || !st.fail))) no('has a rune with a hole in it:', JSON.stringify(c)); await run(typeof more === 'function' ? more(r) : more, pick, depth + 1); continue; }
       if (st.battle || st.sum) { const id = st.battle || st.sum.enemy; if (!W.enemies[id]) no('fights something that is not there:', id); if (!st.win || !st.lose) no('has a fight with an end missing:', id); fought.push(id); await run(wins.length && !wins.shift() ? st.lose : st.win, pick, depth + 1); continue; }
       if (st.look) { const n = S.flags['look:' + st.look.id] ??= st.look.tiers.filter((k) => k[0] <= rolls).length; said.push(...(n ? st.look.tiers.slice(0, n).map((k) => k[1]) : [st.look.none])); continue; }
       if (st.menu) await run(W.beforeYouAnswer(S, whoNow), [], depth + 1);
@@ -62,7 +63,7 @@ function game(name, { race = 'human', rolls = 15, wins = [], ...from } = {}) {
     }
   }
   const at = (id) => { const n = W.npcs.find((p) => p.id === id); return n.talk; };
-  return { S, said, fought, shown, no, check: log, roll(n) { rolls = n; }, async talk(id, ...pick) { said.length = 0; whoNow = id; await run([].concat(at(id)), pick); whoNow = null; if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); }, async use(id, map, ...pick) { S.map = map; said.length = 0; await run(W.uses[id], pick); if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); },
+  return { S, said, fought, shown, no, check: log, run: (steps) => run(steps, []), roll(n) { rolls = n; }, async talk(id, ...pick) { said.length = 0; whoNow = id; await run([].concat(at(id)), pick); whoNow = null; if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); }, async use(id, map, ...pick) { S.map = map; said.length = 0; await run(W.uses[id], pick); if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); },
     async sign(map, k) { said.length = 0; const t = W.maps[map].signs[k]; await run(t.old ? W.inscription(t.old) : [], []); log(); },
     async ask(id, what) { const a = W.npcs.find((p) => p.id === id).about[what]; await run(a.steps || a.say, []); log(); },
     is(what, ok) { if (!ok) no('should have', what); }, heard(words) { if (!said.some((t) => t.includes(words))) no('never heard:', words, '\n    ' + said.join('\n    ')); }, next: (id) => { const q = W.quests[id]; return (q.log && q.log(S, api).next) || q.stages[S.quests[id]]; } };
@@ -180,6 +181,13 @@ await walk('Pills, with salt on', { flags: { started: true }, items: { stick: 1,
 for (const [how, words] of [['drew', 'Then don\'t'], ['lamp', 'Sign it']]) await walk(`Six hours owed, and Blink ${how}`, { flags: { started: true, bridged: true } }, async (g) => {
   const { S } = g; await g.talk('dagny', 'I\'ll find you'); await g.talk('blink', 'Did you see', 'It\'s six hours', words); await g.talk('bambi', 'Did you see'); await g.talk('mrsmillbank', 'Did you see'); g.is('three', S.quests.hours === 2);
   await g.talk('tock', how === 'drew' ? 'Ask him what he sets' : 'Ask for six'); g.is('the cap', S.items.ottarcap === 1); S.clock = 45; await g.use('westline', 'station', 'Climb in and ride. (Free after');
+});
+// You can cast a ward on yourself as soon as you've learned it, and that has to leave the library door alone. It didn't always.
+for (const [first, floor, keep, down] of [[true, 'Keep it', 'Anybody', 'It was damp'], [false, 'Pull it up', 'Noise', 'There was a fight']]) await walk(`Damp in the library, ${first ? 'with a ward on you' : 'and nothing on you'}`, { flags: { started: true, bridged: true } }, async (g) => {
+  const { S } = g; await g.talk('dunnage', 'I\'ll go up'); await g.talk('penny', 'Teach me the rune for light'); g.roll(1); await g.use('landinglamp', 'stacks'); g.is('still in the dark', S.quests.damp === 3); g.roll(15); await g.use('landinglamp', 'stacks'); await g.talk('penny', 'Teach me the rune for mending');
+  await g.use('saltline', 'stacks'); g.is('the salt', S.items.saltthread === 1); await g.use('farlamp', 'stacks'); await g.use('floorshroom', 'stacks', floor); await g.talk('penny', 'Teach me the rune for a ward'); g.is('a door to ward', S.quests.damp === 9 && /door/.test(g.next('damp')));
+  if (first) { g.said.length = 0; await g.run(W.magic.spells.ward.air(S)); g.heard('warm coat'); g.is('a ward on', S.flags.wardOn > S.clock); }
+  await g.use('saltline', 'stacks', keep); g.is('the door warded', S.quests.damp === 10 && S.flags.warded === true); await g.use('saltline', 'stacks'); g.heard('ward'); await g.talk('dunnage', down); g.is('finished', S.quests.damp === 11); await g.talk('penny');
 });
 await walk('The invisible dragon, opened', { flags: { started: true, bridged: true } }, async (g) => {
   const { S } = g; await g.talk('eustace', 'I\'ll take a look'); await g.use('dragoncrate', 'labs'); await g.use('bowl', 'labs'); await g.talk('muriel'); await g.talk('eustace'); await g.talk('eustace', '"Tell each'); await g.talk('eustace', 'You\'ve both been'); g.is('a dragon, perhaps', S.items.perhaps === 1); await g.talk('eustace'); g.heard('Is it with you'); await g.talk('muriel'); await g.use('dragoncrate', 'labs'); g.heard('hollow');
