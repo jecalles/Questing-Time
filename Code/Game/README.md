@@ -21,7 +21,7 @@ There is no build step and nothing to install. These files make the page:
 | `heartart.js` | What the Heart is drawn with. `art.js` asks it, so it loads first | Whoever is working on the look |
 | `codex.js` | The in-game Codex | Nobody. `tools/build-codex.mjs` writes it from the vault |
 | `rules.js` | Dice, checks and the zone fight, with no drawing in them | When the vault's Mechanics change |
-| `hand.js` | A fight with a handful of dice, which is being tried out at `/dice.html`: see "A handful of dice" in EXPANSION.md. Checked by `tools/check-hand.mjs`, and `tools/sim-hand.mjs` says how often people win | When it's too hard or too easy |
+| `hand.js` | The rules of any fight that you have on your own: see "A handful of dice" in EXPANSION.md. The top of the file lists the habits that an enemy can have. You can try them all at `/dice.html`. Checked by `tools/check-hand.mjs`, and `tools/sim-hand.mjs` says how often people win | When it's too hard or too easy |
 | `art.js` | Every picture, drawn in code | Whoever is working on the look |
 | `action.js` | How a fight moves: each thing you or they can do, acted out over the picture that `drawFight` in `art.js` makes. In `world.js`, `show` on a move says which one it is, and `what` on a `throw` says what flies | Whoever is working on the look |
 | `landing.js` | The view behind the title: the city from a hilltop, and the party | Whoever is working on the look |
@@ -167,7 +167,7 @@ The design is [The main story](EXPANSION.md#the-main-story), in EXPANSION.md. Th
 - Two things from Halfway's shelf do something. The `scarf` takes the first lost Health of the day, in `check()` in engine.js.
   The `moustache` makes you as good a liar as a Fey, in `check()` and, through `heroNow()`, in fights, so a Fey isn't offered it.
 
-`tools/check-story.mjs` plays the story and the changed jobs through, 44 ways, with no screen. It fails if anybody gets stuck, if the Jobs page sends you to the wrong place,
+`tools/check-story.mjs` plays the story and the changed jobs through, 54 ways, with no screen, and loses every fight that's in the way of a job. It fails if anybody gets stuck, if the Jobs page sends you to the wrong place,
 or if something that you should have been given isn't there. `walk('name', {...}, async (g) => { await g.talk('oldmunchkin', 'It was written down'); })` is one way through.
 
 ## Under the City
@@ -282,8 +282,8 @@ node Code/Game/tools/check-sync.mjs    # carrying on from another device, with l
 node Code/Game/tools/check-saves.mjs   # an old saved game still loads, and nothing in it is lost
 node Code/Game/tools/check-story.mjs   # the main story and the side jobs can be finished, whatever order you do them in
 node Code/Game/tools/check-callings.mjs # what you do: John's dice, who notices, and the six spells. Add `more` for the counts
-node Code/Game/tools/sim-fights.mjs    # plays every fight thousands of times, per race. `sim-fights.mjs 1000 druid` does it with a Druid's dice
-node Code/Game/tools/sim-hand.mjs      # the same, for a fight with a handful of dice
+node Code/Game/tools/sim-hand.mjs      # plays a fight thousands of times, per race. `sim-hand.mjs pirates 0 4 all druid` is the pirates, with a d4 stick and a Druid's dice, and leaves out the careful player, who's slow
+node Code/Game/tools/sim-fights.mjs    # the same, by the old rules. Nobody plays by them now, except at /dice.html?rules=old
 ```
 
 The first says whether a new map can be walked, whether the map in the pack is
@@ -319,6 +319,12 @@ A job often needs somebody who already stands in the world and has their own tal
 Put what you can ask them in `asides` in `world.js`, under their id: a list of menu
 choices, each with an `if`. They turn up under "Ask about...", and the person's own
 entry stays as it is.
+
+### Adding somebody to fight
+
+Give them an entry in `enemies` in `world.js`, with a `hand`. Copy the goose's. They need three or four `plans`, one habit from the list at the top of `hand.js` (or a new one),
+`ways` to hit them on Prowess, Intelligence and Charisma, and an idea in `tricks` for each stat, with a `card` that's short enough to go on one. Then run `check-hand.mjs`, and
+`sim-hand.mjs` until somebody new to it wins about three times in four, in about six rounds. Give the job something that changes when you lose, and add it to the list in `check-story.mjs`.
 
 ### Fighting side by side
 

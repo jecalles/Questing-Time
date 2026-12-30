@@ -10,8 +10,8 @@ has a third mark, `heart:`, and [a list of its own](#the-heart).
 - Race dice, abilities, the six stats and the die ladder.
 - Exploding dice, advantage and disadvantage, Planned Actions and their
   auto-success.
-- Determination Tokens: one per failed check, spent after the roll is seen,
-  never in combat.
+- Determination Tokens: one per failed check, spent after the roll is seen, and
+  never on somebody else's roll in combat.
 - Alignment tiers, the 20% DC shift, and shared racial identity lifting a
   stranger to Neutral.
 - Combat by zones, the margin bands, the Health track, defending, engulfment.
@@ -36,7 +36,9 @@ has a third mark, `heart:`, and [a list of its own](#the-heart).
 - The goose job: that one of the two geese left asleep woke up and wandered down
   to the last farm, the egg, the last farm and its farmer.
 - The ideas you can try in a fight, one for each stat, with their DCs and what
-  they do.
+  they do. What each enemy is about to do, and its one habit.
+- What comes of losing: the toadstool in your hair, the pirates' neckerchief, how much
+  of the taffy is on you, the drowned woman's earring, and the crab's pantry.
 - The layout of the square, the road and Hamlet.
 - What people answer when you ask them about something, where the line has no
   vault page of its own.

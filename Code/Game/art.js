@@ -4050,10 +4050,10 @@ window.QT_ART = (() => {
       const few = sc.count, bodies = Math.max(0, few ? Math.ceil(few * (1 - share)) : Math.round(14 * (1 - share))), row = [], big = few ? 2 : 1; // a few are drawn as large as you are
       for (let i = 0; i < bodies; i++) {
         if (few) { row.push([ez + (i - (few - 1) / 2) * Math.min(26, (zw * 0.8) / few) - 24, ground - 60 + (i % 2) * 9, i]); continue; }
-        const k = hash('b' + i); row.push([ez - zw * 0.38 + (k % Math.round(zw * 0.62)), ground - 12 + ((k >> 8) % 24), i]); }
+        const k = hash('b' + i); row.push([ez - zw * 0.38 + (k % Math.round(zw * 0.62)), ground - 26 + ((k >> 8) % 24), i]); }
       row.sort((a, b) => a[1] - b[1]); ctx.globalAlpha = foe.alpha;
       for (const [bx, by2, i] of row) { const k = vary[sc.body] && vary[sc.body][i % vary[sc.body].length], a0 = k ? k[!still && Math.sin(T / 300 + i * 1.3) > 0.2 ? 1 % k.length : 0] : art[sc.body], a = foe.flash ? flat(a0, '#ffffff') : a0; ctx.drawImage(a, Math.round(bx + foe.x), Math.round(by2 + foe.y - Math.abs(Math.sin(T / 260 + i)) * (f.dazed ? 0 : 1.6)), a.width * big, a.height * big); }
-      ctx.globalAlpha = 1; const w = Math.max(24, few ? 56 : zw * 0.7), h = few ? 56 : 30; if (at) at.foe = { x: ez, now: ez + foe.x, y: ground + 6, w, h, front: ez - w / 2, head: ez, top: ground - h, eye: ground - h * 0.6, mid: ground - h * 0.4 };
+      ctx.globalAlpha = 1; const w = Math.max(24, few ? 56 : zw * 0.7), h = few ? 56 : 30; if (at) at.foe = { x: ez, now: ez + foe.x, y: ground + (few ? 6 : 13), w, h, front: ez - w / 2, head: ez, top: ground - h, eye: ground - h * 0.6, mid: ground - h * 0.4 };
     }
     if (sc.sprite) {
       const base = art[sc.sprite], close = near && !f.dazed && !(f.act && f.act.mood), pose = foe.pose || (close ? 'lunge' : ''), a = art[sc.sprite + pose] || base, sway = f.dazed ? Math.sin(T / 200) * 4 : Math.sin(T / 420);

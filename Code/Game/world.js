@@ -274,15 +274,23 @@ window.QT_WORLD = (() => {
   const handful = {
     tip: 'Pick a card, add another to it if you like, and roll.',
     guard: 'You can put another card in the way as well.', block: 'In the way',
-    tried: 'You\'ve tried that already.', reach: 'You have to be right beside it for that.', lend: 'You can still add this card to another one.', once: 'You can only try it once.', nudge: 'If it works, it takes {n} off it too.',
+    tried: 'You\'ve tried that already.', reach: 'You have to be right beside {them} for that.', nothing: 'There\'s nothing this can do by itself.', lend: 'You can still add this card to another one.', once: 'You can only try it once.', nudge: 'If it works, it takes {n} off {them} too.',
+    stuck: 'You\'re stuck to {them}, so you can\'t move this turn.', warded: 'You\'ve still got your ward on, so you have advantage whenever {they} attack{s} you.',
     bet: 'Double, or it hurts you', even: 'A tie. It doesn\'t get through.',
-    arm: { hit: 'Your {arm} adds a {die}.', throw: 'Your {arm} would add a {die}, if you were right beside it.' },
+    arm: { hit: 'Your {arm} adds a {die}.', throw: 'Your {arm} would add a {die}, if you were right beside {them}.' },
+    wait: 'You stay where you are, and keep an eye on {them}.',
     breath: 'You stop, with your hands on your knees, and get your breath back. All of your dice are ready again.',
     // What jumps up over somebody's head
     pops: { miss: 'Miss!', tie: 'A tie', block: 'Blocked!', wide: 'Missed you!', hurt: '-{n} Health', fail: 'No good!', off: 'Distracted!', edge: 'Advantage!', shield: 'Advantage!' },
-    bold: 'You tell everybody what you\'re about to do. {It} braces for it.',
+    bold: 'You tell everybody what you\'re about to do. {They} brace{s} for it.',
     came: 'You said you\'d do it, and you\'ve only gone and done it.', wrong: 'You said you\'d do it, and everybody\'s just watched you not do it.',
-    caught: 'It sees you go.',
+    caught: '{They} see{s} you go.',
+    // What you can bring with you. A spark is a way at something, from any zone, and adds a die. The other two are ideas that work once.
+    extras: {
+      spark: { die: 6, uses: 2, show: 'spark', label: 'Throw a spark', gain: 'It works from any zone, and adds a d6. You can do it twice in a fight.', good: 'The spark lands, and something sizzles.', great: 'The spark goes off like a firework, and surprises both of you.', miss: 'The spark goes wide, and lights up a bit of nothing.' },
+      ward: { stat: 'int', dc: 5, label: 'Draw a ward', gain: 'For the rest of the fight, you have advantage whenever {they} attack{s} you.', effect: { shield: true }, pass: 'You draw a ward on your sleeve, and the ink takes.', fail: 'You draw a ward on your sleeve, and it smudges.' },
+      pal: { stat: 'cha', dc: 5, label: 'Send in {pal}', gain: '{They} lose{s} a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true }, pass: '{pal} comes out of your bag like a cork, and goes everywhere at once.', fail: '{pal} looks out of your bag, and goes back in.' },
+    },
   };
 
   // What you can fight. The dice are the vault's; `tricks` are the game's.
@@ -292,7 +300,12 @@ window.QT_WORLD = (() => {
   // written down. Effects: edge (advantage on your next attack), footing (the
   // swarm no longer hampers you), shield (advantage when it rolls at you, for
   // the rest of the fight), dazed (it loses that many turns), clicks (harm).
-  // `yield` is the harm it gives up at, and `solo` is the same when you're on your own: it's fewer, so that a fight's about five rounds.
+  // `yield` is the harm it gives up at, when there are several of you (arena.js).
+  //
+  // `hand` is for when you're on your own (hand.js). `fight` is how much it takes to see it off. `worth` is how many of those a trick's
+  // `clicks` counts for, and `close` is the tricks that need you to be right beside it. It does one of `plans` each turn, and says so first:
+  // `plus` is a second die, `run` needs room for a run-up, `here` can't reach out of its zone, `reach` can, and `lost` isn't about you at all.
+  // Each of them has one habit of its own, which `habit` tells you. hand.js has a list of them.
   const enemies = {
     // Mechanics/Stat Blocks.md, Swarm: the worked example is a swarm of
     // toadstools, with these dice and this drop at three clicks.
@@ -310,17 +323,33 @@ window.QT_WORLD = (() => {
       slow: true, moves: 'The toadstools creep towards you across the floorboards. It takes them their whole turn.',
       dazedLines: ['The toadstools rock on the spot, too dazed to attack.', 'The toadstools peer left, then right, then left again, and forget to attack you.'],
       tricks: [
-        { stat: 'con', dc: 6, label: 'Jump on the loose floorboards', gain: 'Harms them.', effect: { clicks: 2 },
+        { stat: 'con', dc: 6, label: 'Jump on the loose floorboards', card: 'Jump about', gain: 'Harms them.', effect: { clicks: 2 },
           pass: 'You land with both heels. A board snaps, and a dozen or so toadstools drop through the floor.', fail: 'The floorboards hold. Your knees don\'t.' },
-        { stat: 'int', dc: 5, label: 'Look for their root', gain: 'They stop hampering you, and your next attack has advantage.', effect: { footing: true, edge: true },
+        { stat: 'int', dc: 5, label: 'Look for their root', card: 'Find the root', gain: 'They stop hampering you, and your next attack has advantage.', effect: { footing: true, edge: true },
           pass: 'You follow the stalks down, and they all meet in one root. Now you know where to stand, and where to aim.', fail: 'You hunt for the root, but one toadstool looks just like the next.' },
-        { stat: 'wis', dc: 5, label: 'Ignore the spores', gain: 'For the rest of the fight, you have advantage whenever they attack you.', effect: { shield: true },
+        { stat: 'wis', dc: 5, label: 'Ignore the spores', card: 'Ignore spores', gain: 'For the rest of the fight, you have advantage whenever they attack you.', effect: { shield: true },
           pass: 'The floor breathes in and out. Floors don\'t do that, you tell yourself, and your head stays clear.', fail: 'You get a good lungful, and the floor starts breathing too.' },
-        { stat: 'cha', dc: 6, lie: true, label: 'Tell them the bar\'s closing', gain: 'They lose two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+        { stat: 'cha', dc: 6, lie: true, show: 'shout', label: 'Tell them the bar\'s closing', card: 'Call time', gain: 'They lose two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
           pass: '"Time, please!" you bellow, every inch the landlord. The toadstools dither about leaving.', fail: '"Time, please!" you call. The toadstools carry on like regulars with half a pint left.' },
-        { stat: 'ins', dc: 6, label: 'Wait for them to lean', gain: 'They lose a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+        { stat: 'ins', dc: 6, label: 'Wait for them to lean', card: 'Wait for it', gain: 'They lose a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
           pass: 'They all lean too far and start to topple, wide open for a wallop.', fail: 'You get fed up and lunge before they\'ve even begun to lean.' },
       ],
+      hand: {
+        fight: 5, worth: 1, close: ['con'], crowd: true, drop: { at: 2, dice: { pro: 4, con: 8, int: 4, wis: 6, cha: 12, ins: 10 } },
+        habit: 'When you\'re in among them, you have disadvantage if you lead with Prowess.', pops: { drop: 'Fewer!' },
+        ways: [
+          { id: 'hit', stat: 'pro', at: 'near', label: 'Stamp on them', good: 'You stamp, and two of them go flat.', great: 'You stamp right through the middle of them, and leave a path.', miss: 'You stamp. They all lean out of the way at once.' },
+          { id: 'throw', stat: 'pro', at: 'far', label: 'Lob a tankard', good: 'The tankard bowls a few of them over.', great: 'The tankard goes through them like skittles.', miss: 'The tankard misses. One of them tries it on as a hat.' },
+          { id: 'baffle', stat: 'int', show: 'point', label: 'Confuse them', good: 'You ask them which one\'s in charge. They all look at each other.', great: 'You split them into two teams, and the teams start fighting each other.', miss: 'You ask them which one\'s in charge. They think it\'s you.' },
+          { id: 'insult', stat: 'cha', show: 'insult', label: 'Insult them', good: 'You mention that there\'s soup tonight. Some of them go pale.', great: 'You tell them the recipe. By the time you get to the garlic, a dozen have fainted.', miss: 'You call them vegetables. They\'re rather flattered.' },
+        ],
+        plans: [
+          { id: 'nibble', stat: 'pro', plus: 12, often: 4, usual: true, name: 'Nibble', tell: 'The toadstools are all looking at your ankles.', how: 'They\'ll nibble you if you\'re in their zone, and creep closer if you aren\'t.', does: 'The toadstools go for your ankles, all of them at once.' },
+          { id: 'spores', stat: 'int', plus: 12, reach: true, often: 4, show: 'cloud', name: 'Spores', tell: 'The toadstools are all breathing in.', how: 'They\'ll puff spores at you, wherever you are. Wisdom keeps your head clear.', does: 'The toadstools breathe out, and the air goes pink.' },
+          { id: 'sway', lost: true, often: 2, show: 'lost', name: 'Swaying', tell: 'Somebody\'s singing in the bar, and the toadstools are swaying along.', how: 'They won\'t attack you this turn, and they only resist with a d4.', does: 'The toadstools sway to the end of the song, and forget about you.' },
+        ],
+        limp: 'Some of the toadstools are still flat from last time.',
+      },
       src: 'Mechanics/Stat Blocks.md#swarm',
     },
     // Mechanics/Stat Blocks.md: "Train pirate (crew of three) is the Munchkin
@@ -336,17 +365,34 @@ window.QT_WORLD = (() => {
       moves: 'The pirates edge towards you in single file along the lip of the car, whistling.',
       dazedLines: ['The pirates are arguing about whose turn it is.', 'A pirate\'s boot sails off the side of the train, and the whole crew stops to watch it fall.'],
       tricks: [
-        { stat: 'int', dc: 5, label: 'Unhook the next car', gain: 'Harms them.', effect: { clicks: 1 },
+        { stat: 'int', dc: 5, label: 'Unhook the next car', card: 'Unhook a car', gain: 'Harms them.', effect: { clicks: 1 },
           pass: 'You haul the coupling chain off, and the car behind drops away down the track with a pirate still aboard.', fail: 'The coupling chain won\'t budge. Lovely bit of work, that.' },
-        { stat: 'con', dc: 6, label: 'Hold on round the bend', gain: 'They lose a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+        { stat: 'con', dc: 6, label: 'Hold on round the bend', card: 'Hold on tight', gain: 'They lose a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
           pass: 'The car tips on the bend. You\'re clinging to the side. The pirates are clinging to each other.', fail: 'The car tips, you grab a loose sack, and the pair of you go sliding.' },
-        { stat: 'wis', dc: 5, label: 'Watch their feet', gain: 'For the rest of the fight, you have advantage whenever they attack you.', effect: { shield: true },
+        { stat: 'wis', dc: 5, label: 'Watch their feet', card: 'Study them', gain: 'For the rest of the fight, you have advantage whenever they attack you.', effect: { shield: true },
           pass: 'They all step in time, left, right, left. You can tell when every swing is coming.', fail: 'There are too many feet. You lose track.' },
-        { stat: 'cha', dc: 6, lie: true, label: 'Tell them this car\'s empty', gain: 'They lose two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+        { stat: 'cha', dc: 6, lie: true, label: 'Tell them this car\'s empty', card: 'Tell a fib', gain: 'They lose two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
           pass: 'The pirates look. It\'s empty. They ask each other who was supposed to check.', fail: '"We know," says a pirate. "It\'s the car we\'re nicking."' },
-        { stat: 'ins', dc: 6, label: 'Duck under a railway signal', gain: 'Harms them.', effect: { clicks: 1 },
+        { stat: 'ins', dc: 6, label: 'Duck under a railway signal', card: 'Duck', gain: 'Harms them.', effect: { clicks: 1 },
           pass: 'You duck. The signal whips overhead and catches the pirate behind you with an almighty CLANG.', fail: 'You throw yourself flat on the floor. There isn\'t a signal.' },
       ],
+      hand: {
+        fight: 6, worth: 2, crew: { per: 2, die: 4 },
+        habit: 'More pirates hit harder. For every 2 you take off them, one of them falls off.', pops: { gone: 'Man overboard!' },
+        ways: [
+          { id: 'hit', stat: 'pro', at: 'near', label: 'Shove one off', good: 'You shove a pirate. He\'s hanging off the side now, still chatting.', great: 'You shove a pirate right over the side, and he waves as he goes.', miss: 'You shove a pirate. He\'s been on a lot of trains, and he only sways.' },
+          { id: 'throw', stat: 'pro', at: 'far', label: 'Throw a turnip', good: 'The turnip knocks a pirate\'s hat off, and he\'s very upset about it.', great: 'The turnip gets a pirate on the forehead, and he goes over the side holding it.', miss: 'A pirate catches the turnip, and puts it in his pocket for later.' },
+          { id: 'baffle', stat: 'int', show: 'point', label: 'Confuse them', good: 'You ask who\'s driving the train. They all look at each other.', great: 'You ask to see their tickets. One of them panics and jumps.', miss: 'You ask which of them\'s the captain. "On Tuesdays, me," says one.' },
+          { id: 'insult', stat: 'cha', show: 'insult', label: 'Insult them', good: 'You say you\'ve seen better pirates in a school play. That hurts.', great: 'You ask if his mother knows he\'s out. He gets off to go and tell her.', miss: 'You call them thieves. They thank you.' },
+        ],
+        plans: [
+          { id: 'grab', stat: 'pro', plus: 4, often: 4, usual: true, name: 'Grab', tell: 'A pirate is rolling up his sleeves.', how: 'They\'ll come one zone closer, and grab you if they can reach.', does: 'A pirate gets hold of your collar, and tries to tip you off the side.' },
+          { id: 'all', stat: 'pro', gang: true, often: 4, name: 'All together', tell: 'The pirates are counting to three.', how: 'They\'ll come at you together. Each extra pirate adds a d4.', does: 'The pirates come at you all together, on three.', alone: 'The last pirate counts to three, all by himself, and comes at you.' },
+          { id: 'behind', stat: 'cha', here: true, when: 'near', often: 3, show: 'honk', name: 'A trick', tell: 'A pirate gasps, and points at something behind you.', how: 'They\'ll try to make you look round, unless you\'re out of their zone by then. You can slip away for free.', does: '"Look out! Behind you!" says a pirate.', wide: '"Behind you!" says a pirate. You\'ve moved, so he has to turn round and look himself.' },
+          { id: 'argue', lost: true, often: 2, show: 'lost', name: 'Arguing', tell: 'The pirates are arguing about whose turn it is.', how: 'They won\'t attack you this turn, and they only resist with a d4.', does: 'The pirates look it up. It was nobody\'s turn.' },
+        ],
+        limp: 'One of the pirates still has a bruise from last time. He shows it to you.',
+      },
       src: 'Mechanics/Stat Blocks.md#skews',
     },
     // Mechanics/Stat Blocks.md, Beast, the brute. It gives up at three clicks:
@@ -375,9 +421,6 @@ window.QT_WORLD = (() => {
         { stat: 'ins', dc: 6, show: 'dash', label: 'Rush it when it blinks', card: 'Rush it', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
           pass: 'It blinks one eye, then the other. You go on the second.', fail: 'You wait. It doesn\'t blink.' },
       ],
-      // For hand.js, the fight that's being tried out. `fight` is how much it takes to see it off. `worth` is how many of those
-      // a trick's `clicks` counts for, and `close` is the tricks that need you to be right beside it. It does one of `plans` each turn, and says so
-      // first: `plus` is a second die, `run` needs room for a run-up, `here` can't reach out of its zone, and `lost` isn't about you at all.
       hand: {
         fight: 5, worth: 2, close: ['con'],
         ways: [
@@ -411,17 +454,34 @@ window.QT_WORLD = (() => {
       moves: 'The taffy tips towards you, so slowly that you could nod off watching it. Then you look down, and it\'s nearly at your toes.',
       dazedLines: ['The taffy has found a spoon inside itself, and is turning it over and over.', 'The taffy has got itself stuck to the tunnel wall, and wants the wall to let go.'],
       tricks: [
-        { stat: 'int', dc: 5, label: 'Find a loose end', gain: 'Harms it.', effect: { clicks: 1 },
+        { stat: 'int', dc: 5, label: 'Find a loose end', card: 'Find an end', gain: 'Harms it.', effect: { clicks: 1 },
           pass: 'You find a loose end, knot it round a railing, and back away with an armful, stretching the taffy long and thin.', fail: 'You find a loose end. It\'s the end of somebody\'s scarf.' },
-        { stat: 'con', dc: 6, label: 'Pull, and keep pulling', gain: 'Harms it.', effect: { clicks: 1 },
+        { stat: 'con', dc: 6, label: 'Pull, and keep pulling', card: 'Pull it', gain: 'Harms it.', effect: { clicks: 1 },
           pass: 'You pull till the taffy runs the whole length of the tunnel, sags, and snaps in two.', fail: 'You pull. Now you\'re stuck to it.' },
-        { stat: 'wis', dc: 5, label: 'Keep your boots wet', gain: 'For the rest of the fight, you have advantage whenever it attacks you.', effect: { shield: true },
+        { stat: 'wis', dc: 5, label: 'Keep your boots wet', card: 'Wet your boots', gain: 'For the rest of the fight, you have advantage whenever it attacks you.', effect: { shield: true },
           pass: 'You plant your boots in the gutter water, where taffy can\'t stick to them, and feel rather clever.', fail: 'You soak one boot and forget the other.' },
-        { stat: 'cha', dc: 6, lie: true, label: 'Tell it that it\'s bath time', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+        { stat: 'cha', dc: 6, lie: true, label: 'Tell it that it\'s bath time', card: 'Tell a fib', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
           pass: 'The taffy freezes in horror. It had an uncle who went for a bath.', fail: 'The taffy doesn\'t know what a bath is.' },
-        { stat: 'ins', dc: 6, label: 'Wait for it to sag', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+        { stat: 'ins', dc: 6, show: 'dash', label: 'Wait for it to sag', card: 'Wait for it', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
           pass: 'The taffy can\'t hold itself up for long. You wait, it droops, and you pounce.', fail: 'You pounce too soon. It was only breathing.' },
       ],
+      hand: {
+        fight: 5, worth: 2, close: ['int', 'con'], cracks: true, holds: true,
+        habit: 'Each time you hurt it, it\'s easier to hurt. If it hurts you, you\'re stuck for a turn.', pops: { cracks: 'Thinner!', holds: 'Stuck!' },
+        ways: [
+          { id: 'hit', stat: 'pro', at: 'near', label: 'Wallop it', good: 'Your arm goes in up to the elbow, and brings a good lump out with it.', great: 'You wallop it. It stretches all the way to the wall, and snaps.', miss: 'You wallop it. After a while, it lets you have your hand back.' },
+          { id: 'throw', stat: 'pro', at: 'far', label: 'Throw a boot', good: 'The boot goes in with a plop, and some taffy comes out of the other side.', great: 'The boot goes right through, and takes the middle with it.', miss: 'The taffy catches the boot, and puts it with the others.' },
+          { id: 'baffle', stat: 'int', show: 'point', label: 'Confuse it', good: 'You point down the tunnel. It leans over to look, and part of it stays there.', great: 'You run round and round the wheel. It follows you, and winds itself on.', miss: 'You explain to it about drains. It\'s lived in one for years.' },
+          { id: 'insult', stat: 'cha', show: 'insult', label: 'Insult it', good: 'You tell it that it\'s bad for people\'s teeth. It sags.', great: 'You tell it that nobody\'s ever finished a whole one. It goes to pieces.', miss: 'You call it disgusting. It\'s been called that by experts.' },
+        ],
+        plans: [
+          { id: 'slap', stat: 'pro', plus: 12, often: 4, usual: true, name: 'Slap', tell: 'The taffy is swinging a boot round and round.', how: 'It\'ll slap you if you\'re in its zone, and ooze closer if you aren\'t.', does: 'The taffy swings somebody\'s old boot at you.' },
+          { id: 'fling', stat: 'pro', plus: 10, reach: true, when: 'far', often: 5, show: 'spit', what: 'boot', name: 'Fling', tell: 'The taffy is stretching back like a catapult.', how: 'It\'ll fling something at you from where it is.', does: 'A boot shoots out of the taffy, straight at you.' },
+          { id: 'flop', stat: 'pro', plus: 20, here: true, when: 'near', often: 4, show: 'slam', name: 'Flop', tell: 'The taffy is piling itself up, higher and higher.', how: 'It\'ll fall on you, unless you\'re out of its zone by then. You can slip away for free.', does: 'The taffy comes down on you, all of it.', wide: 'The taffy falls on the place where you were, and has to scrape itself up.' },
+          { id: 'sag', lost: true, often: 2, show: 'lost', name: 'Sagging', tell: 'The taffy is sagging in the middle.', how: 'It won\'t attack you this turn, and it only resists with a d4.', does: 'The taffy is too busy holding itself up to bother with you.' },
+        ],
+        limp: 'The taffy is still stretched thin from last time.',
+      },
       src: 'Mechanics/Stat Blocks.md#conjured-thing',
     },
     // Fillibus's four, for the Conjuration arena. Mechanics/Stat Blocks.md, Conjured
@@ -442,17 +502,34 @@ window.QT_WORLD = (() => {
       moves: 'The fire scampers towards you over the flagstones, leaving a trail of little scorched footprints.',
       dazedLines: ['The fire has pounced on a splinter of wood and is too busy gnawing it to bother you.', 'The fire is trying to set light to a flagstone, and won\'t be told.'],
       tricks: [
-        { stat: 'int', dc: 5, label: 'Put a bucket over it', gain: 'Harms it.', effect: { clicks: 1 },
+        { stat: 'int', dc: 5, label: 'Put a bucket over it', card: 'Use a bucket', gain: 'Harms it.', effect: { clicks: 1 },
           pass: 'You clap the bucket down over the fire. With no air to burn, it splutters, chokes and goes quiet.', fail: 'You clap the bucket down over the fire. The bucket has a hole in it.' },
-        { stat: 'con', dc: 6, label: 'Stand in the smoke', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+        { stat: 'con', dc: 6, label: 'Stand in the smoke', card: 'Stand in smoke', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
           pass: 'The fire waits for you to cough. You don\'t. It hasn\'t got another plan.', fail: 'The fire waits for you to cough. You cough.' },
-        { stat: 'wis', dc: 5, label: 'Watch which way it leans', gain: 'For the rest of the fight, you have advantage whenever it attacks you.', effect: { shield: true },
+        { stat: 'wis', dc: 5, label: 'Watch which way it leans', card: 'Study it', gain: 'For the rest of the fight, you have advantage whenever it attacks you.', effect: { shield: true },
           pass: 'The flames always lean whichever way they\'re about to go. Now you can see every attack coming.', fail: 'You watch to see which way it leans. It\'s leaning at you.' },
-        { stat: 'cha', dc: 5, label: 'Order it back into the circle', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+        { stat: 'cha', dc: 5, show: 'shout', label: 'Order it back into the circle', card: 'Give an order', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
           pass: '"Back in that circle!" The fire glances at the circle, then at you, and wonders if it has to.', fail: '"Back in the circle!" you say. The fire\'s never done as it was told in its life.' },
-        { stat: 'ins', dc: 6, label: 'Step in when it burns low', gain: 'Harms it.', effect: { clicks: 1 },
+        { stat: 'ins', dc: 6, show: 'dash', label: 'Step in when it burns low', card: 'Step in', gain: 'Harms it.', effect: { clicks: 1 },
           pass: 'Every flame dips now and then. You wait for this one to sink, and step in swinging.', fail: 'You step in as it sinks. It was breathing in. WHOOMPH.' },
       ],
+      hand: {
+        fight: 5, worth: 2, close: ['int'], grows: true,
+        habit: 'If a round goes by and you haven\'t harmed it, it grows. When you do, it shrinks back.', pops: { grows: 'It grows!', shrinks: 'It shrinks!' },
+        ways: [
+          { id: 'hit', stat: 'pro', at: 'near', label: 'Stamp on it', good: 'You stamp on a corner of the fire, and that corner goes out.', great: 'You stamp right on the middle of it. Your boots are smoking, and it isn\'t.', miss: 'You stamp. The fire hops over your boot.' },
+          { id: 'throw', stat: 'pro', at: 'far', label: 'Throw water', good: 'Most of the bucket misses, and the rest of it hisses.', great: 'The fire gets the whole bucket, and for a moment it\'s only steam.', miss: 'The water misses. The fire watches it go by.' },
+          { id: 'baffle', stat: 'int', show: 'point', label: 'Confuse it', good: 'You tell it that the floor\'s made of wood. It wastes a while trying to light it.', great: 'You get it chasing its own smoke, round and round, until it\'s dizzy.', miss: 'You point at something behind it. It has a nibble at your finger.' },
+          { id: 'insult', stat: 'cha', show: 'insult', label: 'Insult it', good: 'You tell it you\'ve seen bigger candles. It flickers.', great: 'You ask it when the real fire\'s getting here. It shrinks to the size of a hat.', miss: 'You call it a little spark. It wants to show you how wrong you are.' },
+        ],
+        plans: [
+          { id: 'singe', stat: 'pro', plus: 12, often: 4, usual: true, name: 'Singe', tell: 'The fire is leaning your way.', how: 'It\'ll come one zone closer, and burn you if it can reach.', does: 'The fire goes for your sleeve.' },
+          { id: 'sparks', stat: 'pro', plus: 12, reach: true, when: 'far', often: 4, show: 'spit', what: 'spark', name: 'Sparks', tell: 'The fire is crackling, and bits of it are jumping about.', how: 'It\'ll spit sparks at you from where it is.', does: 'The fire spits a mouthful of sparks at you.' },
+          { id: 'roar', stat: 'pro', plus: 20, here: true, when: 'near', often: 3, show: 'honk', name: 'Roar', tell: 'The fire is sucking in air, and your hair\'s going with it.', how: 'It\'ll go up with a roar, unless you\'re out of its zone by then. You can slip away for free.', does: 'The fire goes WHOOMPH.', wide: 'The fire goes WHOOMPH, all by itself in the middle of the floor.' },
+          { id: 'gnaw', lost: true, often: 2, show: 'lost', name: 'Eating', tell: 'The fire has found a splinter of wood.', how: 'It won\'t attack you this turn, and it only resists with a d4.', does: 'The fire finishes off the splinter, and looks round for you.' },
+        ],
+        limp: 'The fire\'s still a bit damp from last time.',
+      },
       src: 'Mechanics/Stat Blocks.md#conjured-thing',
     },
     // The mephit again. You have to be next to it.
@@ -471,15 +548,31 @@ window.QT_WORLD = (() => {
       tricks: [
         { stat: 'int', dc: 5, label: 'Open the drain', gain: 'Harms it.', effect: { clicks: 1 },
           pass: 'You kick the drain open, and a good bucketful of the water gurgles away with a long, wet belch.', fail: 'That wasn\'t the drain you kicked, it was a rune. Your toes are fizzing.' },
-        { stat: 'con', dc: 5, label: 'Wade straight through it', gain: 'Harms it.', effect: { clicks: 1 },
+        { stat: 'con', dc: 5, label: 'Wade straight through it', card: 'Wade in', gain: 'Harms it.', effect: { clicks: 1 },
           pass: 'You wade in at the front and out at the back, and leave a hole in the shape of you that\'s slow to close.', fail: 'You get in as far as your shins, yelp at the cold, and hop straight out again.' },
-        { stat: 'wis', dc: 5, label: 'Find the part that keeps still', gain: 'For the rest of the fight, you have advantage whenever it attacks you.', effect: { shield: true },
+        { stat: 'wis', dc: 5, label: 'Find the part that keeps still', card: 'Study it', gain: 'For the rest of the fight, you have advantage whenever it attacks you.', effect: { shield: true },
           pass: 'All of it swirls except one spot, dead in the middle. Keep that in front of you and you\'ll see every attack coming.', fail: 'There isn\'t one.' },
-        { stat: 'cha', dc: 5, label: 'Tell it to settle down', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+        { stat: 'cha', dc: 5, label: 'Tell it to settle down', card: 'Calm it down', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
           pass: 'You ask it nicely to lie flat, which is all it ever wanted, and it settles without a ripple.', fail: 'Now it\'s really upset.' },
-        { stat: 'ins', dc: 6, label: 'Move when it sloshes', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+        { stat: 'ins', dc: 6, label: 'Move when it sloshes', card: 'Time it right', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
           pass: 'It heaves over to one side, and has to slosh all the way back. By then you\'ve got your feet set.', fail: 'You dodge the big slosh beautifully, and the bit that was lagging behind slaps you in the face.' },
       ],
+      hand: {
+        fight: 5, worth: 2, close: ['con'], through: true,
+        habit: 'From another zone, everything goes straight through it. You\'ll have to get in close.',
+        ways: [
+          { id: 'hit', stat: 'pro', at: 'near', label: 'Wallop it', good: 'You wallop it, and a good bucketful lands on the wall.', great: 'You wallop it. It goes all over the room, and only some of it comes back.', miss: 'Your arm goes in at the front and out at the back. It\'s very refreshing.' },
+          { id: 'baffle', stat: 'int', at: 'near', show: 'point', label: 'Confuse it', good: 'You ask it which side\'s the front. It has to stop and check.', great: 'You stir it. Now it\'s going round and round, and it can\'t stop.', miss: 'You point at something behind it. It can see through the back of its own head.' },
+          { id: 'insult', stat: 'cha', at: 'near', show: 'insult', label: 'Insult it', good: 'You ask if somebody\'s spilled something. A ripple goes right through it.', great: 'You tell it that you\'re off to fetch a mop. It goes completely flat.', miss: 'You call it wet. It\'s been called that before, and it\'s made its peace with it.' },
+        ],
+        plans: [
+          { id: 'slop', stat: 'pro', plus: 6, often: 4, usual: true, name: 'Slop', tell: 'The water is rocking from side to side.', how: 'It\'ll come one zone closer, and soak you if it can reach.', does: 'The water slops at you, and it\'s freezing.' },
+          { id: 'wave', stat: 'pro', plus: 8, run: true, when: 'far', often: 5, show: 'charge', name: 'Wave', tell: 'The water is drawing itself back, right across the floor.', how: 'It\'ll come in like a wave, wherever you are. If you\'re right beside it, it won\'t have room.', does: 'The water comes at you in a wave, about as high as your nose.', short: 'The water hasn\'t got room for a wave, so it only sloshes.' },
+          { id: 'crash', stat: 'pro', plus: 10, here: true, when: 'near', often: 4, show: 'slam', name: 'Crash', tell: 'The water is standing up, taller and taller.', how: 'It\'ll come down on your head, unless you\'re out of its zone by then. You can slip away for free.', does: 'The water comes down on your head.', wide: 'The water comes down where you were, and has to collect itself.' },
+          { id: 'drain', lost: true, often: 2, show: 'lost', name: 'Distracted', tell: 'The water has found the drain, and it\'s peering down it.', how: 'It won\'t attack you this turn, and it only resists with a d4.', does: 'The water shudders, and comes away from the drain.' },
+        ],
+        limp: 'There\'s less of the water than there was last time.',
+      },
       src: 'Mechanics/Stat Blocks.md#conjured-thing',
     },
     // The ward-guard: "Swap Pro and Con. Slow and durable."
@@ -496,17 +589,34 @@ window.QT_WORLD = (() => {
       moves: 'It takes one step, and that\'s its whole turn. You feel the thud come up through your knees and into your teeth.',
       dazedLines: ['For the moment it\'s just a rock. You could have a picnic on it.', 'A bit\'s come off, and it\'s feeling around on the floor for it.'],
       tricks: [
-        { stat: 'int', dc: 5, label: 'Look for a crack', gain: 'Harms it.', effect: { clicks: 1 },
+        { stat: 'int', dc: 5, label: 'Look for a crack', card: 'Find a crack', gain: 'Harms it.', effect: { clicks: 1 },
           pass: 'There\'s a split right down its middle. You jam something in and heave until it gapes.', fail: 'You run your hands all over it and can\'t find so much as a chip.' },
         { stat: 'con', dc: 6, label: 'Push it back', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
           pass: 'You shove, it shoves, it wobbles, and over it goes, flat on its back.', fail: 'You shove, it shoves, and your boots slide backwards. It\'s got a few pounds on you.' },
         { stat: 'wis', dc: 5, label: 'Watch its feet', gain: 'For the rest of the fight, you have advantage whenever it attacks you.', effect: { shield: true },
           pass: 'Up comes the left foot, every time, just before it swings. That\'s all the warning you\'ll need.', fail: 'You watch the wrong foot.' },
-        { stat: 'cha', dc: 6, label: 'Tell it to stay', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
+        { stat: 'cha', dc: 6, show: 'shout', label: 'Tell it to stay', card: 'Say "Stay!"', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
           pass: 'You hold up one finger and say \'Stay!\', and nobody has ever stayed so well.', fail: 'The poor thing\'s done nothing but stay its whole life, and it\'s sick of it. It keeps coming.' },
-        { stat: 'ins', dc: 6, label: 'Get behind it', gain: 'Harms it.', effect: { clicks: 1 },
+        { stat: 'ins', dc: 6, show: 'dash', label: 'Get behind it', gain: 'Harms it.', effect: { clicks: 1 },
           pass: 'You nip round behind it, and it\'s still shuffling about to look for you when you wallop it.', fail: 'You creep all the way round to the back, and find it can punch from this side too.' },
       ],
+      hand: {
+        fight: 6, worth: 2, close: ['int', 'con', 'ins'], cracks: true,
+        habit: 'Each time you hurt it, it cracks, and it\'s easier to hurt after that.', pops: { cracks: 'Crack!' },
+        ways: [
+          { id: 'hit', stat: 'pro', at: 'near', label: 'Wallop it', good: 'You knock a corner off, and it looks down to see which one.', great: 'You wallop it, and a lump the size of a loaf falls off.', miss: 'You wallop it, and everything hums, from your elbow to your teeth.' },
+          { id: 'throw', stat: 'pro', at: 'far', label: 'Throw a rock', good: 'The rock knocks a chip off it.', great: 'The rock takes a great lump out of it. You might have thrown a relative.', miss: 'The rock bounces off. The stone watches it go, and turns back to you.' },
+          { id: 'baffle', stat: 'int', show: 'point', label: 'Confuse it', good: 'You tell it that the wall\'s its brother. It stops to say hello.', great: 'You walk round and round it, until it falls over trying to follow you.', miss: 'You ask it a question. It\'ll have an answer ready by the spring.' },
+          { id: 'insult', stat: 'cha', show: 'insult', label: 'Insult it', good: 'You call it a pebble. It had been hoping nobody would notice.', great: 'You tell it that it\'ll be a garden path one day. It has to sit down.', miss: 'You call it thick. It\'s very proud of being thick.' },
+        ],
+        plans: [
+          { id: 'thump', stat: 'pro', plus: 12, often: 4, usual: true, name: 'Thump', tell: 'The stone is making a fist.', how: 'It\'ll thump you if you\'re in its zone, and take a step closer if you aren\'t.', does: 'A fist the size of a bucket comes round at you.' },
+          { id: 'lump', stat: 'pro', plus: 12, reach: true, when: 'far', often: 5, show: 'spit', what: 'lump', name: 'Throw', tell: 'The stone has pulled a bit off itself, and it\'s taking aim.', how: 'It\'ll throw it at you from where it is.', does: 'The stone throws a piece of its own shoulder at you.' },
+          { id: 'stamp', stat: 'pro', plus: 20, here: true, when: 'near', often: 4, show: 'slam', name: 'Stamp', tell: 'The stone is lifting one foot, very slowly.', how: 'It\'ll stamp on you, unless you\'re out of its zone by then. You can slip away for free.', does: 'Down comes the foot.', wide: 'Down comes the foot, in the wrong place, and the whole room jumps.' },
+          { id: 'rock', lost: true, often: 2, show: 'lost', name: 'Just a rock', tell: 'The stone has stopped moving. For now, it\'s only a rock.', how: 'It won\'t attack you this turn, and it only resists with a d4.', does: 'The stone remembers that it can move, and gets up.' },
+        ],
+        limp: 'The stone still has a chip out of it from last time.',
+      },
       src: 'Mechanics/Stat Blocks.md#conjured-thing',
     },
     // The servant: "Pro D6, Ins D20". It will not have you near it.
@@ -523,17 +633,35 @@ window.QT_WORLD = (() => {
       moves: 'Whoosh! It was over there, and now it\'s over here.',
       dazedLines: ['It\'s wandered off to rattle a shutter.', 'It\'s got hold of a sheet of paper, and it\'s reading both sides very, very fast.'],
       tricks: [
-        { stat: 'int', dc: 5, label: 'Shut the far door', gain: 'Harms it.', effect: { clicks: 1 },
+        { stat: 'int', dc: 5, label: 'Shut the far door', card: 'Shut the door', gain: 'Harms it.', effect: { clicks: 1 },
           pass: 'So that\'s where it\'s been getting in! You slam the far door, and the wind sags.', fail: 'You push the door shut, and it bangs open again.' },
-        { stat: 'con', dc: 5, label: 'Lean into the wind', gain: 'Harms it.', effect: { clicks: 1 },
+        { stat: 'con', dc: 5, label: 'Lean into the wind', card: 'Lean on it', gain: 'Harms it.', effect: { clicks: 1 },
           pass: 'You lean on it and it leans on you, and the one who\'s had dinner wins.', fail: 'It stops blowing, all at once, and you fall flat on your face.' },
-        { stat: 'wis', dc: 5, label: 'Watch your sleeves', gain: 'For the rest of the fight, you have advantage whenever it attacks you.', effect: { shield: true },
-          pass: 'You can\'t see it, but your sleeves flap whichever way it\'s heading. Watch them, and you\'ll know where it\'s coming from.', fail: 'Your sleeve blows up over your eyes.' },
+        { stat: 'wis', dc: 5, label: 'Watch your sleeves', card: 'Watch sleeves', gain: 'For the rest of the fight, you have advantage whenever it attacks you.', effect: { shield: true, seen: true },
+          pass: 'Your sleeves flap whichever way it\'s heading. Watch them, and you\'ll know what it\'s up to.', fail: 'Your sleeve blows up over your eyes.' },
         { stat: 'cha', dc: 6, label: 'Whistle for it', gain: 'It loses two turns, and your next attack has advantage.', effect: { dazed: 2, edge: true },
           pass: 'You whistle, and it rushes round behind you to find out who that was.', fail: 'It whistles back, in harmony, with a trill at the end, and keeps right on coming.' },
-        { stat: 'ins', dc: 6, label: 'Go when the wind drops', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
+        { stat: 'ins', dc: 6, show: 'dash', label: 'Go when the wind drops', card: 'Wait for it', gain: 'It loses a turn, and your next attack has advantage.', effect: { dazed: 1, edge: true },
           pass: 'Even the wind stops for breath between gusts. You wait for it, wait for it... and go.', fail: 'You go too early, and get the whole gust in the teeth.' },
       ],
+      hand: {
+        fight: 5, worth: 2, close: ['con'], blows: true,
+        unseen: { tell: ['The wind is blowing six ways at once.', 'A chair falls over, on the far side of the room.', 'The wind\'s in front of you, and something ruffles your hair from behind.', 'A door bangs. There\'s nobody near it.'], how: 'You can\'t tell what it\'s going to do. Wisdom might help.' },
+        habit: 'You can\'t tell what it\'ll do next. When it attacks you, it blows you out of its zone.', pops: { blows: 'Whoosh!' },
+        ways: [
+          { id: 'hit', stat: 'pro', at: 'near', label: 'Swat at it', good: 'You swat at the air, and some of it yelps.', great: 'You swing right round, and knock the wind out of it.', miss: 'You swing at the place where the wind was. It left ages ago.' },
+          { id: 'throw', stat: 'pro', at: 'far', label: 'Throw a chair', good: 'The chair stops in mid-air, so it must have hit something.', great: 'The chair goes round with it twice, and lands on top of it.', miss: 'It catches the chair, and puts it back where you got it from.' },
+          { id: 'baffle', stat: 'int', show: 'point', label: 'Confuse it', good: 'You ask it if it\'s coming or going. It isn\'t sure.', great: 'You open a door and a window, and it can\'t choose between them.', miss: 'You point at something behind it. It\'s already been there and back.' },
+          { id: 'insult', stat: 'cha', show: 'insult', label: 'Insult it', good: 'You call it a draught. It goes a bit quiet.', great: 'You yawn at it. It hasn\'t got an answer to that.', miss: 'You say something very cutting, and it blows away before anybody hears it.' },
+        ],
+        plans: [
+          { id: 'gust', stat: 'pro', plus: 8, often: 4, usual: true, show: 'peck', name: 'Gust', tell: 'Your sleeves are blowing straight back.', how: 'It\'ll rush at you, wherever you are, and shove.', does: 'The wind rushes at you, all at once.' },
+          { id: 'whirl', stat: 'pro', plus: 12, here: true, when: 'near', often: 3, show: 'slam', name: 'Whirl', tell: 'Your sleeves are winding themselves round your arms.', how: 'It\'ll spin you, unless you\'re out of its zone by then. You can slip away for free.', does: 'The wind gets round behind you, and tries to spin you like a top.', wide: 'The wind spins the place where you were, and some dust gets dizzy.' },
+          { id: 'howl', stat: 'cha', plus: 8, reach: true, often: 3, show: 'honk', name: 'Howl', tell: 'Your sleeves are hanging still, and your ears have popped.', how: 'It\'ll howl at you, wherever you are. That\'s Charisma, against your Instinct.', does: 'The wind howls, right in your ear.' },
+          { id: 'shutter', lost: true, often: 2, show: 'lost', name: 'Not here', tell: 'Your sleeves are hanging still. It\'s gone off to rattle a shutter.', how: 'It won\'t attack you this turn, and it only resists with a d4.', does: 'The wind leaves the shutter alone, and comes back.' },
+        ],
+        limp: 'The wind isn\'t blowing as hard as it was last time.',
+      },
       src: 'Mechanics/Stat Blocks.md#conjured-thing',
     },
   };
@@ -3090,7 +3218,16 @@ window.QT_WORLD = (() => {
             { who: '', say: 'You curl up in a stone cargo car, under a sack that reeks of onions. It\'s an hour before the train pulls out. You\'re another hour down the line when a pirate drops out of the dark and lands right on top of you.', fx: 'carhum' },
             { battle: 'pirates',
               win: [{ who: '', say: 'One by one the pirates let go and tumble off down the line, and the last of them gives you a cheery wave as he shrinks into the dark. It\'s dawn, and your breath\'s fogging, by the time your car glides back into the depot.' }, { do: () => api.overnight() }, { say: 'That\'s one Bramblebeard had off me last month! Look, it\'s still got my chalk on. Oh, come here, you beauty. Go on, get it down to the river before I go soft and keep it.' }, { do: () => { S.flags.car = 'taken'; api.setQuest('bridge', 2); } }],
-              lose: [{ do: () => { api.overnight(); api.carriedOut('depot', 18, 10, 2); } }, { say: 'Put you off at the points, did they, the pirates? And folded your coat for you. They always fold the coat. I\'d sooner they were rude.' }] },
+              lose: [{ do: () => { api.overnight(); api.carriedOut('depot', 18, 10, 2); } }, { say: 'Put you off at the points, did they, the pirates? And folded your coat for you. They always fold the coat. I\'d sooner they were rude.' },
+                // the first time you lose, they decide they like you, and that's another way to get a car
+                () => (S.flags.neckerchief ? [] : [{ do: () => { S.flags.neckerchief = true; } }, { who: '', say: 'There\'s something in the pocket of your coat: a spotted neckerchief, and a note. "YOU\'RE ALL RIGHT," it says. "WEAR THIS NEXT TIME."', made: true }, { say: 'Well, I\'ll go to the foot of our stairs. All the years I\'ve been shouting at them, and they\'ve never once left ME a neckerchief.', made: true }])] },
+          ] },
+          { label: 'Put me on tonight\'s train. I\'ll wear the neckerchief. (Charisma)', if: () => S.flags.neckerchief, leave: true, then: [
+            { do: () => api.untilDark() },
+            { who: '', say: 'This time you sit up on top of the cargo with the neckerchief on, where anybody can see you. An hour down the line, the pirates drop out of the dark one after another, and look you up and down.', fx: 'carhum', made: true },
+            { check: { stat: 'cha', dc: 5, label: 'Pass for a pirate', planned: true, hurt: 'A pirate claps you on the back, and you bang your chin on a crate.' },
+              pass: [{ who: '', say: '"You came!" says one of them. They\'ve saved you a place. You share an onion, and sing a song about a signalman, and when you tell them what you need a car for, they unhook you one on the spot.', made: true }, { do: () => api.overnight() }, { say: 'That\'s one Bramblebeard had off me last month! And you smell of onions. I\'ll not ask. Go on, get it down to the river before I go soft and keep it.', made: true }, { do: () => { S.flags.car = 'taken'; api.setQuest('bridge', 2); } }],
+              fail: [{ who: '', say: '"What\'s the password?" says one of the pirates. You have a go. When you wake up at the points, they\'ve folded your coat again.', made: true }, { do: () => { api.overnight(); api.carriedOut('depot', 18, 10, 2); } }] },
           ] },
         ])];
         if (q === 2) return [
@@ -4761,7 +4898,7 @@ window.QT_WORLD = (() => {
     ['ember', 'The hot one.', 'It\'s fire, darling, and it starts off tiny, but it grows on any turn you don\'t hit it. So hit it every turn. Don\'t stop to admire it.', 'It goes out in a filthy temper, and the whole place smells of toast.'],
     ['puddle', 'The wet one.', 'It\'s water, so anything you throw or shoot will go straight through and do no good at all. You\'ll have to get right up next to it, darling, and fight it there.', 'It sinks down into a puddle, and stays a puddle.'],
     ['pebble', 'The heavy one.', 'It\'s stone, so it\'s slow, and very hard to hurt. But every time you do hurt it, it cracks, and the next hit\'s easier. There\'s no need to rush. Just keep chipping away.', 'It falls down in several places at once.'],
-    ['draught', 'The windy one.', 'It\'s air, and every time it attacks, it\'ll blow you off to some other spot. Tie your hat down, darling. Tie yourself down, if you can find something to tie to.', 'A door shuts, a long way off, and the wind stops.'],
+    ['draught', 'The windy one.', 'It\'s air, so you can\'t tell what it\'s about to do, and every time it attacks, it\'ll blow you off to some other spot. Tie your hat down, darling. Tie yourself down, if you can find something to tie to.', 'A door shuts, a long way off, and the wind stops.'],
   ];
   // You can have it open, if you ask. Nobody ever sees a dragon.
   const openCrate = [
@@ -4823,6 +4960,7 @@ window.QT_WORLD = (() => {
     ] },
     ...BOUTS.map(([id, label, warn, after]) => ({ label, leave: true, then: [
       { say: warn, made: true },
+      (S) => (S.flags[`limp:${id}`] > 0 ? [{ say: { ember: 'You did take it out of the poor thing last time, darling. It hasn\'t got its colour back.', puddle: 'It isn\'t all here today, I\'m afraid. Some of it\'s still in the bucket, from last time.', pebble: 'It hasn\'t been itself since you last met, darling. It keeps touching the place where the bit came off.', draught: 'It\'s been short of breath ever since last time, darling. Do be kind. Or don\'t.' }[id], made: true }] : []),
       { who: '', say: 'Fillibus sweeps a circle onto the floor without bothering to look, and an elemental rears up in the middle of it.' },
       { battle: id, win: [
         { who: '', say: after, made: true },
@@ -5789,9 +5927,15 @@ window.QT_WORLD = (() => {
         { do: (S2) => { S2.flags.swarmCleared = true; api.setQuest('floor', 3); } },
         { who: '', say: 'That\'s the last toadstool off the floorboards. The big mushroom\'s staying. Go and tell Matthew Barley.' },
       ];
-      const lost = [
+      // The first time you lose, one of them comes back with you, and that's another way to talk to the rest.
+      const lost = S.flags.capHome ? [
         { do: () => api.carriedOut('barley', 7, 7, 3) },
         { who: 'Matthew Barley', say: 'I had to haul you out by your boots. Sit down, get your breath back. They\'ll still be there when you want another go.' },
+      ] : [
+        { do: () => { S.flags.capHome = true; api.carriedOut('barley', 7, 7, 3); } },
+        { who: 'Matthew Barley', say: 'I had to haul you out by your boots. Sit down, get your breath back. And don\'t touch your hair. One of them\'s come with you.', made: true },
+        { who: '', say: 'You touch your hair. There\'s a toadstool in it, about as big as a button, and it pats your finger.', made: true },
+        { who: 'Matthew Barley', say: 'It\'s taken to you. I\'d leave it where it is, if I were you. I\'ve got a floor full of them, and not one of them\'s ever patted ME.', made: true },
       ];
       return [
         { who: '', say: 'You walk up, and the toadstools all shuffle round to face you.', fx: 'puff' },
@@ -5807,6 +5951,12 @@ window.QT_WORLD = (() => {
               ] },
               win: [{ do: () => { S.flags.floorHow = 'talk'; } }, { who: '', say: 'One by one, the toadstools fold their caps shut like umbrellas and climb back down the hole.', made: true }].concat(won),
               lose: lost },
+          ] },
+          { label: 'Let the one in your hair talk to them. (Wisdom)', if: () => S.flags.capHome, leave: true, then: [
+            { check: { stat: 'wis', dc: 5, label: 'Keep still, and let it talk', planned: true, hurt: 'The toadstool in your hair gets excited, and pulls.' },
+              pass: [{ do: () => { S.flags.floorHow = 'talk'; } }, { who: '', say: 'The toadstool leans out over your forehead. You can\'t hear a thing, but all the others tip their caps to listen. Then they look at you, and then they fold themselves up like umbrellas and climb back down the hole.', made: true },
+                { who: '', say: 'The one in your hair waits until they\'ve all gone. Then it slides down your sleeve, pats your finger again, and hops in after them.', made: true }].concat(won),
+              fail: [{ who: '', say: 'You nod at the wrong moment. All the toadstools gasp. You\'ve no idea what you just agreed to, but they\'re not having it.', made: true }] },
           ] },
           { label: 'Not yet.', leave: true },
         ] },
@@ -7535,6 +7685,7 @@ window.QT_WORLD = (() => {
         { who: '', say: 'The taffy shuffles round, all by itself, until the hat\'s facing you.', fx: 'clog' },
         { menu: [
           { label: 'Wind it round the wheel. (Intelligence)', leave: true, then: [{ check: { stat: 'int', dc: 6, planned: true, label: 'Find the end of the taffy, and wind', hurt: 'The taffy slaps you across the face.', pal: 'snuffles all round the taffy, hunting for a loose end' }, pass: [{ who: '', say: 'You work a loose end free, hitch it to the wheel and start winding. The taffy groans. It peels off the wall a yard at a time, round and round, until you\'re standing next to the biggest sweet in the City.' }, { who: '', say: 'You put your shoulder to it and roll it into the channel, and off it floats, leaving the wheel clear. The hat\'s the last thing to go round the bend, and you\'d swear it tips to you.' }, ...free], fail: [{ who: '', say: 'You tug a loose end. The taffy tugs back, then swings a boot at your head.' }, { battle: 'clog', win: [{ who: '', say: 'That does it for the taffy. It peels itself off the wheel, slithers into the channel and floats away, and then a strand comes back for the hat.' }, ...free], lose: clogLose(api) }] }] },
+          { label: 'Walk right in. You\'re half taffy yourself by now. (Instinct)', if: () => S.flags.taffied, leave: true, then: [{ check: { stat: 'ins', dc: 5, planned: true, label: 'Move like taffy', hurt: 'The taffy keeps one of your eyebrows.' }, pass: [{ who: '', say: 'You ooze up to it. The taffy gives you a prod, decides you\'re a bit that fell off, and lets you in. It\'s warm in there, and there are a lot of spoons.', made: true }, { who: '', say: 'You feel about until you find the wheel, and you lean on it. The taffy comes loose all in one go, slides into the channel, and drifts away. It waves its hat, in case you\'re coming.', made: true }, ...free], fail: [{ who: '', say: 'You\'re nearly in when you sneeze. Taffy doesn\'t sneeze. It puts you back on the walkway, and wipes itself.', made: true }] }] },
           { label: 'Fight the taffy. (Prowess)', leave: true, then: [{ battle: 'clog', win: [{ who: '', say: 'The taffy\'s had enough. It lets go of the wheel, flops into the channel and bobs off downstream, holding its hat on.' }, ...free], lose: clogLose(api) }] },
           { label: 'Leave it alone.', leave: true },
         ] },
@@ -7559,7 +7710,9 @@ window.QT_WORLD = (() => {
     tortoisebox: [(S) => [{ who: '', say: S.quests.washed >= 3 ? 'In a box of straw, a green shell rises, and stops, and sinks again. He\'s fast asleep. The card propped against it says NOT UNTIL SPRING.' : 'A wooden box, full of straw. There\'s a card on the front that says DO NOT.', made: true }]],
   });
   function clogLose(api) {
-    return [{ who: '', say: 'You wake up sticky from head to toe, at the foot of the ladder, where the water\'s dumped you. Somebody\'s folded a coat under your head and slipped away again.' }, { do: () => api.carriedOut('sewer', 5, 4, 0) }];
+    return [{ who: '', say: 'You wake up sticky from head to toe, at the foot of the ladder, where the water\'s dumped you. Somebody\'s folded a coat under your head and slipped away again.' }, { do: () => api.carriedOut('sewer', 5, 4, 0) },
+      // the first time you lose, there's so much of it on you that you could pass for some
+      (S) => (S.flags.taffied ? [] : [{ do: () => { S.flags.taffied = true; } }, { who: '', say: 'You try to get the taffy off. It comes away from your left hand and sticks to your right one. By the time you give up, you\'ve got a boot on your elbow, and from the back you could pass for some.', made: true }])];
   }
 
   npcs.push(...redline, ...redline2, ...party, ...college, ...railway, ...coast, ...below);

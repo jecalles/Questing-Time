@@ -16,9 +16,10 @@ for (const f of ['atlas.js', 'chart.js', 'score.js', 'world.js', 'heart.js']) vm
 const W = box.window.QT_WORLD;
 let bad = 0, walked = 0;
 
-function game(name, { race = 'human', rolls = 15, ...from } = {}) {
+/** `wins` is how each fight goes, in order. After that you win them all. */
+function game(name, { race = 'human', rolls = 15, wins = [], ...from } = {}) {
   const S = { race, flags: { started: true }, quests: {}, items: { stick: 1 }, heard: {}, been: {}, known: {}, marks: {}, align: Object.fromEntries(Object.keys(W.factions).map((f) => [f, 2])), clock: 34, copper: 350, health: 2, tokens: 0, map: 'square', ...from };
-  const said = [], no = (...a) => { bad++; console.log(`  ${name}: ${a.join(' ')}`); };
+  const said = [], fought = [], shown = [], no = (...a) => { bad++; console.log(`  ${name}: ${a.join(' ')}`); };
   const api = {
     has: (id) => S.items[id] > 0, door: () => S.at, coin: (n) => `${n} copper`, cards: () => ({ spare: [], missing: [], have: [] }), carriedOut() {}, sees: () => S.race === 'drau', runeLit: () => false, night: () => S.clock % 24 >= 20, sketch() {}, settle() {}, untilDark() { S.clock = Math.floor(S.clock / 24) * 24 + 21; },
     give(id) { if (!W.items[id]) no('is given something that is not there:', id); S.items[id] = (S.items[id] || 0) + 1; }, take(id) { S.items[id] = Math.max(0, (S.items[id] || 0) - 1); },
@@ -46,11 +47,12 @@ function game(name, { race = 'human', rolls = 15, ...from } = {}) {
       if (st.do) { const more = await st.do(S, api); if (Array.isArray(more)) await run(more, pick, depth + 1); continue; }
       if (st.say !== undefined) { const t = typeof st.say === 'function' ? st.say(S) : st.say; if (!t || /undefined|\[object/.test(t)) no('says', t); said.push(t); continue; }
       if (st.check) { const c = st.check, r = { pass: rolls >= c.dc, total: rolls, dc: c.dc }; if (!c.label || (!c.hurt && c.planned === undefined)) no('has a check with a hole in it:', JSON.stringify(c)); await run(r.pass ? st.pass : st.fail, pick, depth + 1); continue; }
+      if (st.battle || st.sum) { const id = st.battle || st.sum.enemy; if (!W.enemies[id]) no('fights something that is not there:', id); if (!st.win || !st.lose) no('has a fight with an end missing:', id); fought.push(id); await run(wins.length && !wins.shift() ? st.lose : st.win, pick, depth + 1); continue; }
       if (st.look) { const n = S.flags['look:' + st.look.id] ??= st.look.tiers.filter((k) => k[0] <= rolls).length; said.push(...(n ? st.look.tiers.slice(0, n).map((k) => k[1]) : [st.look.none])); continue; }
       if (st.menu) await run(W.beforeYouAnswer(S, whoNow), [], depth + 1);
       if (st.menu) for (let i = 0; ; i++) {
         const at = whoNow ? st.menu.findIndex((o) => o.then && o.then[0] && o.then[0].ask) : -1, all = at < 0 || !W.asides[whoNow] ? st.menu : [...st.menu.slice(0, at + 1), ...W.asides[whoNow], ...st.menu.slice(at + 1)];
-        const open = all.filter((o) => !o.if || o.if(S, api)), k = pick.findIndex((w) => open.some((o) => o.label.startsWith(w)));
+        const open = all.filter((o) => !o.if || o.if(S, api)); shown.push(open.map((o) => o.label)); const k = pick.findIndex((w) => open.some((o) => o.label.startsWith(w)));
         if (k < 0 && !open.some((o) => /^(Leave|Not|No\.|Sorry\.)/.test(o.label))) { no('is stuck. Wanted:', pick.join(' / ') || 'nothing', '. Could have:', open.map((o) => o.label).join(' / ')); break; }
         const o = k < 0 ? open.find((q) => /^(Leave|Not|No\.|Sorry\.)/.test(q.label)) : open.find((q) => q.label.startsWith(pick[k]));
         if (k >= 0) pick.splice(k, 1);
@@ -60,7 +62,7 @@ function game(name, { race = 'human', rolls = 15, ...from } = {}) {
     }
   }
   const at = (id) => { const n = W.npcs.find((p) => p.id === id); return n.talk; };
-  return { S, said, no, check: log, async talk(id, ...pick) { said.length = 0; whoNow = id; await run([].concat(at(id)), pick); whoNow = null; if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); }, async use(id, map, ...pick) { S.map = map; said.length = 0; await run(W.uses[id], pick); if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); },
+  return { S, said, fought, shown, no, check: log, roll(n) { rolls = n; }, async talk(id, ...pick) { said.length = 0; whoNow = id; await run([].concat(at(id)), pick); whoNow = null; if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); }, async use(id, map, ...pick) { S.map = map; said.length = 0; await run(W.uses[id], pick); if (pick.length) no(id, 'never offered:', pick.join(' / ')); log(); },
     async sign(map, k) { said.length = 0; const t = W.maps[map].signs[k]; await run(t.old ? W.inscription(t.old) : [], []); log(); },
     async ask(id, what) { const a = W.npcs.find((p) => p.id === id).about[what]; await run(a.steps || a.say, []); log(); },
     is(what, ok) { if (!ok) no('should have', what); }, heard(words) { if (!said.some((t) => t.includes(words))) no('never heard:', words, '\n    ' + said.join('\n    ')); }, next: (id) => { const q = W.quests[id]; return (q.log && q.log(S, api).next) || q.stages[S.quests[id]]; } };
@@ -189,6 +191,19 @@ await walk('Overdue, and a book out', { flags: { started: true, bridged: true } 
 for (const chair of ['mess', 'labs', 'fate']) await walk(`A department, with the chair from ${chair}`, { flags: { started: true, bridged: true, deptChair: chair, deptDone: true, deptDesk: true, deptSign: 'COME IN.' }, quests: { depart: 4 } }, async (g) => { await g.talk('alistair', 'The new desk'); g.is('finished', g.S.quests.depart === 5); await g.use('newdesk', 'karmic', { mess: 'Sit in', labs: 'Look under', fate: 'Sit down' }[chair], 'Put your things', 'Get up'); await g.use('newdesk', 'karmic', 'Get up'); });
 for (const [how, rolls, pick] of [['told', 15, '"It is'], ['lied', 15, '"I wouldn'], ['caught', 1, '"I wouldn']]) await walk(`Tommy's letter, and ${how}`, { rolls, flags: { started: true, tommyRead: true }, items: { tommyletter: 1 }, quests: { tommy: 2 } }, async (g) => { await g.talk('don', 'Give him the letter', pick); g.is(how, g.S.flags.donRead === how && g.S.quests.tommy === 3); });
 for (const how of ['talk', 'fight']) await walk(`The floor, after a ${how}`, { flags: { started: true, fee: 1000, swarmCleared: true, floorHow: how }, quests: { floor: 3 } }, async (g) => { await g.talk('barley'); g.S.clock += 24; await g.use('swarm', 'barley', ...(how === 'talk' ? [] : ['"All right'])); g.is('one toadstool', g.S.flags.floorOne); await g.talk('barley', 'Can I sleep'); g.heard('worse regulars'); });
+// Losing a fight changes something: there's another way to do it from then on. It isn't there until you've lost, it can go wrong, and it gets you to the same place.
+for (const [name, from, go, fight, way, lost, done] of [
+  ['The toadstools', { flags: { started: true, fee: 1000 }, quests: { floor: 2 } }, (g, ...k) => g.use('swarm', 'barley', ...k), 'Attack', 'Let the one', 'capHome', (S) => S.quests.floor === 3 && S.flags.floorHow === 'talk'],
+  ['The pirates', { flags: { started: true }, quests: { bridge: 1 } }, (g, ...k) => g.talk('phineas', ...k), 'Put me on tonight\'s train. (You', 'Put me on tonight\'s train. I\'ll', 'neckerchief', (S) => S.quests.bridge === 2 && S.flags.car],
+  ['The taffy', { flags: { started: true } }, (g, ...k) => g.use('sluice2', 'sewer', ...k), 'Fight', 'Walk right in', 'taffied', (S) => S.flags.clogGone],
+  ['The last wave', { flags: { started: true } }, (g, ...k) => g.use('h_wave', 'drumcellar', ...k), 'Fight', 'Hold out the earring', 'waveEarring', (S) => S.flags.waveEnd === 'earring'],
+  ['The crab', { flags: { started: true } }, (g, ...k) => g.use('h_chest', 'coralstair', ...k), 'Fight', 'Fetch it somebody', 'pantry', (S) => S.flags.crabBeaten && S.items.crabshell],
+]) await walk(`${name}, lost to twice, and then the other way`, { ...from, wins: [false, false] }, async (g) => {
+  const { S } = g; const offered = () => g.shown.splice(0).find((q) => q.some((l) => l.startsWith(fight))).some((l) => l.startsWith(way)); await go(g, fight); g.is('no other way at first', !offered()); g.is('lost', S.flags[lost] && !done(S)); const once = g.said.join(' '); await go(g, fight); g.is('another way', offered()); g.is('something else to hear the second time', g.said.join(' ') !== once);
+  S.health = 0; g.roll(1); await go(g, way); g.is('no luck', !done(S)); g.roll(15); await go(g, way); g.is('done', done(S)); g.is('been in two fights', g.fought.length === 2); await go(g);
+});
+await walk('The pirates, beaten', { flags: { started: true }, quests: { bridge: 1 } }, async (g) => { await g.talk('phineas', 'Put me on tonight\'s train. (You'); g.is('a car', g.S.quests.bridge === 2); });
+for (const id of ['ember', 'puddle', 'pebble', 'draught']) await walk(`Fillibus, and the ${id} again`, { flags: { started: true, [`limp:${id}`]: 2 }, quests: { bouts: 1 } }, async (g) => { await g.talk('fillibus', 'I\'d like to fight', { ember: 'The hot', puddle: 'The wet', pebble: 'The heavy', draught: 'The windy' }[id]); g.heard('last'); g.is('beaten', g.S.flags['bout:' + id]); });
 // Every job's notes, at every stage, whether you've done nothing on the way or everything. Nobody can do everything, so then it doesn't mind if there's nowhere left to go.
 const choices = { reply: 'record', countBlame: null, countShort: null, storyEnd: 'print', sealEnd: 'use', whoClimbs: 'up', petEnd: 'press', deptChair: 'labs', way: 'gifted', car: 'lent', 'look:letters': 3 };
 for (const [id, q] of Object.entries(W.quests)) {

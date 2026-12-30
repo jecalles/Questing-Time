@@ -253,16 +253,15 @@ add to the other.
   Sorcerer's.
 - **The dice could upset the fights.** They don't, against the goose with the new rules. In 24,000 fights for each set of
   dice, somebody new to it won between 73% and 79% of the time, with John's skewed dice or without. The old rules
-  are another matter, because they run on Prowess. There, a Bruiser or a Sorcerer who plays sensibly wins between 87% and 99% of the time,
-  depending on who they're fighting. Doing nothing much, it's between 59% and 92%, and for a Druid or a Rogue it's between 46% and 90%.
-  Race already made that much difference, and moving the other fights to the new rules is the cure. The six
+  were another matter, because they ran on Prowess. Moving the other nine fights was the cure. Against all ten, somebody new to it wins
+  76% of the time as a Bruiser or a Sorcerer, 78% as a Tinker or a Wizard, and 82% as a Druid or a Rogue. The six
   things to do in a fight haven't been tried at all.
 
 ### The order to build it in
 
 1. The question, the dice, and what people say, for all six callings and all six races. *In the game since 29 December.*
 2. The edge, and about five jobs for each calling where it gives you another way through.
-3. The six things to do in a fight, on the goose first, along with magic and the bag.
+3. The six things to do in a fight, along with the rest of the magic and the bag.
 4. A job for each calling, and taking one up later.
 
 It's working if somebody who has played for an evening is asked "who are you?" and answers
@@ -270,8 +269,8 @@ with more than a race.
 
 ## Fights
 
-The rules are being tried on one goose, at [/dice.html](https://qt.aeldritch.com/dice.html).
-How they work, and why, is in [A handful of dice](EXPANSION.md#a-handful-of-dice). In short:
+Every fight that you have on your own goes by these rules, and any of the ten can be tried at
+[/dice.html](https://qt.aeldritch.com/dice.html). Fights for more than one don't yet. How they work, and why, is in [A handful of dice](EXPANSION.md#a-handful-of-dice). In short:
 
 - **Your six stats are six dice, and rolling one tires it.** That's what stops you from
   rolling your best die until it's over.
@@ -279,32 +278,38 @@ How they work, and why, is in [A handful of dice](EXPANSION.md#a-handful-of-dice
   answers to that.
 - **There are three ways at anything,** as at the table: Prowess against Constitution,
   Intelligence against Wisdom, and Charisma against Instinct.
-- **Every enemy has one habit of its own.** Learning it is how you beat it.
-- **One roll can't end it.** Nobody can take more than 2 off anybody with one roll, or 4 with Hubrisy, and the goose
-  has 5 (Ash, 29 December).
-- **It takes about five rounds.** `tools/sim-hand.mjs` and `tools/sim-fights.mjs` say so,
-  and they're run again whenever anything here changes.
+- **Every enemy has one habit of its own.** Learning it is how you beat it. There's a table of
+  all ten in A handful of dice. A new enemy needs a new habit, and a reason to stand somewhere else.
+- **Losing opens a door.** If a fight's in the way of a job, losing it gives you another way to
+  do the job, and that comes out of how you lost.
+- **One roll can't end it.** Nobody can take more than 2 off anybody with one roll, or 4 with Hubrisy, and they
+  all have 5 or 6 (Ash, 29 December).
+- **It takes about five rounds.** `tools/sim-hand.mjs` says so, and it's
+  run again whenever anything here changes.
 
 ### Magic, abilities and things in a fight
 
-*Proposed, 28 December. None of this is in the new fight yet.*
+What there is now, since 29 December. It's what the old fights had, and no more:
 
-| | Ordinary fights now | The new fight now |
-|---|---|---|
-| **Magic** | Spark, twice. Ward, drawn there or cast on yourself beforehand. Nothing for the other four spells | None |
-| **Abilities** | A Fey dodges better and lies better. Giggle Juice, drunk beforehand, gives a Munchkin a bigger Prowess die. Night Vision and Ancient Instinct do nothing | The same |
-| **Things** | The walking stick, the lantern against a swarm, and the squirrel | The stick, which adds its die |
+| | |
+|---|---|
+| **Magic** | Spark, twice, which adds a d6. Ward, drawn there or cast on yourself beforehand. Nothing for the other four spells |
+| **Abilities** | A Fey dodges better and lies better. Giggle Juice, drunk beforehand, gives a Munchkin a bigger Prowess die. Night Vision and Ancient Instinct do nothing |
+| **Things** | The walking stick, which adds its die. The lantern against a swarm. The squirrel |
 
-**On the screen:** two small buttons beside your cards, Magic and Bag, which are only there if
-you have something to use. Either one swaps your six cards for your spells or your things, in
-the same place. Abilities have no button. They work by themselves, and you see it when they do.
+The rest of this part is *proposed, 28 December, and not built*.
+
+**On the screen:** for now, a spell or a thing is one more use for a card that you already have, and
+it's offered just above that card when you pick it. That's enough for three of them. With six spells and
+a full bag, there'd be two small buttons beside your cards, Magic and Bag, and either one would swap your six
+cards for your spells or your things, in the same place. Abilities have no button. They work by themselves, and you see it when they do.
 
 **John's rules that this stands on:**
 
 - What you roll, and what it's resisted with, come from how you do magic: Prowess, Intelligence
   or Charisma ([Casting](../../Mechanics/Questing%20Time!%20Mechanics.md#casting)).
-- Being bad at a school of magic has no penalty of its own. *The game breaks this in ordinary
-  fights, where Spark is easier or harder according to your way of doing magic. That should go.*
+- Being bad at a school of magic has no penalty of its own. *The game breaks this in
+  fights for more than one, where Spark is easier or harder according to your way of doing magic. That should go.*
 - A slot either adds dice or makes the spell stronger, and each spell says which.
 - Six schools have six default spells for a fight ([Wizard](../../Mechanics/Stat%20Blocks.md#wizard)), and they match the game's six.
 - On your turn you get a move, an action and one use of an object. So using a thing is free, once a turn.
@@ -360,6 +365,6 @@ the same place. Abilities have no button. They work by themselves, and you see i
 |---|---|
 | Can a free spell do harm? [Reach by level](../../Lore/Magic%20System.md#reach-by-level) says that small spells don't. Electric Bolt is a cantrip, and it does | John |
 | What do High Elves, Humans and Dwarves get in a fight, if anything? Ancient Instinct tells you whose side somebody is on, and the other two have no racial ability | John |
-| Does the new fight replace the old one everywhere? | Ash and John |
+| Does the new fight replace the old one for groups as well? For one person, it has (Ash, 29 December) | Ash and John |
 | Are those the right six [callings](#callings), and is "And what do you do?" the right question? Ash has said yes | John |
 | Which dice does a Munchkin caster have? The rule in [Skews](../../Mechanics/Stat%20Blocks.md#skews) gives a Munchkin's middle two dice to Charisma and Instinct, for a wizard or a sorcerer. The blocks written out [under the race](../../Mechanics/Stat%20Blocks.md#the-munchkin) put them last. The other five races' blocks follow the rule. For now the game does what the written blocks say | John |

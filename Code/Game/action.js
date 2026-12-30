@@ -44,6 +44,7 @@ window.QT_ACTION = (() => {
     tankard: (g, x, y, a) => { const s = Math.cos(a) > 0 ? 1 : -1; R(g, x - 5, y - 6, 10, 12, '#2b1c38'); R(g, x - 4, y - 3, 8, 8, '#a87a58'); R(g, x - 4 + (s > 0 ? 0 : 6), y - 3, 2, 8, '#c99a6c'); R(g, x - 4, y - 5, 8, 3, '#fffdf6'); R(g, x - 4, y + 2, 8, 1, '#e2b04a'); R(g, x + (s > 0 ? 5 : -8), y - 2, 3, 6, '#2b1c38'); R(g, x + (s > 0 ? 5 : -7), y - 1, 2, 4, '#e2b04a'); },
     bone: (g, x, y, a) => { rod(g, x, y, a, -8, 8, 4, '#2b1c38'); for (const e of [-8, 8]) blob(g, x + Math.cos(a) * e, y + Math.sin(a) * e, 3.6, 3.6, () => '#2b1c38'); rod(g, x, y, a, -8, 8, 2, '#e8dcc8'); for (const e of [-8, 8]) blob(g, x + Math.cos(a) * e, y + Math.sin(a) * e, 2.5, 2.5, () => '#fff6dc'); },
     chair: (g, x, y, a) => { const b = a + Math.PI / 2, at2 = (i, j) => [x + Math.cos(a) * i + Math.cos(b) * j, y + Math.sin(a) * i + Math.sin(b) * j]; for (const [w, col] of [[4, '#2b1c38'], [2, '#b87a48']]) { rod(g, ...at2(-5, -9), b, 0, 18, w, col); rod(g, ...at2(-5, 1), a, 0, 10, w, col); rod(g, ...at2(5, 1), b, 0, 8, w, col); } },
+    spark: (g, x, y, a) => { for (let i = 0; i < 5; i++) { const X = x + Math.cos(a * 0.7 + i * 1.3) * (2 + i), Y = y + Math.sin(a + i * 1.9) * (2 + i); R(g, Math.round(X), Math.round(Y), 3, 3, ['#ffffff', '#ffe06a', '#ffc23a', '#ff9a3c', '#e8542e'][i]); } },
     squash: (g, x, y) => { blob(g, x, y, 6.4, 5, (i, j, k) => (k > 0.8 ? '#7a3a1c' : Math.round(i) % 4 === 0 ? '#d96a2c' : i + j < x + y ? '#ffc067' : '#f5923c')); R(g, Math.round(x), Math.round(y - 7), 2, 3, '#4f7a3a'); },
   };
 
@@ -177,12 +178,25 @@ window.QT_ACTION = (() => {
 
     // ------------------------------------------------------------------- theirs
     /** It has a go at you. `n` is how much of it gets through. */
-    async function strike(kind, { n, land }) {
+    async function strike(kind, { n, land, what }) {
       const p = at, d2 = p ? clamp((p.foe.front - p.hero.x) * p.way - 8, 5, 400) : 8, hit = () => { land(); if (n > 0) heroHit(n); else heroSafe(); };
       if (kind === 'honk') {
         run(760, (e, c) => { const q = key(e, 0, 1.06, 230, 1.2, 290, 0.92, 420, 1.04, 760, 1); c.foe.sx *= q; c.foe.sy *= q; c.foe.pose = e > 235 ? 'honk' : ''; }); await after(240); cue('cry'); shake(4, 480);
         if (p) for (let i = 0; i < 6; i++) bit({ wait: i * 60, ms: 460, draw: (g, u) => { g.globalAlpha = 1 - u; ringOf(g, p.foe.front + 2, p.foe.eye + 2, 6 + u * (d2 + 50), 2.3 - (p.way < 0 ? Math.PI : 0), 3.98 - (p.way < 0 ? Math.PI : 0), i % 2 ? '#ffe06a' : '#fffdf6', 2); } });
         await after(170); if (n < 0) { land(); await after(500); return; } hit(); if (n > 0) run(560, (e, c) => { c.hero.x -= Math.sin(e / 20) * 1.5; }); await after(420); return;
+      }
+      if (kind === 'spit' || kind === 'cloud') { // from where it is, across to you
+        const far = kind === 'cloud', fly = far ? 620 : 380, draw = LOBBED[what] || LOBBED.lump;
+        run(420, (e, c) => { c.foe.x += key(e, 0, 0, 190, 8, 270, -7, 420, 0); const q = key(e, 0, 1, 190, 1.1, 270, 0.94, 420, 1); c.foe.sx *= q; c.foe.sy *= 2 - q; if (e > 190) c.foe.pose = 'lunge'; }); await after(190); cue('cry'); cue('throw');
+        if (p && far) for (let i = 0; i < 26; i++) { const y0 = p.foe.y - rnd(4, 24), y1 = p.hero.mid + rnd(-16, 16), r = rnd(2, 4.5), lag = rnd(0, 0.3); bit({ wait: i * 9, ms: fly + 160, draw: (g, u) => { const k = soft(Math.max(0, Math.min(1, (u - lag) / (1 - lag)))); g.globalAlpha = 0.8 * (1 - u * u); blob(g, lerp(p.foe.front, p.hero.x + (n > 0 ? 0 : 16 * p.way), k), lerp(y0, y1, k) - Math.sin(k * 3.14) * 12 + Math.sin(u * 12 + i) * 2, r * (0.7 + u), r * (0.7 + u) * 0.85, () => dust[i % dust.length]); } }); }
+        else if (p) { const a = [p.foe.front, p.foe.eye], b = [p.hero.x + 8 * p.way, p.hero.mid - 4], up = Math.min(26, Math.abs(a[0] - b[0]) * 0.2); bit({ ms: fly, draw: (g, u) => draw(g, lerp(a[0], b[0], u), lerp(a[1], b[1], u) - 4 * u * (1 - u) * up, -u * 11) }); }
+        await after(fly); hit(); if (p && !far) bit({ x: p.hero.x + 12 * p.way, y: p.hero.mid - 4, vx: 46 * p.way, vy: -80, g: 420, ms: 520, floor: p.hero.y - 3, draw: (g, u, X, Z) => draw(g, X, Z, u * 9) }); await after(320); return;
+      }
+      if (kind === 'slam') { // up, and then down on top of you
+        const over = n < 0 ? 0 : d2 * 0.7;
+        run(900, (e, c) => { c.foe.sy *= key(e, 0, 1.12, 330, 1.36, 440, 0.66, 600, 0.8, 900, 1); c.foe.sx *= key(e, 0, 0.94, 330, 0.84, 440, 1.3, 600, 1.16, 900, 1); c.foe.x += key(e, 0, 0, 330, 5, 440, -over, 620, -over, 900, 0); if (e > 330 && e < 620) c.foe.pose = 'lunge'; });
+        await after(300); cue('cry'); await after(140); cue('bump'); shake(6, 420); if (p) { for (const q of [-0.4, 0, 0.4]) puff(p.foe.x - over * p.way + p.foe.w * q, p.foe.y, 4); fluff(p.foe.x - over * p.way, p.foe.y - 6, 6); }
+        if (n < 0) land(); else hit(); await after(480); return;
       }
       if (kind === 'charge' && me.release) { // it's been standing off, all this while
         run(230, (e, c) => { c.foe.pose = 'lunge'; c.foe.x += key(e, 0, 0, 230, 9); }); await after(200); cue('cry'); const ms = me.release(430); run(ms, (e, c) => { c.foe.pose = 'lunge'; c.shake = Math.max(c.shake, 1.2); }); for (let i = 0; i * 55 < ms; i++) setTimeout(() => { if (at) { puff(at.foe.now + at.foe.w * 0.3, at.foe.y, 3); if (bird && i % 2) fluff(at.foe.now, at.foe.mid, 1); } }, i * 55);
@@ -199,8 +213,11 @@ window.QT_ACTION = (() => {
     /** What its body says about what it's going to do next. */
     function brood(now, c) {
       const m = me.mood, a = now - moodAt;
-      if (m === 'peck') { c.foe.x -= Math.max(0, Math.sin(a / 230)) * 3; c.foe.y += Math.max(0, Math.sin(a / 230)); }
+      if (m && !['idle', 'off', 'lost', 'charge', 'honk', 'slam', 'spit', 'cloud'].includes(m)) { c.foe.x -= Math.max(0, Math.sin(a / 230)) * 3; c.foe.y += Math.max(0, Math.sin(a / 230)); }
       if (m === 'charge') { const k = a % 760; c.foe.pose = 'lunge'; c.foe.x += 6 + key(k, 0, 0, 110, 4, 240, -2, 330, 0); if (at && now - scraped > 760) { scraped = now; puff(at.foe.x + 10, at.foe.y, 3); } }
+      if (m === 'slam') { const q = Math.min(1, a / 500), w = Math.sin(a / 60) * 0.012; c.foe.sy *= 1 + q * 0.12 + w; c.foe.sx *= 1 - q * 0.06 - w; }
+      if (m === 'spit') { c.foe.x += 3 + Math.sin(a / 240) * 2; c.foe.sx *= 1 + Math.sin(a / 240) * 0.03; }
+      if (m === 'cloud' && at && now - scraped > 420) { scraped = now; const f = at.foe; bit({ x: f.x + rnd(-0.4, 0.4) * f.w, y: f.y - rnd(4, 18), vx: rnd(-6, 6), vy: -16, ms: 900, alpha: 0.7, draw: (g, u, X, Z) => blob(g, X, Z, 1.5 + u * 2, 1.4 + u * 2, () => dust[0]) }); }
       if (m === 'honk') { const q = 1.05 + Math.sin(a / 300) * 0.035; c.foe.sx *= q; c.foe.sy *= q; }
       if (m === 'lost') { c.foe.flip = true; if (a % 1500 < 400) c.foe.y -= Math.sin((a % 1500) / 127) * 2; }
     }

@@ -1198,9 +1198,9 @@ through the same chapter. A library book adds another 1 for as long as it's out.
 
 ## A handful of dice
 
-A new sort of fight, from Ash and John, 26 December. **It's only at `/dice.html`,** where anybody can fight the goose
-with it. The fights in the game are as they were, until Ash and John have played this one and said what they think.
-`hand.js` has the rules, `hand` on an enemy in `world.js` has its words, and `handful` in `engine.js` shows it.
+A new sort of fight, from Ash and John, 26 December. Since 29 December it's how you fight anything in the game when you're on your own.
+**`/dice.html` lets you try any of the ten,** with whatever you'd like to bring, and it doesn't touch your save. Fights for more than one
+still have the old rules. `hand.js` has the rules, `hand` on an enemy in `world.js` or `heart.js` has its words, and `handful` in `engine.js` shows it.
 
 **What was wrong.** At a table, somebody makes the most of every roll. In the game, you picked your biggest die and rolled it
 until you won or lost, and then did it again. Your race decided most of it: in the old fights, a Seelie Fey who only ever
@@ -1214,12 +1214,12 @@ attacks wins 96 in 100, and a Drau 21. John wanted the feeling of a d12 next to 
 | There are three ways at anything: Prowess against Constitution, Intelligence against Wisdom, Charisma against Instinct | The table: *Stats* |
 | You can see what it's about to do, and with which dice. Where you stand changes it | The game's |
 | Tokens add 1 each, after the roll. In the old fights you earned them and couldn't spend them | The table: *Determination Tokens* |
-| **Hubrisy:** roll twice, not knowing if the better or the worse one counts. It resists with its best die. Win, and it counts double. Lose, and you lose a level of Health and tire your whole hand | The rolling is the table's. The bet is the game's (Ash) |
-| One roll can't take more than 2 off anybody: not off you, and not off the goose, which has 5. Hubrisy can take 4 | The game's, so that one lucky roll doesn't end it. At the table there's no limit |
+| **Hubrisy:** roll twice, not knowing if the better or the worse one counts. It resists with a d20. Win, and it counts double. Lose, and you lose a level of Health and tire your whole hand | The rolling is the table's. The bet is the game's (Ash) |
+| One roll can't take more than 2 off anybody: not off you, and not off them, who have 5 or 6. Hubrisy can take 4 | The game's, so that one lucky roll doesn't end it. At the table there's no limit |
 | Any idea under *Try something* that works takes 1 off it too | The game's, so that setting something up isn't a turn spent on nothing |
 | Zones, *Try something*, exploding dice, clicks | As they were |
 
-**How it plays,** by `tools/sim-hand.mjs`:
+**How it plays,** by `tools/sim-hand.mjs`, against the goose:
 
 | Somebody who | Wins | Rounds | Over in two rounds |
 |---|---|---|---|
@@ -1231,6 +1231,36 @@ attacks wins 96 in 100, and a Drau 21. John wanted the feeling of a d12 next to 
 That's as of 29 December, when Ash found that the goose often went down in one roll. It did: 19 times in 100 for the first of those, and 66 for
 the third. Hubrisy counted triple then, and there was no limit on what a roll could take off the goose. With a limit, the fight was longer and so
 harder, so the goose's second die is smaller now (d4 for a peck, and d8 for a charge or a honk), and it loses track of you a bit more often.
+
+**All ten.** Each of them has one habit that's all its own, and learning it is how you beat it. It tells you what that is the first time that it
+matters. The wins and the rounds are for somebody who's new to it, with a walking stick.
+
+| | Its habit | So | Wins | Rounds | The first time you lose |
+|---|---|---|---|---|---|
+| **The goose** | It charges from across the field, and has no room to if you're close | Get in close | 75% | 6.2 | It decides you're its egg, so you can get it home by being one |
+| **The toadstools** | In among them, you have disadvantage with Prowess. When 2 are left, their dice drop | Bring a lantern, or lead with something else | 82% | 6.0 | One of them goes home in your hair, and can talk to the rest |
+| **The pirates** | More pirates hit harder. For every 2 you take off them, one falls off | Get the numbers down early | 78% | 6.4 | They give you a neckerchief, and next time you can pass for one of them |
+| **The taffy** | Each hit makes it easier to hurt. If it hurts you, you're stuck for a turn | Hit it hard, and keep something back to defend with | 77% | 5.7 | There's so much of it on you that you can walk right in |
+| **The hot one** | It grows on any round that you don't harm it | Don't stop | 80% | 5.6 | It hasn't got its colour back |
+| **The wet one** | From another zone, everything goes straight through it | Get in close, and stay there | 84% | 5.9 | Some of it's still in the bucket |
+| **The heavy one** | It cracks each time, and it's slow, so it can't cross a zone and hit you in one turn | Keep chipping, and keep moving | 79% | 6.8 | A bit of it came off |
+| **The windy one** | You can't tell what it'll do, and it blows you out of its zone | Watch its sleeves, and then you can | 76% | 6.0 | It's short of breath |
+| **The last wave** | A small one, a bigger one, and then the big one, always in that order | Be somewhere else for the third | 75% | 6.2 | You come round with an earring, and you can give it back |
+| **The crab** | When it hurts you, it gets some of its strength back | Defend well | 74% | 7.0 | You find out where its pantry is, and can bring it something from there |
+
+None of the ten is ever over in two rounds, except by Hubrisy, which does it in about 3 fights out of 10. Your race and your calling matter much less than they did.
+Somebody new to it wins between 69% and 90% of the time, whichever they are and whoever they're fighting. By the old rules, that was between 46% and 92%.
+
+**What you've brought with you** is on the cards that you already have, so there's nothing more on the screen. If a card can do two things, the second is just above it.
+
+| You have | What it does |
+|---|---|
+| A walking stick | Adds a d4 to Prowess, right beside them |
+| *Spark* | From any zone, on whichever stat your sort of magic uses, and adds a d6. Twice in a fight. Water lets it straight through, like everything else |
+| *Ward* | An idea, on Intelligence, that works once. You have advantage whenever they attack you. If you'd already drawn one on yourself, you start with it |
+| A squirrel | An idea, on Charisma, that works once. They lose a turn, and your next attack has advantage |
+| A lantern | The toadstools don't crowd you |
+| Giggle Juice, if you're a Munchkin | Your Prowess is a size bigger, for one fight |
 
 **What you see** (Ash, 27 December: there was far too much on the screen). The picture is the whole screen, and there's nothing round it. What you
 need to know is beside whoever it's about. This is what it takes from other games:
@@ -1252,28 +1282,30 @@ Before adding anything to this screen, take something off it.
 
 **You see it happen** (Ash, 27 December). Dice fly from the card and rattle over your head until they land. Everything you can do is acted out
 in the picture (`action.js`), and the numbers only change when the blow falls. You can tell what it's up to by looking at it: it scrapes at the
-grass before a charge, swells up before a honk, and turns its back when it's lost track of you. The ordinary fights for one, and Roll Till You
-Sum, move in the same way. The ones for more than one don't yet. Somebody whose device asks for less movement gets none of it, and
+grass before a charge, swells up before a honk, and turns its back when it's lost track of you. Roll Till You Sum
+moves in the same way. The fights for more than one don't yet. Somebody whose device asks for less movement gets none of it, and
 misses nothing: it's all in the words as well.
 
-**Losing changes something.** This part is in the game now, for the goose. The first time it beats you, it sits on you, and decides
-that you're its egg, and from then on you can get it home by being one. In a fight with a handful of dice, whatever you're
-fighting also keeps half of what you did to it, once.
+**Losing changes something,** for all ten of them: see the last column of the table. If the fight was in the way of a job, there's another way to do it from then on.
+It's a check and not a fight, and it isn't there until you've lost. Fillibus's four are only for fun, so with them it's just what comes next. Whatever you're fighting also
+starts the next fight still feeling up to half of what you did to it, once.
 
 **Failing a check costs a level of Health,** everywhere in the game. It never takes the last one, and every check says how it hurt.
 Spells, haggling, and looking something over are as they were.
 
-**The ordinary fights,** and the piano, the greater rune and the Feast Week table, still have the old panel (Ash, 27 December): it's one height, so the picture over
+**Fights for more than one,** Roll Till You Sum, the piano, the greater rune and the Feast Week table still have the old panel (Ash, 27 December): it's one height, so the picture over
 it keeps still. What's happened reads from the top down, with the newest line at the bottom. Whatever you can do is on one row, or on two or three
 where the screen is small. The corner of the picture has only your Health, your tokens and the menu in it, so that you can see who you're fighting. Each stat has a picture (`icon` in `art.js`), which `signed` in `engine.js` puts wherever its name comes up. There's no
 button for going on: it waits for as long as the line takes to read, and a tap or Space is quicker.
 
-**How long a fight is** (Ash, 27 December: about five rounds is plenty). The ordinary ones took up to ten. `solo`, on an enemy in `world.js`, is
-how much harm sees it off when you're on your own, and now they're between four and seven by `tools/sim-fights.mjs`, with a few more wins.
+**How long a fight is** (Ash, 27 December: about five rounds is plenty). Between four and a half and seven, for all ten.
 Fights for more than one are as they were.
 
-**If they like it:** write `hand` for the other nine enemies, and give each its own habits and its own way of changing things when you
-lose. Then the fights for more than one (`arena.js`), where you could put one of your dice into somebody else's roll.
+**The old way** is still there at `/dice.html?rules=old`, to compare. `solo`, on an enemy in `world.js`, and `tools/sim-fights.mjs` are only for that. When nobody
+needs it, they can go, along with the second half of `battle` in `engine.js`.
+
+**Next:** the fights for more than one (`arena.js`), where you could put one of your dice into somebody else's roll. After that, the six callings' moves,
+and the rest of the six spells: see [DESIGN.md](DESIGN.md#magic-abilities-and-things-in-a-fight).
 
 ## Decisions
 
